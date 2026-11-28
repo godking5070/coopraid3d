@@ -1,0 +1,246 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "style": "01. 핸드페인팅 판타지 2D (Pure 2D Hand-Painted Stylized Fantasy — Lineless)",
+  "camera": "45° Top-Down RPG View (8 Directions; 5 Completed / 3 Pending Quota)",
+  "styleMaster": "../Ingame-Concepts-5Styles/Sprites/01-handpainted-fantasy.png",
+  "styleMasterDirection": "sw",
+  "referenceIllustration": "../../Texturing/Reference/Iris_Concept_UserReference.png",
+  "arenaReference": "../../../../ConceptArt/RaidVisualTests/StoneGuardianArena.png",
+  "bossReference": "../../../../ConceptArt/RaidVisualTests/StoneGuardian.png",
+  "completedDirections": [
+    "s",
+    "e",
+    "n",
+    "w",
+    "sw"
+  ],
+  "pendingDirections": [
+    "se",
+    "ne",
+    "nw"
+  ],
+  "sheet": {
+    "file": "Iris_HandpaintedFantasy_45deg_8Dir.png",
+    "columns": 4,
+    "rows": 2,
+    "cellWidth": 512,
+    "cellHeight": 576,
+    "width": 2048,
+    "height": 1152,
+    "pivotPx": [
+      256,
+      512
+    ],
+    "unityNormalizedPivot": [
+      0.5,
+      0.111111
+    ],
+    "sha256": "93413082cf03639a88bba4795654728bf2c9b764ca10b933047b481eb2a9af75"
+  },
+  "directions": [
+    {
+      "index": 0,
+      "code": "s",
+      "arrow": "↓",
+      "label": "정면",
+      "status": "completed",
+      "file": "Sprites/Iris_Handpainted_45deg_s.png",
+      "sheetCol": 0,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        125,
+        65,
+        263,
+        447
+      ],
+      "transparentFraction": 0.799,
+      "sha256": "d2c9376ac788fc6218355c7349a4628402cf16566277fddf92276e255edcdd89"
+    },
+    {
+      "index": 1,
+      "code": "se",
+      "arrow": "↘",
+      "label": "우전방",
+      "status": "pending_quota",
+      "file": null,
+      "sheetCol": 1,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "note": "Blocked by image generation quota (HTTP 429 RESOURCE_EXHAUSTED); awaiting quota reset."
+    },
+    {
+      "index": 2,
+      "code": "e",
+      "arrow": "→",
+      "label": "우측",
+      "status": "completed",
+      "file": "Sprites/Iris_Handpainted_45deg_e.png",
+      "sheetCol": 2,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        130,
+        65,
+        185,
+        447
+      ],
+      "transparentFraction": 0.8544,
+      "sha256": "fd50137f3b73265bcbe5939986782e9da34d8772b527a27b65e22a25a82ea35c"
+    },
+    {
+      "index": 3,
+      "code": "ne",
+      "arrow": "↗",
+      "label": "우후방",
+      "status": "pending_quota",
+      "file": null,
+      "sheetCol": 3,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "note": "Blocked by image generation quota (HTTP 429 RESOURCE_EXHAUSTED); awaiting quota reset."
+    },
+    {
+      "index": 4,
+      "code": "n",
+      "arrow": "↑",
+      "label": "후면",
+      "status": "completed",
+      "file": "Sprites/Iris_Handpainted_45deg_n.png",
+      "sheetCol": 0,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        147,
+        65,
+        219,
+        447
+      ],
+      "transparentFraction": 0.8178,
+      "sha256": "e2b0b17fd9a0f318945aa1cc9ae7aa23e89064297f5936449fcebc948823d874"
+    },
+    {
+      "index": 5,
+      "code": "nw",
+      "arrow": "↖",
+      "label": "좌후방",
+      "status": "pending_quota",
+      "file": null,
+      "sheetCol": 1,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "note": "Blocked by image generation quota (HTTP 429 RESOURCE_EXHAUSTED); awaiting quota reset."
+    },
+    {
+      "index": 6,
+      "code": "w",
+      "arrow": "←",
+      "label": "좌측",
+      "status": "completed",
+      "file": "Sprites/Iris_Handpainted_45deg_w.png",
+      "sheetCol": 2,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        200,
+        65,
+        178,
+        447
+      ],
+      "transparentFraction": 0.8516,
+      "sha256": "d744081f9247dbeb505bf681a44830257c625bc9b06692805e44e549083e1756"
+    },
+    {
+      "index": 7,
+      "code": "sw",
+      "arrow": "↙",
+      "label": "좌전방 (원안)",
+      "status": "completed",
+      "file": "Sprites/Iris_Handpainted_45deg_sw.png",
+      "sheetCol": 3,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        151,
+        65,
+        236,
+        447
+      ],
+      "transparentFraction": 0.8135,
+      "sha256": "d7dd07f354facd9917129ab265e68cce24818ca227cd32c4f7868b581769ff44"
+    }
+  ]
+}
