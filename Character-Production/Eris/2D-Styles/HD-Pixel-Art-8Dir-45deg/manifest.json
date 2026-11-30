@@ -27,7 +27,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "cb9965a3fddc6631cc7e473d559a9e68433ae5db3052d85d1bfa33824e7a69a9"
+    "sha256": "c9a021dbf652a9a48da996caae6e9f0c79da39d0d02f1cafb758de4adf1c1c24"
   },
   "nativeSheet": {
     "file": "Iris_HDPixel_45deg_8Dir_1024x576_Native.png",
@@ -45,7 +45,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "ea42a997f76fc243301f4532ce93ba364016f9fd010f2c5e17f7293a811beb6d"
+    "sha256": "001a6cd7f9e4d254087eb03ba2426d41c2ae5bb6c96153e81fad503b8ce3fa71"
   },
   "directions": [
     {
@@ -74,20 +74,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        116,
+        138,
         130,
-        280,
+        240,
         382
       ],
       "nativeInkBoundsPx": [
-        58,
+        69,
         65,
-        140,
+        120,
         191
       ],
-      "transparentFraction": 0.7964,
-      "sha256": "09a526e8f4d8f4ab075a20a671363689fc4705241f1f8780eddfdaa8ed321759",
-      "nativeSha256": "56291668b697d1689f0a48ef364cb9f37730f810081fcc91851a675840444edf"
+      "transparentFraction": 0.818,
+      "sha256": "2466bdef694d6c64ce463137f93425bb774654efa51daaab1bce595baa1a6131",
+      "nativeSha256": "4a7319098440949e22f78bd45bf1b34275a56ac801045d8178cf24f2c017bfd2"
     },
     {
       "index": 1,
@@ -156,20 +156,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        140,
+        146,
         130,
-        174,
+        178,
         382
       ],
       "nativeInkBoundsPx": [
-        70,
+        73,
         65,
-        87,
+        89,
         191
       ],
-      "transparentFraction": 0.8602,
-      "sha256": "aa6d8cb1702399b38f72dcb3348e6efbe24e7ffddecd929a552bac3eb5651fa7",
-      "nativeSha256": "c6fa9b248a0870341e018b1bd74bc54415cbd96be57af6478cae92587a1da2c4"
+      "transparentFraction": 0.8608,
+      "sha256": "ba4416a3d2adbc43e6052fc06e904e09d6ea6c73cca09dcab7a81ca455f0213f",
+      "nativeSha256": "51299ce73d6d8fa565bcaa0805cab8866f5805cf99933a7c35058e6fe7496914"
     },
     {
       "index": 3,
@@ -197,20 +197,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        144,
+        162,
         130,
-        192,
+        180,
         382
       ],
       "nativeInkBoundsPx": [
-        72,
+        81,
         65,
-        96,
+        90,
         191
       ],
-      "transparentFraction": 0.8421,
-      "sha256": "388d1ad6e7e2aa154c28238e98dde4fcd442ea18f910a3285d2b1dbe5768f4d4",
-      "nativeSha256": "82d3feeec1d0ca6b6f95ae20ea3358c2fe1aa09eaec659b14d2e562984e45394"
+      "transparentFraction": 0.8522,
+      "sha256": "976f897e692d14af3c1b97972a5b4b25d033e880ae14bac6ec612b46d866b221",
+      "nativeSha256": "441b7af398a9699e64261ed8127047102bc7895e45c85060b899391744d8a7be"
     },
     {
       "index": 4,
@@ -238,20 +238,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        154,
+        160,
         130,
-        216,
+        192,
         382
       ],
       "nativeInkBoundsPx": [
-        77,
+        80,
         65,
-        108,
+        96,
         191
       ],
-      "transparentFraction": 0.8193,
-      "sha256": "a76b924134fb225865959774f2583c7f50697117e356b0d77026c032c8a61461",
-      "nativeSha256": "13685ff790fffdd395b25bdcc39e2e3cccc377c5dda4d6aca8dd9f19f8190b80"
+      "transparentFraction": 0.8364,
+      "sha256": "c53c70d84b1a517cebe196745fb30d073edc231cf5c555a7ba696fd3dc11f08b",
+      "nativeSha256": "4110182275ab0703cf511ee22b4d5641deaba8d8ce6a5034c5ae675209fe6254"
     },
     {
       "index": 5,
@@ -279,20 +279,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        148,
+        184,
         130,
-        214,
+        192,
         382
       ],
       "nativeInkBoundsPx": [
-        74,
+        92,
         65,
-        107,
+        96,
         191
       ],
-      "transparentFraction": 0.8328,
-      "sha256": "0dc5e4676c71f811d9edf894442cabc84b38ad956546874a59d4e104723a4ade",
-      "nativeSha256": "3e9ce75af45f2f4a6617f76c1afa68056f89a02eded530fedc9a2183bdfae665"
+      "transparentFraction": 0.8449,
+      "sha256": "970b164491795fef9775d29c5f32cce45569ca077eec4215ef888a948663336c",
+      "nativeSha256": "b11e901562da16a125d804c7324ea22792c1924d1aa5bdf962d57ffa38e8321a"
     },
     {
       "index": 6,
@@ -320,20 +320,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        180,
+        194,
         130,
-        190,
+        170,
         382
       ],
       "nativeInkBoundsPx": [
-        90,
+        97,
         65,
-        95,
+        85,
         191
       ],
-      "transparentFraction": 0.8436,
-      "sha256": "8fcb5dd2051ae4180307e60fa20937f3702b32c15f1050dc570db548ebe03f1f",
-      "nativeSha256": "920b06d564a5a68d5caad03270e9cf7f9cce73f8b87a9f79c7c34f139ecfd840"
+      "transparentFraction": 0.8644,
+      "sha256": "1e2548046ea2136698766eb3469975b814d06e65cee5c7556b6ccda6eb02aa59",
+      "nativeSha256": "3cef22e09d182f579fdcb2b9aa2b101911c72604c90b8ec3986316fb9bd578a2"
     },
     {
       "index": 7,
@@ -361,20 +361,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        152,
+        172,
         130,
-        240,
+        202,
         382
       ],
       "nativeInkBoundsPx": [
-        76,
+        86,
         65,
-        120,
+        101,
         191
       ],
-      "transparentFraction": 0.801,
-      "sha256": "380f266274ded7afe291d3c13483c039cda16bd239499797a541b23fce5092b7",
-      "nativeSha256": "1c10476497797ceabfa79d938dca6996d4488ab3ad00c53d98b91f6fed27e214"
+      "transparentFraction": 0.8403,
+      "sha256": "edb2a08373b991b4e93574916c9dc05006c94e3d4060507275da0bcefcd8543e",
+      "nativeSha256": "1077e5c9308c4ef0e44173a93cab4d8adc213e57186574a76d56939d5930b476"
     }
   ]
 }
