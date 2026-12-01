@@ -28,7 +28,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "0a3e4c5489c19efa53b5e7079350dc37ef732cf47776114d2c1b64106a866c2b"
+    "sha256": "51de0291334e2f8aece29baeff2a93c6d2937ab99dfcf7c482b1978a9b3517bb"
   },
   "nativeSheet": {
     "file": "Iris_HDPixel_45deg_8Dir_1024x576_Native.png",
@@ -46,7 +46,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "f7a1efecb783eb8cf4c33686b61d6afd119105eef11ff68757a34c91153dfbd8"
+    "sha256": "ddfa80c2bfed4972f1d4bcefa1762b1e0dc493442dc92157e4e72941f5bbf63b"
   },
   "directions": [
     {
@@ -157,20 +157,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        144,
+        134,
         130,
         170,
         382
       ],
       "nativeInkBoundsPx": [
-        72,
+        67,
         65,
         85,
         191
       ],
-      "transparentFraction": 0.8614,
-      "sha256": "4e17cd979c3a82a012ad1c4755f0bac1e32a711b126f56c0f4240daf1551c0f8",
-      "nativeSha256": "ef34c858837d6321aee4094eb64e362de4ce44089c5d22f603f98b1a95abd0ed"
+      "transparentFraction": 0.8666,
+      "sha256": "878f465025105b0f5d519fe6cc149218f4e6a1cecec1e1271a02be74c19c166e",
+      "nativeSha256": "efb0ad034bd8fab7bf64b7d6f61f6affb3b22e5eadefe0b9638e9255f1327145"
     },
     {
       "index": 3,
@@ -321,20 +321,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        196,
+        194,
         130,
         166,
         382
       ],
       "nativeInkBoundsPx": [
-        98,
+        97,
         65,
         83,
         191
       ],
-      "transparentFraction": 0.8634,
-      "sha256": "d3163407604480e70147a80ceaf61dd3fc2aceb43ac9d362bb9d92ea0cacbb49",
-      "nativeSha256": "1f8c9d89a503c21642c644e55b9efdfe4193e961967337854895b2b42144c8ca"
+      "transparentFraction": 0.8649,
+      "sha256": "05d32c041fb6270a4848495fd5f4d9cea053f9f6444068c2f82128cf2a46d6ee",
+      "nativeSha256": "0c1780bfd0a14c75de14eac19aecfe2fc7dd48decdb3d31efafdaae4e25f29dc"
     },
     {
       "index": 7,
