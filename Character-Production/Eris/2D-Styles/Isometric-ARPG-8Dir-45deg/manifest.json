@@ -23,7 +23,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "4c0eab83c9727a823fe2307af063910b82297096f1c93e169cba392fca770c13"
+    "sha256": "8bbbe6916de184bf04efce0fe29b495731ffc1c0c9a62a41dd9be12439a5158c"
   },
   "directions": {
     "s": {
@@ -88,12 +88,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        144,
-        90,
-        211,
-        422
+        138,
+        84,
+        223,
+        428
       ],
-      "sha256": "1ac06ff6ec04f9dbf7764c84e4ca8194fcb20c890e54f450eee32b2fa10a1144"
+      "sha256": "53c8da29ed57e40090f75d35772d725d8cab12f07c0dabe3fc66ffd20b2d6c23"
     },
     "ne": {
       "label": "↗ 우후방 (NE)",
@@ -180,12 +180,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        152,
-        91,
-        236,
-        421
+        165,
+        83,
+        207,
+        429
       ],
-      "sha256": "831a82aba8c65ba7fd41f6905dec22974b76736264de7326d3194bc4d6a8d84b"
+      "sha256": "2b9b3e7ab8f0549ad1694fd175a09e940f7e8b8d2e6e37b278a4b059b48fa740"
     },
     "sw": {
       "label": "↙ 좌전방 (SW·기준)",
