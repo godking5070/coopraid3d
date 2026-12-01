@@ -23,7 +23,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "8bbbe6916de184bf04efce0fe29b495731ffc1c0c9a62a41dd9be12439a5158c"
+    "sha256": "8ea7aa0b7f33ff4bcdc40429c85b25f6a37f3fcb5611d9979ae6fc26d9b7badd"
   },
   "directions": {
     "s": {
@@ -88,12 +88,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        138,
-        84,
-        223,
-        428
+        146,
+        83,
+        203,
+        429
       ],
-      "sha256": "53c8da29ed57e40090f75d35772d725d8cab12f07c0dabe3fc66ffd20b2d6c23"
+      "sha256": "c205079f127d5890b09d8890196e8ec67b963664619dd2edf34a68d7d09c3bd3"
     },
     "ne": {
       "label": "↗ 우후방 (NE)",
@@ -134,12 +134,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        130,
-        90,
-        247,
-        422
+        121,
+        85,
+        270,
+        427
       ],
-      "sha256": "5fae5951abb5c82662f80abc367c2ac900dfd38a2e458cc030aba602bb0687b0"
+      "sha256": "90eb699d0cd741cee010efb8eb4305b3349c01b0be5d4e669f3f1c8a24bb8e13"
     },
     "nw": {
       "label": "↖ 좌후방 (NW)",
@@ -157,12 +157,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        142,
-        88,
-        231,
-        424
+        133,
+        82,
+        241,
+        430
       ],
-      "sha256": "3df8dbc4e6b8c6f108787ef4b73085de0bd46d66f0134190e049a8b0cdc49b6f"
+      "sha256": "3581eef59eedd923151fd2261871a38f3400febb84ac48ca59ab898b6312dcf4"
     },
     "w": {
       "label": "← 좌측 (W)",
@@ -180,12 +180,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        165,
-        83,
-        207,
-        429
+        166,
+        82,
+        203,
+        430
       ],
-      "sha256": "2b9b3e7ab8f0549ad1694fd175a09e940f7e8b8d2e6e37b278a4b059b48fa740"
+      "sha256": "6b477fa31296aa8a1d57580828395eb31c16932c952d735ddcf8b1a678ef08d0"
     },
     "sw": {
       "label": "↙ 좌전방 (SW·기준)",
