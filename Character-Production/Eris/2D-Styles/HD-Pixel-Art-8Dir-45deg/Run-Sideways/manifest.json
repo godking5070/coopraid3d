@@ -22,8 +22,8 @@
       0.5,
       0.111111
     ],
-    "sha256": "5aec8f775f51b053e3da10b666af09b837cc9acf4e136d1b25b5adb787f79723",
-    "nativeSha256": "e0fe1f4f8b27d179fb7679963a45830e75f4616101e9cbcd10f2869900da1af8"
+    "sha256": "bee78e33b5d5c73d6460c477496a676929134d6c60ddfc3a050d3f6551fedd33",
+    "nativeSha256": "6bf36c1d959f94d7832306e5bb59e6eee42328a2e26dfe64074db3a10a5a6932"
   },
   "directions": {
     "e": [
@@ -50,13 +50,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          56,
+          58,
           68,
-          130,
+          138,
           188
         ],
-        "sha256": "3d5c0cd6a048fb155e38954169662d6407c0e97016cc7123f50832756c61e076",
-        "nativeSha256": "d597a133f35f13cc8c466202bb718a6ff0cda513747316525dfa310756506a13"
+        "sha256": "79efec3c009babcd21db27bbe2cda7d513dfa4fc065dcd2e91443e46f55ed931",
+        "nativeSha256": "148f150d734fe4ce9dc1c8a0421773aa490bb01ab52e9fe55ea896d10963551e"
       },
       {
         "frame": 1,
@@ -81,13 +81,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          65,
+          60,
           71,
-          97,
+          114,
           185
         ],
-        "sha256": "772edc71c2421d7010d5534bca7faab571fd8bbdaa9651c4a04c757302949f8d",
-        "nativeSha256": "a0dcd0ac374c7263df34754b4c6937fd11fc23b9b99b6496fe3a51e972af3819"
+        "sha256": "f36b42bf733e4a9c880d287ad5adc6e1b455e0204f486e5b79128e616d0bb827",
+        "nativeSha256": "5323141fae0bc4454e88adcd86533c3f1521e0d1202faea184a6ef24678c03eb"
       },
       {
         "frame": 2,
@@ -112,18 +112,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          56,
+          58,
           64,
-          136,
+          137,
           187
         ],
-        "sha256": "5b4c40fe6e85647493b496e60599d272fe1ae3dc70f6e8b36894c1057b4e8230",
-        "nativeSha256": "b93ac7d5b796977780511ccc52b1b74aee1835eba5183ebce317bc481b362e9a"
+        "sha256": "eac4957c2a5d1d4a0dc9003a7664fe038ee2858f9c49cff18e9534249e33d087",
+        "nativeSha256": "66c081caf72a3f98826b93bfeceee661a471164e1a38143f8dd2c3ab20055592"
       },
       {
         "frame": 3,
         "phase": "Contact L",
-        "groundYNative": 256,
+        "groundYNative": 248,
         "file": "Sprites/Iris_HDPixel_45deg_run_e_f3.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f3_256x288.png",
         "width": 512,
@@ -143,18 +143,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          58,
+          53,
           68,
-          135,
-          188
+          147,
+          180
         ],
-        "sha256": "77f0acde5f37bdcf2f2e4f6038b2d6af854a1acb20b7add94436eb0c12c5699c",
-        "nativeSha256": "ee9d8c3dfc794df48ade5073e943a5a57f86c4fb68d8064b11be413ba27d2b15"
+        "sha256": "b73bfb3ad87d60d8734b9670b1613f3280b726e2084a8882409add4f57877e8e",
+        "nativeSha256": "f710819dbe6121584ef018256a4f71631313073f31cfd09d019ddf80e5e3077c"
       },
       {
         "frame": 4,
         "phase": "Down L",
-        "groundYNative": 256,
+        "groundYNative": 248,
         "file": "Sprites/Iris_HDPixel_45deg_run_e_f4.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f4_256x288.png",
         "width": 512,
@@ -174,18 +174,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          64,
+          60,
           71,
-          98,
-          185
+          112,
+          177
         ],
-        "sha256": "983001c0c8d99b281ac46e54d329ea0bdab5ac85f107b846baa6dd098fbb7198",
-        "nativeSha256": "ff0b0677362a0aa89c8506f33fefbd114c308a60c352115abb9f3e78e2fead43"
+        "sha256": "38313c02987d6ba70313c6a1c98e08805b3aeae037c1a1e5bb607d0e53923048",
+        "nativeSha256": "753d89b1ff74a3fee95d6dd6327499c3a28a3abb29bbb071d464f5f854b792c4"
       },
       {
         "frame": 5,
         "phase": "Push-Off L",
-        "groundYNative": 251,
+        "groundYNative": 243,
         "file": "Sprites/Iris_HDPixel_45deg_run_e_f5.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f5_256x288.png",
         "width": 512,
@@ -205,13 +205,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          58,
+          61,
           64,
-          114,
-          187
+          121,
+          179
         ],
-        "sha256": "3889d2e00151c5c645341d038b543b35aa864af5156fab0f44eee8d89438f6f1",
-        "nativeSha256": "fd99730f440a16d8d8800d35094ed594807c712e033c57a8453d224ff5f6b694"
+        "sha256": "1407a6f10941687cdc1489f2c45a930f26f801f6d0daccf4ffdbae245b1467a4",
+        "nativeSha256": "1a8acd56be2297453f8345dfa11b2e8d8d45b1a03b9f412930ca0d2190e69017"
       }
     ],
     "w": [
@@ -238,13 +238,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          56,
+          61,
           68,
-          137,
+          139,
           188
         ],
-        "sha256": "7b79dfb20536849b16cadcb033b81a1a1963ca5e96438e8f9cc1b329684245f9",
-        "nativeSha256": "6eb78ec5d10660738fc99e7dfb0a95741e7628214aa5c7d53fe159a3e3eea85e"
+        "sha256": "d239bd5f745f6d84d60c1f82e80c065667a7fbf99c0d7b6b3f610b2ab2b5d600",
+        "nativeSha256": "35d41fa0f34f9c191eed6cb3bb42f307b4d38c2997d5f7b1eb512656886f57fb"
       },
       {
         "frame": 1,
@@ -269,13 +269,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          92,
+          84,
           71,
-          107,
+          114,
           185
         ],
-        "sha256": "5e966bbb8b299e65166f984df3fc49b84e207cfa82cf8f2c0e905267995915aa",
-        "nativeSha256": "33770c4e91195f5a8f45c3f784f6474127773cc5a2016cfb455dfa9e7525c6d8"
+        "sha256": "773c36153406bd79021f1baf54dd30e658b30ac0b61afc3ff6036ddea9a32108",
+        "nativeSha256": "e429c870221c09f3d7ce5d29feaf18021f841bff46194fcbbf25ad69dafeff22"
       },
       {
         "frame": 2,
@@ -300,18 +300,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          68,
+          61,
           64,
-          136,
+          138,
           187
         ],
-        "sha256": "1269d23b25b0d6f283e6e28ea9bfc59cdadbeca4179354c4b89d54408e67429a",
-        "nativeSha256": "21d94cf949be4df83377308f5bcc91091450c0dc99a198fe25f3c6cfd147e7e9"
+        "sha256": "38dd94ac8ecf243a393af51cba1e43f69a6ac2653af8a9588d7a5a7fbe46219b",
+        "nativeSha256": "e0cb70065e6b1b7c2ade50af2440f21354e84f54294ce38eac932ca3f108678c"
       },
       {
         "frame": 3,
         "phase": "Contact R",
-        "groundYNative": 256,
+        "groundYNative": 248,
         "file": "Sprites/Iris_HDPixel_45deg_run_w_f3.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f3_256x288.png",
         "width": 512,
@@ -331,18 +331,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          59,
+          58,
           68,
-          139,
-          188
+          146,
+          180
         ],
-        "sha256": "fca019b9120001a41e7dce408c1a78df75a2c8f40ab25bf6ac5edf5b01b83393",
-        "nativeSha256": "0f4585373038b9fb549878c74f3ff8d7aede106838d007dba96af37bc34e0b0e"
+        "sha256": "64cfb680d19e995a34d7ecfdb525cec73c9c529aeacb5eb316a5ce71b9ea27b9",
+        "nativeSha256": "a1d11b1456f77b591472b46ce7d2db0723dbba8d9fd8a53c3db7616784e8bb6a"
       },
       {
         "frame": 4,
         "phase": "Down R",
-        "groundYNative": 256,
+        "groundYNative": 248,
         "file": "Sprites/Iris_HDPixel_45deg_run_w_f4.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f4_256x288.png",
         "width": 512,
@@ -362,18 +362,18 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          93,
+          85,
           71,
-          106,
-          185
+          112,
+          177
         ],
-        "sha256": "d2f394af69ad1e662e5e4a083600e20796546180108db4d5800a036e9f68c2bf",
-        "nativeSha256": "471704c766e168aa388dfaa871063c943654cf3b28b7677b82813918d95c212b"
+        "sha256": "b2bec747854002a588be7d00567de2b198bc0be6f6aa791478f3838a1640ff1f",
+        "nativeSha256": "5fb122c718acfd007cae656d81193f32cbdf847699546530afa20b5050679ca2"
       },
       {
         "frame": 5,
         "phase": "Push-Off R",
-        "groundYNative": 251,
+        "groundYNative": 243,
         "file": "Sprites/Iris_HDPixel_45deg_run_w_f5.png",
         "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f5_256x288.png",
         "width": 512,
@@ -393,13 +393,13 @@
           0.111111
         ],
         "nativeInkBoundsPx": [
-          88,
+          75,
           64,
-          111,
-          187
+          121,
+          179
         ],
-        "sha256": "c98c39dca37397144550ae0e3c9572d989482a5d01a18264162c91be91fe3192",
-        "nativeSha256": "31ad3ae087fffffa61320e48c64651e34a9cf214c48506c4efd93f40e07a29a3"
+        "sha256": "584dac6cf95fe64524ef23164543162fb3eef7a46bc8a81597690659fd00b4a5",
+        "nativeSha256": "42d5d351cca525c455c3f1e08635a6e6a965688a00a237d03e9cc7f11bf02e7d"
       }
     ]
   }
