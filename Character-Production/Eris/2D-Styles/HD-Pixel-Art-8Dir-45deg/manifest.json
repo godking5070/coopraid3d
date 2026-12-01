@@ -5,9 +5,10 @@
   "camera": "45° Top-Down RPG View (8 Directions)",
   "pixelArt": true,
   "filterMode": "Point",
-  "styleMaster": "../Ingame-Concepts-5Styles/Sprites/03-hd-pixel-art.png",
-  "styleMasterNative": "../Ingame-Concepts-5Styles/Sprites/03-hd-pixel-art-256x288.png",
-  "styleMasterDirection": "se",
+  "styleMaster": "Sprites/Iris_HDPixel_45deg_sw.png",
+  "styleMasterNative": "Native-256x288/Iris_HDPixel_45deg_sw_256x288.png",
+  "styleMasterDirection": "sw",
+  "originalConcept03": "../Ingame-Concepts-5Styles/Sprites/03-hd-pixel-art.png",
   "referenceIllustration": "../../Texturing/Reference/Iris_Concept_UserReference.png",
   "arenaReference": "../../../../ConceptArt/RaidVisualTests/StoneGuardianArena.png",
   "bossReference": "../../../../ConceptArt/RaidVisualTests/StoneGuardian.png",
@@ -27,7 +28,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "4c5c7f5624c48d7a5d0ee7d611e0a211e1065771c6175b6288f3d3a86baa69c0"
+    "sha256": "0a3e4c5489c19efa53b5e7079350dc37ef732cf47776114d2c1b64106a866c2b"
   },
   "nativeSheet": {
     "file": "Iris_HDPixel_45deg_8Dir_1024x576_Native.png",
@@ -45,7 +46,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "02b3b050268156de9e6522ffa1ace3dbd48b6d79616145f0718db01527df56d7"
+    "sha256": "f7a1efecb783eb8cf4c33686b61d6afd119105eef11ff68757a34c91153dfbd8"
   },
   "directions": [
     {
@@ -74,26 +75,26 @@
         0.111111
       ],
       "inkBoundsPx": [
-        152,
+        154,
         130,
-        210,
+        212,
         382
       ],
       "nativeInkBoundsPx": [
-        76,
+        77,
         65,
-        105,
+        106,
         191
       ],
-      "transparentFraction": 0.8353,
-      "sha256": "50c0cc228dcc11eb0b74e77d97674172208d251d7e78046e5cca0c3b27729223",
-      "nativeSha256": "e965ae4ced6dfc2260c94fcab01fef1f601da97c9654fb46d9764cdccc4ccbf2"
+      "transparentFraction": 0.8303,
+      "sha256": "4c1950899d4d8729908cc586f68e8691ac873330c6d118720a4c6835238a6d32",
+      "nativeSha256": "2026ab407dca5c149210e5d7eaac47ad09b00342dd9838fc6a404e975422882a"
     },
     {
       "index": 1,
       "code": "se",
       "arrow": "↘",
-      "label": "우전방 (원안)",
+      "label": "우전방",
       "file": "Sprites/Iris_HDPixel_45deg_se.png",
       "nativeFile": "Native-256x288/Iris_HDPixel_45deg_se_256x288.png",
       "sheetCol": 1,
@@ -115,20 +116,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        144,
+        140,
         130,
         202,
         382
       ],
       "nativeInkBoundsPx": [
-        72,
+        70,
         65,
         101,
         191
       ],
       "transparentFraction": 0.8422,
-      "sha256": "280b680c1616565f2a90c17715ee0178d7b49abddbc7a947793278cd9ed145b2",
-      "nativeSha256": "d7da9ce6a0b1808a8b39cc95ca1b1b86c9c320321f3ddc3bd004f3f1bd143861"
+      "sha256": "5b921400208b9c0f8f18de00eb8a7dffd34b4ebc9b9ecfb47e2666fc7aeaf54c",
+      "nativeSha256": "a0c9e0e9d56ff30b11d439d3aa0ea3d09d41016c84d5b88f95b5c98744511c2a"
     },
     {
       "index": 2,
@@ -156,20 +157,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        136,
+        144,
         130,
-        172,
+        170,
         382
       ],
       "nativeInkBoundsPx": [
-        68,
+        72,
         65,
-        86,
+        85,
         191
       ],
-      "transparentFraction": 0.8587,
-      "sha256": "9f444272993084c285eb35c8ccfd18e2d528d956bfa78a20ba6a812e07f0ddaf",
-      "nativeSha256": "77c21f481be6697b987976370b03af4e5c224314d5720fbe04df1acdb6921868"
+      "transparentFraction": 0.8614,
+      "sha256": "4e17cd979c3a82a012ad1c4755f0bac1e32a711b126f56c0f4240daf1551c0f8",
+      "nativeSha256": "ef34c858837d6321aee4094eb64e362de4ce44089c5d22f603f98b1a95abd0ed"
     },
     {
       "index": 3,
@@ -197,20 +198,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        162,
+        136,
         130,
-        180,
+        206,
         382
       ],
       "nativeInkBoundsPx": [
-        81,
+        68,
         65,
-        90,
+        103,
         191
       ],
-      "transparentFraction": 0.8522,
-      "sha256": "976f897e692d14af3c1b97972a5b4b25d033e880ae14bac6ec612b46d866b221",
-      "nativeSha256": "441b7af398a9699e64261ed8127047102bc7895e45c85060b899391744d8a7be"
+      "transparentFraction": 0.8326,
+      "sha256": "5502658f143d7df45555da690987a6bb36950a26109da29819202ed5c9497568",
+      "nativeSha256": "cbf6f020be927d5ef8ae5d1bed0307c0332b4dc270d55fda17d7d5fc73f1d6ea"
     },
     {
       "index": 4,
@@ -238,20 +239,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        160,
+        156,
         130,
-        192,
+        198,
         382
       ],
       "nativeInkBoundsPx": [
-        80,
+        78,
         65,
-        96,
+        99,
         191
       ],
-      "transparentFraction": 0.8364,
-      "sha256": "c53c70d84b1a517cebe196745fb30d073edc231cf5c555a7ba696fd3dc11f08b",
-      "nativeSha256": "4110182275ab0703cf511ee22b4d5641deaba8d8ce6a5034c5ae675209fe6254"
+      "transparentFraction": 0.8307,
+      "sha256": "9734f316dc11fa76c55d4d0fd5ad8e593c412c74628217ce6537473505893756",
+      "nativeSha256": "0a47eacea46a6655fbd0a3ac24eff3b62b86d92c055190283264d86297fd5c8e"
     },
     {
       "index": 5,
@@ -279,20 +280,20 @@
         0.111111
       ],
       "inkBoundsPx": [
-        184,
+        180,
         130,
-        192,
+        186,
         382
       ],
       "nativeInkBoundsPx": [
-        92,
+        90,
         65,
-        96,
+        93,
         191
       ],
-      "transparentFraction": 0.8449,
-      "sha256": "970b164491795fef9775d29c5f32cce45569ca077eec4215ef888a948663336c",
-      "nativeSha256": "b11e901562da16a125d804c7324ea22792c1924d1aa5bdf962d57ffa38e8321a"
+      "transparentFraction": 0.8488,
+      "sha256": "f30b412f41c74e99ea6e20f9817092282b42e133b325d6585297cd4665001d78",
+      "nativeSha256": "102d0db021c55d9014f57ddcf13604a59ca29eae1331502e1c7da92d2bb23a2c"
     },
     {
       "index": 6,
@@ -320,26 +321,26 @@
         0.111111
       ],
       "inkBoundsPx": [
-        204,
+        196,
         130,
-        174,
+        166,
         382
       ],
       "nativeInkBoundsPx": [
-        102,
+        98,
         65,
-        87,
+        83,
         191
       ],
-      "transparentFraction": 0.8577,
-      "sha256": "732a6fed2bccba9f23b7be19c627be1fe50de38cc8e66dfd4f031a3bf683ead2",
-      "nativeSha256": "3ff974d8f40445f28d7b36c403a59a02fb3fd05ce4e8a3af90cb10ba293003a0"
+      "transparentFraction": 0.8634,
+      "sha256": "d3163407604480e70147a80ceaf61dd3fc2aceb43ac9d362bb9d92ea0cacbb49",
+      "nativeSha256": "1f8c9d89a503c21642c644e55b9efdfe4193e961967337854895b2b42144c8ca"
     },
     {
       "index": 7,
       "code": "sw",
       "arrow": "↙",
-      "label": "좌전방",
+      "label": "좌전방 (기준)",
       "file": "Sprites/Iris_HDPixel_45deg_sw.png",
       "nativeFile": "Native-256x288/Iris_HDPixel_45deg_sw_256x288.png",
       "sheetCol": 3,
