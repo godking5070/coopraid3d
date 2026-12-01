@@ -1,0 +1,153 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "purpose": "45° Top-Down Raid View Direction Exploration (5 Concepts · Pure 2D)",
+  "direction": "SW (좌전방 3/4)",
+  "cellWidth": 512,
+  "cellHeight": 576,
+  "pivotPx": [
+    256,
+    512
+  ],
+  "unityNormalizedPivot": [
+    0.5,
+    0.111111
+  ],
+  "concepts": [
+    {
+      "id": "01",
+      "slug": "01-highsd-hdpixel-45deg",
+      "title": "01. 하이-SD HD 픽셀아트",
+      "ratio": "2.0등신 · 45° 고부감 SD",
+      "refFeel": "가디언 테일즈 / 젤다 감성",
+      "bestFor": "45~50° 카메라 최적 가독성 · 도트 애니메이션 용이",
+      "filterMode": "Point",
+      "file": "Sprites/01-highsd-hdpixel-45deg.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        138,
+        118,
+        238,
+        394
+      ],
+      "sha256": "394e87b2dda97fd5121a88cd394bf1c0d712a300e21ee06ca41c1e3e20d554a0"
+    },
+    {
+      "id": "02",
+      "slug": "02-isometric-arpg-45deg",
+      "title": "02. 아이소메트릭 액션 2D",
+      "ratio": "3.2등신 · 45° 다이내믹 2D",
+      "refFeel": "하데스 / 배스천 감성",
+      "bestFor": "강렬한 레이드 전투 실루엣 · 비-SD 성인/히어로 감각",
+      "filterMode": "Bilinear",
+      "file": "Sprites/02-isometric-arpg-45deg.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        124,
+        82,
+        264,
+        430
+      ],
+      "sha256": "6d14e65a26f06b79d56d6bc96ca615632063bb52010be1405fb3e996295524e7"
+    },
+    {
+      "id": "03",
+      "slug": "03-gouache-painterly-45deg",
+      "title": "03. 핸드페인팅 구아슈 45°",
+      "ratio": "2.5등신 · 무외곽선 회화 2D",
+      "refFeel": "동화 수채·구아슈 회화",
+      "bestFor": "전장 원화(StoneGuardianArena)와 최고 수준의 화풍 조화",
+      "filterMode": "Bilinear",
+      "file": "Sprites/03-gouache-painterly-45deg.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        132,
+        96,
+        249,
+        416
+      ],
+      "sha256": "f899246c8f6d603d6603f99abb58c31007e14125e1f3cfd2744d5c8d768a7ec4"
+    },
+    {
+      "id": "04",
+      "slug": "04-anime-cel-spine2d-45deg",
+      "title": "04. 애니 셀쉐이딩 (Spine 2D)",
+      "ratio": "2.8등신 · 클린 셀 2D",
+      "refFeel": "모던 2D 액션 RPG / Spine 리깅",
+      "bestFor": "Spine 2D 스켈레탈 리깅·파츠 분리 애니메이션 최고 효율",
+      "filterMode": "Bilinear",
+      "file": "Sprites/04-anime-cel-spine2d-45deg.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        126,
+        92,
+        261,
+        420
+      ],
+      "sha256": "977b1e11154c4a539104c550886b67c6d4a583b5a3d78932ee7e0d6b99d90339"
+    },
+    {
+      "id": "05",
+      "slug": "05-tactical-isometric-pixel-45deg",
+      "title": "05. 택틱스 아이소메트릭 픽셀",
+      "ratio": "2.3등신 · 45° HD-2D 픽셀",
+      "refFeel": "FFT / 트라이앵글 스트래티지 감성",
+      "bestFor": "진중한 다크 판타지 레이드 감성 + 정통 아이소메트릭 도트",
+      "filterMode": "Point",
+      "file": "Sprites/05-tactical-isometric-pixel-45deg.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        144,
+        98,
+        226,
+        414
+      ],
+      "sha256": "82e34c6836a37699d24983c8f0a91cd1b6cad8c75dbab7bb1f6097d331a24cdc"
+    }
+  ]
+}
