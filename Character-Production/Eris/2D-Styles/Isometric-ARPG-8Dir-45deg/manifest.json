@@ -1,0 +1,214 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "style": "02. 아이소메트릭 액션 2D (3.2등신 · 45° 고부감 · SW 마스터 통일)",
+  "filterMode": "Bilinear",
+  "sheet": {
+    "file": "Iris_IsoARPG_45deg_8Dir.png",
+    "columns": 4,
+    "rows": 2,
+    "order": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "cellWidth": 512,
+    "cellHeight": 576,
+    "unityNormalizedPivot": [
+      0.5,
+      0.111111
+    ],
+    "sha256": "4c0eab83c9727a823fe2307af063910b82297096f1c93e169cba392fca770c13"
+  },
+  "directions": {
+    "s": {
+      "label": "↓ 정면 (S)",
+      "file": "Sprites/Iris_IsoARPG_45deg_s.png",
+      "sheetCol": 0,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        122,
+        87,
+        268,
+        425
+      ],
+      "sha256": "144b5a5d91abdffb0ebd2e978c5b74274cce9531191f9ebaf1edc09eec4aae4a"
+    },
+    "se": {
+      "label": "↘ 우전방 (SE)",
+      "file": "Sprites/Iris_IsoARPG_45deg_se.png",
+      "sheetCol": 1,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        112,
+        82,
+        269,
+        430
+      ],
+      "sha256": "959d5bc1dfff06d04046ca62801c6d666b49447205c82cf3495745b8c995ae42"
+    },
+    "e": {
+      "label": "→ 우측 (E)",
+      "file": "Sprites/Iris_IsoARPG_45deg_e.png",
+      "sheetCol": 2,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        144,
+        90,
+        211,
+        422
+      ],
+      "sha256": "1ac06ff6ec04f9dbf7764c84e4ca8194fcb20c890e54f450eee32b2fa10a1144"
+    },
+    "ne": {
+      "label": "↗ 우후방 (NE)",
+      "file": "Sprites/Iris_IsoARPG_45deg_ne.png",
+      "sheetCol": 3,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        131,
+        88,
+        256,
+        424
+      ],
+      "sha256": "594fe7d5b4181c68a6d32c9547cd12f1a66edd671d2f91bb6a224aace044541f"
+    },
+    "n": {
+      "label": "↑ 후면 (N)",
+      "file": "Sprites/Iris_IsoARPG_45deg_n.png",
+      "sheetCol": 0,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        130,
+        90,
+        247,
+        422
+      ],
+      "sha256": "5fae5951abb5c82662f80abc367c2ac900dfd38a2e458cc030aba602bb0687b0"
+    },
+    "nw": {
+      "label": "↖ 좌후방 (NW)",
+      "file": "Sprites/Iris_IsoARPG_45deg_nw.png",
+      "sheetCol": 1,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        142,
+        88,
+        231,
+        424
+      ],
+      "sha256": "3df8dbc4e6b8c6f108787ef4b73085de0bd46d66f0134190e049a8b0cdc49b6f"
+    },
+    "w": {
+      "label": "← 좌측 (W)",
+      "file": "Sprites/Iris_IsoARPG_45deg_w.png",
+      "sheetCol": 2,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        152,
+        91,
+        236,
+        421
+      ],
+      "sha256": "831a82aba8c65ba7fd41f6905dec22974b76736264de7326d3194bc4d6a8d84b"
+    },
+    "sw": {
+      "label": "↙ 좌전방 (SW·기준)",
+      "file": "Sprites/Iris_IsoARPG_45deg_sw.png",
+      "sheetCol": 3,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        124,
+        82,
+        264,
+        430
+      ],
+      "sha256": "6d14e65a26f06b79d56d6bc96ca615632063bb52010be1405fb3e996295524e7"
+    }
+  }
+}
