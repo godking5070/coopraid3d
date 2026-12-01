@@ -1,0 +1,406 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "animation": "Sideways Run (E → / W ← · 6-Frame Loop)",
+  "style": "03. 모던 HD 픽셀아트 (SW 마스터 통일 · 45° Top-Down)",
+  "fpsRecommended": 10,
+  "filterMode": "Point",
+  "combinedSheet": {
+    "file": "Iris_HDPixel_45deg_Run_EW_6f.png",
+    "nativeFile": "Iris_HDPixel_45deg_Run_EW_6f_Native.png",
+    "columns": 6,
+    "rows": 2,
+    "rowOrder": [
+      "e",
+      "w"
+    ],
+    "cellWidth": 512,
+    "cellHeight": 576,
+    "nativeCellWidth": 256,
+    "nativeCellHeight": 288,
+    "unityNormalizedPivot": [
+      0.5,
+      0.111111
+    ],
+    "sha256": "d963f3b47b0fd83cd7a5d93e94dcb9ae520e07c1e87ae316e29a0222a4a009c9",
+    "nativeSha256": "8e4f3f90042b5af0348a6e323601f828ccc0cbe980f7f604f3d9427413f250e3"
+  },
+  "directions": {
+    "e": [
+      {
+        "frame": 0,
+        "phase": "Contact R",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f0.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f0_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          56,
+          68,
+          130,
+          188
+        ],
+        "sha256": "3d5c0cd6a048fb155e38954169662d6407c0e97016cc7123f50832756c61e076",
+        "nativeSha256": "d597a133f35f13cc8c466202bb718a6ff0cda513747316525dfa310756506a13"
+      },
+      {
+        "frame": 1,
+        "phase": "Down R",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f1.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f1_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          70,
+          71,
+          102,
+          185
+        ],
+        "sha256": "028d6f076c1dec26a353ae1d1624675a0a44a15621301e9b9e8c73f0ce7f3ec9",
+        "nativeSha256": "1e15b8a9745c1af77619f7c81c690a00c48d3ea30a0928b02efec42942b3f4fe"
+      },
+      {
+        "frame": 2,
+        "phase": "Push-Off R",
+        "groundYNative": 251,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f2.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f2_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          64,
+          64,
+          129,
+          187
+        ],
+        "sha256": "f3b5b0366eba75fd4678d5a05f7ae382a63b5ffad0896db1e2fc947c66f3c520",
+        "nativeSha256": "21a9629e7e3d95debfd3181147ace1561f089dfad5e6137d1b58e8552e4f479b"
+      },
+      {
+        "frame": 3,
+        "phase": "Contact L",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f3.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f3_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          58,
+          68,
+          135,
+          188
+        ],
+        "sha256": "77e381511ba51e6de4d8ab3f3c190744ae22ab13a2fe444120c30c3d0711a6c2",
+        "nativeSha256": "be39f4c93e1986da6d8822c021199aa3201e5bfa7871da8a9972c996f0b41aad"
+      },
+      {
+        "frame": 4,
+        "phase": "Down L",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f4.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f4_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          65,
+          71,
+          97,
+          185
+        ],
+        "sha256": "074e5159fe572b1366b403fa8d247963f77e2bbc15701a088d4fcf9ad29e8cf0",
+        "nativeSha256": "dddaae1b1cb4bc72d3fd80cf6a71a15c5cca17eb21b2fa76fca38816e71874e2"
+      },
+      {
+        "frame": 5,
+        "phase": "Push-Off L",
+        "groundYNative": 251,
+        "file": "Sprites/Iris_HDPixel_45deg_run_e_f5.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_e_f5_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          58,
+          64,
+          126,
+          187
+        ],
+        "sha256": "a8dae60bce4e81aff727d5047a5728c41866f4aefb4aaa8d0186a301ed5eedb1",
+        "nativeSha256": "c53b5d1efe67ef621123ddc0fa8244fcbdc58efda13141371c7e337396dee3b9"
+      }
+    ],
+    "w": [
+      {
+        "frame": 0,
+        "phase": "Contact L",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f0.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f0_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          56,
+          68,
+          137,
+          188
+        ],
+        "sha256": "13bc2fb00c6990b075519fd5ca1e9a8462186e509c4302b3d327a95c3408f0c0",
+        "nativeSha256": "2632b5bffa6dcef396d149a41737fd57bcc0674751f5992a2f5983c1260700ce"
+      },
+      {
+        "frame": 1,
+        "phase": "Down L",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f1.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f1_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          85,
+          71,
+          108,
+          185
+        ],
+        "sha256": "a1d3b7ba4f772f79014fe5000210e499d66b8e22d098d6602816d487d773d9bd",
+        "nativeSha256": "7ed6fabc6530b4185197905da3533e30916fbd246d17d7ba36bfe6e7374dd7f5"
+      },
+      {
+        "frame": 2,
+        "phase": "Push-Off L",
+        "groundYNative": 251,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f2.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f2_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          76,
+          64,
+          128,
+          187
+        ],
+        "sha256": "27a47deb5ac509797e6dcb4419653d2662b848fa7cff99f0e852139f998c2f7e",
+        "nativeSha256": "0cba66ad16b7f367dbe2be4543c18479c36bb05cb727fc59b10639a5446df3e9"
+      },
+      {
+        "frame": 3,
+        "phase": "Contact R",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f3.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f3_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          59,
+          68,
+          139,
+          188
+        ],
+        "sha256": "84e47b5995283c7df8706c1516f78269be4bcb332b31b45a6bc9bf4326aec88b",
+        "nativeSha256": "e4222214ce2df5cb60160859bf498604447f890564bbc9d5f2bcacb68ee766f1"
+      },
+      {
+        "frame": 4,
+        "phase": "Down R",
+        "groundYNative": 256,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f4.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f4_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          93,
+          71,
+          106,
+          185
+        ],
+        "sha256": "dbe98811c47e9e073caa4e1c35a8a4f14d9cb2c16d01c6b15e87497befb6931a",
+        "nativeSha256": "5ec6b0aa57824f5373f2106df7768c8a1fd67881dafc474a29cb0a87ef31533b"
+      },
+      {
+        "frame": 5,
+        "phase": "Push-Off R",
+        "groundYNative": 251,
+        "file": "Sprites/Iris_HDPixel_45deg_run_w_f5.png",
+        "nativeFile": "Native-256x288/Iris_HDPixel_45deg_run_w_f5_256x288.png",
+        "width": 512,
+        "height": 576,
+        "pivotPx": [
+          256,
+          512
+        ],
+        "nativeWidth": 256,
+        "nativeHeight": 288,
+        "nativePivotPx": [
+          128,
+          256
+        ],
+        "unityNormalizedPivot": [
+          0.5,
+          0.111111
+        ],
+        "nativeInkBoundsPx": [
+          72,
+          64,
+          125,
+          187
+        ],
+        "sha256": "e640d13684f2c622c6d008fc2575a7f582538d81d691e2cbfefedbb8757ae3a1",
+        "nativeSha256": "b4c237ebbd366ac3fe04ff09e42dffee826e274c2a5f7b3ab3d524e78b950ce4"
+      }
+    ]
+  }
+}
