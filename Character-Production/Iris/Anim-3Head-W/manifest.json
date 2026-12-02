@@ -10,7 +10,7 @@
     256,
     512
   ],
-  "route": "host_image Concept 04 full-pose drawn anime Run keyframes (Option B, border-flood soft-matte keyed & head-scale normalized)",
+  "route": "host_image Concept 04 pose-blueprint-locked continuous 8f drawn anime Run (A_00_03 + B_04_07)",
   "actions": {
     "idle_w": {
       "frames": 4,
@@ -49,10 +49,10 @@
         "4": "step_r"
       },
       "strip": "Iris_3Head_W_Run_8f.png",
-      "strip_sha256": "195542a1fbc6b1d60506e73443592f8854115f13386cbefa1d0bca17c6384484",
+      "strip_sha256": "3b10ebd8bb3835ecc4b4fdc62b9ff08396a603342748896330c125b7695a066d",
       "gif": "Preview-Run.gif",
       "audit_closeup": "Preview-Run-8f-Closeup-Audit.png",
-      "revision": "v4-optionB-full-drawn-8f-run"
+      "revision": "v5-pose-locked-continuous-8f-run"
     }
   }
 }
