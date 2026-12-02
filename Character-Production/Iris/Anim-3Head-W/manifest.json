@@ -44,7 +44,7 @@
         "2": "step_r"
       },
       "strip": "Iris_3Head_W_Run_4f.png",
-      "strip_sha256": "7cc54c8ea47af7b82753e75a96fa4d54bc5ed8d17e1b6b052135235dc79b2920",
+      "strip_sha256": "1c8d86c91c45e16436edf8da45548c8d5ea2a4855f57929304ca273bd34b4350",
       "gif": "Preview-Run.gif",
       "matte_qa": [
         {

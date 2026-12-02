@@ -31,9 +31,9 @@
       "status": "pass",
       "value": {
         "0": null,
-        "1": 0.93,
+        "1": 0.89,
         "2": 1.0,
-        "3": 1.25
+        "3": 1.27
       },
       "threshold": 1.5,
       "frames": [],
@@ -101,21 +101,21 @@
               1,
               3
             ],
-            "iou_best_shift": 0.7614
+            "iou_best_shift": 0.7713
           }
         ],
-        "adjacent_iou_median": 0.7156,
-        "half_cycle_iou_median": 0.826
+        "adjacent_iou_median": 0.7092,
+        "half_cycle_iou_median": 0.8309
       },
       "fix": null
     },
     {
       "id": "torso_drift",
       "status": "warn",
-      "value": 5.02,
+      "value": 5.24,
       "threshold": 2.0,
       "method": "trunk",
-      "median_x": 242.6,
+      "median_x": 242.0,
       "note": "range of the torso x in game px; scale_frames --root-lock torso-x removes it"
     },
     {
@@ -131,7 +131,7 @@
     {
       "id": "seam",
       "status": "pass",
-      "value": 1.11,
+      "value": 1.12,
       "threshold": 1.5,
       "transitions": [],
       "note": "largest frame-to-frame change over the median step; review these joins first"
@@ -140,15 +140,15 @@
   "inputs": [
     {
       "path": "../../Iris_3Head_W_Run_4f.png",
-      "sha256": "7cc54c8ea47af7b82753e75a96fa4d54bc5ed8d17e1b6b052135235dc79b2920",
-      "bytes": 538622
+      "sha256": "1c8d86c91c45e16436edf8da45548c8d5ea2a4855f57929304ca273bd34b4350",
+      "bytes": 534379
     }
   ],
   "outputs": [
     {
       "path": "frames-review.png",
-      "sha256": "f44e636304ea141ad5d5dd81c65c4ef76ea65dca39854abe79ee9a0766cb6611",
-      "bytes": 60582
+      "sha256": "558b38babfe9278eaa791dd6b0bb32ce14ba0253416e46de90cc034b9ab56c04",
+      "bytes": 60136
     }
   ],
   "tool": {
@@ -161,7 +161,7 @@
   },
   "input": {
     "sheet": {
-      "sha256": "7cc54c8ea47af7b82753e75a96fa4d54bc5ed8d17e1b6b052135235dc79b2920",
+      "sha256": "1c8d86c91c45e16436edf8da45548c8d5ea2a4855f57929304ca273bd34b4350",
       "size": [
         2048,
         576
@@ -257,7 +257,7 @@
           222
         ]
       },
-      "colour_l1_to_median": 0.0721,
+      "colour_l1_to_median": 0.0702,
       "phase": {
         "label": "flight",
         "clearance_game_px": 10.0,
@@ -281,42 +281,42 @@
       "frame": 1,
       "row": 0,
       "bbox": [
-        156,
+        159,
         74,
-        353,
+        351,
         520
       ],
       "height_px": 446,
-      "width_px": 197,
-      "solid_px": 46939,
+      "width_px": 192,
+      "solid_px": 46208,
       "ground": 520,
       "head": {
         "head_ratio": 1.0,
         "scale": 1.0,
-        "residual": 19.8,
-        "residual_over_median": 0.93,
+        "residual": 18.83,
+        "residual_over_median": 0.89,
         "template": false,
         "head_box": [
-          162,
+          159,
           74,
-          351,
+          349,
           230
         ]
       },
-      "colour_l1_to_median": 0.1556,
+      "colour_l1_to_median": 0.1469,
       "phase": {
         "label": "narrow",
         "clearance_game_px": 1.0,
-        "stride_ratio": 0.276
+        "stride_ratio": 0.28
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": 0.0017,
-        "separation_game_px": 27.1,
+        "front_minus_back_L": 0.0008,
+        "separation_game_px": 27.18,
         "lead": "unclear",
         "reason": "feet less than 46.3 game px apart"
       },
-      "torso_x": 240.8,
+      "torso_x": 239.2,
       "torso_method": "trunk",
       "cell": [
         0,
@@ -350,7 +350,7 @@
           222
         ]
       },
-      "colour_l1_to_median": 0.0648,
+      "colour_l1_to_median": 0.069,
       "phase": {
         "label": "flight",
         "clearance_game_px": 10.0,
@@ -374,29 +374,29 @@
       "frame": 3,
       "row": 0,
       "bbox": [
-        147,
+        163,
         75,
-        373,
+        371,
         521
       ],
       "height_px": 446,
-      "width_px": 226,
-      "solid_px": 49299,
+      "width_px": 208,
+      "solid_px": 47733,
       "ground": 521,
       "head": {
         "head_ratio": 1.0,
         "scale": 1.0,
-        "residual": 26.47,
-        "residual_over_median": 1.25,
+        "residual": 26.87,
+        "residual_over_median": 1.27,
         "template": false,
         "head_box": [
-          165,
+          163,
           75,
-          357,
+          355,
           231
         ]
       },
-      "colour_l1_to_median": 0.0763,
+      "colour_l1_to_median": 0.0683,
       "phase": {
         "label": "narrow",
         "clearance_game_px": 0.0,
@@ -404,12 +404,12 @@
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": 0.0025,
-        "separation_game_px": 26.91,
+        "front_minus_back_L": 0.0027,
+        "separation_game_px": 26.9,
         "lead": "unclear",
         "reason": "feet less than 46.3 game px apart"
       },
-      "torso_x": 244.8,
+      "torso_x": 244.2,
       "torso_method": "trunk",
       "cell": [
         0,
@@ -456,60 +456,60 @@
           1,
           3
         ],
-        "iou_best_shift": 0.7614,
+        "iou_best_shift": 0.7713,
         "best_shift_src_px": [
           -5,
           0
         ],
-        "colour_l1": 0.2203
+        "colour_l1": 0.2079
       },
       {
         "pair": [
           2,
           3
         ],
-        "iou_best_shift": 0.7416,
+        "iou_best_shift": 0.7458,
         "best_shift_src_px": [
           0,
           -5
         ],
-        "colour_l1": 0.083
+        "colour_l1": 0.1201
       },
       {
         "pair": [
           0,
           3
         ],
-        "iou_best_shift": 0.7406,
+        "iou_best_shift": 0.7416,
         "best_shift_src_px": [
           -5,
           -5
         ],
-        "colour_l1": 0.1306
+        "colour_l1": 0.0732
       },
       {
         "pair": [
           0,
           1
         ],
-        "iou_best_shift": 0.6906,
+        "iou_best_shift": 0.6769,
         "best_shift_src_px": [
-          0,
+          5,
           -5
         ],
-        "colour_l1": 0.1709
+        "colour_l1": 0.1989
       },
       {
         "pair": [
           1,
           2
         ],
-        "iou_best_shift": 0.6734,
+        "iou_best_shift": 0.6702,
         "best_shift_src_px": [
           -5,
           5
         ],
-        "colour_l1": 0.2034
+        "colour_l1": 0.151
       }
     ],
     "max_shift_src_px": 5
@@ -528,11 +528,11 @@
           1,
           3
         ],
-        "iou_best_shift": 0.7614
+        "iou_best_shift": 0.7713
       }
     ],
-    "adjacent_iou_median": 0.7156,
-    "half_cycle_iou_median": 0.826
+    "adjacent_iou_median": 0.7092,
+    "half_cycle_iou_median": 0.8309
   },
   "alternation": {
     "verdict": "alternates",
@@ -548,7 +548,7 @@
     "unclear": 2
   },
   "torso": {
-    "drift_game_px": 5.02
+    "drift_game_px": 5.24
   },
   "row_baselines": {
     "0": 521
@@ -557,36 +557,36 @@
     {
       "from": 1,
       "to": 2,
-      "mae": 17.78,
-      "over_median": 1.11
+      "mae": 18.29,
+      "over_median": 1.12
     },
     {
       "from": 0,
       "to": 1,
-      "mae": 17.12,
-      "over_median": 1.07
-    },
-    {
-      "from": 3,
-      "to": 0,
-      "mae": 15.02,
-      "over_median": 0.93
+      "mae": 17.92,
+      "over_median": 1.09
     },
     {
       "from": 2,
       "to": 3,
-      "mae": 14.23,
-      "over_median": 0.89
+      "mae": 14.84,
+      "over_median": 0.91
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "mae": 14.37,
+      "over_median": 0.88
     }
   ],
   "seam": {
     "frames": 4,
-    "seam": 15.018747666302849,
-    "adjacent_median": 17.12397229562398,
-    "adjacent_p95": 17.7174088591532,
-    "adjacent_max": 17.78334625510089,
-    "seam_over_median": 0.8770597970507626,
-    "seam_over_p95": 0.8476830774576745,
+    "seam": 14.373475038615705,
+    "adjacent_median": 17.92161813042003,
+    "adjacent_p95": 18.249678196792768,
+    "adjacent_max": 18.28612931527863,
+    "seam_over_median": 0.8020188207346227,
+    "seam_over_p95": 0.7876015611684444,
     "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
   }
 }
