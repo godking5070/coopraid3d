@@ -49,10 +49,10 @@
         "4": "step_r"
       },
       "strip": "Iris_3Head_W_Run_8f.png",
-      "strip_sha256": "3b10ebd8bb3835ecc4b4fdc62b9ff08396a603342748896330c125b7695a066d",
+      "strip_sha256": "42fbc5f62db9c3811a336fddc3727ec2a724fbcaa76e59f423077e4ba60c2202",
       "gif": "Preview-Run.gif",
       "audit_closeup": "Preview-Run-8f-Closeup-Audit.png",
-      "revision": "v5-pose-locked-continuous-8f-run"
+      "revision": "v6-clean-sleeves-06-07-and-locked-heads"
     }
   }
 }
