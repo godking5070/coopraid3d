@@ -45,14 +45,6 @@
     {
       "name": "run_03",
       "file": "Run/Frames/run_03.png"
-    },
-    {
-      "name": "run_04",
-      "file": "Run/Frames/run_04.png"
-    },
-    {
-      "name": "run_05",
-      "file": "Run/Frames/run_05.png"
     }
   ],
   "clips": {
@@ -87,17 +79,13 @@
         "run_00",
         "run_01",
         "run_02",
-        "run_03",
-        "run_04",
-        "run_05"
+        "run_03"
       ],
       "ticks": [
-        6,
-        6,
-        6,
-        6,
-        6,
-        6
+        7,
+        7,
+        7,
+        7
       ],
       "tick_hz": 60,
       "loop_policy": "cycle",
@@ -107,7 +95,7 @@
           "name": "step_l"
         },
         {
-          "at": 3,
+          "at": 2,
           "name": "step_r"
         }
       ],

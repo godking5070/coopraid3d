@@ -15,11 +15,9 @@
       "status": "pass",
       "value": {
         "0": 1.0,
-        "1": 0.98,
+        "1": 1.0,
         "2": 1.0,
-        "3": 1.0,
-        "4": 1.0,
-        "5": 1.0
+        "3": 1.0
       },
       "threshold": [
         0.95,
@@ -33,11 +31,9 @@
       "status": "pass",
       "value": {
         "0": null,
-        "1": 1.0,
-        "2": 1.34,
-        "3": 0.37,
-        "4": 0.9,
-        "5": 1.23
+        "1": 0.93,
+        "2": 1.0,
+        "3": 1.25
       },
       "threshold": 1.5,
       "frames": [],
@@ -55,75 +51,71 @@
       "status": "warn",
       "value": [
         [
-          "contact",
-          "narrow",
-          "flight"
+          "flight",
+          "narrow"
         ],
         [
-          "narrow",
-          "narrow",
-          "flight"
+          "flight",
+          "narrow"
         ]
       ],
       "threshold": null,
       "problems": [
+        "half 0 has no wide-stride contact frame",
         "half 1 has no wide-stride contact frame"
       ],
       "note": "labels from ground clearance and stride width; they cannot judge the pose itself"
     },
     {
       "id": "leg_alternation",
-      "status": "needs-visual-review",
+      "status": "pass",
       "value": [
         "near",
         "unclear",
-        "unclear",
-        "unclear",
-        "unclear",
-        "near"
+        "far",
+        "unclear"
       ],
       "threshold": "lead differs between i and i+n/2",
-      "verdict": "unknown: no pair of half-cycle frames shows a clear NEAR/FAR lead",
-      "pairs": [],
+      "verdict": "alternates",
+      "pairs": [
+        [
+          0,
+          2,
+          false
+        ]
+      ],
       "mode": "auto-luminance",
-      "near_leading": 2,
-      "unclear": 4,
+      "near_leading": 1,
+      "unclear": 2,
       "half_cycle": {
         "pairs": [
           {
             "pair": [
               0,
-              3
+              2
             ],
-            "iou_best_shift": 0.8137
+            "iou_best_shift": 0.8906
           },
           {
             "pair": [
               1,
-              4
+              3
             ],
-            "iou_best_shift": 0.7999
-          },
-          {
-            "pair": [
-              2,
-              5
-            ],
-            "iou_best_shift": 0.7243
+            "iou_best_shift": 0.7614
           }
         ],
-        "adjacent_iou_median": 0.5192,
-        "half_cycle_iou_median": 0.7999
+        "adjacent_iou_median": 0.7156,
+        "half_cycle_iou_median": 0.826
       },
-      "fix": "regenerate frames 3-5 with NEAR and FAR swapped (attach frames 0-2 and the guide)"
+      "fix": null
     },
     {
       "id": "torso_drift",
       "status": "warn",
-      "value": 25.08,
+      "value": 5.02,
       "threshold": 2.0,
       "method": "trunk",
-      "median_x": 252.6,
+      "median_x": 242.6,
       "note": "range of the torso x in game px; scale_frames --root-lock torso-x removes it"
     },
     {
@@ -132,14 +124,14 @@
       "value": 0.0,
       "threshold": 0.5,
       "baselines": {
-        "0": 511
+        "0": 521
       },
       "note": "ground line of each sheet row; scale_frames --row-baseline aligns them"
     },
     {
       "id": "seam",
       "status": "pass",
-      "value": 1.2,
+      "value": 1.11,
       "threshold": 1.5,
       "transitions": [],
       "note": "largest frame-to-frame change over the median step; review these joins first"
@@ -147,16 +139,16 @@
   ],
   "inputs": [
     {
-      "path": "../../Iris_3Head_W_Run_6f.png",
-      "sha256": "f5d8c1f75c3412e5e6eece9bd7b50f65d271e1c9c508a1123aeaaf18dc8557e3",
-      "bytes": 845251
+      "path": "../../Iris_3Head_W_Run_4f.png",
+      "sha256": "7cc54c8ea47af7b82753e75a96fa4d54bc5ed8d17e1b6b052135235dc79b2920",
+      "bytes": 538622
     }
   ],
   "outputs": [
     {
       "path": "frames-review.png",
-      "sha256": "64a4aaf48ba07ebbdec912f02df5ae5518e7246019aebb6aa051a7d7bf153e30",
-      "bytes": 95171
+      "sha256": "f44e636304ea141ad5d5dd81c65c4ef76ea65dca39854abe79ee9a0766cb6611",
+      "bytes": 60582
     }
   ],
   "tool": {
@@ -165,13 +157,13 @@
   },
   "grid": {
     "rows": 1,
-    "cols": 6
+    "cols": 4
   },
   "input": {
     "sheet": {
-      "sha256": "f5d8c1f75c3412e5e6eece9bd7b50f65d271e1c9c508a1123aeaaf18dc8557e3",
+      "sha256": "7cc54c8ea47af7b82753e75a96fa4d54bc5ed8d17e1b6b052135235dc79b2920",
       "size": [
-        3072,
+        2048,
         576
       ],
       "source_mode": "RGBA",
@@ -185,7 +177,7 @@
       "threshold": 127,
       "min_area": 64,
       "attach_radius": 6,
-      "cells_used": 6,
+      "cells_used": 4,
       "unused_cells_px": 0,
       "padding": [
         0,
@@ -213,14 +205,6 @@
         [
           1536,
           0
-        ],
-        [
-          2048,
-          0
-        ],
-        [
-          2560,
-          0
         ]
       ],
       "dropped_px": 0,
@@ -231,7 +215,7 @@
     "cycle": "run",
     "facing": "left",
     "game_pixel": 1.0,
-    "frames_per_row": 6,
+    "frames_per_row": 4,
     "loop": true,
     "alpha_threshold": 127,
     "reference_frame": 0,
@@ -251,15 +235,15 @@
       "frame": 0,
       "row": 0,
       "bbox": [
-        104,
-        69,
-        364,
-        510
+        131,
+        67,
+        378,
+        511
       ],
-      "height_px": 441,
-      "width_px": 260,
-      "solid_px": 53642,
-      "ground": 510,
+      "height_px": 444,
+      "width_px": 247,
+      "solid_px": 48060,
+      "ground": 511,
       "head": {
         "head_ratio": 1.0,
         "scale": 1.0,
@@ -267,270 +251,176 @@
         "residual_over_median": null,
         "template": true,
         "head_box": [
-          151,
-          69,
-          359,
-          223
+          165,
+          67,
+          351,
+          222
         ]
       },
-      "colour_l1_to_median": 0.098,
+      "colour_l1_to_median": 0.0721,
       "phase": {
-        "label": "contact",
-        "clearance_game_px": 1.0,
-        "stride_ratio": 1.0
+        "label": "flight",
+        "clearance_game_px": 10.0,
+        "stride_ratio": 0.968
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": 0.1679,
-        "separation_game_px": 191.62,
+        "front_minus_back_L": 0.1164,
+        "separation_game_px": 181.64,
         "lead": "near"
       },
-      "torso_x": 244.9,
+      "torso_x": 239.8,
       "torso_method": "trunk",
       "cell": [
         0,
         0
       ],
-      "source": "Iris_3Head_W_Run_6f.png"
+      "source": "Iris_3Head_W_Run_4f.png"
     },
     {
       "frame": 1,
       "row": 0,
       "bbox": [
-        135,
-        131,
-        357,
-        511
+        156,
+        74,
+        353,
+        520
       ],
-      "height_px": 380,
-      "width_px": 222,
-      "solid_px": 46325,
-      "ground": 511,
+      "height_px": 446,
+      "width_px": 197,
+      "solid_px": 46939,
+      "ground": 520,
       "head": {
-        "head_ratio": 0.98,
-        "scale": 0.98,
-        "residual": 30.5,
-        "residual_over_median": 1.0,
+        "head_ratio": 1.0,
+        "scale": 1.0,
+        "residual": 19.8,
+        "residual_over_median": 0.93,
         "template": false,
         "head_box": [
-          135,
-          131,
-          347,
-          264
+          162,
+          74,
+          351,
+          230
         ]
       },
-      "colour_l1_to_median": 0.0828,
+      "colour_l1_to_median": 0.1556,
       "phase": {
         "label": "narrow",
-        "clearance_game_px": 0.0,
-        "stride_ratio": 0.257
+        "clearance_game_px": 1.0,
+        "stride_ratio": 0.276
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": 0.0695,
-        "separation_game_px": 25.36,
+        "front_minus_back_L": 0.0017,
+        "separation_game_px": 27.1,
         "lead": "unclear",
-        "reason": "feet less than 47.9 game px apart"
+        "reason": "feet less than 46.3 game px apart"
       },
-      "torso_x": 256.0,
+      "torso_x": 240.8,
       "torso_method": "trunk",
       "cell": [
         0,
         1
       ],
-      "source": "Iris_3Head_W_Run_6f.png"
+      "source": "Iris_3Head_W_Run_4f.png"
     },
     {
       "frame": 2,
       "row": 0,
       "bbox": [
-        140,
-        47,
-        376,
-        490
+        132,
+        66,
+        386,
+        511
       ],
-      "height_px": 443,
-      "width_px": 236,
-      "solid_px": 50948,
-      "ground": 490,
+      "height_px": 445,
+      "width_px": 254,
+      "solid_px": 48499,
+      "ground": 511,
       "head": {
         "head_ratio": 1.0,
         "scale": 1.0,
-        "residual": 40.98,
-        "residual_over_median": 1.34,
+        "residual": 21.23,
+        "residual_over_median": 1.0,
         "template": false,
         "head_box": [
-          140,
-          47,
-          372,
-          202
+          162,
+          66,
+          355,
+          222
         ]
       },
-      "colour_l1_to_median": 0.1335,
+      "colour_l1_to_median": 0.0648,
       "phase": {
         "label": "flight",
-        "clearance_game_px": 21.0,
-        "stride_ratio": 0.431
+        "clearance_game_px": 10.0,
+        "stride_ratio": 1.0
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": -0.1381,
-        "separation_game_px": 44.0,
-        "lead": "unclear",
-        "reason": "feet less than 47.9 game px apart"
+        "front_minus_back_L": -0.1363,
+        "separation_game_px": 185.22,
+        "lead": "far"
       },
-      "torso_x": 249.3,
+      "torso_x": 244.5,
       "torso_method": "trunk",
       "cell": [
         0,
         2
       ],
-      "source": "Iris_3Head_W_Run_6f.png"
+      "source": "Iris_3Head_W_Run_4f.png"
     },
     {
       "frame": 3,
       "row": 0,
       "bbox": [
-        110,
-        80,
-        362,
-        510
+        147,
+        75,
+        373,
+        521
       ],
-      "height_px": 430,
-      "width_px": 252,
-      "solid_px": 51667,
-      "ground": 510,
+      "height_px": 446,
+      "width_px": 226,
+      "solid_px": 49299,
+      "ground": 521,
       "head": {
         "head_ratio": 1.0,
         "scale": 1.0,
-        "residual": 11.39,
-        "residual_over_median": 0.37,
+        "residual": 26.47,
+        "residual_over_median": 1.25,
         "template": false,
         "head_box": [
-          140,
-          80,
+          165,
+          75,
           357,
           231
         ]
       },
-      "colour_l1_to_median": 0.065,
+      "colour_l1_to_median": 0.0763,
       "phase": {
         "label": "narrow",
-        "clearance_game_px": 1.0,
-        "stride_ratio": 0.316
+        "clearance_game_px": 0.0,
+        "stride_ratio": 0.276
       },
       "lead": {
         "mode": "auto-luminance",
-        "front_minus_back_L": 0.0102,
-        "separation_game_px": 32.67,
+        "front_minus_back_L": 0.0025,
+        "separation_game_px": 26.91,
         "lead": "unclear",
-        "reason": "feet less than 47.9 game px apart"
+        "reason": "feet less than 46.3 game px apart"
       },
-      "torso_x": 240.9,
+      "torso_x": 244.8,
       "torso_method": "trunk",
       "cell": [
         0,
         3
       ],
-      "source": "Iris_3Head_W_Run_6f.png"
-    },
-    {
-      "frame": 4,
-      "row": 0,
-      "bbox": [
-        138,
-        115,
-        371,
-        511
-      ],
-      "height_px": 396,
-      "width_px": 233,
-      "solid_px": 50078,
-      "ground": 511,
-      "head": {
-        "head_ratio": 1.0,
-        "scale": 1.0,
-        "residual": 27.38,
-        "residual_over_median": 0.9,
-        "template": false,
-        "head_box": [
-          141,
-          115,
-          363,
-          254
-        ]
-      },
-      "colour_l1_to_median": 0.161,
-      "phase": {
-        "label": "narrow",
-        "clearance_game_px": 0.0,
-        "stride_ratio": 0.269
-      },
-      "lead": {
-        "mode": "auto-luminance",
-        "front_minus_back_L": 0.0422,
-        "separation_game_px": 26.12,
-        "lead": "unclear",
-        "reason": "feet less than 47.9 game px apart"
-      },
-      "torso_x": 266.0,
-      "torso_method": "trunk",
-      "cell": [
-        0,
-        4
-      ],
-      "source": "Iris_3Head_W_Run_6f.png"
-    },
-    {
-      "frame": 5,
-      "row": 0,
-      "bbox": [
-        153,
-        37,
-        391,
-        492
-      ],
-      "height_px": 455,
-      "width_px": 238,
-      "solid_px": 54847,
-      "ground": 492,
-      "head": {
-        "head_ratio": 1.0,
-        "scale": 1.0,
-        "residual": 37.49,
-        "residual_over_median": 1.23,
-        "template": false,
-        "head_box": [
-          155,
-          37,
-          386,
-          196
-        ]
-      },
-      "colour_l1_to_median": 0.124,
-      "phase": {
-        "label": "flight",
-        "clearance_game_px": 19.0,
-        "stride_ratio": 0.85
-      },
-      "lead": {
-        "mode": "auto-luminance",
-        "front_minus_back_L": 0.2305,
-        "separation_game_px": 132.2,
-        "lead": "near"
-      },
-      "torso_x": 258.4,
-      "torso_method": "trunk",
-      "cell": [
-        0,
-        5
-      ],
-      "source": "Iris_3Head_W_Run_6f.png"
+      "source": "Iris_3Head_W_Run_4f.png"
     }
   ],
   "identity": {
     "median_scale": 1.0,
-    "median_residual": 30.5,
+    "median_residual": 21.23,
     "reduction": 5,
     "template": "frame 0",
     "scales": [
@@ -552,182 +442,74 @@
       {
         "pair": [
           0,
-          3
-        ],
-        "iou_best_shift": 0.8137,
-        "best_shift_src_px": [
-          5,
-          -5
-        ],
-        "colour_l1": 0.1317
-      },
-      {
-        "pair": [
-          1,
-          4
-        ],
-        "iou_best_shift": 0.7999,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.1544
-      },
-      {
-        "pair": [
-          2,
-          5
-        ],
-        "iou_best_shift": 0.7243,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.2173
-      },
-      {
-        "pair": [
-          3,
-          4
-        ],
-        "iou_best_shift": 0.6092,
-        "best_shift_src_px": [
-          0,
-          -5
-        ],
-        "colour_l1": 0.2044
-      },
-      {
-        "pair": [
-          1,
-          3
-        ],
-        "iou_best_shift": 0.5686,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.1148
-      },
-      {
-        "pair": [
-          0,
           2
         ],
-        "iou_best_shift": 0.5568,
+        "iou_best_shift": 0.8906,
         "best_shift_src_px": [
-          0,
-          5
+          -5,
+          0
         ],
-        "colour_l1": 0.1396
+        "colour_l1": 0.1311
       },
       {
         "pair": [
-          0,
-          5
+          1,
+          3
         ],
-        "iou_best_shift": 0.5492,
+        "iou_best_shift": 0.7614,
         "best_shift_src_px": [
           -5,
-          5
+          0
         ],
-        "colour_l1": 0.1965
+        "colour_l1": 0.2203
       },
       {
         "pair": [
           2,
           3
         ],
-        "iou_best_shift": 0.543,
+        "iou_best_shift": 0.7416,
         "best_shift_src_px": [
-          5,
+          0,
           -5
         ],
-        "colour_l1": 0.1468
+        "colour_l1": 0.083
       },
       {
         "pair": [
           0,
-          4
+          3
         ],
-        "iou_best_shift": 0.5273,
+        "iou_best_shift": 0.7406,
         "best_shift_src_px": [
-          0,
+          -5,
           -5
         ],
-        "colour_l1": 0.2442
+        "colour_l1": 0.1306
       },
       {
         "pair": [
           0,
           1
         ],
-        "iou_best_shift": 0.4953,
+        "iou_best_shift": 0.6906,
         "best_shift_src_px": [
-          5,
+          0,
           -5
         ],
-        "colour_l1": 0.1436
-      },
-      {
-        "pair": [
-          3,
-          5
-        ],
-        "iou_best_shift": 0.4899,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.171
-      },
-      {
-        "pair": [
-          2,
-          4
-        ],
-        "iou_best_shift": 0.4404,
-        "best_shift_src_px": [
-          5,
-          -5
-        ],
-        "colour_l1": 0.2745
-      },
-      {
-        "pair": [
-          4,
-          5
-        ],
-        "iou_best_shift": 0.4155,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.1312
+        "colour_l1": 0.1709
       },
       {
         "pair": [
           1,
           2
         ],
-        "iou_best_shift": 0.3991,
+        "iou_best_shift": 0.6734,
         "best_shift_src_px": [
           -5,
           5
         ],
-        "colour_l1": 0.189
-      },
-      {
-        "pair": [
-          1,
-          5
-        ],
-        "iou_best_shift": 0.3909,
-        "best_shift_src_px": [
-          -5,
-          5
-        ],
-        "colour_l1": 0.1791
+        "colour_l1": 0.2034
       }
     ],
     "max_shift_src_px": 5
@@ -737,87 +519,74 @@
       {
         "pair": [
           0,
-          3
+          2
         ],
-        "iou_best_shift": 0.8137
+        "iou_best_shift": 0.8906
       },
       {
         "pair": [
           1,
-          4
+          3
         ],
-        "iou_best_shift": 0.7999
-      },
-      {
-        "pair": [
-          2,
-          5
-        ],
-        "iou_best_shift": 0.7243
+        "iou_best_shift": 0.7614
       }
     ],
-    "adjacent_iou_median": 0.5192,
-    "half_cycle_iou_median": 0.7999
+    "adjacent_iou_median": 0.7156,
+    "half_cycle_iou_median": 0.826
   },
   "alternation": {
-    "verdict": "unknown: no pair of half-cycle frames shows a clear NEAR/FAR lead",
-    "pairs": [],
-    "near_leading": 2,
-    "far_leading": 0,
-    "unclear": 4
+    "verdict": "alternates",
+    "pairs": [
+      [
+        0,
+        2,
+        false
+      ]
+    ],
+    "near_leading": 1,
+    "far_leading": 1,
+    "unclear": 2
   },
   "torso": {
-    "drift_game_px": 25.08
+    "drift_game_px": 5.02
   },
   "row_baselines": {
-    "0": 511
+    "0": 521
   },
   "seam_ranking": [
     {
-      "from": 4,
-      "to": 5,
-      "mae": 34.68,
-      "over_median": 1.2
-    },
-    {
       "from": 1,
       "to": 2,
-      "mae": 33.62,
-      "over_median": 1.17
+      "mae": 17.78,
+      "over_median": 1.11
     },
     {
       "from": 0,
       "to": 1,
-      "mae": 29.66,
-      "over_median": 1.03
+      "mae": 17.12,
+      "over_median": 1.07
     },
     {
-      "from": 5,
+      "from": 3,
       "to": 0,
-      "mae": 28.01,
-      "over_median": 0.97
+      "mae": 15.02,
+      "over_median": 0.93
     },
     {
       "from": 2,
       "to": 3,
-      "mae": 26.37,
-      "over_median": 0.91
-    },
-    {
-      "from": 3,
-      "to": 4,
-      "mae": 22.31,
-      "over_median": 0.77
+      "mae": 14.23,
+      "over_median": 0.89
     }
   ],
   "seam": {
-    "frames": 6,
-    "seam": 28.012487743103424,
-    "adjacent_median": 29.65703736016433,
-    "adjacent_p95": 34.46554040514046,
-    "adjacent_max": 34.677343816487095,
-    "seam_over_median": 0.9445477443653936,
-    "seam_over_p95": 0.8127679825651428,
+    "frames": 4,
+    "seam": 15.018747666302849,
+    "adjacent_median": 17.12397229562398,
+    "adjacent_p95": 17.7174088591532,
+    "adjacent_max": 17.78334625510089,
+    "seam_over_median": 0.8770597970507626,
+    "seam_over_p95": 0.8476830774576745,
     "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
   }
 }
