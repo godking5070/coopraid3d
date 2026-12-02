@@ -1,0 +1,215 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "style": "02. 액션 2D 그림체 · 수평 정면(아이레벨 0°~10°) 8방향 (S 마스터 통일)",
+  "cameraPitch": "Eye-Level (0-10 deg horizontal front view)",
+  "filterMode": "Bilinear",
+  "sheet": {
+    "file": "Iris_EyeLevel_8Dir.png",
+    "columns": 4,
+    "rows": 2,
+    "order": [
+      "s",
+      "se",
+      "e",
+      "ne",
+      "n",
+      "nw",
+      "w",
+      "sw"
+    ],
+    "cellWidth": 512,
+    "cellHeight": 576,
+    "unityNormalizedPivot": [
+      0.5,
+      0.111111
+    ],
+    "sha256": "649dbfa5cbdc4223fd4911f398084ce28f6290ade74b4f15f4f464270b4fb11d"
+  },
+  "directions": {
+    "s": {
+      "label": "↓ 정면 (S·기준)",
+      "file": "Sprites/Iris_EyeLevel_s.png",
+      "sheetCol": 0,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        122,
+        87,
+        268,
+        425
+      ],
+      "sha256": "144b5a5d91abdffb0ebd2e978c5b74274cce9531191f9ebaf1edc09eec4aae4a"
+    },
+    "se": {
+      "label": "↘ 우전방 (SE)",
+      "file": "Sprites/Iris_EyeLevel_se.png",
+      "sheetCol": 1,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        126,
+        86,
+        256,
+        426
+      ],
+      "sha256": "520d75c37fb157baabd71d13c2a2a79fcac05e75917f1ea3579de251fa2404b5"
+    },
+    "e": {
+      "label": "→ 우측 (E)",
+      "file": "Sprites/Iris_EyeLevel_e.png",
+      "sheetCol": 2,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        147,
+        85,
+        202,
+        427
+      ],
+      "sha256": "f9e8fe1e94a9dc3dd8fc9ae96b1448d1e01f10f8dd9c847809a22a1bd54e892e"
+    },
+    "ne": {
+      "label": "↗ 우후방 (NE)",
+      "file": "Sprites/Iris_EyeLevel_ne.png",
+      "sheetCol": 3,
+      "sheetRow": 0,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        142,
+        86,
+        235,
+        426
+      ],
+      "sha256": "ad8ec2e355ce127256d59d2db4ea6698a911d9737594f4875d8e85d4425b7d0b"
+    },
+    "n": {
+      "label": "↑ 후면 (N)",
+      "file": "Sprites/Iris_EyeLevel_n.png",
+      "sheetCol": 0,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        121,
+        85,
+        270,
+        427
+      ],
+      "sha256": "90eb699d0cd741cee010efb8eb4305b3349c01b0be5d4e669f3f1c8a24bb8e13"
+    },
+    "nw": {
+      "label": "↖ 좌후방 (NW)",
+      "file": "Sprites/Iris_EyeLevel_nw.png",
+      "sheetCol": 1,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        134,
+        86,
+        239,
+        426
+      ],
+      "sha256": "fcdb9756e4e6458f75c5c24248398b49fff10e16307520e772d49a5290807030"
+    },
+    "w": {
+      "label": "← 좌측 (W)",
+      "file": "Sprites/Iris_EyeLevel_w.png",
+      "sheetCol": 2,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        166,
+        87,
+        201,
+        425
+      ],
+      "sha256": "6a8014455c113715df6a741b9c5df5bdc8e1c50da4278f6a52c033c2dcce998d"
+    },
+    "sw": {
+      "label": "↙ 좌전방 (SW)",
+      "file": "Sprites/Iris_EyeLevel_sw.png",
+      "sheetCol": 3,
+      "sheetRow": 1,
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        131,
+        85,
+        257,
+        427
+      ],
+      "sha256": "5f5374ab9a256cd6f9153fdcdb618975d5a929c39eb2e44a0e98b82b2f3354b8"
+    }
+  }
+}
