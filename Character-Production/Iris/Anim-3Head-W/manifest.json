@@ -10,7 +10,7 @@
     256,
     512
   ],
-  "route": "host_image Concept 04 HD art parts + deterministic 2-bone Spine-style articulation (zero AI drift)",
+  "route": "host_image Concept 04 full-pose drawn anime Run keyframes (Option B, border-flood soft-matte keyed & head-scale normalized)",
   "actions": {
     "idle_w": {
       "frames": 4,
@@ -43,17 +43,16 @@
         5
       ],
       "fps": 12,
-      "head_bob_px": 13,
+      "head_bob_px": 22,
       "events": {
         "0": "step_l",
         "4": "step_r"
       },
       "strip": "Iris_3Head_W_Run_8f.png",
-      "strip_sha256": "c5ac14b18ed0f4861a8b21afd6ac4a6783fb6697e9f675ccc7bcfcf269a24f00",
+      "strip_sha256": "195542a1fbc6b1d60506e73443592f8854115f13386cbefa1d0bca17c6384484",
       "gif": "Preview-Run.gif",
       "audit_closeup": "Preview-Run-8f-Closeup-Audit.png",
-      "audit_parts": "Preview-Run-8f-Parts-Audit.png",
-      "revision": "v3-1to1-audited-arm-hem-knees"
+      "revision": "v4-optionB-full-drawn-8f-run"
     }
   }
 }
