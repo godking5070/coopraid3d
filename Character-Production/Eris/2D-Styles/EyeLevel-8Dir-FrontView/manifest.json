@@ -1,8 +1,8 @@
 {
   "formatVersion": 1,
   "character": "이리스 / Iris",
-  "style": "02. 액션 2D 그림체 · 수평 정면(아이레벨 0°~10°) 8방향 (S 마스터 통일)",
-  "cameraPitch": "Eye-Level (0-10 deg horizontal front view)",
+  "style": "02. 액션 2D 그림체 · 완전 0° 수평 정면 뷰 8방향 (신규 0° S 마스터 통일)",
+  "cameraPitch": "Strict 0-deg dead-level horizontal front view (no top-down tilt)",
   "filterMode": "Bilinear",
   "sheet": {
     "file": "Iris_EyeLevel_8Dir.png",
@@ -24,7 +24,7 @@
       0.5,
       0.111111
     ],
-    "sha256": "649dbfa5cbdc4223fd4911f398084ce28f6290ade74b4f15f4f464270b4fb11d"
+    "sha256": "8b0bc0f1c231ec6adcfb53c888f1e96ca3934b8f8b2c3527ea442eba039b246e"
   },
   "directions": {
     "s": {
@@ -43,12 +43,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        122,
-        87,
-        268,
-        425
+        136,
+        85,
+        239,
+        427
       ],
-      "sha256": "144b5a5d91abdffb0ebd2e978c5b74274cce9531191f9ebaf1edc09eec4aae4a"
+      "sha256": "fd39db95c4934d91f7fc994a7ca7e66ad0d082b417ee727953b1322925e5346e"
     },
     "se": {
       "label": "↘ 우전방 (SE)",
@@ -66,12 +66,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        126,
+        143,
         86,
-        256,
+        227,
         426
       ],
-      "sha256": "520d75c37fb157baabd71d13c2a2a79fcac05e75917f1ea3579de251fa2404b5"
+      "sha256": "71fb5e35cbae4cd6262a8d16e3239c9d1561cd469fc6387063a6e726df4cca59"
     },
     "e": {
       "label": "→ 우측 (E)",
@@ -89,12 +89,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        147,
-        85,
-        202,
-        427
+        172,
+        86,
+        172,
+        426
       ],
-      "sha256": "f9e8fe1e94a9dc3dd8fc9ae96b1448d1e01f10f8dd9c847809a22a1bd54e892e"
+      "sha256": "9a8c0e51c8ac305cc30da2700984f89c497189d48ffff614a910ed57dba18c2e"
     },
     "ne": {
       "label": "↗ 우후방 (NE)",
@@ -112,12 +112,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        142,
+        164,
         86,
-        235,
+        229,
         426
       ],
-      "sha256": "ad8ec2e355ce127256d59d2db4ea6698a911d9737594f4875d8e85d4425b7d0b"
+      "sha256": "5015a0e1fc616796f3b05f75175a29165ad9fcacff2ed1ca825774e07d53e592"
     },
     "n": {
       "label": "↑ 후면 (N)",
@@ -135,12 +135,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        121,
-        85,
-        270,
-        427
+        133,
+        86,
+        243,
+        426
       ],
-      "sha256": "90eb699d0cd741cee010efb8eb4305b3349c01b0be5d4e669f3f1c8a24bb8e13"
+      "sha256": "1e0cf44236d28575b347a9f0e97a5bd48495a699f9de41a09dbd606f9e042563"
     },
     "nw": {
       "label": "↖ 좌후방 (NW)",
@@ -158,12 +158,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        134,
-        86,
-        239,
-        426
+        116,
+        85,
+        234,
+        427
       ],
-      "sha256": "fcdb9756e4e6458f75c5c24248398b49fff10e16307520e772d49a5290807030"
+      "sha256": "82642084fdb6f589db059393fb59ce5a22d753eee1d70ddc13db6d2273ab054a"
     },
     "w": {
       "label": "← 좌측 (W)",
@@ -181,12 +181,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        166,
-        87,
-        201,
-        425
+        171,
+        86,
+        170,
+        426
       ],
-      "sha256": "6a8014455c113715df6a741b9c5df5bdc8e1c50da4278f6a52c033c2dcce998d"
+      "sha256": "aa0a8a471b9d4a42841eebbb7109749035ee0bdf70357a6f696802669c9d61d7"
     },
     "sw": {
       "label": "↙ 좌전방 (SW)",
@@ -204,12 +204,12 @@
         0.111111
       ],
       "inkBoundsPx": [
-        131,
-        85,
-        257,
-        427
+        140,
+        87,
+        227,
+        425
       ],
-      "sha256": "5f5374ab9a256cd6f9153fdcdb618975d5a929c39eb2e44a0e98b82b2f3354b8"
+      "sha256": "1030db1ed7512756e6a0121b193f24a1b9c5c9d7993bf4835aad5f1c03c0ac08"
     }
   }
 }
