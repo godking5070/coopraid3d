@@ -1,0 +1,282 @@
+{
+  "formatVersion": 1,
+  "character": "이리스 / Iris",
+  "cameraPitch": "Strict 0-deg dead-level horizontal front view (↓ S)",
+  "pipeline": "Agent Sprite Forge (forge_matte soft-matte keyer + finish_frames.py hibit for concept 01)",
+  "concepts": [
+    {
+      "id": "01-hibit-pixel-front",
+      "title": "01. 하이비트 픽셀 2D",
+      "subtitle": "2.5등신 · ASF Hibit 진짜 픽셀(20색+자동외곽선)",
+      "mode": "hibit",
+      "artSource": "host_image",
+      "route": "host_image (image-generator)",
+      "file": "Sprites/01-hibit-pixel-front.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        104,
+        88,
+        304,
+        424
+      ],
+      "matteQa": {
+        "key": [
+          250.0,
+          1.0,
+          248.0
+        ],
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0027826966860612194,
+        "semitransparent_fraction": 0.0365767803890238,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 20,
+        "visible_px": 379257,
+        "outer_ring_px": 3953,
+        "thresholds": {
+          "key_tolerance": 48.0,
+          "spill_threshold": 20.0,
+          "min_pocket_area": 16,
+          "opaque_alpha": 128,
+          "spill_hue_balance": 0.5
+        },
+        "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+      },
+      "sha256": "f840483b0fb7f3e44ef9fa96937c82d703c71977b9adca3b5cdd38ba38e52770",
+      "native1xFile": "Sprites/01-hibit-pixel-front-1x.png",
+      "native1xSize": [
+        76,
+        106
+      ],
+      "displayIntegerScale": 4,
+      "paletteFile": "Sprites/01-hibit-palette.json",
+      "hibitSummary": {
+        "schema": "forge.hibit.v1",
+        "alphaThreshold": 0.5,
+        "dither": false,
+        "loopPolicy": "cycle",
+        "margin": 0.0004,
+        "supersample": 8,
+        "coverage": 0.45,
+        "holdShare": 0.8,
+        "coverageHold": 0.12,
+        "keepContrast": 90.0,
+        "rgbWeights": [
+          0.547723,
+          0.768115,
+          0.331662
+        ],
+        "despeckle": true,
+        "outline": "auto",
+        "outlineColor": "#261800",
+        "outlinePx": 366,
+        "bodyColors": 20,
+        "coloursPerFrameMax": 21,
+        "noiseFlipReduction": null,
+        "plainMajority": null,
+        "heldIndexPx": 0,
+        "lonePixelsFixed": 103
+      }
+    },
+    {
+      "id": "02-vanillaware-painterly-front",
+      "title": "02. 바닐라웨어 회화 2D",
+      "subtitle": "3.8등신 · 붓터치 판타지·황금 림라이트",
+      "mode": "hd",
+      "artSource": "host_image",
+      "route": "host_image (image-generator)",
+      "file": "Sprites/02-vanillaware-painterly-front.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        156,
+        87,
+        209,
+        425
+      ],
+      "matteQa": {
+        "key": [
+          253.0,
+          5.0,
+          251.0
+        ],
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.05745484641774906,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 51,
+        "visible_px": 299644,
+        "outer_ring_px": 4556,
+        "thresholds": {
+          "key_tolerance": 48.0,
+          "spill_threshold": 20.0,
+          "min_pocket_area": 16,
+          "opaque_alpha": 128,
+          "spill_hue_balance": 0.5
+        },
+        "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+      },
+      "sha256": "7dbce58733efff67cb8365f2fc1da7876b7e74abade6d2cdc0852ec65f0ba00e"
+    },
+    {
+      "id": "03-bold-ink-action-front",
+      "title": "03. 굵은 잉크선 액션 2D",
+      "subtitle": "3.4등신 · 고대비 잉크 해칭·장판 시인성",
+      "mode": "hd",
+      "artSource": "host_image",
+      "route": "host_image (image-generator)",
+      "file": "Sprites/03-bold-ink-action-front.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        136,
+        85,
+        240,
+        427
+      ],
+      "matteQa": {
+        "key": [
+          252.0,
+          23.0,
+          252.0
+        ],
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.017822212562486416,
+        "semitransparent_fraction": 0.036482699456677155,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 82,
+        "visible_px": 349700,
+        "outer_ring_px": 4601,
+        "thresholds": {
+          "key_tolerance": 48.0,
+          "spill_threshold": 20.0,
+          "min_pocket_area": 16,
+          "opaque_alpha": 128,
+          "spill_hue_balance": 0.5
+        },
+        "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+      },
+      "sha256": "efbb51171d40aed3cae6fdfd47128a0afd9563a8147dacbb56e1ab51132dec0a"
+    },
+    {
+      "id": "04-classic-sd-dungeon-front",
+      "title": "04. 클래식 SD 횡스크롤 2D",
+      "subtitle": "2.7등신 · 경쾌한 SD 비율·선명한 표정",
+      "mode": "hd",
+      "artSource": "host_image",
+      "route": "host_image (image-generator)",
+      "file": "Sprites/04-classic-sd-dungeon-front.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        114,
+        87,
+        284,
+        425
+      ],
+      "matteQa": {
+        "key": [
+          253.0,
+          5.0,
+          252.0
+        ],
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.006183527083848627,
+        "semitransparent_fraction": 0.04376473832207883,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 89,
+        "visible_px": 348157,
+        "outer_ring_px": 4043,
+        "thresholds": {
+          "key_tolerance": 48.0,
+          "spill_threshold": 20.0,
+          "min_pocket_area": 16,
+          "opaque_alpha": 128,
+          "spill_hue_balance": 0.5
+        },
+        "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+      },
+      "sha256": "5ec8091d7a1a6024c5edceb1f635a8a40deb6943fcd7c29640129260dac11c58"
+    },
+    {
+      "id": "05-spine-modern-cel-front",
+      "title": "05. 스파인 모던 셀 2D",
+      "subtitle": "3.2등신 · 균일선·파츠 분리 리깅 최적화",
+      "mode": "hd",
+      "artSource": "host_image",
+      "route": "host_image (image-generator)",
+      "file": "Sprites/05-spine-modern-cel-front.png",
+      "width": 512,
+      "height": 576,
+      "pivotPx": [
+        256,
+        512
+      ],
+      "unityNormalizedPivot": [
+        0.5,
+        0.111111
+      ],
+      "inkBoundsPx": [
+        135,
+        86,
+        240,
+        426
+      ],
+      "matteQa": {
+        "key": [
+          252.0,
+          5.0,
+          251.0
+        ],
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.00041339396444811904,
+        "semitransparent_fraction": 0.04594548533813363,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 84,
+        "visible_px": 375532,
+        "outer_ring_px": 4838,
+        "thresholds": {
+          "key_tolerance": 48.0,
+          "spill_threshold": 20.0,
+          "min_pocket_area": 16,
+          "opaque_alpha": 128,
+          "spill_hue_balance": 0.5
+        },
+        "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced"
+      },
+      "sha256": "c668a4ca0235c4684126583f5c814140146f1d77d51256ded85b273f4da7a98a"
+    }
+  ]
+}
