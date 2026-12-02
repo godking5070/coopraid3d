@@ -49,8 +49,11 @@
         "4": "step_r"
       },
       "strip": "Iris_3Head_W_Run_8f.png",
-      "strip_sha256": "2fb675595e0731d9ffa1d3f183077dfc99bce400ce5c2623c7a039addddae0ec",
-      "gif": "Preview-Run.gif"
+      "strip_sha256": "c5ac14b18ed0f4861a8b21afd6ac4a6783fb6697e9f675ccc7bcfcf269a24f00",
+      "gif": "Preview-Run.gif",
+      "audit_closeup": "Preview-Run-8f-Closeup-Audit.png",
+      "audit_parts": "Preview-Run-8f-Parts-Audit.png",
+      "revision": "v3-1to1-audited-arm-hem-knees"
     }
   }
 }
