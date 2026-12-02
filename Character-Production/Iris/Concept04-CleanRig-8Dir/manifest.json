@@ -1,0 +1,341 @@
+{
+  "schema": "astella.iris.8dir_pack.v1",
+  "title": "04. 클린 리깅 모던 셀 · 8방향",
+  "subtitle": "3.0등신 · 균일한 얇은 색선 · 0° 수평 아이레벨",
+  "camera": "0° 수평 아이레벨 (Strict Eye-Level Orthographic)",
+  "order": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "cell_size": [
+    512,
+    576
+  ],
+  "foot_pivot": [
+    256,
+    512
+  ],
+  "strip": "Iris_Concept04_CleanRig_8Dir.png",
+  "strip_sha256": "f691ea819360e270c3e93852d6c5f1196f52e6b231a68cea65063e025dfde443",
+  "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+  "asf_keyer": "master_still.py pad --class hero --key green --matte soft",
+  "directions": [
+    {
+      "dir": "S",
+      "index": 0,
+      "raw": "Raw/S.png",
+      "sprite": "Sprites/S.png",
+      "sprite_sha256": "b18c7050c363eaabb21082978f0b0510a7c914140aae957ddc11e3805289f46c",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          242,
+          448
+        ],
+        "placed_box": [
+          132,
+          64,
+          374,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.05124286760177104,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 172102
+      }
+    },
+    {
+      "dir": "SW",
+      "index": 1,
+      "raw": "Raw/SW.png",
+      "sprite": "Sprites/SW.png",
+      "sprite_sha256": "38cd3b2e55ffb133b193827342693b8a531864eaeba3280a4da4fd60b8f2470d",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          219,
+          448
+        ],
+        "placed_box": [
+          162,
+          64,
+          381,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.05 (750 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.038088642659279776,
+        "semitransparent_fraction": 0.07313097580853559,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 140,
+        "visible_px": 150921
+      }
+    },
+    {
+      "dir": "W",
+      "index": 2,
+      "raw": "Raw/W.png",
+      "sprite": "Sprites/W.png",
+      "sprite_sha256": "ba9a36bbe0d5004e7541dfd654baaac5139602f9a4ca2805177b7558ec519e8d",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          189,
+          448
+        ],
+        "placed_box": [
+          195,
+          64,
+          384,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.03 (763 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.0676074936040274,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 121170
+      }
+    },
+    {
+      "dir": "NW",
+      "index": 3,
+      "raw": "Raw/NW.png",
+      "sprite": "Sprites/NW.png",
+      "sprite_sha256": "1c2292824fe3ccb537c3dff00a22904650d362dad3640b451e06a10979eb0e32",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          218,
+          448
+        ],
+        "placed_box": [
+          161,
+          64,
+          379,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.05 (749 px source height): detail will be soft; ask the route for a larger figure",
+        "0.5% of the subject's colours lean to the key #00FF00 (more than 0.5%): check that those parts survive keying; for purple or pink designs use --key green or blue"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.07464649786254522,
+        "semitransparent_fraction": 0.07655524885996548,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 179,
+        "visible_px": 148899
+      }
+    },
+    {
+      "dir": "N",
+      "index": 4,
+      "raw": "Raw/N.png",
+      "sprite": "Sprites/N.png",
+      "sprite_sha256": "a20ced4d7fdc66430b87414778ced06eeff6718eb616a10eacb1bd174a389143",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          244,
+          448
+        ],
+        "placed_box": [
+          134,
+          64,
+          378,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.03 (764 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.07696949379818974,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 164065
+      }
+    },
+    {
+      "dir": "NE",
+      "index": 5,
+      "raw": "Raw/NE.png",
+      "sprite": "Sprites/NE.png",
+      "sprite_sha256": "6cad59a754743c329cced0ab80d6267f5da92411f7c63d795fe9776e087aecd3",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          231,
+          448
+        ],
+        "placed_box": [
+          131,
+          64,
+          362,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.04 (756 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.07837939194868677,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 154658
+      }
+    },
+    {
+      "dir": "E",
+      "index": 6,
+      "raw": "Raw/E.png",
+      "sprite": "Sprites/E.png",
+      "sprite_sha256": "ce1da56e9a07f41817942671c5fc6be083a9ed81d1062580dae7860cba4337e9",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          189,
+          448
+        ],
+        "placed_box": [
+          128,
+          64,
+          317,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.03 (764 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.06781870997557272,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 121176
+      }
+    },
+    {
+      "dir": "SE",
+      "index": 7,
+      "raw": "Raw/SE.png",
+      "sprite": "Sprites/SE.png",
+      "sprite_sha256": "3a3edd4b3457eb648e8e41ea77b59d8100c200707ae0d89404eb2ca265a43d10",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          233,
+          448
+        ],
+        "placed_box": [
+          117,
+          64,
+          350,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [
+        "the subject is upscaled x1.04 (758 px source height): detail will be soft; ask the route for a larger figure"
+      ],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.05125756128621458,
+        "semitransparent_fraction": 0.07681336722469083,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 152,
+        "visible_px": 157759
+      }
+    }
+  ]
+}

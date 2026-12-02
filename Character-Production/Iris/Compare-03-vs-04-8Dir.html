@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이리스(Iris) · 03번 vs 04번 8방향 동시 비교 턴테이블</title>
+  <style>
+    body { margin: 0; padding: 24px 24px 60px; background: #0f1622; color: #eef2f8; font-family: "Malgun Gothic", sans-serif; }
+    .wrap { max-width: 1460px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: #9eb1c9; font-size: 14px; margin: 4px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: #161f2e; color: #eef2f8; border: 1px solid #33455e; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
+    button.active { border-color: #ecc676; color: #ecc676; background: #1f2b3f; }
+    .dir-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+    @media (max-width: 900px) { .compare { grid-template-columns: 1fr; } }
+    .panel { background: #161f2e; border: 1px solid #33455e; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .panel h2 { margin: 0; font-size: 18px; color: #f6e098; }
+    .panel p { margin: 0; font-size: 13px; color: #9eb1c9; }
+    .stage { width: 100%; max-width: 440px; aspect-ratio: 512 / 576; border-radius: 10px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .stage img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.18s ease; transform-origin: 50% 88.88%; }
+    .scale-game .stage img { transform: scale(0.45); }
+    .scale-1x .stage img { transform: scale(1.0); }
+    .bg-split { background: linear-gradient(90deg, #1c283a 50%, #7b2429 50%); }
+    .bg-dark { background: #17202e; }
+    .bg-red { background: #7b2429; }
+    .bg-light { background: #f2ede3; }
+    .guide-head, .guide-foot { position: absolute; left: 4%; right: 4%; height: 1px; pointer-events: none; }
+    .guide-head { top: 11.11%; background: rgba(120, 175, 230, 0.7); }
+    .guide-foot { top: 88.88%; background: rgba(238, 198, 118, 0.85); }
+    .strip-box { background: #161f2e; border: 1px solid #33455e; border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+    .strip-box h3 { margin: 0 0 10px; font-size: 15px; color: #dce7f5; }
+    .strip-box img { width: 100%; border-radius: 8px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div>
+        <h1>이리스(Iris) · 03번 vs 04번 8방향 동시 비교 턴테이블</h1>
+        <p class="sub">0° 수평 아이레벨 · 512×576 RGBA · 발 피벗 (256, 512) · 방향키 / WASD로 동시 회전</p>
+      </div>
+      <div class="controls">
+        <button class="active" onclick="setBg('bg-split', this)">네이비/장판 분할</button>
+        <button onclick="setBg('bg-dark', this)">다크 아레나</button>
+        <button onclick="setBg('bg-red', this)">붉은 장판</button>
+        <button onclick="setBg('bg-light', this)">밝은 배경</button>
+        <button data-scale class="active" onclick="setScale('scale-1x', this)">100% 크기</button>
+        <button data-scale onclick="setScale('scale-game', this)">인게임 크기</button>
+      </div>
+    </header>
+
+    <div class="dir-bar" id="dirBar">
+      <button onclick="step(-1)">◀ 반시계</button>
+      <button id="spinBtn" class="active" onclick="toggleSpin()">자동 회전 일시정지</button>
+      <button onclick="step(1)">시계 ▶</button>
+      <span id="dirStatus" style="margin-left:10px;font-weight:700;color:#ecc676;">↓ S · 정면 (0°)</span>
+    </div>
+
+    <section class="compare">
+      <div class="panel">
+        <h2>03. 아레나 팝 액션 셀 (2.6등신)</h2>
+        <p>딥네이비 이중 외곽 실루엣 · 활짝 웃는 미소 · 레이드 장판 시인성 특화</p>
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div><div class="guide-foot"></div>
+          <img id="img03" src="Concept03-ArenaPop-8Dir/Sprites/S.png" alt="Concept 03" />
+        </div>
+        <a href="Concept03-ArenaPop-8Dir/index.html" style="color:#86caa8;font-size:13px;">03번 단독 뷰어 열기 →</a>
+      </div>
+
+      <div class="panel">
+        <h2>04. 클린 리깅 모던 셀 (3.0등신)</h2>
+        <p>균일한 얇은 색선 · 온화한 미소 · 12직업 양산 및 리깅/모션 최적화</p>
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div><div class="guide-foot"></div>
+          <img id="img04" src="Concept04-CleanRig-8Dir/Sprites/S.png" alt="Concept 04" />
+        </div>
+        <a href="Concept04-CleanRig-8Dir/index.html" style="color:#86caa8;font-size:13px;">04번 단독 뷰어 열기 →</a>
+      </div>
+    </section>
+
+    <div class="strip-box">
+      <h3>03. 아레나 팝 액션 셀 — 인게임 아레나 8방향 컴퍼스 배치</h3>
+      <img src="Concept03-ArenaPop-8Dir/Preview-Concept03-ArenaPop-8Dir-Arena.jpg" alt="03 Arena" />
+    </div>
+    <div class="strip-box">
+      <h3>04. 클린 리깅 모던 셀 — 인게임 아레나 8방향 컴퍼스 배치</h3>
+      <img src="Concept04-CleanRig-8Dir/Preview-Concept04-CleanRig-8Dir-Arena.jpg" alt="04 Arena" />
+    </div>
+  </div>
+
+  <script>
+    const DIRS = ['S','SW','W','NW','N','NE','E','SE'];
+    const LABELS = {
+      S: '↓ S · 정면 (0°)', SW: '↙ SW · 좌전방 (45°)', W: '← W · 좌측면 (90°)', NW: '↖ NW · 좌후방 (135°)',
+      N: '↑ N · 후면 (180°)', NE: '↗ NE · 우후방 (225°)', E: '→ E · 우측면 (270°)', SE: '↘ SE · 우전방 (315°)'
+    };
+    const dirBar = document.getElementById('dirBar');
+    DIRS.forEach((d, i) => {
+      const b = document.createElement('button');
+      b.textContent = d;
+      b.dataset.dir = d;
+      b.onclick = () => { spinning = false; updateSpinBtn(); idx = i; render(); };
+      dirBar.insertBefore(b, document.getElementById('dirStatus'));
+    });
+    let idx = 0, spinning = true;
+    function render() {
+      const d = DIRS[idx];
+      document.getElementById('img03').src = 'Concept03-ArenaPop-8Dir/Sprites/' + d + '.png';
+      document.getElementById('img04').src = 'Concept04-CleanRig-8Dir/Sprites/' + d + '.png';
+      document.getElementById('dirStatus').textContent = LABELS[d];
+      document.querySelectorAll('button[data-dir]').forEach(b => b.classList.toggle('active', b.dataset.dir === d));
+    }
+    function step(delta) { idx = (idx + delta + 8) % 8; render(); }
+    function updateSpinBtn() {
+      const btn = document.getElementById('spinBtn');
+      btn.textContent = spinning ? '자동 회전 일시정지' : '자동 회전 시작';
+      btn.classList.toggle('active', spinning);
+    }
+    function toggleSpin() { spinning = !spinning; updateSpinBtn(); }
+    function setBg(cls, btn) {
+      document.querySelectorAll('[data-stage]').forEach(el => {
+        el.classList.remove('bg-split','bg-dark','bg-red','bg-light');
+        el.classList.add(cls);
+      });
+      btn.parentElement.querySelectorAll('button:not([data-scale])').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setScale(cls, btn) {
+      const app = document.getElementById('app');
+      app.classList.remove('scale-1x', 'scale-game');
+      app.classList.add(cls);
+      document.querySelectorAll('button[data-scale]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    render();
+    setInterval(() => { if (spinning) step(1); }, 600);
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      const map = { arrowdown: 0, s: 0, arrowleft: 2, a: 2, arrowup: 4, w: 4, arrowright: 6, d: 6 };
+      if (k in map) { spinning = false; updateSpinBtn(); idx = map[k]; render(); }
+    });
+  </script>
+</body>
+</html>

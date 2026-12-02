@@ -1,0 +1,136 @@
+{
+  "schema": "generate2dsprite.master_pad.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-02T13:51:46.226Z",
+  "source": {
+    "name": "W.png",
+    "sha256": "c06d26875bb5fda8c0d4364227f51f950660e285ab733401162e8364e94d77c9",
+    "bytes": 453770,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  "class": "hero",
+  "facing": "front",
+  "key": "#00FF00",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      346,
+      138,
+      678,
+      926
+    ],
+    "anchor": [
+      454.5,
+      926.0
+    ],
+    "opaque_area_px": 126914,
+    "width_limited": false
+  },
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      383,
+      147,
+      704,
+      910
+    ],
+    "crop_box": [
+      377,
+      141,
+      710,
+      916
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.0327653997378767,
+    "offset": [
+      -49.307994757535994,
+      -13.816513761467888
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 1950,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        0.0,
+        255.0,
+        0.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8830280303955078,
+      "distance_from_declared": 0.0
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.0676074936040274,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 121170
+    }
+  },
+  "key_choice": {
+    "status": "ok",
+    "overlap_share": 0.0,
+    "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+  },
+  "files": {
+    "padded": {
+      "path": "padded.png",
+      "sha256": "f60c4f8f7e835fe81502d8139800598cf49bdb728b6c82395218e40ba25b4985",
+      "bytes": 260999,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "padded_rgba.png",
+      "sha256": "cadcd6071c3a1d3f64476f6b0ccb80b76e2f2111a45c47784ccd731b568d62dc",
+      "bytes": 311094,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "warnings": [
+    "the subject is upscaled x1.03 (763 px source height): detail will be soft; ask the route for a larger figure"
+  ]
+}

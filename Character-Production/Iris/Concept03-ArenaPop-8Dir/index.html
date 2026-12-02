@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>이리스(Iris) · 03. 아레나 팝 액션 셀 · 8방향</title>
+  <style>
+    body { margin: 0; padding: 24px 24px 60px; background: #0f1622; color: #eef2f8; font-family: "Malgun Gothic", sans-serif; }
+    .wrap { max-width: 1460px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: #9eb1c9; font-size: 14px; margin: 4px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: #161f2e; color: #eef2f8; border: 1px solid #33455e; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
+    button.active { border-color: #ecc676; color: #ecc676; background: #1f2b3f; }
+    .turntable { display: grid; grid-template-columns: 380px 1fr; gap: 20px; margin-bottom: 28px; align-items: stretch; }
+    @media (max-width: 960px) { .turntable { grid-template-columns: 1fr; } }
+    .player { background: #161f2e; border: 1px solid #33455e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .player-stage { width: 320px; height: 360px; border-radius: 10px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .player-stage img { width: 100%; height: 100%; object-fit: contain; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: 14px; }
+    @media (max-width: 1120px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .card { background: #161f2e; border: 1px solid #33455e; border-radius: 10px; overflow: hidden; cursor: pointer; }
+    .card:hover { border-color: #ecc676; }
+    .stage { position: relative; aspect-ratio: 512 / 576; display: flex; align-items: center; justify-content: center; }
+    .stage img { width: 100%; height: 100%; object-fit: contain; }
+    .badge { position: absolute; top: 8px; left: 8px; background: rgba(15,22,34,.85); color: #ecc676; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+    .meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+    .meta span { color: #86caa8; font-size: 12px; }
+    .bg-split { background: linear-gradient(90deg, #1c283a 50%, #7b2429 50%); }
+    .bg-dark { background: #17202e; }
+    .bg-red { background: #7b2429; }
+    .bg-light { background: #f2ede3; }
+    .arena { width: 100%; border-radius: 12px; border: 1px solid #33455e; display: block; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>이리스(Iris) · 03. 아레나 팝 액션 셀 · 8방향</h1>
+        <p class="sub">2.6등신 · 딥네이비 외곽 실루엣 · 0° 수평 아이레벨 · 512×576 RGBA · 발 피벗 (256, 512) · 키보드 방향키/WASD 회전 지원</p>
+      </div>
+      <div class="controls">
+        <button class="active" onclick="setBg('bg-split', this)">네이비/장판 분할</button>
+        <button onclick="setBg('bg-dark', this)">다크 아레나</button>
+        <button onclick="setBg('bg-red', this)">붉은 장판</button>
+        <button onclick="setBg('bg-light', this)">밝은 배경</button>
+      </div>
+    </header>
+
+    <section class="turntable">
+      <div class="player">
+        <div class="player-stage bg-split" data-stage id="playerStage">
+          <img id="turnImg" src="Sprites/S.png" alt="Turntable" />
+        </div>
+        <div id="turnLabel" style="font-weight:700;color:#ecc676;">↓ S · 정면 (0°)</div>
+        <div class="controls">
+          <button onclick="step(-1)">◀ 반시계</button>
+          <button id="spinBtn" class="active" onclick="toggleSpin()">자동 회전 일시정지</button>
+          <button onclick="step(1)">시계 ▶</button>
+        </div>
+      </div>
+      <div class="grid">
+      <div class="card" onclick="selectDir('S')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/S.png" alt="S" />
+          <span class="badge">S</span>
+        </div>
+        <div class="meta">
+          <strong>↓ S · 정면 (0°)</strong>
+          <span>꽃핀: 화면 우측 (이리스 왼편)</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('SW')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/SW.png" alt="SW" />
+          <span class="badge">SW</span>
+        </div>
+        <div class="meta">
+          <strong>↙ SW · 좌전방 (45°)</strong>
+          <span>꽃핀: 화면 우측 (앞면 노출)</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('W')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/W.png" alt="W" />
+          <span class="badge">W</span>
+        </div>
+        <div class="meta">
+          <strong>← W · 좌측면 (90°)</strong>
+          <span>꽃핀: 근접면 노출</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('NW')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/NW.png" alt="NW" />
+          <span class="badge">NW</span>
+        </div>
+        <div class="meta">
+          <strong>↖ NW · 좌후방 (135°)</strong>
+          <span>꽃핀: 화면 좌측 노출</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('N')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/N.png" alt="N" />
+          <span class="badge">N</span>
+        </div>
+        <div class="meta">
+          <strong>↑ N · 후면 (180°)</strong>
+          <span>꽃핀: 화면 좌측 살짝 노출</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('NE')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/NE.png" alt="NE" />
+          <span class="badge">NE</span>
+        </div>
+        <div class="meta">
+          <strong>↗ NE · 우후방 (225°)</strong>
+          <span>꽃핀: 원거리 좌측 끝만 살짝</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('E')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/E.png" alt="E" />
+          <span class="badge">E</span>
+        </div>
+        <div class="meta">
+          <strong>→ E · 우측면 (270°)</strong>
+          <span>꽃핀: 없음 (우측면 정석)</span>
+        </div>
+      </div>
+      <div class="card" onclick="selectDir('SE')">
+        <div class="stage bg-split" data-stage>
+          <img src="Sprites/SE.png" alt="SE" />
+          <span class="badge">SE</span>
+        </div>
+        <div class="meta">
+          <strong>↘ SE · 우전방 (315°)</strong>
+          <span>꽃핀: 우측 먼쪽 끝만 살짝</span>
+        </div>
+      </div></div>
+    </section>
+
+    <img class="arena" src="Preview-Concept03-ArenaPop-8Dir-Arena.jpg" alt="아레나 8방향 배치" />
+  </div>
+  <script>
+    const DIRS = ['S','SW','W','NW','N','NE','E','SE'];
+    const LABELS = {"S": "↓ S · 정면 (0°)", "SW": "↙ SW · 좌전방 (45°)", "W": "← W · 좌측면 (90°)", "NW": "↖ NW · 좌후방 (135°)", "N": "↑ N · 후면 (180°)", "NE": "↗ NE · 우후방 (225°)", "E": "→ E · 우측면 (270°)", "SE": "↘ SE · 우전방 (315°)"};
+    let idx = 0, spinning = true;
+    function render() {
+      const d = DIRS[idx];
+      document.getElementById('turnImg').src = 'Sprites/' + d + '.png';
+      document.getElementById('turnLabel').textContent = LABELS[d];
+    }
+    function selectDir(d) { idx = DIRS.indexOf(d); render(); }
+    function step(delta) { idx = (idx + delta + 8) % 8; render(); }
+    function toggleSpin() {
+      spinning = !spinning;
+      document.getElementById('spinBtn').textContent = spinning ? '자동 회전 일시정지' : '자동 회전 시작';
+      document.getElementById('spinBtn').classList.toggle('active', spinning);
+    }
+    function setBg(cls, btn) {
+      document.querySelectorAll('[data-stage]').forEach(el => {
+        el.classList.remove('bg-split','bg-dark','bg-red','bg-light');
+        el.classList.add(cls);
+      });
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    setInterval(() => { if (spinning) step(1); }, 550);
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') { spinning = false; selectDir('W'); }
+      else if (k === 'arrowright' || k === 'd') { spinning = false; selectDir('E'); }
+      else if (k === 'arrowup' || k === 'w') { spinning = false; selectDir('N'); }
+      else if (k === 'arrowdown' || k === 's') { spinning = false; selectDir('S'); }
+    });
+  </script>
+</body>
+</html>
