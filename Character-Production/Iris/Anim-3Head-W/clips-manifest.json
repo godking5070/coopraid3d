@@ -1,0 +1,128 @@
+{
+  "schema": "generate2dsprite.animation_clips.v2",
+  "art_source": "host_image",
+  "sampling": "linear",
+  "pixel_art": false,
+  "body_height_px": 448,
+  "anchor_px": [
+    256,
+    512
+  ],
+  "shadow": {
+    "rx": 78,
+    "ry": 20,
+    "opacity": 0.55
+  },
+  "frames": [
+    {
+      "name": "idle_00",
+      "file": "Idle/Frames/idle_00.png"
+    },
+    {
+      "name": "idle_01",
+      "file": "Idle/Frames/idle_01.png"
+    },
+    {
+      "name": "idle_02",
+      "file": "Idle/Frames/idle_02.png"
+    },
+    {
+      "name": "idle_03",
+      "file": "Idle/Frames/idle_03.png"
+    },
+    {
+      "name": "run_00",
+      "file": "Run/Frames/run_00.png"
+    },
+    {
+      "name": "run_01",
+      "file": "Run/Frames/run_01.png"
+    },
+    {
+      "name": "run_02",
+      "file": "Run/Frames/run_02.png"
+    },
+    {
+      "name": "run_03",
+      "file": "Run/Frames/run_03.png"
+    },
+    {
+      "name": "run_04",
+      "file": "Run/Frames/run_04.png"
+    },
+    {
+      "name": "run_05",
+      "file": "Run/Frames/run_05.png"
+    }
+  ],
+  "clips": {
+    "idle_w": {
+      "role": "player",
+      "frames": [
+        "idle_00",
+        "idle_01",
+        "idle_02",
+        "idle_03"
+      ],
+      "ticks": [
+        10,
+        10,
+        10,
+        12
+      ],
+      "tick_hz": 60,
+      "loop_policy": "cycle",
+      "transitions": [
+        {
+          "to": "run_w",
+          "entry_frame": 0,
+          "dissolve_ms": 60,
+          "mode": "premultiplied"
+        }
+      ]
+    },
+    "run_w": {
+      "role": "player",
+      "frames": [
+        "run_00",
+        "run_01",
+        "run_02",
+        "run_03",
+        "run_04",
+        "run_05"
+      ],
+      "ticks": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "tick_hz": 60,
+      "loop_policy": "cycle",
+      "events": [
+        {
+          "at": 0,
+          "name": "step_l"
+        },
+        {
+          "at": 3,
+          "name": "step_r"
+        }
+      ],
+      "transitions": [
+        {
+          "to": "idle_w",
+          "entry_frame": 0,
+          "dissolve_ms": 80,
+          "mode": "premultiplied"
+        }
+      ]
+    }
+  },
+  "states": {
+    "idle": "idle_w",
+    "moving": "run_w"
+  }
+}

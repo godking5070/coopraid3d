@@ -1,0 +1,72 @@
+{
+  "schema": "astella.iris.anim_pack.v1",
+  "character": "Iris (이리스 · 3.0등신 클린 리깅 모던 셀)",
+  "direction": "W (0° 수평 좌측면)",
+  "cell_size": [
+    512,
+    576
+  ],
+  "foot_pivot": [
+    256,
+    512
+  ],
+  "route": "host_image (antigravity image-generator / gemini-3.1-flash-image) + deterministic surgical boot cleanup on run_05",
+  "actions": {
+    "idle_w": {
+      "frames": 4,
+      "ticks_60hz": [
+        10,
+        10,
+        10,
+        12
+      ],
+      "strip": "Iris_3Head_W_Idle_4f.png",
+      "strip_sha256": "53bb140746c42cd83d009edce064c5e8710f3fb7aeb27f64b1d99b3e25953efe",
+      "gif": "Preview-Idle.gif",
+      "matte_qa": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    "run_w": {
+      "frames": 6,
+      "ticks_60hz": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "events": {
+        "0": "step_l",
+        "3": "step_r"
+      },
+      "strip": "Iris_3Head_W_Run_6f.png",
+      "strip_sha256": "f5d8c1f75c3412e5e6eece9bd7b50f65d271e1c9c508a1123aeaaf18dc8557e3",
+      "gif": "Preview-Run.gif",
+      "matte_qa": [
+        {
+          "phase": "00_near_contact"
+        },
+        {
+          "phase": "01_near_down"
+        },
+        {
+          "phase": "02_flight_to_far"
+        },
+        {
+          "phase": "03_far_contact"
+        },
+        {
+          "phase": "04_far_down"
+        },
+        {
+          "phase": "05_flight_to_near"
+        }
+      ]
+    }
+  }
+}
