@@ -10,7 +10,7 @@
     256,
     512
   ],
-  "route": "host_image (antigravity image-generator / gemini-3.1-flash-image) + palette-calibrated NEAR/FAR swap on run_01",
+  "route": "host_image Concept 04 HD art parts + deterministic 2-bone Spine-style articulation (zero AI drift)",
   "actions": {
     "idle_w": {
       "frames": 4,
@@ -31,35 +31,26 @@
       ]
     },
     "run_w": {
-      "frames": 4,
+      "frames": 8,
       "ticks_60hz": [
-        7,
-        7,
-        7,
-        7
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
       ],
-      "head_bob_px": 8,
+      "fps": 12,
+      "head_bob_px": 13,
       "events": {
         "0": "step_l",
-        "2": "step_r"
+        "4": "step_r"
       },
-      "strip": "Iris_3Head_W_Run_4f.png",
-      "strip_sha256": "1c8d86c91c45e16436edf8da45548c8d5ea2a4855f57929304ca273bd34b4350",
-      "gif": "Preview-Run.gif",
-      "matte_qa": [
-        {
-          "phase": "00_near_contact"
-        },
-        {
-          "phase": "01_near_down_pass"
-        },
-        {
-          "phase": "02_far_contact"
-        },
-        {
-          "phase": "03_far_down_pass"
-        }
-      ]
+      "strip": "Iris_3Head_W_Run_8f.png",
+      "strip_sha256": "2fb675595e0731d9ffa1d3f183077dfc99bce400ce5c2623c7a039addddae0ec",
+      "gif": "Preview-Run.gif"
     }
   }
 }

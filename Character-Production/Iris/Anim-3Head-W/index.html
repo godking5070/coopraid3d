@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>이리스(Iris) · 3.0등신 좌측면(W) 애니메이션 플레이어 (Idle 4f + Smooth Run 4f)</title>
+  <title>이리스(Iris) · 3.0등신 좌측면(W) 애니메이션 플레이어 (Idle 4f + 8f 12fps Run)</title>
   <style>
     body { margin: 0; padding: 24px 24px 60px; background: #0f1622; color: #eef2f8; font-family: "Malgun Gothic", sans-serif; }
     .wrap { max-width: 1460px; margin: 0 auto; }
@@ -37,11 +37,11 @@
     <header>
       <div>
         <h1>이리스(Iris) · 3.0등신 좌측면(W) 애니메이션 플레이어</h1>
-        <p class="sub">Idle 4프레임 (60Hz ticks [10,10,10,12]) · Smooth Run 4프레임 NEAR/FAR 교차 (상하 바운스 8px 억제 · 60Hz ticks [7×4]) · Space로 전환 / ←·→ 프레임 스텝</p>
+        <p class="sub">Idle 4프레임 (60Hz ticks [10,10,10,12]) · 8프레임 2-Bone 관절 달리기 (12fps · 60Hz ticks [5×8] · 전 프레임 손·발 고유 위치) · Space로 전환 / ←·→ 프레임 스텝</p>
       </div>
       <div class="controls">
         <button id="btnIdle" onclick="setAction('idle')">대기 (Idle 4f)</button>
-        <button id="btnRun" class="active" onclick="setAction('run')">달리기 (Smooth Run 4f)</button>
+        <button id="btnRun" class="active" onclick="setAction('run')">달리기 (Run 8f · 12fps)</button>
         <button id="btnPlay" class="active" onclick="togglePlay()">일시정지</button>
         <button onclick="stepFrame(-1)">◀ 이전</button>
         <button onclick="stepFrame(1)">다음 ▶</button>
@@ -63,12 +63,12 @@
         </div>
         <div class="stage bg-split" id="stage">
           <div class="guide-foot"></div>
-          <img id="onionImg" src="Run/Frames/run_03.png" alt="Prev frame" />
+          <img id="onionImg" src="Run/Frames/run_07.png" alt="Prev frame" />
           <img id="mainImg" src="Run/Frames/run_00.png" alt="Current frame" />
         </div>
         <div class="status-line">
           <strong id="phaseLabel">Run 00 · NEAR 접지 (step_l)</strong>
-          <span id="tickLabel">7 ticks (117ms)</span>
+          <span id="tickLabel">5 ticks (83ms @ 60Hz)</span>
         </div>
       </div>
 
@@ -81,13 +81,13 @@
           <canvas id="arenaCanvas" width="1280" height="720"></canvas>
         </div>
         <div class="status-line">
-          <span>발 피벗 (256, 512) 기준 안정 접지 · 상하 8px 자연 바운스 (깡총뜀 제거)</span>
+          <span>발 피벗 (256, 512) · 2-Bone 관절 8프레임 (12fps · 무깡총뜀 · 매 프레임 손·발 이동)</span>
           <span>ASF `animation-clips.json` v2 · `512×576 RGBA`</span>
         </div>
       </div>
     </section>
 
-    <h2 style="font-size:18px;margin:8px 0 6px;">전체 프레임 검수 시트 (Idle 4f + Smooth Run 4f)</h2>
+    <h2 style="font-size:18px;margin:8px 0 6px;">전체 프레임 검수 시트 (Idle 4f + 8f Run)</h2>
     <img class="sheet-img" src="Preview-Anim-W-Sheet.jpg" alt="Animation contact sheet" />
   </div>
 
@@ -100,10 +100,16 @@
         airborne: [false, false, false, false]
       },
       run: {
-        frames: ['Run/Frames/run_00.png','Run/Frames/run_01.png','Run/Frames/run_02.png','Run/Frames/run_03.png'],
-        ticks: [7, 7, 7, 7],
-        labels: ['Run 00 · NEAR 접지 (step_l)','Run 01 · NEAR 지지·교차 (+8px)','Run 02 · FAR 접지 (step_r)','Run 03 · FAR 지지·교차 (+8px)'],
-        airborne: [false, false, false, false]
+        frames: [
+          'Run/Frames/run_00.png','Run/Frames/run_01.png','Run/Frames/run_02.png','Run/Frames/run_03.png',
+          'Run/Frames/run_04.png','Run/Frames/run_05.png','Run/Frames/run_06.png','Run/Frames/run_07.png'
+        ],
+        ticks: [5, 5, 5, 5, 5, 5, 5, 5],
+        labels: [
+          'Run 00 · NEAR 접지 (step_l)','Run 01 · NEAR 다운 (+6px)','Run 02 · NEAR 패싱','Run 03 · NEAR 밀어차기 (-6px)',
+          'Run 04 · FAR 접지 (step_r)','Run 05 · FAR 다운 (+6px)','Run 06 · FAR 패싱','Run 07 · FAR 밀어차기 (-6px)'
+        ],
+        airborne: [false, false, false, true, false, false, false, true]
       }
     };
 
