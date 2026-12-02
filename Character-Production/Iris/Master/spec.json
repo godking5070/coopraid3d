@@ -1,0 +1,26 @@
+{
+  "schema": "generate2dsprite.master_spec.v1",
+  "name": "iris-clean-rig-3head",
+  "subject": "Iris, a cheerful young fantasy heroine in 3.0-head clean rig-ready modern cel HD anime RPG style, full body",
+  "identity": "3.0-head sleek middle-SD proportion, uniform thin warm-brown and slate-navy colored lineart, neat 2-step pastel soft-cel shading, voluminous creamy ivory-blonde wavy long hair fading to soft peach-pink tips, large sparkling teal-cyan eyes with glowing yellow 4-point star pupils, soft peach cheek blush, gentle cheerful smile, white veil with sky-blue 4-petal motifs near hem, dark navy headband, single sky-blue 4-petal flower pin with gold cross center and navy/sky ribbons pinned ONLY on her left side (viewer's right), high white collar with gold cross brooch and navy ribbon bow, off-shoulder white puff sleeves with sky-blue 4-petal motif and fluffy cream sherpa fur cuffs, flared deep-navy and white double-breasted coat dress with round gold buttons and gold-trimmed hem arches containing white 4-petal crosses, slender bare legs, chunky cream winter boots with sherpa collars and gold buckles, empty bare hands relaxed slightly outward with no teapot or props",
+  "pose": "neutral welcoming front idle stance, empty hands relaxed slightly outward, both boots planted on a flat horizontal baseline",
+  "recap": "Iris, a cheerful young fantasy heroine in 3.0-head clean rig-ready modern cel HD anime RPG style, full body (3.0-head sleek middle-SD proportion, uniform thin warm-brown and slate-navy colored lineart, neat 2-step pastel soft-cel shading, voluminous creamy ivory-blonde wavy long hair fading to soft peach-pink tips, large sparkling teal-cyan eyes with glowing yellow 4-point star pupils, soft peach cheek blush, gentle cheerful smile, white veil with sky-blue 4-petal motifs near hem, dark navy headband, single sky-blue 4-petal flower pin with gold cross center and navy/sky ribbons pinned ONLY on her left side (viewer's right), high white collar with gold cross brooch and navy ribbon bow, off-shoulder white puff sleeves with sky-blue 4-petal motif and fluffy cream sherpa fur cuffs, flared deep-navy and white double-breasted coat dress with round gold buttons and gold-trimmed hem arches containing white 4-petal crosses, slender bare legs, chunky cream winter boots with sherpa collars and gold buckles, empty bare hands relaxed slightly outward with no teapot or props)",
+  "facing": "front",
+  "facing_parts": null,
+  "view": "strict 0-degree eye-level orthographic front view",
+  "class": "hero",
+  "finish": "hd",
+  "key": "#00FF00",
+  "genre": "a 2D co-op fantasy boss raid RPG",
+  "pronoun": "she",
+  "identity_ref": {
+    "path": "../Reference/Iris_Concept_UserReference.png",
+    "sha256": "5341f946db6abf0c41f7f068044adb7b123db5cbe4615a01f9d34ab1f8d064ef",
+    "what": "the official concept illustration of Iris"
+  },
+  "style_ref": null,
+  "allowed_text": null,
+  "extra_bans": [],
+  "opaque_parts": null,
+  "extra": null
+}

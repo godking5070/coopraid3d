@@ -1,0 +1,165 @@
+{
+  "schema": "generate2dsprite.master.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-02T14:01:54.476Z",
+  "name": "iris-clean-rig-3head",
+  "subject": "Iris, a cheerful young fantasy heroine in 3.0-head clean rig-ready modern cel HD anime RPG style, full body",
+  "identity_recap": "Iris, a cheerful young fantasy heroine in 3.0-head clean rig-ready modern cel HD anime RPG style, full body (3.0-head sleek middle-SD proportion, uniform thin warm-brown and slate-navy colored lineart, neat 2-step pastel soft-cel shading, voluminous creamy ivory-blonde wavy long hair fading to soft peach-pink tips, large sparkling teal-cyan eyes with glowing yellow 4-point star pupils, soft peach cheek blush, gentle cheerful smile, white veil with sky-blue 4-petal motifs near hem, dark navy headband, single sky-blue 4-petal flower pin with gold cross center and navy/sky ribbons pinned ONLY on her left side (viewer's right), high white collar with gold cross brooch and navy ribbon bow, off-shoulder white puff sleeves with sky-blue 4-petal motif and fluffy cream sherpa fur cuffs, flared deep-navy and white double-breasted coat dress with round gold buttons and gold-trimmed hem arches containing white 4-petal crosses, slender bare legs, chunky cream winter boots with sherpa collars and gold buckles, empty bare hands relaxed slightly outward with no teapot or props)",
+  "facing": "front",
+  "view": "strict 0-degree eye-level orthographic front view",
+  "finish": "hd",
+  "class": "hero",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      299,
+      138,
+      725,
+      926
+    ],
+    "anchor": [
+      517.0,
+      926.0
+    ],
+    "opaque_area_px": 170551,
+    "width_limited": false
+  },
+  "key": "#00FF00",
+  "files": {
+    "master": {
+      "path": "master.png",
+      "sha256": "761d5105fafb4a4996b179b0b2453cded4070d1fe5e61b4b429ce5e7aecda3ef",
+      "bytes": 331632,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "master_rgba.png",
+      "sha256": "77862eeb23e64ccca2ddf313c7e5bbb611dea5fef8b2ca9cdd5a4ccf3ff5e31a",
+      "bytes": 386046,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "source": {
+      "path": "source.png",
+      "sha256": "1fac0c78bae56cfcce2b254a494b2621eef7110886980131e2777df598f57e3b",
+      "bytes": 337141,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "spec": {
+      "path": "spec.json",
+      "sha256": "d0ba2d6802239849bf1321ac8bbf435b2bba422829155aa7c22ec0eed4399208",
+      "bytes": 2984
+    },
+    "prompt": null
+  },
+  "references": [
+    {
+      "role": "identity",
+      "path": "../Reference/Iris_Concept_UserReference.png",
+      "sha256": "5341f946db6abf0c41f7f068044adb7b123db5cbe4615a01f9d34ab1f8d064ef",
+      "bytes": 2036896,
+      "what": "the official concept illustration of Iris"
+    }
+  ],
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      299,
+      138,
+      725,
+      926
+    ],
+    "crop_box": [
+      293,
+      132,
+      731,
+      932
+    ],
+    "crop_margin_px": 6,
+    "scale": 1.0,
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 0,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "route": "host-image_gen",
+  "provenance": {
+    "command": "external",
+    "run": null,
+    "take": null,
+    "source_name": "S.png",
+    "source_sha256": "1fac0c78bae56cfcce2b254a494b2621eef7110886980131e2777df598f57e3b",
+    "media": null,
+    "media_cli_source": null,
+    "edit": null
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        0.0,
+        255.0,
+        0.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.8352804183959961,
+      "distance_from_declared": 0.0
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.05124286760177104,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 172102
+    },
+    "key_choice": {
+      "status": "ok",
+      "overlap_share": 0.0,
+      "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+    }
+  },
+  "warnings": []
+}
