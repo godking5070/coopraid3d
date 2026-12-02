@@ -1,0 +1,134 @@
+{
+  "schema": "generate2dsprite.master_pad.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-02T13:19:54.688Z",
+  "source": {
+    "name": "03-arena-pop-action.png",
+    "sha256": "6ed72744a9a3de8374fdf8a5564aa4b53b0b387d45bde54dfd92678c26a98b3e",
+    "bytes": 1080584,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  "class": "hero",
+  "facing": "front",
+  "key": "#00FF00",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      227,
+      138,
+      797,
+      926
+    ],
+    "anchor": [
+      512.5,
+      926.0
+    ],
+    "opaque_area_px": 239487,
+    "width_limited": false
+  },
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      152,
+      17,
+      873,
+      1016
+    ],
+    "crop_box": [
+      146,
+      11,
+      879,
+      1022
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.7887887887887888,
+    "offset": [
+      107.74574574574575,
+      124.5905905905906
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 3352,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        10.0,
+        247.0,
+        10.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.6263580322265625,
+      "distance_from_declared": 16.25
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.04144346538623675,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 389036
+    }
+  },
+  "key_choice": {
+    "status": "ok",
+    "overlap_share": 0.0,
+    "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+  },
+  "files": {
+    "padded": {
+      "path": "padded.png",
+      "sha256": "a543dfd7732e54621040261573a35a231cdf84e5ceaa971ea46fc2584b07fbe6",
+      "bytes": 473872,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "padded_rgba.png",
+      "sha256": "3b5c0e07f87d71444b5109e97a8a31f5e93e475a797dfa7f4148edb409800e75",
+      "bytes": 551985,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "warnings": []
+}

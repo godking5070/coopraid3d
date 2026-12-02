@@ -1,0 +1,134 @@
+{
+  "schema": "generate2dsprite.master_pad.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-02T13:19:56.128Z",
+  "source": {
+    "name": "04-clean-rig-modern.png",
+    "sha256": "36dd7f9bf738136ce9a6d36ee74440a1f9a22faee204c1667031f41765c9e818",
+    "bytes": 884783,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  "class": "hero",
+  "facing": "front",
+  "key": "#00FF00",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      299,
+      138,
+      725,
+      926
+    ],
+    "anchor": [
+      517.5,
+      926.0
+    ],
+    "opaque_area_px": 171000,
+    "width_limited": false
+  },
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      250,
+      32,
+      774,
+      1002
+    ],
+    "crop_box": [
+      244,
+      26,
+      780,
+      1008
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.8123711340206186,
+    "offset": [
+      96.0659793814433,
+      112.00412371134021
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 2962,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        10.0,
+        248.0,
+        5.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.7476806640625,
+      "distance_from_declared": 13.19
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.0472427437615791,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 262326
+    }
+  },
+  "key_choice": {
+    "status": "ok",
+    "overlap_share": 0.0,
+    "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+  },
+  "files": {
+    "padded": {
+      "path": "padded.png",
+      "sha256": "1fac0c78bae56cfcce2b254a494b2621eef7110886980131e2777df598f57e3b",
+      "bytes": 337141,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "padded_rgba.png",
+      "sha256": "9799e6daf5b01ece6b9e028b3f4e01ccdde0b6e02267add6bc3b827ea8557792",
+      "bytes": 397412,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "warnings": []
+}

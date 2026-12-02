@@ -1,0 +1,304 @@
+{
+  "schema": "astella.iris.style_concepts.v1",
+  "character": "Iris (이리스)",
+  "direction": {
+    "art_style": "Starlight Soft-Cel HD (스타라이트 소프트 셀 HD)",
+    "proportion_range": "2.4 ~ 3.3등신 SD 비교 스펙트럼",
+    "camera": "0° 완전 수평 정면 뷰 (Strict Eye-Level Orthographic Front)",
+    "asf_finish": "hd",
+    "asf_keyer": "forge_matte soft (key=#00FF00)"
+  },
+  "reference": "Character-Production/Iris/Reference/Iris_Concept_UserReference.png",
+  "concepts": [
+    {
+      "id": "01-velvet-pastel-sd",
+      "num": "01",
+      "title": "01. 벨벳 파스텔 소프트 셀",
+      "subtitle": "2.7등신 · 극세 코코아 색선 · 온화한 미소 (원화 직계)",
+      "proportion": "2.7등신",
+      "tag": "원화 직계 · 6단추 정석",
+      "notes": "원본 컨셉아트와 가장 가까운 극세 코코아/네이비 색선과 포근한 파스텔 셀 음영. 온화한 미소, 정확히 6개 금단추(2x3).",
+      "source_file": "Raw/01-velvet-pastel-sd.png",
+      "source_sha256": "e19290233bede59e098d88c8a17299512e54e965fd790526f1b5fb53fd1195ff",
+      "master_padded_rgba": "MasterPad/01-velvet-pastel-sd/padded_rgba.png",
+      "master_padded_key": "MasterPad/01-velvet-pastel-sd/padded.png",
+      "sprite_512x576": "Sprites/01-velvet-pastel-sd.png",
+      "sprite_sha256": "910aed50d43fb023fe68b78a382e4e5780473bf7cc38647af06f82d504c4e17b",
+      "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          320,
+          448
+        ],
+        "placed_box": [
+          95,
+          64,
+          415,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.05243366776342448,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 370182
+      },
+      "asf_key_estimate": {
+        "key": [
+          11.0,
+          246.0,
+          4.0
+        ],
+        "source": "border_median",
+        "valid": true,
+        "ring_share": 1.0,
+        "coverage": 0.6444311141967773,
+        "distance_from_declared": 14.76
+      }
+    },
+    {
+      "id": "02-chibi-starlight-cel",
+      "num": "02",
+      "title": "02. 컴팩트 치비 스타라이트",
+      "subtitle": "2.4등신 · 큰 별 눈동자 · 환한 미소 (아담 SD)",
+      "proportion": "2.4등신",
+      "tag": "아담 치비 · 별 눈동자 강조",
+      "notes": "가장 아담하고 귀여운 2.4등신 치비 비율. 대형 청록 별 눈동자와 반짝이는 하이라이트, 활짝 웃는 표정.",
+      "source_file": "Raw/02-chibi-starlight-cel.png",
+      "source_sha256": "4b9247c98f1441fa8a4482d96be846da29ee095efad29aa59740701dd194291a",
+      "master_padded_rgba": "MasterPad/02-chibi-starlight-cel/padded_rgba.png",
+      "master_padded_key": "MasterPad/02-chibi-starlight-cel/padded.png",
+      "sprite_512x576": "Sprites/02-chibi-starlight-cel.png",
+      "sprite_sha256": "20e88e2208cff1e40add4161324e3e51f563f29f3bd705437131de782a4d4cb4",
+      "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          287,
+          448
+        ],
+        "placed_box": [
+          114,
+          64,
+          401,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.04665276609502621,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 364973
+      },
+      "asf_key_estimate": {
+        "key": [
+          16.0,
+          241.0,
+          9.0
+        ],
+        "source": "border_median",
+        "valid": true,
+        "ring_share": 1.0,
+        "coverage": 0.6494922637939453,
+        "distance_from_declared": 23.09
+      }
+    },
+    {
+      "id": "03-arena-pop-action",
+      "num": "03",
+      "title": "03. 아레나 팝 액션 셀",
+      "subtitle": "2.6등신 · 딥네이비 외곽 실루엣 · 레이드 장판 시인성",
+      "proportion": "2.6등신",
+      "tag": "전장 가독성 최강",
+      "notes": "어두운 석조 아레나와 붉은 보스 장판 위에서 돋보이는 딥네이비 이중 외곽선 + 내부 세선 + 풍성한 웨이브 실루엣.",
+      "source_file": "Raw/03-arena-pop-action.png",
+      "source_sha256": "6ed72744a9a3de8374fdf8a5564aa4b53b0b387d45bde54dfd92678c26a98b3e",
+      "master_padded_rgba": "MasterPad/03-arena-pop-action/padded_rgba.png",
+      "master_padded_key": "MasterPad/03-arena-pop-action/padded.png",
+      "sprite_512x576": "Sprites/03-arena-pop-action.png",
+      "sprite_sha256": "61dfb602e5445f290477d5b950b2a0169d8a9eef0a75bdb6d62e8dcf346c2c79",
+      "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          324,
+          448
+        ],
+        "placed_box": [
+          94,
+          64,
+          418,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.04144346538623675,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 389036
+      },
+      "asf_key_estimate": {
+        "key": [
+          10.0,
+          247.0,
+          10.0
+        ],
+        "source": "border_median",
+        "valid": true,
+        "ring_share": 1.0,
+        "coverage": 0.6263580322265625,
+        "distance_from_declared": 16.25
+      }
+    },
+    {
+      "id": "04-clean-rig-modern",
+      "num": "04",
+      "title": "04. 클린 리깅 모던 셀",
+      "subtitle": "3.0등신 · 균일한 얇은 색선 · 파츠 분리 양산 최적화",
+      "proportion": "3.0등신",
+      "tag": "12직업 양산 · Spine/모션 최적",
+      "notes": "균일하고 깔끔한 얇은 색선과 뚜렷한 파츠 경계. 추후 12종 직업 양산 및 2D 애니메이션/리깅 변환 일관성에 최적.",
+      "source_file": "Raw/04-clean-rig-modern.png",
+      "source_sha256": "36dd7f9bf738136ce9a6d36ee74440a1f9a22faee204c1667031f41765c9e818",
+      "master_padded_rgba": "MasterPad/04-clean-rig-modern/padded_rgba.png",
+      "master_padded_key": "MasterPad/04-clean-rig-modern/padded.png",
+      "sprite_512x576": "Sprites/04-clean-rig-modern.png",
+      "sprite_sha256": "d58271db80d431ff144f9e313b053ec9991bf9999fb1e9f7d05ecddb8cd022b6",
+      "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          242,
+          448
+        ],
+        "placed_box": [
+          132,
+          64,
+          374,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.0472427437615791,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 262326
+      },
+      "asf_key_estimate": {
+        "key": [
+          10.0,
+          248.0,
+          5.0
+        ],
+        "source": "border_median",
+        "valid": true,
+        "ring_share": 1.0,
+        "coverage": 0.7476806640625,
+        "distance_from_declared": 13.19
+      }
+    },
+    {
+      "id": "05-airy-illust-pastel",
+      "num": "05",
+      "title": "05. 에어리 일러스트 소프트 셀",
+      "subtitle": "3.3등신 · 슬림 원화 비율 · 맑은 파스텔 · 환한 미소",
+      "proportion": "3.3등신",
+      "tag": "원화 프로포션 계승",
+      "notes": "원본 컨셉아트의 길쭉하고 사랑스러운 비율을 0도 수평 뷰로 옮긴 3.3등신 슬림 SD. 맑고 밝은 파스텔 톤과 활짝 웃는 표정.",
+      "source_file": "Raw/05-airy-illust-pastel.png",
+      "source_sha256": "1a3545687e0b42ccce6be50fb0dc78f6cfc5d2c07cc7241ae4fcbbdb0e1af4d3",
+      "master_padded_rgba": "MasterPad/05-airy-illust-pastel/padded_rgba.png",
+      "master_padded_key": "MasterPad/05-airy-illust-pastel/padded.png",
+      "sprite_512x576": "Sprites/05-airy-illust-pastel.png",
+      "sprite_sha256": "23f851a3b36ffd73104244dc8c1d57790a5f7ccc1422495f360127df4df89aa0",
+      "route": "host_image (antigravity image-generator / gemini-3.1-flash-image)",
+      "normalization": {
+        "canvas": [
+          512,
+          576
+        ],
+        "pivot": [
+          256,
+          512
+        ],
+        "placed_size": [
+          242,
+          448
+        ],
+        "placed_box": [
+          130,
+          64,
+          372,
+          512
+        ],
+        "scale": 0.56853
+      },
+      "asf_pad_warnings": [],
+      "asf_matte_qa": {
+        "opaque_key_px": 0,
+        "outer_ring_spill_fraction": 0.0,
+        "semitransparent_fraction": 0.048339727375469946,
+        "enclosed_key_pockets": 0,
+        "key_hued_px": 0,
+        "visible_px": 260138
+      },
+      "asf_key_estimate": {
+        "key": [
+          10.0,
+          244.0,
+          4.0
+        ],
+        "source": "border_median",
+        "valid": true,
+        "ring_share": 1.0,
+        "coverage": 0.749664306640625,
+        "distance_from_declared": 15.39
+      }
+    }
+  ]
+}

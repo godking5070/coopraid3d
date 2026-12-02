@@ -1,0 +1,134 @@
+{
+  "schema": "generate2dsprite.master_pad.v1",
+  "tool": {
+    "name": "master_still",
+    "version": "0.6.0"
+  },
+  "created": "2026-12-02T13:19:53.223Z",
+  "source": {
+    "name": "02-chibi-starlight-cel.png",
+    "sha256": "4b9247c98f1441fa8a4482d96be846da29ee095efad29aa59740701dd194291a",
+    "bytes": 1013974,
+    "size": [
+      1024,
+      1024
+    ]
+  },
+  "class": "hero",
+  "facing": "front",
+  "key": "#00FF00",
+  "framing": {
+    "canvas": [
+      1024,
+      1024
+    ],
+    "subject_height_px": 788,
+    "top_margin_px": 138,
+    "lead_px": 0,
+    "preset": "hero",
+    "subject_bbox": [
+      260,
+      138,
+      764,
+      926
+    ],
+    "anchor": [
+      510.5,
+      926.0
+    ],
+    "opaque_area_px": 223607,
+    "width_limited": false
+  },
+  "transform": {
+    "mapping": "master = scale * source + offset (continuous pixel coordinates: pixel i spans [i, i + 1))",
+    "source_size": [
+      1024,
+      1024
+    ],
+    "source_subject_bbox": [
+      194,
+      14,
+      835,
+      1016
+    ],
+    "crop_box": [
+      188,
+      8,
+      841,
+      1022
+    ],
+    "crop_margin_px": 6,
+    "scale": 0.7864271457085829,
+    "offset": [
+      107.38323353293413,
+      126.99001996007983
+    ],
+    "canvas": [
+      1024,
+      1024
+    ],
+    "resampler": "lanczos",
+    "premultiplied": true,
+    "alpha_floor_px": 3142,
+    "subject_parts": 1,
+    "ignored_parts": 0,
+    "ignored_px": 0,
+    "source_touches": [],
+    "key_rgb": [
+      0,
+      255,
+      0
+    ]
+  },
+  "matte": {
+    "requested": "soft",
+    "key_estimate": {
+      "key": [
+        16.0,
+        241.0,
+        9.0
+      ],
+      "source": "border_median",
+      "valid": true,
+      "ring_share": 1.0,
+      "coverage": 0.6494922637939453,
+      "distance_from_declared": 23.09
+    },
+    "quality": "soft",
+    "interior_despill": true,
+    "qa": {
+      "opaque_key_px": 0,
+      "outer_ring_spill_fraction": 0.0,
+      "semitransparent_fraction": 0.04665276609502621,
+      "enclosed_key_pockets": 0,
+      "key_hued_px": 0,
+      "visible_px": 364973
+    }
+  },
+  "key_choice": {
+    "status": "ok",
+    "overlap_share": 0.0,
+    "rule": "reject a key when more than 0.5% of subject pixels have key dominance >= 40; first acceptable candidate wins"
+  },
+  "files": {
+    "padded": {
+      "path": "padded.png",
+      "sha256": "2198642643b512d13a8116c14c5dc87cc5b0379687ee646a54c4a2425d236f5c",
+      "bytes": 436994,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "cutout": {
+      "path": "padded_rgba.png",
+      "sha256": "770f377a89046bd9b9df3b8a1c26af311ad712abce759b3d3f776f0bfb21cffe",
+      "bytes": 510190,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "warnings": []
+}

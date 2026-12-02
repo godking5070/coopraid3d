@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이리스(Iris) · 스타라이트 소프트 셀 HD 5종 컨셉 뷰어</title>
+  <style>
+    :root {
+      --bg: #0f1622;
+      --panel: #161f2e;
+      --border: #33455e;
+      --text: #eef2f8;
+      --muted: #9eb1c9;
+      --gold: #ecc676;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 24px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    }
+    header {
+      max-width: 1580px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .desc { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: #1f2b3f;
+    }
+    .grid {
+      max-width: 1580px;
+      margin: 0 auto 36px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1320px) {
+      .grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      position: relative;
+      aspect-ratio: 512 / 576;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .bg-split { background: linear-gradient(90deg, #1c283a 50%, #7b2429 50%); }
+    .bg-dark { background: #17202e; }
+    .bg-red { background: #7b2429; }
+    .bg-light { background: #f2ede3; }
+    .bg-checker {
+      background-image:
+        linear-gradient(45deg, #2a3444 25%, transparent 25%),
+        linear-gradient(-45deg, #2a3444 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a3444 75%),
+        linear-gradient(-45deg, transparent 75%, #2a3444 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #1f2836;
+    }
+    .sprite {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      transform-origin: 50% 88.88%;
+    }
+    .scale-game .sprite { transform: scale(0.45); }
+    .scale-1x .sprite { transform: scale(1.0); }
+    .scale-zoom .sprite { transform: scale(1.38); transform-origin: 50% 34%; }
+    .guide-head, .guide-foot {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      height: 1px;
+      pointer-events: none;
+    }
+    .guide-head { top: 11.11%; background: rgba(120, 175, 230, 0.7); }
+    .guide-foot { top: 88.88%; background: rgba(238, 198, 118, 0.85); }
+    .hide-guides .guide-head, .hide-guides .guide-foot { display: none; }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 22, 34, 0.85);
+      color: var(--gold);
+      border: 1px solid rgba(236, 198, 118, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .meta h2 { margin: 0; font-size: 16px; }
+    .sub { margin: 0; font-size: 13px; color: var(--gold); }
+    .notes { margin: 4px 0 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); flex: 1; }
+    .qa {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: #86caa8;
+      border-top: 1px solid #263449;
+      padding-top: 8px;
+    }
+    .qa code {
+      background: #101723;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #b7e4cc;
+    }
+    .arena-section {
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+    .arena-section h2 { font-size: 18px; margin: 0 0 12px; }
+    .arena-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>이리스(Iris) · 스타라이트 소프트 셀 HD · 0° 수평 정면 5종 컨셉</h1>
+      <p class="desc">512×576 RGBA · 발 피벗 (256, 512) · Agent Sprite Forge <code>master_still.py pad</code> 소프트 매트 키잉 완료</p>
+    </div>
+    <div class="controls">
+      <button class="active" onclick="setBg('bg-split', this)">네이비/장판 분할</button>
+      <button onclick="setBg('bg-dark', this)">다크 아레나</button>
+      <button onclick="setBg('bg-red', this)">붉은 장판</button>
+      <button onclick="setBg('bg-light', this)">밝은 배경</button>
+      <button onclick="setBg('bg-checker', this)">알파 체크</button>
+      <button onclick="setScale('scale-1x', this)" data-scale class="active">100% 전체</button>
+      <button onclick="setScale('scale-game', this)" data-scale>인게임 크기</button>
+      <button onclick="setScale('scale-zoom', this)" data-scale>얼굴 확대</button>
+      <button onclick="toggleGuides(this)">가이드선 토글</button>
+    </div>
+  </header>
+
+  <section class="grid" id="grid">
+    
+      <article class="card">
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div>
+          <div class="guide-foot"></div>
+          <img class="sprite" src="Sprites/01-velvet-pastel-sd.png" alt="01. 벨벳 파스텔 소프트 셀" />
+          <span class="badge">2.7등신</span>
+        </div>
+        <div class="meta">
+          <h2>01. 벨벳 파스텔 소프트 셀</h2>
+          <p class="sub">2.7등신 · 극세 코코아 색선 · 온화한 미소 (원화 직계)</p>
+          <p class="notes">원본 컨셉아트와 가장 가까운 극세 코코아/네이비 색선과 포근한 파스텔 셀 음영. 온화한 미소, 정확히 6개 금단추(2x3).</p>
+          <div class="qa">
+            <span>ASF Soft-Matte QA</span>
+            <code>key_px=0</code>
+            <code>spill=0.000</code>
+            <code>pockets=0</code>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div>
+          <div class="guide-foot"></div>
+          <img class="sprite" src="Sprites/02-chibi-starlight-cel.png" alt="02. 컴팩트 치비 스타라이트" />
+          <span class="badge">2.4등신</span>
+        </div>
+        <div class="meta">
+          <h2>02. 컴팩트 치비 스타라이트</h2>
+          <p class="sub">2.4등신 · 큰 별 눈동자 · 환한 미소 (아담 SD)</p>
+          <p class="notes">가장 아담하고 귀여운 2.4등신 치비 비율. 대형 청록 별 눈동자와 반짝이는 하이라이트, 활짝 웃는 표정.</p>
+          <div class="qa">
+            <span>ASF Soft-Matte QA</span>
+            <code>key_px=0</code>
+            <code>spill=0.000</code>
+            <code>pockets=0</code>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div>
+          <div class="guide-foot"></div>
+          <img class="sprite" src="Sprites/03-arena-pop-action.png" alt="03. 아레나 팝 액션 셀" />
+          <span class="badge">2.6등신</span>
+        </div>
+        <div class="meta">
+          <h2>03. 아레나 팝 액션 셀</h2>
+          <p class="sub">2.6등신 · 딥네이비 외곽 실루엣 · 레이드 장판 시인성</p>
+          <p class="notes">어두운 석조 아레나와 붉은 보스 장판 위에서 돋보이는 딥네이비 이중 외곽선 + 내부 세선 + 풍성한 웨이브 실루엣.</p>
+          <div class="qa">
+            <span>ASF Soft-Matte QA</span>
+            <code>key_px=0</code>
+            <code>spill=0.000</code>
+            <code>pockets=0</code>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div>
+          <div class="guide-foot"></div>
+          <img class="sprite" src="Sprites/04-clean-rig-modern.png" alt="04. 클린 리깅 모던 셀" />
+          <span class="badge">3.0등신</span>
+        </div>
+        <div class="meta">
+          <h2>04. 클린 리깅 모던 셀</h2>
+          <p class="sub">3.0등신 · 균일한 얇은 색선 · 파츠 분리 양산 최적화</p>
+          <p class="notes">균일하고 깔끔한 얇은 색선과 뚜렷한 파츠 경계. 추후 12종 직업 양산 및 2D 애니메이션/리깅 변환 일관성에 최적.</p>
+          <div class="qa">
+            <span>ASF Soft-Matte QA</span>
+            <code>key_px=0</code>
+            <code>spill=0.000</code>
+            <code>pockets=0</code>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="stage bg-split" data-stage>
+          <div class="guide-head"></div>
+          <div class="guide-foot"></div>
+          <img class="sprite" src="Sprites/05-airy-illust-pastel.png" alt="05. 에어리 일러스트 소프트 셀" />
+          <span class="badge">3.3등신</span>
+        </div>
+        <div class="meta">
+          <h2>05. 에어리 일러스트 소프트 셀</h2>
+          <p class="sub">3.3등신 · 슬림 원화 비율 · 맑은 파스텔 · 환한 미소</p>
+          <p class="notes">원본 컨셉아트의 길쭉하고 사랑스러운 비율을 0도 수평 뷰로 옮긴 3.3등신 슬림 SD. 맑고 밝은 파스텔 톤과 활짝 웃는 표정.</p>
+          <div class="qa">
+            <span>ASF Soft-Matte QA</span>
+            <code>key_px=0</code>
+            <code>spill=0.000</code>
+            <code>pockets=0</code>
+          </div>
+        </div>
+      </article>
+  </section>
+
+  <section class="arena-section">
+    <h2>인게임 아레나 실배치 프리뷰 (Stone Guardian Arena + 붉은 보스 장판 대비)</h2>
+    <img class="arena-img" src="Preview-StarlightSoftCel-5Concepts-Arena.jpg" alt="아레나 배치 프리뷰" />
+  </section>
+
+  <script>
+    function setBg(cls, btn) {
+      document.querySelectorAll('[data-stage]').forEach(el => {
+        el.classList.remove('bg-split', 'bg-dark', 'bg-red', 'bg-light', 'bg-checker');
+        el.classList.add(cls);
+      });
+      btn.parentElement.querySelectorAll('button:not([data-scale])').forEach(b => {
+        if (!b.textContent.includes('가이드')) b.classList.remove('active');
+      });
+      btn.classList.add('active');
+    }
+    function setScale(cls, btn) {
+      const grid = document.getElementById('grid');
+      grid.classList.remove('scale-1x', 'scale-game', 'scale-zoom');
+      grid.classList.add(cls);
+      document.querySelectorAll('button[data-scale]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function toggleGuides(btn) {
+      document.getElementById('grid').classList.toggle('hide-guides');
+      btn.classList.toggle('active');
+    }
+  </script>
+</body>
+</html>
