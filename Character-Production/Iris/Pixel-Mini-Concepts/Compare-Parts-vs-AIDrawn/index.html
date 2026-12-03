@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>파츠 합성 vs AI 직접 드로잉 픽셀 달리기 비교</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #101624; color: #eef3fb; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #f6e098; }
+  .sub { margin: 0 0 18px; font-size: 13px; color: #9db0cc; }
+  img { max-width: 1180px; width: 100%; border-radius: 10px; border: 1px solid #2e4063; image-rendering: pixelated; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+  <h1>방식 ① (파츠/핸드도트 합성) vs 방식 ② (AI 직접 드로잉)</h1>
+  <p class="sub">동일 1×1 정수 픽셀 캔버스 (A안 64×72 · B안 36×40 · 6프레임 12fps) · generate2dsprite sheet_qc.py 검증 포함</p>
+  <img src="Preview-Compare-Parts-vs-AIDrawn.gif" style="max-width:600px;" />
+  <img src="Preview-Compare-Sheet24.png" />
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "schema": "astella.iris.compare_parts_vs_aidrawn.v1",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None"
+  },
+  "ai_drawn_strips": {
+    "A": {
+      "cell": [
+        64,
+        72
+      ],
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_A_AIDrawn_Run_E_6f_1x.png",
+      "sha256": "b59caa35f3f9d1be77b62519a71e8d594006b9bc807315f2400c0a7d2b5ceffa"
+    },
+    "B": {
+      "cell": [
+        44,
+        56
+      ],
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_B_AIDrawn_Run_E_6f_1x.png",
+      "sha256": "dbda170198ddfe21739a7f00e2103297186f1293ff7e1465d676e0cc1731f388"
+    }
+  }
+}
