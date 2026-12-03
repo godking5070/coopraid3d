@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아이리스 B안 — 8방향 달리기 (통일 64×64 · 48프레임)</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #101624; color: #eef3fb; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #f6e098; }
+  .sub { margin: 0 0 18px; font-size: 13px; color: #9db0cc; }
+  .compass { max-width: 680px; width: 100%; border-radius: 12px; border: 1px solid #2e4063; image-rendering: pixelated; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 200px); gap: 14px; }
+  .card { background: #192338; border: 1px solid #2e4063; border-radius: 12px; padding: 12px; text-align: center; }
+  .card h2 { margin: 0 0 8px; font-size: 14px; color: #8accf8; }
+  .card img { width: 160px; height: 160px; image-rendering: pixelated; border-radius: 8px; border: 1px solid #304568; background: #1a2436; }
+  .sheet { margin-top: 22px; max-width: 900px; width: 100%; border-radius: 10px; border: 1px solid #2e4063; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <h1>아이리스 B안 (AI 직접 드로잉) — 8방향 달리기 풀 팩</h1>
+  <p class="sub">통일 64×64 1×1 정수 격자 (N·NE·E·SE·S·SW·W·NW × 6f = 48프레임 · Unity FilterMode.Point / PPU 32)</p>
+  <img class="compass" src="Preview-8Dir-Compass-Run.gif" />
+  <div class="grid">
+    <div class="card">
+      <h2>북쪽 ↑ (N)</h2>
+      <img src="Preview-Run-N.gif" />
+    </div>
+    <div class="card">
+      <h2>북동 ↗ (NE)</h2>
+      <img src="Preview-Run-NE.gif" />
+    </div>
+    <div class="card">
+      <h2>동쪽 → (E)</h2>
+      <img src="Preview-Run-E.gif" />
+    </div>
+    <div class="card">
+      <h2>남동 ↘ (SE)</h2>
+      <img src="Preview-Run-SE.gif" />
+    </div>
+    <div class="card">
+      <h2>남쪽 ↓ (S)</h2>
+      <img src="Preview-Run-S.gif" />
+    </div>
+    <div class="card">
+      <h2>남서 ↙ (SW)</h2>
+      <img src="Preview-Run-SW.gif" />
+    </div>
+    <div class="card">
+      <h2>서쪽 ← (W)</h2>
+      <img src="Preview-Run-W.gif" />
+    </div>
+    <div class="card">
+      <h2>북서 ↖ (NW)</h2>
+      <img src="Preview-Run-NW.gif" />
+    </div>
+  </div>
+  <img class="sheet" src="Preview-8Dir-Sheet48.png" />
+</body>
+</html>

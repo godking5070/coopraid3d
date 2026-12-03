@@ -1,0 +1,98 @@
+{
+  "schema": "astella.iris.pixel_concept_b_run_8dir.v1",
+  "cell_size_1x": [
+    64,
+    64
+  ],
+  "anchor_px": [
+    32,
+    59
+  ],
+  "row_order_master_6x8": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "master_sheet": "Sheets/Iris_MiniB_Run_8Dir_6x8_64x64.png",
+  "master_sha256": "7f3d816780dd86ec4374b412fe84dbee903c2a7855dd2fbe800f0e5f43fd3610",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 32,
+    "pivot_normalized": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": {
+    "N": {
+      "label": "북쪽 ↑",
+      "source": "ai_direct",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_N_6f_64x64.png",
+      "sha256": "cac7e76e80945edb5ba0cfae7f8a1f6ffbd977e6955f6ee77a0f6a8d51ab6517"
+    },
+    "NE": {
+      "label": "북동 ↗",
+      "source": "ai_direct",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_NE_6f_64x64.png",
+      "sha256": "78b291ccc9bb407d1c31b2961ad65e0d30ccc77c05c8a1ef51e41e5904d185fd"
+    },
+    "E": {
+      "label": "동쪽 →",
+      "source": "ai_direct",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_E_6f_64x64.png",
+      "sha256": "9b952faf1b766a3752525d1b5e21c0540937845bc293ab10c4ffadea1fcff880"
+    },
+    "SE": {
+      "label": "남동 ↘",
+      "source": "ai_direct",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_SE_6f_64x64.png",
+      "sha256": "bf58a221a0ecef2290a04f9a1f85b646bdb4a77e85f72a53c557069c6eaca6f2"
+    },
+    "S": {
+      "label": "남쪽 ↓",
+      "source": "ai_direct",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_S_6f_64x64.png",
+      "sha256": "77be1326718edb103e7fa4826f37d41ed7f92dfd0a308099df1aa8de970302c9"
+    },
+    "SW": {
+      "label": "남서 ↙",
+      "source": "mirror",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_SW_6f_64x64.png",
+      "sha256": "9aca3260e50abcd3a69fa940b6afd1a55363de6e674f6594ae477a4b2b20f3c6"
+    },
+    "W": {
+      "label": "서쪽 ←",
+      "source": "mirror",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_W_6f_64x64.png",
+      "sha256": "e57fdfbc7b8ab2358aee829728d316b8766e3ee4a3bc4b2ae29cd0679392811d"
+    },
+    "NW": {
+      "label": "북서 ↖",
+      "source": "mirror",
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_MiniB_Run_NW_6f_64x64.png",
+      "sha256": "552960de7780fb3dcb3e10afccb1d435e92669a22647dca79f22d0bcba3fce0c"
+    }
+  }
+}
