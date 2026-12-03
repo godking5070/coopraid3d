@@ -1,0 +1,39 @@
+{
+  "schema": "astella.iris.pixel_sephiria.v1",
+  "style": "Sephiria / Dungreed inspired chibi pixel art (2.0-head, 1px dark-plum outline #1c1630, crisp integer pixel grid)",
+  "cell_size_1x": [
+    112,
+    144
+  ],
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 64
+  },
+  "clips": {
+    "w_idle": {
+      "frames": 4,
+      "fps": 6,
+      "strip": "Sheets/Iris_Pixel_W_Idle_4f_1x.png",
+      "sha256": "83a9c7395eac38a8803e6e2cc811a7302edaf39082062cad2b211096e5ab43d9"
+    },
+    "w_run": {
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_Pixel_W_Run_6f_1x.png",
+      "sha256": "9468214c3ef4df2597df0db7d81feb9040ea77a690c765c971a941328d876e6a"
+    },
+    "s_idle": {
+      "frames": 4,
+      "fps": 6,
+      "strip": "Sheets/Iris_Pixel_S_Idle_4f_1x.png",
+      "sha256": "c943da89c7b44dda43dfdba244fed614fad7b8208d716d0c22d63c1afd6b239f"
+    },
+    "s_run": {
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_Pixel_S_Run_6f_1x.png",
+      "sha256": "e672b98506793505ddbf24c9c9e30dc5ce3aed8700a7421bf8db874bb94169d3"
+    }
+  }
+}
