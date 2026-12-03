@@ -1,0 +1,90 @@
+{
+  "schema": "astella.iris.pixel_gt_cq_5concepts.v1",
+  "direction": "S (Front View)",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None"
+  },
+  "concepts": [
+    {
+      "id": "1",
+      "slug": "GTCQ-1-GuardianTales",
+      "title": "1안 · 가디언 테일즈 정석",
+      "sub": "맑은 세로 눈 · 색조 외곽선",
+      "desc": "자연스럽게 내린 팔 · 가테 정통 비율",
+      "colors": 22,
+      "file_1x": "GTCQ-1-GuardianTales-1x.png",
+      "size_1x": [
+        48,
+        82
+      ],
+      "actual_colors": 22,
+      "card_scale": 2,
+      "sha256": "c2c3d33ee23fb76e940419f7ba0ee748f709084b752fbafa85f49b353a182397"
+    },
+    {
+      "id": "2",
+      "slug": "GTCQ-2-CrusadersMini",
+      "title": "2안 · 크퀘 초미니 32급",
+      "sub": "초압축 체급 · 심플 2×3 눈",
+      "desc": "가장 작고 앙증맞은 크퀘/가테 미니",
+      "colors": 20,
+      "file_1x": "GTCQ-2-CrusadersMini-1x.png",
+      "size_1x": [
+        39,
+        58
+      ],
+      "actual_colors": 20,
+      "card_scale": 3,
+      "sha256": "547fdc5e5482d939454f5bd4571019d7f93ee1f70f3f1883c363259267b56d8a"
+    },
+    {
+      "id": "3",
+      "slug": "GTCQ-3-CozyBrown",
+      "title": "3안 · 따뜻한 브라운 색선",
+      "sub": "코코아 색선 · 크림 파스텔",
+      "desc": "포근하고 순한 동화 RPG 감성",
+      "colors": 22,
+      "file_1x": "GTCQ-3-CozyBrown-1x.png",
+      "size_1x": [
+        46,
+        82
+      ],
+      "actual_colors": 22,
+      "card_scale": 2,
+      "sha256": "f6b84e739966a6f672ee177dec27ddf3c7c680aa439fd5f79caf03849fd6921a"
+    },
+    {
+      "id": "4",
+      "slug": "GTCQ-4-HighCleanRPG",
+      "title": "4안 · 깔끔 하이클린 SD",
+      "sub": "또렷한 반짝 눈 · 단정 비율",
+      "desc": "선명한 인디고선 · 정갈한 2등신",
+      "colors": 24,
+      "file_1x": "GTCQ-4-HighCleanRPG-1x.png",
+      "size_1x": [
+        41,
+        90
+      ],
+      "actual_colors": 24,
+      "card_scale": 2,
+      "sha256": "c328a9db1333241d309d1e5d56be2fa9070cd8fb3bc49fc93756c90a22f12ddb"
+    },
+    {
+      "id": "5",
+      "slug": "GTCQ-5-SquishyChibi",
+      "title": "5안 · 몽글 볼살 귀요미",
+      "sub": "동글 볼살 · 밝은 미소",
+      "desc": "말랑하고 귀여운 콤팩트 치비",
+      "colors": 22,
+      "file_1x": "GTCQ-5-SquishyChibi-1x.png",
+      "size_1x": [
+        43,
+        74
+      ],
+      "actual_colors": 22,
+      "card_scale": 2,
+      "sha256": "b7aff02e5df0db1fb587e71381d48db4d421ce64f6b0e9c3367e1474d5af3c66"
+    }
+  ]
+}
