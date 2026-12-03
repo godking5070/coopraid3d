@@ -19,7 +19,7 @@
     "NW"
   ],
   "master_sheet": "Sheets/Iris_MiniB_Run_8Dir_6x8_64x64.png",
-  "master_sha256": "5860b4a1c191a2f179b84ea886c52bf168ba710e149c1965ae8eb44db5e163f8",
+  "master_sha256": "f0f0399c28902ae3baaf4e312df9e6a88aadcd3493d40e69c311ab035105a544",
   "unity_import": {
     "filter_mode": "Point",
     "compression": "None",
@@ -68,7 +68,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_S_6f_64x64.png",
-      "sha256": "4032391e8c2635be781be6e6d1296cccdb5d72cd5d789aeb9651725fb03858fd"
+      "sha256": "29cd34b3d76f5f9f274e200dd3fb8a5dc8431ece3eb75dba9575a414511b61cf"
     },
     "SW": {
       "label": "남서 ↙",
