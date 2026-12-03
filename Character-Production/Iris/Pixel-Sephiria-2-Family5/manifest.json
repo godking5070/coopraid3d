@@ -71,17 +71,17 @@
     {
       "id": "2-E",
       "slug": "Sephiria2-E-ArcadeAction",
-      "title": "2-E · 아케이드 셀 액션",
-      "sub": "에메랄드 눈 · 단발 앞머리 · 금점단",
+      "title": "2-E · 아케이드 셀 장발",
+      "sub": "에메랄드 눈 · 장발 웨이브 · 금점단",
       "desc": "던그리드/스컬 계열의 쨍한 2톤 셀 액션 감성",
       "file_1x": "Sephiria2-E-ArcadeAction-1x.png",
       "size_1x": [
-        44,
+        52,
         79
       ],
-      "colors": 68,
+      "colors": 53,
       "card_scale": 3,
-      "sha256": "17521cccd71b60cd7e4bb9ee0c9529b734048d5f0d99180e18687b605775048c"
+      "sha256": "87552c521e2e68092ffd577a48e0bb49c8f83a67eb10d2e4767dc39a3b2083da"
     }
   ]
 }
