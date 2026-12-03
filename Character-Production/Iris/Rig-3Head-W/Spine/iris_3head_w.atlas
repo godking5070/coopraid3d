@@ -1,0 +1,111 @@
+
+iris_3head_w_atlas.png
+size: 1024,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+hair_back
+  rotate: false
+  xy: 8, 8
+  size: 114, 232
+  orig: 114, 232
+  offset: 0, 0
+  index: -1
+torso_coat
+  rotate: false
+  xy: 130, 8
+  size: 124, 176
+  orig: 124, 176
+  offset: 0, 0
+  index: -1
+shoulder_ruffle
+  rotate: false
+  xy: 262, 8
+  size: 124, 176
+  orig: 124, 176
+  offset: 0, 0
+  index: -1
+veil
+  rotate: false
+  xy: 394, 8
+  size: 120, 152
+  orig: 120, 152
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 522, 8
+  size: 122, 128
+  orig: 122, 128
+  offset: 0, 0
+  index: -1
+shin_near
+  rotate: false
+  xy: 652, 8
+  size: 35, 93
+  orig: 35, 93
+  offset: 0, 0
+  index: -1
+shin_far
+  rotate: false
+  xy: 695, 8
+  size: 35, 93
+  orig: 35, 93
+  offset: 0, 0
+  index: -1
+thigh_near
+  rotate: false
+  xy: 738, 8
+  size: 36, 90
+  orig: 36, 90
+  offset: 0, 0
+  index: -1
+thigh_far
+  rotate: false
+  xy: 782, 8
+  size: 36, 90
+  orig: 36, 90
+  offset: 0, 0
+  index: -1
+arm_near_upper
+  rotate: false
+  xy: 826, 8
+  size: 29, 74
+  orig: 29, 74
+  offset: 0, 0
+  index: -1
+arm_far_upper
+  rotate: false
+  xy: 863, 8
+  size: 29, 74
+  orig: 29, 74
+  offset: 0, 0
+  index: -1
+boot_near
+  rotate: false
+  xy: 900, 8
+  size: 70, 74
+  orig: 70, 74
+  offset: 0, 0
+  index: -1
+boot_far
+  rotate: false
+  xy: 8, 248
+  size: 70, 74
+  orig: 70, 74
+  offset: 0, 0
+  index: -1
+arm_near_fore
+  rotate: false
+  xy: 86, 248
+  size: 92, 45
+  orig: 92, 45
+  offset: 0, 0
+  index: -1
+arm_far_fore
+  rotate: false
+  xy: 186, 248
+  size: 92, 45
+  orig: 92, 45
+  offset: 0, 0
+  index: -1

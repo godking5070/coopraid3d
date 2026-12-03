@@ -1,0 +1,344 @@
+{
+  "asset_id": "iris_3head_w",
+  "root": "bone_torso_coat",
+  "bone_count": 15,
+  "bones": [
+    {
+      "id": "bone_hair_back",
+      "name": "hair_back",
+      "parent": "bone_head",
+      "layer_id": "hair_back",
+      "pivot": {
+        "x": 57.0,
+        "y": 116.0
+      },
+      "length": 116.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "hair_back"
+      ],
+      "attachment_point": "head",
+      "constraints": []
+    },
+    {
+      "id": "bone_veil",
+      "name": "veil",
+      "parent": "bone_head",
+      "layer_id": "veil",
+      "pivot": {
+        "x": 60.0,
+        "y": 76.0
+      },
+      "length": 76.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "veil"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "bone_arm_far_upper",
+      "name": "arm_far_upper",
+      "parent": "bone_torso_coat",
+      "layer_id": "arm_far_upper",
+      "pivot": {
+        "x": 14.5,
+        "y": 14.8
+      },
+      "length": 74.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "arm_far_upper"
+      ],
+      "constraints": [
+        {
+          "type": "rotation_limit",
+          "min": -180,
+          "max": 180
+        }
+      ]
+    },
+    {
+      "id": "bone_arm_far_fore",
+      "name": "arm_far_fore",
+      "parent": "bone_arm_far_upper",
+      "layer_id": "arm_far_fore",
+      "pivot": {
+        "x": 46.0,
+        "y": 22.5
+      },
+      "length": 45.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "arm_far_fore"
+      ],
+      "constraints": [
+        {
+          "type": "rotation_limit",
+          "min": -180,
+          "max": 180
+        }
+      ]
+    },
+    {
+      "id": "bone_thigh_far",
+      "name": "thigh_far",
+      "parent": "bone_torso_coat",
+      "layer_id": "thigh_far",
+      "pivot": {
+        "x": 18.0,
+        "y": 18.0
+      },
+      "length": 90.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "thigh_far"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "bone_shin_far",
+      "name": "shin_far",
+      "parent": "bone_thigh_far",
+      "layer_id": "shin_far",
+      "pivot": {
+        "x": 17.5,
+        "y": 18.6
+      },
+      "length": 93.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "shin_far"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "bone_boot_far",
+      "name": "boot_far",
+      "parent": "bone_shin_far",
+      "layer_id": "boot_far",
+      "pivot": {
+        "x": 35.0,
+        "y": 37.0
+      },
+      "length": 37.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "boot_far"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "bone_thigh_near",
+      "name": "thigh_near",
+      "parent": "bone_torso_coat",
+      "layer_id": "thigh_near",
+      "pivot": {
+        "x": 18.0,
+        "y": 18.0
+      },
+      "length": 90.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "thigh_near"
+      ],
+      "attachment_point": "head",
+      "constraints": []
+    },
+    {
+      "id": "bone_shin_near",
+      "name": "shin_near",
+      "parent": "bone_thigh_near",
+      "layer_id": "shin_near",
+      "pivot": {
+        "x": 17.5,
+        "y": 18.6
+      },
+      "length": 93.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "shin_near"
+      ],
+      "attachment_point": "head",
+      "constraints": []
+    },
+    {
+      "id": "bone_boot_near",
+      "name": "boot_near",
+      "parent": "bone_shin_near",
+      "layer_id": "boot_near",
+      "pivot": {
+        "x": 35.0,
+        "y": 37.0
+      },
+      "length": 37.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "boot_near"
+      ],
+      "attachment_point": "head",
+      "constraints": []
+    },
+    {
+      "id": "bone_torso_coat",
+      "name": "torso_coat",
+      "parent": null,
+      "layer_id": "torso_coat",
+      "pivot": {
+        "x": 62.0,
+        "y": 88.0
+      },
+      "length": 140.8,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "torso_coat"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "bone_head",
+      "name": "head",
+      "parent": "bone_torso_coat",
+      "layer_id": "head",
+      "pivot": {
+        "x": 61.0,
+        "y": 64.0
+      },
+      "length": 102.4,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "head"
+      ],
+      "attachment_point": "neck",
+      "constraints": [
+        {
+          "type": "rotation_limit",
+          "min": -45,
+          "max": 45
+        }
+      ]
+    },
+    {
+      "id": "bone_arm_near_upper",
+      "name": "arm_near_upper",
+      "parent": "bone_torso_coat",
+      "layer_id": "arm_near_upper",
+      "pivot": {
+        "x": 14.5,
+        "y": 14.8
+      },
+      "length": 74.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "arm_near_upper"
+      ],
+      "attachment_point": "head",
+      "constraints": [
+        {
+          "type": "rotation_limit",
+          "min": -180,
+          "max": 180
+        }
+      ]
+    },
+    {
+      "id": "bone_arm_near_fore",
+      "name": "arm_near_fore",
+      "parent": "bone_arm_near_upper",
+      "layer_id": "arm_near_fore",
+      "pivot": {
+        "x": 46.0,
+        "y": 22.5
+      },
+      "length": 45.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "arm_near_fore"
+      ],
+      "attachment_point": "head",
+      "constraints": [
+        {
+          "type": "rotation_limit",
+          "min": -180,
+          "max": 180
+        }
+      ]
+    },
+    {
+      "id": "bone_shoulder_ruffle",
+      "name": "shoulder_ruffle",
+      "parent": "bone_torso_coat",
+      "layer_id": "shoulder_ruffle",
+      "pivot": {
+        "x": 62.0,
+        "y": 88.0
+      },
+      "length": 88.0,
+      "rotation": 0.0,
+      "scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "attachments": [
+        "shoulder_ruffle"
+      ],
+      "constraints": []
+    }
+  ]
+}

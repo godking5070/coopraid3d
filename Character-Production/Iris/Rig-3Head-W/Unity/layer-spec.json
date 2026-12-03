@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "asset_id": "iris_3head_w",
+  "canvas_size": {
+    "width": 512,
+    "height": 576
+  },
+  "roots": [
+    "torso_coat"
+  ],
+  "layers": {
+    "hair_back": {
+      "name": "hair_back",
+      "type": "hair",
+      "parent": "head",
+      "z_index": 0,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 114,
+        "height": 232
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/hair_back.png"
+    },
+    "veil": {
+      "name": "veil",
+      "type": "cloak",
+      "parent": "head",
+      "z_index": 1,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 152
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/veil.png"
+    },
+    "arm_far_upper": {
+      "name": "arm_far_upper",
+      "type": "arm",
+      "parent": "torso_coat",
+      "z_index": 2,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 29,
+        "height": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/arm_far_upper.png"
+    },
+    "arm_far_fore": {
+      "name": "arm_far_fore",
+      "type": "forearm",
+      "parent": "arm_far_upper",
+      "z_index": 3,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 92,
+        "height": 45
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/arm_far_fore.png"
+    },
+    "thigh_far": {
+      "name": "thigh_far",
+      "type": "leg",
+      "parent": "torso_coat",
+      "z_index": 4,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 36,
+        "height": 90
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/thigh_far.png"
+    },
+    "shin_far": {
+      "name": "shin_far",
+      "type": "lower_leg",
+      "parent": "thigh_far",
+      "z_index": 5,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 35,
+        "height": 93
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/shin_far.png"
+    },
+    "boot_far": {
+      "name": "boot_far",
+      "type": "foot",
+      "parent": "shin_far",
+      "z_index": 6,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 70,
+        "height": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/boot_far.png"
+    },
+    "thigh_near": {
+      "name": "thigh_near",
+      "type": "leg",
+      "parent": "torso_coat",
+      "z_index": 7,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 36,
+        "height": 90
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/thigh_near.png"
+    },
+    "shin_near": {
+      "name": "shin_near",
+      "type": "lower_leg",
+      "parent": "thigh_near",
+      "z_index": 8,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 35,
+        "height": 93
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/shin_near.png"
+    },
+    "boot_near": {
+      "name": "boot_near",
+      "type": "foot",
+      "parent": "shin_near",
+      "z_index": 9,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 70,
+        "height": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/boot_near.png"
+    },
+    "torso_coat": {
+      "name": "torso_coat",
+      "type": "torso",
+      "parent": "root",
+      "z_index": 10,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 124,
+        "height": 176
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/torso_coat.png"
+    },
+    "head": {
+      "name": "head",
+      "type": "head",
+      "parent": "torso_coat",
+      "z_index": 11,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 122,
+        "height": 128
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/head.png"
+    },
+    "arm_near_upper": {
+      "name": "arm_near_upper",
+      "type": "arm",
+      "parent": "torso_coat",
+      "z_index": 12,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 29,
+        "height": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "file": "../Parts/arm_near_upper.png"
+    },
+    "arm_near_fore": {
+      "name": "arm_near_fore",
+      "type": "forearm",
+      "parent": "arm_near_upper",
+      "z_index": 13,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 92,
+        "height": 45
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/arm_near_fore.png"
+    },
+    "shoulder_ruffle": {
+      "name": "shoulder_ruffle",
+      "type": "other",
+      "parent": "torso_coat",
+      "z_index": 14,
+      "bounding_box": {
+        "x": 0,
+        "y": 0,
+        "width": 124,
+        "height": 176
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "file": "../Parts/shoulder_ruffle.png"
+    }
+  }
+}
