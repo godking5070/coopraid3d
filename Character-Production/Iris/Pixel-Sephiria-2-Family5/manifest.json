@@ -1,0 +1,87 @@
+{
+  "schema": "astella.iris.pixel_sephiria2_family5.v1",
+  "base_reference": "Character-Production/Iris/Pixel-Sephiria-5Concepts/Sephiria-2-BouncyMini-1x.png",
+  "style": "Dungreed x Sephiria action-roguelite chibi family",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 32
+  },
+  "variants": [
+    {
+      "id": "2-A",
+      "slug": "Sephiria2-A-CompactBouncy",
+      "title": "2-A · 콤팩트 몽글",
+      "sub": "1.5등신 · 청록 점눈 · 볼터치",
+      "desc": "기존 2안보다 더 몽글하고 탄력 있는 체급",
+      "file_1x": "Sephiria2-A-CompactBouncy-1x.png",
+      "size_1x": [
+        47,
+        75
+      ],
+      "colors": 45,
+      "card_scale": 3,
+      "sha256": "03e7f2a2d40bc81e7f1ed4fbd06199413f3f9eb791249c34377a27668d138b49"
+    },
+    {
+      "id": "2-B",
+      "slug": "Sephiria2-B-CrispHero",
+      "title": "2-B · 씩씩한 모험가",
+      "sub": "케이프 깃 · 금장 리본 · 눈 반짝",
+      "desc": "던그리드 주인공 느낌의 선명한 영웅 실루엣",
+      "file_1x": "Sephiria2-B-CrispHero-1x.png",
+      "size_1x": [
+        41,
+        79
+      ],
+      "colors": 56,
+      "card_scale": 3,
+      "sha256": "fe5621abb837c353b0d083df1993fc96c8cca6dc4648021569f0c6c2e24c1199"
+    },
+    {
+      "id": "2-C",
+      "slug": "Sephiria2-C-WarmInkBouncy",
+      "title": "2-C · 웜 플럼 잉크선",
+      "sub": "딥 플럼 윤곽 · 따뜻한 피치 웨이브",
+      "desc": "1안의 포근함과 2안의 선명함을 절충한 균형형",
+      "file_1x": "Sephiria2-C-WarmInkBouncy-1x.png",
+      "size_1x": [
+        49,
+        80
+      ],
+      "colors": 44,
+      "card_scale": 3,
+      "sha256": "88e0a57c00bc23617a3020dbff7d1805e7d9a21a26043a661a0c729d0bb8fd54"
+    },
+    {
+      "id": "2-D",
+      "slug": "Sephiria2-D-FluffyCurls",
+      "title": "2-D · 풍성 롤컬 웨이브",
+      "sub": "양옆 롤컬 · 넓은 베일 · 종소매",
+      "desc": "머리카락 볼륨과 실루엣 매력이 가장 풍부한형",
+      "file_1x": "Sephiria2-D-FluffyCurls-1x.png",
+      "size_1x": [
+        44,
+        79
+      ],
+      "colors": 54,
+      "card_scale": 3,
+      "sha256": "fb1e4f4bd1f2f818aa88b629b77ff8fa7885b0c31369288162dc35abada050f9"
+    },
+    {
+      "id": "2-E",
+      "slug": "Sephiria2-E-ArcadeAction",
+      "title": "2-E · 아케이드 셀 액션",
+      "sub": "에메랄드 눈 · 단발 앞머리 · 금점단",
+      "desc": "던그리드/스컬 계열의 쨍한 2톤 셀 액션 감성",
+      "file_1x": "Sephiria2-E-ArcadeAction-1x.png",
+      "size_1x": [
+        44,
+        79
+      ],
+      "colors": 68,
+      "card_scale": 3,
+      "sha256": "17521cccd71b60cd7e4bb9ee0c9529b734048d5f0d99180e18687b605775048c"
+    }
+  ]
+}
