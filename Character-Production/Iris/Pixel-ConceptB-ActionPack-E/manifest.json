@@ -1,0 +1,74 @@
+{
+  "schema": "astella.iris.pixel_concept_b_action_pack.v1",
+  "direction": "E (Right-facing ->; use SpriteRenderer.flipX for W Left-facing)",
+  "method": "AI Direct-Drawn Frame Sheets + Exact 1x1 Native Grid Extraction + Unified 64x64 Registration",
+  "cell_size_1x": [
+    64,
+    64
+  ],
+  "anchor_px": [
+    31,
+    59
+  ],
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 32,
+    "pivot_normalized": [
+      0.4844,
+      0.0781
+    ]
+  },
+  "clips": {
+    "idle": {
+      "frames": 4,
+      "fps": 6,
+      "cell_size_1x": [
+        64,
+        64
+      ],
+      "strip": "Sheets/Iris_MiniB_Idle_E_4f_64x64.png",
+      "sha256": "f0ad5e88ab7d49ae8a9ef5d824e9011261877a8ac3cb5e36cbe6966a2ca7b8ae"
+    },
+    "run": {
+      "frames": 6,
+      "fps": 12,
+      "cell_size_1x": [
+        64,
+        64
+      ],
+      "strip": "Sheets/Iris_MiniB_Run_E_6f_64x64.png",
+      "sha256": "9b952faf1b766a3752525d1b5e21c0540937845bc293ab10c4ffadea1fcff880"
+    },
+    "dash": {
+      "frames": 4,
+      "fps": 14,
+      "cell_size_1x": [
+        64,
+        64
+      ],
+      "strip": "Sheets/Iris_MiniB_Dash_E_4f_64x64.png",
+      "sha256": "bf51f4d8f22bbc8ba7dd75fcdcf1416a084691c7fcb28e124fcd71c102d7e264"
+    },
+    "attack": {
+      "frames": 5,
+      "fps": 14,
+      "cell_size_1x": [
+        64,
+        64
+      ],
+      "strip": "Sheets/Iris_MiniB_Attack_E_5f_64x64.png",
+      "sha256": "dab4b65a899da3fc9827e979a5f41db7895f25b2c604200a3e90ee2c7bc4c4be"
+    },
+    "hit": {
+      "frames": 3,
+      "fps": 10,
+      "cell_size_1x": [
+        64,
+        64
+      ],
+      "strip": "Sheets/Iris_MiniB_Hit_E_3f_64x64.png",
+      "sha256": "66e20c80d159694db261965136e825305ff2cf10a3235e55b1e0d5b73cf8cdcb"
+    }
+  }
+}

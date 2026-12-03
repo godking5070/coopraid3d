@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아이리스 B안 (AI 직접 드로잉) 우측(E) 5종 액션 풀 팩</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #101624; color: #eef3fb; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #f6e098; }
+  .sub { margin: 0 0 18px; font-size: 13px; color: #9db0cc; }
+  .hero { max-width: 1180px; width: 100%; border-radius: 10px; border: 1px solid #2e4063; image-rendering: pixelated; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 220px); gap: 14px; }
+  .card { background: #192338; border: 1px solid #2e4063; border-radius: 12px; padding: 12px; text-align: center; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; color: #8accf8; }
+  .meta { font-size: 12px; color: #f6e098; margin-bottom: 10px; }
+  .card img { width: 192px; height: 192px; image-rendering: pixelated; border-radius: 8px; border: 1px solid #304568; background: #1a2436; }
+  .sheet { margin-top: 22px; max-width: 1180px; width: 100%; border-radius: 10px; border: 1px solid #2e4063; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <h1>아이리스 B안 (AI 직접 드로잉) — 우측(E) 5종 액션 풀 팩</h1>
+  <p class="sub">통일 64×64 1×1 정수 픽셀 격자 (총 22프레임 · Unity FilterMode.Point / Compression None / PPU 32 · 좌측은 flipX 지원)</p>
+  <img class="hero" src="Preview-All5-Actions-E.gif" />
+  <div class="grid">
+    <div class="card">
+      <h2>Idle · 대기 (호흡/깜빡임)</h2>
+      <div class="meta">4f · 6fps · 64×64</div>
+      <img src="Preview-Idle-E.gif" />
+    </div>
+    <div class="card">
+      <h2>Run · 달리기 (6f 바운스)</h2>
+      <div class="meta">6f · 12fps · 64×64</div>
+      <img src="Preview-Run-E.gif" />
+    </div>
+    <div class="card">
+      <h2>Dash · 별빛 대시</h2>
+      <div class="meta">4f · 14fps · 64×64</div>
+      <img src="Preview-Dash-E.gif" />
+    </div>
+    <div class="card">
+      <h2>Attack · 별빛 마법 공격</h2>
+      <div class="meta">5f · 14fps · 64×64</div>
+      <img src="Preview-Attack-E.gif" />
+    </div>
+    <div class="card">
+      <h2>Hit · 피격 경직 (>_<)</h2>
+      <div class="meta">3f · 10fps · 64×64</div>
+      <img src="Preview-Hit-E.gif" />
+    </div>
+  </div>
+  <img class="sheet" src="Preview-ActionPack-Sheet22.png" />
+</body>
+</html>
