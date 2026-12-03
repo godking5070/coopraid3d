@@ -1,0 +1,72 @@
+{
+  "schema": "astella.iris.pixel_sephiria2e_turnaround4.v1",
+  "base_concept": "Character-Production/Iris/Pixel-Sephiria-2-Family5/Sephiria2-E-ArcadeAction-1x.png",
+  "sheet": {
+    "file": "Iris-Sephiria2E-Turnaround-Sheet-1x.png",
+    "cell_size": [
+      96,
+      96
+    ],
+    "layout": [
+      "S",
+      "W",
+      "E",
+      "N"
+    ],
+    "unity_import": {
+      "filter_mode": "Point",
+      "compression": "None",
+      "pixels_per_unit": 32
+    }
+  },
+  "directions": [
+    {
+      "key": "S",
+      "label": "정면 (S ↓)",
+      "sub": "2-E 장발 원본 · 꽃핀 화면 우측",
+      "file_1x": "Iris-Sephiria2E-S-1x.png",
+      "size_1x": [
+        52,
+        79
+      ],
+      "colors": 53,
+      "sha256": "87552c521e2e68092ffd577a48e0bb49c8f83a67eb10d2e4767dc39a3b2083da"
+    },
+    {
+      "key": "W",
+      "label": "좌측 (W ←)",
+      "sub": "꽃핀: 정면 노출 (왼쪽 면 노출)",
+      "file_1x": "Iris-Sephiria2E-W-1x.png",
+      "size_1x": [
+        36,
+        79
+      ],
+      "colors": 68,
+      "sha256": "6ac0db23f66585d3553dd41622457ada5cb9677e149d7a18b3f5524d8b2b5824"
+    },
+    {
+      "key": "E",
+      "label": "우측 (E →)",
+      "sub": "꽃핀 없음 (오른쪽 면 노출)",
+      "file_1x": "Iris-Sephiria2E-E-1x.png",
+      "size_1x": [
+        36,
+        79
+      ],
+      "colors": 58,
+      "sha256": "1b5beb1cb08f5180bcbe2adb758bbdc3e92d15d0640674d90c405aee2bee5931"
+    },
+    {
+      "key": "N",
+      "label": "뒷모습 (N ↑)",
+      "sub": "삼각 두건 · 장발 웨이브 · 꽃핀 좌측",
+      "file_1x": "Iris-Sephiria2E-N-1x.png",
+      "size_1x": [
+        44,
+        79
+      ],
+      "colors": 59,
+      "sha256": "33d72663bc4249094ed42943c2a38eb13bedfc652ca869fd380d25e51e3c8887"
+    }
+  ]
+}
