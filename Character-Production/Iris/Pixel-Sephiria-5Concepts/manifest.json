@@ -1,0 +1,86 @@
+{
+  "schema": "astella.iris.pixel_sephiria_5concepts.v1",
+  "style": "Team Horay Sephiria / Dungreed indie pixel aesthetic",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 32
+  },
+  "concepts": [
+    {
+      "id": "1",
+      "slug": "Sephiria-1-ClassicDotEye",
+      "title": "1안 · 세피리아 정통 점눈",
+      "sub": "웜 브라운 색선 · 1×2 점눈 · 볼터치",
+      "desc": "팀 호레이 본가 감성 균형형",
+      "file_1x": "Sephiria-1-ClassicDotEye-1x.png",
+      "size_1x": [
+        40,
+        56
+      ],
+      "colors": 38,
+      "card_scale": 4,
+      "sha256": "566dae66117e447fc77e2abf5aeb7549881708077b8975b031f2f70dbf8ee972"
+    },
+    {
+      "id": "2",
+      "slug": "Sephiria-2-BouncyMini",
+      "title": "2안 · 던그리드×세피리아",
+      "sub": "다크 윤곽 · 청록 눈 · 풍성한 앞머리",
+      "desc": "또렷한 액션 로그라이트 감성",
+      "file_1x": "Sephiria-2-BouncyMini-1x.png",
+      "size_1x": [
+        41,
+        59
+      ],
+      "colors": 48,
+      "card_scale": 4,
+      "sha256": "4441ec904f062156073ec102598696a1a521704a2e1bd8dac1a563a44c1fc713"
+    },
+    {
+      "id": "3",
+      "slug": "Sephiria-3-MicroSephiria",
+      "title": "3안 · 초압축 미니 세피리아",
+      "sub": "최소 체급 · 콩알 점눈 · 몽글 비율",
+      "desc": "실제 세피리아급 초미니 밀도",
+      "file_1x": "Sephiria-3-MicroSephiria-1x.png",
+      "size_1x": [
+        32,
+        44
+      ],
+      "colors": 42,
+      "card_scale": 5,
+      "sha256": "70166624ae5373e076091f5ad67ae74080870cf399334274ec8314374d89c230"
+    },
+    {
+      "id": "4",
+      "slug": "Sephiria-4-StorybookWarm",
+      "title": "4안 · 코지 동화 세피리아",
+      "sub": "코코아 색선 · 차분한 1×2 점눈",
+      "desc": "포근한 힐링 도트·스토리 감성",
+      "file_1x": "Sephiria-4-StorybookWarm-1x.png",
+      "size_1x": [
+        42,
+        60
+      ],
+      "colors": 39,
+      "card_scale": 4,
+      "sha256": "96186bda44e258ee3b1cd7dcf262be42af015df48333a0c6989bd89e18bce7a0"
+    },
+    {
+      "id": "5",
+      "slug": "Sephiria-5-CrispRoguelike",
+      "title": "5안 · 케이프 로그라이크",
+      "sub": "플럼 윤곽 · 흰 케이프 깃 · 청록 눈",
+      "desc": "가장 선명하고 개성 있는 실루엣",
+      "file_1x": "Sephiria-5-CrispRoguelike-1x.png",
+      "size_1x": [
+        40,
+        60
+      ],
+      "colors": 49,
+      "card_scale": 4,
+      "sha256": "462c9f2317dcc93e44663d6aea4b886e4cb5ecd4f8b633157659c0d4d95c2fc8"
+    }
+  ]
+}
