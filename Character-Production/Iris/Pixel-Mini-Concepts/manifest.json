@@ -1,0 +1,90 @@
+{
+  "schema": "astella.iris.pixel_mini_concepts.v1",
+  "direction": "S (Front View)",
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None"
+  },
+  "concepts": [
+    {
+      "id": "A",
+      "slug": "Concept-A-Sephiria",
+      "title": "A안 · 세피리아 정통",
+      "sub": "1.7등신 · 1px 짙은 자두선 · 심플 눈",
+      "desc": "세피리아/던그리드 정석 치비",
+      "max_colors": 24,
+      "file_1x": "Concept-A-Sephiria-1x.png",
+      "size_1x": [
+        50,
+        62
+      ],
+      "colors": 24,
+      "view_scale": 3,
+      "sha256": "5d9610eb7466c37035bd01fbc7100022e8799fe92d8750b30fcd641a9723b7f1"
+    },
+    {
+      "id": "B",
+      "slug": "Concept-B-ArcadeMini",
+      "title": "B안 · 극미니 아케이드",
+      "sub": "1.4등신 · 초압축 콩알 비율",
+      "desc": "건전/소울나이트급 최소 도트",
+      "max_colors": 18,
+      "file_1x": "Concept-B-ArcadeMini-1x.png",
+      "size_1x": [
+        28,
+        31
+      ],
+      "colors": 18,
+      "view_scale": 6,
+      "sha256": "9c3fadf95736cdd271c0ab743a771289eeea481bd2692a4cb9ad66096d8f9276"
+    },
+    {
+      "id": "C",
+      "slug": "Concept-C-HD2D-JRPG",
+      "title": "C안 · HD-2D 클래식",
+      "sub": "2.4등신 · 슬림 JRPG 실루엣",
+      "desc": "옥토패스/16비트 RPG 감성",
+      "max_colors": 26,
+      "file_1x": "Concept-C-HD2D-JRPG-1x.png",
+      "size_1x": [
+        54,
+        93
+      ],
+      "colors": 26,
+      "view_scale": 2,
+      "sha256": "ae48c3d6911085a23799ff56ec4060bcb8588f3f2fcf4809d3afa2832bbbbbfa"
+    },
+    {
+      "id": "D",
+      "slug": "Concept-D-ModernIndie",
+      "title": "D안 · 모던 하이콘트라스트",
+      "sub": "2.0등신 · 반짝이 눈 + 웨이브",
+      "desc": "이스트워드/모던 인디 애니풍",
+      "max_colors": 28,
+      "file_1x": "Concept-D-ModernIndie-1x.png",
+      "size_1x": [
+        76,
+        95
+      ],
+      "colors": 28,
+      "view_scale": 2,
+      "sha256": "e104cbd5521dc38da22023d84ddb7f22369fe2bb21947052f0c8f158ec94be0d"
+    },
+    {
+      "id": "E",
+      "slug": "Concept-E-GBA-Pastel",
+      "title": "E안 · GBA 파스텔 동화",
+      "sub": "1.9등신 · 브라운/블루 색선",
+      "desc": "미니쉬캡/따뜻한 컬러 외곽선",
+      "max_colors": 26,
+      "file_1x": "Concept-E-GBA-Pastel-1x.png",
+      "size_1x": [
+        61,
+        93
+      ],
+      "colors": 26,
+      "view_scale": 2,
+      "sha256": "8ed00096328a46a6d4b84264f14af83d887304e14a1fb795eb15cf6062a140c8"
+    }
+  ]
+}
