@@ -1,0 +1,424 @@
+{
+  "schema": "astella.iris.all_concepts_collection.v1",
+  "total_cuts": 34,
+  "master_board": "Preview-All-Concepts-Master.png",
+  "gallery_html": "index.html",
+  "sections": [
+    {
+      "id": "sec1_hd",
+      "title": "1. 원화 레퍼런스 & 하이레스 2D 셀 스타일 시안 (7종)",
+      "pixel": false,
+      "items": [
+        {
+          "code": "#01",
+          "name": "원본 레퍼런스",
+          "tag": "유저 원화",
+          "relative_to_iris": "Reference/Iris_Concept_UserReference.png",
+          "size": [
+            1024,
+            1536
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#02",
+          "name": "셀 01 · 벨벳 SD",
+          "tag": "Starlight",
+          "relative_to_iris": "StyleConcepts-StarlightSoftCel/Sprites/01-velvet-pastel-sd.png",
+          "size": [
+            512,
+            576
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#03",
+          "name": "셀 02 · 치비 셀",
+          "tag": "Starlight",
+          "relative_to_iris": "StyleConcepts-StarlightSoftCel/Sprites/02-chibi-starlight-cel.png",
+          "size": [
+            512,
+            576
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#04",
+          "name": "셀 03 · 아레나팝",
+          "tag": "8방향 확장",
+          "relative_to_iris": "Concept03-ArenaPop-8Dir/Sprites/S.png",
+          "size": [
+            512,
+            576
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#05",
+          "name": "셀 04 · 클린리그",
+          "tag": "8방향 확장",
+          "relative_to_iris": "Concept04-CleanRig-8Dir/Sprites/S.png",
+          "size": [
+            512,
+            576
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#06",
+          "name": "셀 05 · 에어리",
+          "tag": "Starlight",
+          "relative_to_iris": "StyleConcepts-StarlightSoftCel/Sprites/05-airy-illust-pastel.png",
+          "size": [
+            512,
+            576
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#07",
+          "name": "3등신 2D 리그",
+          "tag": "파츠·스파인",
+          "relative_to_iris": "Rig-3Head-W/Preview-Rig-RestPose.png",
+          "size": [
+            1180,
+            560
+          ],
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sec2_early_pixel",
+      "title": "2. 초기 도트 마스터 & 1차 미니 도트 컨셉 A~E (8종)",
+      "pixel": true,
+      "items": [
+        {
+          "code": "#08",
+          "name": "초기 대형 도트",
+          "tag": "Pixel-Sephiria",
+          "relative_to_iris": "Pixel-Sephiria/Master-S-1x.png",
+          "size": [
+            96,
+            130
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#09",
+          "name": "초기 48×64 미니",
+          "tag": "Mini-48x64",
+          "relative_to_iris": "Pixel-Mini-48x64/Master-S-1x.png",
+          "size": [
+            40,
+            53
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#10",
+          "name": "1차 A · 세피리아",
+          "tag": "1차 5종",
+          "relative_to_iris": "Pixel-Mini-Concepts/Concept-A-Sephiria-1x.png",
+          "size": [
+            50,
+            62
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#11",
+          "name": "1차 B · 아케이드",
+          "tag": "액션팩·8방향",
+          "relative_to_iris": "Pixel-Mini-Concepts/Concept-B-ArcadeMini-1x.png",
+          "size": [
+            28,
+            31
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#12",
+          "name": "1차 C · HD-2D",
+          "tag": "1차 5종",
+          "relative_to_iris": "Pixel-Mini-Concepts/Concept-C-HD2D-JRPG-1x.png",
+          "size": [
+            54,
+            93
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#13",
+          "name": "1차 D · 모던인디",
+          "tag": "1차 5종",
+          "relative_to_iris": "Pixel-Mini-Concepts/Concept-D-ModernIndie-1x.png",
+          "size": [
+            76,
+            95
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#14",
+          "name": "1차 E · GBA파스텔",
+          "tag": "1차 5종",
+          "relative_to_iris": "Pixel-Mini-Concepts/Concept-E-GBA-Pastel-1x.png",
+          "size": [
+            61,
+            93
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#15",
+          "name": "B 대칭 정면 마스터",
+          "tag": "8방향 S",
+          "relative_to_iris": "Pixel-ConceptB-Run-8Dir/Master-S-1x.png",
+          "size": [
+            39,
+            54
+          ],
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sec3_front_v2",
+      "title": "3. 2차 정면 도트 5컨셉 v2 (5종)",
+      "pixel": true,
+      "items": [
+        {
+          "code": "#16",
+          "name": "v2 1안 · 클린",
+          "tag": "Front v2",
+          "relative_to_iris": "Pixel-Front-5Concepts-v2/Front-1-SephiriaClean-1x.png",
+          "size": [
+            49,
+            85
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#17",
+          "name": "v2 2안 · 반짝애니",
+          "tag": "Front v2",
+          "relative_to_iris": "Pixel-Front-5Concepts-v2/Front-2-SparklyAnime-1x.png",
+          "size": [
+            48,
+            89
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#18",
+          "name": "v2 3안 · 만두미니",
+          "tag": "Front v2",
+          "relative_to_iris": "Pixel-Front-5Concepts-v2/Front-3-DumplingMini-1x.png",
+          "size": [
+            43,
+            68
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#19",
+          "name": "v2 4안 · 브라운선",
+          "tag": "Front v2",
+          "relative_to_iris": "Pixel-Front-5Concepts-v2/Front-4-CozyBrownLine-1x.png",
+          "size": [
+            43,
+            84
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#20",
+          "name": "v2 5안 · JRPG",
+          "tag": "Front v2",
+          "relative_to_iris": "Pixel-Front-5Concepts-v2/Front-5-ClassicJRPG-1x.png",
+          "size": [
+            42,
+            90
+          ],
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sec4_gtcq",
+      "title": "4. 가디언 테일즈 / 크루세이더 퀘스트급 아기자기 도트 5종",
+      "pixel": true,
+      "items": [
+        {
+          "code": "#21",
+          "name": "GT/CQ 1안 · 가테",
+          "tag": "GT/CQ",
+          "relative_to_iris": "Pixel-GT-CQ-5Concepts/GTCQ-1-GuardianTales-1x.png",
+          "size": [
+            48,
+            82
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#22",
+          "name": "GT/CQ 2안 · 크퀘",
+          "tag": "GT/CQ",
+          "relative_to_iris": "Pixel-GT-CQ-5Concepts/GTCQ-2-CrusadersMini-1x.png",
+          "size": [
+            39,
+            58
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#23",
+          "name": "GT/CQ 3안 · 코지",
+          "tag": "GT/CQ",
+          "relative_to_iris": "Pixel-GT-CQ-5Concepts/GTCQ-3-CozyBrown-1x.png",
+          "size": [
+            46,
+            82
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#24",
+          "name": "GT/CQ 4안 · 클린",
+          "tag": "GT/CQ",
+          "relative_to_iris": "Pixel-GT-CQ-5Concepts/GTCQ-4-HighCleanRPG-1x.png",
+          "size": [
+            41,
+            90
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#25",
+          "name": "GT/CQ 5안 · 몽글",
+          "tag": "GT/CQ",
+          "relative_to_iris": "Pixel-GT-CQ-5Concepts/GTCQ-5-SquishyChibi-1x.png",
+          "size": [
+            43,
+            74
+          ],
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sec5_sephiria",
+      "title": "5. 세피리아(Sephiria) 감성 도트 5종  ★ 최신 계열",
+      "pixel": true,
+      "items": [
+        {
+          "code": "#26",
+          "name": "세피리아 1안 · 점눈",
+          "tag": "Sephiria",
+          "relative_to_iris": "Pixel-Sephiria-5Concepts/Sephiria-1-ClassicDotEye-1x.png",
+          "size": [
+            40,
+            56
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#27",
+          "name": "세피리아 2안 · 던그리드",
+          "tag": "★ 채택안",
+          "relative_to_iris": "Pixel-Sephiria-5Concepts/Sephiria-2-BouncyMini-1x.png",
+          "size": [
+            41,
+            59
+          ],
+          "highlight": true
+        },
+        {
+          "code": "#28",
+          "name": "세피리아 3안 · 초압축",
+          "tag": "Sephiria",
+          "relative_to_iris": "Pixel-Sephiria-5Concepts/Sephiria-3-MicroSephiria-1x.png",
+          "size": [
+            32,
+            44
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#29",
+          "name": "세피리아 4안 · 동화",
+          "tag": "Sephiria",
+          "relative_to_iris": "Pixel-Sephiria-5Concepts/Sephiria-4-StorybookWarm-1x.png",
+          "size": [
+            42,
+            60
+          ],
+          "highlight": false
+        },
+        {
+          "code": "#30",
+          "name": "세피리아 5안 · 케이프",
+          "tag": "Sephiria",
+          "relative_to_iris": "Pixel-Sephiria-5Concepts/Sephiria-5-CrispRoguelike-1x.png",
+          "size": [
+            40,
+            60
+          ],
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sec6_turnaround",
+      "title": "6. 채택안(세피리아 2안) 4방향 턴어라운드  ★ 최신 확정",
+      "pixel": true,
+      "items": [
+        {
+          "code": "#31",
+          "name": "2안 정면 (S ↓)",
+          "tag": "꽃핀 우측",
+          "relative_to_iris": "Pixel-Sephiria-2-Turnaround4/Iris-Sephiria2-S-1x.png",
+          "size": [
+            41,
+            59
+          ],
+          "highlight": true
+        },
+        {
+          "code": "#32",
+          "name": "2안 좌측 (W ←)",
+          "tag": "꽃핀 정면노출",
+          "relative_to_iris": "Pixel-Sephiria-2-Turnaround4/Iris-Sephiria2-W-1x.png",
+          "size": [
+            32,
+            59
+          ],
+          "highlight": true
+        },
+        {
+          "code": "#33",
+          "name": "2안 우측 (E →)",
+          "tag": "꽃핀 없음",
+          "relative_to_iris": "Pixel-Sephiria-2-Turnaround4/Iris-Sephiria2-E-1x.png",
+          "size": [
+            31,
+            59
+          ],
+          "highlight": true
+        },
+        {
+          "code": "#34",
+          "name": "2안 뒷모습 (N ↑)",
+          "tag": "삼각 두건",
+          "relative_to_iris": "Pixel-Sephiria-2-Turnaround4/Iris-Sephiria2-N-1x.png",
+          "size": [
+            38,
+            59
+          ],
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}
