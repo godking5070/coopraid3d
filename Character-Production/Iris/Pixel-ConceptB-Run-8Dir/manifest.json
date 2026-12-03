@@ -19,7 +19,7 @@
     "NW"
   ],
   "master_sheet": "Sheets/Iris_MiniB_Run_8Dir_6x8_64x64.png",
-  "master_sha256": "51de4720ca8b265ba3f4ddfa58203596ec6e7d78d174d19fd7098714e216d0e5",
+  "master_sha256": "613c40036841ca61a1ebc0d6ce7b44030f72853b7a7622a74d0914f5b0a13984",
   "unity_import": {
     "filter_mode": "Point",
     "compression": "None",
@@ -60,7 +60,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_SE_6f_64x64.png",
-      "sha256": "3da3a527c23a71d74fdb475b4d8753b319903d0b33920d07d6971305df823c66"
+      "sha256": "0a6f8c9b7a772870573ea291f76c2eff3f6751dab79201cec39381c1b4fbbaaa"
     },
     "S": {
       "label": "남쪽 ↓",
@@ -68,7 +68,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_S_6f_64x64.png",
-      "sha256": "96be4b2708b83c43405280f89bf51af299e21bb5726f7e0a209f1efc3229c9ba"
+      "sha256": "ec15ea3c03dc910f7f5bed8ff286870790a7b54863c2def75244d89f8432b0f2"
     },
     "SW": {
       "label": "남서 ↙",
@@ -76,7 +76,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_SW_6f_64x64.png",
-      "sha256": "9bd64635489be49f9dbc852a9511fc9af7f6a7af2ca2a435c52becb0367d9952"
+      "sha256": "ca8d8ab314f8b6dc9fff2c4c79125befe26ead6514e01044e6b08a7260dea3da"
     },
     "W": {
       "label": "서쪽 ←",
