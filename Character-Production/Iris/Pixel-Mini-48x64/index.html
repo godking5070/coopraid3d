@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아이리스 초미니 도트 (48×64) — Idle(4f) + Run(6f) 뷰어</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #101624; color: #eef3fb; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #f6e098; }
+  .sub { margin: 0 0 20px; font-size: 13px; color: #9db0cc; }
+  .grid { display: grid; grid-template-columns: repeat(2, 280px); gap: 18px; }
+  .card { background: #192338; border: 1px solid #2e4063; border-radius: 12px; padding: 14px; text-align: center; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: #8accf8; }
+  .card img { width: 240px; height: 320px; image-rendering: pixelated; border-radius: 8px; border: 1px solid #304568; background: #1a2436; }
+  .sheet { margin-top: 22px; max-width: 960px; width: 100%; border-radius: 10px; border: 1px solid #2e4063; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <h1>아이리스 초미니 도트 프리뷰 (48×64 · 세피리아/던그리드급)</h1>
+  <p class="sub">순수 1×1 정수 픽셀 격자 (48×64 · 캐릭터 53px · 회전 0% 핸드도트 모션 · Unity Point / PPU 32)</p>
+  <div class="grid">
+    <div class="card"><h2>W 좌측면 — Run (6프레임 · 12fps)</h2><img src="Preview-W-Run.gif" /></div>
+    <div class="card"><h2>S 정면 — Run (6프레임 · 12fps)</h2><img src="Preview-S-Run.gif" /></div>
+    <div class="card"><h2>W 좌측면 — Idle (4프레임 · 눈깜빡임)</h2><img src="Preview-W-Idle.gif" /></div>
+    <div class="card"><h2>S 정면 — Idle (4프레임 · 눈깜빡임)</h2><img src="Preview-S-Idle.gif" /></div>
+  </div>
+  <img class="sheet" src="Preview-Mini-48x64-Sheet.png" />
+  <img class="sheet" src="Compare-112x144-vs-48x64.png" />
+</body>
+</html>

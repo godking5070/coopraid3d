@@ -1,0 +1,39 @@
+{
+  "schema": "astella.iris.pixel_mini_48x64.v1",
+  "style": "Sephiria / Dungreed ultra-mini roguelite pixel art (1.8-head, 48x64 cell, 53px tall, ~22 colors, 1px #1c1630 outline, zero rotation)",
+  "cell_size_1x": [
+    48,
+    64
+  ],
+  "unity_import": {
+    "filter_mode": "Point",
+    "compression": "None",
+    "pixels_per_unit": 32
+  },
+  "clips": {
+    "w_idle": {
+      "frames": 4,
+      "fps": 6,
+      "strip": "Sheets/Iris_Mini48_W_Idle_4f_1x.png",
+      "sha256": "4c16a83827b6879b3cf51ca13041affead1092800eb18020d9afc175359b27ed"
+    },
+    "w_run": {
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_Mini48_W_Run_6f_1x.png",
+      "sha256": "9b29bf088de5c53c2f0c6ea0ec6808d8f403faa987d196cff7c939fcd6284ec2"
+    },
+    "s_idle": {
+      "frames": 4,
+      "fps": 6,
+      "strip": "Sheets/Iris_Mini48_S_Idle_4f_1x.png",
+      "sha256": "4e886697b5d6fa4f44b49fbbcafbb4395c2b022f9a5b926387121bbd555f135a"
+    },
+    "s_run": {
+      "frames": 6,
+      "fps": 12,
+      "strip": "Sheets/Iris_Mini48_S_Run_6f_1x.png",
+      "sha256": "4c52ab7af75bba21b60ffeef216f7f277caf3ccf2f7a52d08b59a9c2dfd65a82"
+    }
+  }
+}
