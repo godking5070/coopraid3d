@@ -19,7 +19,7 @@
     "NW"
   ],
   "master_sheet": "Sheets/Iris_MiniB_Run_8Dir_6x8_64x64.png",
-  "master_sha256": "7f3d816780dd86ec4374b412fe84dbee903c2a7855dd2fbe800f0e5f43fd3610",
+  "master_sha256": "51de4720ca8b265ba3f4ddfa58203596ec6e7d78d174d19fd7098714e216d0e5",
   "unity_import": {
     "filter_mode": "Point",
     "compression": "None",
@@ -36,7 +36,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_N_6f_64x64.png",
-      "sha256": "cac7e76e80945edb5ba0cfae7f8a1f6ffbd977e6955f6ee77a0f6a8d51ab6517"
+      "sha256": "4fe86a33bdb69a6e32671783428def598f0d0af6df890998b86251c641e31827"
     },
     "NE": {
       "label": "북동 ↗",
@@ -44,7 +44,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_NE_6f_64x64.png",
-      "sha256": "78b291ccc9bb407d1c31b2961ad65e0d30ccc77c05c8a1ef51e41e5904d185fd"
+      "sha256": "3c979a7cbc4746c4f4cd0b31fcf19881f202dd26b3abcd88c94c4f602c3b0c31"
     },
     "E": {
       "label": "동쪽 →",
@@ -60,7 +60,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_SE_6f_64x64.png",
-      "sha256": "bf58a221a0ecef2290a04f9a1f85b646bdb4a77e85f72a53c557069c6eaca6f2"
+      "sha256": "3da3a527c23a71d74fdb475b4d8753b319903d0b33920d07d6971305df823c66"
     },
     "S": {
       "label": "남쪽 ↓",
@@ -68,7 +68,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_S_6f_64x64.png",
-      "sha256": "77be1326718edb103e7fa4826f37d41ed7f92dfd0a308099df1aa8de970302c9"
+      "sha256": "96be4b2708b83c43405280f89bf51af299e21bb5726f7e0a209f1efc3229c9ba"
     },
     "SW": {
       "label": "남서 ↙",
@@ -76,7 +76,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_SW_6f_64x64.png",
-      "sha256": "9aca3260e50abcd3a69fa940b6afd1a55363de6e674f6594ae477a4b2b20f3c6"
+      "sha256": "9bd64635489be49f9dbc852a9511fc9af7f6a7af2ca2a435c52becb0367d9952"
     },
     "W": {
       "label": "서쪽 ←",
@@ -92,7 +92,7 @@
       "frames": 6,
       "fps": 12,
       "strip": "Sheets/Iris_MiniB_Run_NW_6f_64x64.png",
-      "sha256": "552960de7780fb3dcb3e10afccb1d435e92669a22647dca79f22d0bcba3fce0c"
+      "sha256": "6153633725f50ca393903df2aa6fc6649640964519ccd6f67306d82e9a4b7427"
     }
   }
 }
