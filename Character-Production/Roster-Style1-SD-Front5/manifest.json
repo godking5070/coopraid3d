@@ -1,0 +1,92 @@
+{
+  "schema": "astella.roster.style1_sd_front5.v1",
+  "style": "Style 1 — Korean Subculture Squishy SD 2.0-Head (Trickcal / Blue Archive Spine 2D)",
+  "sheet": {
+    "file": "Astella-Style1-Front-5Heroes-Sheet.png",
+    "cell_size": [
+      512,
+      576
+    ],
+    "unity_import": {
+      "filter_mode": "Bilinear",
+      "pixels_per_unit": 100
+    }
+  },
+  "heroes": [
+    {
+      "id": "1",
+      "slug": "Style1-Front-1-Berserker",
+      "job_id": "job.berserker",
+      "role": "탱커 · Tank",
+      "title": "1 · 버서커 (Berserker)",
+      "sub": "사자 갈기 망토 · 태양 벨트 · 흑철 갑주",
+      "desc": "호탕한 미소 · 2.0등신 탱커 말랑 SD",
+      "file": "Style1-Front-1-Berserker.png",
+      "size": [
+        285,
+        507
+      ],
+      "sha256": "b106712afbd6eabb9c5fb980cd33dd3b1d6dfaae2ee1f633daa6550f1179d4f6"
+    },
+    {
+      "id": "2",
+      "slug": "Style1-Front-2-Nightblade",
+      "job_id": "job.nightblade",
+      "role": "근거리 딜러 · Melee",
+      "title": "2 · 나이트블레이드",
+      "sub": "오버사이즈 후드 · 초승달 브로치 · 은발",
+      "desc": "새침한 자수정 눈빛 · 자정 암살자 SD",
+      "file": "Style1-Front-2-Nightblade.png",
+      "size": [
+        258,
+        486
+      ],
+      "sha256": "f840b8832ee44c993ae6ab89038b4b9c427319c5009e8b5936542e337fc2926a"
+    },
+    {
+      "id": "3",
+      "slug": "Style1-Front-3-Gunslinger",
+      "job_id": "job.gunslinger",
+      "role": "원거리 물리 · Ranged",
+      "title": "3 · 건슬링어",
+      "sub": "루비 깃털 삼각모 · 백금발 · 은장 부츠",
+      "desc": "장난기 있는 하늘색 눈 · 퇴마 사수 SD",
+      "file": "Style1-Front-3-Gunslinger.png",
+      "size": [
+        255,
+        517
+      ],
+      "sha256": "0241b29ae73284691a5f6bbc4ba9b739e145a6dc4dfefa4aa8a7df593aaf66f2"
+    },
+    {
+      "id": "4",
+      "slug": "Style1-Front-4-Astromancer",
+      "job_id": "job.astromancer",
+      "role": "원거리 마법 · Caster",
+      "title": "4 · 아스트로맨서",
+      "sub": "초승달·별 마녀모자 · 성좌 케이프 · 원피스",
+      "desc": "1안 기준 캐릭터 정면(S) 버전",
+      "file": "Style1-Front-4-Astromancer.png",
+      "size": [
+        332,
+        528
+      ],
+      "sha256": "9e8bfe86c1050b7269330acfd04fc7f60df98192b0703c52256d53e90986c94d"
+    },
+    {
+      "id": "5",
+      "slug": "Style1-Front-5-SylvanOracle",
+      "job_id": "job.sylvan-oracle",
+      "role": "힐러 · Healer",
+      "title": "5 · 실반 오라클",
+      "sub": "벚꽃·잎사귀 화관 · 땋은 머리 · 숲 케이프",
+      "desc": "포근한 에메랄드 눈 · 세계수 치유사 SD",
+      "file": "Style1-Front-5-SylvanOracle.png",
+      "size": [
+        236,
+        463
+      ],
+      "sha256": "e8e76d1825f818043d38e5965cf1209b70a2556cfab99488c3a772b06277df78"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아스텔라 1안(서브컬처 말랑 SD) 정면 5종</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #0d121e; color: #eef3fb; padding: 24px; }
+  .wrap { max-width: 1580px; margin: 0 auto; }
+  .poster { width: 100%; border-radius: 12px; border: 1px solid #384c6c; margin-bottom: 24px; }
+  .controls { margin-bottom: 14px; }
+  .controls button { background: #1e2d48; color: #dbe7fa; border: 1px solid #48628c; border-radius: 6px; padding: 6px 12px; cursor: pointer; margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .card { background: #161f30; border: 1px solid #3c5074; border-radius: 10px; padding: 12px; }
+  h3 { margin: 0 0 4px; font-size: 16px; color: #f6e098; }
+  .sub { font-size: 12px; color: #96b6e0; margin-bottom: 10px; }
+  .stage { height: 300px; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding: 10px; background: linear-gradient(90deg, #f0eee9 50%, #202a3e 50%); }
+  body.bg-dark .stage { background: #1a2130; }
+  body.bg-light .stage { background: #f2f4f8; }
+  .stage img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
+  p span { color: #94aecf; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="poster" src="Preview-Style1-Front-5Heroes.png" />
+  <div class="controls">
+    배경 전환:
+    <button onclick="document.body.className=''">분할(밝음/어둠)</button>
+    <button onclick="document.body.className='bg-dark'">어두운 아레나</button>
+    <button onclick="document.body.className='bg-light'">밝은 배경</button>
+  </div>
+  <div class="grid"><div class="card"><h3>1 · 버서커 (Berserker)</h3><div class="sub">탱커 · Tank</div><div class="stage"><img src="Style1-Front-1-Berserker.png" alt="1 · 버서커 (Berserker)" /></div><p>사자 갈기 망토 · 태양 벨트 · 흑철 갑주<br/><span>호탕한 미소 · 2.0등신 탱커 말랑 SD</span></p></div><div class="card"><h3>2 · 나이트블레이드</h3><div class="sub">근거리 딜러 · Melee</div><div class="stage"><img src="Style1-Front-2-Nightblade.png" alt="2 · 나이트블레이드" /></div><p>오버사이즈 후드 · 초승달 브로치 · 은발<br/><span>새침한 자수정 눈빛 · 자정 암살자 SD</span></p></div><div class="card"><h3>3 · 건슬링어</h3><div class="sub">원거리 물리 · Ranged</div><div class="stage"><img src="Style1-Front-3-Gunslinger.png" alt="3 · 건슬링어" /></div><p>루비 깃털 삼각모 · 백금발 · 은장 부츠<br/><span>장난기 있는 하늘색 눈 · 퇴마 사수 SD</span></p></div><div class="card"><h3>4 · 아스트로맨서</h3><div class="sub">원거리 마법 · Caster</div><div class="stage"><img src="Style1-Front-4-Astromancer.png" alt="4 · 아스트로맨서" /></div><p>초승달·별 마녀모자 · 성좌 케이프 · 원피스<br/><span>1안 기준 캐릭터 정면(S) 버전</span></p></div><div class="card"><h3>5 · 실반 오라클</h3><div class="sub">힐러 · Healer</div><div class="stage"><img src="Style1-Front-5-SylvanOracle.png" alt="5 · 실반 오라클" /></div><p>벚꽃·잎사귀 화관 · 땋은 머리 · 숲 케이프<br/><span>포근한 에메랄드 눈 · 세계수 치유사 SD</span></p></div></div>
+</div>
+</body>
+</html>
