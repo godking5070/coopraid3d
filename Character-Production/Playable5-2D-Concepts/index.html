@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 5종 비교</title>
+  <style>
+    :root {
+      --bg: #0f1320;
+      --bg-elev: #171d30;
+      --bg-card: #1d243b;
+      --border: #2e395c;
+      --border-hi: #6e81b8;
+      --text: #eef2fb;
+      --muted: #a4b1d1;
+      --gold: #ebc87a;
+      --gold-soft: rgba(235, 200, 122, 0.16);
+      --tank: #6bb2ff;
+      --healer: #f59bb2;
+      --melee: #b78cff;
+      --ranged: #7fd489;
+      --caster: #8ea6ff;
+      --danger: #ff3b4e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #1c2440 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(25, 32, 54, 0.92), rgba(15, 19, 32, 0.85));
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    .wrap { max-width: 1460px; margin: 0 auto; }
+    .head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 28px);
+      letter-spacing: -0.02em;
+      color: var(--gold);
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { border-color: var(--border-hi); color: var(--text); }
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    main { padding: 28px 24px 64px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 22px;
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hi);
+    }
+    .img-box {
+      position: relative;
+      aspect-ratio: 1376 / 768;
+      background: #0b0e18;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(10, 14, 24, 0.78);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .card-body { padding: 18px 20px 20px; }
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold);
+    }
+    .en-tag { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .card-sub { margin: 6px 0 12px; font-size: 14px; color: var(--text); }
+    .meta-list {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 12px 14px;
+      background: rgba(12, 16, 28, 0.55);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-list strong { color: var(--text); font-weight: 600; }
+
+    /* A/B Compare */
+    .ab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .ab-controls label {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .ab-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Simulator */
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .sim-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .sim-label { font-size: 12px; color: var(--muted); margin-right: 4px; font-weight: 600; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(ellipse 74% 38% at 50% 66%, rgba(84, 98, 148, 0.34), rgba(16, 20, 34, 0.94) 72%),
+        linear-gradient(180deg, #101628 0%, #171e36 52%, #0e1220 100%);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sim-stage.dark-floor {
+      background:
+        radial-gradient(ellipse 74% 38% at 50% 66%, rgba(44, 48, 72, 0.42), rgba(7, 9, 16, 0.98) 72%),
+        #070910;
+    }
+    .sim-viewport {
+      position: relative;
+      transition: width 0.22s ease, transform 0.22s ease;
+      max-width: 100%;
+    }
+    .sim-viewport img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.65);
+    }
+    .aoe-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .aoe-layer.show { opacity: 1; }
+    .aoe-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 62, 82, 0.92);
+      background: radial-gradient(circle, rgba(255, 42, 68, 0.14) 0%, rgba(255, 42, 68, 0.42) 82%, rgba(255, 92, 110, 0.6) 100%);
+      box-shadow: 0 0 28px rgba(255, 48, 72, 0.48), inset 0 0 18px rgba(255, 70, 90, 0.42);
+      transform: scaleY(0.42);
+    }
+    .aoe-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 66%;
+      height: 15%;
+      border-top: 2px solid rgba(255, 92, 110, 0.92);
+      border-bottom: 2px solid rgba(255, 92, 110, 0.92);
+      background: linear-gradient(90deg, rgba(255, 42, 68, 0.08), rgba(255, 42, 68, 0.36) 45%, rgba(255, 42, 68, 0.42) 80%, rgba(255, 42, 68, 0.12));
+    }
+    .role-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .role-layer.show { opacity: 1; }
+    .role-tag {
+      position: absolute;
+      bottom: 7%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .role-ring {
+      width: clamp(32px, 5vw, 76px);
+      height: clamp(10px, 1.5vw, 22px);
+      border-radius: 50%;
+      border: 2.5px solid var(--c);
+      box-shadow: 0 0 12px var(--c);
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .role-chip {
+      font-size: clamp(9px, 0.9vw, 12px);
+      font-weight: 700;
+      color: #fff;
+      background: rgba(10, 14, 26, 0.85);
+      border: 1px solid var(--c);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Roster strip */
+    .section-head {
+      margin: 44px 0 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+    }
+    .section-head h2 { margin: 0; font-size: 20px; color: var(--gold); }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1000px) { .roster-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .roster-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ref-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .ref-card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+    .ref-info { padding: 12px 14px; }
+    .ref-name { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    .ref-role {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      color: #0b0f1b;
+    }
+    .ref-weapon { font-size: 12px; color: var(--muted); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 16, 0.94);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(96vw, 1520px);
+      max-height: 82vh;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+    .lb-caption { color: var(--gold); font-size: 16px; font-weight: 700; text-align: center; }
+    .lb-sub { color: var(--muted); font-size: 13px; text-align: center; }
+    .lb-nav {
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <div>
+        <h1>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 5종</h1>
+        <p class="subtitle">0° 수평 정면/3/4 인게임 시점 · 5역할 대표 캐릭터(수호기사·음유시인·쌍검 암살자·숲의 궁수·성운술사) 동일 구성 5화풍 비교</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="gallery">전체 5종 갤러리</button>
+        <button class="tab-btn" data-tab="compare">A/B 나란히 비교</button>
+        <button class="tab-btn" data-tab="sim">인게임 축소·장판 테스트</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Tab 1: Gallery -->
+    <section id="tab-gallery" class="panel active">
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- Tab 2: A/B Compare -->
+    <section id="tab-compare" class="panel">
+      <div class="ab-controls">
+        <label>시안 A <select id="sel-a"></select></label>
+        <label>시안 B <select id="sel-b"></select></label>
+        <button class="pill" id="btn-swap">A ↔ B 교체</button>
+      </div>
+      <div class="ab-grid">
+        <div id="ab-card-a" class="card"></div>
+        <div id="ab-card-b" class="card"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: In-Game Readability Simulator -->
+    <section id="tab-sim" class="panel">
+      <div class="sim-bar">
+        <div class="sim-group">
+          <span class="sim-label">화풍</span>
+          <select id="sim-style"></select>
+        </div>
+        <div class="sim-group">
+          <span class="sim-label">인게임 배율</span>
+          <button class="pill" data-scale="100">100% (근접)</button>
+          <button class="pill active" data-scale="62">62% (표준 횡스크롤)</button>
+          <button class="pill" data-scale="40">40% (광역 레이드)</button>
+        </div>
+        <div class="sim-group">
+          <span class="sim-label">전투 오버레이</span>
+          <button class="pill active" id="toggle-aoe">붉은 보스 장판 ON</button>
+          <button class="pill active" id="toggle-roles">역할 발밑 링 ON</button>
+          <button class="pill" id="toggle-dark">어두운 전장 대비</button>
+        </div>
+      </div>
+      <div id="sim-stage" class="sim-stage">
+        <div id="sim-viewport" class="sim-viewport" style="width: 62%;">
+          <img id="sim-img" alt="인게임 시인성 시뮬레이션" />
+          <div id="aoe-layer" class="aoe-layer show">
+            <div class="aoe-line"></div>
+            <div class="aoe-circle" style="left: 16%; top: 58%; width: 34%; height: 42%;"></div>
+            <div class="aoe-circle" style="left: 56%; top: 55%; width: 32%; height: 42%;"></div>
+          </div>
+          <div id="role-layer" class="role-layer show">
+            <div class="role-tag" style="left: 12%; --c: var(--tank);"><div class="role-ring"></div><span class="role-chip">수호기사 · 수호</span></div>
+            <div class="role-tag" style="left: 31%; --c: var(--healer);"><div class="role-ring"></div><span class="role-chip">음유시인 · 치유</span></div>
+            <div class="role-tag" style="left: 50%; --c: var(--melee);"><div class="role-ring"></div><span class="role-chip">쌍검 암살자 · 근접</span></div>
+            <div class="role-tag" style="left: 70%; --c: var(--ranged);"><div class="role-ring"></div><span class="role-chip">숲의 궁수 · 원거리</span></div>
+            <div class="role-tag" style="left: 88%; --c: var(--caster);"><div class="role-ring"></div><span class="role-chip">성운술사 · 마법</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="subtitle" style="margin-top: 12px;">
+        ※ 축소 배율과 붉은 보스 장판이 겹쳤을 때 5개 역할군의 실루엣·무기·외곽선이 얼마나 빠르게 구분되는지 확인하는 테스트 뷰입니다.
+      </p>
+    </section>
+
+    <!-- Original 5 Character References -->
+    <div class="section-head">
+      <h2>선정된 플레이어블 5인 원본 레퍼런스 (좌 → 우)</h2>
+      <span class="subtitle">출처: <code>origin/godking5070/캐릭터-컨셉아트</code> · 5역할 대표 캐릭터</span>
+    </div>
+    <div id="roster-grid" class="roster-grid"></div>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <img id="lb-img" alt="" />
+    <div id="lb-caption" class="lb-caption"></div>
+    <div id="lb-sub" class="lb-sub"></div>
+    <div class="lb-nav">
+      <button class="pill" id="lb-prev">← 이전</button>
+      <button class="pill" id="lb-next">다음 →</button>
+      <button class="pill" id="lb-close">닫기 (ESC)</button>
+    </div>
+  </div>
+
+  <script>
+    const ASSET_BASE = "";
+
+    const CONCEPTS = [
+      {
+        id: "01",
+        titleKo: "01. 바닐라웨어 회화 2D",
+        titleEn: "Vanillaware Painterly 2D",
+        sub: "풍부한 유화·과슈 붓터치, 따뜻한 등불 림라이트, 극장형 횡스크롤 판타지 회화",
+        proportions: "약 4.5~5등신 회화형 실루엣",
+        pipeline: "Spine 메쉬 변형 / Live2D 기반 중량감 있는 회화 연출",
+        readability: "어두운 황혼 배경에서 금빛 림라이트와 질감이 살아나며 정통 판타지 몰입감이 가장 높음",
+        file: ASSET_BASE + "Concepts/01_vanillaware_painterly.jpg"
+      },
+      {
+        id: "02",
+        titleKo: "02. 모던 스파인 셀 2D",
+        titleEn: "Modern Spine Cel 2D",
+        sub: "균일한 클린 선화, 2~3단 명암 셀 셰이딩, 스파인 파츠 분리 리깅 최적화",
+        proportions: "약 4.2~4.5등신 원화 충실형",
+        pipeline: "Spine 2D 파츠 리깅·스킨 교체·12직업 확장에 가장 균형 잡힌 표준안",
+        readability: "기존 아스텔라 12종 원화 미감을 가장 충실히 유지하면서 파츠 경계가 깔끔하게 분리됨",
+        file: ASSET_BASE + "Concepts/02_modern_spine_cel.jpg"
+      },
+      {
+        id: "03",
+        titleKo: "03. 굵은 잉크 · 그래픽 액션 2D",
+        titleEn: "Bold Ink Action 2D",
+        sub: "강약 있는 검은 잉크 외곽선, 해칭 음영, 역동적 전투 자세와 보스 장판 고대비",
+        proportions: "약 4.0등신 다이내믹 액션 비율",
+        pipeline: "하이콘트라스트 Spine 액션 / 프레임-바이-프레임 컷아웃 전투에 최적화",
+        readability: "붉은 보스 장판과 스킬 이펙트가 겹치는 레이드 전장에서 실루엣 판독력이 최상급",
+        file: ASSET_BASE + "Concepts/03_bold_ink_action.jpg"
+      },
+      {
+        id: "04",
+        titleKo: "04. 동화 수채 · 에칭 판타지 2D",
+        titleEn: "Storybook Watercolor 2D",
+        sub: "섬세한 세피아·남색 펜선, 투명 수채화 번짐, 서정적이고 몽환적인 별빛 톤",
+        proportions: "약 4.5등신 서정적 동화 비율",
+        pipeline: "감성적 2D 횡스크롤 탐험·스토리 컷씬 연동형 2D 리깅에 적합",
+        readability: "밝고 투명한 색감과 종이 질감이 독보적이며, 어두운 레이드에서는 외곽 대비 보강 가능",
+        file: ASSET_BASE + "Concepts/04_storybook_watercolor.jpg"
+      },
+      {
+        id: "05",
+        titleKo: "05. 하이엔드 SD · 컴팩트 스파인 2D",
+        titleEn: "High-End SD Spine 2D",
+        sub: "약 2.7등신 컴팩트 SD 비율, 과장된 대표 무기 실루엣, 4인 레이드 축소 시인성 극대화",
+        proportions: "약 2.7등신 하이엔드 SD 비율",
+        pipeline: "Spine 2D 애니메이션 공용화·12직업 빠른 양산·제작 효율 최강",
+        readability: "화면을 넓게 쓰는 보스 레이드에서 캐릭터가 작아져도 역할·무기·표정이 즉시 구분됨",
+        file: ASSET_BASE + "Concepts/05_highend_sd_spine.jpg"
+      }
+    ];
+
+    const ROSTER = [
+      { name: "01. 수호기사", role: "수호 · Tank", color: "var(--tank)", weapon: "직검 · 성문 방패", file: ASSET_BASE + "References/01_guardian.png" },
+      { name: "02. 음유시인", role: "치유 · Healer", color: "var(--healer)", weapon: "꽃 장식 하프", file: ASSET_BASE + "References/05_bard.png" },
+      { name: "03. 쌍검 암살자", role: "근접 · Melee", color: "var(--melee)", weapon: "나비 장식 쌍검", file: ASSET_BASE + "References/07_dual_blade.png" },
+      { name: "04. 숲의 궁수", role: "원거리 · Ranged", color: "var(--ranged)", weapon: "고대 목재 장궁", file: ASSET_BASE + "References/09_forest_archer.png" },
+      { name: "05. 성운술사", role: "마법 · Caster", color: "var(--caster)", weapon: "금빛 천구의 · 성운 구체", file: ASSET_BASE + "References/11_nebula_mage.png" }
+    ];
+
+    function renderCardHtml(c, idx) {
+      return `
+        <div class="img-box" onclick="openLightbox(${idx})">
+          <img src="${c.file}" alt="${c.titleKo}" loading="lazy" />
+          <span class="zoom-hint">클릭해 크게 보기</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title-row">
+            <h2>${c.titleKo}</h2>
+            <span class="en-tag">${c.titleEn}</span>
+          </div>
+          <p class="card-sub">${c.sub}</p>
+          <div class="meta-list">
+            <div><strong>비율:</strong> ${c.proportions}</div>
+            <div><strong>제작 파이프라인:</strong> ${c.pipeline}</div>
+            <div><strong>인게임 시인성:</strong> ${c.readability}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Build Gallery
+    const galleryEl = document.getElementById("gallery-grid");
+    CONCEPTS.forEach((c, idx) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = renderCardHtml(c, idx);
+      galleryEl.appendChild(card);
+    });
+
+    // Build Contact Sheet card at the end of gallery
+    const sheetCard = document.createElement("article");
+    sheetCard.className = "card";
+    sheetCard.innerHTML = `
+      <div class="img-box" onclick="openCustomLightbox('${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg', '5종 전체 합본 시트', '5개 화풍을 한 화면에서 비교하는 통합 미리보기')">
+        <img src="${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg" alt="5종 전체 합본 시트" loading="lazy" />
+        <span class="zoom-hint">합본 시트 크게 보기</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <h2>전체 5종 합본 시트</h2>
+          <span class="en-tag">5-in-1 Overview Sheet</span>
+        </div>
+        <p class="card-sub">5가지 2D 게임플레이 화풍을 한 장의 비교 시트로 정리한 요약본입니다.</p>
+        <div class="meta-list">
+          <div><strong>카메라:</strong> 0° 수평 정면/3/4 횡스크롤 인게임 시점</div>
+          <div><strong>해상도:</strong> 개별 시안 1376 × 768 (16:9)</div>
+          <div><strong>구성:</strong> 5개 역할군 플레이어블 캐릭터 동일 순서 비교</div>
+        </div>
+      </div>
+    `;
+    galleryEl.appendChild(sheetCard);
+
+    // Build Roster Strip
+    const rosterEl = document.getElementById("roster-grid");
+    ROSTER.forEach((r) => {
+      const el = document.createElement("div");
+      el.className = "ref-card";
+      el.innerHTML = `
+        <img src="${r.file}" alt="${r.name}" loading="lazy" onclick="openCustomLightbox('${r.file}', '${r.name} (${r.role})', '원본 레퍼런스 · ${r.weapon}')" />
+        <div class="ref-info">
+          <span class="ref-role" style="background:${r.color};">${r.role}</span>
+          <div class="ref-name">${r.name}</div>
+          <div class="ref-weapon">${r.weapon}</div>
+        </div>
+      `;
+      rosterEl.appendChild(el);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // A/B Compare
+    const selA = document.getElementById("sel-a");
+    const selB = document.getElementById("sel-b");
+    const simSel = document.getElementById("sim-style");
+    CONCEPTS.forEach((c, idx) => {
+      [selA, selB, simSel].forEach((sel) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = c.titleKo;
+        sel.appendChild(opt);
+      });
+    });
+    selA.value = "1"; // Modern Spine Cel
+    selB.value = "4"; // High-End SD Spine
+    simSel.value = "2"; // Bold Ink Action
+
+    function renderAB() {
+      const a = Number(selA.value);
+      const b = Number(selB.value);
+      document.getElementById("ab-card-a").innerHTML = renderCardHtml(CONCEPTS[a], a);
+      document.getElementById("ab-card-b").innerHTML = renderCardHtml(CONCEPTS[b], b);
+    }
+    selA.addEventListener("change", renderAB);
+    selB.addEventListener("change", renderAB);
+    document.getElementById("btn-swap").addEventListener("click", () => {
+      const t = selA.value; selA.value = selB.value; selB.value = t;
+      renderAB();
+    });
+    renderAB();
+
+    // Simulator
+    const simImg = document.getElementById("sim-img");
+    const simVp = document.getElementById("sim-viewport");
+    const simStage = document.getElementById("sim-stage");
+    const aoeLayer = document.getElementById("aoe-layer");
+    const roleLayer = document.getElementById("role-layer");
+
+    function updateSimStyle() {
+      simImg.src = CONCEPTS[Number(simSel.value)].file;
+    }
+    simSel.addEventListener("change", updateSimStyle);
+    updateSimStyle();
+
+    document.querySelectorAll("[data-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-scale]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        simVp.style.width = btn.dataset.scale + "%";
+      });
+    });
+
+    const toggleAoe = document.getElementById("toggle-aoe");
+    toggleAoe.addEventListener("click", () => {
+      const on = aoeLayer.classList.toggle("show");
+      toggleAoe.classList.toggle("active", on);
+      toggleAoe.textContent = on ? "붉은 보스 장판 ON" : "붉은 보스 장판 OFF";
+    });
+    const toggleRoles = document.getElementById("toggle-roles");
+    toggleRoles.addEventListener("click", () => {
+      const on = roleLayer.classList.toggle("show");
+      toggleRoles.classList.toggle("active", on);
+      toggleRoles.textContent = on ? "역할 발밑 링 ON" : "역할 발밑 링 OFF";
+    });
+    const toggleDark = document.getElementById("toggle-dark");
+    toggleDark.addEventListener("click", () => {
+      const on = simStage.classList.toggle("dark-floor");
+      toggleDark.classList.toggle("active", on);
+    });
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbCap = document.getElementById("lb-caption");
+    const lbSub = document.getElementById("lb-sub");
+    let lbIndex = -1;
+
+    window.openLightbox = function(idx) {
+      lbIndex = idx;
+      const c = CONCEPTS[idx];
+      lbImg.src = c.file;
+      lbCap.textContent = `${c.titleKo} — ${c.titleEn}`;
+      lbSub.textContent = c.sub;
+      document.getElementById("lb-prev").style.display = "inline-block";
+      document.getElementById("lb-next").style.display = "inline-block";
+      lb.classList.add("open");
+    };
+    window.openCustomLightbox = function(src, title, sub) {
+      lbIndex = -1;
+      lbImg.src = src;
+      lbCap.textContent = title;
+      lbSub.textContent = sub;
+      document.getElementById("lb-prev").style.display = "none";
+      document.getElementById("lb-next").style.display = "none";
+      lb.classList.add("open");
+    };
+    function closeLb() { lb.classList.remove("open"); }
+    document.getElementById("lb-close").addEventListener("click", closeLb);
+    lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      if (lbIndex >= 0) openLightbox((lbIndex + CONCEPTS.length - 1) % CONCEPTS.length);
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      if (lbIndex >= 0) openLightbox((lbIndex + 1) % CONCEPTS.length);
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLb();
+      if (e.key === "ArrowLeft" && lbIndex >= 0) openLightbox((lbIndex + CONCEPTS.length - 1) % CONCEPTS.length);
+      if (e.key === "ArrowRight" && lbIndex >= 0) openLightbox((lbIndex + 1) % CONCEPTS.length);
+    });
+  </script>
+</body>
+</html>
