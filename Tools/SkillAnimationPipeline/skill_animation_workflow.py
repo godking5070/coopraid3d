@@ -1,35 +1,48 @@
 """Astella 2D Skill Animation Resource Production & Review Pipeline (run_workflow).
 
-Orchestrates two specialized AIs per skill in an automated loop:
+Orchestrates three specialized AIs per skill in an automated gated loop:
   1. Spec Extractor AI (read-only): reads C# skill data & behavior scripts to build
      a Ground-Truth Skill Spec.
   2. Creator AI (read/write + image-generator + Pillow CLI): produces 2D RGBA
      sprite sheet (`sheet.png`), individual frames (`frames/frame_XX.png`),
-     `contact_sheet.png`, `preview.gif`, and `manifest.json`.
+     `contact_sheet.png`, `preview.gif`, `preview.mp4`, and `manifest.json`.
   3. Automated Technical QC (deterministic Python/Pillow): verifies file layout,
      dimensions, RGBA alpha transparency, non-empty frames, border clipping, and
      consecutive frame motion delta (`qc_report.json`).
-  4. Reviewer AI (read-only multimodal): visually inspects `contact_sheet.png`,
+  4. Asset Reviewer AI (read-only multimodal): visually inspects `contact_sheet.png`,
      `sheet.png`, key individual frames, `manifest.json`, and `qc_report.json`
-     against the Ground-Truth Skill Spec and user's art prompt.
-  5. Revision loop repeats up to `max_iterations` until both Automated QC and
-     Reviewer AI approve.
+     for static sprite quality, palette, skill cues, and prompt compliance.
+  5. Automated Motion Diagnostics (`motion-check`): builds `motion_diagnostics.png`
+     (onion-skin trajectory, pivot path, consecutive frame-diff heatmap, energy arc),
+     ensures `preview.mp4`, and writes `motion_report.json`.
+  6. Animation Reviewer AI (read-only multimodal): reviews ACTUAL PLAYBACK MOTION
+     (`preview.mp4` / `preview.gif` + `motion_diagnostics.png` + `motion_report.json`)
+     for smoothness, anticipation->impact->dissipation rhythm, pivot stability,
+     and skill timing fidelity.
+  7. Hash-Bound Approval Gate (`animation_approval.json` + `apply`):
+     ONLY animations approved by the Animation Reviewer AI get a SHA-256 sealed
+     approval certificate. `sprite_sheet_tools.py apply` refuses to promote any
+     unapproved or post-approval-modified animation into `Assets/`.
 
 Expected `args` dict:
   {
-    "job_slug": "berserker",                # Required: one of the 12 job slugs
-    "skills": ["g1", "q", "r1"],            # Required: skill keys or spec dicts
-    "art_prompt": "...",                    # Optional: user's shared art direction prompt
-    "output_root": "SkillAnimationOutput",  # Optional: output root relative to workspace
-    "frame_size": 256,                      # Optional: pixel width/height per frame
-    "frames": 8,                            # Optional: total frames per animation
-    "columns": 4,                           # Optional: sprite sheet column count
-    "fps": 12,                              # Optional: playback FPS
-    "max_iterations": 3,                    # Optional: max create->review rounds
-    "min_score": 80,                        # Optional: minimum reviewer score (0-100)
-    "parallel_skills": false,               # Optional: run skills in parallel or sequentially
-    "model_creator": "inherit",             # Optional: model tier for Creator AI
-    "model_reviewer": "inherit"             # Optional: model tier for Reviewer AI
+    "job_slug": "berserker",                    # Required: one of the 12 job slugs
+    "skills": ["g1", "q", "r1"],                # Required: skill keys or spec dicts
+    "art_prompt": "...",                        # Optional: user's shared art direction prompt
+    "output_root": "SkillAnimationOutput",      # Optional: staging output root
+    "apply_root": "Assets/Sprites/SkillAnimations", # Optional: Unity target root when applying
+    "auto_apply": false,                        # Optional: auto-apply ONLY after Animation Reviewer approval
+    "frame_size": 256,                          # Optional: pixel width/height per frame
+    "frames": 8,                                # Optional: total frames per animation
+    "columns": 4,                               # Optional: sprite sheet column count
+    "fps": 12,                                  # Optional: playback FPS
+    "max_iterations": 3,                        # Optional: max create->review rounds
+    "min_score": 80,                            # Optional: minimum Asset Reviewer score (0-100)
+    "min_animation_score": 80,                  # Optional: minimum Animation Reviewer score (0-100)
+    "parallel_skills": false,                   # Optional: run skills in parallel or sequentially
+    "model_creator": "inherit",                 # Optional: model tier for Creator AI
+    "model_reviewer": "inherit",                # Optional: model tier for Asset Reviewer AI
+    "model_animation_reviewer": "inherit"       # Optional: model tier for Animation Reviewer AI
   }
 """
 
@@ -341,6 +354,55 @@ REVIEWER_SCHEMA = {
 }
 
 
+ANIMATION_REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "approved": {"type": "boolean"},
+        "overall_score": {"type": "number"},
+        "motion_scores": {
+            "type": "object",
+            "properties": {
+                "motion_smoothness": {"type": "number"},
+                "anticipation_impact_dissipation": {"type": "number"},
+                "pivot_and_scale_stability": {"type": "number"},
+                "skill_timing_match": {"type": "number"},
+                "playback_readability": {"type": "number"},
+            },
+            "required": [
+                "motion_smoothness",
+                "anticipation_impact_dissipation",
+                "pivot_and_scale_stability",
+                "skill_timing_match",
+                "playback_readability",
+            ],
+        },
+        "blocking_issues": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string"},
+                    "frame_indices": {"type": "array", "items": {"type": "integer"}},
+                    "issue": {"type": "string"},
+                    "fix_instruction": {"type": "string"},
+                },
+                "required": ["category", "frame_indices", "issue", "fix_instruction"],
+            },
+        },
+        "timing_feedback": {"type": "string"},
+        "summary": {"type": "string"},
+    },
+    "required": [
+        "approved",
+        "overall_score",
+        "motion_scores",
+        "blocking_issues",
+        "timing_feedback",
+        "summary",
+    ],
+}
+
+
 def run_technical_qc(tool_path: Path, out_dir: Path, frame_size: int, frames: int, columns: int) -> dict:
     cmd = [
         sys.executable,
@@ -367,6 +429,76 @@ def run_technical_qc(tool_path: Path, out_dir: Path, frame_size: int, frames: in
         "warnings": [],
         "frame_stats": [],
     }
+
+
+def run_motion_check(tool_path: Path, out_dir: Path, fps: int) -> dict:
+    cmd = [
+        sys.executable,
+        str(tool_path),
+        "motion-check",
+        "--out-dir",
+        str(out_dir),
+        "--fps",
+        str(fps),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    report_path = out_dir / "motion_report.json"
+    if report_path.exists():
+        return json.loads(report_path.read_text(encoding="utf-8"))
+    return {
+        "passed": False,
+        "errors": [
+            f"motion-check failed (exit={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+        ],
+        "warnings": [],
+    }
+
+
+def seal_animation_approval(
+    tool_path: Path,
+    out_dir: Path,
+    approved: bool,
+    score: float,
+    summary: str,
+) -> dict:
+    cmd = [
+        sys.executable,
+        str(tool_path),
+        "seal-approval",
+        "--out-dir",
+        str(out_dir),
+        "--approved",
+        "true" if approved else "false",
+        "--score",
+        str(score),
+        "--reviewer-role",
+        "Animation Reviewer AI",
+        "--summary",
+        summary,
+    ]
+    subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    approval_path = out_dir / "animation_approval.json"
+    if approval_path.exists():
+        return json.loads(approval_path.read_text(encoding="utf-8"))
+    return {"approved": False, "error": "Failed to write animation_approval.json"}
+
+
+def apply_approved_animation(tool_path: Path, out_dir: Path, target_dir: Path) -> dict:
+    cmd = [
+        sys.executable,
+        str(tool_path),
+        "apply",
+        "--out-dir",
+        str(out_dir),
+        "--target-dir",
+        str(target_dir),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    text = proc.stdout.strip() or proc.stderr.strip()
+    try:
+        return json.loads(text)
+    except Exception:
+        return {"applied": False, "reasons": [text or f"apply exited with code {proc.returncode}"]}
 
 
 def normalize_skill_requests(raw_skills) -> list:
@@ -405,6 +537,11 @@ output_root = Path(args.get("output_root", "SkillAnimationOutput"))
 if not output_root.is_absolute():
     output_root = workspace_root / output_root
 
+apply_root = Path(args.get("apply_root", "Assets/Sprites/SkillAnimations"))
+if not apply_root.is_absolute():
+    apply_root = workspace_root / apply_root
+auto_apply = bool(args.get("auto_apply", False))
+
 frame_size = int(args.get("frame_size", 256))
 frames = int(args.get("frames", 8))
 columns = int(args.get("columns", 4))
@@ -412,9 +549,11 @@ rows = max(1, math.ceil(frames / float(columns)))
 fps = int(args.get("fps", 12))
 max_iterations = max(1, int(args.get("max_iterations", 3)))
 min_score = float(args.get("min_score", 80))
+min_animation_score = float(args.get("min_animation_score", 80))
 parallel_skills = bool(args.get("parallel_skills", False))
 model_creator = str(args.get("model_creator", "inherit"))
 model_reviewer = str(args.get("model_reviewer", "inherit"))
+model_animation_reviewer = str(args.get("model_animation_reviewer", model_reviewer))
 
 job_meta = JOB_SCRIPT_MAP[job_slug]
 custom_prompt_by_key = {s["skill_key"]: s.get("custom_prompt", "") for s in skill_requests}
@@ -515,6 +654,28 @@ REVIEW PROTOCOL (MANDATORY):
    - Every blocking issue MUST list exact `frame_indices` (or empty array if sheet-wide), concrete `issue`, and an actionable `fix_instruction` the Creator AI can directly execute.
 """
 
+    anim_reviewer_standing = f"""
+You are the **Final Animation Motion Reviewer AI (Apply Gatekeeper)** for *Astella*.
+You have READ-ONLY access. You NEVER edit files.
+**CRITICAL AUTHORITY**: An animation CANNOT be applied to the Unity project unless YOU explicitly approve its actual motion & playback quality!
+
+MOTION REVIEW PROTOCOL (MANDATORY):
+1. Call `read_file` on:
+   - `{skill_dir / 'motion_diagnostics.png'}` (timestamped playback filmstrip, onion-skin trajectory, pivot path, consecutive frame-diff heatmap, energy arc)
+   - `{skill_dir / 'preview.mp4'}` if it exists in `motion_report.json` (actual looped animation video playback!) — otherwise `{skill_dir / 'preview.gif'}`
+   - `{skill_dir / 'motion_report.json'}` and `{skill_dir / 'manifest.json'}`
+2. Evaluate 5 motion-playback criteria (1 to 5 each) and compute `overall_score` (0-100):
+   - `motion_smoothness`: Fluid motion across consecutive frames; no frozen frames, sudden pops, strobing flicker, or abrupt disappearance.
+   - `anticipation_impact_dissipation`: Clear kinetic arc (wind-up/anticipation -> strong peak impact -> clean follow-through/fade-out).
+   - `pivot_and_scale_stability`: Consistent anchor/center of mass and scale in the onion-skin overlay and pivot path (no unintended jitter or teleporting).
+   - `skill_timing_match`: Playback duration (`{frames / float(fps):.2f}s` at `{fps} FPS`), peak frame timing, and motion cadence match the skill's real C# cast/combo/hit/channel mechanics.
+   - `playback_readability`: At real playback speed over a dark raid arena floor, the player immediately reads the skill's direction, area, and hit moment.
+3. Approval Gate (STRICT):
+   - Set `approved = false` if `motion_report.passed == false`, OR ANY motion score is <= 3, OR `overall_score < {min_animation_score}`, OR any `blocking_issues` remain.
+   - Never approve a broken or jerky animation just because individual static frames look pretty.
+   - Give exact `frame_indices` and actionable `fix_instruction` for every motion defect.
+"""
+
     creator = agent(
         creator_standing,
         role=f"Creator · {job_slug}/{skill_key}",
@@ -523,15 +684,24 @@ REVIEW PROTOCOL (MANDATORY):
     )
     reviewer = agent(
         reviewer_standing,
-        role=f"Reviewer · {job_slug}/{skill_key}",
+        role=f"Asset Reviewer · {job_slug}/{skill_key}",
         type_name="research",
         model=model_reviewer,
+    )
+    anim_reviewer = agent(
+        anim_reviewer_standing,
+        role=f"Animation Reviewer · {job_slug}/{skill_key}",
+        type_name="research",
+        model=model_animation_reviewer,
     )
 
     history = []
     final_approved = False
     last_review = None
+    last_anim_review = None
     last_qc = None
+    last_motion = None
+    anim_review_turns = 0
 
     try:
         for iteration in range(1, max_iterations + 1):
@@ -563,21 +733,27 @@ Produce all required files, run `sprite_sheet_tools.py`, visually verify `contac
             else:
                 creator_turn_prompt = f"""
 Revision round {iteration}/{max_iterations} for `{skill_key}` ({skill_name}).
-The previous version did NOT pass review. Fix EVERY technical error and blocking issue below.
+The previous version did NOT pass all approval gates. Fix EVERY technical, static-asset, and animation-motion issue below.
 
-Automated QC Report:
+Automated Technical QC Report:
 {json.dumps(last_qc, ensure_ascii=False, indent=2)}
 
-Reviewer Feedback:
+Asset Reviewer Feedback:
 {json.dumps(last_review, ensure_ascii=False, indent=2)}
 
-Rebuild `{skill_dir / 'sheet.png'}`, `{skill_dir / 'frames'}`, `{skill_dir / 'contact_sheet.png'}`, `{skill_dir / 'preview.gif'}`, and `{skill_dir / 'manifest.json'}`.
+Automated Motion Report:
+{json.dumps(last_motion, ensure_ascii=False, indent=2)}
+
+Animation Motion Reviewer Feedback (Apply Gatekeeper):
+{json.dumps(last_anim_review, ensure_ascii=False, indent=2)}
+
+Rebuild `{skill_dir / 'sheet.png'}`, `{skill_dir / 'frames'}`, `{skill_dir / 'contact_sheet.png'}`, `{skill_dir / 'preview.gif'}`, `{skill_dir / 'preview.mp4'}`, and `{skill_dir / 'manifest.json'}`.
 Visually verify `{skill_dir / 'contact_sheet.png'}` before calling `finish`.
 """
 
             creation = await creator(creator_turn_prompt, CREATOR_SCHEMA)
 
-            # Deterministic Technical QC
+            # Gate 1: Deterministic Technical QC
             last_qc = run_technical_qc(tool_path, skill_dir, frame_size, frames, columns)
             log(
                 f"[{job_slug}/{skill_key}] Iter {iteration} Auto-QC: "
@@ -585,7 +761,7 @@ Visually verify `{skill_dir / 'contact_sheet.png'}` before calling `finish`.
                 f"(errors={len(last_qc.get('errors', []))}, warnings={len(last_qc.get('warnings', []))})"
             )
 
-            # Visual & Semantic Review by independent Read-Only Reviewer AI
+            # Gate 2: Static Asset Visual & Semantic Review
             if iteration == 1:
                 reviewer_turn_prompt = f"""
 Review iteration {iteration} of `{skill_key}` ({skill_name}) in `{skill_dir}`.
@@ -628,35 +804,119 @@ Re-read `contact_sheet.png`, `sheet.png`, `manifest.json`, and updated frames vi
 
             last_review = await reviewer(reviewer_turn_prompt, REVIEWER_SCHEMA)
 
-            dual_gate_ok = (
+            asset_gate_ok = (
                 bool(last_qc.get("passed"))
                 and bool(last_review.get("approved"))
                 and float(last_review.get("overall_score", 0)) >= min_score
                 and len(last_review.get("blocking_issues", [])) == 0
             )
+            log(
+                f"[{job_slug}/{skill_key}] Iter {iteration} Asset Review: "
+                f"approved={asset_gate_ok} | score={last_review.get('overall_score')} | "
+                f"blockers={len(last_review.get('blocking_issues', []))}"
+            )
+
+            # Gate 3 & Gate 4: Motion Diagnostics + Animation Reviewer AI (Apply Gatekeeper)
+            last_motion = run_motion_check(tool_path, skill_dir, fps)
+            log(
+                f"[{job_slug}/{skill_key}] Iter {iteration} Motion-Check: "
+                f"{'PASS' if last_motion.get('passed') else 'FAIL'} "
+                f"(max_jump={last_motion.get('max_centroid_jump_px')}px, "
+                f"frozen={last_motion.get('frozen_pairs')}, flicker={last_motion.get('flicker_frames')})"
+            )
+
+            anim_gate_ok = False
+            if asset_gate_ok:
+                anim_review_turns += 1
+                if anim_review_turns == 1:
+                    anim_turn_prompt = f"""
+Evaluate ACTUAL ANIMATION PLAYBACK & MOTION for `{skill_key}` ({skill_name}) in `{skill_dir}`.
+
+Job Context:
+- Job: {spec_bundle['job_name']} (`{spec_bundle['job_id']}`)
+- Weapon: {spec_bundle['weapon']}
+
+Ground-Truth Skill Spec (pay close attention to `timing_and_hits`, `shape_and_range`, `animation_arc`):
+{json.dumps(skill_spec, ensure_ascii=False, indent=2)}
+
+Automated Motion Report (`motion_report.json`):
+{json.dumps(last_motion, ensure_ascii=False, indent=2)}
+
+Inspect `motion_diagnostics.png`, `preview.mp4` (if present) or `preview.gif`, and `manifest.json` via `read_file`.
+Remember: ONLY your approval unlocks the Apply Gate. Return your verdict via `finish`.
+"""
+                else:
+                    anim_turn_prompt = f"""
+Re-evaluate ACTUAL ANIMATION PLAYBACK & MOTION (iteration {iteration}) for `{skill_key}` ({skill_name}) in `{skill_dir}`.
+Verify whether all previous motion blockers are truly resolved in playback.
+
+Updated Automated Motion Report (`motion_report.json`):
+{json.dumps(last_motion, ensure_ascii=False, indent=2)}
+
+Re-read `motion_diagnostics.png`, `preview.mp4` (if present) or `preview.gif`, and `manifest.json` via `read_file`, then return your verdict via `finish`.
+"""
+                last_anim_review = await anim_reviewer(anim_turn_prompt, ANIMATION_REVIEW_SCHEMA)
+                anim_gate_ok = (
+                    bool(last_motion.get("passed"))
+                    and bool(last_anim_review.get("approved"))
+                    and float(last_anim_review.get("overall_score", 0)) >= min_animation_score
+                    and len(last_anim_review.get("blocking_issues", [])) == 0
+                )
+                log(
+                    f"[{job_slug}/{skill_key}] Iter {iteration} Animation Review (Apply Gate): "
+                    f"approved={anim_gate_ok} | score={last_anim_review.get('overall_score')} | "
+                    f"blockers={len(last_anim_review.get('blocking_issues', []))}"
+                )
+            else:
+                last_anim_review = {
+                    "approved": False,
+                    "overall_score": 0,
+                    "blocking_issues": [],
+                    "timing_feedback": "Skipped Animation Review until Asset Reviewer approves static quality.",
+                    "summary": "Deferred: Asset Reviewer did not approve yet.",
+                }
+
+            all_gates_ok = asset_gate_ok and anim_gate_ok
 
             history.append({
                 "iteration": iteration,
                 "creation": creation,
                 "qc_passed": bool(last_qc.get("passed")),
                 "qc_errors": last_qc.get("errors", []),
-                "qc_warnings": last_qc.get("warnings", []),
-                "review": last_review,
-                "dual_gate_approved": dual_gate_ok,
+                "asset_review": last_review,
+                "asset_gate_approved": asset_gate_ok,
+                "motion_passed": bool(last_motion.get("passed")),
+                "motion_warnings": last_motion.get("warnings", []),
+                "animation_review": last_anim_review,
+                "animation_gate_approved": anim_gate_ok,
+                "all_gates_approved": all_gates_ok,
             })
 
-            log(
-                f"[{job_slug}/{skill_key}] Iter {iteration} Review: "
-                f"approved={dual_gate_ok} | score={last_review.get('overall_score')} | "
-                f"blockers={len(last_review.get('blocking_issues', []))}"
-            )
-
-            if dual_gate_ok:
+            if all_gates_ok:
                 final_approved = True
                 break
     finally:
         del creator
         del reviewer
+        del anim_reviewer
+
+    # Seal hash-bound approval certificate (true ONLY when Animation Reviewer approved)
+    approval_record = seal_animation_approval(
+        tool_path,
+        skill_dir,
+        approved=final_approved,
+        score=float((last_anim_review or {}).get("overall_score", 0)),
+        summary=str((last_anim_review or {}).get("summary", "")),
+    )
+
+    apply_result = {"applied": False, "reason": "auto_apply=false (manual apply via sprite_sheet_tools.py apply)"}
+    if auto_apply:
+        target_skill_dir = apply_root / job_slug / skill_key
+        apply_result = apply_approved_animation(tool_path, skill_dir, target_skill_dir)
+        log(
+            f"[{job_slug}/{skill_key}] Apply Gate: "
+            f"{'APPLIED -> ' + str(target_skill_dir) if apply_result.get('applied') else 'BLOCKED: ' + str(apply_result.get('reasons'))}"
+        )
 
     return {
         "job_slug": job_slug,
@@ -664,15 +924,24 @@ Re-read `contact_sheet.png`, `sheet.png`, `manifest.json`, and updated frames vi
         "skill_name": skill_name,
         "status": "APPROVED" if final_approved else "NEEDS_HUMAN_REVIEW",
         "iterations_used": len(history),
-        "final_score": last_review.get("overall_score") if last_review else 0,
+        "asset_score": (last_review or {}).get("overall_score", 0),
+        "animation_score": (last_anim_review or {}).get("overall_score", 0),
+        "approval_sealed": bool(approval_record.get("approved")),
+        "applied": bool(apply_result.get("applied")),
+        "apply_result": apply_result,
         "output_dir": str(skill_dir),
         "sheet_path": str(skill_dir / "sheet.png"),
         "contact_sheet_path": str(skill_dir / "contact_sheet.png"),
+        "motion_diagnostics_path": str(skill_dir / "motion_diagnostics.png"),
         "preview_gif_path": str(skill_dir / "preview.gif"),
+        "preview_mp4_path": str(skill_dir / "preview.mp4") if (skill_dir / "preview.mp4").exists() else "",
+        "approval_path": str(skill_dir / "animation_approval.json"),
         "qc_report_path": str(skill_dir / "qc_report.json"),
-        "remaining_blockers": (last_review or {}).get("blocking_issues", []),
+        "motion_report_path": str(skill_dir / "motion_report.json"),
+        "remaining_asset_blockers": (last_review or {}).get("blocking_issues", []),
+        "remaining_animation_blockers": (last_anim_review or {}).get("blocking_issues", []),
         "remaining_qc_errors": (last_qc or {}).get("errors", []),
-        "summary": (last_review or {}).get("summary", ""),
+        "summary": (last_anim_review or last_review or {}).get("summary", ""),
         "history": history,
     }
 
@@ -703,8 +972,12 @@ summary_payload = {
         "fps": fps,
         "max_iterations": max_iterations,
         "min_score": min_score,
+        "min_animation_score": min_animation_score,
+        "auto_apply": auto_apply,
+        "apply_root": str(apply_root),
     },
     "approved_count": sum(1 for r in results if r["status"] == "APPROVED"),
+    "applied_count": sum(1 for r in results if r["applied"]),
     "total_count": len(results),
     "results": results,
 }
@@ -717,17 +990,17 @@ md_lines = [
     f"# 2D Skill Animation Pipeline Summary — {spec_bundle['job_name']} (`{job_slug}`)",
     "",
     f"- Timestamp: `{summary_payload['timestamp']}`",
-    f"- Result: **{summary_payload['approved_count']} / {summary_payload['total_count']} APPROVED**",
+    f"- Result: **{summary_payload['approved_count']} / {summary_payload['total_count']} APPROVED** (Applied: **{summary_payload['applied_count']}**)",
     f"- Grid: `{frames}` frames @ `{frame_size}x{frame_size}` (`{columns}x{rows}`, `{fps}` FPS)",
     "",
-    "| Skill | Status | Iter | Score | Sheet | Contact Sheet | Summary |",
-    "|---|---|---:|---:|---|---|---|",
+    "| Skill | Status | Applied | Iter | Asset | Motion | Diagnostics | Summary |",
+    "|---|---|---|---:|---:|---:|---|---|",
 ]
 for r in results:
     md_lines.append(
-        f"| `{r['skill_key']}` {r['skill_name']} | **{r['status']}** | {r['iterations_used']} | "
-        f"{r['final_score']} | `{r['sheet_path']}` | `{r['contact_sheet_path']}` | "
-        f"{r['summary'].replace('|', '/')} |"
+        f"| `{r['skill_key']}` {r['skill_name']} | **{r['status']}** | {'YES' if r['applied'] else 'NO'} | "
+        f"{r['iterations_used']} | {r['asset_score']} | {r['animation_score']} | "
+        f"`{r['motion_diagnostics_path']}` | {r['summary'].replace('|', '/')} |"
     )
 
 summary_md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
