@@ -1,0 +1,139 @@
+{
+  "formatVersion": 1,
+  "project": "Astella",
+  "characterId": "guardian",
+  "characterNameKo": "수호기사",
+  "characterNameEn": "Guardian Knight",
+  "role": "Tank",
+  "animationState": "attack_basic",
+  "directions": [
+    "front_s",
+    "back_n"
+  ],
+  "unityImport": {
+    "frameWidthPx": 640,
+    "frameHeightPx": 640,
+    "pivotTopLeftPx": [
+      320,
+      560
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.125
+    ],
+    "pixelsPerUnit": 192,
+    "matchedIdleBodyHeightPx": 446,
+    "filterMode": "Bilinear",
+    "alphaIsTransparency": true,
+    "compression": "None",
+    "sheetGrid": [
+      4,
+      1
+    ],
+    "recommendedFrameDurationsMs": {
+      "01_IdleEntry": 60,
+      "02_Windup": 100,
+      "03_Slash": 150,
+      "04_Recovery": 120
+    },
+    "loopTime": false
+  },
+  "alphaQa": {
+    "frontDetectedKeyRgb": [
+      11.0,
+      250.0,
+      6.0
+    ],
+    "frontOpaqueKeySpillPx": 0,
+    "backDetectedKeyRgb": [
+      10.0,
+      249.0,
+      5.0
+    ],
+    "backOpaqueKeySpillPx": 0
+  },
+  "files": {
+    "frontAttack4FSheet": {
+      "file": "Guardian_SD_Front_Attack_4F_Sheet.png",
+      "sizePx": [
+        2560,
+        640
+      ],
+      "bytes": 934614,
+      "sha256": "1768667d9c79c970d323d4e596af6d5df2e3ea4f73633212840b8fb0d2c49152"
+    },
+    "backAttack4FSheet": {
+      "file": "Guardian_SD_Back_Attack_4F_Sheet.png",
+      "sizePx": [
+        2560,
+        640
+      ],
+      "bytes": 893907,
+      "sha256": "0f97cf3b008e1f180bdc4fae0ad2128476a43e02fa555d7582d7ecdbb0db9e57"
+    },
+    "frontBackDualGif": {
+      "file": "Preview-Guardian-FrontBack-Attack-Anim.gif",
+      "bytes": 308049,
+      "sha256": "f156763c4a8f42589529f9c84ec9c25d956697cc36f84642f59fe78572b88e0d"
+    },
+    "frontGif": {
+      "file": "Preview-Guardian-Front-Attack-Anim.gif",
+      "bytes": 156856,
+      "sha256": "61c4a5b462fbd8173c540001f395e0d0dadd512e6a91caf3893f24db055be306"
+    },
+    "backGif": {
+      "file": "Preview-Guardian-Back-Attack-Anim.gif",
+      "bytes": 139522,
+      "sha256": "94074ec4e226c7efe758c8fc2a9855ab336968aa151c87ed067648cc94391687"
+    },
+    "qaSheet": {
+      "file": "Preview-Guardian-FrontBack-Attack-QA.png",
+      "bytes": 787684,
+      "sha256": "7bfadee075b0261899d3d64302609d453e81939a1cd9ef1cc538469b581cb40e"
+    },
+    "frontFrames": [
+      {
+        "file": "Front-Frames/Guardian_SD_Front_Attack_01_IdleEntry.png",
+        "bytes": 234937,
+        "sha256": "f588834c0a9d53a0476eb1b2ce47e46709a406cbbc10522a91935b1c53458e9c"
+      },
+      {
+        "file": "Front-Frames/Guardian_SD_Front_Attack_02_Windup.png",
+        "bytes": 225646,
+        "sha256": "e6794054ef2d8e563755d8430c090f6697932d6bf6163896d6ae38e5bae7ba83"
+      },
+      {
+        "file": "Front-Frames/Guardian_SD_Front_Attack_03_Slash.png",
+        "bytes": 244553,
+        "sha256": "79c6ae4950b0d4091ed981b9aadd58daf42ff63224783ec2a49f6a326b54e778"
+      },
+      {
+        "file": "Front-Frames/Guardian_SD_Front_Attack_04_Recovery.png",
+        "bytes": 227529,
+        "sha256": "5310f0a3ae367b310916215958783199f08fa8320d5508ee1cce1f88e891fb3e"
+      }
+    ],
+    "backFrames": [
+      {
+        "file": "Back-Frames/Guardian_SD_Back_Attack_01_IdleEntry.png",
+        "bytes": 205802,
+        "sha256": "7e32b532405c4506b9e478d6deb5f0109863d3edcd4ad18747df68943d50820d"
+      },
+      {
+        "file": "Back-Frames/Guardian_SD_Back_Attack_02_Windup.png",
+        "bytes": 204938,
+        "sha256": "393e25a3d360c445556d4c178d21f5f582a7a1d7fd9d571c8667b8f03821ea60"
+      },
+      {
+        "file": "Back-Frames/Guardian_SD_Back_Attack_03_Slash.png",
+        "bytes": 277396,
+        "sha256": "116e3cef655d1de3eb88e1b8f716a4a561ea066613344943a3214f0ec22fd9ba"
+      },
+      {
+        "file": "Back-Frames/Guardian_SD_Back_Attack_04_Recovery.png",
+        "bytes": 204877,
+        "sha256": "e16fd46aa3bb3ca36a45e75dd544eaa50a2ed80fe742110e332dfe56bcfba86e"
+      }
+    ]
+  }
+}
