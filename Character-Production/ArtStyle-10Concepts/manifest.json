@@ -1,0 +1,137 @@
+{
+  "schema": "astella.artstyle.10concepts.v1",
+  "subject": "Aegis Knight (same hero across all 10 art styles for pure style comparison)",
+  "board": "Preview-10ArtStyles-AegisKnight.png",
+  "styles": [
+    {
+      "id": "S01",
+      "slug": "S01-HollowGothic",
+      "title": "S01 · 미니멀 고딕 실루엣",
+      "ref": "할로우 나이트 / 나인 솔즈 계열",
+      "desc": "단순화된 가면·망토 실루엣과 차가운 발광 눈",
+      "file": "S01-HollowGothic.png",
+      "size": [
+        478,
+        600
+      ],
+      "sha256": "0a1d0b361d761e3195f35f806adb57e005f4343b1a46cdec92b4b51ce4ea1a00"
+    },
+    {
+      "id": "S02",
+      "slug": "S02-FlatVector",
+      "title": "S02 · 볼드 플랫 벡터",
+      "ref": "쿠키런 / 컬트 오브 더 램 계열",
+      "desc": "굵고 둥근 벡터 외곽선 · 노그라데이션 명쾌함",
+      "file": "S02-FlatVector.png",
+      "size": [
+        541,
+        600
+      ],
+      "sha256": "ea703530e6520dd1f2ef7b4da24d127227d359724752f7e589144ee2c4a61206"
+    },
+    {
+      "id": "S03",
+      "slug": "S03-LimbusChicSD",
+      "title": "S03 · 쿨톤 택티컬 시크 SD",
+      "ref": "림버스 컴퍼니 / 명일방주 SD 계열",
+      "desc": "2.8등신 저채도 쿨톤 · 세련된 다크판타지 SD",
+      "file": "S03-LimbusChicSD.png",
+      "size": [
+        556,
+        600
+      ],
+      "sha256": "706844fb428c96cbe1c1ee58a6d567beb6cc1e2eca978aa8d0f3fa59bf468662"
+    },
+    {
+      "id": "S04",
+      "slug": "S04-PaperCutout",
+      "title": "S04 · 종이인형 다이컷",
+      "ref": "페이퍼 마리오 / 버그 페이블즈 계열",
+      "desc": "도톰한 흰색 종이 테두리 · 스티커형 2D 감성",
+      "file": "S04-PaperCutout.png",
+      "size": [
+        436,
+        600
+      ],
+      "sha256": "aef1bc29b6c602727b7dcfe87c19d7a21154f9b8ea2d508845e46ce23fbd46c4"
+    },
+    {
+      "id": "S05",
+      "slug": "S05-CupheadCartoon",
+      "title": "S05 · 1930s 러버호스 카툰",
+      "ref": "컵헤드 / 클래식 셀 카툰 계열",
+      "desc": "파이아이·흰 장갑·탄력 있는 곡선 팔다리",
+      "file": "S05-CupheadCartoon.png",
+      "size": [
+        483,
+        600
+      ],
+      "sha256": "ce9a83514876919ee8fd58e0f612797e990e0e5f00cbc96b1ea4016fb10b3f0b"
+    },
+    {
+      "id": "S06",
+      "slug": "S06-GhibliCel",
+      "title": "S06 · 클래식 극장판 셀 애니",
+      "ref": "지브리 / 니노쿠니 계열",
+      "desc": "따뜻한 연필·잉크 선화 · 담백한 모험 동화 감성",
+      "file": "S06-GhibliCel.png",
+      "size": [
+        369,
+        600
+      ],
+      "sha256": "56683f119de1ec50aefca3f0a6c433460568639a7b37bdf4efa6769a19f6c2e8"
+    },
+    {
+      "id": "S07",
+      "slug": "S07-TWEWYPop",
+      "title": "S07 · 스트리트 팝 그래픽",
+      "ref": "TWEWY / 페르소나 / 젯셋 계열",
+      "desc": "각진 흑백 그래픽 그림자 · 시안/골드 팝 대비",
+      "file": "S07-TWEWYPop.png",
+      "size": [
+        560,
+        600
+      ],
+      "sha256": "65b3fbf79d2e4103637a1ea9d69136d5cd1eb8af81a227b71b33bb5418bbbe9a"
+    },
+    {
+      "id": "S08",
+      "slug": "S08-OkamiSumie",
+      "title": "S08 · 동양 수묵 붓터치",
+      "ref": "오카미 / 나인솔즈 수묵 계열",
+      "desc": "먹선 강약이 살아있는 붓 외곽선 · 주홍/금 포인트",
+      "file": "S08-OkamiSumie.png",
+      "size": [
+        502,
+        600
+      ],
+      "sha256": "97417bd075ab0c5b44ef27147ae36dd11795b865c471ff4b3f0e35326c54ef71"
+    },
+    {
+      "id": "S09",
+      "slug": "S09-DontStarveSketch",
+      "title": "S09 · 펜 해칭 고딕 스케치",
+      "ref": "돈 스타브 / 팀 버튼 계열",
+      "desc": "딥펜 빗금 음영 · 단추 눈 · 기괴 귀염 동화풍",
+      "file": "S09-DontStarveSketch.png",
+      "size": [
+        425,
+        600
+      ],
+      "sha256": "7746d71e66a6a9d3ddb02d47cf63edd2a5e64c2a67a4b04ea2179ad0d1c3b8f7"
+    },
+    {
+      "id": "S10",
+      "slug": "S10-Epic7Anime4H",
+      "title": "S10 · 하이엔드 4.5등신 배틀",
+      "ref": "에픽세븐 / 그랑블루 / 스컬걸즈 계열",
+      "desc": "시원한 정통 2D 배틀 등신 · 정밀 메탈 셀 채색",
+      "file": "S10-Epic7Anime4H.png",
+      "size": [
+        572,
+        600
+      ],
+      "sha256": "b41233f898b0993badd9e902eb759d04141fb710bbc74d3b9d4e6c817a048522"
+    }
+  ]
+}

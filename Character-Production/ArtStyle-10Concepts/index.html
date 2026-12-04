@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아스텔라 신규 2D 화풍 10종 비교</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #0c111c; color: #eef3fb; padding: 24px; }
+  .wrap { max-width: 1580px; margin: 0 auto; }
+  .poster { width: 100%; border-radius: 12px; border: 1px solid #384c6c; margin-bottom: 24px; }
+  .controls { margin-bottom: 14px; }
+  .controls button { background: #1e2d48; color: #dbe7fa; border: 1px solid #48628c; border-radius: 6px; padding: 6px 12px; cursor: pointer; margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .card { background: #151e2e; border: 1px solid #3c5074; border-radius: 10px; padding: 12px; }
+  h3 { margin: 0 0 4px; font-size: 15px; color: #f6e098; }
+  .sub { font-size: 12px; color: #96b6e0; margin-bottom: 10px; }
+  .stage { height: 310px; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding: 10px; background: linear-gradient(90deg, #f0eee9 50%, #202a3e 50%); }
+  .stage.slate { background: #2c384c; }
+  body.bg-dark .stage { background: #1a2130; }
+  body.bg-light .stage { background: #f2f4f8; }
+  body.bg-light .stage.slate { background: #2c384c; }
+  .stage img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  p { margin: 10px 0 0; font-size: 12px; color: #c8d8ee; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="poster" src="Preview-10ArtStyles-AegisKnight.png" />
+  <div class="controls">
+    배경 전환:
+    <button onclick="document.body.className=''">분할(밝음/어둠)</button>
+    <button onclick="document.body.className='bg-dark'">어두운 아레나</button>
+    <button onclick="document.body.className='bg-light'">밝은 배경</button>
+  </div>
+  <div class="grid"><div class="card"><h3>S01 · 미니멀 고딕 실루엣</h3><div class="sub">할로우 나이트 / 나인 솔즈 계열</div><div class="stage"><img src="S01-HollowGothic.png" alt="S01 · 미니멀 고딕 실루엣" /></div><p>단순화된 가면·망토 실루엣과 차가운 발광 눈</p></div><div class="card"><h3>S02 · 볼드 플랫 벡터</h3><div class="sub">쿠키런 / 컬트 오브 더 램 계열</div><div class="stage"><img src="S02-FlatVector.png" alt="S02 · 볼드 플랫 벡터" /></div><p>굵고 둥근 벡터 외곽선 · 노그라데이션 명쾌함</p></div><div class="card"><h3>S03 · 쿨톤 택티컬 시크 SD</h3><div class="sub">림버스 컴퍼니 / 명일방주 SD 계열</div><div class="stage"><img src="S03-LimbusChicSD.png" alt="S03 · 쿨톤 택티컬 시크 SD" /></div><p>2.8등신 저채도 쿨톤 · 세련된 다크판타지 SD</p></div><div class="card"><h3>S04 · 종이인형 다이컷</h3><div class="sub">페이퍼 마리오 / 버그 페이블즈 계열</div><div class="stage slate"><img src="S04-PaperCutout.png" alt="S04 · 종이인형 다이컷" /></div><p>도톰한 흰색 종이 테두리 · 스티커형 2D 감성</p></div><div class="card"><h3>S05 · 1930s 러버호스 카툰</h3><div class="sub">컵헤드 / 클래식 셀 카툰 계열</div><div class="stage"><img src="S05-CupheadCartoon.png" alt="S05 · 1930s 러버호스 카툰" /></div><p>파이아이·흰 장갑·탄력 있는 곡선 팔다리</p></div><div class="card"><h3>S06 · 클래식 극장판 셀 애니</h3><div class="sub">지브리 / 니노쿠니 계열</div><div class="stage"><img src="S06-GhibliCel.png" alt="S06 · 클래식 극장판 셀 애니" /></div><p>따뜻한 연필·잉크 선화 · 담백한 모험 동화 감성</p></div><div class="card"><h3>S07 · 스트리트 팝 그래픽</h3><div class="sub">TWEWY / 페르소나 / 젯셋 계열</div><div class="stage"><img src="S07-TWEWYPop.png" alt="S07 · 스트리트 팝 그래픽" /></div><p>각진 흑백 그래픽 그림자 · 시안/골드 팝 대비</p></div><div class="card"><h3>S08 · 동양 수묵 붓터치</h3><div class="sub">오카미 / 나인솔즈 수묵 계열</div><div class="stage"><img src="S08-OkamiSumie.png" alt="S08 · 동양 수묵 붓터치" /></div><p>먹선 강약이 살아있는 붓 외곽선 · 주홍/금 포인트</p></div><div class="card"><h3>S09 · 펜 해칭 고딕 스케치</h3><div class="sub">돈 스타브 / 팀 버튼 계열</div><div class="stage"><img src="S09-DontStarveSketch.png" alt="S09 · 펜 해칭 고딕 스케치" /></div><p>딥펜 빗금 음영 · 단추 눈 · 기괴 귀염 동화풍</p></div><div class="card"><h3>S10 · 하이엔드 4.5등신 배틀</h3><div class="sub">에픽세븐 / 그랑블루 / 스컬걸즈 계열</div><div class="stage"><img src="S10-Epic7Anime4H.png" alt="S10 · 하이엔드 4.5등신 배틀" /></div><p>시원한 정통 2D 배틀 등신 · 정밀 메탈 셀 채색</p></div></div>
+</div>
+</body>
+</html>
