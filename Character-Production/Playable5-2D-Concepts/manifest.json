@@ -1,7 +1,7 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "project": "Astella",
-  "packId": "playable5-2d-concepts-v1",
+  "packId": "playable5-2d-concepts-v2",
   "createdDate": "2026-12-04",
   "camera": "0-deg horizontal eye-level 3/4 side-scrolling gameplay view",
   "aspectRatio": "16:9",
@@ -10,6 +10,11 @@
     "file": "Preview-Playable5-2D-Concepts-Sheet.jpg",
     "bytes": 646366,
     "sha256": "046fe4975c4e045d590d9c0e127a86fe1fe2a80d4bf60f1ab0e6ee98a91f29fb"
+  },
+  "sdVariationsSheet": {
+    "file": "SD-Variations/Preview-SD-5Variations-Sheet.jpg",
+    "bytes": 715259,
+    "sha256": "439cf88d20c75bd50e72bf1e0a464629fafdee911708112657548d10387a3f67"
   },
   "playableRoster": [
     {
@@ -152,8 +157,8 @@
     {
       "id": "05-highend-sd-spine",
       "order": 5,
-      "titleKo": "05. 하이엔드 SD · 컴팩트 스파인 2D",
-      "titleEn": "High-End SD Spine 2D",
+      "titleKo": "05. 하이엔드 SD · 컴팩트 스파인 2D (기준)",
+      "titleEn": "High-End SD Spine 2D (Base)",
       "subtitleKo": "2.7등신 컴팩트 SD · 강조된 무기 실루엣 · 4인 레이드 축소 시인성 극대화",
       "proportions": "약 2.7등신 하이엔드 SD 비율",
       "pipelineFit": "Spine 2D 제작 비용 절감·애니메이션 공용화·12직업 빠른 확장에 최강",
@@ -163,6 +168,83 @@
       "height": 768,
       "bytes": 1021232,
       "sha256": "6462bca6e5e15a0e3bd1e42f1db2d22269753e97e6d1f20a93da9a2d3eda44c2"
+    }
+  ],
+  "sdVariations": [
+    {
+      "id": "05a-compact-chibi-sd",
+      "order": 1,
+      "titleKo": "5A. 초컴팩트 말랑 치비 SD",
+      "titleEn": "Compact Chibi SD (~2.4-head)",
+      "subtitleKo": "둥글고 큰 얼굴·반짝이는 별눈·부드러운 플럼 선화·친근한 치비 매력 극대화",
+      "proportions": "약 2.4등신 둥글둥글 컴팩트 치비",
+      "pipelineFit": "공용 Spine 본 리깅·귀여운 감정 표현·코스튬 교체 확장에 최적화",
+      "readabilityNote": "작은 화면에서도 얼굴·헤어·대표 무기가 또렷하며 수집·육성 감성이 가장 높음",
+      "file": "SD-Variations/05a_compact_chibi_sd.jpg",
+      "width": 1376,
+      "height": 768,
+      "bytes": 932002,
+      "sha256": "3e848c1aba967a2ace55e79b83109f3fe57cef152cf65c1b733f4d8ed8224d84"
+    },
+    {
+      "id": "05b-slim-heroic-sd",
+      "order": 2,
+      "titleKo": "5B. 슬림 히어로 액션 SD",
+      "titleEn": "Slim Heroic Action SD (~3.3-head)",
+      "subtitleKo": "늘씬한 팔다리·역동적인 3/4 전투 포즈·날렵한 금속 광택 셀 셰이딩",
+      "proportions": "약 3.3등신 슬림 액션 SD",
+      "pipelineFit": "Spine 2D 액션 전투(베기·도약·활시위) 동작 폭과 멋을 살리는 밸런스형",
+      "readabilityNote": "SD의 친근함을 유지하면서도 무기 궤적과 액션 자세가 훨씬 시원하게 읽힘",
+      "file": "SD-Variations/05b_slim_heroic_sd.jpg",
+      "width": 1376,
+      "height": 768,
+      "bytes": 923624,
+      "sha256": "751c91714c153ad84781d639cf4a284e47bf676fc7cce2cb1cc85a6e3059a1f0"
+    },
+    {
+      "id": "05c-bold-outline-raid-sd",
+      "order": 3,
+      "titleKo": "5C. 굵은 외곽선 · 레이드 고대비 SD",
+      "titleEn": "Bold Outline Raid SD",
+      "subtitleKo": "두꺼운 검은 외곽 실루엣·선명한 채도·어두운 전장과 붉은 장판 최강 분리도",
+      "proportions": "약 2.8~3.0등신 고대비 그래픽 SD",
+      "pipelineFit": "컷아웃/Spine 하드코어 레이드 액션·파티 다인 전투 시인성 특화",
+      "readabilityNote": "이펙트와 보스 장판이 겹쳐도 캐릭터 윤곽이 단 한 순간도 묻히지 않는 실전형",
+      "file": "SD-Variations/05c_bold_outline_raid_sd.jpg",
+      "width": 1376,
+      "height": 768,
+      "bytes": 1033255,
+      "sha256": "3d40971570f0ca3f7aead419252d4f1bab694c273e1c48c24f11d2932c525be7"
+    },
+    {
+      "id": "05d-pastel-storybook-sd",
+      "order": 4,
+      "titleKo": "5D. 색선 · 파스텔 동화 회화 SD",
+      "titleEn": "Pastel Colored-Line Storybook SD",
+      "subtitleKo": "검은 선 없는 부드러운 색선·따뜻한 촛불·별빛 회화 광택·몽환적 판타지 감성",
+      "proportions": "약 2.9~3.0등신 동화 회화 SD",
+      "pipelineFit": "Spine 메쉬 보간·부드러운 조명 셰이더와 결합한 감성 판타지 2D",
+      "readabilityNote": "아스텔라 고유의 별빛·성소 분위기를 가장 고급스럽게 살리며 일러스트와 괴리가 적음",
+      "file": "SD-Variations/05d_pastel_storybook_sd.jpg",
+      "width": 1376,
+      "height": 768,
+      "bytes": 1002781,
+      "sha256": "a38be233a803806b99745f26f075020359421aed4787c74f01f86bdf751db688"
+    },
+    {
+      "id": "05e-combat-action-vfx-sd",
+      "order": 5,
+      "titleKo": "5E. 실전 전투 포즈 + 역할 스킬 VFX SD",
+      "titleEn": "Live Combat Action & Role VFX SD",
+      "subtitleKo": "기준 5번 화풍 + 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전 실전 검증",
+      "proportions": "약 2.7등신 기준 5번 + 실전 전투 액션",
+      "pipelineFit": "Spine 2D 캐릭터 + 2D 셀 스킬 VFX 합성 파이프라인 최종 레퍼런스",
+      "readabilityNote": "실제 레이드 전투 중 스킬 이펙트가 터질 때 5개 역할군 정체성이 즉각 전달됨",
+      "file": "SD-Variations/05e_combat_action_vfx_sd.jpg",
+      "width": 1376,
+      "height": 768,
+      "bytes": 1095338,
+      "sha256": "cd8c9e6d09e197950ad8b7e4229152ca24d78d358e7586ffe21a6db2a13e0b0b"
     }
   ]
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 5종 비교</title>
+  <title>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 (1차 5종 + 5번 SD 심화 5종)</title>
   <style>
     :root {
       --bg: #0f1320;
@@ -15,12 +15,12 @@
       --muted: #a4b1d1;
       --gold: #ebc87a;
       --gold-soft: rgba(235, 200, 122, 0.16);
+      --accent: #7ec4ff;
       --tank: #6bb2ff;
       --healer: #f59bb2;
       --melee: #b78cff;
       --ranged: #7fd489;
       --caster: #8ea6ff;
-      --danger: #ff3b4e;
     }
     * { box-sizing: border-box; }
     body {
@@ -31,9 +31,9 @@
       line-height: 1.55;
     }
     header {
-      padding: 28px 24px 20px;
+      padding: 24px 24px 18px;
       border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, rgba(25, 32, 54, 0.92), rgba(15, 19, 32, 0.85));
+      background: linear-gradient(180deg, rgba(25, 32, 54, 0.94), rgba(15, 19, 32, 0.88));
       position: sticky;
       top: 0;
       z-index: 20;
@@ -45,18 +45,18 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
     h1 {
       margin: 0;
-      font-size: clamp(20px, 2.4vw, 28px);
+      font-size: clamp(19px, 2.3vw, 27px);
       letter-spacing: -0.02em;
       color: var(--gold);
     }
     .subtitle {
       margin: 6px 0 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .tabs {
       display: flex;
@@ -68,7 +68,7 @@
       border: 1px solid var(--border);
       background: var(--bg-elev);
       color: var(--muted);
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -81,9 +81,35 @@
       border-color: var(--gold);
       color: var(--gold);
     }
-    main { padding: 28px 24px 64px; }
+    .badge-new {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #131828;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    main { padding: 26px 24px 64px; }
     .panel { display: none; }
     .panel.active { display: block; }
+
+    .banner {
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(235, 200, 122, 0.12), rgba(126, 196, 255, 0.08));
+      border: 1px solid rgba(235, 200, 122, 0.32);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .banner strong { color: var(--gold); }
 
     /* Gallery */
     .gallery-grid {
@@ -103,6 +129,10 @@
       flex-direction: column;
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
+    .card.base-highlight {
+      border-color: rgba(235, 200, 122, 0.58);
+      box-shadow: 0 0 0 1px rgba(235, 200, 122, 0.18);
+    }
     .card:hover {
       transform: translateY(-2px);
       border-color: var(--border-hi);
@@ -119,6 +149,19 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+    .tag-pill {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      background: rgba(10, 14, 24, 0.84);
+      border: 1px solid rgba(235, 200, 122, 0.55);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
     }
     .zoom-hint {
       position: absolute;
@@ -226,6 +269,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .pill:hover { border-color: var(--border-hi); color: var(--text); }
     .pill.active {
       background: var(--gold-soft);
       border-color: var(--gold);
@@ -392,21 +436,19 @@
     }
     .lb-caption { color: var(--gold); font-size: 16px; font-weight: 700; text-align: center; }
     .lb-sub { color: var(--muted); font-size: 13px; text-align: center; }
-    .lb-nav {
-      display: flex;
-      gap: 10px;
-    }
+    .lb-nav { display: flex; gap: 10px; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap head-row">
       <div>
-        <h1>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 5종</h1>
-        <p class="subtitle">0° 수평 정면/3/4 인게임 시점 · 5역할 대표 캐릭터(수호기사·음유시인·쌍검 암살자·숲의 궁수·성운술사) 동일 구성 5화풍 비교</p>
+        <h1>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 비교</h1>
+        <p class="subtitle">0° 수평 정면/3/4 인게임 시점 · 5번(하이엔드 SD) 심화 5종(5A~5E) + 1차 5화풍(01~05) 총 10종 비교</p>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="gallery">전체 5종 갤러리</button>
+        <button class="tab-btn active" data-tab="sd">5번 SD 심화 5종 <span class="badge-new">NEW</span></button>
+        <button class="tab-btn" data-tab="gallery">1차 5화풍 (01~05)</button>
         <button class="tab-btn" data-tab="compare">A/B 나란히 비교</button>
         <button class="tab-btn" data-tab="sim">인게임 축소·장판 테스트</button>
       </div>
@@ -414,12 +456,24 @@
   </header>
 
   <main class="wrap">
-    <!-- Tab 1: Gallery -->
-    <section id="tab-gallery" class="panel active">
+    <!-- Tab 0 (Default): Direction #05 SD Deep-Dive 5 Variations -->
+    <section id="tab-sd" class="panel active">
+      <div class="banner">
+        <div>
+          <strong>5번 방향(하이엔드 SD · 컴팩트 스파인 2D) 심화 5종:</strong>
+          비율(2.4등신 치비 vs 3.3등신 슬림) · 외곽선(굵은 흑선 vs 부드러운 색선) · 실전 전투 포즈 &amp; 스킬 VFX까지 한 번에 비교할 수 있습니다.
+        </div>
+        <button class="pill active" onclick="openCustomLightbox(ASSET_BASE + 'SD-Variations/Preview-SD-5Variations-Sheet.jpg', '5번 기준 + 심화 5종(5A~5E) 6분할 시트', '한눈에 비교하는 하이엔드 SD 6종 통합 시트')">6분할 합본 시트 크게 보기</button>
+      </div>
+      <div id="sd-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- Tab 1: Original 5 Styles Gallery -->
+    <section id="tab-gallery" class="panel">
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
 
-    <!-- Tab 2: A/B Compare -->
+    <!-- Tab 2: A/B Compare (All 10 Concepts) -->
     <section id="tab-compare" class="panel">
       <div class="ab-controls">
         <label>시안 A <select id="sel-a"></select></label>
@@ -432,11 +486,11 @@
       </div>
     </section>
 
-    <!-- Tab 3: In-Game Readability Simulator -->
+    <!-- Tab 3: In-Game Readability Simulator (All 10 Concepts) -->
     <section id="tab-sim" class="panel">
       <div class="sim-bar">
         <div class="sim-group">
-          <span class="sim-label">화풍</span>
+          <span class="sim-label">시안 선택</span>
           <select id="sim-style"></select>
         </div>
         <div class="sim-group">
@@ -496,9 +550,11 @@
   <script>
     const ASSET_BASE = "";
 
-    const CONCEPTS = [
+    const ALL_CONCEPTS = [
+      // Index 0..4: 1st round 5 styles
       {
-        id: "01",
+        group: "round1",
+        tag: "1차 · 01",
         titleKo: "01. 바닐라웨어 회화 2D",
         titleEn: "Vanillaware Painterly 2D",
         sub: "풍부한 유화·과슈 붓터치, 따뜻한 등불 림라이트, 극장형 횡스크롤 판타지 회화",
@@ -508,7 +564,8 @@
         file: ASSET_BASE + "Concepts/01_vanillaware_painterly.jpg"
       },
       {
-        id: "02",
+        group: "round1",
+        tag: "1차 · 02",
         titleKo: "02. 모던 스파인 셀 2D",
         titleEn: "Modern Spine Cel 2D",
         sub: "균일한 클린 선화, 2~3단 명암 셀 셰이딩, 스파인 파츠 분리 리깅 최적화",
@@ -518,7 +575,8 @@
         file: ASSET_BASE + "Concepts/02_modern_spine_cel.jpg"
       },
       {
-        id: "03",
+        group: "round1",
+        tag: "1차 · 03",
         titleKo: "03. 굵은 잉크 · 그래픽 액션 2D",
         titleEn: "Bold Ink Action 2D",
         sub: "강약 있는 검은 잉크 외곽선, 해칭 음영, 역동적 전투 자세와 보스 장판 고대비",
@@ -528,7 +586,8 @@
         file: ASSET_BASE + "Concepts/03_bold_ink_action.jpg"
       },
       {
-        id: "04",
+        group: "round1",
+        tag: "1차 · 04",
         titleKo: "04. 동화 수채 · 에칭 판타지 2D",
         titleEn: "Storybook Watercolor 2D",
         sub: "섬세한 세피아·남색 펜선, 투명 수채화 번짐, 서정적이고 몽환적인 별빛 톤",
@@ -538,14 +597,72 @@
         file: ASSET_BASE + "Concepts/04_storybook_watercolor.jpg"
       },
       {
-        id: "05",
-        titleKo: "05. 하이엔드 SD · 컴팩트 스파인 2D",
-        titleEn: "High-End SD Spine 2D",
+        group: "both",
+        tag: "기준안 · 05",
+        isBase: true,
+        titleKo: "05. 하이엔드 SD · 컴팩트 스파인 2D (기준)",
+        titleEn: "High-End SD Spine 2D (Base)",
         sub: "약 2.7등신 컴팩트 SD 비율, 과장된 대표 무기 실루엣, 4인 레이드 축소 시인성 극대화",
-        proportions: "약 2.7등신 하이엔드 SD 비율",
+        proportions: "약 2.7등신 표준 하이엔드 SD",
         pipeline: "Spine 2D 애니메이션 공용화·12직업 빠른 양산·제작 효율 최강",
         readability: "화면을 넓게 쓰는 보스 레이드에서 캐릭터가 작아져도 역할·무기·표정이 즉시 구분됨",
         file: ASSET_BASE + "Concepts/05_highend_sd_spine.jpg"
+      },
+      // Index 5..9: Direction #05 SD 5 Variations (5A..5E)
+      {
+        group: "sd",
+        tag: "심화 · 5A",
+        titleKo: "5A. 초컴팩트 말랑 치비 SD",
+        titleEn: "Compact Chibi SD (~2.4-head)",
+        sub: "둥글고 큰 얼굴, 반짝이는 별눈, 부드러운 플럼 선화로 친근한 치비 매력 극대화",
+        proportions: "약 2.4등신 둥글둥글 말랑 치비",
+        pipeline: "공용 Spine 본 리깅·귀여운 감정 표현·코스튬 교체 확장에 최적화",
+        readability: "작은 화면에서도 얼굴·헤어·대표 무기가 또렷하며 수집·육성 감성이 가장 높음",
+        file: ASSET_BASE + "SD-Variations/05a_compact_chibi_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "심화 · 5B",
+        titleKo: "5B. 슬림 히어로 액션 SD",
+        titleEn: "Slim Heroic Action SD (~3.3-head)",
+        sub: "늘씬한 팔다리, 역동적인 3/4 전투 포즈, 날렵한 금속 광택 셀 셰이딩",
+        proportions: "약 3.3등신 슬림 액션 SD",
+        pipeline: "Spine 2D 액션 전투(베기·도약·활시위) 동작 폭과 멋을 살리는 밸런스형",
+        readability: "SD의 친근함을 유지하면서도 무기 궤적과 액션 자세가 훨씬 시원하게 읽힘",
+        file: ASSET_BASE + "SD-Variations/05b_slim_heroic_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "심화 · 5C",
+        titleKo: "5C. 굵은 외곽선 · 레이드 고대비 SD",
+        titleEn: "Bold Outline Raid SD",
+        sub: "두꺼운 검은 외곽 실루엣, 선명한 채도, 어두운 전장과 붉은 장판 위 최강 분리도",
+        proportions: "약 2.8~3.0등신 고대비 그래픽 SD",
+        pipeline: "컷아웃/Spine 하드코어 레이드 액션·파티 다인 전투 시인성 특화",
+        readability: "이펙트와 보스 장판이 겹쳐도 캐릭터 윤곽이 단 한 순간도 묻히지 않는 실전형",
+        file: ASSET_BASE + "SD-Variations/05c_bold_outline_raid_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "심화 · 5D",
+        titleKo: "5D. 색선 · 파스텔 동화 회화 SD",
+        titleEn: "Pastel Colored-Line Storybook SD",
+        sub: "검은 선 없는 부드러운 색선, 따뜻한 촛불·별빛 회화 광택, 몽환적 판타지 감성",
+        proportions: "약 2.9~3.0등신 동화 회화 SD",
+        pipeline: "Spine 메쉬 보간·부드러운 조명 셰이더와 결합한 감성 판타지 2D",
+        readability: "아스텔라 고유의 별빛·성소 분위기를 가장 고급스럽게 살리며 원화 일러스트와 괴리가 적음",
+        file: ASSET_BASE + "SD-Variations/05d_pastel_storybook_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "심화 · 5E",
+        titleKo: "5E. 실전 전투 포즈 + 역할 스킬 VFX SD",
+        titleEn: "Live Combat Action & Role VFX SD",
+        sub: "기준 5번 화풍 + 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전 실전 검증",
+        proportions: "약 2.7등신 기준 5번 + 실전 전투 액션",
+        pipeline: "Spine 2D 캐릭터 + 2D 셀 스킬 VFX 합성 파이프라인 최종 레퍼런스",
+        readability: "실제 레이드 전투 중 스킬 이펙트가 터질 때 5개 역할군 정체성이 즉각 전달됨",
+        file: ASSET_BASE + "SD-Variations/05e_combat_action_vfx_sd.jpg"
       }
     ];
 
@@ -557,10 +674,11 @@
       { name: "05. 성운술사", role: "마법 · Caster", color: "var(--caster)", weapon: "금빛 천구의 · 성운 구체", file: ASSET_BASE + "References/11_nebula_mage.png" }
     ];
 
-    function renderCardHtml(c, idx) {
+    function renderCardHtml(c, globalIdx) {
       return `
-        <div class="img-box" onclick="openLightbox(${idx})">
+        <div class="img-box" onclick="openLightbox(${globalIdx})">
           <img src="${c.file}" alt="${c.titleKo}" loading="lazy" />
+          <span class="tag-pill">${c.tag}</span>
           <span class="zoom-hint">클릭해 크게 보기</span>
         </div>
         <div class="card-body">
@@ -578,29 +696,39 @@
       `;
     }
 
-    // Build Gallery
-    const galleryEl = document.getElementById("gallery-grid");
-    CONCEPTS.forEach((c, idx) => {
+    // Populate Tab 0: SD Deep-Dive (Base #05 + 5A..5E)
+    const sdGrid = document.getElementById("sd-grid");
+    [4, 5, 6, 7, 8, 9].forEach((idx) => {
+      const c = ALL_CONCEPTS[idx];
       const card = document.createElement("article");
-      card.className = "card";
+      card.className = "card" + (c.isBase ? " base-highlight" : "");
+      card.innerHTML = renderCardHtml(c, idx);
+      sdGrid.appendChild(card);
+    });
+
+    // Populate Tab 1: Round 1 (01..05 + overview sheet)
+    const galleryEl = document.getElementById("gallery-grid");
+    [0, 1, 2, 3, 4].forEach((idx) => {
+      const c = ALL_CONCEPTS[idx];
+      const card = document.createElement("article");
+      card.className = "card" + (c.isBase ? " base-highlight" : "");
       card.innerHTML = renderCardHtml(c, idx);
       galleryEl.appendChild(card);
     });
-
-    // Build Contact Sheet card at the end of gallery
     const sheetCard = document.createElement("article");
     sheetCard.className = "card";
     sheetCard.innerHTML = `
-      <div class="img-box" onclick="openCustomLightbox('${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg', '5종 전체 합본 시트', '5개 화풍을 한 화면에서 비교하는 통합 미리보기')">
-        <img src="${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg" alt="5종 전체 합본 시트" loading="lazy" />
+      <div class="img-box" onclick="openCustomLightbox('${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg', '1차 5화풍 합본 시트', '01~05 화풍을 한 화면에서 비교하는 통합 미리보기')">
+        <img src="${ASSET_BASE}Preview-Playable5-2D-Concepts-Sheet.jpg" alt="1차 5화풍 합본 시트" loading="lazy" />
+        <span class="tag-pill">합본 시트</span>
         <span class="zoom-hint">합본 시트 크게 보기</span>
       </div>
       <div class="card-body">
         <div class="card-title-row">
-          <h2>전체 5종 합본 시트</h2>
-          <span class="en-tag">5-in-1 Overview Sheet</span>
+          <h2>1차 5화풍 합본 시트</h2>
+          <span class="en-tag">Round 1 Overview Sheet</span>
         </div>
-        <p class="card-sub">5가지 2D 게임플레이 화풍을 한 장의 비교 시트로 정리한 요약본입니다.</p>
+        <p class="card-sub">1차 5가지 2D 게임플레이 화풍(01~05)을 한 장으로 정리한 요약 시트입니다.</p>
         <div class="meta-list">
           <div><strong>카메라:</strong> 0° 수평 정면/3/4 횡스크롤 인게임 시점</div>
           <div><strong>해상도:</strong> 개별 시안 1376 × 768 (16:9)</div>
@@ -636,11 +764,11 @@
       });
     });
 
-    // A/B Compare
+    // A/B Compare & Simulator Dropdowns (All 10 Concepts)
     const selA = document.getElementById("sel-a");
     const selB = document.getElementById("sel-b");
     const simSel = document.getElementById("sim-style");
-    CONCEPTS.forEach((c, idx) => {
+    ALL_CONCEPTS.forEach((c, idx) => {
       [selA, selB, simSel].forEach((sel) => {
         const opt = document.createElement("option");
         opt.value = idx;
@@ -648,15 +776,15 @@
         sel.appendChild(opt);
       });
     });
-    selA.value = "1"; // Modern Spine Cel
-    selB.value = "4"; // High-End SD Spine
-    simSel.value = "2"; // Bold Ink Action
+    selA.value = "4"; // 05 Base SD
+    selB.value = "9"; // 5E Combat Action VFX SD
+    simSel.value = "9"; // 5E Combat Action VFX SD
 
     function renderAB() {
       const a = Number(selA.value);
       const b = Number(selB.value);
-      document.getElementById("ab-card-a").innerHTML = renderCardHtml(CONCEPTS[a], a);
-      document.getElementById("ab-card-b").innerHTML = renderCardHtml(CONCEPTS[b], b);
+      document.getElementById("ab-card-a").innerHTML = renderCardHtml(ALL_CONCEPTS[a], a);
+      document.getElementById("ab-card-b").innerHTML = renderCardHtml(ALL_CONCEPTS[b], b);
     }
     selA.addEventListener("change", renderAB);
     selB.addEventListener("change", renderAB);
@@ -674,7 +802,7 @@
     const roleLayer = document.getElementById("role-layer");
 
     function updateSimStyle() {
-      simImg.src = CONCEPTS[Number(simSel.value)].file;
+      simImg.src = ALL_CONCEPTS[Number(simSel.value)].file;
     }
     simSel.addEventListener("change", updateSimStyle);
     updateSimStyle();
@@ -705,7 +833,7 @@
       toggleDark.classList.toggle("active", on);
     });
 
-    // Lightbox
+    // Lightbox across all 10 concepts
     const lb = document.getElementById("lightbox");
     const lbImg = document.getElementById("lb-img");
     const lbCap = document.getElementById("lb-caption");
@@ -714,7 +842,7 @@
 
     window.openLightbox = function(idx) {
       lbIndex = idx;
-      const c = CONCEPTS[idx];
+      const c = ALL_CONCEPTS[idx];
       lbImg.src = c.file;
       lbCap.textContent = `${c.titleKo} — ${c.titleEn}`;
       lbSub.textContent = c.sub;
@@ -735,16 +863,16 @@
     document.getElementById("lb-close").addEventListener("click", closeLb);
     lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
     document.getElementById("lb-prev").addEventListener("click", () => {
-      if (lbIndex >= 0) openLightbox((lbIndex + CONCEPTS.length - 1) % CONCEPTS.length);
+      if (lbIndex >= 0) openLightbox((lbIndex + ALL_CONCEPTS.length - 1) % ALL_CONCEPTS.length);
     });
     document.getElementById("lb-next").addEventListener("click", () => {
-      if (lbIndex >= 0) openLightbox((lbIndex + 1) % CONCEPTS.length);
+      if (lbIndex >= 0) openLightbox((lbIndex + 1) % ALL_CONCEPTS.length);
     });
     window.addEventListener("keydown", (e) => {
       if (!lb.classList.contains("open")) return;
       if (e.key === "Escape") closeLb();
-      if (e.key === "ArrowLeft" && lbIndex >= 0) openLightbox((lbIndex + CONCEPTS.length - 1) % CONCEPTS.length);
-      if (e.key === "ArrowRight" && lbIndex >= 0) openLightbox((lbIndex + 1) % CONCEPTS.length);
+      if (e.key === "ArrowLeft" && lbIndex >= 0) openLightbox((lbIndex + ALL_CONCEPTS.length - 1) % ALL_CONCEPTS.length);
+      if (e.key === "ArrowRight" && lbIndex >= 0) openLightbox((lbIndex + 1) % ALL_CONCEPTS.length);
     });
   </script>
 </body>
