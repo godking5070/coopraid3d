@@ -16,9 +16,36 @@ Expected `args` dict:
 """
 
 import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+
+def resolve_tool_python() -> str:
+    candidates = []
+    for name in ("python", "python3"):
+        found = shutil.which(name)
+        if found and found not in candidates:
+            candidates.append(found)
+    if sys.executable not in candidates:
+        candidates.append(sys.executable)
+    for exe in candidates:
+        try:
+            probe = subprocess.run(
+                [exe, "-c", "import PIL, numpy"],
+                capture_output=True, text=True, timeout=10,
+            )
+            if probe.returncode == 0:
+                return exe
+        except Exception:
+            continue
+    return sys.executable
+
+
+TOOL_PYTHON = resolve_tool_python()
+TOOL_ENV = {**os.environ, "PYTHONUTF8": "1"}
 
 
 ANIMATION_REVIEW_SCHEMA = {
@@ -114,23 +141,23 @@ phase("Phase 1: Technical QC & Motion Diagnostics")
 
 subprocess.run(
     [
-        sys.executable, str(tool_path), "inspect",
+        TOOL_PYTHON, str(tool_path), "inspect",
         "--out-dir", str(skill_dir),
         "--frame-size", str(frame_size),
         "--frames", str(frames),
         "--columns", str(columns),
     ],
-    capture_output=True, text=True, encoding="utf-8", errors="replace",
+    capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV,
 )
 qc_report = json.loads((skill_dir / "qc_report.json").read_text(encoding="utf-8"))
 
 subprocess.run(
     [
-        sys.executable, str(tool_path), "motion-check",
+        TOOL_PYTHON, str(tool_path), "motion-check",
         "--out-dir", str(skill_dir),
         "--fps", str(fps),
     ],
-    capture_output=True, text=True, encoding="utf-8", errors="replace",
+    capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV,
 )
 motion_report = json.loads((skill_dir / "motion_report.json").read_text(encoding="utf-8"))
 
@@ -192,14 +219,14 @@ phase("Phase 3: Seal Approval Gate & Apply")
 
 subprocess.run(
     [
-        sys.executable, str(tool_path), "seal-approval",
+        TOOL_PYTHON, str(tool_path), "seal-approval",
         "--out-dir", str(skill_dir),
         "--approved", "true" if approved else "false",
         "--score", str(verdict.get("overall_score", 0)),
         "--reviewer-role", "Animation Reviewer AI (Standalone)",
         "--summary", str(verdict.get("summary", "")),
     ],
-    capture_output=True, text=True, encoding="utf-8", errors="replace",
+    capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV,
 )
 approval_record = json.loads((skill_dir / "animation_approval.json").read_text(encoding="utf-8"))
 
@@ -207,11 +234,11 @@ apply_result = {"applied": False, "reason": "auto_apply=false"}
 if auto_apply:
     proc = subprocess.run(
         [
-            sys.executable, str(tool_path), "apply",
+            TOOL_PYTHON, str(tool_path), "apply",
             "--out-dir", str(skill_dir),
             "--target-dir", str(apply_target),
         ],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV,
     )
     raw_out = proc.stdout.strip() or proc.stderr.strip()
     try:

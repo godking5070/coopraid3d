@@ -1,0 +1,28 @@
+{
+  "job_id": "job.aegis-paladin",
+  "job_slug": "aegis-paladin",
+  "skill_key": "r_bulwark",
+  "skill_id": "aegis.origin.bulwark.identity",
+  "skill_name": "여명의 성채",
+  "frame_size": 256,
+  "frame_count": 8,
+  "columns": 4,
+  "rows": 2,
+  "fps": 12,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "shape_and_range": "Symmetrical circular/octagonal ground-floor protective ward glyph centered on target XZ floor point (base Radius = 2m, Citadel trait Radius = 3m), castable up to 20m range (AegisGlyphState.Range = 20) flat on the XZ arena floor (y = 0.08f).",
+  "art_prompt": "Astella 2D 탑다운 레이드 RPG 스킬 VFX 스프라이트 시트. 어두운 석재 레이드 바닥(DualVisualController XZ 평면) 위에서 즉각적으로 시인되는 백금(실버-화이트) + 여명의 황금빛 + 맑은 하늘색(시안) 성광 팔레트. 지상 반경 2m에 펼쳐지는 기하학적 여명의 성채 수호 문양(팔각/원형 성광 마법진과 중앙 백금 대방패 문장). F0-F1 지면에 빛의 인장 각인, F2-F4 황금·백금 문양과 수호 결계 링이 상승하며 발광, F5-F7 안정적인 수호 오라 맥동 후 잔광.",
+  "animation_arc": [
+    "F0 (Seal Imprint Start): A focused white-gold seed of holy light touches the target XZ ground point; razor-fine platinum cardinal rays sketch an initial octagonal citadel frame onto the stone floor.",
+    "F1 (Rune Etching): Geometric 8-fold magic circle (2m radius perimeter) and crisp sacred ward runes trace swiftly outward in glowing gold while the silhouette of a central platinum great-shield crest forms.",
+    "F2 (Barrier Surge): Full circular-octagonal dawnlight glyph ignites sharply; an expanding platinum-gold ward ring locks onto the outer boundary as sky-cyan energy nodes flare upward at all eight perimeter vertices.",
+    "F3 (Peak Bulwark Radiance): Maximum ward illumination—central platinum great-shield emblem gleams with a golden halo, concentric double boundary rings pulse brightly, and protective cyan-gold light accents rise cleanly around the rim.",
+    "F4 (Sanctum Stabilization): Rising energy settles cleanly into an authoritative tank ward; the 2m perimeter ring, octagonal filigree, citadel corner chevrons, and central shield sigil hold crystal-clear top-down readability.",
+    "F5 (Harmonic Aura Pulse): A calm radial pulse sweeps from the central shield emblem out to the golden perimeter ring, shedding subtle upward-drifting golden and cyan protective motes.",
+    "F6 (Gentle Afterglow): Outer cyan vertex flares soften while the golden geometric ward lines and platinum shield emblem step down smoothly into a serene translucent floor glow.",
+    "F7 (Soft Residue Fade): Delicate outer ring segments, rune fragments, and faint shield-crest embers dissolve evenly into full RGBA transparency without clipping the cell edges."
+  ]
+}

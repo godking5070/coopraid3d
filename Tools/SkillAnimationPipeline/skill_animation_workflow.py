@@ -48,6 +48,8 @@ Expected `args` dict:
 
 import json
 import math
+import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -403,9 +405,35 @@ ANIMATION_REVIEW_SCHEMA = {
 }
 
 
+def resolve_tool_python() -> str:
+    """Find a Python interpreter with PIL + numpy (run_workflow's bundled python may lack them)."""
+    candidates = []
+    for name in ("python", "python3"):
+        found = shutil.which(name)
+        if found and found not in candidates:
+            candidates.append(found)
+    if sys.executable not in candidates:
+        candidates.append(sys.executable)
+    for exe in candidates:
+        try:
+            probe = subprocess.run(
+                [exe, "-c", "import PIL, numpy"],
+                capture_output=True, text=True, timeout=10,
+            )
+            if probe.returncode == 0:
+                return exe
+        except Exception:
+            continue
+    return sys.executable
+
+
+TOOL_PYTHON = resolve_tool_python()
+TOOL_ENV = {**os.environ, "PYTHONUTF8": "1"}
+
+
 def run_technical_qc(tool_path: Path, out_dir: Path, frame_size: int, frames: int, columns: int) -> dict:
     cmd = [
-        sys.executable,
+        TOOL_PYTHON,
         str(tool_path),
         "inspect",
         "--out-dir",
@@ -417,9 +445,9 @@ def run_technical_qc(tool_path: Path, out_dir: Path, frame_size: int, frames: in
         "--columns",
         str(columns),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV)
     report_path = out_dir / "qc_report.json"
-    if report_path.exists():
+    if proc.returncode in (0, 2) and report_path.exists():
         return json.loads(report_path.read_text(encoding="utf-8"))
     return {
         "passed": False,
@@ -433,7 +461,7 @@ def run_technical_qc(tool_path: Path, out_dir: Path, frame_size: int, frames: in
 
 def run_motion_check(tool_path: Path, out_dir: Path, fps: int) -> dict:
     cmd = [
-        sys.executable,
+        TOOL_PYTHON,
         str(tool_path),
         "motion-check",
         "--out-dir",
@@ -441,9 +469,9 @@ def run_motion_check(tool_path: Path, out_dir: Path, fps: int) -> dict:
         "--fps",
         str(fps),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV)
     report_path = out_dir / "motion_report.json"
-    if report_path.exists():
+    if proc.returncode in (0, 2) and report_path.exists():
         return json.loads(report_path.read_text(encoding="utf-8"))
     return {
         "passed": False,
@@ -462,7 +490,7 @@ def seal_animation_approval(
     summary: str,
 ) -> dict:
     cmd = [
-        sys.executable,
+        TOOL_PYTHON,
         str(tool_path),
         "seal-approval",
         "--out-dir",
@@ -476,16 +504,19 @@ def seal_animation_approval(
         "--summary",
         summary,
     ]
-    subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV)
     approval_path = out_dir / "animation_approval.json"
-    if approval_path.exists():
+    if proc.returncode in (0, 2) and approval_path.exists():
         return json.loads(approval_path.read_text(encoding="utf-8"))
-    return {"approved": False, "error": "Failed to write animation_approval.json"}
+    return {
+        "approved": False,
+        "error": f"seal-approval failed (exit={proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}",
+    }
 
 
 def apply_approved_animation(tool_path: Path, out_dir: Path, target_dir: Path) -> dict:
     cmd = [
-        sys.executable,
+        TOOL_PYTHON,
         str(tool_path),
         "apply",
         "--out-dir",
@@ -493,7 +524,7 @@ def apply_approved_animation(tool_path: Path, out_dir: Path, target_dir: Path) -
         "--target-dir",
         str(target_dir),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=TOOL_ENV)
     text = proc.stdout.strip() or proc.stderr.strip()
     try:
         return json.loads(text)

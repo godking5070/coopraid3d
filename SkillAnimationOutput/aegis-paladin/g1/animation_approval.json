@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "approved": true,
+  "requested_approved": true,
+  "qc_passed": true,
+  "motion_passed": true,
+  "reviewer_role": "Animation Reviewer AI",
+  "reviewer_score": 96.0,
+  "reviewer_summary": "Approved for Unity Apply Gate. `g1` (섬광 베기) delivers a crisp, high-contrast 8-frame (18 FPS, 0.444s) counter-clockwise forward melee crescent cleave anchored solidly around the caster's (0.5, 0.5) pivot. The motion diagnostics confirm a textbook bell-shaped energy and motion-delta arc (6.0 -> 14.1 -> 5.9) with zero frozen frames, zero flicker flags, and zero cell-boundary clipping. F00-F01 establish a snappy right-front platinum/gold windup glint and tension streak, F02-F03 deliver a high-velocity blazing white-gold crescent with a readable dead-center front cross hit flash at F03 (0.17s, 11.25% peak coverage), and F04-F07 resolve smoothly onto the left flank with layered speed ribbons and evaporating holy embers (6.4% end/peak ratio). Palette contrast (platinum-white core, dawnlight gold body, sky-cyan sparks) reads immediately against a dark raid floor.",
+  "sealed_at": "2026-12-05T01:07:49",
+  "file_hashes": {
+    "sheet.png": "d542de6ec5e9824164f07144947d21e1078401d182c8bc2d586c49de59254217",
+    "manifest.json": "f727fe739df4e1ebd848e93be72dbb219f6a38c941e8d5a126fafeb1e10d9a1e",
+    "frames/frame_00.png": "a89698b74dc39ed39184683c0d663c85ab10d1db98861e914f1c8b035b9bb5c5",
+    "frames/frame_01.png": "8ac6119083e8f38128838c224dfc8d2b6393752e822cce1752444c4c5ce82d48",
+    "frames/frame_02.png": "f6a566636def0a45425dbd6661de884aba08ea5304535c2da7ff8cee51c80503",
+    "frames/frame_03.png": "d6c626f6ec8081eb49a888a8bbeee3511118b90d0f26b0256f6e7a78a8127a9d",
+    "frames/frame_04.png": "e2fc786e638b72520b9c10d9230ecbb25cb346744943e8a55b697c83532fb2b7",
+    "frames/frame_05.png": "ddadad47458177c2f5fc5803df23a7ebd1612055b9455361ea55a755b544f039",
+    "frames/frame_06.png": "000fb596d00be0e7eecd2b4b2e2d146098beae21c34817d2328b6099ab401bce",
+    "frames/frame_07.png": "f68756cfaa5387bb150bd888fd539624e718f7f3f59ed55fe53a1ca8af07ae14"
+  }
+}

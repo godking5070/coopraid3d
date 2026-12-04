@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "approved": true,
+  "requested_approved": true,
+  "qc_passed": true,
+  "motion_passed": true,
+  "reviewer_role": "Animation Reviewer AI",
+  "reviewer_score": 95.0,
+  "reviewer_summary": "Approved for Unity Apply Gate. '첫 번째 아침의 성역' (aegis.v.morning) delivers an exceptional 8-frame @ 12 FPS (0.67s) ultimate VFX animation with a textbook three-act kinetic arc: genuine inward convergence and bounding-box compression (F0-F1), a dramatic descending white-platinum sky-pillar slamming into concentric Dawnlight Gold shockwave and Sky-Cyan crystalline party-barrier rings (F2-F4), and a serene dissipation into fragmented aurora ribbons, glowing feathers, and starlight embers (F5-F7, ending at 10.6% of peak coverage). Pivot stability is rock-solid around (0.5, 0.5) with concentric onion-skin alignment, mean centroid jump of only 2.19 px (max 6.29 px solely from the foreshortened top sky-pillar shaft on F1-F2), zero frozen pairs or flicker frames, generous ~21 px safe margins at peak expansion (no edge clipping), and immediate combat readability over dark raid floors.",
+  "sealed_at": "2026-12-05T01:07:51",
+  "file_hashes": {
+    "sheet.png": "337396727f99e051a7cc5bd662768cd72a53924fb1e8a1e6b919a7699adae506",
+    "manifest.json": "6dcc4920b65ee62f913255024721c88f50d4cae339d4e9bd8c96a621df102fd3",
+    "frames/frame_00.png": "80e8261938ac6e6a1401900a02a9084b2a5778b32fc3bb8c5f0e0b52ba78686d",
+    "frames/frame_01.png": "3ef9939cb76bc0447e8deac2081af0a2e9ac780cff0bf0cd0b8e51c48fe9f031",
+    "frames/frame_02.png": "9629f2bd52fbfd8d731e135067b36c4c231747dc0005deb04437383c51dabf6a",
+    "frames/frame_03.png": "b9c39c9231928935837462768c04d33e38bc52bfb4611d765913b1036e357cd8",
+    "frames/frame_04.png": "d9da3c034b3134dbc9896bba96c817a4c52cf080a22ab8190b9eb8696db1461b",
+    "frames/frame_05.png": "2ee16a32abb32e7a280e66a71b363d885fa974279ebc6d776b8ff2203ec4fdcd",
+    "frames/frame_06.png": "d65e5cf53bad49d7c0b3cdea12e46b8ba2427579e66b47d48dd4a08ebe57e366",
+    "frames/frame_07.png": "36c973fffbcd2bf006fcba5581d36aee084744556e2ae197226351aa608d6e31"
+  }
+}

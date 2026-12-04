@@ -23,8 +23,27 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+try:
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    np = None  # type: ignore[assignment]
+    Image = ImageDraw = ImageFont = None  # type: ignore[assignment]
+
+
+def _require_imaging() -> None:
+    if np is None or Image is None:
+        raise RuntimeError(
+            "Pillow and numpy are required for image subcommands (slice/pack/inspect/motion-check). "
+            "Run with the system Python interpreter that has PIL and numpy installed."
+        )
 
 
 def _ensure_rgba(img: Image.Image) -> Image.Image:
@@ -338,6 +357,7 @@ def _temporal_tint(t: float) -> tuple[float, float, float]:
 
 def cmd_motion_check(args: argparse.Namespace) -> int:
     """Build onion-skin/frame-diff motion diagnostics and temporal motion_report.json."""
+    _require_imaging()
     out_dir = Path(args.out_dir)
     frames_dir = out_dir / "frames"
     manifest_path = out_dir / "manifest.json"
@@ -754,6 +774,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
 
 
 def cmd_slice(args: argparse.Namespace) -> int:
+    _require_imaging()
     src = Image.open(args.input)
     rgba = _ensure_rgba(src)
     sw, sh = rgba.size
@@ -782,6 +803,7 @@ def cmd_slice(args: argparse.Namespace) -> int:
 
 
 def cmd_pack(args: argparse.Namespace) -> int:
+    _require_imaging()
     out_dir = Path(args.out_dir)
     frames_dir = Path(args.frames_dir) if args.frames_dir else (out_dir / "frames")
     paths = sorted(frames_dir.glob("*.png"))
@@ -803,6 +825,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
 
 
 def cmd_inspect(args: argparse.Namespace) -> int:
+    _require_imaging()
     out_dir = Path(args.out_dir)
     sheet_path = out_dir / "sheet.png"
     contact_path = out_dir / "contact_sheet.png"

@@ -1,0 +1,403 @@
+{
+  "timestamp": "2026-12-05T01:04:00",
+  "job_slug": "aegis-paladin",
+  "job_name": "이지스 팔라딘",
+  "art_prompt": "Astella 2D 탑다운 레이드 RPG 스킬 VFX 스프라이트 시트. 어두운 석재 레이드 바닥(DualVisualController XZ 평면) 위에서 즉각적으로 시인되는 백금(실버-화이트) + 여명의 황금빛 + 맑은 하늘색(시안) 성광 팔레트. 깔끔한 투명 배경(RGBA), 중앙 피벗 정렬, 준비(Anticipation)→임팩트(Peak)→잔상 소멸(Dissipation)의 명확한 8프레임 모션 아크, 셀 경계 잘림 없음.",
+  "config": {
+    "frame_size": 256,
+    "frames": 8,
+    "columns": 4,
+    "rows": 2,
+    "fps": 12,
+    "max_iterations": 3,
+    "min_score": 80.0,
+    "min_animation_score": 80.0,
+    "auto_apply": false,
+    "apply_root": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\Assets\\Sprites\\SkillAnimations"
+  },
+  "approved_count": 3,
+  "applied_count": 0,
+  "total_count": 3,
+  "results": [
+    {
+      "job_slug": "aegis-paladin",
+      "skill_key": "g1",
+      "skill_name": "섬광 베기",
+      "status": "APPROVED",
+      "iterations_used": 3,
+      "asset_score": 97,
+      "animation_score": 96,
+      "approval_sealed": true,
+      "applied": false,
+      "apply_result": {
+        "applied": false,
+        "reason": "auto_apply=false (manual apply via sprite_sheet_tools.py apply)"
+      },
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1",
+      "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\sheet.png",
+      "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\contact_sheet.png",
+      "motion_diagnostics_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\motion_diagnostics.png",
+      "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.gif",
+      "preview_mp4_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.mp4",
+      "approval_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\animation_approval.json",
+      "qc_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\qc_report.json",
+      "motion_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\motion_report.json",
+      "remaining_asset_blockers": [],
+      "remaining_animation_blockers": [],
+      "remaining_qc_errors": [],
+      "summary": "Approved for Unity Apply Gate. `g1` (섬광 베기) delivers a crisp, high-contrast 8-frame (18 FPS, 0.444s) counter-clockwise forward melee crescent cleave anchored solidly around the caster's (0.5, 0.5) pivot. The motion diagnostics confirm a textbook bell-shaped energy and motion-delta arc (6.0 -> 14.1 -> 5.9) with zero frozen frames, zero flicker flags, and zero cell-boundary clipping. F00-F01 establish a snappy right-front platinum/gold windup glint and tension streak, F02-F03 deliver a high-velocity blazing white-gold crescent with a readable dead-center front cross hit flash at F03 (0.17s, 11.25% peak coverage), and F04-F07 resolve smoothly onto the left flank with layered speed ribbons and evaporating holy embers (6.4% end/peak ratio). Palette contrast (platinum-white core, dawnlight gold body, sky-cyan sparks) reads immediately against a dark raid floor.",
+      "history": [
+        {
+          "iteration": 1,
+          "creation": {
+            "changes_made": "Generated and finalized the 8-frame 2D VFX animation sprite sheet for Aegis Paladin skill g1 (섬광 베기 / job.aegis-paladin.slot.gcd1) in SkillAnimationOutput/aegis-paladin/g1: produced raw 4x2 anime/ARPG VFX art via image-generator, isolated cells along pure-black troughs, extracted clean unmultiplied RGBA alpha with zero dark halo, aligned all 8 frames to a unified concentric pivot (0.5, 0.5) and safe margin (radius 71.5px), tapered F3's rightmost flare ray to eliminate edge clipping, rotated F2 +15 deg CCW for smooth right-to-front anticipation flow, refined F0 converging sky-cyan needles, F5 translucent ribbon balance, F6 glowing golden wisps/pinpoint sparkles, and F7 delicate evaporating dust motes, wrote manifest.json, and packed/verified all outputs via sprite_sheet_tools.py (pack, inspect, motion-check).",
+            "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\contact_sheet.png",
+            "generation_method": "Hybrid image-generator 4x2 raw luminous VFX sprite sheet + Python (Pillow/numpy) trough slicing, unmultiplied screen-alpha extraction, concentric circle-fit pivot alignment, per-frame arc/spark refinement, and sprite_sheet_tools.py pack/inspect/motion-check",
+            "manifest_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\manifest.json",
+            "notes": "Both automated technical QC (qc_report.json) and motion diagnostics (motion_report.json) passed with 0 errors and 0 warnings. Peak coverage at F03 (12.19%), smooth monotonic rise/decay (F00 1.17% -> F03 12.19% -> F07 0.44%, end/peak ratio 0.036), max centroid jump 48.83px, mean jump 21.31px, zero frozen pairs, zero flicker flags, border_max_alpha=0 on sheet.png, and all 8 frame bounding boxes strictly inside the safe-margin guide. Visually verified contact_sheet.png and motion_diagnostics.png.",
+            "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.gif",
+            "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\sheet.png",
+            "status": "produced"
+          },
+          "qc_passed": true,
+          "qc_errors": [],
+          "asset_review": {
+            "approved": false,
+            "blocking_issues": [
+              {
+                "category": "technical_spec",
+                "fix_instruction": "Fix RGBA alpha extraction so semi-transparent pixels are strictly unmultiplied luminous colors rather than dark-background blends: for every pixel with alpha > 0, recover straight RGB via `rgb_out = clip(rgb_src / max(alpha_norm, eps), 0, 255)` or tint soft glow/ribbon alpha directly with the bright target palette (#F0F4FA platinum, #FFE066/#F5B82E dawnlight gold, #66E6FF sky-cyan) while controlling intensity purely through alpha. Verify on both a white background and a dark stone background that mid-alpha pixels (alpha 15..120) have bright mean luminance (>= 170) with zero gray/brown halo around the F0/F1/F3 flares, crescent borders, or F5 translucent ribbons.",
+                "frame_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "issue": "Severe muddy dark-gray/brown premultiplied halos remain on semi-transparent glow and ribbon pixels across F0-F5, visibly dirtying `sheet.png` and individual frames. Pixel verification confirms that 96.8% of mid-alpha (15..120) pixels in F1 (mean RGB 98,72,35), 97.6% in F3 (mean RGB 90,72,40), 83.5% in F2, 79.1% in F4, 72.8% in F5 (4,187 dark pixels turning the entire afterimage smoky brown-gray), and 43.2% in F0 have luminance < 120. Under standard Unity alpha blending over a non-black raid floor, these low-RGB/mid-alpha halos darken the arena floor instead of glowing."
+              },
+              {
+                "category": "skill_mechanics_fidelity",
+                "fix_instruction": "Restrict the entire slash geometry to the forward +Z melee cone (~100-120 deg fan centered on 12 o'clock / 90 deg, where 0 deg = right, 90 deg = top/forward, 180 deg = left): place F0's windup glint at the right-front entry edge (~25-35 deg, ~2 o'clock); keep F1's flare and short curved tension streak (~35-50 deg span) in the right-front quadrant without dipping below 3 o'clock; sweep F2 from ~25 deg to ~110 deg cleanly in the upper hemisphere; form F3's peak crescent as a bold ~110-120 deg forward fan spanning roughly 30 deg (2 o'clock) across 90 deg (12 o'clock hit flash) to 150 deg (10 o'clock); keep F4-F5 follow-through ribbons and F6-F7 wisps/sparkles along that same forward ~110-130 deg arc without extending behind the caster (avoid pixels below y > 145).",
+                "frame_indices": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "issue": "The slash wraps 240-260 degrees around the center pivot (F2 ~250 deg with 33.7% of pixels behind the caster at y > 148; F3 ~240 deg; F4 ~260 deg reaching 6 o'clock directly behind the caster; F5 ~240 deg; onion-skin overlay forms nearly a 300-degree ring). This visually communicates a 360-degree AoE whirlwind spin rather than the Ground-Truth Spec's directional single-target 3m forward melee crescent fan (~100-120 deg arc aligned to +Z). F1's tension arc also spans ~150 deg symmetrically down into the rear-right quadrant."
+              },
+              {
+                "category": "animation_continuity",
+                "fix_instruction": "Maintain a single unbroken counter-clockwise (CCW: right-front -> dead-front -> left-front) motion flow across all frames: (1) Have F2 launch directly from F1's right-front flare with a cleanly tapered trailing tail and a sharp platinum-white leading edge slicing CCW toward 12 o'clock. (2) On F3, center the peak luminance and cross-shaped hit flash at dead-front (12 o'clock) with sparks flying tangentially CCW/outward, and remove the oversized secondary starburst at the right origin so the flare does not blink off in F2 and re-pop in F3. (3) Re-orient F4 strictly CCW so its tapering platinum leading tip finishes on the left-front flank (~145-160 deg, 10 o'clock) while its feathered dawnlight-gold motion streaks and sparks trail clockwise behind it (~50-120 deg). (4) Match F5's fracturing speed ribbons to F4's CCW curvature and left-front leading edge.",
+                "frame_indices": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "issue": "Two severe continuity breaks disrupt the swing arc: (a) Sweep direction reverses on F4 (and carries into F5)—F0-F2 clearly establish a counter-clockwise swing from right toward top, but F4 flips to a clockwise crescent whose sharp white-platinum leading tip points clockwise toward 3 o'clock on the right while its feathered trails stream leftward (10-11 o'clock) and its thin tail sits at 6 o'clock. (b) Discontinuous origin flare blink: F1 places a bright gold starburst at 3 o'clock, F2 erases it completely while adding a heavy lower-right rear arc, and F3 suddenly deletes that rear arc while popping an even larger gold starburst back at 3 o'clock."
+              }
+            ],
+            "overall_score": 54,
+            "scores": {
+              "animation_continuity": 2,
+              "gameplay_readability": 3,
+              "job_palette_identity": 4,
+              "prompt_compliance": 3,
+              "skill_mechanics_fidelity": 2,
+              "technical_spec": 2
+            },
+            "suggestions": [
+              "Retain the crisp 4-point star glint + converging sky-cyan motes design from F0, the high-contrast platinum-white/dawnlight-gold core + 12 o'clock cross hit-flash aesthetic from F3, and the clean alpha quality and delicate pinpoint sparkle dissipation achieved in F6-F7 (repositioned onto the forward ~110-130 deg arc).",
+              "Always inspect `sheet.png` over both a white background (#FFFFFF) and a dark stone raid floor (#1E222B) before finalizing so dark premultiplied halos or muddy translucent frames (like F5) are caught immediately.",
+              "Consider whether `manifest.json` preview `fps` should be increased from 12 (0.67s) to ~18-20 FPS (~0.40-0.44s) to match the spec's crisp 0.35-0.45s melee slash cadence for GCD1 preview playback (while keeping 8 frames and 4x2 grid unchanged)."
+            ],
+            "summary": "Iteration 1 of `g1` (섬광 베기) passes automated grid/bounds QC and displays an appealing Aegis Paladin platinum-gold-cyan color identity with clean late-frame dissipation (F6-F7), but is REJECTED due to three blocking defects: (1) heavy dark-gray/brown premultiplied RGBA halos on semi-transparent glow and ribbon pixels in F0-F5 (especially F1, F3, and a muddy smoky F5); (2) excessive 240-260 deg circular wrap-around extending behind the caster instead of the required forward-facing ~100-120 deg melee crescent fan; and (3) a sweep-direction reversal where F4-F5 flip clockwise back toward 3 o'clock against F0-F2's counter-clockwise launch, compounded by a blinking 3 o'clock starburst popping back in on F3."
+          },
+          "asset_gate_approved": false,
+          "motion_passed": true,
+          "motion_warnings": [],
+          "animation_review": {
+            "approved": false,
+            "overall_score": 0,
+            "blocking_issues": [],
+            "timing_feedback": "Skipped Animation Review until Asset Reviewer approves static quality.",
+            "summary": "Deferred: Asset Reviewer did not approve yet."
+          },
+          "animation_gate_approved": false,
+          "all_gates_approved": false
+        },
+        {
+          "iteration": 2,
+          "creation": {
+            "changes_made": "Rebuilt Aegis Paladin g1 (섬광 베기 / job.aegis-paladin.slot.gcd1) from scratch via a bespoke 4x-supersampled (1024x1024 -> 256x256) pure straight-alpha luminous 2D anime/ARPG VFX renderer to resolve ALL three Round 1 blocking defects: (1) Eliminated dark premultiplied RGBA halos completely—premultiplied area downsampling followed by strict straight-alpha unmultiplication yields 0.00% dark (<120 lum) mid-alpha pixels and mid-alpha mean luminance 221.4-231.6 across all 8 frames (visually verified over both #FFFFFF white and #1E222B dark stone); (2) Restricted the entire slash silhouette strictly to the forward +Z ~100-120 deg melee crescent fan centered on 90 deg (12 o'clock) with 0.0% rear-hemisphere wrap-around (all visible pixels y <= 111, every bbox strictly inside the safe-margin guide [15..233]); (3) Enforced unbroken counter-clockwise (CCW) swing continuity across F0-F7: right-front windup glint + converging sky-cyan needles (F0, ~28 deg) -> warm Dawnlight Gold charge flare + right-front tension arc (F1, ~20-78 deg) -> sleek CCW launch (F2, ~22-118 deg) -> peak ~120 deg forward crescent + dead-center 12 o'clock cross hit flash with zero blinking 3 o'clock starburst (F3) -> CCW left-front follow-through finishing at 10 o'clock with feathered gold ribbons & tangential sparks (F4) -> cleanly separated translucent luminous gold/platinum CCW speed ribbons & embers (F5) -> broken golden wisps & pinpoint platinum/cyan sparkles (F6) -> delicate evaporating dust motes (F7). Updated preview/manifest fps to 18 FPS (0.444s) to match the spec's 0.35-0.45s crisp GCD1 melee cadence, and finalized all outputs via sprite_sheet_tools.py (pack, inspect, motion-check).",
+            "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\contact_sheet.png",
+            "generation_method": "4x-supersampled (1024x1024 -> 256x256) pure straight-alpha luminous procedural 2D anime/ARPG VFX renderer (Python + numpy + Pillow) with strict straight-alpha unmultiplication, dual-backdrop (#FFFFFF & #1E222B) pixel audit, and sprite_sheet_tools.py pack/inspect/motion-check",
+            "manifest_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\manifest.json",
+            "notes": "Automated technical QC (qc_report.json) and motion diagnostics (motion_report.json) both passed with 0 errors and 0 warnings. Pixel audit across F0-F7: mid-alpha (15..120) mean luminance 221.4-231.6 (>=170 target) with 0.00% dark (<120 lum) halo pixels; 0.0% pixels behind caster (max visible y=111 <= 145); sheet.png RGBA 1024x512 with border_max_alpha=0; monotonic bell-shaped coverage curve peaking at F03 (11.25%) and smoothly decaying to F07 (0.72%, end/peak ratio 0.064); monotonic symmetric pair motion-delta curve (6.05 -> 13.12 -> 14.13 -> 13.01 -> 11.26 -> 9.18 -> 5.90); max centroid jump 50.74px, mean jump 18.57px; 18 FPS (0.444s). Visually verified contact_sheet.png, motion_diagnostics.png, and dual-backdrop white/dark-stone audit.",
+            "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.gif",
+            "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\sheet.png",
+            "status": "produced"
+          },
+          "qc_passed": true,
+          "qc_errors": [],
+          "asset_review": {
+            "approved": false,
+            "blocking_issues": [
+              {
+                "category": "technical_spec",
+                "fix_instruction": "Keep all current `frames/frame_00.png`..`frame_07.png` artwork (which is already spotless) and rebuild `sheet.png` via lossless direct RGBA copy—using `sheet.paste(rgba, (sx, sy))` WITHOUT the 3rd `mask=rgba` argument (or direct numpy slice assignment `sheet_arr[sy:sy+256, sx:sx+256] = frame_arr`)—as the final step after `sprite_sheet_tools.py pack` (do not overwrite `sheet.png` with buggy `pack` afterward). Verify with a readback check that `np.abs(sheet_cell - frame_arr).max() == 0` for all 8 cells (so `sheet.png` matches `frames/*.png` bit-for-bit with 0 dark mid-alpha pixels and mid-alpha mean luminance >= 220), then re-run `sprite_sheet_tools.py inspect` so `qc_report.json` validates the clean `sheet.png`.",
+                "frame_indices": [],
+                "issue": "While `frames/frame_00.png`..`frame_07.png` are completely clean straight-alpha RGBA (0 dark halo pixels, mid-alpha mean luminance 221.4-231.6), the packed `sheet.png` is corrupted relative to `frames/*.png` (`max_rgb_diff = 252`, `max_alpha_diff = 64`), visually re-introducing dark gray/brown halos around every frame and crushing soft glows. Root cause confirmed in `Tools/SkillAnimationPipeline/sprite_sheet_tools.py` line 188: `sheet.paste(rgba, (sx, sy), rgba)` passes `rgba` as a paste mask onto a `(0,0,0,0)` canvas, causing Pillow to premultiply RGB by `a/255` against black (`sheet.png` mid-alpha mean luminance drops to 81.3-103.7, with 1,577 dark halo pixels in F3 and 1,408 in F4) and square the alpha channel (`a_out = a^2 / 255`, e.g., `frame_03` pixel `(123,19)` `[253, 241, 165, 41]` degrades to `[41, 39, 27, 7]` in `sheet.png`)."
+              }
+            ],
+            "overall_score": 78,
+            "scores": {
+              "animation_continuity": 5,
+              "gameplay_readability": 5,
+              "job_palette_identity": 5,
+              "prompt_compliance": 4,
+              "skill_mechanics_fidelity": 5,
+              "technical_spec": 3
+            },
+            "suggestions": [
+              "Do NOT redesign or alter `frames/frame_00.png`..`frame_07.png`—the rebuilt artwork, forward ~100-125 deg melee fan geometry, unbroken CCW swing continuity, Aegis Paladin palette, 18 FPS cadence, and straight-alpha quality of the individual frames are already approval-ready (5/5). Only the lossless packing of `sheet.png` needs to be fixed so Unity imports the exact straight-alpha frames without dark premultiplied halos or squared alpha."
+            ],
+            "summary": "Iteration 2 is a massive improvement that completely resolves all artistic, geometric, continuity, and straight-alpha defects in `frames/frame_00..07.png`: the forward +Z ~100-125 deg melee crescent fan (0% rear wrap-around), unbroken CCW swing flow F0->F7, dead-center F3 cross hit-flash, crisp 18 FPS cadence, and luminous platinum-gold-cyan palette are all 5/5 quality. However, `approved` must remain `false` for one remaining technical blocking issue: `sprite_sheet_tools.py pack` (line 188 `sheet.paste(rgba, (sx, sy), rgba)`) corrupted the final `sheet.png` by premultiplying RGB against black and squaring alpha (`a^2/255`), re-introducing dark halos and losing soft glow on `sheet.png` (`max_rgb_diff=252`, `max_alpha_diff=64` vs `frames/*.png`). Re-packing `sheet.png` losslessly without a paste mask will make Iteration 3 immediately ready for approval."
+          },
+          "asset_gate_approved": false,
+          "motion_passed": true,
+          "motion_warnings": [],
+          "animation_review": {
+            "approved": false,
+            "overall_score": 0,
+            "blocking_issues": [],
+            "timing_feedback": "Skipped Animation Review until Asset Reviewer approves static quality.",
+            "summary": "Deferred: Asset Reviewer did not approve yet."
+          },
+          "animation_gate_approved": false,
+          "all_gates_approved": false
+        },
+        {
+          "iteration": 3,
+          "creation": {
+            "changes_made": "Rebuilt SkillAnimationOutput/aegis-paladin/g1/sheet.png via lossless direct RGBA numpy slice copy from the spotless frames/frame_00.png..frame_07.png (bypassing sprite_sheet_tools.py line 188's paste-mask premultiplication/alpha-squaring bug without touching any tool/Unity/C# files). Verified bit-for-bit RGBA identity between every cell of sheet.png and frames/frame_00..07.png (max_diff_vs_frame == 0 on all 8 cells, mid-alpha mean luminance 221.4-231.6, 0 dark <120 luminance halo pixels, RGBA 1024x512, border_max_alpha == 0). Re-ran sprite_sheet_tools.py inspect and motion-check (0 errors, 0 warnings) and visually verified both sheet.png and contact_sheet.png.",
+            "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\contact_sheet.png",
+            "generation_method": "4x-supersampled (1024x1024 -> 256x256) pure straight-alpha luminous procedural 2D anime/ARPG VFX renderer (Python + numpy + Pillow) with lossless direct-RGBA sheet.png assembly and sprite_sheet_tools.py inspect/motion-check verification",
+            "manifest_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\manifest.json",
+            "notes": "All 8 cells of sheet.png match frames/frame_00..07.png bit-for-bit (max_diff=0, mid-alpha mean luminance 221.4-231.6, 0 dark <120 halo pixels, border_max_alpha=0). Both qc_report.json and motion_report.json passed with 0 errors and 0 warnings (18 FPS / 0.444s, peak F03 11.25%, end/peak ratio 0.064, max centroid jump 50.74px, zero frozen pairs or flicker). Visually inspected both sheet.png (spotless straight-alpha on white) and contact_sheet.png (crisp luminous contrast on dark checkerboard).",
+            "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.gif",
+            "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\sheet.png",
+            "status": "produced"
+          },
+          "qc_passed": true,
+          "qc_errors": [],
+          "asset_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "overall_score": 97,
+            "scores": {
+              "animation_continuity": 5,
+              "gameplay_readability": 5,
+              "job_palette_identity": 5,
+              "prompt_compliance": 5,
+              "skill_mechanics_fidelity": 5,
+              "technical_spec": 5
+            },
+            "suggestions": [
+              "For future skills produced with this pipeline, note that `Tools/SkillAnimationPipeline/sprite_sheet_tools.py` line 188 (`sheet.paste(rgba, (sx, sy), rgba)`) premultiplies RGB and squares alpha; keeping a lossless direct-copy `sheet.png` verification step (`max_diff == 0`) or eventually removing the redundant mask argument in `sprite_sheet_tools.py` will guarantee the same spotless straight-alpha quality across all remaining skills."
+            ],
+            "summary": "Iteration 3 of `g1` (섬광 베기 / job.aegis-paladin.slot.gcd1) is APPROVED. All previous blocking issues have been completely resolved: `sheet.png` (1024x512 RGBA, 4x2 grid of 256x256 cells) now matches `frames/frame_00..07.png` bit-for-bit (`overall_max_diff = 0`, `border_max_alpha = 0`, `0` dark mid-alpha halo pixels, mid-alpha mean luminance 221.4-231.6), visually rendering with spotless luminous straight-alpha radiance over both white and dark stone raid backdrops. The animation cleanly expresses a directional forward +Z ~100-125 deg melee crescent fan anchored on center pivot (0.5, 0.5) with 0% rear wrap-around, unbroken counter-clockwise flow from right-front windup glint (F0-F1) through razor-sharp platinum/Dawnlight Gold launch and dead-center cross hit-flash peak (F2-F3) to left-front feathered follow-through and clean translucent ribbon/spark dissipation (F4-F7) at a crisp 18 FPS (0.444s) cadence, with automated QC passing with 0 errors and 0 warnings."
+          },
+          "asset_gate_approved": true,
+          "motion_passed": true,
+          "motion_warnings": [],
+          "animation_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "motion_scores": {
+              "anticipation_impact_dissipation": 5,
+              "motion_smoothness": 4.5,
+              "pivot_and_scale_stability": 4.8,
+              "playback_readability": 4.7,
+              "skill_timing_match": 5
+            },
+            "overall_score": 96,
+            "summary": "Approved for Unity Apply Gate. `g1` (섬광 베기) delivers a crisp, high-contrast 8-frame (18 FPS, 0.444s) counter-clockwise forward melee crescent cleave anchored solidly around the caster's (0.5, 0.5) pivot. The motion diagnostics confirm a textbook bell-shaped energy and motion-delta arc (6.0 -> 14.1 -> 5.9) with zero frozen frames, zero flicker flags, and zero cell-boundary clipping. F00-F01 establish a snappy right-front platinum/gold windup glint and tension streak, F02-F03 deliver a high-velocity blazing white-gold crescent with a readable dead-center front cross hit flash at F03 (0.17s, 11.25% peak coverage), and F04-F07 resolve smoothly onto the left flank with layered speed ribbons and evaporating holy embers (6.4% end/peak ratio). Palette contrast (platinum-white core, dawnlight gold body, sky-cyan sparks) reads immediately against a dark raid floor.",
+            "timing_feedback": "Playback runs at 18 FPS across 8 frames (0.444s total duration, peak impact at F03 / 0.17s). While the generic rubric cites 12 FPS (0.67s), 18 FPS (0.444s) accurately matches the ground-truth C# skill spec for `job.aegis-paladin.slot.gcd1` (0s instant cast, 2.0s NineKey GCD, target ~0.35-0.45s melee slash VFX cadence). The 2-frame anticipation (0.00s-0.11s), 2-frame strike/peak impact (0.11s-0.17s), and 4-frame follow-through/dissipation (0.22s-0.44s) feel immediate on input and clear cleanly before subsequent combo steps."
+          },
+          "animation_gate_approved": true,
+          "all_gates_approved": true
+        }
+      ]
+    },
+    {
+      "job_slug": "aegis-paladin",
+      "skill_key": "r_bulwark",
+      "skill_name": "여명의 성채",
+      "status": "APPROVED",
+      "iterations_used": 1,
+      "asset_score": 96,
+      "animation_score": 96,
+      "approval_sealed": true,
+      "applied": false,
+      "apply_result": {
+        "applied": false,
+        "reason": "auto_apply=false (manual apply via sprite_sheet_tools.py apply)"
+      },
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark",
+      "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\sheet.png",
+      "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\contact_sheet.png",
+      "motion_diagnostics_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\motion_diagnostics.png",
+      "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\preview.gif",
+      "preview_mp4_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\preview.mp4",
+      "approval_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\animation_approval.json",
+      "qc_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\qc_report.json",
+      "motion_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\motion_report.json",
+      "remaining_asset_blockers": [],
+      "remaining_animation_blockers": [],
+      "remaining_qc_errors": [],
+      "summary": "APPROVED for Unity Apply Gate. 'r_bulwark' (여명의 성채) delivers crisp, cohesive, and highly readable top-down ground-glyph playback at 12 FPS (0.67s). Pivot and scale stability are exceptional (0.53 px max centroid jump, 0.18 px mean, exact [0.5, 0.5] center across all 8 frames, zero edge clipping, and rock-solid rune/shield geometry with no AI-morph flicker). The kinetic arc follows the spec beat-for-beat: F00 focused seed imprint -> F01 8-fold rune etching -> F02 barrier surge -> F03 peak dawnlight radiance -> F04 crisp stabilization -> F05-F06 outward-propagating sky-cyan harmonic pulse -> F07 graceful translucent ember fade. No frozen pairs, no strobing flicker, and no blocking issues.",
+      "history": [
+        {
+          "iteration": 1,
+          "creation": {
+            "changes_made": "Generated production-quality 8-frame RGBA 2D skill VFX sequence for Aegis Paladin r_bulwark (여명의 성채) via 4x supersampled (1024x1024 -> 256x256) HDR additive-to-alpha Python rendering (Pillow + numpy), packed into sheet.png (1024x512, 4x2), frames/frame_00.png..frame_07.png (256x256 RGBA), contact_sheet.png, preview.gif, preview.mp4, manifest.json, qc_report.json, motion_diagnostics.png, and motion_report.json. Refined after visual inspection to fix inverted smoothstep masking (restoring F1 sweeping rune arcs, octagram etching, and F2-F3 rising sky-cyan vertex spires), preserve metallic platinum facets and sky-cyan Aegis gem readability at peak F3, and accentuate F5's cyan-gold harmonic radial aura pulse.",
+            "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\contact_sheet.png",
+            "generation_method": "4x supersampled procedural RGBA VFX renderer (Python Pillow + numpy) with HDR additive-to-alpha bloom compositing, finalized via sprite_sheet_tools.py pack/inspect/motion-check",
+            "manifest_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\manifest.json",
+            "notes": "Both technical QC (qc_report.json) and motion diagnostics (motion_report.json) passed with 0 errors and 0 warnings: exact 1024x512 RGBA sheet, transparent borders/corners, 0 edge-clipped frames, [0.5, 0.5] pivot across all 8 frames (max centroid jump 0.53px), peak illumination at F03 (47.6% coverage), smooth end dissipation ratio 0.35 at F07, and active frame-to-frame motion deltas (16.4-57.5 MAD). Visual review of contact_sheet.png and motion_diagnostics.png confirmed crisp top-down readability over dark stone floors with translucent interior visibility.",
+            "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\preview.gif",
+            "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\r_bulwark\\sheet.png",
+            "status": "produced"
+          },
+          "qc_passed": true,
+          "qc_errors": [],
+          "asset_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "overall_score": 96,
+            "scores": {
+              "animation_continuity": 5,
+              "gameplay_readability": 5,
+              "job_palette_identity": 5,
+              "prompt_compliance": 5,
+              "skill_mechanics_fidelity": 5,
+              "technical_spec": 5
+            },
+            "suggestions": [
+              "Optional minor polish if revisited later: soften the opacity step of the central platinum shield between F5 and F6 by ~10-15% so the transition from active harmonic pulse to translucent afterglow feels even silkier at 12 FPS.",
+              "Optional minor polish: keep slightly warmer dawnlight-gold dominance on the F6 outer perimeter ring as the cyan harmonic wave finishes dissipating at the rim, reinforcing the warm gold-to-ember fade into F7."
+            ],
+            "summary": "Approved iteration 1 of Aegis Paladin `r_bulwark` (여명의 성채). Visual inspection of `contact_sheet.png`, `sheet.png`, `motion_diagnostics.png`, `manifest.json`, and all 8 individual RGBA frames (`frame_00.png`–`frame_07.png`) confirms production-grade 2D top-down raid VFX quality. Technical QC and motion diagnostics both passed with 0 errors and 0 warnings (exact 1024x512 4x2 grid, clean RGBA alpha with no dark halos or rectangular boxes, 0 edge-clipped frames with ~19px perimeter margin, and rock-solid [0.5, 0.5] pivot with 0.53px max centroid jump). The 8-frame arc faithfully expresses every Ground-Truth Skill Spec beat—from the F0–F1 ground seal imprint and sweeping gold rune etching, to F2–F4 barrier surge, peak golden radiance, and crisp sanctum stabilization, through F5's clear sky-cyan radial harmonic pulse and F6–F7 serene translucent dissipation. Palette identity (platinum silver-white great-shield & filigree, luminous dawnlight gold rings/runes, sky-cyan barrier accents) and dark-floor raid readability (crisp 2m trigger perimeter with translucent interior for character/boss token visibility) are both excellent."
+          },
+          "asset_gate_approved": true,
+          "motion_passed": true,
+          "motion_warnings": [],
+          "animation_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "motion_scores": {
+              "anticipation_impact_dissipation": 4.8,
+              "motion_smoothness": 4.5,
+              "pivot_and_scale_stability": 5,
+              "playback_readability": 4.9,
+              "skill_timing_match": 4.8
+            },
+            "overall_score": 96,
+            "summary": "APPROVED for Unity Apply Gate. 'r_bulwark' (여명의 성채) delivers crisp, cohesive, and highly readable top-down ground-glyph playback at 12 FPS (0.67s). Pivot and scale stability are exceptional (0.53 px max centroid jump, 0.18 px mean, exact [0.5, 0.5] center across all 8 frames, zero edge clipping, and rock-solid rune/shield geometry with no AI-morph flicker). The kinetic arc follows the spec beat-for-beat: F00 focused seed imprint -> F01 8-fold rune etching -> F02 barrier surge -> F03 peak dawnlight radiance -> F04 crisp stabilization -> F05-F06 outward-propagating sky-cyan harmonic pulse -> F07 graceful translucent ember fade. No frozen pairs, no strobing flicker, and no blocking issues.",
+            "timing_feedback": "Playback duration (0.667s at 12 FPS) and cadence align cleanly with r_bulwark's instant ground installation (0s cast time, 0.25s cooldown) and persistent protective zone role. Rapid expansion across F00->F01 (0.00s-0.08s, delta 57.5) gives an appropriately snappy instant-placement seal imprint, locking the 2m circular/octagonal perimeter by F02 (0.17s) and hitting peak radiance at F03 (0.25s), right on the 0.25s cooldown beat. F04-F06 (0.33s-0.50s) deliver a clear outward-sweeping sky-cyan harmonic aura pulse before a brisk but clean translucent dissolve at F07 (0.58s, 35% end/peak coverage)."
+          },
+          "animation_gate_approved": true,
+          "all_gates_approved": true
+        }
+      ]
+    },
+    {
+      "job_slug": "aegis-paladin",
+      "skill_key": "v",
+      "skill_name": "첫 번째 아침의 성역",
+      "status": "APPROVED",
+      "iterations_used": 1,
+      "asset_score": 94,
+      "animation_score": 95,
+      "approval_sealed": true,
+      "applied": false,
+      "apply_result": {
+        "applied": false,
+        "reason": "auto_apply=false (manual apply via sprite_sheet_tools.py apply)"
+      },
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v",
+      "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\sheet.png",
+      "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\contact_sheet.png",
+      "motion_diagnostics_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\motion_diagnostics.png",
+      "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\preview.gif",
+      "preview_mp4_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\preview.mp4",
+      "approval_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\animation_approval.json",
+      "qc_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\qc_report.json",
+      "motion_report_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\motion_report.json",
+      "remaining_asset_blockers": [],
+      "remaining_animation_blockers": [],
+      "remaining_qc_errors": [],
+      "summary": "Approved for Unity Apply Gate. '첫 번째 아침의 성역' (aegis.v.morning) delivers an exceptional 8-frame @ 12 FPS (0.67s) ultimate VFX animation with a textbook three-act kinetic arc: genuine inward convergence and bounding-box compression (F0-F1), a dramatic descending white-platinum sky-pillar slamming into concentric Dawnlight Gold shockwave and Sky-Cyan crystalline party-barrier rings (F2-F4), and a serene dissipation into fragmented aurora ribbons, glowing feathers, and starlight embers (F5-F7, ending at 10.6% of peak coverage). Pivot stability is rock-solid around (0.5, 0.5) with concentric onion-skin alignment, mean centroid jump of only 2.19 px (max 6.29 px solely from the foreshortened top sky-pillar shaft on F1-F2), zero frozen pairs or flicker frames, generous ~21 px safe margins at peak expansion (no edge clipping), and immediate combat readability over dark raid floors.",
+      "history": [
+        {
+          "iteration": 1,
+          "creation": {
+            "changes_made": "Created production-ready 8-frame 2D ultimate VFX sprite sheet for Aegis Paladin skill 'v' (첫 번째 아침의 성역 / aegis.v.morning) in SkillAnimationOutput/aegis-paladin/v: rendered 8 supersampled 512x512->256x256 HDR RGBA frames with multi-scale optical bloom, sculpted foreshortened vertical celestial dawnlight pillar, concentric dual rings (inner Dawnlight Gold 20m impact shockwave + outer Sky-Cyan crystalline faceted 30m party-barrier dome), sacred Paladin sanctuary runes and sun-rose crest, heroic sunburst rays, and luminous dawnlight feathers across a full 3-act 8-frame arc (F0-F1 celestial inward convergence, F2-F4 vertical pillar slam & dual-ring eruption/expansion, F5-F7 golden-cyan aurora ribbons & feather dissipation). Packed sheet.png (1024x512 RGBA), frames/frame_00..07.png, contact_sheet.png, preview.gif, preview.mp4, manifest.json, qc_report.json, motion_report.json, and motion_diagnostics.png via sprite_sheet_tools.py. All automated technical QC and motion diagnostics passed with 0 errors and 0 warnings, and both contact_sheet.png and sheet.png were visually verified.",
+            "contact_sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\contact_sheet.png",
+            "generation_method": "Procedural 2x supersampled (512x512->256x256 LANCZOS) Python + NumPy + Pillow HDR VFX renderer with multi-scale Gaussian optical bloom, analytical SDF rings/sky-pillar/crystalline facets/feathers, Pillow sacred rune overlays, and sprite_sheet_tools.py pack/inspect/motion-check finalization.",
+            "manifest_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\manifest.json",
+            "notes": "QC passed=true (0 errors, 0 warnings); motion-check passed=true (0 errors, 0 warnings, mean centroid jump 2.19px, max centroid jump 6.29px, end/peak dissipation ratio 0.106, zero edge clipping across all 8 frames). No .unity, .prefab, .meta, or C# files were modified.",
+            "preview_gif_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\preview.gif",
+            "sheet_path": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v\\sheet.png",
+            "status": "produced"
+          },
+          "qc_passed": true,
+          "qc_errors": [],
+          "asset_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "overall_score": 94,
+            "scores": {
+              "animation_continuity": 4,
+              "gameplay_readability": 5,
+              "job_palette_identity": 5,
+              "prompt_compliance": 5,
+              "skill_mechanics_fidelity": 5,
+              "technical_spec": 5
+            },
+            "suggestions": [
+              "In frame 0 (F00), separate the converging radial streaks slightly from the curved gold guide-arc segments so they do not form brief geometric T/L intersections on close inspection.",
+              "Consider tightening the outer Sky-Cyan barrier ring radius slightly in F03 (e.g., ~195px instead of 212px) so the outer barrier shows a more pronounced radial expansion step from F03 into its F04 peak (214px).",
+              "Adding subtle notched or wispy tail variation to the luminous feathers in F04–F07 would further elevate their organic feel beyond clean almond silhouettes."
+            ],
+            "summary": "Approved on iteration 1. The 8-frame sprite sheet for Aegis Paladin's ultimate skill 'v' (첫 번째 아침의 성역 / aegis.v.morning) passes all automated technical and motion diagnostics (0 errors, 0 warnings, exact 1024x512 4x2 grid, clean RGBA alpha, centered [0.5, 0.5] pivot, >=21px safe margins with zero clipping) and excels visually on dark raid floors. It faithfully executes the full 3-act arc—inward celestial convergence (F0–F1), descending foreshortened white-gold dawnlight pillar slam with distinct concentric Dawnlight Gold shockwave and faceted Sky-Cyan crystalline party-barrier rings plus sacred sanctuary runes/crest (F2–F4), and graceful aurora ribbon & luminous feather dissipation (F5–F7)—in Aegis Paladin's signature Platinum, Dawnlight Gold, and Sky-Cyan palette."
+          },
+          "asset_gate_approved": true,
+          "motion_passed": true,
+          "motion_warnings": [],
+          "animation_review": {
+            "approved": true,
+            "blocking_issues": [],
+            "motion_scores": {
+              "anticipation_impact_dissipation": 5,
+              "motion_smoothness": 4.6,
+              "pivot_and_scale_stability": 4.8,
+              "playback_readability": 4.9,
+              "skill_timing_match": 4.8
+            },
+            "overall_score": 95,
+            "summary": "Approved for Unity Apply Gate. '첫 번째 아침의 성역' (aegis.v.morning) delivers an exceptional 8-frame @ 12 FPS (0.67s) ultimate VFX animation with a textbook three-act kinetic arc: genuine inward convergence and bounding-box compression (F0-F1), a dramatic descending white-platinum sky-pillar slamming into concentric Dawnlight Gold shockwave and Sky-Cyan crystalline party-barrier rings (F2-F4), and a serene dissipation into fragmented aurora ribbons, glowing feathers, and starlight embers (F5-F7, ending at 10.6% of peak coverage). Pivot stability is rock-solid around (0.5, 0.5) with concentric onion-skin alignment, mean centroid jump of only 2.19 px (max 6.29 px solely from the foreshortened top sky-pillar shaft on F1-F2), zero frozen pairs or flicker frames, generous ~21 px safe margins at peak expansion (no edge clipping), and immediate combat readability over dark raid floors.",
+            "timing_feedback": "Duration (0.667s at 12 FPS) aligns tightly with the spec's 0.65-0.85s 8-frame ultimate arc and 0.25s cooldown rhythm. The 2-frame anticipation (0.00s-0.17s) quickly funnels eye focus into the F2-F3 pillar impact and dual-ring detonation (0.17s-0.25s, peak motion delta 55.8), followed by peak sanctuary dome expansion at F4 (0.33s, 54.1% coverage) that clearly communicates the 30m party-wide shield, and a clean 3-frame fade-out (0.42s-0.67s) without lingering floor clutter. Minor non-blocking note: the rapid expansion step from F2 to F3 (168px to 212px) and ring break-up from F4 to F5 (delta 42.4) are punchy rather than sluggish and serve the instant-cast ultimate hit feel well."
+          },
+          "animation_gate_approved": true,
+          "all_gates_approved": true
+        }
+      ]
+    }
+  ]
+}

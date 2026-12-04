@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1",
+  "frame_count": 8,
+  "fps": 18,
+  "duration_seconds": 0.444,
+  "peak_coverage_frame": 3,
+  "peak_coverage": 0.1125,
+  "end_dissipation_ratio": 0.064,
+  "max_motion_delta": 14.13,
+  "pair_motion_deltas": [
+    6.049,
+    13.119,
+    14.13,
+    13.006,
+    11.256,
+    9.175,
+    5.9
+  ],
+  "max_centroid_jump_px": 50.74,
+  "mean_centroid_jump_px": 18.57,
+  "frozen_pairs": [],
+  "flicker_frames": [],
+  "motion_diagnostics": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\motion_diagnostics.png",
+  "preview_gif": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.gif",
+  "preview_mp4": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1\\preview.mp4",
+  "errors": [],
+  "warnings": []
+}

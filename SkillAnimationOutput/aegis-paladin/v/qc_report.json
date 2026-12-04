@@ -1,0 +1,178 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\v",
+  "expected": {
+    "frame_count": 8,
+    "frame_size": 256,
+    "columns": 4,
+    "rows": 2
+  },
+  "errors": [],
+  "warnings": [],
+  "frame_stats": [
+    {
+      "index": 0,
+      "file": "frame_00.png",
+      "coverage": 0.1484,
+      "bbox": [
+        37,
+        35,
+        217,
+        217
+      ],
+      "center_norm": [
+        0.496,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": null
+    },
+    {
+      "index": 1,
+      "file": "frame_01.png",
+      "coverage": 0.1979,
+      "bbox": [
+        44,
+        38,
+        202,
+        207
+      ],
+      "center_norm": [
+        0.48,
+        0.479
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 23.58
+    },
+    {
+      "index": 2,
+      "file": "frame_02.png",
+      "coverage": 0.2961,
+      "bbox": [
+        44,
+        34,
+        212,
+        214
+      ],
+      "center_norm": [
+        0.5,
+        0.484
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 27.115
+    },
+    {
+      "index": 3,
+      "file": "frame_03.png",
+      "coverage": 0.5289,
+      "bbox": [
+        22,
+        22,
+        234,
+        234
+      ],
+      "center_norm": [
+        0.5,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 55.813
+    },
+    {
+      "index": 4,
+      "file": "frame_04.png",
+      "coverage": 0.5409,
+      "bbox": [
+        21,
+        21,
+        235,
+        235
+      ],
+      "center_norm": [
+        0.5,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 34.128
+    },
+    {
+      "index": 5,
+      "file": "frame_05.png",
+      "coverage": 0.3683,
+      "bbox": [
+        23,
+        23,
+        234,
+        233
+      ],
+      "center_norm": [
+        0.502,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 42.359
+    },
+    {
+      "index": 6,
+      "file": "frame_06.png",
+      "coverage": 0.1803,
+      "bbox": [
+        25,
+        28,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.502,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 33.605
+    },
+    {
+      "index": 7,
+      "file": "frame_07.png",
+      "coverage": 0.0573,
+      "bbox": [
+        35,
+        32,
+        225,
+        220
+      ],
+      "center_norm": [
+        0.508,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 23.24
+    }
+  ],
+  "manifest": {
+    "job_id": "job.aegis-paladin",
+    "job_slug": "aegis-paladin",
+    "skill_key": "v",
+    "skill_id": "aegis.v.morning",
+    "skill_name": "첫 번째 아침의 성역",
+    "frame_size": 256,
+    "frame_count": 8,
+    "columns": 4,
+    "rows": 2,
+    "fps": 12,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "shape_and_range": "Grand centered radial top-down ultimate burst on the XZ floor plane combining a foreshortened vertical central dawnlight pillar impact with concentric expanding shockwave and party-barrier rings (20m direct strike reach, 30m party shield radius; radially symmetric full-frame ultimate presence).",
+    "art_prompt": "Astella 2D 탑다운 레이드 RPG 스킬 VFX 스프라이트 시트. 어두운 석재 레이드 바닥(DualVisualController XZ 평면) 위에서 즉각적으로 시인되는 백금(실버-화이트) + 여명의 황금빛 + 맑은 하늘색(시안) 성광 팔레트. 깔끔한 투명 배경(RGBA), 중앙 피벗 정렬, 준비(Anticipation)→임팩트(Peak)→잔상 소멸(Dissipation)의 명확한 8프레임 모션 아크, 셀 경계 잘림 없음. 첫 번째 아침의 성역 궁극기: 중심에 여명의 빛기둥이 낙하하며 웅장한 황금·백금 충격파 링과 파티 보호막 결계가 방사형으로 퍼지는 탑다운 2D 이펙트. F0-F1 천공 성광 집속, F2-F4 대폭발 빛기둥과 이중 보호막 링 확산, F5-F7 성광 깃털/입자 잔광 소멸.",
+    "animation_arc": [
+      "F0 (Celestial Convergence 1): High-altitude golden-cyan starlight streaks and fine luminous feathers pull sharply inward toward the center pivot while a delicate golden sanctum guide circle flickers onto the stone floor.",
+      "F1 (Celestial Convergence 2): Converging dawnlight compresses into a searing white-platinum focal star at center with a tight foreshortened top-down sky-beam silhouette and a contracting anticipation pressure ring.",
+      "F2 (Dawnlight Pillar Descent): A monumental vertical column of pure white-gold dawnlight slams into the XZ center; an explosive 8-point sunburst flares outward as the primary golden shockwave ring erupts from the base.",
+      "F3 (Peak Sanctuary Eruption): Full ultimate climax—blazing platinum-gold light pillar core bursts outward into concentric dual rings: an intense Dawnlight Gold impact wave paired with a wider translucent Sky-Cyan crystalline party-barrier ring, radiating heroic sunrise rays and sanctuary runes.",
+      "F4 (Dual Barrier Expansion): Central column blooms into a wide luminous sanctuary crest; both golden shockwave and sky-cyan shield dome rings expand majestically toward the outer safe margin, trailing geometric barrier facets and radiant light feathers.",
+      "F5 (Sanctuary Aftershock): Expanding rings thin into graceful golden-cyan aurora bands while glowing dawnlight feathers, platinum star-sparks, and warm sunrise dust radiate softly outward from the fading central sunburst.",
+      "F6 (Radiant Dissipation): Outer sanctuary barrier arcs fragment into shimmering cyan-gold light ribbons; central rays draw softly down into floating luminous feathers and serene golden sparkles.",
+      "F7 (Final Morning Glow): Delicate sunrise-gold embers and pale platinum feather sparks fade cleanly into full RGBA transparency with generous margin and zero frame-edge clipping."
+    ]
+  }
+}

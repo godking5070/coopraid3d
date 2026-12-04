@@ -1,0 +1,178 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\g1",
+  "expected": {
+    "frame_count": 8,
+    "frame_size": 256,
+    "columns": 4,
+    "rows": 2
+  },
+  "errors": [],
+  "warnings": [],
+  "frame_stats": [
+    {
+      "index": 0,
+      "file": "frame_00.png",
+      "coverage": 0.0185,
+      "bbox": [
+        164,
+        60,
+        223,
+        118
+      ],
+      "center_norm": [
+        0.756,
+        0.348
+      ],
+      "touches_edge": false,
+      "diff_from_prev": null
+    },
+    {
+      "index": 1,
+      "file": "frame_01.png",
+      "coverage": 0.0343,
+      "bbox": [
+        134,
+        41,
+        233,
+        124
+      ],
+      "center_norm": [
+        0.717,
+        0.322
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 6.049
+    },
+    {
+      "index": 2,
+      "file": "frame_02.png",
+      "coverage": 0.0644,
+      "bbox": [
+        78,
+        30,
+        211,
+        106
+      ],
+      "center_norm": [
+        0.564,
+        0.266
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 13.119
+    },
+    {
+      "index": 3,
+      "file": "frame_03.png",
+      "coverage": 0.1125,
+      "bbox": [
+        42,
+        15,
+        207,
+        97
+      ],
+      "center_norm": [
+        0.486,
+        0.219
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 14.13
+    },
+    {
+      "index": 4,
+      "file": "frame_04.png",
+      "coverage": 0.0861,
+      "bbox": [
+        32,
+        27,
+        191,
+        107
+      ],
+      "center_norm": [
+        0.436,
+        0.262
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 13.006
+    },
+    {
+      "index": 5,
+      "file": "frame_05.png",
+      "coverage": 0.0508,
+      "bbox": [
+        31,
+        25,
+        194,
+        102
+      ],
+      "center_norm": [
+        0.439,
+        0.248
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 11.256
+    },
+    {
+      "index": 6,
+      "file": "frame_06.png",
+      "coverage": 0.024,
+      "bbox": [
+        35,
+        21,
+        189,
+        98
+      ],
+      "center_norm": [
+        0.438,
+        0.232
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 9.175
+    },
+    {
+      "index": 7,
+      "file": "frame_07.png",
+      "coverage": 0.0072,
+      "bbox": [
+        38,
+        21,
+        182,
+        92
+      ],
+      "center_norm": [
+        0.43,
+        0.221
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 5.9
+    }
+  ],
+  "manifest": {
+    "job_id": "job.aegis-paladin",
+    "job_slug": "aegis-paladin",
+    "skill_key": "g1",
+    "skill_id": "job.aegis-paladin.slot.gcd1",
+    "skill_name": "섬광 베기",
+    "frame_size": 256,
+    "frame_count": 8,
+    "columns": 4,
+    "rows": 2,
+    "fps": 18,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "shape_and_range": "Single-target melee range 3m (MeleeRange = 3, combatRadius = 0.55m), expressed visually on the DualVisualController XZ floor plane as a forward-facing directional crescent slash fan (~100-120 deg sweep, 3m radius) anchored to the caster's center pivot.",
+    "art_prompt": "Astella 2D 탑다운 레이드 RPG 스킬 VFX 스프라이트 시트. 어두운 석재 레이드 바닥(DualVisualController XZ 평면) 위에서 즉각적으로 시인되는 백금(실버-화이트) + 여명의 황금빛 + 맑은 하늘색(시안) 성광 팔레트. 근접 3m 전방 부채꼴을 가르는 백금·황금빛 여명의 검격 슬래시 호(arc). F0-F1 기 모으기 섬광, F2-F4 강력한 초승달 검기 호와 빛 입자 분출, F5-F7 황금 잔상과 성광 스파크가 부드럽게 소멸.",
+    "animation_arc": [
+      "F0 (Anticipation 1): Right-front windup glint ignites at the sword tip (~28 deg)—compact platinum-white 4-point star flash with crisp converging sky-cyan light motes establishing melee strike origin on the XZ plane.",
+      "F1 (Anticipation 2): Charge flare tightens and brightens into warm dawnlight gold while a crisp curved tension streak traces the right-front entry edge (~20-78 deg), telegraphing the forward counter-clockwise cleave.",
+      "F2 (Strike Initiation): High-velocity forward counter-clockwise sweep launches across the right-to-front 3m melee sector (~22-118 deg); a razor-sharp platinum-white leading crescent cuts outward, pulling a saturated dawnlight gold blade trail behind it.",
+      "F3 (Peak Impact): Full 3m forward crescent slash arc (~118 deg fan centered at dead-front 90 deg) peaks in luminance and width—blinding white-gold crescent spine, bright cross-shaped hit flash at dead-center front, and directional cyan-gold sparks.",
+      "F4 (Follow-Through): Slash completes its counter-clockwise arc onto the left-front flank (~45-160 deg); the tapering platinum leading core finishes left-front while the outer dawnlight gold ribbon expands into dynamic light-feathered motion streaks with sparks streaming tangentially outward.",
+      "F5 (Afterimage Decay): Solid crescent body fractures into layered translucent luminous gold and silver-white counter-clockwise speed ribbons along the cleaved forward arc path as glowing holy embers drift outward.",
+      "F6 (Dissipation): Residual golden arc wisps thin and break apart with smooth alpha falloff; scattered pinpoint platinum and sky-cyan sparkles linger near the outer forward sweep curve.",
+      "F7 (Final Fade): Faint warm golden dust motes and tiny fading pinpoint glints evaporate cleanly to full RGBA transparency with zero frame-edge clipping."
+    ]
+  }
+}

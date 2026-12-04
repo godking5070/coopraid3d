@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "approved": true,
+  "requested_approved": true,
+  "qc_passed": true,
+  "motion_passed": true,
+  "reviewer_role": "Animation Reviewer AI",
+  "reviewer_score": 96.0,
+  "reviewer_summary": "APPROVED for Unity Apply Gate. 'r_bulwark' (여명의 성채) delivers crisp, cohesive, and highly readable top-down ground-glyph playback at 12 FPS (0.67s). Pivot and scale stability are exceptional (0.53 px max centroid jump, 0.18 px mean, exact [0.5, 0.5] center across all 8 frames, zero edge clipping, and rock-solid rune/shield geometry with no AI-morph flicker). The kinetic arc follows the spec beat-for-beat: F00 focused seed imprint -> F01 8-fold rune etching -> F02 barrier surge -> F03 peak dawnlight radiance -> F04 crisp stabilization -> F05-F06 outward-propagating sky-cyan harmonic pulse -> F07 graceful translucent ember fade. No frozen pairs, no strobing flicker, and no blocking issues.",
+  "sealed_at": "2026-12-05T01:07:50",
+  "file_hashes": {
+    "sheet.png": "bde7b6e2cb4b7977c7cee4bf9f35ff8767ad8b1ae630e41a2e7f303aad174171",
+    "manifest.json": "450a3209275124782b324ae5c84098feac0c7fc406bf6c9244687a9ccc0cdc45",
+    "frames/frame_00.png": "a73c02dcebcbcbd1e82b04dfcd03fbf113fce2eeeee032485c56e507a99c5dfb",
+    "frames/frame_01.png": "71c004841301d48de188410e2eb18a9358929e375164fce24dd23116adc03dd8",
+    "frames/frame_02.png": "ea325112e5e7709437dbdc8cabb9f2540d04fa982ee2e496cdef86b6a019938d",
+    "frames/frame_03.png": "3f174d24b678c2941b1e33c3281e0778f68c650b0175505e1dab3756051e9a5b",
+    "frames/frame_04.png": "4afab46dc33cf58687550464b6a8e9d361b43e4baf188ff2feea6713e4effc6a",
+    "frames/frame_05.png": "e652c4067fda45006bc9c823dc12642e861eb818f5c37a8582d4fc6326854c5a",
+    "frames/frame_06.png": "271c3658d00251fc354fb9ce874f2c377906cac4812f2137645e79d38d0af0e8",
+    "frames/frame_07.png": "59066a41fef6c62a031e7ba24692cf7f90a09ba6084bed650440d855b3f5c20f"
+  }
+}
