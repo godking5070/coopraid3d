@@ -1,0 +1,125 @@
+{
+  "formatVersion": 1,
+  "project": "Astella",
+  "characterId": "guardian",
+  "characterNameKo": "수호기사",
+  "characterNameEn": "Guardian Knight",
+  "role": "Tank",
+  "styleReference": "Character-Production/Playable5-2D-Concepts/Concepts/05_highend_sd_spine.jpg",
+  "cameraView": "0-deg horizontal eye-level front view (↓ S)",
+  "animationState": "idle",
+  "unityImport": {
+    "frameWidthPx": 512,
+    "frameHeightPx": 576,
+    "pivotTopLeftPx": [
+      256,
+      512
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.111111
+    ],
+    "pixelsPerUnit": 192,
+    "filterMode": "Bilinear",
+    "alphaIsTransparency": true,
+    "compression": "None",
+    "idleSheetGrid": [
+      8,
+      1
+    ],
+    "recommendedFps": 10,
+    "loopTime": true
+  },
+  "alphaQa": {
+    "visiblePixels": 79349,
+    "opaquePixels": 77271,
+    "semitransparentPixels": 2078,
+    "inkBoundsPx": [
+      89,
+      66,
+      295,
+      446
+    ]
+  },
+  "files": {
+    "singleIdleSprite": {
+      "file": "Guardian_SD_Front_Idle.png",
+      "sizePx": [
+        512,
+        576
+      ],
+      "bytes": 232691,
+      "sha256": "66aacb6f95fab3ca922234baf7d2fc0b4932c68275bf036d6cb716330367db46"
+    },
+    "idle8FrameSheet": {
+      "file": "Guardian_SD_Front_Idle_8F_Sheet.png",
+      "sizePx": [
+        4096,
+        576
+      ],
+      "frames": 8,
+      "bytes": 1887140,
+      "sha256": "2dc112661cf438ac5861df1590671c1aad09277921d0347703c43fff3c575651"
+    },
+    "animatedPreviewGif": {
+      "file": "Preview-Guardian-Front-Idle-Anim.gif",
+      "bytes": 309346,
+      "sha256": "e045b13ec90ab6f5f601e136ed9d74dea17c57dc5a3a90ce6cc09e1bb2c93760"
+    },
+    "qaPreview": {
+      "file": "Preview-Guardian-Front-Idle-QA.png",
+      "bytes": 361179,
+      "sha256": "8c699007598cec4e7d428dbd4f65e8118e3d17b2d71040453adbb00687fae1f8"
+    },
+    "individualFrames": [
+      {
+        "frame": 1,
+        "file": "Frames/Guardian_Idle_01.png",
+        "bytes": 242298,
+        "sha256": "8b462840048675a920bf1917f7d70f154e039024a0beb91e8992986210bcd84f"
+      },
+      {
+        "frame": 2,
+        "file": "Frames/Guardian_Idle_02.png",
+        "bytes": 245326,
+        "sha256": "beb7ffdd1d70377ca2abc5bd812642ef803a67c0691a52813ce7a6a8b0b445cc"
+      },
+      {
+        "frame": 3,
+        "file": "Frames/Guardian_Idle_03.png",
+        "bytes": 247497,
+        "sha256": "9ffc0c647157aa5bfe9afcadb7700b9b1103cd54350bd5e47206420cfcc54840"
+      },
+      {
+        "frame": 4,
+        "file": "Frames/Guardian_Idle_04.png",
+        "bytes": 246811,
+        "sha256": "958bb3200d1f593264735262fe852846219ecaa5fc681801be872d90dabe5f51"
+      },
+      {
+        "frame": 5,
+        "file": "Frames/Guardian_Idle_05.png",
+        "bytes": 242488,
+        "sha256": "45b7823b8a0f6ffe967bdb13aa03aea571939468be3b962ef66b95d056700554"
+      },
+      {
+        "frame": 6,
+        "file": "Frames/Guardian_Idle_06.png",
+        "bytes": 240337,
+        "sha256": "8f4a78d80266c59f52ac47c1e789b4f4f4b1f643d1c76fd846c6856a13f86bbd"
+      },
+      {
+        "frame": 7,
+        "file": "Frames/Guardian_Idle_07.png",
+        "bytes": 239994,
+        "sha256": "615bebe0c7e9d2cd1dafa7583369d339a10d10d1c0777f7993fc06a8b33f2522"
+      },
+      {
+        "frame": 8,
+        "file": "Frames/Guardian_Idle_08.png",
+        "bytes": 241132,
+        "sha256": "246164088f766e9d30d94f976932bd5f8cbcbbb8be3097eeaffec7744efe7de1"
+      }
+    ]
+  }
+}
