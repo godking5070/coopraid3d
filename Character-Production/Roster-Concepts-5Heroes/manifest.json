@@ -1,0 +1,103 @@
+{
+  "schema": "astella.roster.pixel_5heroes.v1",
+  "style_reference": "Character-Production/Iris/Pixel-Sephiria-2-Family5/Sephiria2-E-ArcadeAction-1x.png",
+  "sheet": {
+    "file": "Astella-Roster-5Heroes-Sheet-1x.png",
+    "cell_size": [
+      96,
+      112
+    ],
+    "unity_import": {
+      "filter_mode": "Point",
+      "compression": "None",
+      "pixels_per_unit": 32
+    }
+  },
+  "heroes": [
+    {
+      "id": "1",
+      "slug": "Hero-1-Berserker",
+      "job_id": "job.berserker",
+      "role": "탱커 · Tank",
+      "title": "1 · 버서커 (Berserker)",
+      "sub": "붉은 사자 갈기 망토 · 철갑 · 대검",
+      "desc": "정오의 열기 · 압도적 상체 실루엣",
+      "file_1x": "Hero-1-Berserker-1x.png",
+      "size_1x": [
+        47,
+        92
+      ],
+      "colors": 67,
+      "card_scale": 3,
+      "sha256": "99e714550db4d7676b6c4bef60d43de4581d422c1e0d87b51b5534bae8928d04"
+    },
+    {
+      "id": "2",
+      "slug": "Hero-2-Nightblade",
+      "job_id": "job.nightblade",
+      "role": "근거리 딜러 · Melee",
+      "title": "2 · 나이트블레이드",
+      "sub": "자정 후드 · 초승달 브로치 · 은발",
+      "desc": "그림자 암살 · 자수정 눈빛 포인트",
+      "file_1x": "Hero-2-Nightblade-1x.png",
+      "size_1x": [
+        41,
+        87
+      ],
+      "colors": 35,
+      "card_scale": 3,
+      "sha256": "d226d134b6106742709a0c2fa64d00df94895fa9b6ef84c3c6c9c686bc3768e4"
+    },
+    {
+      "id": "3",
+      "slug": "Hero-3-Gunslinger",
+      "job_id": "job.gunslinger",
+      "role": "원거리 물리 · Ranged",
+      "title": "3 · 건슬링어",
+      "sub": "붉은 깃털 중절모 · 은단추 코트",
+      "desc": "유성 은탄 · 날렵한 퇴마 사수 컨셉",
+      "file_1x": "Hero-3-Gunslinger-1x.png",
+      "size_1x": [
+        42,
+        90
+      ],
+      "colors": 57,
+      "card_scale": 3,
+      "sha256": "30ed0e4a8ad0ddd5493b2b817dd6f110cf3f873726821b18c77c5d96239e9f2d"
+    },
+    {
+      "id": "4",
+      "slug": "Hero-4-Astromancer",
+      "job_id": "job.astromancer",
+      "role": "원거리 마법 · Caster",
+      "title": "4 · 아스트로맨서",
+      "sub": "초승달·별 마녀모자 · 성좌 케이프",
+      "desc": "천체 공전 · 별빛 금장 로브 포인트",
+      "file_1x": "Hero-4-Astromancer-1x.png",
+      "size_1x": [
+        52,
+        96
+      ],
+      "colors": 84,
+      "card_scale": 3,
+      "sha256": "b39cbbdd213b7cdf881e49d1960ec9eb4a364b1de6a695c31bfa11af40b2bb93"
+    },
+    {
+      "id": "5",
+      "slug": "Hero-5-SylvanOracle",
+      "job_id": "job.sylvan-oracle",
+      "role": "힐러 · Healer",
+      "title": "5 · 실반 오라클",
+      "sub": "꽃잎 화관 · 땋은 머리 · 숲 케이프",
+      "desc": "봄의 세계수 · 화사한 자연 치유사",
+      "file_1x": "Hero-5-SylvanOracle-1x.png",
+      "size_1x": [
+        38,
+        83
+      ],
+      "colors": 86,
+      "card_scale": 3,
+      "sha256": "e6d8f453ab33e3e1e2120d6e29c6e9ae8448fa3a7f3a506f205eca8203d586ab"
+    }
+  ]
+}
