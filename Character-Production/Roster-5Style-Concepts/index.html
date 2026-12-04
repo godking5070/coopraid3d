@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>아스텔라 플레이어블 2D 화풍 컨셉 5종</title>
+<style>
+  body { margin: 0; font-family: 'Malgun Gothic', system-ui, sans-serif; background: #0d121e; color: #eef3fb; padding: 24px; }
+  .wrap { max-width: 1580px; margin: 0 auto; }
+  .poster { width: 100%; border-radius: 12px; border: 1px solid #384c6c; margin-bottom: 24px; }
+  .controls { margin-bottom: 14px; }
+  .controls button { background: #1e2d48; color: #dbe7fa; border: 1px solid #48628c; border-radius: 6px; padding: 6px 12px; cursor: pointer; margin-right: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .card { background: #161f30; border: 1px solid #3c5074; border-radius: 10px; padding: 12px; }
+  h3 { margin: 0 0 4px; font-size: 16px; color: #f6e098; }
+  .sub { font-size: 12px; color: #96b6e0; margin-bottom: 10px; }
+  .stage { height: 300px; border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding: 10px; background: linear-gradient(90deg, #eeece8 50%, #202a3e 50%); }
+  body.bg-dark .stage { background: #1a2130; }
+  body.bg-light .stage { background: #f2f4f8; }
+  .stage img { max-height: 100%; max-width: 100%; object-fit: contain; }
+  .stage.pixel img { image-rendering: pixelated; height: 92%; }
+  p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
+  p span { color: #94aecf; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="poster" src="Preview-Roster-5Style-Concepts.png" />
+  <div class="controls">
+    배경 전환:
+    <button onclick="document.body.className=''">분할(밝음/어둠)</button>
+    <button onclick="document.body.className='bg-dark'">어두운 아레나</button>
+    <button onclick="document.body.className='bg-light'">밝은 배경</button>
+  </div>
+  <div class="grid"><div class="card"><h3>1안 · 서브컬처 말랑 SD</h3><div class="sub">아스트로맨서 (캐스터) · 트릭컬·블루아카 SD</div><div class="stage hd"><img src="Style1-SubcultureSD-Astromancer.png" alt="1안 · 서브컬처 말랑 SD" /></div><p>2.0등신 볼살 SD · 부드러운 색선<br/><span>2D 스파인(Spine) 애니메이션 최적</span></p></div><div class="card"><h3>2안 · 다크판타지 잉크 셀</h3><div class="sub">나이트블레이드 (근딜) · 하데스·다키스트 던전</div><div class="stage hd"><img src="Style2-InkCel-Nightblade.png" alt="2안 · 다크판타지 잉크 셀" /></div><p>강약 있는 검은 잉크선 · 강렬한 림라이트<br/><span>어두운 레이드 아레나에서 최고 타격감</span></p></div><div class="card"><h3>3안 · K-2D 액션 횡스크롤</h3><div class="sub">건슬링어 (원딜) · 메이플·던파 2D 액션</div><div class="stage hd"><img src="Style3-K2DAction-Gunslinger.png" alt="3안 · K-2D 액션 횡스크롤" /></div><p>2.5등신 쨍한 셀 채색 · 날렵한 실루엣<br/><span>화려한 스킬 모션·스킨 확장에 유리</span></p></div><div class="card"><h3>4안 · 동화풍 수채·과슈 회화</h3><div class="sub">실반 오라클 (힐러) · 바닐라웨어·엔더릴리즈</div><div class="stage hd"><img src="Style4-Painterly-SylvanOracle.png" alt="4안 · 동화풍 수채·과슈 회화" /></div><p>따뜻한 세피아 선화 · 투명 수채 명암<br/><span>독보적인 감성·고급 아트북 분위기</span></p></div><div class="card"><h3>5안 · 하이엔드 액션 도트</h3><div class="sub">버서커 (탱커) · 스컬·이스트워드 도트</div><div class="stage pixel"><img src="Style5-ElitePixel-Berserker-1x.png" alt="5안 · 하이엔드 액션 도트" /></div><p>역동적 전투 스탠스 · 휴시프트 도트<br/><span>RPG메이커 느낌 탈피한 정통 인디 도트</span></p></div></div>
+</div>
+</body>
+</html>

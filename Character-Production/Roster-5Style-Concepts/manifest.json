@@ -1,0 +1,90 @@
+{
+  "schema": "astella.roster.5style_concepts.v1",
+  "board": "Preview-Roster-5Style-Concepts.png",
+  "styles": [
+    {
+      "id": "1",
+      "slug": "Style1-SubcultureSD-Astromancer",
+      "is_pixel": false,
+      "style_name": "1안 · 서브컬처 말랑 SD",
+      "hero_name": "아스트로맨서 (캐스터)",
+      "ref_tag": "트릭컬·블루아카 SD",
+      "desc1": "2.0등신 볼살 SD · 부드러운 색선",
+      "desc2": "2D 스파인(Spine) 애니메이션 최적",
+      "punch_lower_white": 0.65,
+      "file": "Style1-SubcultureSD-Astromancer.png",
+      "size": [
+        448,
+        640
+      ],
+      "sha256": "a1a6465122e826bb912b7af79f266925eac55b4a57568822a1facff485ae283d"
+    },
+    {
+      "id": "2",
+      "slug": "Style2-InkCel-Nightblade",
+      "is_pixel": false,
+      "style_name": "2안 · 다크판타지 잉크 셀",
+      "hero_name": "나이트블레이드 (근딜)",
+      "ref_tag": "하데스·다키스트 던전",
+      "desc1": "강약 있는 검은 잉크선 · 강렬한 림라이트",
+      "desc2": "어두운 레이드 아레나에서 최고 타격감",
+      "punch_lower_white": 0.42,
+      "file": "Style2-InkCel-Nightblade.png",
+      "size": [
+        482,
+        640
+      ],
+      "sha256": "f1131412025d09be292b07505e10e4b479bf032256e4dc86024c3690dedcb534"
+    },
+    {
+      "id": "3",
+      "slug": "Style3-K2DAction-Gunslinger",
+      "is_pixel": false,
+      "style_name": "3안 · K-2D 액션 횡스크롤",
+      "hero_name": "건슬링어 (원딜)",
+      "ref_tag": "메이플·던파 2D 액션",
+      "desc1": "2.5등신 쨍한 셀 채색 · 날렵한 실루엣",
+      "desc2": "화려한 스킬 모션·스킨 확장에 유리",
+      "punch_lower_white": 0.56,
+      "file": "Style3-K2DAction-Gunslinger.png",
+      "size": [
+        342,
+        640
+      ],
+      "sha256": "381408ce31c5ee53b8b99dea364fabd972ec59ec433997ed99c38a4e3100c6df"
+    },
+    {
+      "id": "4",
+      "slug": "Style4-Painterly-SylvanOracle",
+      "is_pixel": false,
+      "style_name": "4안 · 동화풍 수채·과슈 회화",
+      "hero_name": "실반 오라클 (힐러)",
+      "ref_tag": "바닐라웨어·엔더릴리즈",
+      "desc1": "따뜻한 세피아 선화 · 투명 수채 명암",
+      "desc2": "독보적인 감성·고급 아트북 분위기",
+      "punch_lower_white": 0.72,
+      "file": "Style4-Painterly-SylvanOracle.png",
+      "size": [
+        452,
+        640
+      ],
+      "sha256": "9a8a459463b6ff847ed232189c1b17205c43a1f1d7590b46c8c8fc783dd7711a"
+    },
+    {
+      "id": "5",
+      "slug": "Style5-ElitePixel-Berserker-1x",
+      "is_pixel": true,
+      "style_name": "5안 · 하이엔드 액션 도트",
+      "hero_name": "버서커 (탱커)",
+      "ref_tag": "스컬·이스트워드 도트",
+      "desc1": "역동적 전투 스탠스 · 휴시프트 도트",
+      "desc2": "RPG메이커 느낌 탈피한 정통 인디 도트",
+      "file": "Style5-ElitePixel-Berserker-1x.png",
+      "size": [
+        87,
+        89
+      ],
+      "sha256": "0a543d898b6966b58d196dbe4fa548098eb71e8f6b517b02b295b8c56081cb7c"
+    }
+  ]
+}
