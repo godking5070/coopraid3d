@@ -444,7 +444,7 @@
     <div class="wrap head-row">
       <div>
         <h1>아스텔라(Astella) · 플레이어블 5인 × 2D 게임플레이 컨셉 비교</h1>
-        <p class="subtitle">0° 수평 정면/3/4 인게임 시점 · 5번(하이엔드 SD) 심화 5종(5A~5E) + 1차 5화풍(01~05) 총 10종 비교</p>
+        <p class="subtitle">0° 수평 정면/3/4 인게임 시점 · 5번 그림체 고정 베리에이션 5종(5-1~5-5) + 1차 5화풍(01~05) 총 10종 비교</p>
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="sd">5번 SD 심화 5종 <span class="badge-new">NEW</span></button>
@@ -460,10 +460,10 @@
     <section id="tab-sd" class="panel active">
       <div class="banner">
         <div>
-          <strong>5번 방향(하이엔드 SD · 컴팩트 스파인 2D) 심화 5종:</strong>
-          비율(2.4등신 치비 vs 3.3등신 슬림) · 외곽선(굵은 흑선 vs 부드러운 색선) · 실전 전투 포즈 &amp; 스킬 VFX까지 한 번에 비교할 수 있습니다.
+          <strong>5번 그림체 100% 고정 베리에이션 5종 (5-1~5-5):</strong>
+          동일한 2.7등신 하이엔드 SD 스파인 그림체로 실전 스킬 VFX · 귀염 표정/포즈 · 야간 림라이트 · 주간 글로시 셀 · 횡스크롤 질주 모션을 비교할 수 있습니다.
         </div>
-        <button class="pill active" onclick="openCustomLightbox(ASSET_BASE + 'SD-Variations/Preview-SD-5Variations-Sheet.jpg', '5번 기준 + 심화 5종(5A~5E) 6분할 시트', '한눈에 비교하는 하이엔드 SD 6종 통합 시트')">6분할 합본 시트 크게 보기</button>
+        <button class="pill active" onclick="openCustomLightbox(ASSET_BASE + 'SD-Variations/Preview-SD-5Variations-Sheet.jpg', '5번 기준 + 동일 그림체 5종(5-1~5-5) 6분할 시트', '100% 통일된 5번 하이엔드 SD 그림체 6종 통합 시트')">6분할 합본 시트 크게 보기</button>
       </div>
       <div id="sd-grid" class="gallery-grid"></div>
     </section>
@@ -608,61 +608,61 @@
         readability: "화면을 넓게 쓰는 보스 레이드에서 캐릭터가 작아져도 역할·무기·표정이 즉시 구분됨",
         file: ASSET_BASE + "Concepts/05_highend_sd_spine.jpg"
       },
-      // Index 5..9: Direction #05 SD 5 Variations (5A..5E)
+      // Index 5..9: Strict #05 Art Style 5 Variations (5-1..5-5)
       {
         group: "sd",
-        tag: "심화 · 5A",
-        titleKo: "5A. 초컴팩트 말랑 치비 SD",
-        titleEn: "Compact Chibi SD (~2.4-head)",
-        sub: "둥글고 큰 얼굴, 반짝이는 별눈, 부드러운 플럼 선화로 친근한 치비 매력 극대화",
-        proportions: "약 2.4등신 둥글둥글 말랑 치비",
-        pipeline: "공용 Spine 본 리깅·귀여운 감정 표현·코스튬 교체 확장에 최적화",
-        readability: "작은 화면에서도 얼굴·헤어·대표 무기가 또렷하며 수집·육성 감성이 가장 높음",
-        file: ASSET_BASE + "SD-Variations/05a_compact_chibi_sd.jpg"
-      },
-      {
-        group: "sd",
-        tag: "심화 · 5B",
-        titleKo: "5B. 슬림 히어로 액션 SD",
-        titleEn: "Slim Heroic Action SD (~3.3-head)",
-        sub: "늘씬한 팔다리, 역동적인 3/4 전투 포즈, 날렵한 금속 광택 셀 셰이딩",
-        proportions: "약 3.3등신 슬림 액션 SD",
-        pipeline: "Spine 2D 액션 전투(베기·도약·활시위) 동작 폭과 멋을 살리는 밸런스형",
-        readability: "SD의 친근함을 유지하면서도 무기 궤적과 액션 자세가 훨씬 시원하게 읽힘",
-        file: ASSET_BASE + "SD-Variations/05b_slim_heroic_sd.jpg"
-      },
-      {
-        group: "sd",
-        tag: "심화 · 5C",
-        titleKo: "5C. 굵은 외곽선 · 레이드 고대비 SD",
-        titleEn: "Bold Outline Raid SD",
-        sub: "두꺼운 검은 외곽 실루엣, 선명한 채도, 어두운 전장과 붉은 장판 위 최강 분리도",
-        proportions: "약 2.8~3.0등신 고대비 그래픽 SD",
-        pipeline: "컷아웃/Spine 하드코어 레이드 액션·파티 다인 전투 시인성 특화",
-        readability: "이펙트와 보스 장판이 겹쳐도 캐릭터 윤곽이 단 한 순간도 묻히지 않는 실전형",
-        file: ASSET_BASE + "SD-Variations/05c_bold_outline_raid_sd.jpg"
-      },
-      {
-        group: "sd",
-        tag: "심화 · 5D",
-        titleKo: "5D. 색선 · 파스텔 동화 회화 SD",
-        titleEn: "Pastel Colored-Line Storybook SD",
-        sub: "검은 선 없는 부드러운 색선, 따뜻한 촛불·별빛 회화 광택, 몽환적 판타지 감성",
-        proportions: "약 2.9~3.0등신 동화 회화 SD",
-        pipeline: "Spine 메쉬 보간·부드러운 조명 셰이더와 결합한 감성 판타지 2D",
-        readability: "아스텔라 고유의 별빛·성소 분위기를 가장 고급스럽게 살리며 원화 일러스트와 괴리가 적음",
-        file: ASSET_BASE + "SD-Variations/05d_pastel_storybook_sd.jpg"
-      },
-      {
-        group: "sd",
-        tag: "심화 · 5E",
-        titleKo: "5E. 실전 전투 포즈 + 역할 스킬 VFX SD",
+        tag: "5번 동일 · 5-1",
+        titleKo: "5-1. 실전 전투 스킬 & 역할 VFX SD",
         titleEn: "Live Combat Action & Role VFX SD",
-        sub: "기준 5번 화풍 + 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전 실전 검증",
-        proportions: "약 2.7등신 기준 5번 + 실전 전투 액션",
-        pipeline: "Spine 2D 캐릭터 + 2D 셀 스킬 VFX 합성 파이프라인 최종 레퍼런스",
-        readability: "실제 레이드 전투 중 스킬 이펙트가 터질 때 5개 역할군 정체성이 즉각 전달됨",
-        file: ASSET_BASE + "SD-Variations/05e_combat_action_vfx_sd.jpg"
+        sub: "5번 그림체 100% 유지 · 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전",
+        proportions: "약 2.7등신 5번 동일 그림체",
+        pipeline: "Spine 2D 캐릭터 + 2D 셀 스킬 VFX 합성 파이프라인 기준안",
+        readability: "전투 중 각 역할군 스킬 이펙트가 터질 때 캐릭터 실루엣과 역할 정체성이 즉각 읽힘",
+        file: ASSET_BASE + "SD-Variations/05_1_combat_vfx_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "5번 동일 · 5-2",
+        titleKo: "5-2. 활기찬 귀염 표정 & 통통 포즈 SD",
+        titleEn: "Expressive Cute Faces & Bouncy Poses SD",
+        sub: "5번 그림체 100% 유지 · 볼빵빵·눈웃음·윙크·도약 등 생동감 있는 SD 감정표현과 리듬감",
+        proportions: "약 2.7등신 5번 동일 그림체",
+        pipeline: "Spine 표정 스왑(눈·입 파츠) 및 승리·로비·스킬 리액션 연출 기준안",
+        readability: "작은 SD 크기에서도 캐릭터별 성격과 표정 변화가 또렷하게 전달됨",
+        file: ASSET_BASE + "SD-Variations/05_2_cute_bounce_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "5번 동일 · 5-3",
+        titleKo: "5-3. 야간 레이드 성소 & 별빛 림라이트 SD",
+        titleEn: "Night Raid Sanctuary & Starlight Rim-Light SD",
+        sub: "5번 그림체 100% 유지 · 깊은 밤 전장 + 선명한 별빛 림라이트·전투 경계 자세",
+        proportions: "약 2.7등신 5번 동일 그림체",
+        pipeline: "어두운 보스 레이드 씬 림라이트 셰이더·야간 조명 대비 기준안",
+        readability: "어두운 석상·성소 배경과 붉은 보스 장판 위에서 밝은 별빛 림라이트로 윤곽이 선명히 분리됨",
+        file: ASSET_BASE + "SD-Variations/05_3_night_raid_rim_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "5번 동일 · 5-4",
+        titleKo: "5-4. 주간 햇살 성소 & 글로시 파스텔 셀 SD",
+        titleEn: "Bright Daylight Sanctuary & Glossy Pastel SD",
+        sub: "5번 그림체 100% 유지 · 맑은 낮 대리석 성소 + 따뜻한 햇살 광택·화사한 파스텔 톤",
+        proportions: "약 2.7등신 5번 동일 그림체",
+        pipeline: "주간 스테이지·로비·캐릭터 선택창 밝은 조명 대응 기준안",
+        readability: "밝은 대리석 배경에서도 5인 고유의 색상 대비와 깔끔한 외곽선이 무너지지 않음",
+        file: ASSET_BASE + "SD-Variations/05_4_daylight_glossy_sd.jpg"
+      },
+      {
+        group: "sd",
+        tag: "5번 동일 · 5-5",
+        titleKo: "5-5. 횡스크롤 질주 & 대시 이동 모션 SD",
+        titleEn: "Side-Scrolling Run & Dash Movement SD",
+        sub: "5번 그림체 100% 유지 · 좌→우 돌진·스킵·닌자 대시·전력 질주·부유 이동 실전 검증",
+        proportions: "약 2.7등신 5번 동일 그림체",
+        pipeline: "Spine 2D 달리기·대시 사이클 및 머리카락·망토 2차 모션(피직스) 기준안",
+        readability: "이동·회피 중에도 5개 역할군의 무기 방향·실루엣·속도감이 깔끔하게 읽힘",
+        file: ASSET_BASE + "SD-Variations/05_5_run_dash_motion_sd.jpg"
       }
     ];
 
@@ -777,8 +777,8 @@
       });
     });
     selA.value = "4"; // 05 Base SD
-    selB.value = "9"; // 5E Combat Action VFX SD
-    simSel.value = "9"; // 5E Combat Action VFX SD
+    selB.value = "5"; // 5-1 Combat Action VFX SD
+    simSel.value = "7"; // 5-3 Night Raid Rim-Light SD
 
     function renderAB() {
       const a = Number(selA.value);

@@ -12,22 +12,22 @@
 | 4 | **숲의 궁수** | 원거리 (Ranged) | 고대 목재 장궁 | `References/09_forest_archer.png` |
 | 5 | **성운술사** | 마법 (Caster) | 금빛 천구의 · 성운 구체 | `References/11_nebula_mage.png` |
 
-## 5번 방향 심화 5종 (`SD-Variations/`, `1376 × 768`)
+## 5번 그림체 동일 베리에이션 5종 (`SD-Variations/`, `1376 × 768`)
 
-기준안: `Concepts/05_highend_sd_spine.jpg` (**05. 하이엔드 SD · 컴팩트 스파인 2D**, 약 2.7등신)
+기준안: `Concepts/05_highend_sd_spine.jpg` (**05. 하이엔드 SD · 컴팩트 스파인 2D**, 약 2.7등신)의 **그림체·등신·얼굴·선화·셀 광택을 100% 동일하게 고정**한 5종 베리에이션입니다.
 
-1. **`SD-Variations/05a_compact_chibi_sd.jpg` — 5A. 초컴팩트 말랑 치비 SD**
-   - 약 2.4등신의 둥글고 친근한 얼굴·큰 별눈·부드러운 플럼 선화로 수집·귀염 매력 극대화.
-2. **`SD-Variations/05b_slim_heroic_sd.jpg` — 5B. 슬림 히어로 액션 SD**
-   - 약 3.3등신의 늘씬한 팔다리와 역동적 3/4 전투 포즈, 액션 동작 폭을 살린 밸런스형.
-3. **`SD-Variations/05c_bold_outline_raid_sd.jpg` — 5C. 굵은 외곽선 · 레이드 고대비 SD**
-   - 두꺼운 검은 외곽 실루엣과 선명한 채도로 어두운 전장·붉은 보스 장판 위 분리도 최강.
-4. **`SD-Variations/05d_pastel_storybook_sd.jpg` — 5D. 색선 · 파스텔 동화 회화 SD**
-   - 검은 선 없는 부드러운 색선과 따뜻한 촛불·별빛 회화 광택으로 아스텔라 고유의 판타지 무드 강화.
-5. **`SD-Variations/05e_combat_action_vfx_sd.jpg` — 5E. 실전 전투 포즈 + 역할 스킬 VFX SD**
-   - 기준 5번 화풍에 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전을 입힌 실전 전투 검증 시안.
+1. **`SD-Variations/05_1_combat_vfx_sd.jpg` — 5-1. 실전 전투 스킬 & 역할 VFX SD**
+   - 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전 실전 전투 검증 시안.
+2. **`SD-Variations/05_2_cute_bounce_sd.jpg` — 5-2. 활기찬 귀염 표정 & 통통 포즈 SD**
+   - 볼빵빵·눈웃음·윙크·도약 등 생동감 있는 SD 감정표현과 리듬감 있는 포즈.
+3. **`SD-Variations/05_3_night_raid_rim_sd.jpg` — 5-3. 야간 레이드 성소 & 별빛 림라이트 SD**
+   - 깊은 밤 전장 + 선명한 시안/금빛 별빛 림라이트·전투 경계 자세 시안.
+4. **`SD-Variations/05_4_daylight_glossy_sd.jpg` — 5-4. 주간 햇살 성소 & 글로시 파스텔 셀 SD**
+   - 맑은 낮 대리석 성소 + 따뜻한 햇살 광택과 화사한 파스텔 셀 톤 시안.
+5. **`SD-Variations/05_5_run_dash_motion_sd.jpg` — 5-5. 횡스크롤 질주 & 대시 이동 모션 SD**
+   - 좌→우 돌진·스킵·닌자 대시·전력 질주·부유 이동 등 횡스크롤 인게임 이동 모션 시안.
 
-- 6분할 비교 시트 (기준 05 + 5A~5E): `SD-Variations/Preview-SD-5Variations-Sheet.jpg`
+- 6분할 비교 시트 (기준 05 + 5-1~5-5): `SD-Variations/Preview-SD-5Variations-Sheet.jpg`
 
 ## 1차 5화풍 (`Concepts/`, `1376 × 768`)
 
