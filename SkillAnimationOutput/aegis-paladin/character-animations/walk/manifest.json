@@ -1,0 +1,21 @@
+{
+  "job_id": "job.aegis-paladin",
+  "job_slug": "aegis-paladin",
+  "skill_key": "walk",
+  "skill_name": "전투 이동 (Walk)",
+  "motion_key": "walk",
+  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+  "pixel_art": true,
+  "logical_size": 64,
+  "frame_size": 256,
+  "frame_count": 8,
+  "columns": 4,
+  "rows": 2,
+  "fps": 10,
+  "loop": true,
+  "pivot": [
+    0.5,
+    0.85
+  ],
+  "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임(10 FPS, 0.80s) 3/4 쿼터뷰 HD-2D 픽셀아트 전투 이동 보행 루프(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). F0 오른발 앞 접지(낮은 높이), F1-F2 오른발 지지·왼발 들림(상체 2픽셀 상승), F3 왼발 전방 스윙, F4 왼발 앞 접지(낮은 높이), F5-F6 왼발 지지·오른발 들림(상체 2픽셀 상승), F7 오른발 전방 스윙으로 F7->F0 매끄럽게 순환. 왼팔 금장 카이트 대방패는 전방에서 안정적으로 1프레임 지연 미세 상하 반동을 유지하고, 오른손 발광 시안 성검은 걸음과 반대 리듬으로 자연스럽게 흔들리며, 등 뒤 황금·남색 망토와 투구 황금 깃털이 리듬에 맞춰 물결침."
+}

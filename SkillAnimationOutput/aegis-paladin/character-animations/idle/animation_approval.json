@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "approved": true,
+  "requested_approved": true,
+  "qc_passed": true,
+  "motion_passed": true,
+  "reviewer_role": "Animation Reviewer AI (Character Motion)",
+  "reviewer_score": 96.0,
+  "reviewer_summary": "Iteration 3 completely resolves both blocking issues from iteration 2 and achieves release-ready HD-2D pixel-art combat idle motion. All 8 transitions—including the F07->F00 loop wrap (mean RGBA diff 6.898, 457 changed logical px)—are tightly balanced (6.90–10.19) with symmetric 1-frame delayed follow-through on the helm/plume and heavy kite shield across both inhale and exhale, rock-solid grounded boots (0 changed pixels across logical rows y=51..57), crisp Concept D armor solidity with zero morphing/flicker or neck gaps, and subtle secondary cape sway and cyan sword-spark/core/emblem pulsing. Approved for Apply Gate.",
+  "sealed_at": "2026-12-05T11:21:26",
+  "file_hashes": {
+    "sheet.png": "ee1cdd1d796b883791620f4a7c356a15a75dbfeecd3236f73e85a86e568fa270",
+    "manifest.json": "752dfa159aecba5e03cee7dae108ea1c88d52f47203104bbde4cc526f3dfc103",
+    "frames/frame_00.png": "d43577e163443807e5884a3d72cf2f35bcf261ba313e209de408b95ca5cc1e80",
+    "frames/frame_01.png": "55ed0dae9947a9231b8678da4b4e519ef2beb61dd4b892f0bb81a9ed80fdf9ad",
+    "frames/frame_02.png": "b54b382208f9eb75e0c19f156c5de9df80d430977ce1b28366b1aef18a175e15",
+    "frames/frame_03.png": "331596cab45f01b09dc18d5dd1db633fb934f1df58ba4cc31f868ab3bd11de1c",
+    "frames/frame_04.png": "bf7a06c1d31a0974e3e12f858118fe316a8b5ddff5292ecffb9c42c7803d61b0",
+    "frames/frame_05.png": "5d93b7e2e6b96c91fa086f304cfc4e90f86a6bc9153af5d4ddc434c553ed92ab",
+    "frames/frame_06.png": "49c31d7a2280a4b0f6dcff38d77916af33891473deeba468abed2e17d82d0015",
+    "frames/frame_07.png": "40dbbab7349ae36822d3242f4d1cfd3e1b503b667725dd7fa1701386d7e7b85f"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "timestamp": "2026-12-05T12:15:46",
+  "job_slug": "aegis-paladin",
+  "job_name": "이지스 팔라딘",
+  "reference_image": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-concepts\\concept_d_pixel_hd2d.png",
+  "pixel_art": true,
+  "logical_size": 64,
+  "frame_size": 256,
+  "frames": 8,
+  "approved_count": 4,
+  "total_count": 4,
+  "results": [
+    {
+      "motion_key": "idle",
+      "motion_name": "전투 대기 (Idle)",
+      "fps": 8,
+      "loop": true,
+      "status": "APPROVED",
+      "iterations_used": 3,
+      "asset_score": 98,
+      "animation_score": 96,
+      "approval_sealed": true,
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle",
+      "summary": "Iteration 3 completely resolves both blocking issues from iteration 2 and achieves release-ready HD-2D pixel-art combat idle motion. All 8 transitions—including the F07->F00 loop wrap (mean RGBA diff 6.898, 457 changed logical px)—are tightly balanced (6.90–10.19) with symmetric 1-frame delayed follow-through on the helm/plume and heavy kite shield across both inhale and exhale, rock-solid grounded boots (0 changed pixels across logical rows y=51..57), crisp Concept D armor solidity with zero morphing/flicker or neck gaps, and subtle secondary cape sway and cyan sword-spark/core/emblem pulsing. Approved for Apply Gate.",
+      "history": [
+        {
+          "iteration": 1,
+          "qc_passed": true,
+          "asset_score": 72,
+          "asset_approved": false,
+          "motion_passed": true,
+          "animation_score": 0,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 2,
+          "qc_passed": true,
+          "asset_score": 97,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 77,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 3,
+          "qc_passed": true,
+          "asset_score": 98,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 96,
+          "animation_approved": true,
+          "all_approved": true
+        }
+      ]
+    },
+    {
+      "motion_key": "walk",
+      "motion_name": "전투 이동 (Walk)",
+      "fps": 10,
+      "loop": true,
+      "status": "APPROVED",
+      "iterations_used": 2,
+      "asset_score": 96,
+      "animation_score": 94,
+      "approval_sealed": true,
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk",
+      "summary": "Iteration 2 of Aegis Paladin's 8-frame combat walk (`walk`, loop=True, 10 FPS, 0.80s) is APPROVED for the Apply Gate. Playback in `preview.mp4`/`preview.gif` and inspection of `motion_diagnostics.png`, `contact_sheet.png`, and individual frames F00–F07 confirm a fluid, weighty armored march faithful to `concept_d_pixel_hd2d.png`. All pair motion deltas are evenly balanced (14.36–18.34, plus verified seam F07->F00 = 14.11) with zero frozen pairs, zero flicker flags, and tight centroid stability (mean 2.82 px, max 4.13 px). The upper body follows an exact 2-logical-pixel vertical stride bob peaking on F02/F06, the kite shield exhibits natural 1-frame-delayed vertical follow-through, the glowing cyan sword swings in a clean counter-rhythm pendulum arc, and the navy-gold cape and plume ripple smoothly. Supporting feet lock solidly onto the y=228 baseline through contact and stance (F00–F02, F04–F06), with only a subtle 1-logical-pixel depth lift on push-off frames F03/F07 that reads naturally in 3/4 quarter-view playback.",
+      "history": [
+        {
+          "iteration": 1,
+          "qc_passed": true,
+          "asset_score": 78,
+          "asset_approved": false,
+          "motion_passed": true,
+          "animation_score": 0,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 2,
+          "qc_passed": true,
+          "asset_score": 96,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 94,
+          "animation_approved": true,
+          "all_approved": true
+        }
+      ]
+    },
+    {
+      "motion_key": "attack_g1",
+      "motion_name": "섬광 베기 공격 (Attack)",
+      "fps": 14,
+      "loop": false,
+      "status": "APPROVED",
+      "iterations_used": 3,
+      "asset_score": 96,
+      "animation_score": 94,
+      "approval_sealed": true,
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1",
+      "summary": "APPROVED (Apply Gate unlocked, 94.0/100). Iteration 3 cleanly resolves both blocking defects from iteration 2 and elevates the entire 8-frame '섬광 베기' (attack_g1) one-shot animation to production quality: (1) On the peak impact frame F03, the left-hand kite shield now stays 100% solid with its full dark outline, continuous gold rim, silver face, and distinct cyan crest cleanly separated from the outer cyan+gold slash arc; (2) the holy sword retains its consistent borderless glowing cyan-white dithered energy-blade rendering across all 8 frames with zero outline/material flicker; (3) foot grounding remains rock-solid at exact y=228 across F00-F07 with a tight, stable pivot path; and (4) the organic curved cape in F03-F04, lower recovery spark arc in F05, and full-body deceleration settle into exact Concept D idle stance in F06->F07 (delta 12.62) produce a smooth, weighty, punchy 14 FPS combat slash.",
+      "history": [
+        {
+          "iteration": 1,
+          "qc_passed": true,
+          "asset_score": 72,
+          "asset_approved": false,
+          "motion_passed": true,
+          "animation_score": 0,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 2,
+          "qc_passed": true,
+          "asset_score": 92,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 76,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 3,
+          "qc_passed": true,
+          "asset_score": 96,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 94,
+          "animation_approved": true,
+          "all_approved": true
+        }
+      ]
+    },
+    {
+      "motion_key": "guard_r",
+      "motion_name": "방패 수호·시전 (Guard)",
+      "fps": 12,
+      "loop": false,
+      "status": "APPROVED",
+      "iterations_used": 1,
+      "asset_score": 95,
+      "animation_score": 94,
+      "approval_sealed": true,
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\guard_r",
+      "summary": "APPROVED for Apply Gate. Real playback of `guard_r` (8 frames @ 12 FPS, 0.67s, loop=False) delivers a crisp, weighty, production-ready HD-2D pixel-art guard/cast motion faithful to `concept_d_pixel_hd2d.png`. Both boots stay rock-solid on the y=228px baseline across all 8 frames (max centroid jump 5.07px, mean 3.85px, zero frozen pairs, zero flicker frames, auto motion QC PASS). Anticipation (F00-F01) clearly lowers the paladin's center of gravity while pulling the kite shield center-front and raising the glowing cyan sword vertically; peak guard (F02-F04, peak coverage 36.25% at F03) illuminates the preserved cyan wing emblem while radiating a layered gold+cyan barrier arc and isometric floor rune ring; recovery (F05-F07) dissipates afterglow motes cleanly back into the exact idle combat stance. Armor, helm, shield outline, and emblem remain completely solid with zero morphing or noise. Non-blocking polish note: the fast sword release in F05 uses a slightly thin horizontal smear that works well at 12 FPS and settles smoothly through F06-F07.",
+      "history": [
+        {
+          "iteration": 1,
+          "qc_passed": true,
+          "asset_score": 95,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 94,
+          "animation_approved": true,
+          "all_approved": true
+        }
+      ]
+    }
+  ]
+}

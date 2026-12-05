@@ -118,11 +118,13 @@ def _fit_frame(
     frame_size: int,
     recenter: bool = False,
     safe_margin_ratio: float = 0.08,
+    pixel_art: bool = False,
 ) -> Image.Image:
     rgba = _ensure_rgba(frame)
+    resample = Image.Resampling.NEAREST if pixel_art else Image.Resampling.LANCZOS
     if not recenter:
         if rgba.size != (frame_size, frame_size):
-            rgba = rgba.resize((frame_size, frame_size), Image.Resampling.LANCZOS)
+            rgba = rgba.resize((frame_size, frame_size), resample)
         return rgba
 
     bbox = rgba.getbbox()
@@ -136,7 +138,7 @@ def _fit_frame(
     scale = min(usable / float(cw), usable / float(ch), 1.0)
     nw = max(1, int(round(cw * scale)))
     nh = max(1, int(round(ch * scale)))
-    resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
+    resized = cropped.resize((nw, nh), resample)
     ox = (frame_size - nw) // 2
     oy = (frame_size - nh) // 2
     canvas.paste(resized, (ox, oy), resized)
@@ -160,6 +162,7 @@ def _build_outputs(
     columns: int,
     fps: int,
     safe_margin_ratio: float = 0.06,
+    pixel_art: bool = False,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     frames_dir = out_dir / "frames"
@@ -194,10 +197,11 @@ def _build_outputs(
 
     margin_px = int(round(frame_size * safe_margin_ratio))
 
+    resample = Image.Resampling.NEAREST if pixel_art else Image.Resampling.LANCZOS
     for idx, frame in enumerate(frames):
         rgba = _ensure_rgba(frame)
         if rgba.size != (frame_size, frame_size):
-            rgba = rgba.resize((frame_size, frame_size), Image.Resampling.LANCZOS)
+            rgba = rgba.resize((frame_size, frame_size), resample)
         rgba.save(frames_dir / f"frame_{idx:02d}.png")
 
         col = idx % columns
@@ -793,11 +797,12 @@ def cmd_slice(args: argparse.Namespace) -> int:
         y1 = int(round((row + 1) * cell_h))
         cell = rgba.crop((x0, y0, x1, y1))
         if args.remove_bg:
-            cell = _flood_remove_background(cell, tolerance=args.bg_tolerance, feather=args.bg_feather)
-        cell = _fit_frame(cell, args.frame_size, recenter=args.recenter)
+            feather = 0 if args.pixel_art else args.bg_feather
+            cell = _flood_remove_background(cell, tolerance=args.bg_tolerance, feather=feather)
+        cell = _fit_frame(cell, args.frame_size, recenter=args.recenter, pixel_art=args.pixel_art)
         frames.append(cell)
 
-    result = _build_outputs(frames, Path(args.out_dir), args.frame_size, cols, args.fps)
+    result = _build_outputs(frames, Path(args.out_dir), args.frame_size, cols, args.fps, pixel_art=args.pixel_art)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -815,11 +820,12 @@ def cmd_pack(args: argparse.Namespace) -> int:
     for p in paths:
         img = _ensure_rgba(Image.open(p))
         if args.remove_bg:
-            img = _flood_remove_background(img, tolerance=args.bg_tolerance, feather=args.bg_feather)
-        img = _fit_frame(img, args.frame_size, recenter=args.recenter)
+            feather = 0 if args.pixel_art else args.bg_feather
+            img = _flood_remove_background(img, tolerance=args.bg_tolerance, feather=feather)
+        img = _fit_frame(img, args.frame_size, recenter=args.recenter, pixel_art=args.pixel_art)
         frames.append(img)
 
-    result = _build_outputs(frames, out_dir, args.frame_size, args.columns, args.fps)
+    result = _build_outputs(frames, out_dir, args.frame_size, args.columns, args.fps, pixel_art=args.pixel_art)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -1005,6 +1011,7 @@ def main() -> int:
     p_slice.add_argument("--bg-tolerance", type=int, default=28)
     p_slice.add_argument("--bg-feather", type=int, default=12)
     p_slice.add_argument("--recenter", action="store_true")
+    p_slice.add_argument("--pixel-art", action="store_true", help="Use NEAREST resampling and crisp alpha edges")
     p_slice.set_defaults(func=cmd_slice)
 
     p_pack = sub.add_parser("pack", help="Pack frames/*.png into sheet.png, contact_sheet.png, preview.gif")
@@ -1017,6 +1024,7 @@ def main() -> int:
     p_pack.add_argument("--bg-tolerance", type=int, default=28)
     p_pack.add_argument("--bg-feather", type=int, default=12)
     p_pack.add_argument("--recenter", action="store_true")
+    p_pack.add_argument("--pixel-art", action="store_true", help="Use NEAREST resampling and crisp alpha edges")
     p_pack.set_defaults(func=cmd_pack)
 
     p_inspect = sub.add_parser("inspect", help="Run automated technical QC and write qc_report.json")

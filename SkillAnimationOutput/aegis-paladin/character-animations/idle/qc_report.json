@@ -1,0 +1,171 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle",
+  "expected": {
+    "frame_count": 8,
+    "frame_size": 256,
+    "columns": 4,
+    "rows": 2
+  },
+  "errors": [],
+  "warnings": [],
+  "frame_stats": [
+    {
+      "index": 0,
+      "file": "frame_00.png",
+      "coverage": 0.3193,
+      "bbox": [
+        24,
+        24,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.5,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": null
+    },
+    {
+      "index": 1,
+      "file": "frame_01.png",
+      "coverage": 0.3232,
+      "bbox": [
+        24,
+        24,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.5,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 8.237
+    },
+    {
+      "index": 2,
+      "file": "frame_02.png",
+      "coverage": 0.3308,
+      "bbox": [
+        20,
+        20,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.492,
+        0.484
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 9.55
+    },
+    {
+      "index": 3,
+      "file": "frame_03.png",
+      "coverage": 0.3315,
+      "bbox": [
+        20,
+        20,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.492,
+        0.484
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 9.016
+    },
+    {
+      "index": 4,
+      "file": "frame_04.png",
+      "coverage": 0.3413,
+      "bbox": [
+        20,
+        16,
+        236,
+        228
+      ],
+      "center_norm": [
+        0.5,
+        0.477
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 7.102
+    },
+    {
+      "index": 5,
+      "file": "frame_05.png",
+      "coverage": 0.3408,
+      "bbox": [
+        20,
+        16,
+        236,
+        228
+      ],
+      "center_norm": [
+        0.5,
+        0.477
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 9.33
+    },
+    {
+      "index": 6,
+      "file": "frame_06.png",
+      "coverage": 0.3345,
+      "bbox": [
+        24,
+        20,
+        236,
+        228
+      ],
+      "center_norm": [
+        0.508,
+        0.484
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 10.189
+    },
+    {
+      "index": 7,
+      "file": "frame_07.png",
+      "coverage": 0.3298,
+      "bbox": [
+        24,
+        20,
+        236,
+        228
+      ],
+      "center_norm": [
+        0.508,
+        0.484
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 7.718
+    }
+  ],
+  "manifest": {
+    "job_id": "job.aegis-paladin",
+    "job_slug": "aegis-paladin",
+    "skill_key": "idle",
+    "skill_name": "전투 대기 (Idle)",
+    "motion_key": "idle",
+    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+    "pixel_art": true,
+    "logical_size": 64,
+    "frame_size": 256,
+    "frame_count": 8,
+    "columns": 4,
+    "rows": 2,
+    "fps": 8,
+    "loop": true,
+    "pivot": [
+      0.5,
+      0.85
+    ],
+    "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임(8 FPS, 1.00s) 3/4 쿼터뷰 HD-2D 픽셀아트 전투 대기 루프(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). 양발은 지면 기준선(y≈86%)에 단단히 고정하고, F0-F3 숨을 들이마시며 상체·어깨·투구·황금 깃털·금장 카이트 대방패가 1~2 논리 픽셀 부드럽게 상승(1프레임 지연 팔로스루) 및 망토 끝단이 뒤로 물결치듯 살랑이며, F4-F7 원위치로 자연스럽게 하강해 F7->F0 매끄럽게 순환. 오른손 하늘빛 에너지 성검의 다이아몬드 플라즈마와 상승 픽셀 스파크, 가슴 시안 코어 및 방패 시안 문장이 호흡에 맞춰 은은하게 맥동."
+  }
+}

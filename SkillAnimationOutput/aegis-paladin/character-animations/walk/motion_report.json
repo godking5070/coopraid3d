@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk",
+  "frame_count": 8,
+  "fps": 10,
+  "duration_seconds": 0.8,
+  "peak_coverage_frame": 2,
+  "peak_coverage": 0.3196,
+  "end_dissipation_ratio": 0.991,
+  "max_motion_delta": 18.339,
+  "pair_motion_deltas": [
+    14.357,
+    15.492,
+    18.339,
+    16.441,
+    16.07,
+    17.04,
+    16.289
+  ],
+  "max_centroid_jump_px": 4.13,
+  "mean_centroid_jump_px": 2.82,
+  "frozen_pairs": [],
+  "flicker_frames": [],
+  "motion_diagnostics": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk\\motion_diagnostics.png",
+  "preview_gif": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk\\preview.gif",
+  "preview_mp4": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk\\preview.mp4",
+  "errors": [],
+  "warnings": []
+}

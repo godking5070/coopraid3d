@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "approved": true,
+  "requested_approved": true,
+  "qc_passed": true,
+  "motion_passed": true,
+  "reviewer_role": "Animation Reviewer AI (Character Motion)",
+  "reviewer_score": 94.0,
+  "reviewer_summary": "Iteration 2 of Aegis Paladin's 8-frame combat walk (`walk`, loop=True, 10 FPS, 0.80s) is APPROVED for the Apply Gate. Playback in `preview.mp4`/`preview.gif` and inspection of `motion_diagnostics.png`, `contact_sheet.png`, and individual frames F00–F07 confirm a fluid, weighty armored march faithful to `concept_d_pixel_hd2d.png`. All pair motion deltas are evenly balanced (14.36–18.34, plus verified seam F07->F00 = 14.11) with zero frozen pairs, zero flicker flags, and tight centroid stability (mean 2.82 px, max 4.13 px). The upper body follows an exact 2-logical-pixel vertical stride bob peaking on F02/F06, the kite shield exhibits natural 1-frame-delayed vertical follow-through, the glowing cyan sword swings in a clean counter-rhythm pendulum arc, and the navy-gold cape and plume ripple smoothly. Supporting feet lock solidly onto the y=228 baseline through contact and stance (F00–F02, F04–F06), with only a subtle 1-logical-pixel depth lift on push-off frames F03/F07 that reads naturally in 3/4 quarter-view playback.",
+  "sealed_at": "2026-12-05T11:38:30",
+  "file_hashes": {
+    "sheet.png": "4577936e4f950a5d398bdc8099c7dc959e8ae213e6b804348b64e5904559b267",
+    "manifest.json": "dbb6c8701f7644e1231f7b7d9965b2c7dfda1d72c5f7a57bcbf7cbea40f34eff",
+    "frames/frame_00.png": "e7c4e6919aee9fefc76d4eb0d4c63df2a0199500c6594aa99cf0d0619d840727",
+    "frames/frame_01.png": "9d234d06efd425a242e32d7b94e5ca92a566d10e8ffdf43317d85da96a42bc70",
+    "frames/frame_02.png": "4900b3abd9a0dbdaba78f71f03aafaa052cb5d4ef6b72b156a473045ad247773",
+    "frames/frame_03.png": "855691e3b17d9b5f48359e5b33cf416d36fe1bb470f8a48983454216114ead06",
+    "frames/frame_04.png": "c7f6f461f46563e257dbdbc0e7509e4371cbbe8c828e137a9110aaed62d1964b",
+    "frames/frame_05.png": "ec310ec2acc65e60155aa04c99e877726f15f037926c23423a2048993f94c559",
+    "frames/frame_06.png": "a4af1aa43c486cace6682bb7817e9d2b9fc1d4c44b8e63317a08b4149ecba9d8",
+    "frames/frame_07.png": "c396199d87d415a6bbc65318a8dce1eadfc706dd4d366ff83e705da5951e62fa"
+  }
+}

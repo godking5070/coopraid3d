@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle",
+  "frame_count": 8,
+  "fps": 8,
+  "duration_seconds": 1.0,
+  "peak_coverage_frame": 4,
+  "peak_coverage": 0.3413,
+  "end_dissipation_ratio": 0.966,
+  "max_motion_delta": 10.189,
+  "pair_motion_deltas": [
+    8.237,
+    9.55,
+    9.016,
+    7.102,
+    9.33,
+    10.189,
+    7.718
+  ],
+  "max_centroid_jump_px": 2.2,
+  "mean_centroid_jump_px": 1.83,
+  "frozen_pairs": [],
+  "flicker_frames": [],
+  "motion_diagnostics": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle\\motion_diagnostics.png",
+  "preview_gif": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle\\preview.gif",
+  "preview_mp4": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle\\preview.mp4",
+  "errors": [],
+  "warnings": []
+}

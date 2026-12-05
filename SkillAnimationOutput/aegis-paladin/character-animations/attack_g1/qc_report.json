@@ -1,0 +1,171 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1",
+  "expected": {
+    "frame_count": 8,
+    "frame_size": 256,
+    "columns": 4,
+    "rows": 2
+  },
+  "errors": [],
+  "warnings": [],
+  "frame_stats": [
+    {
+      "index": 0,
+      "file": "frame_00.png",
+      "coverage": 0.3118,
+      "bbox": [
+        12,
+        24,
+        228,
+        228
+      ],
+      "center_norm": [
+        0.469,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": null
+    },
+    {
+      "index": 1,
+      "file": "frame_01.png",
+      "coverage": 0.3206,
+      "bbox": [
+        24,
+        12,
+        224,
+        228
+      ],
+      "center_norm": [
+        0.484,
+        0.469
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 27.348
+    },
+    {
+      "index": 2,
+      "file": "frame_02.png",
+      "coverage": 0.3269,
+      "bbox": [
+        56,
+        12,
+        240,
+        228
+      ],
+      "center_norm": [
+        0.578,
+        0.469
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 36.696
+    },
+    {
+      "index": 3,
+      "file": "frame_03.png",
+      "coverage": 0.355,
+      "bbox": [
+        44,
+        12,
+        248,
+        228
+      ],
+      "center_norm": [
+        0.57,
+        0.469
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 31.75
+    },
+    {
+      "index": 4,
+      "file": "frame_04.png",
+      "coverage": 0.2981,
+      "bbox": [
+        68,
+        24,
+        248,
+        228
+      ],
+      "center_norm": [
+        0.617,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 26.29
+    },
+    {
+      "index": 5,
+      "file": "frame_05.png",
+      "coverage": 0.3113,
+      "bbox": [
+        56,
+        28,
+        244,
+        228
+      ],
+      "center_norm": [
+        0.586,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 21.307
+    },
+    {
+      "index": 6,
+      "file": "frame_06.png",
+      "coverage": 0.3135,
+      "bbox": [
+        32,
+        28,
+        244,
+        228
+      ],
+      "center_norm": [
+        0.539,
+        0.5
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 19.694
+    },
+    {
+      "index": 7,
+      "file": "frame_07.png",
+      "coverage": 0.3201,
+      "bbox": [
+        24,
+        24,
+        232,
+        228
+      ],
+      "center_norm": [
+        0.5,
+        0.492
+      ],
+      "touches_edge": false,
+      "diff_from_prev": 12.62
+    }
+  ],
+  "manifest": {
+    "job_id": "job.aegis-paladin",
+    "job_slug": "aegis-paladin",
+    "skill_key": "attack_g1",
+    "skill_name": "섬광 베기 공격 (Attack)",
+    "motion_key": "attack_g1",
+    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+    "pixel_art": true,
+    "logical_size": 64,
+    "frame_size": 256,
+    "frame_count": 8,
+    "columns": 4,
+    "rows": 2,
+    "fps": 14,
+    "loop": false,
+    "pivot": [
+      0.5,
+      0.85
+    ],
+    "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임 원샷(14 FPS, 0.57s) 3/4 쿼터뷰 HD-2D 픽셀아트 '섬광 베기' 검격 공격 모션(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). F0-F1: 양발 지면 기준선 고정, 상체를 뒤로 젖히며 오른손 하늘빛 에너지 성검을 어깨 뒤로 크게 당겨 모으고 황금·시안 충전 섬광 점화(왼손 금장 카이트 대방패 전방 균형 유지). F2-F4: 상체를 전방으로 강하게 회전·돌진하며 오른팔·건틀릿·황금 크로스가드로 무외곽 발광 다이아몬드-플라즈마 성검을 상단에서 우전방·하단으로 크게 휘둘러, 온전한 금장 카이트 대방패 외곽을 따라 폭발하는 하늘빛+순백+여명 황금 HD-2D 픽셀 참격 호(slash arc)와 임팩트 스파크 전개. F5-F7: 하단 회수 궤적 스파크와 외곽 픽셀 입자 분산, 유려한 곡선 망토·깃털·상체 복귀 팔로스루와 함께 자연스럽게 안 D 전투 대기 자세로 복귀."
+  }
+}

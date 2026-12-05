@@ -1,0 +1,21 @@
+{
+  "job_id": "job.aegis-paladin",
+  "job_slug": "aegis-paladin",
+  "skill_key": "guard_r",
+  "skill_name": "방패 수호·시전 (Guard)",
+  "motion_key": "guard_r",
+  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+  "pixel_art": true,
+  "logical_size": 64,
+  "frame_size": 256,
+  "frame_count": 8,
+  "columns": 4,
+  "rows": 2,
+  "fps": 12,
+  "loop": false,
+  "pivot": [
+    0.5,
+    0.85
+  ],
+  "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임 원샷(12 FPS, 0.67s) 3/4 쿼터뷰 HD-2D 픽셀아트 방패 수호·시전 모션(Q 불굴의 신념 · R 여명의 성채/거울 수호 공용, 64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). 양발은 지면 기준선(y=228px)에 단단히 고정하고, F0-F1: 무릎을 굽혀 무게중심을 낮추며 왼손 금장 카이트 대방패를 전방 중앙으로 단단히 끌어올리고 오른손 발광 시안 에너지 성검을 방패 뒤/옆으로 수직 거수. F2-F4: 대방패 중앙의 시안 날개 문장이 선명한 윤곽을 유지한 채 백색·하늘빛으로 강하게 발광하며 온전한 방패 외곽 바깥으로 황금빛+하늘빛 HD-2D 픽셀 수호 결계 파동(shield aura pulse)과 바닥 아이소메트릭 룬 반짝임이 방사형으로 전개. F5-F7: 결계 파동이 황금·하늘빛 잔광 픽셀로 흩어지며 유려한 곡선 망토·깃털·성검·방패가 매끄럽게 안 D 기본 대기 자세로 복귀."
+}

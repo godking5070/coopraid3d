@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "out_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1",
+  "frame_count": 8,
+  "fps": 14,
+  "duration_seconds": 0.571,
+  "peak_coverage_frame": 3,
+  "peak_coverage": 0.355,
+  "end_dissipation_ratio": 0.902,
+  "max_motion_delta": 36.696,
+  "pair_motion_deltas": [
+    27.348,
+    36.696,
+    31.75,
+    26.29,
+    21.307,
+    19.694,
+    12.62
+  ],
+  "max_centroid_jump_px": 17.19,
+  "mean_centroid_jump_px": 9.51,
+  "frozen_pairs": [],
+  "flicker_frames": [],
+  "motion_diagnostics": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1\\motion_diagnostics.png",
+  "preview_gif": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1\\preview.gif",
+  "preview_mp4": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1\\preview.mp4",
+  "errors": [],
+  "warnings": []
+}
