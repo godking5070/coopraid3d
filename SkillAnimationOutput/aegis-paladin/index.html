@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astella — 이지스 팔라딘 (수호기사) 통합 2D 애니메이션 뷰어</title>
+<style>
+  :root {
+    --bg: #0c1018;
+    --panel: #151b27;
+    --panel-2: #1b2333;
+    --border: #2a354b;
+    --text: #e9eff8;
+    --muted: #93a4bf;
+    --gold: #f5ca6e;
+    --cyan: #61d4ff;
+    --ok: #3ddc97;
+    --danger: #ff5c6c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px 24px 64px;
+  }
+  .wrap { max-width: 1520px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 22px; color: var(--gold); letter-spacing: -0.2px; }
+  h2 {
+    margin: 26px 0 12px;
+    font-size: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .pill {
+    font-size: 11px;
+    color: var(--gold);
+    border: 1px solid rgba(245, 202, 110, 0.4);
+    background: rgba(245, 202, 110, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .toolbar {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(21, 27, 39, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .toolbar label {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+  button, select {
+    background: #222c40;
+    color: var(--text);
+    border: 1px solid #3a4966;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--gold); }
+  button.active {
+    background: #2f4364;
+    border-color: var(--cyan);
+    color: #fff;
+    font-weight: 600;
+  }
+  .tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Reference Strip */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .ref-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ref-title { font-size: 13.5px; font-weight: 700; color: var(--gold); }
+  .ref-img-box {
+    height: 240px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #141925;
+  }
+  .ref-img-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  /* Combined Arena Simulator */
+  .sim-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 860px) { .sim-panel { grid-template-columns: 1fr; } }
+  .sim-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 360px;
+    margin: 0 auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sim-stage img {
+    position: absolute;
+    width: 256px;
+    height: 256px;
+    pointer-events: none;
+  }
+  .sim-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sim-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Cards Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-key {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: var(--cyan);
+    background: rgba(97, 212, 255, 0.12);
+    padding: 2px 6px;
+    border-radius: 5px;
+    margin-right: 6px;
+  }
+  .badge {
+    background: rgba(61, 220, 151, 0.14);
+    color: var(--ok);
+    border: 1px solid rgba(61, 220, 151, 0.45);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stage img {
+    width: 256px;
+    height: 256px;
+    pointer-events: none;
+    transition: transform 0.08s ease;
+  }
+
+  /* Backgrounds */
+  .bg-arena {
+    background:
+      radial-gradient(circle at center, rgba(66, 82, 114, 0.34) 0%, rgba(19, 24, 34, 0.98) 72%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 28px),
+      #141924;
+  }
+  .bg-telegraph {
+    background:
+      radial-gradient(circle at center, rgba(235, 58, 72, 0.38) 0%, rgba(190, 32, 48, 0.28) 54%, rgba(255, 92, 108, 0.72) 56%, rgba(20, 24, 34, 0.96) 59%),
+      #141924;
+  }
+  .bg-checker {
+    background-image:
+      linear-gradient(45deg, #2a313e 25%, transparent 25%),
+      linear-gradient(-45deg, #2a313e 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2a313e 75%),
+      linear-gradient(-45deg, transparent 75%, #2a313e 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: #1c212b;
+  }
+  .bg-black { background: #000; }
+  .bg-light { background: #dbe3ee; }
+
+  .crosshair {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .show-crosshair .crosshair { display: block; }
+  .crosshair::before, .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(245, 202, 110, 0.35);
+  }
+  .crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .crosshair::after { top: 88%; left: 0; right: 0; height: 1px; }
+
+  .hud {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background: rgba(11, 14, 21, 0.82);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--gold);
+  }
+  .scrub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scrub input[type="range"] { flex: 1; }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .meta-row strong { color: var(--text); }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .links a {
+    font-size: 11.5px;
+    color: var(--cyan);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: #101520;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .links a:hover { border-color: var(--cyan); }
+  details {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 8px;
+  }
+  details summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--muted);
+    user-select: none;
+  }
+  details img {
+    margin-top: 8px;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Astella — 이지스 팔라딘 (수호기사) 통합 2D 애니메이션 뷰어</h1>
+      <div class="sub">실제 원화(`01_guardian.png`) 기반 4안 HD-2D 픽셀아트(128→256px) 캐릭터 본체 4종 + 스킬 VFX 3종 · 전체 7/7 최종 승인 & SHA-256 봉인 완료</div>
+    </div>
+    <div class="tabs">
+      <button class="active" data-tab="all">전체 보기</button>
+      <button data-tab="char">캐릭터 본체 (4)</button>
+      <button data-tab="vfx">스킬 VFX (3)</button>
+      <button data-tab="sim">합성 시뮬레이터</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="btnPlay" class="active">일시정지</button>
+    <button id="btnPrev">◀ 이전 프레임</button>
+    <button id="btnNext">다음 프레임 ▶</button>
+    <div class="sep"></div>
+    <label>속도 배율:
+      <input id="speedSlider" type="range" min="0.25" max="2" step="0.25" value="1" />
+      <span id="speedVal">1.00x</span>
+    </label>
+    <label>확대:
+      <select id="zoomSel">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x (256px)</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+      </select>
+    </label>
+    <label>배경:
+      <select id="bgSel">
+        <option value="bg-arena" selected>레이드 바닥</option>
+        <option value="bg-telegraph">붉은 보스 장판 (시인성)</option>
+        <option value="bg-checker">체커보드 (알파 확인)</option>
+        <option value="bg-black">검정</option>
+        <option value="bg-light">밝은 배경</option>
+      </select>
+    </label>
+    <label><input id="chkCross" type="checkbox" checked /> 중심/접지선</label>
+  </div>
+
+  <!-- Section 0: Reference Comparison -->
+  <section id="secRef">
+    <h2>확정 캐릭터 기준 시안 (원화 → HD-2D 픽셀아트) <span class="pill">01_guardian.png</span></h2>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <div class="ref-title">1. 실제 원화 (01_guardian.png)</div>
+        <div class="ref-img-box"><img src="./character-concepts/01_guardian_canonical_ref.png" alt="실제 원화" /></div>
+        <div class="sub">긴 웨이브 백은발 · 좌측 네이비/골드 별 리본 · 화이트/골드 직검 & 딥 네이비 황금 날개 대방패</div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-title">2. 확정 HD-2D 픽셀아트 기준 시안 (4안)</div>
+        <div class="ref-img-box"><img src="./character-concepts/concept_d_aegis_canonical_hd2d.png" alt="HD-2D 기준 시안" /></div>
+        <div class="sub">실제 원화를 1:1 충실히 변환한 모던 HD-2D 픽셀아트 기준본</div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-title">3. 인게임 투명 RGBA 마스터 (128→256px)</div>
+        <div class="ref-img-box bg-checker"><img class="pixelated" src="./character-concepts/concept_d_aegis_canonical_hd2d_256_rgba.png" alt="RGBA 마스터" /></div>
+        <div class="sub">100% 투명 배경 · NEAREST 업스케일 · 모든 모션의 기준 피벗 마스터</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Character Body Animations -->
+  <section id="secChar">
+    <h2>캐릭터 본체 애니메이션 (4종) <span class="pill">4/4 APPROVED · HD-2D Pixel Art</span></h2>
+    <div class="grid" id="charGrid"></div>
+  </section>
+
+  <!-- Section 2: Skill VFX Animations -->
+  <section id="secVfx">
+    <h2>스킬 이펙트(VFX) 애니메이션 (3종) <span class="pill">3/3 APPROVED · Top-Down VFX</span></h2>
+    <div class="grid" id="vfxGrid"></div>
+  </section>
+
+  <!-- Section 3: Combined Arena Preview -->
+  <section id="secSim">
+    <h2>캐릭터 + 스킬 VFX 합성 미리보기 <span class="pill">레이드 바닥 테스트</span></h2>
+    <div class="sim-panel">
+      <div id="simStage" class="sim-stage bg-arena show-crosshair">
+        <img id="simVfxBack" alt="VFX Back" style="display:none;" />
+        <img id="simChar" class="pixelated" src="./character-animations/idle/frames/frame_00.png" alt="Character" />
+        <img id="simVfxFront" alt="VFX Front" style="display:none;" />
+        <div class="crosshair"></div>
+        <div class="hud" id="simHud">F00</div>
+      </div>
+      <div class="sim-controls">
+        <div class="sub">캐릭터 본체 모션과 스킬 이펙트를 같은 레이드 바닥(또는 붉은 보스 장판) 위에서 겹쳐 시인성을 확인합니다.</div>
+        <div class="sim-row">
+          <label>캐릭터 모션:
+            <select id="simCharSel">
+              <option value="idle">idle — 전투 대기</option>
+              <option value="walk">walk — 전투 이동</option>
+              <option value="attack_g1" selected>attack_g1 — 섬광 베기 공격</option>
+              <option value="guard_r">guard_r — 방패 수호·시전</option>
+            </select>
+          </label>
+          <label>스킬 VFX 오버레이:
+            <select id="simVfxSel">
+              <option value="none">없음 (캐릭터만)</option>
+              <option value="g1" selected>g1 — 섬광 베기 참격 (전면)</option>
+              <option value="r_bulwark">r_bulwark — 여명의 성채 문양 (바닥)</option>
+              <option value="v">v — 첫 번째 아침의 성역 (바닥/광역)</option>
+            </select>
+          </label>
+        </div>
+        <div class="sim-row">
+          <button id="presetG1">프리셋: 섬광 베기 (attack_g1 + g1)</button>
+          <button id="presetBulwark">프리셋: 여명의 성채 (guard_r + r_bulwark)</button>
+          <button id="presetUlt">프리셋: 궁극기 성역 (guard_r + v)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CHAR_ITEMS = [
+  {
+    id: "idle",
+    name: "전투 대기 (Idle)",
+    desc: "8 FPS 루프 · 호흡, 백은발·리본·코트 테일 살랑임, 두 발 고정",
+    basePath: "./character-animations/idle",
+    fps: 8,
+    frames: 8,
+    pixelArt: true,
+    assetScore: 96,
+    motionScore: 96,
+    iters: 2
+  },
+  {
+    id: "walk",
+    name: "전투 이동 (Walk)",
+    desc: "10 FPS 루프 · 좌우 교대 보행, 대방패 안정 유지, 머리카락·코트 흔들림",
+    basePath: "./character-animations/walk",
+    fps: 10,
+    frames: 8,
+    pixelArt: true,
+    assetScore: 98,
+    motionScore: 94,
+    iters: 2
+  },
+  {
+    id: "attack_g1",
+    name: "섬광 베기 공격 (Attack)",
+    desc: "14 FPS 원샷 · 직검 치켜들기 → 여명의 황금빛 초승달 베기 → 복귀",
+    basePath: "./character-animations/attack_g1",
+    fps: 14,
+    frames: 8,
+    pixelArt: true,
+    assetScore: 92,
+    motionScore: 94,
+    iters: 2
+  },
+  {
+    id: "guard_r",
+    name: "방패 수호·시전 (Guard)",
+    desc: "12 FPS 원샷 · 대방패 전방 거수 → 황금빛 수호 결계·바닥 룬 확산 → 복귀",
+    basePath: "./character-animations/guard_r",
+    fps: 12,
+    frames: 8,
+    pixelArt: true,
+    assetScore: 98,
+    motionScore: 96,
+    iters: 3
+  }
+];
+
+const VFX_ITEMS = [
+  {
+    id: "g1",
+    name: "섬광 베기 (VFX)",
+    desc: "18 FPS · 근접 3m 전방 백금·황금빛 검격 슬래시 호",
+    basePath: "./g1",
+    fps: 18,
+    frames: 8,
+    pixelArt: false,
+    assetScore: 97,
+    motionScore: 96,
+    iters: 3
+  },
+  {
+    id: "r_bulwark",
+    name: "여명의 성채 (VFX)",
+    desc: "12 FPS · 지상 반경 2m 수호 문양 장판 + 결계 링",
+    basePath: "./r_bulwark",
+    fps: 12,
+    frames: 8,
+    pixelArt: false,
+    assetScore: 96,
+    motionScore: 96,
+    iters: 1
+  },
+  {
+    id: "v",
+    name: "첫 번째 아침의 성역 (VFX)",
+    desc: "12 FPS · 궁극기 성광 빛기둥 + 30m 파티 보호막 확산",
+    basePath: "./v",
+    fps: 12,
+    frames: 8,
+    pixelArt: false,
+    assetScore: 94,
+    motionScore: 95,
+    iters: 1
+  }
+];
+
+const globalState = {
+  playing: true,
+  speed: 1.0,
+  zoom: 1.0,
+  bg: "bg-arena",
+  crosshair: true
+};
+
+const players = [];
+
+function preloadUrls(basePath, count) {
+  const urls = [];
+  for (let i = 0; i < count; i++) {
+    const u = `${basePath}/frames/frame_${String(i).padStart(2, "0")}.png`;
+    urls.push(u);
+    const im = new Image();
+    im.src = u;
+  }
+  return urls;
+}
+
+function buildCards(items, container) {
+  for (const item of items) {
+    const urls = preloadUrls(item.basePath, item.frames);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-key">${item.id}</span>${item.name}</div>
+          <div class="sub">${item.desc}</div>
+        </div>
+        <span class="badge">APPROVED</span>
+      </div>
+      <div class="stage bg-arena show-crosshair">
+        <img class="${item.pixelArt ? "pixelated" : ""}" src="${urls[0]}" alt="${item.name}" />
+        <div class="crosshair"></div>
+        <div class="hud">F00 / 07 · ${item.fps} FPS</div>
+      </div>
+      <div class="scrub">
+        <input type="range" min="0" max="${item.frames - 1}" value="0" />
+      </div>
+      <div class="meta-row">
+        <span>리소스: <strong>${item.assetScore}</strong></span>
+        <span>동작: <strong>${item.motionScore}</strong></span>
+        <span>반복: <strong>${item.iters}회</strong></span>
+        <span>봉인: <strong>SHA-256</strong></span>
+      </div>
+      <div class="links">
+        <a href="${item.basePath}/preview.gif" target="_blank">GIF</a>
+        <a href="${item.basePath}/preview.mp4" target="_blank">MP4</a>
+        <a href="${item.basePath}/sheet.png" target="_blank">시트(RGBA)</a>
+        <a href="${item.basePath}/contact_sheet.png" target="_blank">컨택트</a>
+        <a href="${item.basePath}/motion_diagnostics.png" target="_blank">모션 진단표</a>
+      </div>
+      <details>
+        <summary>모션 진단표 / 원본 시트 펼치기</summary>
+        <a href="${item.basePath}/motion_diagnostics.png" target="_blank">
+          <img src="${item.basePath}/motion_diagnostics.png" alt="${item.id} diagnostics" />
+        </a>
+        <a href="${item.basePath}/sheet.png" target="_blank">
+          <img class="bg-checker ${item.pixelArt ? "pixelated" : ""}" src="${item.basePath}/sheet.png" alt="${item.id} sheet" />
+        </a>
+      </details>
+    `;
+    container.appendChild(card);
+
+    const stage = card.querySelector(".stage");
+    const img = stage.querySelector("img");
+    const hud = stage.querySelector(".hud");
+    const slider = card.querySelector('input[type="range"]');
+
+    const player = {
+      item, urls, stage, img, hud, slider,
+      frame: 0,
+      lastTick: performance.now(),
+      setFrame(f) {
+        this.frame = ((f % item.frames) + item.frames) % item.frames;
+        this.img.src = this.urls[this.frame];
+        this.slider.value = String(this.frame);
+        const effFps = item.fps * globalState.speed;
+        this.hud.textContent = `F${String(this.frame).padStart(2, "0")} / ${String(item.frames - 1).padStart(2, "0")} · ${effFps.toFixed(1)} FPS`;
+      }
+    };
+
+    slider.addEventListener("input", () => {
+      globalState.playing = false;
+      updatePlayBtn();
+      player.setFrame(Number(slider.value));
+    });
+
+    players.push(player);
+  }
+}
+
+buildCards(CHAR_ITEMS, document.getElementById("charGrid"));
+buildCards(VFX_ITEMS, document.getElementById("vfxGrid"));
+
+// Combined Simulator
+const simStage = document.getElementById("simStage");
+const simCharImg = document.getElementById("simChar");
+const simVfxBack = document.getElementById("simVfxBack");
+const simVfxFront = document.getElementById("simVfxFront");
+const simHud = document.getElementById("simHud");
+const simCharSel = document.getElementById("simCharSel");
+const simVfxSel = document.getElementById("simVfxSel");
+
+const simUrls = {
+  char: Object.fromEntries(CHAR_ITEMS.map(x => [x.id, preloadUrls(x.basePath, x.frames)])),
+  vfx: Object.fromEntries(VFX_ITEMS.map(x => [x.id, preloadUrls(x.basePath, x.frames)]))
+};
+const simState = { frame: 0, lastTick: performance.now() };
+
+function updateSim(frameIdx) {
+  simState.frame = ((frameIdx % 8) + 8) % 8;
+  const ck = simCharSel.value;
+  const vk = simVfxSel.value;
+  simCharImg.src = simUrls.char[ck][simState.frame];
+  simCharImg.style.transform = `scale(${globalState.zoom})`;
+
+  if (vk === "none") {
+    simVfxBack.style.display = "none";
+    simVfxFront.style.display = "none";
+  } else if (vk === "g1") {
+    simVfxBack.style.display = "none";
+    simVfxFront.style.display = "block";
+    simVfxFront.src = simUrls.vfx[vk][simState.frame];
+    simVfxFront.style.transform = `scale(${globalState.zoom})`;
+  } else {
+    simVfxFront.style.display = "none";
+    simVfxBack.style.display = "block";
+    simVfxBack.src = simUrls.vfx[vk][simState.frame];
+    simVfxBack.style.transform = `scale(${globalState.zoom * 1.15}) translateY(14px)`;
+  }
+  simHud.textContent = `SIM F${String(simState.frame).padStart(2, "0")} / 07 · ${ck}${vk === "none" ? "" : " + " + vk}`;
+}
+
+simCharSel.addEventListener("change", () => updateSim(0));
+simVfxSel.addEventListener("change", () => updateSim(0));
+document.getElementById("presetG1").addEventListener("click", () => {
+  simCharSel.value = "attack_g1"; simVfxSel.value = "g1"; updateSim(0);
+});
+document.getElementById("presetBulwark").addEventListener("click", () => {
+  simCharSel.value = "guard_r"; simVfxSel.value = "r_bulwark"; updateSim(0);
+});
+document.getElementById("presetUlt").addEventListener("click", () => {
+  simCharSel.value = "guard_r"; simVfxSel.value = "v"; updateSim(0);
+});
+
+// Toolbar Controls
+const btnPlay = document.getElementById("btnPlay");
+function updatePlayBtn() {
+  btnPlay.textContent = globalState.playing ? "일시정지" : "재생";
+  btnPlay.classList.toggle("active", globalState.playing);
+}
+btnPlay.addEventListener("click", () => {
+  globalState.playing = !globalState.playing;
+  const now = performance.now();
+  for (const p of players) p.lastTick = now;
+  simState.lastTick = now;
+  updatePlayBtn();
+});
+document.getElementById("btnPrev").addEventListener("click", () => {
+  globalState.playing = false; updatePlayBtn();
+  for (const p of players) p.setFrame(p.frame - 1);
+  updateSim(simState.frame - 1);
+});
+document.getElementById("btnNext").addEventListener("click", () => {
+  globalState.playing = false; updatePlayBtn();
+  for (const p of players) p.setFrame(p.frame + 1);
+  updateSim(simState.frame + 1);
+});
+
+const speedSlider = document.getElementById("speedSlider");
+const speedVal = document.getElementById("speedVal");
+speedSlider.addEventListener("input", () => {
+  globalState.speed = Number(speedSlider.value);
+  speedVal.textContent = `${globalState.speed.toFixed(2)}x`;
+  for (const p of players) p.setFrame(p.frame);
+});
+
+document.getElementById("zoomSel").addEventListener("change", (e) => {
+  globalState.zoom = Number(e.target.value);
+  for (const p of players) p.img.style.transform = `scale(${globalState.zoom})`;
+  updateSim(simState.frame);
+});
+
+document.getElementById("bgSel").addEventListener("change", (e) => {
+  globalState.bg = e.target.value;
+  for (const el of [...players.map(p => p.stage), simStage]) {
+    el.classList.remove("bg-arena", "bg-telegraph", "bg-checker", "bg-black", "bg-light");
+    el.classList.add(globalState.bg);
+  }
+});
+
+document.getElementById("chkCross").addEventListener("change", (e) => {
+  globalState.crosshair = e.target.checked;
+  for (const el of [...players.map(p => p.stage), simStage]) {
+    el.classList.toggle("show-crosshair", globalState.crosshair);
+  }
+});
+
+// Tabs
+const secRef = document.getElementById("secRef");
+const secChar = document.getElementById("secChar");
+const secVfx = document.getElementById("secVfx");
+const secSim = document.getElementById("secSim");
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    secRef.classList.toggle("hidden", tab !== "all" && tab !== "char");
+    secChar.classList.toggle("hidden", tab !== "all" && tab !== "char");
+    secVfx.classList.toggle("hidden", tab !== "all" && tab !== "vfx");
+    secSim.classList.toggle("hidden", tab !== "all" && tab !== "sim");
+  });
+});
+
+function tick(now) {
+  if (globalState.playing) {
+    for (const p of players) {
+      const interval = 1000 / Math.max(1, p.item.fps * globalState.speed);
+      if (now - p.lastTick >= interval) {
+        p.lastTick = now;
+        p.setFrame(p.frame + 1);
+      }
+    }
+    const simInterval = 1000 / Math.max(1, 12 * globalState.speed);
+    if (now - simState.lastTick >= simInterval) {
+      simState.lastTick = now;
+      updateSim(simState.frame + 1);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+for (const p of players) p.setFrame(0);
+updateSim(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
