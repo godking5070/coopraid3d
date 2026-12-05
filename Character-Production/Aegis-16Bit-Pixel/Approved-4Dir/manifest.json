@@ -7,9 +7,9 @@
   },
   "selection": {
     "south": "Aegis_16Bit_South_Idle.png",
-    "east": "E1",
-    "north": "N5",
-    "west": "W5"
+    "east": "Aegis_16Bit_East_Idle.png (upright, right-hand sword near / left-arm shield far)",
+    "north": "N5 (forward up-right sword)",
+    "west": "Aegis_16Bit_West_Idle.png (upright, left-arm shield & ribbon near / right-hand sword far)"
   },
   "unityImport": {
     "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
@@ -38,7 +38,7 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "b35ae30eeb3fe17f2fba4e5e5664d69faf9513b50bf690ebcf6465d0d7b6df3a"
+    "sheetSha256": "9baa0938fe764a7ff43dcaed9c113fef68d5790571df7b2a23492b48b502ab7d"
   },
   "directions": [
     {
@@ -52,12 +52,12 @@
     },
     {
       "key": "east",
-      "id": "EAST (E1)",
-      "label": "오른쪽 (EAST · E1)",
-      "tag": "확정 우측 · 폭 -6px / 높이 1:1 슬림 보정",
+      "id": "EAST",
+      "label": "오른쪽 (EAST · 직립)",
+      "tag": "직립 대기 · 오른손 검(근경) / 왼팔 방패(원경)",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "77201202961568d496c26b2df1ddaabd7f3f8b05a63a0e1c05ac5a7cbc9d259d"
+      "sha256": "7835fb966c1b3b56160d6201c7ccde62442b338b6b03c317dd325e7779f10aa5"
     },
     {
       "key": "north",
@@ -70,12 +70,12 @@
     },
     {
       "key": "west",
-      "id": "WEST (W5)",
-      "label": "왼쪽 (WEST · W5)",
-      "tag": "확정 좌측 · 폭 -6px / E1 대칭 슬림 보정",
+      "id": "WEST",
+      "label": "왼쪽 (WEST · 직립)",
+      "tag": "직립 대기 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "9e7d4b98f2a16553419e2afd3c9dae39b7881c973d44b2e24454f518cf50432e"
+      "sha256": "8701a6808ec513521c9f12b183a6601a2f790811097cc8d1437dcf48408fafe5"
     }
   ]
 }

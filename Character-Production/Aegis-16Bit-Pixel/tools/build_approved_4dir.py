@@ -23,13 +23,13 @@ APPROVED = [
     },
     {
         "key": "east",
-        "id": "EAST (E1)",
-        "label": "오른쪽 (EAST · E1)",
-        "tag": "확정 우측 · 폭 -6px / 높이 1:1 슬림 보정",
-        "source": ROOT / "East-5Variations" / "Native-80px" / "Aegis_16Bit_East_E1.png",
+        "id": "EAST",
+        "label": "오른쪽 (EAST · 직립)",
+        "tag": "직립 대기 · 오른손 검(근경) / 왼팔 방패(원경)",
+        "source": ROOT / "Native-80px" / "Aegis_16Bit_East_Idle.png",
         "filename": "Aegis_16Bit_East.png",
-        "shift": (0, 0),
-        "slim": True,
+        "shift": (-3, 0),
+        "slim": False,
     },
     {
         "key": "north",
@@ -44,13 +44,13 @@ APPROVED = [
     },
     {
         "key": "west",
-        "id": "WEST (W5)",
-        "label": "왼쪽 (WEST · W5)",
-        "tag": "확정 좌측 · 폭 -6px / E1 대칭 슬림 보정",
-        "source": ROOT / "West-5Variations" / "Native-80px" / "Aegis_16Bit_West_W5.png",
+        "id": "WEST",
+        "label": "왼쪽 (WEST · 직립)",
+        "tag": "직립 대기 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
+        "source": ROOT / "Native-80px" / "Aegis_16Bit_West_Idle.png",
         "filename": "Aegis_16Bit_West.png",
-        "shift": (0, 0),
-        "slim": True,
+        "shift": (3, 0),
+        "slim": False,
     },
 ]
 
@@ -327,8 +327,8 @@ def build_approved_sheet(sprites: list, out_path: Path):
     f_small = load_font(16, bold=True)
     f_badge = load_font(14, bold=True)
 
-    draw.text((44, 28), "ASTELLA · 이지스(Aegis) 클래식 16비트 도트 — 확정 4방향 한눈에 보기 (SOUTH · E1 · N5 · W5)", fill=(244, 240, 228, 255), font=f_title)
-    draw.text((44, 74), "네이티브 80×80 1× 무손실 정사각 픽셀 · 45°~50° 하이앵글 탑다운 · 카메라 미주시 · 발 피벗 y=74px (Unity 0.5, 0.075) 통일", fill=(168, 182, 210, 255), font=f_sub)
+    draw.text((44, 28), "ASTELLA · 이지스(Aegis) 클래식 16비트 도트 — 4방향 한눈에 보기 (직립 · 오른손 검 / 왼팔 방패 정합)", fill=(244, 240, 228, 255), font=f_title)
+    draw.text((44, 74), "네이티브 80×80 1× 무손실 정사각 픽셀 · 45°~50° 하이앵글 탑다운 · 직립 대기 · 발 피벗 y=74px (Unity 0.5, 0.075) 통일", fill=(168, 182, 210, 255), font=f_sub)
 
     # Row 1: 4 big showcase cards (4x = 320px)
     margin_x = 44
@@ -389,9 +389,9 @@ def build_approved_sheet(sprites: list, out_path: Path):
     draw.line([(ccx, ccy - 120), (ccx, ccy + 120)], fill=(54, 68, 102, 130), width=1)
 
     compass_positions = [
-        ("north", ccx, ccy - 110, "N5"),
-        ("west", ccx - 144, ccy + 2, "W5"),
-        ("east", ccx + 144, ccy + 2, "E1"),
+        ("north", ccx, ccy - 110, "NORTH"),
+        ("west", ccx - 144, ccy + 2, "WEST"),
+        ("east", ccx + 144, ccy + 2, "EAST"),
         ("south", ccx, ccy + 112, "SOUTH"),
     ]
     for key, px, py, lbl in compass_positions:
@@ -439,7 +439,7 @@ def build_approved_html(approved_entries: list, out_path: Path):
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Astella · 이지스(Aegis) 확정 4방향 (SOUTH · E1 · N5 · W5)</title>
+<title>Astella · 이지스(Aegis) 4방향 뷰어 (직립 · 좌우 3D 손 정합)</title>
 <style>
   :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }}
   * {{ box-sizing:border-box; }}
@@ -498,7 +498,7 @@ def build_approved_html(approved_entries: list, out_path: Path):
 </head>
 <body>
 <header>
-  <h1>ASTELLA · 이지스(Aegis) 확정 4방향 한눈에 보기 (SOUTH · E1 · N5 · W5)</h1>
+  <h1>ASTELLA · 이지스(Aegis) 4방향 한눈에 보기 (직립 · 오른손 검 / 왼팔 방패 정합)</h1>
   <div class="sub">클래식 16비트 콤팩트 도트 · 네이티브 80×80 RGBA (인라인 내장) · 45°~50° 하이앵글 탑다운 · Unity 4×1 시트 준비 완료</div>
 </header>
 
@@ -546,8 +546,8 @@ def build_approved_html(approved_entries: list, out_path: Path):
       <button id="spinBtn" class="active">자동 360° 회전: ON</button>
     </div>
     <div class="dir-pad">
-      <div></div><button data-dir="north">▲ 위 (N5)</button><div></div>
-      <button data-dir="west">◀ 왼 (W5)</button><button data-dir="south">▼ 앞 (S)</button><button data-dir="east">▶ 오 (E1)</button>
+      <div></div><button data-dir="north">▲ 위 (N)</button><div></div>
+      <button data-dir="west">◀ 왼 (W)</button><button data-dir="south">▼ 앞 (S)</button><button data-dir="east">▶ 오 (E)</button>
     </div>
   </div>
 </div>
@@ -713,9 +713,9 @@ def main():
         },
         "selection": {
             "south": "Aegis_16Bit_South_Idle.png",
-            "east": "E1",
-            "north": "N5",
-            "west": "W5",
+            "east": "Aegis_16Bit_East_Idle.png (upright, right-hand sword near / left-arm shield far)",
+            "north": "N5 (forward up-right sword)",
+            "west": "Aegis_16Bit_West_Idle.png (upright, left-arm shield & ribbon near / right-hand sword far)",
         },
         "unityImport": {
             "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
