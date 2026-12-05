@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "character": {
+    "id": "job.aegis-paladin",
+    "name": "이지스 (01_수호기사)",
+    "build": "Rebuilt v2 (LEARN skill & AGENTS.md Rule 13 native pipeline)"
+  },
+  "unityImport": {
+    "sheet": "Native-80px/Aegis_16Bit_v2_4Dir_Sheet.png",
+    "sheetSizePx": [
+      320,
+      80
+    ],
+    "gridCellSizePx": [
+      80,
+      80
+    ],
+    "order": [
+      "south",
+      "east",
+      "north",
+      "west"
+    ],
+    "pivotTopLeftPx": [
+      40,
+      74
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.075
+    ],
+    "filterMode": "Point (no filter)",
+    "compression": "None",
+    "pixelsPerUnitRecommended": 64,
+    "sheetSha256": "fe790343d5bfd7488aa1025f694fc72faee9f88eed2952c229b9679d52c5f50a"
+  },
+  "directions": [
+    {
+      "key": "south",
+      "id": "v2 SOUTH",
+      "label": "정면 (SOUTH · 아래)",
+      "native": "Native-80px/Aegis_16Bit_v2_South.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_v2_South_6x.png",
+      "sha256": "e9525a22633acd6aee675ffd029146c874136f77c241512f052f32e00855ca81",
+      "hairTopY": 10,
+      "bootBottomY": 74,
+      "domeMidX": 39.5,
+      "bootMidX": 39.5,
+      "w20": 41,
+      "w28": 45,
+      "w40": 57,
+      "w56": 53
+    },
+    {
+      "key": "east",
+      "id": "v2 EAST",
+      "label": "오른쪽 (EAST · 우)",
+      "native": "Native-80px/Aegis_16Bit_v2_East.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_v2_East_6x.png",
+      "sha256": "78daa3af64f12c2bdacb04f8d9d791f17c87a4d26fcb6c8a3445ed26632973ff",
+      "hairTopY": 9,
+      "bootBottomY": 74,
+      "domeMidX": 39.0,
+      "bootMidX": 39.0,
+      "w20": 31,
+      "w28": 45,
+      "w40": 52,
+      "w56": 37
+    },
+    {
+      "key": "north",
+      "id": "v2 NORTH",
+      "label": "뒷모습 (NORTH · 위)",
+      "native": "Native-80px/Aegis_16Bit_v2_North.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_v2_North_6x.png",
+      "sha256": "757e78f470b604227de288f85136e3ea88dcbb983310944a967d27d109108f9f",
+      "hairTopY": 10,
+      "bootBottomY": 74,
+      "domeMidX": 39.5,
+      "bootMidX": 39.5,
+      "w20": 35,
+      "w28": 45,
+      "w40": 62,
+      "w56": 54
+    },
+    {
+      "key": "west",
+      "id": "v2 WEST",
+      "label": "왼쪽 (WEST · 좌)",
+      "native": "Native-80px/Aegis_16Bit_v2_West.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_v2_West_6x.png",
+      "sha256": "dded06c8d17fcbfe6ad371612f62cfdbe01e0d9eb55b9ac07f2ec5222384accc",
+      "hairTopY": 9,
+      "bootBottomY": 74,
+      "domeMidX": 40.0,
+      "bootMidX": 40.0,
+      "w20": 31,
+      "w28": 45,
+      "w40": 52,
+      "w56": 37
+    }
+  ]
+}
