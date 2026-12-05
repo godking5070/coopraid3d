@@ -24,8 +24,8 @@ APPROVED = [
     {
         "key": "east",
         "id": "EAST",
-        "label": "오른쪽 (EAST · 45°~50° 직립)",
-        "tag": "저눈높이 45°~50° · 정규 견갑/웨이브 · 오른손 검/왼팔 방패",
+        "label": "오른쪽 (EAST · 직립)",
+        "tag": "자연 2.5등신 · 정규 견갑/웨이브 · 오른손 검/왼팔 방패",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_East_Idle.png",
         "filename": "Aegis_16Bit_East.png",
         "shift": (-1, 0),
@@ -45,8 +45,8 @@ APPROVED = [
     {
         "key": "west",
         "id": "WEST",
-        "label": "왼쪽 (WEST · 45°~50° 직립)",
-        "tag": "저눈높이 45°~50° · 카이트 방패·리본(근경) / 오른손 검(원경)",
+        "label": "왼쪽 (WEST · 직립)",
+        "tag": "자연 2.5등신 · 카이트 방패·리본(근경) / 오른손 검(원경)",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_West_Idle.png",
         "filename": "Aegis_16Bit_West.png",
         "shift": (1, 0),

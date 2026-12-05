@@ -102,15 +102,14 @@ def main() -> int:
     if shared_colors > 48:
         failures.append(f"shared palette too large: {shared_colors} > 48")
 
-    # Eye height parity with South
-    s_eye_mid = sum(stats["south"]["eye_y"]) / 2.0
-    for side in ("east", "west"):
-        if stats[side]["eye_y"] is None:
-            failures.append(f"{side}: eye pixels not detected")
-        else:
-            side_eye_mid = sum(stats[side]["eye_y"]) / 2.0
-            if abs(side_eye_mid - s_eye_mid) > 2.5:
-                failures.append(f"{side}: eye_y={stats[side]['eye_y']} differs >2.5px from south {stats['south']['eye_y']}")
+    # East/West eye-height symmetry (do NOT force side eye_y down to South's row; only ensure East == West!)
+    if stats["east"]["eye_y"] is None or stats["west"]["eye_y"] is None:
+        failures.append("east/west eye pixels not detected")
+    else:
+        e_eye_mid = sum(stats["east"]["eye_y"]) / 2.0
+        w_eye_mid = sum(stats["west"]["eye_y"]) / 2.0
+        if abs(e_eye_mid - w_eye_mid) > 1.5:
+            failures.append(f"east/west eye_y mismatch: east={stats['east']['eye_y']} vs west={stats['west']['eye_y']}")
 
     # Volume balance
     s_px = stats["south"]["fg_px"]
