@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "character": {
     "id": "job.aegis-paladin",
     "name": "이지스 (01_수호기사)",
@@ -9,7 +9,8 @@
     "pitchDegrees": 45,
     "facing": "south (down)",
     "gazeRule": "Head level with ground plane; eyes looking straight forward/down along ground (zero eye contact with elevated camera)",
-    "proportions": "2.6 heads tall compact SD"
+    "proportions": "2.6 heads tall compact SD",
+    "styleConstraint": "Pure 2D styles only (all 3D/pre-rendered concepts excluded)"
   },
   "unityImportGuidance": {
     "canvasSizePx": [
@@ -21,7 +22,7 @@
       0.085938
     ],
     "pixelsPerUnitRecommended": 192,
-    "filterMode": "Point for 04_hibit_pixel_sd; Bilinear for 01/02/03/05",
+    "filterMode": "Point for 02_classic_16bit_pixel; Bilinear for 01/03/04/05/06",
     "groundShadow": "Excluded from sprite RGBA; rendered separately by engine"
   },
   "concepts": [
@@ -30,9 +31,10 @@
       "num": "01",
       "title_ko": "모던 애니메 셀 셰이딩 SD",
       "title_en": "Modern Anime Cel-Shaded SD",
-      "tag": "Spine2D / 모던 2D RPG",
-      "summary": "깔끔한 다크네이비 선화와 2단 셀 명암·광택 하이라이트. 애니메이션·파츠 분할(Spine2D) 생산성과 전장 시인성의 균형이 뛰어남.",
+      "tag": "유지 · Spine2D / 모던 2D RPG",
+      "summary": "깔끔한 다크네이비 선화와 2단 셀 명암·광택 하이라이트. 애니메이션 생산성과 전장 시인성의 표준 밸런스.",
       "pixel_mode": false,
+      "is_new": false,
       "raw": "Raw/01_modern_cel_sd.png",
       "sprite": "Sprites/01_modern_cel_sd.png",
       "sizePx": [
@@ -52,67 +54,16 @@
       "maxEdgeGreenExcess": 23.0
     },
     {
-      "id": "02_handpainted_gouache_2d",
+      "id": "02_classic_16bit_pixel",
       "num": "02",
-      "title_ko": "핸드페인티드 과슈·회화풍 2D",
-      "title_en": "Hand-Painted Gouache 2D",
-      "tag": "바닐라웨어 / 동화 판타지",
-      "summary": "따뜻한 세피아·라벤더 색선과 부드러운 과슈 브러시 질감. 아스텔라의 성좌·성소 세계관과 가장 서정적으로 어울리는 고급 2D 회화 톤.",
-      "pixel_mode": false,
-      "raw": "Raw/02_handpainted_gouache_2d.png",
-      "sprite": "Sprites/02_handpainted_gouache_2d.png",
-      "sizePx": [
-        512,
-        512
-      ],
-      "pivotTopLeftPx": [
-        256,
-        468
-      ],
-      "pivotUnityNormalized": [
-        0.5,
-        0.085938
-      ],
-      "sha256": "f01c49151002fecdfc95fa7cb001c042565930fe7e1daeb0a2dd0fe131b61cc8",
-      "opaqueRatio": 0.3075,
-      "maxEdgeGreenExcess": 10.0
-    },
-    {
-      "id": "03_bold_ink_action",
-      "num": "03",
-      "title_ko": "볼드 잉크 스타일라이즈드 액션 2D",
-      "title_en": "Bold Ink Graphic Action 2D",
-      "tag": "하데스 / 그래픽 액션 RPG",
-      "summary": "강약 있는 굵은 먹선과 날카로운 그림자 블록, 고대비 금속 하이라이트. 화려한 레이드 장판·이펙트 위에서 캐릭터가 절대 묻히지 않는 최강 시인성.",
-      "pixel_mode": false,
-      "raw": "Raw/03_bold_ink_action.png",
-      "sprite": "Sprites/03_bold_ink_action.png",
-      "sizePx": [
-        512,
-        512
-      ],
-      "pivotTopLeftPx": [
-        256,
-        468
-      ],
-      "pivotUnityNormalized": [
-        0.5,
-        0.085938
-      ],
-      "sha256": "b09b4351c9ae1a1af6501f4ecc8fc4c5d3ed1e451c3361e812f239beeb008d8a",
-      "opaqueRatio": 0.3409,
-      "maxEdgeGreenExcess": 12.0
-    },
-    {
-      "id": "04_hibit_pixel_sd",
-      "num": "04",
-      "title_ko": "HD-2D 하이비트 픽셀아트 SD",
-      "title_en": "Hi-Bit HD-2D Pixel Art SD",
-      "tag": "가디언 테일즈 / 옥토패스",
-      "summary": "선명한 사각 픽셀 클러스터와 계단식 다크 인디고 외곽선. 축소 해상도에서도 디테일이 뭉개지지 않고 아기자기한 레트로-모던 매력이 뚜렷함.",
+      "title_ko": "클래식 16비트 콤팩트 도트",
+      "title_en": "Classic 16-Bit Chunky Pixel Art",
+      "tag": "신규 · 라그나로크 / GBA / 정통 도트",
+      "summary": "48~56px급 굵직하고 아기자기한 정통 16비트 도트. 작은 인게임 해상도에서 가장 명쾌한 클래식 RPG 매력.",
       "pixel_mode": true,
-      "raw": "Raw/04_hibit_pixel_sd.png",
-      "sprite": "Sprites/04_hibit_pixel_sd.png",
+      "is_new": true,
+      "raw": "Raw/02_classic_16bit_pixel.png",
+      "sprite": "Sprites/02_classic_16bit_pixel.png",
       "sizePx": [
         512,
         512
@@ -125,20 +76,21 @@
         0.5,
         0.085938
       ],
-      "sha256": "0dd218396ab286b51b80cd152205d4dd9bdf252e311074af9437f924169aa817",
-      "opaqueRatio": 0.3772,
+      "sha256": "d5ae1bfa0a23da263f8ee69116823dd784c57b6d159c150e5d39e0ffd6937e7d",
+      "opaqueRatio": 0.4198,
       "maxEdgeGreenExcess": 0.0
     },
     {
-      "id": "05_prerender_3d_miniature",
-      "num": "05",
-      "title_ko": "프리렌더 3D 피규어·미니어처 SD",
-      "title_en": "Pre-Rendered 3D Miniature SD",
-      "tag": "브롤스타즈 / 3D-to-2D 쿼터뷰",
-      "summary": "외곽선 없는 매끈한 3D 조형과 소프트 AO·새틴 갑옷/금속 질감. 45도 입체감과 빛 반응이 가장 자연스럽고 3D 배경·조명과 위화감 없이 융합됨.",
+      "id": "03_watercolor_ink_wash",
+      "num": "03",
+      "title_ko": "수채화 & 만년필 잉크 워시",
+      "title_en": "Storybook Watercolor & Dip-Pen Wash",
+      "tag": "신규 · 동화책 수채화 / 펜화",
+      "summary": "섬세한 세피아·인디고 펜선과 투명한 수채 번짐. 아스텔라의 성좌·성소 세계관과 서정적으로 어우러지는 순수 2D.",
       "pixel_mode": false,
-      "raw": "Raw/05_prerender_3d_miniature.png",
-      "sprite": "Sprites/05_prerender_3d_miniature.png",
+      "is_new": true,
+      "raw": "Raw/03_watercolor_ink_wash.png",
+      "sprite": "Sprites/03_watercolor_ink_wash.png",
       "sizePx": [
         512,
         512
@@ -151,9 +103,90 @@
         0.5,
         0.085938
       ],
-      "sha256": "f0ab1d62943166a0dc0548dd71fb0fe29156d3d648fc89c31f5840b24e35728b",
-      "opaqueRatio": 0.3026,
-      "maxEdgeGreenExcess": 11.0
+      "sha256": "67ea25a9ef9f136870da95584177b01ca03b2e00048e575572330dbac4159a6a",
+      "opaqueRatio": 0.3835,
+      "maxEdgeGreenExcess": 23.0
+    },
+    {
+      "id": "04_lineless_flat_vector",
+      "num": "04",
+      "title_ko": "플랫 벡터 · 페이퍼 컷아웃",
+      "title_en": "Lineless Flat Vector / Paper Cutout",
+      "tag": "신규 · 모던 인디 / 리소그래프",
+      "summary": "외곽선 없이 면과 도형·은은한 종이 질감으로 쌓은 세련된 플랫 2D. 깔끔한 실루엣과 독보적인 인디 감성.",
+      "pixel_mode": false,
+      "is_new": true,
+      "raw": "Raw/04_lineless_flat_vector.png",
+      "sprite": "Sprites/04_lineless_flat_vector.png",
+      "sizePx": [
+        512,
+        512
+      ],
+      "pivotTopLeftPx": [
+        256,
+        468
+      ],
+      "pivotUnityNormalized": [
+        0.5,
+        0.085938
+      ],
+      "sha256": "548bc09493a5db943c3d1eae55833f6584aaae58f6cd433e799c84085564237e",
+      "opaqueRatio": 0.4202,
+      "maxEdgeGreenExcess": 32.0
+    },
+    {
+      "id": "05_gothic_stained_glass",
+      "num": "05",
+      "title_ko": "고딕 스테인드글라스 · 펜 해칭",
+      "title_en": "Gothic Stained-Glass & Ink Hatching",
+      "tag": "신규 · 성당 유리화 / 다크 판타지",
+      "summary": "납선(lead-line)·펜 크로스해칭과 보석빛 사파이어·금장 채색. 성전/시계태엽 보스 레이드 테마와 압도적 개성.",
+      "pixel_mode": false,
+      "is_new": true,
+      "raw": "Raw/05_gothic_stained_glass.png",
+      "sprite": "Sprites/05_gothic_stained_glass.png",
+      "sizePx": [
+        512,
+        512
+      ],
+      "pivotTopLeftPx": [
+        256,
+        468
+      ],
+      "pivotUnityNormalized": [
+        0.5,
+        0.085938
+      ],
+      "sha256": "29c8497f6da077af7635dbc0fbd167a9e8eaa32152c5b5746c505cb03a3d2139",
+      "opaqueRatio": 0.4027,
+      "maxEdgeGreenExcess": 12.0
+    },
+    {
+      "id": "06_colored_pencil_storybook",
+      "num": "06",
+      "title_ko": "색연필 · 파스텔 크레용 그림책",
+      "title_en": "Colored Pencil & Pastel Storybook",
+      "tag": "신규 · 핸드드로잉 그림책 2D",
+      "summary": "포근한 색연필 아웃라인과 부드러운 파스텔·크레용 질감. 따뜻하고 친근한 아날로그 손그림 2D 캐릭터 감성.",
+      "pixel_mode": false,
+      "is_new": true,
+      "raw": "Raw/06_colored_pencil_storybook.png",
+      "sprite": "Sprites/06_colored_pencil_storybook.png",
+      "sizePx": [
+        512,
+        512
+      ],
+      "pivotTopLeftPx": [
+        256,
+        468
+      ],
+      "pivotUnityNormalized": [
+        0.5,
+        0.085938
+      ],
+      "sha256": "ee41c6d39cfb07e8ee58dd797620cd15430b7cff6d2f55486c53ae1828a4ac4d",
+      "opaqueRatio": 0.3859,
+      "maxEdgeGreenExcess": 8.0
     }
   ]
 }
