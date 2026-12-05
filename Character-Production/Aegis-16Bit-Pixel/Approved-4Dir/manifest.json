@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "id": "job.aegis-paladin",
+    "name": "이지스 (01_수호기사)",
+    "style": "Classic 16-Bit Compact Pixel Art"
+  },
+  "selection": {
+    "south": "Aegis_16Bit_South_Idle.png",
+    "east": "E1",
+    "north": "N5",
+    "west": "W5"
+  },
+  "unityImport": {
+    "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
+    "sheetSizePx": [
+      320,
+      80
+    ],
+    "gridCellSizePx": [
+      80,
+      80
+    ],
+    "order": [
+      "south",
+      "east",
+      "north",
+      "west"
+    ],
+    "pivotTopLeftPx": [
+      40,
+      74
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.075
+    ],
+    "filterMode": "Point (no filter)",
+    "compression": "None",
+    "pixelsPerUnitRecommended": 64,
+    "sheetSha256": "a3c0b3fb717bb33ab7e2ed8c345fa862f97af8427c0c770a96379f341e2c9a88"
+  },
+  "directions": [
+    {
+      "key": "south",
+      "id": "SOUTH",
+      "label": "정면 (SOUTH · 아래)",
+      "tag": "확정 정면 · 카메라 미주시",
+      "native": "Native-80px/Aegis_16Bit_South.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_6x.png",
+      "sha256": "aa6d45a9440a6b15bac29e5fd2cb8e576e98c50314febd5944a2fba7be08a08d"
+    },
+    {
+      "key": "east",
+      "id": "EAST (E1)",
+      "label": "오른쪽 (EAST · E1)",
+      "tag": "확정 우측 · 45°~50° 하이앵글",
+      "native": "Native-80px/Aegis_16Bit_East.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
+      "sha256": "06fb3ff58230c0206c256893e940ac54ab4d270dfdeb157b667d7356a2efdb60"
+    },
+    {
+      "key": "north",
+      "id": "NORTH (N5)",
+      "label": "뒷모습 (NORTH · N5)",
+      "tag": "확정 뒷모습 · 45°~50° JRPG 페어",
+      "native": "Native-80px/Aegis_16Bit_North.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
+      "sha256": "29df2eaeeedaa3ac5d924d858ab93470479eb350e5945a204776a1def0c5824e"
+    },
+    {
+      "key": "west",
+      "id": "WEST (W5)",
+      "label": "왼쪽 (WEST · W5)",
+      "tag": "확정 좌측 · E1 대칭 + 양발 원근",
+      "native": "Native-80px/Aegis_16Bit_West.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
+      "sha256": "8cc7dcd605fa54a0bd2403a63255fcd373abe7a9334df23192a7516b1e72c9eb"
+    }
+  ]
+}

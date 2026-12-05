@@ -1,0 +1,479 @@
+import base64
+import json
+import hashlib
+import shutil
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = Path(r"C:\Users\godki\orca\workspaces\Astella\Character-resource\Character-Production\Aegis-16Bit-Pixel")
+OUT_DIR = ROOT / "Approved-4Dir"
+
+NATIVE_SIZE = 80
+
+APPROVED = [
+    {
+        "key": "south",
+        "id": "SOUTH",
+        "label": "정면 (SOUTH · 아래)",
+        "tag": "확정 정면 · 카메라 미주시",
+        "source": ROOT / "Native-80px" / "Aegis_16Bit_South_Idle.png",
+        "filename": "Aegis_16Bit_South.png",
+    },
+    {
+        "key": "east",
+        "id": "EAST (E1)",
+        "label": "오른쪽 (EAST · E1)",
+        "tag": "확정 우측 · 45°~50° 하이앵글",
+        "source": ROOT / "East-5Variations" / "Native-80px" / "Aegis_16Bit_East_E1.png",
+        "filename": "Aegis_16Bit_East.png",
+    },
+    {
+        "key": "north",
+        "id": "NORTH (N5)",
+        "label": "뒷모습 (NORTH · N5)",
+        "tag": "확정 뒷모습 · 45°~50° JRPG 페어",
+        "source": ROOT / "North-5Variations" / "Native-80px" / "Aegis_16Bit_North_N5.png",
+        "filename": "Aegis_16Bit_North.png",
+    },
+    {
+        "key": "west",
+        "id": "WEST (W5)",
+        "label": "왼쪽 (WEST · W5)",
+        "tag": "확정 좌측 · E1 대칭 + 양발 원근",
+        "source": ROOT / "West-5Variations" / "Native-80px" / "Aegis_16Bit_West_W5.png",
+        "filename": "Aegis_16Bit_West.png",
+    },
+]
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def png_data_uri(path: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def load_font(size: int, bold: bool = False):
+    for p in ([r"C:\Windows\Fonts\malgunbd.ttf", r"C:\Windows\Fonts\segoeui.ttf"] if bold else [r"C:\Windows\Fonts\malgun.ttf", r"C:\Windows\Fonts\segoeui.ttf"]):
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def draw_shadow_ellipse(layer: Image.Image, cx: int, cy: int, rx: int, ry: int, opacity: int = 145):
+    sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(sh)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(6, 10, 22, opacity))
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=max(1, rx // 7)))
+    layer.alpha_composite(sh)
+
+
+def build_approved_sheet(sprites: list, out_path: Path):
+    W, H = 1920, 1140
+    bg = Image.new("RGBA", (W, H), (14, 18, 30, 255))
+    draw = ImageDraw.Draw(bg)
+
+    f_title = load_font(34, bold=True)
+    f_sub = load_font(18, bold=False)
+    f_card = load_font(22, bold=True)
+    f_tag = load_font(15, bold=False)
+    f_small = load_font(16, bold=True)
+    f_badge = load_font(14, bold=True)
+
+    draw.text((44, 28), "ASTELLA · 이지스(Aegis) 클래식 16비트 도트 — 확정 4방향 한눈에 보기 (SOUTH · E1 · N5 · W5)", fill=(244, 240, 228, 255), font=f_title)
+    draw.text((44, 74), "네이티브 80×80 1× 무손실 정사각 픽셀 · 45°~50° 하이앵글 탑다운 · 카메라 미주시 · 발 피벗 y=74px (Unity 0.5, 0.075) 통일", fill=(168, 182, 210, 255), font=f_sub)
+
+    # Row 1: 4 big showcase cards (4x = 320px)
+    margin_x = 44
+    gap = 20
+    card_w = (W - margin_x * 2 - gap * 3) // 4  # 443
+    r1_y, r1_h = 122, 492
+
+    for i, (meta, spr) in enumerate(sprites):
+        x = margin_x + i * (card_w + gap)
+        draw.rounded_rectangle([x, r1_y, x + card_w, r1_y + r1_h], radius=18, fill=(24, 30, 48, 255), outline=(214, 174, 94, 255), width=2)
+        floor_box = [x + 14, r1_y + 14, x + card_w - 14, r1_y + 402]
+        draw.rounded_rectangle(floor_box, radius=12, fill=(32, 40, 62, 255), outline=(52, 64, 96, 255), width=1)
+        for gy in range(r1_y + 54, r1_y + 400, 40):
+            draw.line([(x + 16, gy), (x + card_w - 16, gy)], fill=(42, 52, 78, 135), width=1)
+        for gx in range(x + 54, x + card_w - 16, 40):
+            draw.line([(gx, r1_y + 16), (gx, r1_y + 400)], fill=(42, 52, 78, 135), width=1)
+
+        sc = 4  # 320x320 exact integer
+        sp4 = spr.resize((NATIVE_SIZE * sc, NATIVE_SIZE * sc), Image.Resampling.NEAREST)
+        cx = x + card_w // 2
+        sy = r1_y + 52
+        hy_px = sy + 9 * sc
+        by_px = sy + 74 * sc
+        draw.line([(x + 18, hy_px), (x + card_w - 18, hy_px)], fill=(86, 224, 178, 95), width=1)
+        draw.line([(x + 18, by_px), (x + card_w - 18, by_px)], fill=(255, 198, 92, 115), width=1)
+
+        draw_shadow_ellipse(bg, cx, by_px + 2, 70, 20, opacity=145)
+        bg.alpha_composite(sp4, (cx - (NATIVE_SIZE * sc) // 2, sy))
+
+        draw.rounded_rectangle([x + 22, r1_y + 22, x + 132, r1_y + 50], radius=8, fill=(214, 174, 94, 255))
+        draw.text((x + 32, r1_y + 26), meta["id"], fill=(20, 22, 30, 255), font=f_badge)
+
+        draw.text((x + 20, r1_y + 416), meta["label"], fill=(248, 246, 240, 255), font=f_card)
+        draw.text((x + 20, r1_y + 450), meta["tag"], fill=(154, 194, 248, 255), font=f_tag)
+
+    # Row 2: 3 panels (Compass 4-way layout | In-game Dark Sanctuary 1x+2x | Red Boss AoE 2x)
+    r2_y, r2_h = 644, 462
+    p_gap = 20
+    p1_w = 540
+    p2_w = 646
+    p3_w = W - margin_x * 2 - p_gap * 2 - p1_w - p2_w  # 646
+
+    p1_x = margin_x
+    p2_x = p1_x + p1_w + p_gap
+    p3_x = p2_x + p2_w + p_gap
+
+    s_map = {m["key"]: sp for m, sp in sprites}
+
+    # Panel 1: Compass 4-way formation (N top, W left, E right, S bottom)
+    draw.rounded_rectangle([p1_x, r2_y, p1_x + p1_w, r2_y + r2_h], radius=18, fill=(22, 26, 40, 255), outline=(72, 92, 134, 255), width=2)
+    draw.text((p1_x + 20, r2_y + 16), "4방향 십자 배치 (회전 각도 일체감)", fill=(235, 198, 128, 255), font=f_small)
+    # Subtle arena circle
+    ccx, ccy = p1_x + p1_w // 2, r2_y + 244
+    draw.ellipse([ccx - 196, ccy - 134, ccx + 196, ccy + 134], fill=(28, 35, 56, 255), outline=(64, 80, 120, 190), width=2)
+    draw.line([(ccx - 180, ccy), (ccx + 180, ccy)], fill=(54, 68, 102, 130), width=1)
+    draw.line([(ccx, ccy - 120), (ccx, ccy + 120)], fill=(54, 68, 102, 130), width=1)
+
+    compass_positions = [
+        ("north", ccx, ccy - 110, "N5"),
+        ("west", ccx - 144, ccy + 2, "W5"),
+        ("east", ccx + 144, ccy + 2, "E1"),
+        ("south", ccx, ccy + 112, "SOUTH"),
+    ]
+    for key, px, py, lbl in compass_positions:
+        sp2 = s_map[key].resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, px, py + 68, 34, 10, opacity=155)
+        bg.alpha_composite(sp2, (px - 80, py - 80))
+
+    # Panel 2: Dark Sanctuary in-game 2x & 1x lineup
+    draw.rounded_rectangle([p2_x, r2_y, p2_x + p2_w, r2_y + r2_h], radius=18, fill=(20, 23, 36, 255), outline=(72, 92, 134, 255), width=2)
+    draw.text((p2_x + 20, r2_y + 16), "어두운 성소 전장 · 실전 2× (160px) & 1× (80px)", fill=(168, 188, 224, 255), font=f_small)
+    for i, (meta, spr) in enumerate(sprites):
+        cx2 = p2_x + 92 + i * 154
+        sp2 = spr.resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, cx2, r2_y + 224, 34, 10, opacity=155)
+        bg.alpha_composite(sp2, (cx2 - 80, r2_y + 76))
+        draw.text((cx2 - 22, r2_y + 244), meta["id"].split()[0], fill=(176, 190, 218, 255), font=f_tag)
+
+        # 1x below
+        draw_shadow_ellipse(bg, cx2, r2_y + 392, 17, 5, opacity=150)
+        bg.alpha_composite(spr, (cx2 - 40, r2_y + 318))
+    draw.text((p2_x + 20, r2_y + 422), "하단: Unity 투입 원본 1× (80×80px) 실제 픽셀 크기", fill=(142, 156, 186, 255), font=f_tag)
+
+    # Panel 3: Red Boss AoE readability 2x lineup
+    draw.rounded_rectangle([p3_x, r2_y, p3_x + p3_w, r2_y + r2_h], radius=18, fill=(22, 18, 28, 255), outline=(124, 62, 74, 255), width=2)
+    aoe = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(aoe)
+    ad.ellipse([p3_x + 26, r2_y + 76, p3_x + p3_w - 26, r2_y + r2_h - 46], fill=(195, 32, 42, 108), outline=(255, 78, 88, 225), width=3)
+    ad.ellipse([p3_x + 110, r2_y + 132, p3_x + p3_w - 110, r2_y + r2_h - 94], fill=(225, 42, 52, 72), outline=(255, 132, 120, 150), width=2)
+    bg.alpha_composite(aoe)
+    draw.text((p3_x + 20, r2_y + 16), "붉은 보스 장판(AoE) 위 4방향 시인성 테스트 (2× · 160px)", fill=(255, 162, 162, 255), font=f_small)
+    for i, (meta, spr) in enumerate(sprites):
+        cx3 = p3_x + 92 + i * 154
+        sp2 = spr.resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, cx3, r2_y + 298, 34, 10, opacity=165)
+        bg.alpha_composite(sp2, (cx3 - 80, r2_y + 150))
+        draw.text((cx3 - 22, r2_y + 324), meta["id"].split()[0], fill=(255, 206, 206, 255), font=f_tag)
+
+    bg.convert("RGB").save(out_path, quality=95)
+
+
+def build_approved_html(approved_entries: list, out_path: Path):
+    data_json = json.dumps(approved_entries, ensure_ascii=False, indent=2)
+    html = f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Astella · 이지스(Aegis) 확정 4방향 (SOUTH · E1 · N5 · W5)</title>
+<style>
+  :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; font-family:'Malgun Gothic','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:24px 28px 52px; }}
+  header {{ border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; }}
+  h1 {{ margin:0 0 6px; font-size:24px; color:var(--gold); }}
+  .sub {{ color:var(--muted); font-size:13px; }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:20px; }}
+  .ctrl-group {{ display:flex; align-items:center; gap:8px; padding-right:14px; border-right:1px solid var(--border); }}
+  .ctrl-group:last-child {{ border-right:none; padding-right:0; }}
+  .ctrl-label {{ font-size:12px; color:var(--muted); font-weight:600; }}
+  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }}
+  button:hover {{ border-color:var(--gold); }}
+  button.active {{ background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }}
+  .grid4 {{ display:grid; grid-template-columns:repeat(4, minmax(220px, 1fr)); gap:18px; margin-bottom:24px; }}
+  @media (max-width: 1080px) {{ .grid4 {{ grid-template-columns:repeat(2, minmax(220px, 1fr)); }} }}
+  .card {{ background:var(--panel); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; }}
+  .stage {{ position:relative; height:320px; display:flex; align-items:center; justify-content:center; overflow:hidden; }}
+  .stage.bg-dark {{
+    background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #26314c, #131826 75%);
+  }}
+  .stage.bg-aoe {{
+    background: radial-gradient(ellipse 140px 72px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
+                radial-gradient(circle at 50% 60%, #221a28, #12111b 80%);
+  }}
+  .stage.bg-stone {{
+    background: linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #d8d3c6, #b4ad9c 80%);
+  }}
+  .stage.bg-checker {{
+    background-image: linear-gradient(45deg, #2b3242 25%, transparent 25%), linear-gradient(-45deg, #2b3242 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
+    background-size:24px 24px; background-position:0 0, 0 12px, 12px -12px, -12px 0; background-color:#1e2330;
+  }}
+  .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; }}
+  .ground-shadow {{ position:absolute; bottom:6%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }}
+  .guide-head, .guide-foot {{ position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:4; }}
+  .guide-head {{ top:11.25%; border-top:1px dashed rgba(96,240,192,.75); }}
+  .guide-foot {{ top:92.5%; border-top:1px dashed rgba(255,204,102,.85); }}
+  img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }}
+  .badge {{ position:absolute; top:12px; left:12px; background:var(--gold); color:#151822; font-weight:800; font-size:12px; padding:4px 9px; border-radius:7px; z-index:3; }}
+  .meta {{ padding:12px 15px 15px; }}
+  .title {{ font-size:16px; font-weight:700; margin-bottom:4px; }}
+  .tag {{ font-size:12px; color:#8ec0ff; font-weight:600; }}
+  .turntable-box {{ background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:24px; }}
+  .tt-stage {{ width:300px; height:260px; border-radius:14px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative; }}
+  .tt-info {{ flex:1; min-width:260px; }}
+  .tt-info h2 {{ margin:0 0 8px; font-size:18px; color:var(--gold); }}
+  .dir-pad {{ display:grid; grid-template-columns:repeat(3, 76px); gap:6px; margin-top:14px; }}
+  .dir-pad button {{ padding:9px 6px; font-weight:700; }}
+</style>
+</head>
+<body>
+<header>
+  <h1>ASTELLA · 이지스(Aegis) 확정 4방향 한눈에 보기 (SOUTH · E1 · N5 · W5)</h1>
+  <div class="sub">클래식 16비트 콤팩트 도트 · 네이티브 80×80 RGBA (인라인 내장) · 45°~50° 하이앵글 탑다운 · Unity 4×1 시트 준비 완료</div>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">배경</span>
+    <button class="active" data-bg="bg-dark">어두운 성소</button>
+    <button data-bg="bg-aoe">붉은 보스 장판</button>
+    <button data-bg="bg-stone">밝은 석조</button>
+    <button data-bg="bg-checker">체커보드</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">정수 배율</span>
+    <button data-scale="1">1× (80px)</button>
+    <button data-scale="2">2× (160px)</button>
+    <button class="active" data-scale="3">3× (240px)</button>
+    <button data-scale="4">4× (320px)</button>
+  </div>
+  <div class="ctrl-group">
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자
+    </label>
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;">
+      <input id="guideToggle" type="checkbox" /> 정수리/발 정렬선
+    </label>
+  </div>
+</div>
+
+<div class="grid4" id="grid4"></div>
+
+<div class="turntable-box">
+  <div class="tt-stage stage bg-dark" id="ttStage">
+    <span class="badge" id="ttBadge">SOUTH</span>
+    <div class="sprite-wrap" style="width:240px;height:240px;">
+      <div class="ground-shadow" id="ttShadow"></div>
+      <img class="px" id="ttImg" width="240" height="240" alt="턴테이블" />
+    </div>
+  </div>
+  <div class="tt-info">
+    <h2>실시간 4방향 전환 테스트 (WASD / 방향키 지원)</h2>
+    <div class="sub">키보드 <b>W / A / S / D</b> 또는 <b>방향키</b>를 누르거나 아래 버튼·자동 회전으로 4방향 전환 일체감을 바로 테스트할 수 있습니다.</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="spinBtn" class="active">자동 360° 회전: ON</button>
+    </div>
+    <div class="dir-pad">
+      <div></div><button data-dir="north">▲ 위 (N5)</button><div></div>
+      <button data-dir="west">◀ 왼 (W5)</button><button data-dir="south">▼ 앞 (S)</button><button data-dir="east">▶ 오 (E1)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APPROVED = {data_json};
+const BY_KEY = Object.fromEntries(APPROVED.map(x => [x.key, x]));
+const ORDER = ['south', 'east', 'north', 'west'];
+
+let bgCls = 'bg-dark', scale = 3, showShadow = true, showGuides = false;
+let activeDir = 'south', spinning = true, spinIdx = 0;
+
+function renderGrid() {{
+  const px = 80 * scale;
+  document.getElementById('grid4').innerHTML = APPROVED.map(it => `
+    <div class="card">
+      <div class="stage ${{bgCls}}">
+        <span class="badge">${{it.id}}</span>
+        <div class="sprite-wrap" style="width:${{px}}px;height:${{px}}px;">
+          <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
+          <div class="guide-head" style="display:${{showGuides ? 'block' : 'none'}};"></div>
+          <div class="guide-foot" style="display:${{showGuides ? 'block' : 'none'}};"></div>
+          <img class="px" src="${{it.dataUri}}" width="${{px}}" height="${{px}}" alt="${{it.label}}" />
+        </div>
+      </div>
+      <div class="meta">
+        <div class="title">${{it.label}}</div>
+        <div class="tag">${{it.tag}}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('ttStage').className = 'tt-stage stage ' + bgCls;
+  document.getElementById('ttShadow').style.opacity = showShadow ? 1 : 0;
+}}
+
+function setDir(k) {{
+  activeDir = k;
+  const it = BY_KEY[k];
+  document.getElementById('ttImg').src = it.dataUri;
+  document.getElementById('ttBadge').textContent = it.id;
+  document.querySelectorAll('[data-dir]').forEach(b => b.classList.toggle('active', b.dataset.dir === k));
+}}
+
+setInterval(() => {{
+  if (!spinning) return;
+  spinIdx = (spinIdx + 1) % ORDER.length;
+  setDir(ORDER[spinIdx]);
+}}, 750);
+
+document.getElementById('spinBtn').addEventListener('click', e => {{
+  spinning = !spinning;
+  e.target.textContent = '자동 360° 회전: ' + (spinning ? 'ON' : 'OFF');
+  e.target.classList.toggle('active', spinning);
+}});
+
+document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => {{
+  spinning = false;
+  const sb = document.getElementById('spinBtn');
+  sb.textContent = '자동 360° 회전: OFF'; sb.classList.remove('active');
+  setDir(b.dataset.dir);
+}}));
+
+window.addEventListener('keydown', e => {{
+  const map = {{ ArrowUp:'north', KeyW:'north', ArrowDown:'south', KeyS:'south', ArrowLeft:'west', KeyA:'west', ArrowRight:'east', KeyD:'east' }};
+  if (map[e.code]) {{
+    e.preventDefault();
+    spinning = false;
+    const sb = document.getElementById('spinBtn');
+    sb.textContent = '자동 360° 회전: OFF'; sb.classList.remove('active');
+    setDir(map[e.code]);
+  }}
+}});
+
+document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {{
+  document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); bgCls = b.dataset.bg; renderGrid();
+}}));
+document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {{
+  document.querySelectorAll('[data-scale]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); scale = Number(b.dataset.scale); renderGrid();
+}}));
+document.getElementById('shadowToggle').addEventListener('change', e => {{ showShadow = e.target.checked; renderGrid(); }});
+document.getElementById('guideToggle').addEventListener('change', e => {{ showGuides = e.target.checked; renderGrid(); }});
+
+renderGrid();
+setDir('south');
+</script>
+</body>
+</html>
+"""
+    out_path.write_text(html, encoding="utf-8")
+
+
+def main():
+    nat_dir = OUT_DIR / "Native-80px"
+    sc_dir = OUT_DIR / "Scaled-6x-480px"
+    nat_dir.mkdir(parents=True, exist_ok=True)
+    sc_dir.mkdir(parents=True, exist_ok=True)
+
+    sprites = []
+    manifest_dirs = []
+    html_entries = []
+
+    sheet = Image.new("RGBA", (NATIVE_SIZE * 4, NATIVE_SIZE), (0, 0, 0, 0))
+
+    for idx, item in enumerate(APPROVED):
+        dst_nat = nat_dir / item["filename"]
+        shutil.copy2(item["source"], dst_nat)
+        spr = Image.open(dst_nat).convert("RGBA")
+        sheet.alpha_composite(spr, (idx * NATIVE_SIZE, 0))
+
+        dst_6x = sc_dir / item["filename"].replace(".png", "_6x.png")
+        spr.resize((NATIVE_SIZE * 6, NATIVE_SIZE * 6), Image.Resampling.NEAREST).save(dst_6x, format="PNG")
+
+        sprites.append((item, spr))
+        manifest_dirs.append({
+            "key": item["key"],
+            "id": item["id"],
+            "label": item["label"],
+            "tag": item["tag"],
+            "native": f"Native-80px/{item['filename']}",
+            "scaled6x": f"Scaled-6x-480px/{dst_6x.name}",
+            "sha256": sha256_file(dst_nat),
+        })
+        html_entries.append({
+            "key": item["key"],
+            "id": item["id"],
+            "label": item["label"],
+            "tag": item["tag"],
+            "dataUri": png_data_uri(dst_nat),
+        })
+
+    sheet_path = nat_dir / "Aegis_16Bit_4Dir_Sheet.png"
+    sheet.save(sheet_path, format="PNG")
+
+    preview_path = OUT_DIR / "Preview-Aegis-16Bit-4Dir-Approved.png"
+    build_approved_sheet(sprites, preview_path)
+
+    build_approved_html(html_entries, OUT_DIR / "index.html")
+    # Also place a convenient copy at ROOT/approved-4dir.html
+    build_approved_html(html_entries, ROOT / "approved-4dir.html")
+
+    manifest = {
+        "schemaVersion": 1,
+        "character": {
+            "id": "job.aegis-paladin",
+            "name": "이지스 (01_수호기사)",
+            "style": "Classic 16-Bit Compact Pixel Art",
+        },
+        "selection": {
+            "south": "Aegis_16Bit_South_Idle.png",
+            "east": "E1",
+            "north": "N5",
+            "west": "W5",
+        },
+        "unityImport": {
+            "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
+            "sheetSizePx": [320, 80],
+            "gridCellSizePx": [80, 80],
+            "order": ["south", "east", "north", "west"],
+            "pivotTopLeftPx": [40, 74],
+            "pivotUnityNormalized": [0.5, 0.075],
+            "filterMode": "Point (no filter)",
+            "compression": "None",
+            "pixelsPerUnitRecommended": 64,
+            "sheetSha256": sha256_file(sheet_path),
+        },
+        "directions": manifest_dirs,
+    }
+    (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("Done! Preview:", preview_path)
+    print("Done! Sheet:", sheet_path)
+
+
+if __name__ == "__main__":
+    main()
