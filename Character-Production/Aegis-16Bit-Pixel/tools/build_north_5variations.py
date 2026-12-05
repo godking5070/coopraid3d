@@ -10,6 +10,7 @@ ROOT = Path(r"C:\Users\godki\orca\workspaces\Astella\Character-resource\Characte
 OUT_DIR = ROOT / "North-5Variations"
 ARTIFACT_DIR = Path(r"C:\Users\godki\.gemini\antigravity-cli\brain\a254d1a4-7b05-411d-b567-5ee56f64be33")
 SOUTH_NATIVE = ROOT / "Native-80px" / "Aegis_16Bit_South_Idle.png"
+NORTH_N0_NATIVE = ROOT / "Native-80px" / "Aegis_16Bit_North_Idle.png"
 
 NATIVE_SIZE = 80
 CELL = 1024.0 / NATIVE_SIZE  # 12.8 exact
@@ -186,25 +187,25 @@ def draw_shadow_ellipse(layer: Image.Image, cx: int, cy: int, rx: int, ry: int, 
     layer.alpha_composite(sh)
 
 
-def build_comparison_sheet(south: Image.Image, items: list, out_path: Path):
-    # 6 columns: [SOUTH Reference] + [N1, N2, N3, N4, N5] -> 2480 x 1160
-    W, H = 2480, 1160
+def build_comparison_sheet(south: Image.Image, north_n0: Image.Image, items: list, out_path: Path):
+    # 7 columns: [SOUTH Reference] + [N0 Initial] + [N1, N2, N3, N4, N5] -> 2640 x 1160
+    W, H = 2640, 1160
     bg = Image.new("RGBA", (W, H), (14, 18, 30, 255))
     draw = ImageDraw.Draw(bg)
 
     f_title = load_font(34, bold=True)
     f_sub = load_font(18, bold=False)
-    f_card = load_font(20, bold=True)
-    f_tag = load_font(14, bold=False)
+    f_card = load_font(18, bold=True)
+    f_tag = load_font(13, bold=False)
     f_small = load_font(16, bold=True)
-    f_badge = load_font(14, bold=True)
+    f_badge = load_font(13, bold=True)
 
-    draw.text((40, 28), "ASTELLA · 이지스 16비트 도트 — 45° 탑다운 뒷모습(NORTH) 시안 5종 비교", fill=(244, 240, 228, 255), font=f_title)
-    draw.text((40, 74), "맨 왼쪽 확정 앞모습(SOUTH)과 카메라 각도·정수리 투시·치마 곡선·발 압축·좌우 반전을 나란히 비교하세요 (네이티브 80×80 무손실 추출)", fill=(168, 182, 210, 255), font=f_sub)
+    draw.text((40, 28), "ASTELLA · 이지스 16비트 도트 — 앞모습(SOUTH) + 전체 뒷모습(N0 기존 + N1~N5) 7종 비교", fill=(244, 240, 228, 255), font=f_title)
+    draw.text((40, 74), "확정 앞모습(SOUTH), 최초 뒷모습(N0), 45°~50° 각도 보정 뒷모습 5종(N1~N5)을 한눈에 비교 (네이티브 80×80 무손실 추출)", fill=(168, 182, 210, 255), font=f_sub)
 
-    margin_x = 36
-    gap = 18
-    card_w = (W - margin_x * 2 - gap * 5) // 6  # 386
+    margin_x = 30
+    gap = 14
+    card_w = (W - margin_x * 2 - gap * 6) // 7  # 356
     r1_y, r1_h = 120, 548
     r2_y, r2_h = 700, 424
 
@@ -213,55 +214,60 @@ def build_comparison_sheet(south: Image.Image, items: list, out_path: Path):
     columns = [
         {
             "id": "SOUTH",
-            "title": "기준 · 확정 앞모습 (SOUTH)",
+            "title": "기준 · 확정 앞모습",
             "tag": "45° 탑다운 · 아래 정면(미주시)",
-            "summary": "확정된 클래식 16비트 앞모습 기준. 오른쪽 N1~N5 뒷모습의 카메라 각도·비율·치마 곡선 일치 여부를 비교하세요.",
-            "is_ref": True,
+            "summary": "확정된 클래식 16비트 앞모습 기준. 오른쪽 N0~N5 뒷모습들과 각도·비율 일체감을 비교하세요.",
+            "kind": "ref",
             "sprite": south,
             "metrics": {"headTopY": 9, "bootBottomY": 74},
-        }
-    ] + items
+        },
+        {
+            "id": "N0",
+            "title": "N0 · 최초 뒷모습 (기존)",
+            "tag": "1차 제작 뒷모습 (비교용)",
+            "summary": "처음 제작한 뒷모습 시안. 오른쪽 N1~N5와 치마 곡선·정수리·발 압축 각도 차이를 비교하세요.",
+            "kind": "prev",
+            "sprite": north_n0,
+            "metrics": {"headTopY": 9, "bootBottomY": 74},
+        },
+    ] + [{**it, "kind": "new"} for it in items]
 
     for i, col in enumerate(columns):
         x = margin_x + i * (card_w + gap)
-        is_ref = col.get("is_ref", False)
-        outline_col = (214, 174, 94, 255) if is_ref else (72, 92, 134, 255)
+        kind = col.get("kind", "new")
+        outline_col = (214, 174, 94, 255) if kind == "ref" else ((130, 144, 178, 255) if kind == "prev" else (72, 92, 134, 255))
 
         # Row 1 Card
-        draw.rounded_rectangle([x, r1_y, x + card_w, r1_y + r1_h], radius=18, fill=(24, 30, 48, 255), outline=outline_col, width=2)
-        floor_box = [x + 14, r1_y + 14, x + card_w - 14, r1_y + 408]
+        draw.rounded_rectangle([x, r1_y, x + card_w, r1_y + r1_h], radius=16, fill=(24, 30, 48, 255), outline=outline_col, width=2)
+        floor_box = [x + 12, r1_y + 12, x + card_w - 12, r1_y + 406]
         draw.rounded_rectangle(floor_box, radius=12, fill=(32, 40, 62, 255), outline=(52, 64, 96, 255), width=1)
-        for gy in range(r1_y + 56, r1_y + 406, 40):
-            draw.line([(x + 16, gy), (x + card_w - 16, gy)], fill=(42, 52, 78, 135), width=1)
-        for gx in range(x + 48, x + card_w - 16, 40):
-            draw.line([(gx, r1_y + 16), (gx, r1_y + 406)], fill=(42, 52, 78, 135), width=1)
+        for gy in range(r1_y + 54, r1_y + 404, 40):
+            draw.line([(x + 14, gy), (x + card_w - 14, gy)], fill=(42, 52, 78, 135), width=1)
+        for gx in range(x + 44, x + card_w - 14, 40):
+            draw.line([(gx, r1_y + 14), (gx, r1_y + 404)], fill=(42, 52, 78, 135), width=1)
 
-        # 4x integer upscale (320x320)
         sc = 4
         sp4 = col["sprite"].resize((NATIVE_SIZE * sc, NATIVE_SIZE * sc), Image.Resampling.NEAREST)
         cx = x + card_w // 2
         sy = r1_y + 56
-        # Subtle alignment dashed lines (head crown y=9, boot ground y=74)
         hy_px = sy + 9 * sc
         by_px = sy + 74 * sc
-        draw.line([(x + 18, hy_px), (x + card_w - 18, hy_px)], fill=(86, 224, 178, 95), width=1)
-        draw.line([(x + 18, by_px), (x + card_w - 18, by_px)], fill=(255, 198, 92, 115), width=1)
+        draw.line([(x + 16, hy_px), (x + card_w - 16, hy_px)], fill=(86, 224, 178, 95), width=1)
+        draw.line([(x + 16, by_px), (x + card_w - 16, by_px)], fill=(255, 198, 92, 115), width=1)
 
-        draw_shadow_ellipse(bg, cx, by_px + 2, 68, 20, opacity=145)
+        draw_shadow_ellipse(bg, cx, by_px + 2, 66, 20, opacity=145)
         bg.alpha_composite(sp4, (cx - (NATIVE_SIZE * sc) // 2, sy))
 
-        # Badge
-        badge_bg = (214, 174, 94, 255) if is_ref else (64, 142, 122, 255)
-        badge_fg = (20, 22, 30, 255) if is_ref else (248, 250, 252, 255)
-        bw = 74 if is_ref else 48
-        draw.rounded_rectangle([x + 22, r1_y + 22, x + 22 + bw, r1_y + 50], radius=8, fill=badge_bg)
-        draw.text((x + 31, r1_y + 26), col["id"], fill=badge_fg, font=f_badge)
+        badge_bg = (214, 174, 94, 255) if kind == "ref" else ((96, 108, 140, 255) if kind == "prev" else (64, 142, 122, 255))
+        badge_fg = (20, 22, 30, 255) if kind == "ref" else (248, 250, 252, 255)
+        bw = 68 if kind == "ref" else 44
+        draw.rounded_rectangle([x + 20, r1_y + 20, x + 20 + bw, r1_y + 46], radius=7, fill=badge_bg)
+        draw.text((x + 28, r1_y + 24), col["id"], fill=badge_fg, font=f_badge)
 
-        draw.text((x + 18, r1_y + 422), col["title"], fill=(248, 246, 240, 255), font=f_card)
-        draw.text((x + 18, r1_y + 452), col["tag"], fill=(154, 194, 248, 255), font=f_tag)
+        draw.text((x + 16, r1_y + 422), col["title"], fill=(248, 246, 240, 255), font=f_card)
+        draw.text((x + 16, r1_y + 450), col["tag"], fill=(154, 194, 248, 255), font=f_tag)
 
-        # Wrap summary inside card width
-        max_tw = card_w - 36
+        max_tw = card_w - 32
         lines, cur = [], ""
         for ch in col["summary"]:
             if draw.textlength(cur + ch, font=f_tag) <= max_tw:
@@ -278,22 +284,22 @@ def build_comparison_sheet(south: Image.Image, items: list, out_path: Path):
                 lines[1] = lines[1][:-1]
             lines[1] = lines[1].rstrip() + "…"
         for li, ltxt in enumerate(lines):
-            draw.text((x + 18, r1_y + 478 + li * 22), ltxt, fill=(192, 200, 218, 255), font=f_tag)
+            draw.text((x + 16, r1_y + 476 + li * 21), ltxt, fill=(192, 200, 218, 255), font=f_tag)
 
-        # Row 2 Card (2x 160px on dark stone + red AoE)
-        draw.rounded_rectangle([x, r2_y, x + card_w, r2_y + r2_h], radius=18, fill=(20, 22, 34, 255), outline=(66, 80, 114, 255), width=2)
+        # Row 2 Card
+        draw.rounded_rectangle([x, r2_y, x + card_w, r2_y + r2_h], radius=16, fill=(20, 22, 34, 255), outline=(66, 80, 114, 255), width=2)
         mid_y = r2_y + 212
 
         aoe_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ad = ImageDraw.Draw(aoe_layer)
         acx, acy = x + card_w // 2, r2_y + 322
-        ad.ellipse([acx - 148, acy - 76, acx + 148, acy + 76], fill=(195, 32, 42, 108), outline=(255, 78, 88, 220), width=3)
-        ad.ellipse([acx - 100, acy - 50, acx + 100, acy + 50], fill=(225, 42, 52, 72), outline=(255, 132, 120, 150), width=2)
+        ad.ellipse([acx - 138, acy - 74, acx + 138, acy + 74], fill=(195, 32, 42, 108), outline=(255, 78, 88, 220), width=3)
+        ad.ellipse([acx - 92, acy - 48, acx + 92, acy + 48], fill=(225, 42, 52, 72), outline=(255, 132, 120, 150), width=2)
         bg.alpha_composite(aoe_layer)
 
-        draw.line([(x + 14, mid_y), (x + card_w - 14, mid_y)], fill=(52, 60, 82, 200), width=1)
-        draw.text((x + 18, r2_y + 12), "어두운 성소 (2× · 160px)", fill=(156, 168, 194, 255), font=f_tag)
-        draw.text((x + 18, mid_y + 10), "붉은 보스 장판 AoE 위 (2× · 160px)", fill=(255, 152, 152, 255), font=f_tag)
+        draw.line([(x + 12, mid_y), (x + card_w - 12, mid_y)], fill=(52, 60, 82, 200), width=1)
+        draw.text((x + 16, r2_y + 12), "어두운 성소 (2× · 160px)", fill=(156, 168, 194, 255), font=f_tag)
+        draw.text((x + 16, mid_y + 10), "붉은 보스 장판 AoE (2× · 160px)", fill=(255, 152, 152, 255), font=f_tag)
 
         sp2 = col["sprite"].resize((160, 160), Image.Resampling.NEAREST)
         ty = r2_y + 38
@@ -311,8 +317,9 @@ def png_data_uri(path: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
+def build_html_viewer(manifest: dict, out_paths: list, south_local_path: Path, n0_local_path: Path):
     south_uri = png_data_uri(south_local_path)
+    n0_uri = png_data_uri(n0_local_path)
     embedded_vars = []
     for v in manifest["variations"]:
         vp = OUT_DIR / v["native"]
@@ -323,9 +330,9 @@ def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Astella · 이지스 16비트 도트 — 45° 뒷모습(NORTH) 5종 비교</title>
+<title>Astella · 이지스 16비트 도트 — 앞모습(SOUTH) + 뒷모습 전체(N0~N5) 비교</title>
 <style>
-  :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --mint:#38a888; --text:#f2efe7; --muted:#98a8c7; }}
+  :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --mint:#38a888; --slate:#5c6b92; --text:#f2efe7; --muted:#98a8c7; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font-family:'Malgun Gothic','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:24px 28px 48px; }}
   header {{ border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; }}
@@ -338,9 +345,10 @@ def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
   button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }}
   button:hover {{ border-color:var(--gold); }}
   button.active {{ background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }}
-  .grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; }}
   .card {{ background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }}
   .card.ref {{ border-color:var(--gold); }}
+  .card.prev {{ border-color:var(--slate); }}
   .stage {{ position:relative; height:340px; display:flex; align-items:center; justify-content:center; overflow:hidden; }}
   .stage.bg-dark {{
     background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
@@ -369,6 +377,7 @@ def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
   img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }}
   .badge {{ position:absolute; top:12px; left:12px; font-weight:800; font-size:12px; padding:4px 9px; border-radius:7px; z-index:3; background:var(--mint); color:#fff; }}
   .card.ref .badge {{ background:var(--gold); color:#151822; }}
+  .card.prev .badge {{ background:var(--slate); color:#eef2ff; }}
   .meta {{ padding:14px 16px 16px; }}
   .title {{ font-size:16px; font-weight:700; margin-bottom:4px; }}
   .tag {{ font-size:12px; color:#8ec0ff; font-weight:600; margin-bottom:6px; }}
@@ -377,8 +386,8 @@ def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
 </head>
 <body>
 <header>
-  <h1>ASTELLA · 이지스 16비트 도트 — 45° 탑다운 뒷모습(NORTH) 5종 비교</h1>
-  <div class="sub">확정 앞모습(SOUTH)을 기준으로 N1~N5 뒷모습의 45° 카메라 각도·정수리·치마 곡선·발 원근을 비교하세요 (네이티브 80×80 RGBA)</div>
+  <h1>ASTELLA · 이지스 16비트 도트 — 앞모습(SOUTH) + 뒷모습 전체(N0~N5) 7종 비교</h1>
+  <div class="sub">확정 앞모습(SOUTH), 최초 뒷모습(N0), 45°~50° 보정 뒷모습 5종(N1~N5)을 모두 한 페이지에서 비교 (네이티브 80×80 인라인 내장)</div>
 </header>
 
 <div class="controls">
@@ -414,10 +423,17 @@ const ITEMS = [
     id: 'SOUTH',
     title: '기준 · 확정 앞모습 (SOUTH)',
     tag: '45° 탑다운 · 아래 정면(카메라 미주시)',
-    summary: '확정된 클래식 16비트 앞모습 기준. 오른쪽 N1~N5의 카메라 각도·정수리·치마 곡선 일치 여부를 비교하세요.',
-    native: 'Native-80px/Aegis_16Bit_South_Idle.png',
+    summary: '확정된 클래식 16비트 앞모습 기준. 오른쪽 N0~N5 뒷모습의 카메라 각도·정수리·치마 곡선 일치 여부를 비교하세요.',
     dataUri: '{south_uri}',
-    isRef: true
+    cls: 'ref'
+  }},
+  {{
+    id: 'N0 (기존)',
+    title: 'N0 · 최초 뒷모습 (1차 제작)',
+    tag: '기존 뒷모습 (비교용)',
+    summary: '처음 만든 뒷모습 시안입니다. N1~N5의 45°~50° 치마 곡선·정수리·발 압축 보정본과 나란히 비교할 수 있습니다.',
+    dataUri: '{n0_uri}',
+    cls: 'prev'
   }},
   ...{items_json}
 ];
@@ -430,7 +446,7 @@ function render() {{
   grid.innerHTML = '';
   for (const it of ITEMS) {{
     const card = document.createElement('div');
-    card.className = 'card' + (it.isRef ? ' ref' : '');
+    card.className = 'card' + (it.cls ? ' ' + it.cls : '');
     card.innerHTML = `
       <div class="stage ${{bgCls}}">
         <span class="badge">${{it.id}}</span>
@@ -466,7 +482,8 @@ render();
 </body>
 </html>
 """
-    out_path.write_text(html, encoding="utf-8")
+    for p in out_paths:
+        p.write_text(html, encoding="utf-8")
 
 
 def main():
@@ -477,8 +494,11 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
 
     south_local = nat_dir / "Aegis_16Bit_South_Idle.png"
+    n0_local = nat_dir / "Aegis_16Bit_North_N0_Initial.png"
     shutil.copy2(SOUTH_NATIVE, south_local)
+    shutil.copy2(NORTH_N0_NATIVE, n0_local)
     south = Image.open(south_local).convert("RGBA")
+    north_n0 = Image.open(n0_local).convert("RGBA")
     built_items = []
     manifest_vars = []
 
@@ -516,17 +536,18 @@ def main():
         })
 
     sheet_path = OUT_DIR / "Preview-Aegis-16Bit-North-5Variations.png"
-    build_comparison_sheet(south, built_items, sheet_path)
+    build_comparison_sheet(south, north_n0, built_items, sheet_path)
 
     manifest = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "character": "이지스 (Aegis · 01_수호기사)",
         "style": "Classic 16-Bit Compact Pixel Art (80x80 native)",
         "southReference": "Native-80px/Aegis_16Bit_South_Idle.png",
+        "northInitialReference": "Native-80px/Aegis_16Bit_North_N0_Initial.png",
         "variations": manifest_vars,
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    build_html_viewer(manifest, OUT_DIR / "index.html", south_local)
+    build_html_viewer(manifest, [OUT_DIR / "index.html", ROOT / "index.html"], south_local, n0_local)
     print("Done! Sheet:", sheet_path)
 
 

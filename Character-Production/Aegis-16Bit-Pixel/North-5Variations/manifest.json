@@ -1,8 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "character": "이지스 (Aegis · 01_수호기사)",
   "style": "Classic 16-Bit Compact Pixel Art (80x80 native)",
   "southReference": "Native-80px/Aegis_16Bit_South_Idle.png",
+  "northInitialReference": "Native-80px/Aegis_16Bit_North_N0_Initial.png",
   "variations": [
     {
       "id": "N1",
