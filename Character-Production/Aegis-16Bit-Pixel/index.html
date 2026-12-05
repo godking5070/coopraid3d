@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Astella · 이지스(Aegis) 클래식 16비트 도트 — 앞/뒤 뷰어</title>
+<style>
+  :root { --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Malgun Gothic','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:24px 28px 48px; }
+  header { border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; }
+  h1 { margin:0 0 6px; font-size:24px; color:var(--gold); }
+  .sub { color:var(--muted); font-size:13px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:20px; }
+  .ctrl-group { display:flex; align-items:center; gap:8px; padding-right:14px; border-right:1px solid var(--border); }
+  .ctrl-group:last-child { border-right:none; padding-right:0; }
+  .ctrl-label { font-size:12px; color:var(--muted); font-weight:600; }
+  button { background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button.active { background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:20px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .stage { position:relative; height:440px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .stage.bg-dark {
+    background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #26314c, #131826 75%);
+  }
+  .stage.bg-aoe {
+    background: radial-gradient(ellipse 160px 84px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
+                radial-gradient(circle at 50% 60%, #221a28, #12111b 80%);
+  }
+  .stage.bg-stone {
+    background: linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #d8d3c6, #b4ad9c 80%);
+  }
+  .stage.bg-checker {
+    background-image: linear-gradient(45deg, #2b3242 25%, transparent 25%), linear-gradient(-45deg, #2b3242 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
+    background-size:24px 24px; background-position:0 0, 0 12px, 12px -12px, -12px 0; background-color:#1e2330;
+  }
+  .sprite-wrap { position:relative; display:flex; align-items:center; justify-content:center; }
+  .ground-shadow { position:absolute; bottom:7%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }
+  .guide-head, .guide-foot { position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:4; }
+  .guide-head { top:11.25%; border-top:1px dashed rgba(96,240,192,.75); }
+  .guide-foot { top:91.25%; border-top:1px dashed rgba(255,204,102,.85); }
+  img.px { image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }
+  .meta { padding:14px 18px 18px; }
+  .title { font-size:17px; font-weight:700; margin-bottom:4px; }
+  .desc { font-size:12.5px; color:var(--muted); line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ASTELLA · 이지스(Aegis) 클래식 16비트 콤팩트 도트 — 앞(남) / 뒤(북)</h1>
+  <div class="sub">네이티브 80×80 정사각 픽셀 RGBA · 45° 탑다운 · 2.5등신 SD · Unity Point 필터 정수 배율 대응</div>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">배경</span>
+    <button class="active" data-bg="bg-dark">어두운 성소</button>
+    <button data-bg="bg-aoe">붉은 보스 장판</button>
+    <button data-bg="bg-stone">밝은 석조</button>
+    <button data-bg="bg-checker">체커보드</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">정수 배율</span>
+    <button data-scale="1">1× (80px)</button>
+    <button data-scale="2">2× (160px)</button>
+    <button data-scale="3">3× (240px)</button>
+    <button class="active" data-scale="4">4× (320px)</button>
+    <button data-scale="5">5× (400px)</button>
+  </div>
+  <div class="ctrl-group">
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자
+    </label>
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;">
+      <input id="guideToggle" type="checkbox" /> 정렬 기준선(정수리/발)
+    </label>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="stage bg-dark" id="stageS">
+      <div class="sprite-wrap" id="wrapS">
+        <div class="ground-shadow"></div>
+        <div class="guide-head" style="display:none;"></div>
+        <div class="guide-foot" style="display:none;"></div>
+        <img class="px" src="Native-80px/Aegis_16Bit_South_Idle.png" alt="이지스 앞모습(남쪽)" />
+      </div>
+    </div>
+    <div class="meta">
+      <div class="title">SOUTH · 앞모습 (아래 방향 정면 · 카메라 미주시)</div>
+      <div class="desc">네이티브 80×80 RGBA · 리본/방패: 화면 우측(왼팔) · 검: 화면 좌측(오른손) · 지면 정면 응시</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stage bg-dark" id="stageN">
+      <div class="sprite-wrap" id="wrapN">
+        <div class="ground-shadow"></div>
+        <div class="guide-head" style="display:none;"></div>
+        <div class="guide-foot" style="display:none;"></div>
+        <img class="px" src="Native-80px/Aegis_16Bit_North_Idle.png" alt="이지스 뒷모습(북쪽)" />
+      </div>
+    </div>
+    <div class="meta">
+      <div class="title">NORTH · 뒷모습 (위 방향 정면 · 180° 반전)</div>
+      <div class="desc">네이티브 80×80 RGBA · 리본/방패: 화면 좌측(왼팔) · 검: 화면 우측(오른손) · 은발 뒷머리·클로버 뒷치마</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let bgCls = 'bg-dark', scale = 4, showShadow = true, showGuides = false;
+function apply() {
+  const px = 80 * scale;
+  document.querySelectorAll('.stage').forEach(el => { el.className = 'stage ' + bgCls; });
+  document.querySelectorAll('.sprite-wrap').forEach(w => { w.style.width = px + 'px'; w.style.height = px + 'px'; });
+  document.querySelectorAll('img.px').forEach(im => { im.width = px; im.height = px; });
+  document.querySelectorAll('.ground-shadow').forEach(s => { s.style.opacity = showShadow ? 1 : 0; });
+  document.querySelectorAll('.guide-head, .guide-foot').forEach(g => { g.style.display = showGuides ? 'block' : 'none'; });
+}
+document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); bgCls = b.dataset.bg; apply();
+}));
+document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-scale]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); scale = Number(b.dataset.scale); apply();
+}));
+document.getElementById('shadowToggle').addEventListener('change', e => { showShadow = e.target.checked; apply(); });
+document.getElementById('guideToggle').addEventListener('change', e => { showGuides = e.target.checked; apply(); });
+apply();
+</script>
+</body>
+</html>

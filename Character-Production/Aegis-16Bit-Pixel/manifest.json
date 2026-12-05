@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "id": "job.aegis-paladin",
+    "name": "이지스 (01_수호기사)",
+    "style": "Classic 16-Bit Compact Pixel Art"
+  },
+  "cameraSpec": {
+    "pitchDegrees": 45,
+    "proportions": "2.5-head compact SD",
+    "southGaze": "Level head, eyes gazing forward/down along ground (zero camera eye contact)",
+    "northAnatomy": "180-deg reversed: ribbon & shield on viewer-left (left arm), sword on viewer-right (right hand)"
+  },
+  "nativeGrid": {
+    "frameSizePx": [
+      80,
+      80
+    ],
+    "pivotTopLeftPx": [
+      40,
+      74
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.075
+    ],
+    "unityImport": {
+      "textureType": "Sprite (2D and UI)",
+      "filterMode": "Point (no filter)",
+      "compression": "None",
+      "pixelsPerUnitRecommended": 64,
+      "sheetGridCellSize": [
+        80,
+        80
+      ]
+    }
+  },
+  "sprites": {
+    "south": {
+      "native": "Native-80px/Aegis_16Bit_South_Idle.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_Idle_6x.png",
+      "sha256": "aa6d45a9440a6b15bac29e5fd2cb8e576e98c50314febd5944a2fba7be08a08d",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "fullBottomY": 76,
+      "bboxLogical": [
+        10,
+        9,
+        59,
+        68
+      ],
+      "shiftApplied": [
+        0,
+        0
+      ],
+      "uniqueOpaqueColors": 1620
+    },
+    "north": {
+      "native": "Native-80px/Aegis_16Bit_North_Idle.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_Idle_6x.png",
+      "sha256": "afd0aac71a3b95e838bc8afba3c12271939fe4a4b26ef2da9398bd15bc692f3a",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "fullBottomY": 75,
+      "bboxLogical": [
+        13,
+        9,
+        63,
+        67
+      ],
+      "shiftApplied": [
+        2,
+        0
+      ],
+      "uniqueOpaqueColors": 1458
+    },
+    "frontBackSheet": {
+      "native": "Native-80px/Aegis_16Bit_FrontBack_Sheet.png",
+      "sizePx": [
+        160,
+        80
+      ],
+      "order": [
+        "south",
+        "north"
+      ],
+      "sha256": "0e230648dbb5ad616e519f0ee9b0bc5226ae24148bedd19d5ba7ed1758363ebb"
+    }
+  }
+}
