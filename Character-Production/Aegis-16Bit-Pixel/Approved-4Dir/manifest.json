@@ -7,9 +7,9 @@
   },
   "selection": {
     "south": "Aegis_16Bit_South_Idle.png",
-    "east": "Aegis_16Bit_East_Idle.png (upright, right-hand sword near / left-arm shield far)",
+    "east": "Aegis_16Bit_East_Idle.png (45-50deg overhead upright, right-hand sword near / left-arm shield far)",
     "north": "N5 (forward up-right sword)",
-    "west": "Aegis_16Bit_West_Idle.png (upright, left-arm shield & ribbon near / right-hand sword far)"
+    "west": "Aegis_16Bit_West_Idle.png (45-50deg overhead upright, left-arm shield & ribbon near / right-hand sword far)"
   },
   "unityImport": {
     "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
@@ -38,7 +38,7 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "9baa0938fe764a7ff43dcaed9c113fef68d5790571df7b2a23492b48b502ab7d"
+    "sheetSha256": "e4b65c8af95d297f4b4a5b378e999c1947c25b79dd7e2fc1333f7bb1a81eb6a8"
   },
   "directions": [
     {
@@ -53,11 +53,11 @@
     {
       "key": "east",
       "id": "EAST",
-      "label": "오른쪽 (EAST · 직립)",
-      "tag": "직립 대기 · 오른손 검(근경) / 왼팔 방패(원경)",
+      "label": "오른쪽 (EAST · 45°~50° 직립)",
+      "tag": "하이앵글 직립 · 오른손 검(근경) / 왼팔 방패(원경)",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "7835fb966c1b3b56160d6201c7ccde62442b338b6b03c317dd325e7779f10aa5"
+      "sha256": "d58f91ef6433a42679f9a38b6af7d8ad82f6deab2e858c82bba0a82811706422"
     },
     {
       "key": "north",
@@ -71,11 +71,11 @@
     {
       "key": "west",
       "id": "WEST",
-      "label": "왼쪽 (WEST · 직립)",
-      "tag": "직립 대기 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
+      "label": "왼쪽 (WEST · 45°~50° 직립)",
+      "tag": "하이앵글 직립 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "8701a6808ec513521c9f12b183a6601a2f790811097cc8d1437dcf48408fafe5"
+      "sha256": "e43301a7d17672d50a230e17e9a427e9758a05910cba77d6805c7042448f5be6"
     }
   ]
 }

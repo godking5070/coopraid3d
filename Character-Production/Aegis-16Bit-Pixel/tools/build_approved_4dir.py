@@ -24,11 +24,11 @@ APPROVED = [
     {
         "key": "east",
         "id": "EAST",
-        "label": "오른쪽 (EAST · 직립)",
-        "tag": "직립 대기 · 오른손 검(근경) / 왼팔 방패(원경)",
+        "label": "오른쪽 (EAST · 45°~50° 직립)",
+        "tag": "하이앵글 직립 · 오른손 검(근경) / 왼팔 방패(원경)",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_East_Idle.png",
         "filename": "Aegis_16Bit_East.png",
-        "shift": (-3, 0),
+        "shift": (0, 0),
         "slim": False,
     },
     {
@@ -45,11 +45,11 @@ APPROVED = [
     {
         "key": "west",
         "id": "WEST",
-        "label": "왼쪽 (WEST · 직립)",
-        "tag": "직립 대기 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
+        "label": "왼쪽 (WEST · 45°~50° 직립)",
+        "tag": "하이앵글 직립 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_West_Idle.png",
         "filename": "Aegis_16Bit_West.png",
-        "shift": (3, 0),
+        "shift": (0, 0),
         "slim": False,
     },
 ]
@@ -713,9 +713,9 @@ def main():
         },
         "selection": {
             "south": "Aegis_16Bit_South_Idle.png",
-            "east": "Aegis_16Bit_East_Idle.png (upright, right-hand sword near / left-arm shield far)",
+            "east": "Aegis_16Bit_East_Idle.png (45-50deg overhead upright, right-hand sword near / left-arm shield far)",
             "north": "N5 (forward up-right sword)",
-            "west": "Aegis_16Bit_West_Idle.png (upright, left-arm shield & ribbon near / right-hand sword far)",
+            "west": "Aegis_16Bit_West_Idle.png (45-50deg overhead upright, left-arm shield & ribbon near / right-hand sword far)",
         },
         "unityImport": {
             "sheet": "Native-80px/Aegis_16Bit_4Dir_Sheet.png",
