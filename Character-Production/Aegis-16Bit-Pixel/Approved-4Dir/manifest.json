@@ -39,7 +39,7 @@
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
     "shared16BitPaletteColors": 40,
-    "sheetSha256": "cd72cd0d869a3be6cfd21b3bae79801aa64841811d4268b5c800e30d3e0249dd"
+    "sheetSha256": "084891228ec8fe0f527815637477623381a4148125892c8cba69b0ba3165d1b5"
   },
   "directions": [
     {
@@ -49,16 +49,16 @@
       "tag": "확정 정면 · 중심 기준 (x=39.5, y=74)",
       "native": "Native-80px/Aegis_16Bit_South.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_6x.png",
-      "sha256": "87a8088a0d76c2ba0650dc428d9aa9227dc154d1d69960bd635edd6a6ec93e64"
+      "sha256": "ebe7df080c8eeb22e3d5db8d7242283c942f2029569edb5dcb79e39f5642d7d3"
     },
     {
       "key": "east",
       "id": "EAST",
-      "label": "오른쪽 (EAST · 직립)",
-      "tag": "자연 2.5등신 · 정규 견갑/웨이브 · 오른손 검/왼팔 방패",
+      "label": "오른쪽 (EAST · 45°~50° 직립)",
+      "tag": "45°~50° 하이앵글 직립 · 오른손 검(근경) / 왼팔 방패(원경)",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "f20dfc021d960ea9045e90a9bcbff336664cbbb6471854f2bd5496bae229a72c"
+      "sha256": "06f3870d1f4b586f9d0be70332fe00700ae5278f27d68221c4bbebd1dc0d0c58"
     },
     {
       "key": "north",
@@ -67,16 +67,16 @@
       "tag": "확정 뒷모습 · 전방(오른쪽 위) 검 + 중심 정렬",
       "native": "Native-80px/Aegis_16Bit_North.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
-      "sha256": "a2316543ef8ac69fca1346177d959ed6a2c233d987bf705899d84ea4e74b19bc"
+      "sha256": "86941e1885475d864e43c1e4105c6603774f1a7e9dbd841d78240445e7cb4d97"
     },
     {
       "key": "west",
       "id": "WEST",
-      "label": "왼쪽 (WEST · 직립)",
-      "tag": "자연 2.5등신 · 카이트 방패·리본(근경) / 오른손 검(원경)",
+      "label": "왼쪽 (WEST · 45°~50° 직립)",
+      "tag": "45°~50° 직립 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "e701fcbee6adf9b73cca1d988b36b11d70cb3776d388d81bf5826951422a0b96"
+      "sha256": "e8e055ec5dd47adf49fa10e8e6782e6264f78e66836070b9023bc485223c37c3"
     }
   ]
 }

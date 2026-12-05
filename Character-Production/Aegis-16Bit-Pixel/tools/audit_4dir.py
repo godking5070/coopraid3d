@@ -102,7 +102,9 @@ def main() -> int:
     if shared_colors > 48:
         failures.append(f"shared palette too large: {shared_colors} > 48")
 
-    # East/West eye-height symmetry (do NOT force side eye_y down to South's row; only ensure East == West!)
+    # 45-50deg overhead pitch gates on East/West:
+    # 1) Prevent 0-15deg flat side-scroller shoes (side boot span must stay compact <= 13px, not wide 16-18px flat twin shoes)
+    # 2) Prevent 0-15deg high eye-level side-scroller face (natural 45-50deg overhead side eye sits at y=32..36, East==West within 1.5px)
     if stats["east"]["eye_y"] is None or stats["west"]["eye_y"] is None:
         failures.append("east/west eye pixels not detected")
     else:
@@ -110,6 +112,13 @@ def main() -> int:
         w_eye_mid = sum(stats["west"]["eye_y"]) / 2.0
         if abs(e_eye_mid - w_eye_mid) > 1.5:
             failures.append(f"east/west eye_y mismatch: east={stats['east']['eye_y']} vs west={stats['west']['eye_y']}")
+        for side, emid in (("east", e_eye_mid), ("west", w_eye_mid)):
+            if emid < 32.0:
+                failures.append(f"{side}: eye_y={stats[side]['eye_y']} too high (<32) -> indicates 0-15deg side-scroller camera!")
+    for side in ("east", "west"):
+        bw = stats[side]["boot_x"][1] - stats[side]["boot_x"][0] + 1
+        if bw > 13:
+            failures.append(f"{side}: boot_width={bw}px (>13px) -> indicates flat 0-15deg side-scroller shoes!")
 
     # Volume balance
     s_px = stats["south"]["fg_px"]
