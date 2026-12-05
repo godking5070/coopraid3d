@@ -18,38 +18,38 @@ CELL = 1024.0 / NATIVE_SIZE  # 12.8 exact
 WEST_SPECS = [
     {
         "id": "W1",
-        "title": "W1 · 45°~50° 정통 하이앵글 좌측",
-        "tag": "정수리 가르마 상면 + 방패 윗테두리",
-        "summary": "정수리 상면과 어깨 상면이 넓게 보이고, 방패 윗베벨과 앞뒤로 어긋난 발 위치로 45°~50° 탑다운 각도를 정확히 구현.",
-        "source": ARTIFACT_DIR / "aegis_16bit_west_w1_v3_1796475352326.jpg",
+        "title": "W1 · E1 기반 방패 전경형",
+        "tag": "E1 실루엣 1:1 + 왼팔 방패·리본 교체",
+        "summary": "E1의 정수리·눈·치마·발·80px 격자를 그대로 유지하면서 가까운 왼팔에 대형 방패, 머리 상단에 리본, 먼 오른손에 검을 배치.",
+        "source": ARTIFACT_DIR / "aegis_16bit_west_w1_v2_1796476392742.jpg",
     },
     {
         "id": "W2",
-        "title": "W2 · 50° 급경사 탑다운 (N2 페어)",
-        "tag": "N2 매칭 · 50° 방패 상단 베벨 강조",
-        "summary": "N2의 50° 급경사에 맞춘 좌측면. 넓은 정수리 가르마, 강하게 기울어진 방패 윗면, 먼 발(위)/가까운 발(아래) 원근이 뚜렷.",
-        "source": ARTIFACT_DIR / "aegis_16bit_west_w2_raw_1796475278869.jpg",
+        "title": "W2 · E1 기반 어깨 상면 보존형",
+        "tag": "E1 둥근 어깨 상면 유지 + 컴팩트 방패",
+        "summary": "E1의 둥근 어깨 갑주 상면과 남색 돔 치마 실루엣을 그대로 살리고, 방패를 어깨 아래쪽에 단정히 배치한 가장 균형 잡힌 좌측면.",
+        "source": ARTIFACT_DIR / "aegis_16bit_west_w2_raw_v3_1796476413099.jpg",
     },
     {
         "id": "W3",
-        "title": "W3 · 16비트 JRPG 45°~50° (N5 페어)",
-        "tag": "N5 매칭 · 남색 곡선 돔 치마",
-        "summary": "N5의 남색/금장 곡선 돔 치마·정수리 광택과 1:1로 이어지는 하이앵글 좌측면. 방패 문장과 직검 실루엣이 모두 선명.",
-        "source": ARTIFACT_DIR / "aegis_16bit_west_w3_raw_v3_1796475335642.jpg",
+        "title": "W3 · E1 기반 슬림 방패 밀착형",
+        "tag": "E1 폭 1:1 유지 + 45° 슬림 방패",
+        "summary": "E1의 콤팩트한 가로 폭과 둥근 치마 곡선을 1:1로 유지하도록 방패를 45° 각도로 얇게 밀착시킨 깔끔한 좌측면.",
+        "source": ARTIFACT_DIR / "aegis_16bit_west_w3_v2_1796476379327.jpg",
     },
     {
         "id": "W4",
-        "title": "W4 · 50° 전투 경계 · 어깨 상면 강조",
-        "tag": "강한 하이앵글 투시 + 전투 스탠스",
-        "summary": "50° 위에서 정수리와 어깨 갑주 상면을 정면으로 내려다보며, 기울어진 방패·직검과 앞뒤로 벌어진 발로 입체감이 가장 강함.",
-        "source": ARTIFACT_DIR / "aegis_16bit_west_w4_raw_v3_1796475327605.jpg",
+        "title": "W4 · E1 기반 방패 전방 가드형",
+        "tag": "어깨·돔 치마 완전 노출 + 전방 방패",
+        "summary": "방패를 왼쪽 앞으로 내밀어 E1의 둥근 어깨·남색/흰 돔 치마가 100% 그대로 드러나며, 방패 문장과 검이 선명하게 분리됨.",
+        "source": ARTIFACT_DIR / "aegis_west_w4_v2_1796476382726.jpg",
     },
     {
         "id": "W5",
-        "title": "W5 · 50° 컴팩트 돔 치마 · 방패 전방",
-        "tag": "방패 전방 전개 + 50° 돔 치마 노출",
-        "summary": "방패를 앞쪽으로 세워 뒤쪽 둥근 50° 남색/흰 돔 치마와 어깨 상면이 또렷이 보이며, 짧은 발이 지면에 깔끔하게 안착.",
-        "source": ARTIFACT_DIR / "aegis_16bit_west_w5_raw_v3_1796475365145.jpg",
+        "title": "W5 · E1 대칭 반전 + 양발 원근형",
+        "tag": "비교용 · E1 좌우 반전 + 뒷발 보강",
+        "summary": "E1을 좌우 대칭 반전하고 먼쪽 발을 추가한 100% 동일 실루엣 비교 시안(비대칭 W1~W4와 전환 일체감 비교용).",
+        "source": ARTIFACT_DIR / "aegis_west_w5_v2_1796476384461.jpg",
     },
 ]
 
@@ -238,7 +238,7 @@ def draw_shadow_ellipse(layer: Image.Image, cx: int, cy: int, rx: int, ry: int, 
     layer.alpha_composite(sh)
 
 
-def build_side_sheet(direction_label: str, subtitle: str, south: Image.Image, n5: Image.Image, items: list, out_path: Path):
+def build_side_sheet(direction_label: str, subtitle: str, south: Image.Image, ref2: Image.Image, items: list, out_path: Path, ref2_meta: dict = None):
     # 7 columns: [SOUTH 기준] + [N5 기준] + [5 side variations] -> 2640 x 1160
     W, H = 2640, 1160
     bg = Image.new("RGBA", (W, H), (14, 18, 30, 255))
@@ -272,12 +272,12 @@ def build_side_sheet(direction_label: str, subtitle: str, south: Image.Image, n5
             "sprite": south,
         },
         {
-            "id": "N5",
-            "title": "기준 · 뒷모습 (N5)",
-            "tag": "선호 뒷모습 (45° 탑다운)",
-            "summary": "선택하신 N5 뒷모습 기준. 앞·뒤·측면이 한 세트로 자연스럽게 이어지는지 확인하세요.",
+            "id": ref2_meta["id"] if ref2_meta else "N5",
+            "title": ref2_meta["title"] if ref2_meta else "기준 · 뒷모습 (N5)",
+            "tag": ref2_meta["tag"] if ref2_meta else "선호 뒷모습 (45° 탑다운)",
+            "summary": ref2_meta["summary"] if ref2_meta else "선택하신 N5 뒷모습 기준. 앞·뒤·측면이 한 세트로 자연스럽게 이어지는지 확인하세요.",
             "kind": "ref2",
-            "sprite": n5,
+            "sprite": ref2,
         },
     ] + [{**it, "kind": "new"} for it in items]
 
@@ -598,10 +598,19 @@ def main():
     west_sheet = west_dir / "Preview-Aegis-16Bit-West-5Variations.png"
     east_sheet = east_dir / "Preview-Aegis-16Bit-East-5Variations.png"
 
+    e1_sprite = east_items[0]["sprite"]
+    e1_path = east_items[0]["native_path"]
+
     build_side_sheet(
-        "ASTELLA · 이지스 16비트 도트 — 왼쪽 바라보기(WEST · W1~W5) 5종 비교",
-        "확정 앞모습(SOUTH)·선호 뒷모습(N5)과 나란히 비교 · 비대칭 고증(가까운 왼팔 방패/리본 · 먼 오른손 검) · 카메라 미주시",
-        south, n5, west_items, west_sheet,
+        "ASTELLA · 이지스 16비트 도트 — E1 기반 왼쪽 바라보기(WEST · W1~W5) 5종 비교",
+        "확정 앞모습(SOUTH)·선택 오른쪽(E1) 바로 옆에서 카메라 각도·정수리·어깨·치마·발 일체감을 1:1 비교하세요",
+        south, e1_sprite, west_items, west_sheet,
+        ref2_meta={
+            "id": "E1 ★",
+            "title": "기준 · 선택 오른쪽 (E1)",
+            "tag": "토대가 된 오른쪽 45°~50° 시안",
+            "summary": "선택하신 오른쪽 E1 기준. W1~W5가 E1과 같은 카메라 각도·실루엣으로 자연스럽게 짝을 이루는지 비교하세요.",
+        },
     )
     build_side_sheet(
         "ASTELLA · 이지스 16비트 도트 — 오른쪽 바라보기(EAST · E1~E5) 5종 비교",
@@ -641,6 +650,14 @@ def main():
                 "summary": "확정된 클래식 16비트 앞모습 기준.",
                 "dataUri": png_data_uri(SOUTH_NATIVE),
                 "cls": "ref",
+            },
+            {
+                "id": "E1 ★",
+                "title": "선택 오른쪽 · E1 (45°~50° 기준)",
+                "tag": "오른쪽 확정 기준 (W1~W5 제작 토대)",
+                "summary": "선택하신 오른쪽 E1 기준. W1~W5는 E1의 카메라 각도·실루엣을 토대로 제작되었습니다.",
+                "dataUri": png_data_uri(e1_path),
+                "cls": "fav",
             },
             {
                 "id": "N5 ★",

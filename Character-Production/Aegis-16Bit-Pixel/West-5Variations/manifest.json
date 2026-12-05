@@ -6,102 +6,102 @@
   "variations": [
     {
       "id": "W1",
-      "title": "W1 · 45°~50° 정통 하이앵글 좌측",
-      "tag": "정수리 가르마 상면 + 방패 윗테두리",
-      "summary": "정수리 상면과 어깨 상면이 넓게 보이고, 방패 윗베벨과 앞뒤로 어긋난 발 위치로 45°~50° 탑다운 각도를 정확히 구현.",
+      "title": "W1 · E1 기반 방패 전경형",
+      "tag": "E1 실루엣 1:1 + 왼팔 방패·리본 교체",
+      "summary": "E1의 정수리·눈·치마·발·80px 격자를 그대로 유지하면서 가까운 왼팔에 대형 방패, 머리 상단에 리본, 먼 오른손에 검을 배치.",
       "native": "Native-80px/Aegis_16Bit_West_W1.png",
-      "sha256": "f10dfd45814252f367878e9bf74a5e1d3680e610966dacf8b89aabe8aa135d68",
-      "headTopY": 9,
+      "sha256": "66a01b5aa0014e7d19d4a701e8ff72227f1d1d690fe96f6518cfda0f2de176b2",
+      "headTopY": 7,
       "bootBottomY": 74,
       "bboxLogical": [
-        9,
-        9,
+        10,
+        7,
         59,
-        66
+        68
       ],
       "shiftApplied": [
         0,
-        0
+        -2
       ]
     },
     {
       "id": "W2",
-      "title": "W2 · 50° 급경사 탑다운 (N2 페어)",
-      "tag": "N2 매칭 · 50° 방패 상단 베벨 강조",
-      "summary": "N2의 50° 급경사에 맞춘 좌측면. 넓은 정수리 가르마, 강하게 기울어진 방패 윗면, 먼 발(위)/가까운 발(아래) 원근이 뚜렷.",
+      "title": "W2 · E1 기반 어깨 상면 보존형",
+      "tag": "E1 둥근 어깨 상면 유지 + 컴팩트 방패",
+      "summary": "E1의 둥근 어깨 갑주 상면과 남색 돔 치마 실루엣을 그대로 살리고, 방패를 어깨 아래쪽에 단정히 배치한 가장 균형 잡힌 좌측면.",
       "native": "Native-80px/Aegis_16Bit_West_W2.png",
-      "sha256": "4a97d33834bc620cba6329e5c0b873296cebf1e1829ff596f2a4ca7ca05d9930",
-      "headTopY": 9,
+      "sha256": "647ed8f333860234a045617d22bd4d0cbdcd806544fc4ace58df66fcb0b89c37",
+      "headTopY": 7,
       "bootBottomY": 74,
       "bboxLogical": [
-        4,
         9,
-        65,
-        66
+        7,
+        59,
+        68
       ],
       "shiftApplied": [
-        -2,
-        0
+        -1,
+        -2
       ]
     },
     {
       "id": "W3",
-      "title": "W3 · 16비트 JRPG 45°~50° (N5 페어)",
-      "tag": "N5 매칭 · 남색 곡선 돔 치마",
-      "summary": "N5의 남색/금장 곡선 돔 치마·정수리 광택과 1:1로 이어지는 하이앵글 좌측면. 방패 문장과 직검 실루엣이 모두 선명.",
+      "title": "W3 · E1 기반 슬림 방패 밀착형",
+      "tag": "E1 폭 1:1 유지 + 45° 슬림 방패",
+      "summary": "E1의 콤팩트한 가로 폭과 둥근 치마 곡선을 1:1로 유지하도록 방패를 45° 각도로 얇게 밀착시킨 깔끔한 좌측면.",
       "native": "Native-80px/Aegis_16Bit_West_W3.png",
-      "sha256": "e9c6db7f073a237b8cfde3c17db7c6233ea9abc4de82cad0f0e04dddb1453445",
-      "headTopY": 8,
+      "sha256": "d473b9811f0973bfb934d4aafea1a3b16ba6ed87a30d0a8ff8eccbdf6e735682",
+      "headTopY": 7,
       "bootBottomY": 74,
       "bboxLogical": [
-        3,
-        8,
-        68,
-        67
+        10,
+        7,
+        59,
+        68
       ],
       "shiftApplied": [
-        -2,
-        -1
+        0,
+        -2
       ]
     },
     {
       "id": "W4",
-      "title": "W4 · 50° 전투 경계 · 어깨 상면 강조",
-      "tag": "강한 하이앵글 투시 + 전투 스탠스",
-      "summary": "50° 위에서 정수리와 어깨 갑주 상면을 정면으로 내려다보며, 기울어진 방패·직검과 앞뒤로 벌어진 발로 입체감이 가장 강함.",
+      "title": "W4 · E1 기반 방패 전방 가드형",
+      "tag": "어깨·돔 치마 완전 노출 + 전방 방패",
+      "summary": "방패를 왼쪽 앞으로 내밀어 E1의 둥근 어깨·남색/흰 돔 치마가 100% 그대로 드러나며, 방패 문장과 검이 선명하게 분리됨.",
       "native": "Native-80px/Aegis_16Bit_West_W4.png",
-      "sha256": "1211621267dbdb5d56687a6202d98ebe934cfe3798d0a407f1cf6e98f39a4074",
-      "headTopY": 9,
+      "sha256": "4dbc0c37fdcc76f039a58f67e5baa193b82838654430a862db0d7264c23763fc",
+      "headTopY": 7,
       "bootBottomY": 74,
       "bboxLogical": [
-        10,
-        9,
+        11,
+        7,
         59,
-        66
+        68
       ],
       "shiftApplied": [
         1,
-        -1
+        -2
       ]
     },
     {
       "id": "W5",
-      "title": "W5 · 50° 컴팩트 돔 치마 · 방패 전방",
-      "tag": "방패 전방 전개 + 50° 돔 치마 노출",
-      "summary": "방패를 앞쪽으로 세워 뒤쪽 둥근 50° 남색/흰 돔 치마와 어깨 상면이 또렷이 보이며, 짧은 발이 지면에 깔끔하게 안착.",
+      "title": "W5 · E1 대칭 반전 + 양발 원근형",
+      "tag": "비교용 · E1 좌우 반전 + 뒷발 보강",
+      "summary": "E1을 좌우 대칭 반전하고 먼쪽 발을 추가한 100% 동일 실루엣 비교 시안(비대칭 W1~W4와 전환 일체감 비교용).",
       "native": "Native-80px/Aegis_16Bit_West_W5.png",
-      "sha256": "4cb8baeb7025b402e46c451bc3829783deafb60a207c967ce0ea6d67451e5201",
-      "headTopY": 8,
+      "sha256": "8cc7dcd605fa54a0bd2403a63255fcd373abe7a9334df23192a7516b1e72c9eb",
+      "headTopY": 5,
       "bootBottomY": 74,
       "bboxLogical": [
-        7,
-        8,
-        63,
-        67
+        12,
+        5,
+        59,
+        70
       ],
       "shiftApplied": [
-        0,
-        -1
+        2,
+        -2
       ]
     }
   ]
