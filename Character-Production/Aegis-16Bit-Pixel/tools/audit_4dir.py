@@ -136,6 +136,21 @@ def main() -> int:
     if max(abs(e_boot_mirror[0] - stats["west"]["boot_x"][0]), abs(e_boot_mirror[1] - stats["west"]["boot_x"][1])) > 1:
         failures.append(f"boot mirror mismatch: east_mirrored={e_boot_mirror} vs west={stats['west']['boot_x']}")
 
+    # West shield placement & back-hair visibility gate (shield must sit on left flank x<=44, NOT behind her back!)
+    w_arr = np.asarray(Image.open(FILES["west"]).convert("RGBA"))
+    wa = w_arr[:, :, 3] > 0
+    wr, wg, wb = w_arr[:, :, 0].astype(int), w_arr[:, :, 1].astype(int), w_arr[:, :, 2].astype(int)
+    w_silver = wa & (np.minimum(np.minimum(wr, wg), wb) > 155)
+    w_gold = wa & (wr > 180) & (wg > 140) & (wb < 115)
+    w_back_hair = int(w_silver[34:57, 50:70].sum())
+    w_sh_xs = np.where(w_gold[40:66, 26:65])[1] + 26
+    w_sh_mid = float(w_sh_xs.mean()) if len(w_sh_xs) else 99.0
+    print(f"WEST shield_x_mid={w_sh_mid:.1f}, back_hair_px={w_back_hair}")
+    if w_back_hair < 40:
+        failures.append(f"west: back_hair_px={w_back_hair} (<40) -> shield is likely blocking back hair behind her back!")
+    if w_sh_mid > 44.0:
+        failures.append(f"west: shield_x_mid={w_sh_mid:.1f} (>44.0) -> shield sits too far behind her back!")
+
     # Sheet, manifest & HTML integrity
     sheet = Image.open(NAT_DIR / "Aegis_16Bit_4Dir_Sheet.png")
     if sheet.size != (320, 80) or sheet.mode != "RGBA":
