@@ -6,38 +6,18 @@
   "variations": [
     {
       "id": "E1",
-      "title": "E1 · 정통 45° 직검 전경형",
-      "tag": "가까운 오른손 검 + 먼 왼팔 방패",
-      "summary": "정통 45° 우측 정측면. 가까운 오른팔 갑주·직검과 클로버 흰 치마가 뚜렷하고, 먼 왼팔 방패와 상단 리본이 입체적으로 배치.",
+      "title": "E1 · 45°~50° 정통 하이앵글 우측",
+      "tag": "정수리 상면 + 오른팔 갑주·직검",
+      "summary": "넓은 정수리 돔과 둥근 오른어깨 상면, 남색/흰 돔 치마, 전방 직검과 먼쪽 방패 윗테두리가 45°~50° 각도로 자연스럽게 정리.",
       "native": "Native-80px/Aegis_16Bit_East_E1.png",
-      "sha256": "8e5853ee0b374344c40197b7c610d2bae456a2950fae42b37bc4ed12d51b2720",
-      "headTopY": 9,
+      "sha256": "06fb3ff58230c0206c256893e940ac54ab4d270dfdeb157b667d7356a2efdb60",
+      "headTopY": 5,
       "bootBottomY": 74,
       "bboxLogical": [
         10,
-        9,
-        62,
-        66
-      ],
-      "shiftApplied": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": "E2",
-      "title": "E2 · 50° 급경사 압축형 (N2 페어)",
-      "tag": "N2·W2와 1:1 매칭 · 50° 상단 투시",
-      "summary": "N2·W2의 50° 급경사 탑다운 압축에 맞춘 우측면. 둥근 돔형 치마와 짧은 발, 전방 직검과 먼쪽 방패 손잡이까지 정교하게 표현.",
-      "native": "Native-80px/Aegis_16Bit_East_E2.png",
-      "sha256": "b3d3aa0351c36a481629a375cfc7bf0fcfe01b04d5a94c3cd6832df455650138",
-      "headTopY": 4,
-      "bootBottomY": 74,
-      "bboxLogical": [
-        8,
-        4,
-        65,
-        71
+        5,
+        59,
+        70
       ],
       "shiftApplied": [
         -1,
@@ -45,19 +25,39 @@
       ]
     },
     {
-      "id": "E3",
-      "title": "E3 · 16비트 JRPG형 (N5 페어)",
-      "tag": "N5·W3와 1:1 매칭 · 방패 문장 전방",
-      "summary": "N5·W3와 완벽히 쌍을 이루는 우측면. 남색/흰색 겹치마와 짧은 발, 전방에 왼팔 방패 외곽 문장이 살짝 보여 방패 존재감이 뚜렷함.",
-      "native": "Native-80px/Aegis_16Bit_East_E3.png",
-      "sha256": "a96211042a5a2b260a43225ddf93f69360fdab304cc7873bfb23fb8b276fa2ba",
-      "headTopY": 9,
+      "id": "E2",
+      "title": "E2 · 50° 급경사 탑다운 (N2·W2 페어)",
+      "tag": "N2·W2 매칭 · 50° 돔 치마 압축",
+      "summary": "N2·W2의 50° 급경사 압축에 맞춘 우측면. 넓은 정수리, 흰/금장 돔 치마, 먼 발(위)/가까운 발(아래), 두꺼운 방패 윗테두리.",
+      "native": "Native-80px/Aegis_16Bit_East_E2.png",
+      "sha256": "60afacdde9432b9ca0207f8c4da38393a6e9500b7cc76c481c212d8f83c2db2c",
+      "headTopY": 5,
       "bootBottomY": 74,
       "bboxLogical": [
         10,
-        9,
+        5,
         59,
-        66
+        71
+      ],
+      "shiftApplied": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "id": "E3",
+      "title": "E3 · 16비트 JRPG 45°~50° (N5·W3 페어)",
+      "tag": "N5·W3 매칭 · 남색 곡선 돔 치마",
+      "summary": "N5·W3와 완벽히 쌍을 이루는 하이앵글 우측면. 남색/금장 돔 치마·오른어깨 상면·전경 직검·먼쪽 방패가 깔끔하게 분리.",
+      "native": "Native-80px/Aegis_16Bit_East_E3.png",
+      "sha256": "ad3e3a09104629997a2f56df900742f68b01f182403211748bd68b6a8a40470e",
+      "headTopY": 6,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        10,
+        6,
+        65,
+        69
       ],
       "shiftApplied": [
         -1,
@@ -66,42 +66,42 @@
     },
     {
       "id": "E4",
-      "title": "E4 · 전투 준비 · 방패 전방 전개형",
-      "tag": "넓은 전투 스탠스 + 전방 방패 가드",
-      "summary": "왼팔 방패를 오른쪽 앞으로 내밀고 오른손 직검을 낮게 겨눈 전투 대기 자세. 좌/우 발 간격으로 45° 지면 깊이감이 강함.",
+      "title": "E4 · 45°~50° 전투 준비 · 전방 방패",
+      "tag": "넓은 전투 스탠스 + 방패 외곽 문장",
+      "summary": "오른어깨 상면과 남색 치마가 또렷하고, 먼쪽 왼팔 방패를 오른쪽 앞으로 내밀어 방패 문장과 직검·양발 원근이 모두 돋보임.",
       "native": "Native-80px/Aegis_16Bit_East_E4.png",
-      "sha256": "655a0f2782285117f6e7b71530dc41607b8fc67e399cb4b85f4a912ec81feba6",
-      "headTopY": 6,
-      "bootBottomY": 74,
-      "bboxLogical": [
-        11,
-        6,
-        58,
-        69
-      ],
-      "shiftApplied": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": "E5",
-      "title": "E5 · 풍성한 은발 트레일형",
-      "tag": "흐르는 은발 웨이브 + 클로버 돔 치마",
-      "summary": "왼쪽으로 풍성하게 흐르는 은발·바보털과 상단 리본, 둥근 클로버 흰 치마, 깔끔한 전경 직검이 조화된 우측면.",
-      "native": "Native-80px/Aegis_16Bit_East_E5.png",
-      "sha256": "839343774d720ea44f2ebd9c9329863f16c7923406096804ccbb582edd95a394",
+      "sha256": "a5111c5079de6907ee2f4851d5428627eff0cca68d6aa376ac92da453c34c1d7",
       "headTopY": 5,
       "bootBottomY": 74,
       "bboxLogical": [
-        10,
+        11,
         5,
-        60,
+        57,
         70
       ],
       "shiftApplied": [
         -1,
-        1
+        -1
+      ]
+    },
+    {
+      "id": "E5",
+      "title": "E5 · 50° 컴팩트 돔 치마 · 은발 볼륨",
+      "tag": "50° 정수리 볼륨 + 남색/흰 돔 치마",
+      "summary": "50° 위에서 내려다본 풍성한 은발 돔, 둥글게 펼쳐진 남색/흰 치마와 앞뒤 발 원근, 전경 직검과 먼쪽 방패의 균형이 뛰어남.",
+      "native": "Native-80px/Aegis_16Bit_East_E5.png",
+      "sha256": "20acf4ab53fdca5ade674cfd3e382e5c7ee4b7b94f585a1be3d381b185930461",
+      "headTopY": 6,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        9,
+        6,
+        61,
+        69
+      ],
+      "shiftApplied": [
+        -1,
+        0
       ]
     }
   ]
