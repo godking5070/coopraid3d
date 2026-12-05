@@ -38,14 +38,14 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "a3c0b3fb717bb33ab7e2ed8c345fa862f97af8427c0c770a96379f341e2c9a88"
+    "sheetSha256": "d874f9509729f5654905febc58986ff141ecec66bc31dc972099edceecc641f3"
   },
   "directions": [
     {
       "key": "south",
       "id": "SOUTH",
       "label": "정면 (SOUTH · 아래)",
-      "tag": "확정 정면 · 카메라 미주시",
+      "tag": "확정 정면 · 중심 기준 (x=39.5, y=74)",
       "native": "Native-80px/Aegis_16Bit_South.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_6x.png",
       "sha256": "aa6d45a9440a6b15bac29e5fd2cb8e576e98c50314febd5944a2fba7be08a08d"
@@ -54,7 +54,7 @@
       "key": "east",
       "id": "EAST (E1)",
       "label": "오른쪽 (EAST · E1)",
-      "tag": "확정 우측 · 45°~50° 하이앵글",
+      "tag": "확정 우측 · 앞 중심 정렬 완료",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
       "sha256": "06fb3ff58230c0206c256893e940ac54ab4d270dfdeb157b667d7356a2efdb60"
@@ -63,19 +63,19 @@
       "key": "north",
       "id": "NORTH (N5)",
       "label": "뒷모습 (NORTH · N5)",
-      "tag": "확정 뒷모습 · 45°~50° JRPG 페어",
+      "tag": "확정 뒷모습 · 앞 중심 정렬 완료 (dx=-4px)",
       "native": "Native-80px/Aegis_16Bit_North.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
-      "sha256": "29df2eaeeedaa3ac5d924d858ab93470479eb350e5945a204776a1def0c5824e"
+      "sha256": "81d5d216bb271e8ef1e28e0d834e049c6f04f9503186cebb062a2b452d81c3d4"
     },
     {
       "key": "west",
       "id": "WEST (W5)",
       "label": "왼쪽 (WEST · W5)",
-      "tag": "확정 좌측 · E1 대칭 + 양발 원근",
+      "tag": "확정 좌측 · E1/앞 중심 대칭 정렬 (dx=-1px)",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "8cc7dcd605fa54a0bd2403a63255fcd373abe7a9334df23192a7516b1e72c9eb"
+      "sha256": "7510ed6f9c87e577f96a5543a4f3b25bcb97a22a8dc654401909f9c00d931714"
     }
   ]
 }

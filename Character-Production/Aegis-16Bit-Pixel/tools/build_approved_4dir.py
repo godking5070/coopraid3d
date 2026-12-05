@@ -15,33 +15,37 @@ APPROVED = [
         "key": "south",
         "id": "SOUTH",
         "label": "정면 (SOUTH · 아래)",
-        "tag": "확정 정면 · 카메라 미주시",
+        "tag": "확정 정면 · 중심 기준 (x=39.5, y=74)",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_South_Idle.png",
         "filename": "Aegis_16Bit_South.png",
+        "shift": (0, 0),
     },
     {
         "key": "east",
         "id": "EAST (E1)",
         "label": "오른쪽 (EAST · E1)",
-        "tag": "확정 우측 · 45°~50° 하이앵글",
+        "tag": "확정 우측 · 앞 중심 정렬 완료",
         "source": ROOT / "East-5Variations" / "Native-80px" / "Aegis_16Bit_East_E1.png",
         "filename": "Aegis_16Bit_East.png",
+        "shift": (0, 0),
     },
     {
         "key": "north",
         "id": "NORTH (N5)",
         "label": "뒷모습 (NORTH · N5)",
-        "tag": "확정 뒷모습 · 45°~50° JRPG 페어",
+        "tag": "확정 뒷모습 · 앞 중심 정렬 완료 (dx=-4px)",
         "source": ROOT / "North-5Variations" / "Native-80px" / "Aegis_16Bit_North_N5.png",
         "filename": "Aegis_16Bit_North.png",
+        "shift": (-4, 0),
     },
     {
         "key": "west",
         "id": "WEST (W5)",
         "label": "왼쪽 (WEST · W5)",
-        "tag": "확정 좌측 · E1 대칭 + 양발 원근",
+        "tag": "확정 좌측 · E1/앞 중심 대칭 정렬 (dx=-1px)",
         "source": ROOT / "West-5Variations" / "Native-80px" / "Aegis_16Bit_West_W5.png",
         "filename": "Aegis_16Bit_West.png",
+        "shift": (-1, 0),
     },
 ]
 
@@ -112,6 +116,8 @@ def build_approved_sheet(sprites: list, out_path: Path):
         by_px = sy + 74 * sc
         draw.line([(x + 18, hy_px), (x + card_w - 18, hy_px)], fill=(86, 224, 178, 95), width=1)
         draw.line([(x + 18, by_px), (x + card_w - 18, by_px)], fill=(255, 198, 92, 115), width=1)
+        # Vertical center axis line (x=40.0 in 80px grid)
+        draw.line([(cx, r1_y + 18), (cx, r1_y + 398)], fill=(120, 210, 255, 110), width=1)
 
         draw_shadow_ellipse(bg, cx, by_px + 2, 70, 20, opacity=145)
         bg.alpha_composite(sp4, (cx - (NATIVE_SIZE * sc) // 2, sy))
@@ -238,6 +244,7 @@ def build_approved_html(approved_entries: list, out_path: Path):
   .guide-head, .guide-foot {{ position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:4; }}
   .guide-head {{ top:11.25%; border-top:1px dashed rgba(96,240,192,.75); }}
   .guide-foot {{ top:92.5%; border-top:1px dashed rgba(255,204,102,.85); }}
+  .guide-center {{ position:absolute; top:0; bottom:0; left:50%; width:1px; border-left:1px dashed rgba(120,210,255,.8); pointer-events:none; z-index:4; }}
   img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }}
   .badge {{ position:absolute; top:12px; left:12px; background:var(--gold); color:#151822; font-weight:800; font-size:12px; padding:4px 9px; border-radius:7px; z-index:3; }}
   .meta {{ padding:12px 15px 15px; }}
@@ -277,7 +284,7 @@ def build_approved_html(approved_entries: list, out_path: Path):
       <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자
     </label>
     <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;">
-      <input id="guideToggle" type="checkbox" /> 정수리/발 정렬선
+      <input id="guideToggle" type="checkbox" checked /> 중심축·정수리/발 정렬선
     </label>
   </div>
 </div>
@@ -289,6 +296,8 @@ def build_approved_html(approved_entries: list, out_path: Path):
     <span class="badge" id="ttBadge">SOUTH</span>
     <div class="sprite-wrap" style="width:240px;height:240px;">
       <div class="ground-shadow" id="ttShadow"></div>
+      <div class="guide-center" id="ttGuideC"></div>
+      <div class="guide-foot" id="ttGuideF"></div>
       <img class="px" id="ttImg" width="240" height="240" alt="턴테이블" />
     </div>
   </div>
@@ -310,7 +319,7 @@ const APPROVED = {data_json};
 const BY_KEY = Object.fromEntries(APPROVED.map(x => [x.key, x]));
 const ORDER = ['south', 'east', 'north', 'west'];
 
-let bgCls = 'bg-dark', scale = 3, showShadow = true, showGuides = false;
+let bgCls = 'bg-dark', scale = 3, showShadow = true, showGuides = true;
 let activeDir = 'south', spinning = true, spinIdx = 0;
 
 function renderGrid() {{
@@ -323,6 +332,7 @@ function renderGrid() {{
           <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
           <div class="guide-head" style="display:${{showGuides ? 'block' : 'none'}};"></div>
           <div class="guide-foot" style="display:${{showGuides ? 'block' : 'none'}};"></div>
+          <div class="guide-center" style="display:${{showGuides ? 'block' : 'none'}};"></div>
           <img class="px" src="${{it.dataUri}}" width="${{px}}" height="${{px}}" alt="${{it.label}}" />
         </div>
       </div>
@@ -334,6 +344,8 @@ function renderGrid() {{
   `).join('');
   document.getElementById('ttStage').className = 'tt-stage stage ' + bgCls;
   document.getElementById('ttShadow').style.opacity = showShadow ? 1 : 0;
+  document.getElementById('ttGuideC').style.display = showGuides ? 'block' : 'none';
+  document.getElementById('ttGuideF').style.display = showGuides ? 'block' : 'none';
 }}
 
 function setDir(k) {{
@@ -408,8 +420,14 @@ def main():
 
     for idx, item in enumerate(APPROVED):
         dst_nat = nat_dir / item["filename"]
-        shutil.copy2(item["source"], dst_nat)
-        spr = Image.open(dst_nat).convert("RGBA")
+        src_spr = Image.open(item["source"]).convert("RGBA")
+        dx, dy = item.get("shift", (0, 0))
+        if dx != 0 or dy != 0:
+            spr = Image.new("RGBA", (NATIVE_SIZE, NATIVE_SIZE), (0, 0, 0, 0))
+            spr.alpha_composite(src_spr, (dx, dy))
+        else:
+            spr = src_spr
+        spr.save(dst_nat, format="PNG")
         sheet.alpha_composite(spr, (idx * NATIVE_SIZE, 0))
 
         dst_6x = sc_dir / item["filename"].replace(".png", "_6x.png")
