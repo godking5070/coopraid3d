@@ -6,18 +6,18 @@
   "motion_passed": true,
   "reviewer_role": "Animation Reviewer AI (Character Motion)",
   "reviewer_score": 94.0,
-  "reviewer_summary": "APPROVED (Apply Gate unlocked, 94.0/100). Iteration 3 cleanly resolves both blocking defects from iteration 2 and elevates the entire 8-frame '섬광 베기' (attack_g1) one-shot animation to production quality: (1) On the peak impact frame F03, the left-hand kite shield now stays 100% solid with its full dark outline, continuous gold rim, silver face, and distinct cyan crest cleanly separated from the outer cyan+gold slash arc; (2) the holy sword retains its consistent borderless glowing cyan-white dithered energy-blade rendering across all 8 frames with zero outline/material flicker; (3) foot grounding remains rock-solid at exact y=228 across F00-F07 with a tight, stable pivot path; and (4) the organic curved cape in F03-F04, lower recovery spark arc in F05, and full-body deceleration settle into exact Concept D idle stance in F06->F07 (delta 12.62) produce a smooth, weighty, punchy 14 FPS combat slash.",
-  "sealed_at": "2026-12-05T12:03:40",
+  "reviewer_summary": "APPROVED (94.0/100, Apply Gate unlocked). Iteration 2 of aegis-paladin 'attack_g1' (섬광 베기 공격, 8f @ 14 FPS one-shot) delivers crisp, fluid, production-ready HD-2D combat motion while faithfully preserving the canonical Concept D sprite across every frame. Motion deltas follow a textbook anticipation-strike-deceleration curve ([24.5, 45.5, 32.6, 29.8, 24.1, 19.2, 7.5]) with zero frozen pairs and zero flicker flags. Both feet remain locked to the exact y=228 baseline across F00-F07 with a controlled forward lunge weight shift on F02-F03 and clean recovery back to canonical stance on F07. On the F02-F03 strike peak, the left-hand navy-gold kite shield opens cleanly outward to clear the blade and remains 100% solid with crisp dark outlines, separated from the bright golden-platinum pixel crescent slash arc and sparks. Minor non-blocking polish notes: torso rotation stays slightly restrained to preserve face crispness, hair/coat-tails finish settling one frame before the final F06->F07 sword/shield settle, and 1 single faint golden dust pixel remains near the sword tip on F07.",
+  "sealed_at": "2026-12-05T19:25:33",
   "file_hashes": {
-    "sheet.png": "9fe65a39f862d6b8b7d9e15cf01cb988475c363475e7221c7a4834603599a9aa",
-    "manifest.json": "a320f23247116c43d3763566513fc8d4488f1ad01f21d77047d06e14fb4c793b",
-    "frames/frame_00.png": "00792d0653498a09cbc4226524d093214b577cbb8dfaa0d57df4665a7c82299c",
-    "frames/frame_01.png": "acf1310c4e302f5cbe154f557eb2e1c8a9111e73f7999003c681d84a8b130cfc",
-    "frames/frame_02.png": "014b5bb940c77d1828a312a5830af06484369d523f584b0ba5df2b451c5f77e5",
-    "frames/frame_03.png": "621ded9321520cee6bdae6b9024e6f275da5b510d0546db85c1e5083d09010d9",
-    "frames/frame_04.png": "0160fafb830fd70e293ae1cc0d88cd7b54d2ae440b1477151c36099ea4b3cce8",
-    "frames/frame_05.png": "5ad6f81108d9ed54a9363d155a000f88f7d1ba9be4e4e7dc57d6c82a685912b7",
-    "frames/frame_06.png": "52adbbb07268b2ad06c7838562781d1485d3d81b82dacc57661e856a37052b6f",
-    "frames/frame_07.png": "181988f103f4ac92f17d889b93a671ace3c4d09051515b8a4614b4ff381452f1"
+    "sheet.png": "5f7baef05e797e68c07fc641804bafddfa62a3fcafefcfa2030b5413061d1f8e",
+    "manifest.json": "18f2f3111197c7054c7cd2a4b85adf19c569b77298dc1519c087785ac08c4cde",
+    "frames/frame_00.png": "cb74be68b8f187082c4532e4704137b5994266938db6b2ae080c8507b4d565d8",
+    "frames/frame_01.png": "5b4b3e8aa1c8ec6f9b5a68b705029267032123c82118a96041691db1e1ac10e1",
+    "frames/frame_02.png": "48dce2cca8c1ae2bdfb7384dbc4889fc5948964ab5965c72d1d1ca04bb93ab6d",
+    "frames/frame_03.png": "7797e77fbc8fc4e693bc674df41d3af3b4647d71fa6d8f68e14e166aa5ff211d",
+    "frames/frame_04.png": "60db7569c85aaf1d1e1be4314e35147df84ada4c51e8f9796c43ccf5632e6e71",
+    "frames/frame_05.png": "047c13ce48d4ae3304b251e019a93c5e05e9e6472d2d75411ca3e2e6348402b6",
+    "frames/frame_06.png": "2b4bb6da2f748270b7c77339b8db725896c0bc3524b148c5bfe01efc471cef2f",
+    "frames/frame_07.png": "b43e6f03824da3bb6cfe8aca6ec22883b3222c779959074f751e16e567943810"
   }
 }

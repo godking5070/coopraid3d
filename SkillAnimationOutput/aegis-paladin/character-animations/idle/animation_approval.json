@@ -6,18 +6,18 @@
   "motion_passed": true,
   "reviewer_role": "Animation Reviewer AI (Character Motion)",
   "reviewer_score": 96.0,
-  "reviewer_summary": "Iteration 3 completely resolves both blocking issues from iteration 2 and achieves release-ready HD-2D pixel-art combat idle motion. All 8 transitions—including the F07->F00 loop wrap (mean RGBA diff 6.898, 457 changed logical px)—are tightly balanced (6.90–10.19) with symmetric 1-frame delayed follow-through on the helm/plume and heavy kite shield across both inhale and exhale, rock-solid grounded boots (0 changed pixels across logical rows y=51..57), crisp Concept D armor solidity with zero morphing/flicker or neck gaps, and subtle secondary cape sway and cyan sword-spark/core/emblem pulsing. Approved for Apply Gate.",
-  "sealed_at": "2026-12-05T11:21:26",
+  "reviewer_summary": "Approved for Apply Gate (iteration 2). Playback of preview.mp4, preview.gif, motion_diagnostics.png, and all 8 frames demonstrates release-ready HD-2D combat idle animation faithful to the canonical Aegis Paladin master (concept_d_aegis_canonical_hd2d_128_rgba.png). Both boots stay 100% locked to the ground baseline (0 changed pixels across logical y>=102, constant y_max=227/256, max centroid jump 1.1px), breathing rises and falls smoothly with convincing multi-stage follow-through (torso leads, head lags 1 frame, heavy kite shield lags 2 frames), secondary silver-white hair curls, navy-gold ribbon, and white clover coat-tails ripple naturally, F03-F04 deliver a clean blink followed by an F05 sapphire eye sparkle, and dawn-gold reflection glides smoothly along the straight sword blade. Exact 2x NEAREST pixel-art solidity is preserved with zero morphing, zero flicker, zero seam tears, and seamless F07->F00 loop continuity.",
+  "sealed_at": "2026-12-05T18:46:33",
   "file_hashes": {
-    "sheet.png": "ee1cdd1d796b883791620f4a7c356a15a75dbfeecd3236f73e85a86e568fa270",
-    "manifest.json": "752dfa159aecba5e03cee7dae108ea1c88d52f47203104bbde4cc526f3dfc103",
-    "frames/frame_00.png": "d43577e163443807e5884a3d72cf2f35bcf261ba313e209de408b95ca5cc1e80",
-    "frames/frame_01.png": "55ed0dae9947a9231b8678da4b4e519ef2beb61dd4b892f0bb81a9ed80fdf9ad",
-    "frames/frame_02.png": "b54b382208f9eb75e0c19f156c5de9df80d430977ce1b28366b1aef18a175e15",
-    "frames/frame_03.png": "331596cab45f01b09dc18d5dd1db633fb934f1df58ba4cc31f868ab3bd11de1c",
-    "frames/frame_04.png": "bf7a06c1d31a0974e3e12f858118fe316a8b5ddff5292ecffb9c42c7803d61b0",
-    "frames/frame_05.png": "5d93b7e2e6b96c91fa086f304cfc4e90f86a6bc9153af5d4ddc434c553ed92ab",
-    "frames/frame_06.png": "49c31d7a2280a4b0f6dcff38d77916af33891473deeba468abed2e17d82d0015",
-    "frames/frame_07.png": "40dbbab7349ae36822d3242f4d1cfd3e1b503b667725dd7fa1701386d7e7b85f"
+    "sheet.png": "6e9186829ee2be79de9c1c4a61def66c25522c0c27df389499540db4c163278d",
+    "manifest.json": "ee4e23241357922de730e9b86226d911cae1eec52032237ed8427eafdcfdc31a",
+    "frames/frame_00.png": "8e821da75821ce614c320e5ce9dac5f5059aa57b292c694d5b819ef1261ae121",
+    "frames/frame_01.png": "dceb101ebe737f5e5f9a394d5542d4ca1878dba82980fe1f619d141315024357",
+    "frames/frame_02.png": "a301c4eb178a16f869d6e0bf04ccd7e13f0f627a4f1e4abaa0876716f2c62959",
+    "frames/frame_03.png": "3b1b08d7c10059e76818c5159ca2f9d8601e4ac73c371cfe5659143674714787",
+    "frames/frame_04.png": "dd97b4c5a7a4a7e7bc32548f054e44cd71e20df9e02b8c9dcadb20bd44b2858a",
+    "frames/frame_05.png": "e55927aeb4d05aa03e24ab3d117f6d2853c82fa8ec42d5ddf082bdfcf26881ab",
+    "frames/frame_06.png": "0c819fe34b82f68556f8f399af0f133bfa03258a3e5f9aa52641fee3c0bfc81a",
+    "frames/frame_07.png": "1237085a50e5b9a66604530802a49956724fd6732641b0629dbc36578f3d1438"
   }
 }

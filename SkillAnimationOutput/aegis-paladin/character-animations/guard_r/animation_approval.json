@@ -5,19 +5,19 @@
   "qc_passed": true,
   "motion_passed": true,
   "reviewer_role": "Animation Reviewer AI (Character Motion)",
-  "reviewer_score": 94.0,
-  "reviewer_summary": "APPROVED for Apply Gate. Real playback of `guard_r` (8 frames @ 12 FPS, 0.67s, loop=False) delivers a crisp, weighty, production-ready HD-2D pixel-art guard/cast motion faithful to `concept_d_pixel_hd2d.png`. Both boots stay rock-solid on the y=228px baseline across all 8 frames (max centroid jump 5.07px, mean 3.85px, zero frozen pairs, zero flicker frames, auto motion QC PASS). Anticipation (F00-F01) clearly lowers the paladin's center of gravity while pulling the kite shield center-front and raising the glowing cyan sword vertically; peak guard (F02-F04, peak coverage 36.25% at F03) illuminates the preserved cyan wing emblem while radiating a layered gold+cyan barrier arc and isometric floor rune ring; recovery (F05-F07) dissipates afterglow motes cleanly back into the exact idle combat stance. Armor, helm, shield outline, and emblem remain completely solid with zero morphing or noise. Non-blocking polish note: the fast sword release in F05 uses a slightly thin horizontal smear that works well at 12 FPS and settles smoothly through F06-F07.",
-  "sealed_at": "2026-12-05T12:15:46",
+  "reviewer_score": 96.0,
+  "reviewer_summary": "APPROVED for Apply Gate (iteration 3). Real playback of `guard_r` (방패 수호·시전, 8 frames @ 12 FPS, 0.67s, loop=False) is crisp, cohesive, and 100% faithful to the canonical HD-2D aegis-paladin master (`concept_d_aegis_canonical_hd2d.png`). Both blocking rigging-cutout artifacts from iteration 2 are completely resolved: the raised right gauntlet/sword wrist now has a clean 1-logical-pixel outline with zero stray dark bar (F01-F05), and the lifted silver back hair behind the lower-right shield rim transitions smoothly into soft lavender-silver curl shading with zero dark void slab. Motion metrics and playback are rock-solid (`motion_report.passed=true`, `pair_motion_deltas=[15.8, 19.1, 21.4, 20.3, 21.2, 17.4, 15.6]`, `max_centroid_jump_px=3.08`, `mean_centroid_jump_px=1.85`, zero frozen pairs, zero flicker flags). Both boots remain firmly grounded on the baseline across all 8 frames while the torso follows a clean brace-hold-rise weight curve (`head_top y=24->26->28->30->30->28->26->24`), culminating in a glowing golden shield emblem, vertical star-flared sword cast, expanding double golden-platinum barrier and floor rune rings (F02-F04), and a smooth dissolving broken-ring & rising-mote recovery (F05-F07) back to the exact canonical combat stance.",
+  "sealed_at": "2026-12-05T19:50:17",
   "file_hashes": {
-    "sheet.png": "0a238c1b66344a070c945be77e44650d15729e9382de3cdf07bd0e4cb2aa1989",
-    "manifest.json": "9efcf0e81180b81dae21b904dade58a32a2023bef0825166c72a7cd0e811d5b5",
-    "frames/frame_00.png": "ebf22f319c71df36518c5b30b886f9c88d2e887d9c3f842d2f2ff0e54b396e98",
-    "frames/frame_01.png": "c6fa86c5af6193f553e3b4a44b412299934fdfe185f2215ae5d0afb67bc82003",
-    "frames/frame_02.png": "178acecacfac0a1b8d69d3310407c50de35b85e48748ad480beb4ebb2ace8e8c",
-    "frames/frame_03.png": "049c98eb25a627f46ef80a6f8dd0bf68ba345547247eedb13bdb0e57c9fcc6c8",
-    "frames/frame_04.png": "47aafea3005dae8f75bfbd455d04a4b3ff18d9a5401102c8bf13b62ce11cb964",
-    "frames/frame_05.png": "7600383d178d806189b803f63d5d2fa71a33b8510bf3552d2eef31fc88e55cd0",
-    "frames/frame_06.png": "3cb27bcbcd4094aef6907b818e1228747cfb8311421579c6366e649148fffbcc",
-    "frames/frame_07.png": "2546a4ededb098d127d3e34c8413aa111a38b7f4b0eb4b60f32e618805b71e1f"
+    "sheet.png": "48ec993b9a2acc693f1a2ffa864c06f75ff95d3e8c85449bb29e20172c6980bc",
+    "manifest.json": "34ea9da966974913d12b05215039cddd58247a3652a07cca7f53409ca6c7b462",
+    "frames/frame_00.png": "5f217b5ea155a536d811fd41e192083f8f62ba65dbc0f786cb6f9d206602f8cc",
+    "frames/frame_01.png": "7ec5a837ee4f71e49b5e8afcd2dbec074ff82837c1be23eaded06d5183d3addf",
+    "frames/frame_02.png": "fd1a85da916d407f216dae0a338eff6e7a42bf6173e28dd5a3cc5f95f6d20409",
+    "frames/frame_03.png": "ae1cf29729afa81574b0b5a9e677ad9bad6e265e97e27d6bd7b1c8c4b8339639",
+    "frames/frame_04.png": "6d9586b264eef523575f74009e90e96ad9f9f2d16350950ccc7e2bdaf3e14807",
+    "frames/frame_05.png": "6793466acbda34bf2101545127074f528b71d57c61ef7169f623098a7688ce7a",
+    "frames/frame_06.png": "ad84869c5ebb13b23e59b644c5c38a28b61fa8630cb15b76e26167921765f13f",
+    "frames/frame_07.png": "2ab4ba30bace8ca16a4dc1941a188bab743561e98f058491cd8a6631a4dc7631"
   }
 }

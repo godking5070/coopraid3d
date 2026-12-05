@@ -6,18 +6,18 @@
   "motion_passed": true,
   "reviewer_role": "Animation Reviewer AI (Character Motion)",
   "reviewer_score": 94.0,
-  "reviewer_summary": "Iteration 2 of Aegis Paladin's 8-frame combat walk (`walk`, loop=True, 10 FPS, 0.80s) is APPROVED for the Apply Gate. Playback in `preview.mp4`/`preview.gif` and inspection of `motion_diagnostics.png`, `contact_sheet.png`, and individual frames F00–F07 confirm a fluid, weighty armored march faithful to `concept_d_pixel_hd2d.png`. All pair motion deltas are evenly balanced (14.36–18.34, plus verified seam F07->F00 = 14.11) with zero frozen pairs, zero flicker flags, and tight centroid stability (mean 2.82 px, max 4.13 px). The upper body follows an exact 2-logical-pixel vertical stride bob peaking on F02/F06, the kite shield exhibits natural 1-frame-delayed vertical follow-through, the glowing cyan sword swings in a clean counter-rhythm pendulum arc, and the navy-gold cape and plume ripple smoothly. Supporting feet lock solidly onto the y=228 baseline through contact and stance (F00–F02, F04–F06), with only a subtle 1-logical-pixel depth lift on push-off frames F03/F07 that reads naturally in 3/4 quarter-view playback.",
-  "sealed_at": "2026-12-05T11:38:30",
+  "reviewer_summary": "Approved (Iteration 2) for aegis-paladin `walk` (8 frames @ 10 FPS, 0.80s, loop=True). Real playback and frame-by-frame inspection confirm a weighty, crisp HD-2D combat walk cycle that faithfully preserves the canonical paladin design and matches every beat of the motion spec: F00 right-foot contact -> F01-F02 right-foot support with left leg lift and 2-logical-px upper-body rise -> F03 left forward swing -> F04 left-foot contact -> F05-F06 left-foot support with right leg lift and 2-logical-px rise -> F07 right forward swing looping seamlessly back into F00. The face and sapphire eyes are pixel-locked across all 8 frames (0.00 aligned diff), the navy-and-gold kite shield shows believable 1-frame-delayed vertical inertia bounce, the sword swings cleanly in counter-rhythm with intact RotSprite blade/outline fidelity, and the silver hair, navy star ribbon, and white-gold coat-tails ripple smoothly. Minor non-blocking polish notes: stance foot lifts by 1 logical pixel (2px) from contact (y=229 on F00/F04) to passing/push-off (y=227 on F01-F03, F05-F07), and F01/F07 have a single detached 1-logical-pixel hair-edge dot on the far left curl that is invisible during 10 FPS playback.",
+  "sealed_at": "2026-12-05T19:05:20",
   "file_hashes": {
-    "sheet.png": "4577936e4f950a5d398bdc8099c7dc959e8ae213e6b804348b64e5904559b267",
-    "manifest.json": "dbb6c8701f7644e1231f7b7d9965b2c7dfda1d72c5f7a57bcbf7cbea40f34eff",
-    "frames/frame_00.png": "e7c4e6919aee9fefc76d4eb0d4c63df2a0199500c6594aa99cf0d0619d840727",
-    "frames/frame_01.png": "9d234d06efd425a242e32d7b94e5ca92a566d10e8ffdf43317d85da96a42bc70",
-    "frames/frame_02.png": "4900b3abd9a0dbdaba78f71f03aafaa052cb5d4ef6b72b156a473045ad247773",
-    "frames/frame_03.png": "855691e3b17d9b5f48359e5b33cf416d36fe1bb470f8a48983454216114ead06",
-    "frames/frame_04.png": "c7f6f461f46563e257dbdbc0e7509e4371cbbe8c828e137a9110aaed62d1964b",
-    "frames/frame_05.png": "ec310ec2acc65e60155aa04c99e877726f15f037926c23423a2048993f94c559",
-    "frames/frame_06.png": "a4af1aa43c486cace6682bb7817e9d2b9fc1d4c44b8e63317a08b4149ecba9d8",
-    "frames/frame_07.png": "c396199d87d415a6bbc65318a8dce1eadfc706dd4d366ff83e705da5951e62fa"
+    "sheet.png": "09278956ad97a46d739de9ddabffc1d77004d72fcdff28b9b753b89e0976d035",
+    "manifest.json": "e8971f16c4dd392c92a6376e79b865238d82cae7873e6471ba33ec5b51cf99a0",
+    "frames/frame_00.png": "dcce2029a7d95f3aa81029b9f3184be72dc70d2670820d503427b0b93fc41fb2",
+    "frames/frame_01.png": "e13de90a4c8105342cd418c3c2ecd881054589f17ea49bd5a930bb5027addca2",
+    "frames/frame_02.png": "b937982f22dc19715ba9f5a049ed3e192c4c01e9d2e87f21ca1c1eed95b04cc1",
+    "frames/frame_03.png": "32232ccaaa7c53926831b531647154ba6f4253b24b3ffada0ab36ec713ea7405",
+    "frames/frame_04.png": "aeabcce0d3ffb16e012048ff563cc67546c1db5123a7e5d0b0442a4b1d50db9e",
+    "frames/frame_05.png": "0c3d05fe2a697ab2c240c9c45359cf31ec35d79cec3d19cbb8339cd5e2dbb434",
+    "frames/frame_06.png": "efe7e1ea53fd5c6d4e1a0e54601f2894a586b79d81ab73315d29b330371935a7",
+    "frames/frame_07.png": "96210a57cde0c94511881f44ab65da0a251fd7f3c1cb32f0406c4128e9252fd8"
   }
 }

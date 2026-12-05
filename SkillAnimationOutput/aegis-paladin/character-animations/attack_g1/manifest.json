@@ -4,9 +4,9 @@
   "skill_key": "attack_g1",
   "skill_name": "섬광 베기 공격 (Attack)",
   "motion_key": "attack_g1",
-  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_aegis_canonical_hd2d.png",
   "pixel_art": true,
-  "logical_size": 64,
+  "logical_size": 128,
   "frame_size": 256,
   "frame_count": 8,
   "columns": 4,
@@ -15,7 +15,7 @@
   "loop": false,
   "pivot": [
     0.5,
-    0.85
+    0.88
   ],
-  "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임 원샷(14 FPS, 0.57s) 3/4 쿼터뷰 HD-2D 픽셀아트 '섬광 베기' 검격 공격 모션(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). F0-F1: 양발 지면 기준선 고정, 상체를 뒤로 젖히며 오른손 하늘빛 에너지 성검을 어깨 뒤로 크게 당겨 모으고 황금·시안 충전 섬광 점화(왼손 금장 카이트 대방패 전방 균형 유지). F2-F4: 상체를 전방으로 강하게 회전·돌진하며 오른팔·건틀릿·황금 크로스가드로 무외곽 발광 다이아몬드-플라즈마 성검을 상단에서 우전방·하단으로 크게 휘둘러, 온전한 금장 카이트 대방패 외곽을 따라 폭발하는 하늘빛+순백+여명 황금 HD-2D 픽셀 참격 호(slash arc)와 임팩트 스파크 전개. F5-F7: 하단 회수 궤적 스파크와 외곽 픽셀 입자 분산, 유려한 곡선 망토·깃털·상체 복귀 팔로스루와 함께 자연스럽게 안 D 전투 대기 자세로 복귀."
+  "description": "이지스 팔라딘(수호기사, aegis-paladin) 확정 원화 기반 HD-2D 픽셀 마스터(concept_d_aegis_canonical_hd2d_128_rgba.png)를 파츠 분해·레이어 리깅하여 제작한 8프레임 원샷(14 FPS, 0.57s) 1번 스킬 '섬광 베기' 검격 공격 애니메이션(128x128 논리 픽셀 -> 256x256 2x NEAREST 업스케일, 100% 투명 RGBA 배경). 얼굴·긴 웨이브 백은발·네이비·골드 별 리본·화이트·골드 흉갑·프릴 소매 커프스·로열네이비 황금 날개·십자 문장 탭바드·하늘빛 네잎클로버 코트 테일·대형 카이트 방패를 100% 보존. F0-F1: 양발 지면 기준선(y=113/128) 고정, 무릎 압축과 함께 상체·머리를 뒤로 감으며 오른손 화이트·골드 직검을 어깨 위·후방으로 크게 치켜들고 백은발과 코트 테일이 반동으로 휘날리며 검끝에 여명의 성광 충전 섬광 점화(왼손 대형 카이트 방패 전방 균형 유지). F2-F4: 앞발 전진 런지와 상체 전방 회전·기울기로 무게중심을 강하게 실으며 왼손 대방패를 우후방으로 열어 반동 균형과 검격 궤적 공간을 확보, 오른손 직검을 상단에서 전방·하단으로 방패 간섭 없이 크게 휘둘러 여명의 따뜻한 황금빛·백금-화이트 픽셀 초승달 참격 호와 금빛·하늘빛 스파크 폭발 전개. F5-F7: 팔꿈치가 자연스럽게 굽혀진 대각 회수 궤적으로 참격 잔광이 픽셀 입자로 흩어지며 직검·팔·상체·하체·머리카락·코트 테일이 확정 기준 전투 대기 자세로 자연스럽게 복귀."
 }

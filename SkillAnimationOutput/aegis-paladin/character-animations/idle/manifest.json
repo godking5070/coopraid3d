@@ -4,9 +4,9 @@
   "skill_key": "idle",
   "skill_name": "전투 대기 (Idle)",
   "motion_key": "idle",
-  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+  "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_aegis_canonical_hd2d.png",
   "pixel_art": true,
-  "logical_size": 64,
+  "logical_size": 128,
   "frame_size": 256,
   "frame_count": 8,
   "columns": 4,
@@ -15,7 +15,7 @@
   "loop": true,
   "pivot": [
     0.5,
-    0.85
+    0.88
   ],
-  "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임(8 FPS, 1.00s) 3/4 쿼터뷰 HD-2D 픽셀아트 전투 대기 루프(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). 양발은 지면 기준선(y≈86%)에 단단히 고정하고, F0-F3 숨을 들이마시며 상체·어깨·투구·황금 깃털·금장 카이트 대방패가 1~2 논리 픽셀 부드럽게 상승(1프레임 지연 팔로스루) 및 망토 끝단이 뒤로 물결치듯 살랑이며, F4-F7 원위치로 자연스럽게 하강해 F7->F0 매끄럽게 순환. 오른손 하늘빛 에너지 성검의 다이아몬드 플라즈마와 상승 픽셀 스파크, 가슴 시안 코어 및 방패 시안 문장이 호흡에 맞춰 은은하게 맥동."
+  "description": "이지스 팔라딘(수호기사, aegis-paladin) 확정 원화 기반 HD-2D 픽셀 마스터(concept_d_aegis_canonical_hd2d_128_rgba.png)를 100% 파츠 분해·레이어 리깅하여 제작한 8프레임(8 FPS, 1.00s, F7->F0 매끄러운 루프) 전투 대기(Idle) 애니메이션(128x128 논리 픽셀 -> 256x256 2x NEAREST 업스케일, 100% 투명 RGBA 배경). 양쪽 화이트·골드 부츠와 정강이 갑옷은 지면 기준선(y=114/128)에 단단히 고정하고, F0-F3 숨을 들이마시며 화이트·골드 흉갑·어깨·머리(1프레임 지연 팔로스루)·대형 카이트 방패가 1~2 논리 픽셀 부드럽게 상승, F4-F7 원위치로 부드럽게 하강. 긴 웨이브 백은발·네이비 골드 별 리본 끝단·좌우 화이트 코트 테일(하늘빛 네잎클로버 문양)·흰색 프릴 속치마가 연속 사인파 바람결로 우아하게 살랑이며, F3-F4 자연스러운 눈 깜빡임과 F5 별빛 사파이어 눈동자 반짝임, 오른손 화이트·골드 직검 칼날을 따라 흐르는 여명의 황금빛·백금-화이트 성광 반사광 및 은은한 성광 입자 포함."
 }

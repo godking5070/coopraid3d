@@ -13,16 +13,16 @@
     {
       "index": 0,
       "file": "frame_00.png",
-      "coverage": 0.3159,
+      "coverage": 0.272,
       "bbox": [
+        52,
         24,
-        28,
-        232,
-        228
+        208,
+        230
       ],
       "center_norm": [
-        0.5,
-        0.5
+        0.508,
+        0.496
       ],
       "touches_edge": false,
       "diff_from_prev": null
@@ -30,121 +30,121 @@
     {
       "index": 1,
       "file": "frame_01.png",
-      "coverage": 0.3154,
+      "coverage": 0.2669,
       "bbox": [
-        32,
-        24,
-        232,
+        50,
+        22,
+        210,
         228
       ],
       "center_norm": [
-        0.516,
-        0.492
+        0.508,
+        0.488
       ],
       "touches_edge": false,
-      "diff_from_prev": 14.357
+      "diff_from_prev": 16.031
     },
     {
       "index": 2,
       "file": "frame_02.png",
-      "coverage": 0.3196,
+      "coverage": 0.2664,
       "bbox": [
-        40,
+        48,
         20,
-        232,
+        208,
         228
       ],
       "center_norm": [
-        0.531,
+        0.5,
         0.484
       ],
       "touches_edge": false,
-      "diff_from_prev": 15.492
+      "diff_from_prev": 16.108
     },
     {
       "index": 3,
       "file": "frame_03.png",
-      "coverage": 0.3115,
+      "coverage": 0.2678,
       "bbox": [
-        48,
-        24,
-        232,
-        224
+        44,
+        22,
+        210,
+        228
       ],
       "center_norm": [
-        0.547,
-        0.484
+        0.496,
+        0.488
       ],
       "touches_edge": false,
-      "diff_from_prev": 18.339
+      "diff_from_prev": 14.958
     },
     {
       "index": 4,
       "file": "frame_04.png",
-      "coverage": 0.303,
+      "coverage": 0.266,
       "bbox": [
-        56,
-        28,
-        232,
-        228
+        44,
+        24,
+        210,
+        230
       ],
       "center_norm": [
-        0.562,
-        0.5
+        0.496,
+        0.496
       ],
       "touches_edge": false,
-      "diff_from_prev": 16.441
+      "diff_from_prev": 15.664
     },
     {
       "index": 5,
       "file": "frame_05.png",
-      "coverage": 0.3071,
+      "coverage": 0.2644,
       "bbox": [
-        48,
-        24,
-        232,
+        46,
+        22,
+        210,
         228
       ],
       "center_norm": [
-        0.547,
-        0.492
+        0.5,
+        0.488
       ],
       "touches_edge": false,
-      "diff_from_prev": 16.07
+      "diff_from_prev": 14.94
     },
     {
       "index": 6,
       "file": "frame_06.png",
-      "coverage": 0.3176,
+      "coverage": 0.2682,
       "bbox": [
-        40,
+        50,
         20,
-        232,
+        210,
         228
       ],
       "center_norm": [
-        0.531,
+        0.508,
         0.484
       ],
       "touches_edge": false,
-      "diff_from_prev": 17.04
+      "diff_from_prev": 15.656
     },
     {
       "index": 7,
       "file": "frame_07.png",
-      "coverage": 0.3167,
+      "coverage": 0.2737,
       "bbox": [
-        32,
-        24,
-        232,
-        224
+        52,
+        22,
+        210,
+        228
       ],
       "center_norm": [
-        0.516,
-        0.484
+        0.512,
+        0.488
       ],
       "touches_edge": false,
-      "diff_from_prev": 16.289
+      "diff_from_prev": 16.734
     }
   ],
   "manifest": {
@@ -153,9 +153,9 @@
     "skill_key": "walk",
     "skill_name": "전투 이동 (Walk)",
     "motion_key": "walk",
-    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_aegis_canonical_hd2d.png",
     "pixel_art": true,
-    "logical_size": 64,
+    "logical_size": 128,
     "frame_size": 256,
     "frame_count": 8,
     "columns": 4,
@@ -164,8 +164,8 @@
     "loop": true,
     "pivot": [
       0.5,
-      0.85
+      0.88
     ],
-    "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임(10 FPS, 0.80s) 3/4 쿼터뷰 HD-2D 픽셀아트 전투 이동 보행 루프(64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). F0 오른발 앞 접지(낮은 높이), F1-F2 오른발 지지·왼발 들림(상체 2픽셀 상승), F3 왼발 전방 스윙, F4 왼발 앞 접지(낮은 높이), F5-F6 왼발 지지·오른발 들림(상체 2픽셀 상승), F7 오른발 전방 스윙으로 F7->F0 매끄럽게 순환. 왼팔 금장 카이트 대방패는 전방에서 안정적으로 1프레임 지연 미세 상하 반동을 유지하고, 오른손 발광 시안 성검은 걸음과 반대 리듬으로 자연스럽게 흔들리며, 등 뒤 황금·남색 망토와 투구 황금 깃털이 리듬에 맞춰 물결침."
+    "description": "이지스 팔라딘(수호기사, aegis-paladin) 확정 원화 기반 HD-2D 픽셀 마스터(concept_d_aegis_canonical_hd2d_128_rgba.png)를 100% 파츠 분해·레이어 오버랩 리깅하여 제작한 8프레임(10 FPS, 0.80s, F7->F0 매끄러운 루프) 전투 이동(Walk) 애니메이션(128x128 논리 픽셀 -> 256x256 2x NEAREST 업스케일, 100% 투명 바이너리 알파 RGBA 배경). 얼굴·사파이어 눈동자·네이비 골드 별 리본·화이트 골드 흉갑·황금 날개 십자 문장 대형 카이트 방패·화이트 골드 직검의 원화 정체성을 100% 보존하며, 전 프레임 내부 이음새 구멍 0개, 분리 잔여 픽셀 0개, RotSprite 8배 EPX 회전 + 1픽셀 외곽선 복원으로 직검 칼날과 가드 선명도를 완벽 유지. F0 오른발 앞 접지(지면 y=114), F1-F2 오른발 지지·왼발 들림(상체 2논리픽셀 상승 및 무릎 굴곡), F3 오른발 지면 푸시오프 유지·왼발 전방 스윙, F4 왼발 앞 접지(지면 y=114), F5-F6 왼발 지지·오른발 들림(상체 2논리픽셀 상승), F7 왼발 지면 푸시오프 유지·오른발 전방 스윙의 묵직하고 안정적인 보행 사이클과 대방패 1프레임 지연 반동·긴 백은발/리본/코트 테일 2차 모션·직검 성광 반사광 포함."
   }
 }

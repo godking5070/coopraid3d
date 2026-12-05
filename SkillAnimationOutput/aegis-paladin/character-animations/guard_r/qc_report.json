@@ -13,16 +13,16 @@
     {
       "index": 0,
       "file": "frame_00.png",
-      "coverage": 0.2949,
+      "coverage": 0.2495,
       "bbox": [
-        24,
         28,
-        232,
+        24,
+        208,
         228
       ],
       "center_norm": [
-        0.5,
-        0.5
+        0.461,
+        0.492
       ],
       "touches_edge": false,
       "diff_from_prev": null
@@ -30,121 +30,121 @@
     {
       "index": 1,
       "file": "frame_01.png",
-      "coverage": 0.282,
+      "coverage": 0.2437,
       "bbox": [
-        72,
-        24,
-        224,
+        32,
+        26,
+        210,
         228
       ],
       "center_norm": [
-        0.578,
-        0.492
+        0.473,
+        0.496
       ],
       "touches_edge": false,
-      "diff_from_prev": 24.628
+      "diff_from_prev": 15.839
     },
     {
       "index": 2,
       "file": "frame_02.png",
-      "coverage": 0.3108,
+      "coverage": 0.26,
       "bbox": [
-        64,
-        16,
-        236,
-        228
+        62,
+        26,
+        208,
+        232
       ],
       "center_norm": [
-        0.586,
-        0.477
+        0.527,
+        0.504
       ],
       "touches_edge": false,
-      "diff_from_prev": 21.664
+      "diff_from_prev": 19.059
     },
     {
       "index": 3,
       "file": "frame_03.png",
-      "coverage": 0.3625,
+      "coverage": 0.2869,
       "bbox": [
-        48,
-        16,
-        244,
-        228
+        46,
+        20,
+        220,
+        236
       ],
       "center_norm": [
-        0.57,
-        0.477
+        0.52,
+        0.5
       ],
       "touches_edge": false,
-      "diff_from_prev": 27.079
+      "diff_from_prev": 21.43
     },
     {
       "index": 4,
       "file": "frame_04.png",
-      "coverage": 0.3074,
+      "coverage": 0.2681,
       "bbox": [
-        44,
-        16,
-        244,
-        228
+        36,
+        26,
+        230,
+        236
       ],
       "center_norm": [
-        0.562,
-        0.477
+        0.52,
+        0.512
       ],
       "touches_edge": false,
-      "diff_from_prev": 32.466
+      "diff_from_prev": 20.258
     },
     {
       "index": 5,
       "file": "frame_05.png",
-      "coverage": 0.3035,
+      "coverage": 0.2538,
       "bbox": [
-        16,
-        24,
-        240,
-        228
+        32,
+        28,
+        230,
+        236
       ],
       "center_norm": [
-        0.5,
-        0.492
+        0.512,
+        0.516
       ],
       "touches_edge": false,
-      "diff_from_prev": 28.234
+      "diff_from_prev": 21.217
     },
     {
       "index": 6,
       "file": "frame_06.png",
-      "coverage": 0.312,
+      "coverage": 0.2499,
       "bbox": [
-        20,
         24,
-        240,
+        26,
+        212,
         228
       ],
       "center_norm": [
-        0.508,
-        0.492
+        0.461,
+        0.496
       ],
       "touches_edge": false,
-      "diff_from_prev": 24.413
+      "diff_from_prev": 17.354
     },
     {
       "index": 7,
       "file": "frame_07.png",
-      "coverage": 0.3201,
+      "coverage": 0.256,
       "bbox": [
+        50,
         24,
-        24,
-        236,
+        208,
         228
       ],
       "center_norm": [
-        0.508,
+        0.504,
         0.492
       ],
       "touches_edge": false,
-      "diff_from_prev": 17.002
+      "diff_from_prev": 15.618
     }
   ],
   "manifest": {
@@ -153,9 +153,9 @@
     "skill_key": "guard_r",
     "skill_name": "방패 수호·시전 (Guard)",
     "motion_key": "guard_r",
-    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_pixel_hd2d.png",
+    "reference_image": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_aegis_canonical_hd2d.png",
     "pixel_art": true,
-    "logical_size": 64,
+    "logical_size": 128,
     "frame_size": 256,
     "frame_count": 8,
     "columns": 4,
@@ -164,8 +164,8 @@
     "loop": false,
     "pivot": [
       0.5,
-      0.85
+      0.88
     ],
-    "description": "이지스 팔라딘(Aegis Paladin) 안 D(concept_d_pixel_hd2d.png) 확정 디자인 기반 8프레임 원샷(12 FPS, 0.67s) 3/4 쿼터뷰 HD-2D 픽셀아트 방패 수호·시전 모션(Q 불굴의 신념 · R 여명의 성채/거울 수호 공용, 64x64 논리 그리드 4배 NEAREST 업스케일 -> 256x256 RGBA 투명 배경). 양발은 지면 기준선(y=228px)에 단단히 고정하고, F0-F1: 무릎을 굽혀 무게중심을 낮추며 왼손 금장 카이트 대방패를 전방 중앙으로 단단히 끌어올리고 오른손 발광 시안 에너지 성검을 방패 뒤/옆으로 수직 거수. F2-F4: 대방패 중앙의 시안 날개 문장이 선명한 윤곽을 유지한 채 백색·하늘빛으로 강하게 발광하며 온전한 방패 외곽 바깥으로 황금빛+하늘빛 HD-2D 픽셀 수호 결계 파동(shield aura pulse)과 바닥 아이소메트릭 룬 반짝임이 방사형으로 전개. F5-F7: 결계 파동이 황금·하늘빛 잔광 픽셀로 흩어지며 유려한 곡선 망토·깃털·성검·방패가 매끄럽게 안 D 기본 대기 자세로 복귀."
+    "description": "이지스 팔라딘(수호기사, aegis-paladin) 확정 원화 기반 HD-2D 픽셀 마스터(concept_d_aegis_canonical_hd2d_128_rgba.png)를 100% 파츠 분해·레이어 리깅하여 제작한 8프레임 원샷(12 FPS, 0.67s) 방패 수호·시전 애니메이션(Q 불굴의 신념 · R 여명의 성채/거울 수호 공용, 128x128 논리 픽셀 -> 256x256 2x NEAREST 업스케일, 100% 투명 RGBA 배경). 얼굴·별빛 사파이어 눈동자·긴 웨이브 백은발·네이비·골드 별 리본·화이트·골드 흉갑·딥 로열네이비 황금 날개·십자 문장 탭바드·하늘빛 네잎클로버 코트 테일·화이트·골드 직검·대형 카이트 방패를 100% 보존. F0-F1: 양발 화이트·골드 부츠를 지면 기준선(y=111~113/128)에 단단히 고정한 채 무릎을 굽혀 무게중심을 낮추며 왼손 대방패를 전방 중앙으로 단단히 끌어올리고 오른손 화이트·골드 직검을 수직에 가깝게 세워 시전 자세 전개. F2-F4: 대방패 중앙의 황금 날개·십자 문장과 상단 보석이 여명의 황금빛·백금-화이트로 눈부시게 발광하며 발밑 이중 성광 결계 링과 캐릭터 주위 황금·백금빛 수호 결계 파동(보조 하늘빛 스파크)이 확산되고, 긴 백은발·리본 끝단·코트 테일이 성광 상승기류에 살랑임. F5-F7: 결계 파동이 상승하는 금빛 픽셀 입자로 흩어지며 방패·직검·자세가 매끄럽게 확정 기준 전투 대기 자세로 복귀."
   }
 }

@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-05T12:15:46",
+  "timestamp": "2026-12-05T19:50:17",
   "job_slug": "aegis-paladin",
-  "job_name": "이지스 팔라딘",
-  "reference_image": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-concepts\\concept_d_pixel_hd2d.png",
+  "job_name": "이지스 팔라딘 (수호기사)",
+  "reference_image": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-concepts\\concept_d_aegis_canonical_hd2d.png",
   "pixel_art": true,
-  "logical_size": 64,
+  "logical_size": 128,
   "frame_size": 256,
   "frames": 8,
   "approved_count": 4,
@@ -16,17 +16,17 @@
       "fps": 8,
       "loop": true,
       "status": "APPROVED",
-      "iterations_used": 3,
-      "asset_score": 98,
+      "iterations_used": 2,
+      "asset_score": 96,
       "animation_score": 96,
       "approval_sealed": true,
       "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\idle",
-      "summary": "Iteration 3 completely resolves both blocking issues from iteration 2 and achieves release-ready HD-2D pixel-art combat idle motion. All 8 transitions—including the F07->F00 loop wrap (mean RGBA diff 6.898, 457 changed logical px)—are tightly balanced (6.90–10.19) with symmetric 1-frame delayed follow-through on the helm/plume and heavy kite shield across both inhale and exhale, rock-solid grounded boots (0 changed pixels across logical rows y=51..57), crisp Concept D armor solidity with zero morphing/flicker or neck gaps, and subtle secondary cape sway and cyan sword-spark/core/emblem pulsing. Approved for Apply Gate.",
+      "summary": "Approved for Apply Gate (iteration 2). Playback of preview.mp4, preview.gif, motion_diagnostics.png, and all 8 frames demonstrates release-ready HD-2D combat idle animation faithful to the canonical Aegis Paladin master (concept_d_aegis_canonical_hd2d_128_rgba.png). Both boots stay 100% locked to the ground baseline (0 changed pixels across logical y>=102, constant y_max=227/256, max centroid jump 1.1px), breathing rises and falls smoothly with convincing multi-stage follow-through (torso leads, head lags 1 frame, heavy kite shield lags 2 frames), secondary silver-white hair curls, navy-gold ribbon, and white clover coat-tails ripple naturally, F03-F04 deliver a clean blink followed by an F05 sapphire eye sparkle, and dawn-gold reflection glides smoothly along the straight sword blade. Exact 2x NEAREST pixel-art solidity is preserved with zero morphing, zero flicker, zero seam tears, and seamless F07->F00 loop continuity.",
       "history": [
         {
           "iteration": 1,
           "qc_passed": true,
-          "asset_score": 72,
+          "asset_score": 68,
           "asset_approved": false,
           "motion_passed": true,
           "animation_score": 0,
@@ -36,17 +36,7 @@
         {
           "iteration": 2,
           "qc_passed": true,
-          "asset_score": 97,
-          "asset_approved": true,
-          "motion_passed": true,
-          "animation_score": 77,
-          "animation_approved": false,
-          "all_approved": false
-        },
-        {
-          "iteration": 3,
-          "qc_passed": true,
-          "asset_score": 98,
+          "asset_score": 96,
           "asset_approved": true,
           "motion_passed": true,
           "animation_score": 96,
@@ -62,46 +52,11 @@
       "loop": true,
       "status": "APPROVED",
       "iterations_used": 2,
-      "asset_score": 96,
+      "asset_score": 98,
       "animation_score": 94,
       "approval_sealed": true,
       "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\walk",
-      "summary": "Iteration 2 of Aegis Paladin's 8-frame combat walk (`walk`, loop=True, 10 FPS, 0.80s) is APPROVED for the Apply Gate. Playback in `preview.mp4`/`preview.gif` and inspection of `motion_diagnostics.png`, `contact_sheet.png`, and individual frames F00–F07 confirm a fluid, weighty armored march faithful to `concept_d_pixel_hd2d.png`. All pair motion deltas are evenly balanced (14.36–18.34, plus verified seam F07->F00 = 14.11) with zero frozen pairs, zero flicker flags, and tight centroid stability (mean 2.82 px, max 4.13 px). The upper body follows an exact 2-logical-pixel vertical stride bob peaking on F02/F06, the kite shield exhibits natural 1-frame-delayed vertical follow-through, the glowing cyan sword swings in a clean counter-rhythm pendulum arc, and the navy-gold cape and plume ripple smoothly. Supporting feet lock solidly onto the y=228 baseline through contact and stance (F00–F02, F04–F06), with only a subtle 1-logical-pixel depth lift on push-off frames F03/F07 that reads naturally in 3/4 quarter-view playback.",
-      "history": [
-        {
-          "iteration": 1,
-          "qc_passed": true,
-          "asset_score": 78,
-          "asset_approved": false,
-          "motion_passed": true,
-          "animation_score": 0,
-          "animation_approved": false,
-          "all_approved": false
-        },
-        {
-          "iteration": 2,
-          "qc_passed": true,
-          "asset_score": 96,
-          "asset_approved": true,
-          "motion_passed": true,
-          "animation_score": 94,
-          "animation_approved": true,
-          "all_approved": true
-        }
-      ]
-    },
-    {
-      "motion_key": "attack_g1",
-      "motion_name": "섬광 베기 공격 (Attack)",
-      "fps": 14,
-      "loop": false,
-      "status": "APPROVED",
-      "iterations_used": 3,
-      "asset_score": 96,
-      "animation_score": 94,
-      "approval_sealed": true,
-      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1",
-      "summary": "APPROVED (Apply Gate unlocked, 94.0/100). Iteration 3 cleanly resolves both blocking defects from iteration 2 and elevates the entire 8-frame '섬광 베기' (attack_g1) one-shot animation to production quality: (1) On the peak impact frame F03, the left-hand kite shield now stays 100% solid with its full dark outline, continuous gold rim, silver face, and distinct cyan crest cleanly separated from the outer cyan+gold slash arc; (2) the holy sword retains its consistent borderless glowing cyan-white dithered energy-blade rendering across all 8 frames with zero outline/material flicker; (3) foot grounding remains rock-solid at exact y=228 across F00-F07 with a tight, stable pivot path; and (4) the organic curved cape in F03-F04, lower recovery spark arc in F05, and full-body deceleration settle into exact Concept D idle stance in F06->F07 (delta 12.62) produce a smooth, weighty, punchy 14 FPS combat slash.",
+      "summary": "Approved (Iteration 2) for aegis-paladin `walk` (8 frames @ 10 FPS, 0.80s, loop=True). Real playback and frame-by-frame inspection confirm a weighty, crisp HD-2D combat walk cycle that faithfully preserves the canonical paladin design and matches every beat of the motion spec: F00 right-foot contact -> F01-F02 right-foot support with left leg lift and 2-logical-px upper-body rise -> F03 left forward swing -> F04 left-foot contact -> F05-F06 left-foot support with right leg lift and 2-logical-px rise -> F07 right forward swing looping seamlessly back into F00. The face and sapphire eyes are pixel-locked across all 8 frames (0.00 aligned diff), the navy-and-gold kite shield shows believable 1-frame-delayed vertical inertia bounce, the sword swings cleanly in counter-rhythm with intact RotSprite blade/outline fidelity, and the silver hair, navy star ribbon, and white-gold coat-tails ripple smoothly. Minor non-blocking polish notes: stance foot lifts by 1 logical pixel (2px) from contact (y=229 on F00/F04) to passing/push-off (y=227 on F01-F03, F05-F07), and F01/F07 have a single detached 1-logical-pixel hair-edge dot on the far left curl that is invisible during 10 FPS playback.",
       "history": [
         {
           "iteration": 1,
@@ -116,17 +71,42 @@
         {
           "iteration": 2,
           "qc_passed": true,
-          "asset_score": 92,
+          "asset_score": 98,
           "asset_approved": true,
           "motion_passed": true,
-          "animation_score": 76,
+          "animation_score": 94,
+          "animation_approved": true,
+          "all_approved": true
+        }
+      ]
+    },
+    {
+      "motion_key": "attack_g1",
+      "motion_name": "섬광 베기 공격 (Attack)",
+      "fps": 14,
+      "loop": false,
+      "status": "APPROVED",
+      "iterations_used": 2,
+      "asset_score": 92,
+      "animation_score": 94,
+      "approval_sealed": true,
+      "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\attack_g1",
+      "summary": "APPROVED (94.0/100, Apply Gate unlocked). Iteration 2 of aegis-paladin 'attack_g1' (섬광 베기 공격, 8f @ 14 FPS one-shot) delivers crisp, fluid, production-ready HD-2D combat motion while faithfully preserving the canonical Concept D sprite across every frame. Motion deltas follow a textbook anticipation-strike-deceleration curve ([24.5, 45.5, 32.6, 29.8, 24.1, 19.2, 7.5]) with zero frozen pairs and zero flicker flags. Both feet remain locked to the exact y=228 baseline across F00-F07 with a controlled forward lunge weight shift on F02-F03 and clean recovery back to canonical stance on F07. On the F02-F03 strike peak, the left-hand navy-gold kite shield opens cleanly outward to clear the blade and remains 100% solid with crisp dark outlines, separated from the bright golden-platinum pixel crescent slash arc and sparks. Minor non-blocking polish notes: torso rotation stays slightly restrained to preserve face crispness, hair/coat-tails finish settling one frame before the final F06->F07 sword/shield settle, and 1 single faint golden dust pixel remains near the sword tip on F07.",
+      "history": [
+        {
+          "iteration": 1,
+          "qc_passed": true,
+          "asset_score": 76,
+          "asset_approved": false,
+          "motion_passed": true,
+          "animation_score": 0,
           "animation_approved": false,
           "all_approved": false
         },
         {
-          "iteration": 3,
+          "iteration": 2,
           "qc_passed": true,
-          "asset_score": 96,
+          "asset_score": 92,
           "asset_approved": true,
           "motion_passed": true,
           "animation_score": 94,
@@ -141,20 +121,40 @@
       "fps": 12,
       "loop": false,
       "status": "APPROVED",
-      "iterations_used": 1,
-      "asset_score": 95,
-      "animation_score": 94,
+      "iterations_used": 3,
+      "asset_score": 98,
+      "animation_score": 96,
       "approval_sealed": true,
       "output_dir": "C:\\Users\\godki\\orca\\workspaces\\Astella\\캐릭터-스킬-제작\\SkillAnimationOutput\\aegis-paladin\\character-animations\\guard_r",
-      "summary": "APPROVED for Apply Gate. Real playback of `guard_r` (8 frames @ 12 FPS, 0.67s, loop=False) delivers a crisp, weighty, production-ready HD-2D pixel-art guard/cast motion faithful to `concept_d_pixel_hd2d.png`. Both boots stay rock-solid on the y=228px baseline across all 8 frames (max centroid jump 5.07px, mean 3.85px, zero frozen pairs, zero flicker frames, auto motion QC PASS). Anticipation (F00-F01) clearly lowers the paladin's center of gravity while pulling the kite shield center-front and raising the glowing cyan sword vertically; peak guard (F02-F04, peak coverage 36.25% at F03) illuminates the preserved cyan wing emblem while radiating a layered gold+cyan barrier arc and isometric floor rune ring; recovery (F05-F07) dissipates afterglow motes cleanly back into the exact idle combat stance. Armor, helm, shield outline, and emblem remain completely solid with zero morphing or noise. Non-blocking polish note: the fast sword release in F05 uses a slightly thin horizontal smear that works well at 12 FPS and settles smoothly through F06-F07.",
+      "summary": "APPROVED for Apply Gate (iteration 3). Real playback of `guard_r` (방패 수호·시전, 8 frames @ 12 FPS, 0.67s, loop=False) is crisp, cohesive, and 100% faithful to the canonical HD-2D aegis-paladin master (`concept_d_aegis_canonical_hd2d.png`). Both blocking rigging-cutout artifacts from iteration 2 are completely resolved: the raised right gauntlet/sword wrist now has a clean 1-logical-pixel outline with zero stray dark bar (F01-F05), and the lifted silver back hair behind the lower-right shield rim transitions smoothly into soft lavender-silver curl shading with zero dark void slab. Motion metrics and playback are rock-solid (`motion_report.passed=true`, `pair_motion_deltas=[15.8, 19.1, 21.4, 20.3, 21.2, 17.4, 15.6]`, `max_centroid_jump_px=3.08`, `mean_centroid_jump_px=1.85`, zero frozen pairs, zero flicker flags). Both boots remain firmly grounded on the baseline across all 8 frames while the torso follows a clean brace-hold-rise weight curve (`head_top y=24->26->28->30->30->28->26->24`), culminating in a glowing golden shield emblem, vertical star-flared sword cast, expanding double golden-platinum barrier and floor rune rings (F02-F04), and a smooth dissolving broken-ring & rising-mote recovery (F05-F07) back to the exact canonical combat stance.",
       "history": [
         {
           "iteration": 1,
           "qc_passed": true,
-          "asset_score": 95,
+          "asset_score": 76,
+          "asset_approved": false,
+          "motion_passed": true,
+          "animation_score": 0,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 2,
+          "qc_passed": true,
+          "asset_score": 94,
           "asset_approved": true,
           "motion_passed": true,
-          "animation_score": 94,
+          "animation_score": 78,
+          "animation_approved": false,
+          "all_approved": false
+        },
+        {
+          "iteration": 3,
+          "qc_passed": true,
+          "asset_score": 98,
+          "asset_approved": true,
+          "motion_passed": true,
+          "animation_score": 96,
           "animation_approved": true,
           "all_approved": true
         }
