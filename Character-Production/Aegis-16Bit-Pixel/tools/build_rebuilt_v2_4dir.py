@@ -126,6 +126,40 @@ def align_by_axis(img: Image.Image, target_x: float = 39.5, target_boot_y: int =
     return canvas
 
 
+def apply_east_standing_idle_feet(east_img: Image.Image) -> Image.Image:
+    """Replace the striding legs on v2 East with a calm standing-still idle boot
+    planted dead-center underneath the curved skirt hem (zero walking stride)."""
+    v2e = np.asarray(east_img.convert("RGBA")).copy()
+    out = v2e.copy()
+
+    sword_x = {65: 53, 66: 54, 67: 55, 68: 57, 69: 59, 70: 61, 71: 63}
+    for y in range(66, 75):
+        sx = sword_x.get(y, 65)
+        out[y, 24:sx] = (0, 0, 0, 0)
+
+    outline = v2e[66, 33].copy()
+    out[65, 25:28] = (0, 0, 0, 0)
+    out[65, 28:30] = outline
+    out[65, 47:53] = (0, 0, 0, 0)
+    out[65, 45:47] = outline
+
+    boot_patch = v2e[66:75, 25:35].copy()
+    for by in range(boot_patch.shape[0]):
+        for bx in range(boot_patch.shape[1]):
+            if boot_patch[by, bx, 3] > 0:
+                ny, nx = 66 + by, 34 + bx
+                if 0 <= ny < NATIVE_SIZE and 0 <= nx < NATIVE_SIZE:
+                    out[ny, nx] = boot_patch[by, bx]
+
+    for x in range(33, 42):
+        if v2e[66, x, 3] > 0:
+            out[66, x] = v2e[66, x]
+
+    out[66, 25:33] = (0, 0, 0, 0)
+    out[66, 44:54] = (0, 0, 0, 0)
+    return Image.fromarray(out, mode="RGBA")
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -166,7 +200,7 @@ def build_preview_png(v2_list: list, v1_map: dict, out_path: Path):
     f_badge = load_font(13, bold=True)
 
     draw.text((44, 26), "ASTELLA · 이지스(Aegis) LEARN 규칙 기반 리빌드 v2 — 4방향 완성본 (v1 비교 포함)", fill=(244, 240, 228, 255), font=f_title)
-    draw.text((44, 70), "네이티브 80×80 무손실 · 45°~50° 하이앵글 · 카메라 미주시 · 뒷모습 전방(오른쪽 위) 검 네이티브 생성 · 측면 양발 원근 & 슬림 폭 자동 충족", fill=(168, 182, 210, 255), font=f_sub)
+    draw.text((44, 70), "네이티브 80×80 무손실 · 45°~50° 하이앵글 · 카메라 미주시 · 뒷모습 전방(오른쪽 위) 검 · 측면 차분한 대기 기립 자세 & 슬림 폭", fill=(168, 182, 210, 255), font=f_sub)
 
     margin_x = 44
     gap = 20
@@ -334,7 +368,7 @@ def build_html_viewer(v2_entries: list, v1_entries: list, out_paths: list):
 <body>
 <header>
   <h1>ASTELLA · 이지스(Aegis) LEARN 규칙 기반 리빌드 v2 (v1 즉시 전환 비교)</h1>
-  <div class="sub">네이티브 80×80 1× RGBA 인라인 내장 · 45°~50° 하이앵글 · 카메라 미주시 · 뒷모습 전방(오른쪽 위) 검 · 측면 양발 원근 & 슬림 폭 네이티브 충족</div>
+  <div class="sub">네이티브 80×80 1× RGBA 인라인 내장 · 45°~50° 하이앵글 · 카메라 미주시 · 뒷모습 전방(오른쪽 위) 검 · 측면 차분한 대기 기립 자세 & 슬림 폭</div>
 </header>
 
 <div class="controls">
@@ -511,14 +545,15 @@ def main():
     south = align_by_axis(raw_imgs["south"], target_x=39.5, target_boot_y=74, use_boot_avg=False)
     north = align_by_axis(raw_imgs["north"], target_x=39.5, target_boot_y=74, use_boot_avg=False)
     east = align_by_axis(raw_imgs["east"], target_x=39.5, target_boot_y=74, use_boot_avg=True)
-    # Mirror finalized East strictly around x=39.5 for 100% symmetric West!
+    east = apply_east_standing_idle_feet(east)
+    # Mirror finalized standing-idle East strictly around x=39.5 for 100% symmetric West!
     west = east.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
     order_meta = [
         ("south", "v2 SOUTH", "정면 (SOUTH · 아래)", "네이티브 80×80 · 45°~50° · 카메라 미주시", south),
-        ("east", "v2 EAST", "오른쪽 (EAST · 우)", "네이티브 슬림 폭 · 양발 원근 · 45°~50°", east),
+        ("east", "v2 EAST", "오른쪽 (EAST · 우)", "차분한 대기 기립 자세 · 슬림 폭 · 45°~50°", east),
         ("north", "v2 NORTH", "뒷모습 (NORTH · 위)", "네이티브 전방(오른쪽 위) 검 · 곡면 치마", north),
-        ("west", "v2 WEST", "왼쪽 (WEST · 좌)", "v2 EAST 1:1 대칭 · 양발 원근 · 슬림 폭", west),
+        ("west", "v2 WEST", "왼쪽 (WEST · 좌)", "v2 EAST 1:1 대칭 · 대기 기립 · 슬림 폭", west),
     ]
 
     sheet = Image.new("RGBA", (NATIVE_SIZE * 4, NATIVE_SIZE), (0, 0, 0, 0))
