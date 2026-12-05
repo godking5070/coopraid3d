@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "character": "이지스 (Aegis · 01_수호기사)",
+  "direction": "west",
+  "style": "Classic 16-Bit Compact Pixel Art (80x80 native)",
+  "variations": [
+    {
+      "id": "W1",
+      "title": "W1 · 정통 45° 방패 전경형",
+      "tag": "가까운 왼팔 방패·리본 + 먼 오른손 검",
+      "summary": "정통 45° 좌측 정측면. 왼팔 대형 방패 문장과 리본이 전경에 또렷하고, 먼 오른손 검이 왼쪽 전방으로 깔끔하게 뻗음.",
+      "native": "Native-80px/Aegis_16Bit_West_W1.png",
+      "sha256": "b50664e2d86e8c4af19ff64d2c6ee99010100cb4cda125ca4470e31f9c41bee8",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        4,
+        9,
+        64,
+        66
+      ],
+      "shiftApplied": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "W2",
+      "title": "W2 · 50° 급경사 압축형 (N2 페어)",
+      "tag": "N2와 1:1 매칭 · 강한 상단 압축",
+      "summary": "N2의 50° 급경사 탑다운 각도에 맞춘 좌측면. 정수리 비중·방패 상단 베벨·바짝 접힌 발 위치가 N2와 완벽히 호응.",
+      "native": "Native-80px/Aegis_16Bit_West_W2.png",
+      "sha256": "cbcc92dd9d8664764919d255126b14d596fcc316b47a816fe9a000ba0b1bb0d6",
+      "headTopY": 10,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        3,
+        10,
+        67,
+        65
+      ],
+      "shiftApplied": [
+        -2,
+        1
+      ]
+    },
+    {
+      "id": "W3",
+      "title": "W3 · 16비트 JRPG형 (N5 페어)",
+      "tag": "N5와 1:1 매칭 · 남색 곡선 치마",
+      "summary": "N5의 남색/금장 곡선 치마·짧은 발·정수리 광택 링과 완벽히 쌍을 이루는 정통 16비트 좌측면 스프라이트.",
+      "native": "Native-80px/Aegis_16Bit_West_W3.png",
+      "sha256": "4e7bd28c097a274dfcbd948a39ff0031c63bd55af1668b9d736c352a7815836b",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        7,
+        9,
+        61,
+        66
+      ],
+      "shiftApplied": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "W4",
+      "title": "W4 · 전방 방패 가드 전투형",
+      "tag": "방패 전방 전개 + 측면 갑주 노출",
+      "summary": "방패를 왼쪽 전방으로 내밀어 방어 자세를 취해, 뒤쪽 흰/금장 어깨·허리 갑주와 남색 치마 실루엣이 선명하게 드러남.",
+      "native": "Native-80px/Aegis_16Bit_West_W4.png",
+      "sha256": "8e06af1122673b1e723a3c420bcd25c0a7cddcb2d0e62afdd62f15bd37ca055c",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        9,
+        9,
+        62,
+        66
+      ],
+      "shiftApplied": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "W5",
+      "title": "W5 · 풍성한 은발 트레일형",
+      "tag": "흐르는 은발 웨이브 + 45° 기울어진 방패",
+      "summary": "오른쪽으로 풍성하게 흩날리는 은발 웨이브와 바보털, 45° 각도로 기울어져 가슴갑주·클로버 치마가 함께 보이는 입체 실루엣.",
+      "native": "Native-80px/Aegis_16Bit_West_W5.png",
+      "sha256": "1632e09f4900caa01275777ed868c81a42ea733439e01d1f6d33eb9ae93aa79d",
+      "headTopY": 6,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        4,
+        6,
+        69,
+        69
+      ],
+      "shiftApplied": [
+        -2,
+        -1
+      ]
+    }
+  ]
+}
