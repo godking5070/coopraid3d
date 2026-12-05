@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Astella · 이지스(Aegis) 45° 탑다운 2.6등신 SD 화풍 5종 비교</title>
+<style>
+  :root {
+    --bg: #0d111c;
+    --panel: #161d2e;
+    --border: #2c3858;
+    --gold: #e4be73;
+    --text: #f2efe7;
+    --muted: #98a8c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Malgun Gothic', 'Pretendard', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); padding: 24px 28px 48px;
+  }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 6px; font-size: 24px; color: var(--gold); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 20px;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; padding-right: 14px; border-right: 1px solid var(--border); }
+  .ctrl-group:last-child { border-right: none; padding-right: 0; }
+  .ctrl-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  button {
+    background: #202a42; color: var(--text); border: 1px solid #384972; border-radius: 8px;
+    padding: 6px 12px; font-size: 12px; cursor: pointer; transition: .15s;
+  }
+  button:hover { border-color: var(--gold); }
+  button.active { background: var(--gold); color: #151822; border-color: var(--gold); font-weight: 700; }
+  input[type=range] { accent-color: var(--gold); cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .stage {
+    position: relative; height: 340px; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; transition: background .2s;
+  }
+  .stage.bg-dark {
+    background:
+      linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 36px 36px,
+      linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 36px 36px,
+      radial-gradient(circle at 50% 60%, #26314c, #131826 75%);
+  }
+  .stage.bg-aoe {
+    background:
+      radial-gradient(ellipse 130px 68px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
+      radial-gradient(circle at 50% 60%, #221a28, #12111b 80%);
+  }
+  .stage.bg-stone {
+    background:
+      linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 36px 36px,
+      linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 36px 36px,
+      radial-gradient(circle at 50% 60%, #d8d3c6, #b4ad9c 80%);
+  }
+  .stage.bg-checker {
+    background-image:
+      linear-gradient(45deg, #2b3242 25%, transparent 25%),
+      linear-gradient(-45deg, #2b3242 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #2b3242 75%),
+      linear-gradient(-45deg, transparent 75%, #2b3242 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    background-color: #1e2330;
+  }
+  .sprite-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+  .ground-shadow {
+    position: absolute; bottom: 7.5%; width: 46%; height: 12%; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%);
+    pointer-events: none; transition: opacity .15s;
+  }
+  .sprite-img { display: block; object-fit: contain; position: relative; z-index: 2; user-select: none; }
+  .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .badge {
+    position: absolute; top: 12px; left: 12px; background: var(--gold); color: #141720;
+    font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 7px; z-index: 3;
+  }
+  .meta { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .title { font-size: 16px; font-weight: 700; color: #fff; }
+  .tag { font-size: 12px; color: #8ec0ff; font-weight: 600; }
+  .desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .ref-bar {
+    margin-top: 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .ref-bar img { width: 72px; height: 108px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ASTELLA · 이지스(Aegis) 45° 탑다운 2.6등신 SD 화풍 5종 비교</h1>
+    <div class="sub">원화 01_수호기사 기준 · 45° 하이앵글 탑다운 카메라 · 아래(남쪽) 정면 응시(카메라 미주시) · 투명 RGBA PNG (512×512)</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">배경</span>
+    <button class="active" data-bg="bg-dark">어두운 성소</button>
+    <button data-bg="bg-aoe">붉은 보스 장판(AoE)</button>
+    <button data-bg="bg-stone">밝은 석조 바닥</button>
+    <button data-bg="bg-checker">투명 체커보드</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">크기</span>
+    <input id="scaleSlider" type="range" min="96" max="340" value="280" step="8" />
+    <span id="scaleVal" style="font-size:12px;color:var(--gold);min-width:52px;">280px</span>
+    <button id="presetIngame">인게임(128px)</button>
+    <button id="presetLarge">확대(312px)</button>
+  </div>
+  <div class="ctrl-group">
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자 표시
+    </label>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="ref-bar">
+  <img src="References/01_aegis_concept.png" alt="이지스 원화" />
+  <div>
+    <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">기준 원화: 01_수호기사 (이지스 팔라딘)</div>
+    <div class="sub">은발 긴 웨이브 · 푸른 눈 · 좌측 네이비/골드 별 리본 · 백금/화이트·네이비·골드 갑옷 · 날개+성광 십자 문장 대방패 · 직검</div>
+  </div>
+</div>
+
+<script>
+const CONCEPTS = [
+  {
+    "id": "01_modern_cel_sd",
+    "num": "01",
+    "title_ko": "모던 애니메 셀 셰이딩 SD",
+    "title_en": "Modern Anime Cel-Shaded SD",
+    "tag": "Spine2D / 모던 2D RPG",
+    "summary": "깔끔한 다크네이비 선화와 2단 셀 명암·광택 하이라이트. 애니메이션·파츠 분할(Spine2D) 생산성과 전장 시인성의 균형이 뛰어남.",
+    "pixel_mode": false,
+    "raw": "Raw/01_modern_cel_sd.png",
+    "sprite": "Sprites/01_modern_cel_sd.png",
+    "sizePx": [
+      512,
+      512
+    ],
+    "pivotTopLeftPx": [
+      256,
+      468
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.085938
+    ],
+    "sha256": "2744020c682f7b02387d741020900dd59341ea854d888dbee505dc27b837f0ec",
+    "opaqueRatio": 0.3767,
+    "maxEdgeGreenExcess": 23.0
+  },
+  {
+    "id": "02_handpainted_gouache_2d",
+    "num": "02",
+    "title_ko": "핸드페인티드 과슈·회화풍 2D",
+    "title_en": "Hand-Painted Gouache 2D",
+    "tag": "바닐라웨어 / 동화 판타지",
+    "summary": "따뜻한 세피아·라벤더 색선과 부드러운 과슈 브러시 질감. 아스텔라의 성좌·성소 세계관과 가장 서정적으로 어울리는 고급 2D 회화 톤.",
+    "pixel_mode": false,
+    "raw": "Raw/02_handpainted_gouache_2d.png",
+    "sprite": "Sprites/02_handpainted_gouache_2d.png",
+    "sizePx": [
+      512,
+      512
+    ],
+    "pivotTopLeftPx": [
+      256,
+      468
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.085938
+    ],
+    "sha256": "f01c49151002fecdfc95fa7cb001c042565930fe7e1daeb0a2dd0fe131b61cc8",
+    "opaqueRatio": 0.3075,
+    "maxEdgeGreenExcess": 10.0
+  },
+  {
+    "id": "03_bold_ink_action",
+    "num": "03",
+    "title_ko": "볼드 잉크 스타일라이즈드 액션 2D",
+    "title_en": "Bold Ink Graphic Action 2D",
+    "tag": "하데스 / 그래픽 액션 RPG",
+    "summary": "강약 있는 굵은 먹선과 날카로운 그림자 블록, 고대비 금속 하이라이트. 화려한 레이드 장판·이펙트 위에서 캐릭터가 절대 묻히지 않는 최강 시인성.",
+    "pixel_mode": false,
+    "raw": "Raw/03_bold_ink_action.png",
+    "sprite": "Sprites/03_bold_ink_action.png",
+    "sizePx": [
+      512,
+      512
+    ],
+    "pivotTopLeftPx": [
+      256,
+      468
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.085938
+    ],
+    "sha256": "b09b4351c9ae1a1af6501f4ecc8fc4c5d3ed1e451c3361e812f239beeb008d8a",
+    "opaqueRatio": 0.3409,
+    "maxEdgeGreenExcess": 12.0
+  },
+  {
+    "id": "04_hibit_pixel_sd",
+    "num": "04",
+    "title_ko": "HD-2D 하이비트 픽셀아트 SD",
+    "title_en": "Hi-Bit HD-2D Pixel Art SD",
+    "tag": "가디언 테일즈 / 옥토패스",
+    "summary": "선명한 사각 픽셀 클러스터와 계단식 다크 인디고 외곽선. 축소 해상도에서도 디테일이 뭉개지지 않고 아기자기한 레트로-모던 매력이 뚜렷함.",
+    "pixel_mode": true,
+    "raw": "Raw/04_hibit_pixel_sd.png",
+    "sprite": "Sprites/04_hibit_pixel_sd.png",
+    "sizePx": [
+      512,
+      512
+    ],
+    "pivotTopLeftPx": [
+      256,
+      468
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.085938
+    ],
+    "sha256": "0dd218396ab286b51b80cd152205d4dd9bdf252e311074af9437f924169aa817",
+    "opaqueRatio": 0.3772,
+    "maxEdgeGreenExcess": 0.0
+  },
+  {
+    "id": "05_prerender_3d_miniature",
+    "num": "05",
+    "title_ko": "프리렌더 3D 피규어·미니어처 SD",
+    "title_en": "Pre-Rendered 3D Miniature SD",
+    "tag": "브롤스타즈 / 3D-to-2D 쿼터뷰",
+    "summary": "외곽선 없는 매끈한 3D 조형과 소프트 AO·새틴 갑옷/금속 질감. 45도 입체감과 빛 반응이 가장 자연스럽고 3D 배경·조명과 위화감 없이 융합됨.",
+    "pixel_mode": false,
+    "raw": "Raw/05_prerender_3d_miniature.png",
+    "sprite": "Sprites/05_prerender_3d_miniature.png",
+    "sizePx": [
+      512,
+      512
+    ],
+    "pivotTopLeftPx": [
+      256,
+      468
+    ],
+    "pivotUnityNormalized": [
+      0.5,
+      0.085938
+    ],
+    "sha256": "f0ab1d62943166a0dc0548dd71fb0fe29156d3d648fc89c31f5840b24e35728b",
+    "opaqueRatio": 0.3026,
+    "maxEdgeGreenExcess": 11.0
+  }
+];
+let currentBg = 'bg-dark';
+let currentSize = 280;
+let showShadow = true;
+
+const grid = document.getElementById('grid');
+function render() {
+  grid.innerHTML = '';
+  for (const c of CONCEPTS) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="stage ${currentBg}">
+        <span class="badge">${c.num}</span>
+        <div class="sprite-wrap" style="width:${currentSize}px;height:${currentSize}px;">
+          <div class="ground-shadow" style="opacity:${showShadow ? 1 : 0};"></div>
+          <img class="sprite-img ${c.pixel_mode ? 'pixelated' : ''}" src="${c.sprite}" width="${currentSize}" height="${currentSize}" alt="${c.title_ko}" />
+        </div>
+      </div>
+      <div class="meta">
+        <div class="title">${c.num}. ${c.title_ko}</div>
+        <div class="tag">${c.tag} · ${c.title_en}</div>
+        <div class="desc">${c.summary}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+document.querySelectorAll('[data-bg]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-bg]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentBg = btn.dataset.bg;
+    render();
+  });
+});
+
+const slider = document.getElementById('scaleSlider');
+const scaleVal = document.getElementById('scaleVal');
+function setSize(v) {
+  currentSize = Number(v);
+  slider.value = currentSize;
+  scaleVal.textContent = currentSize + 'px';
+  render();
+}
+slider.addEventListener('input', e => setSize(e.target.value));
+document.getElementById('presetIngame').addEventListener('click', () => setSize(128));
+document.getElementById('presetLarge').addEventListener('click', () => setSize(312));
+document.getElementById('shadowToggle').addEventListener('change', e => {
+  showShadow = e.target.checked;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
