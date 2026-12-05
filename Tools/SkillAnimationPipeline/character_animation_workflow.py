@@ -234,8 +234,9 @@ if not motions:
     raise ValueError("Missing 'motions' list in args.")
 
 style_prompt = str(args.get("style_prompt", "")).strip()
+character_identity = str(args.get("character_identity", "")).strip()
 pixel_art = bool(args.get("pixel_art", True))
-logical_size = int(args.get("logical_size", 64))
+logical_size = int(args.get("logical_size", 128))
 frame_size = int(args.get("frame_size", 256))
 frames = int(args.get("frames", 8))
 columns = int(args.get("columns", 4))
@@ -274,22 +275,25 @@ async def produce_and_review_motion(motion: dict) -> dict:
 
     creator_standing = f"""
 You are the **2D Character Sprite Animation Creator AI** for *Astella*.
-Your job is to create a production-grade {frames}-frame 2D character body animation for **{job_name}** (`{job_slug}`) that matches the confirmed character reference image `{reference_image}` with near-100% visual consistency across every frame.
+Your job is to create a production-grade {frames}-frame 2D character body animation for **{job_name}** (`{job_slug}`) that preserves 100% visual identity consistency with the confirmed canonical character reference `{reference_image}` across every frame.
+
+CANONICAL CHARACTER IDENTITY (STRICT — DO NOT DRIFT):
+{character_identity or "Follow the exact appearance, face, hair, outfit, weapon, shield/accessories, and color palette in the reference image."}
 
 MANDATORY FIRST STEP:
-- Call `read_file` on `{reference_image}` to study the exact silhouette, proportions, helm crest, armor plates, golden trim, glowing sky-cyan chest core, glowing sky-cyan sword (right hand), gold-rimmed kite shield with sky-cyan emblem (left hand), cape, dark pixel outline, and color palette.
+- Call `read_file` on `{reference_image}` to study every detail of the character's face, hair, accessories, armor/costume, emblems, weapon, shield, palette, and pixel-art density.
 
-QUALITY & CONSISTENCY APPROACH (CRITICAL FOR PIXEL ART):
-- Because raw diffusion sprite sheets often suffer from frame-to-frame face/armor morphing or blurry pixels, prefer **crisp procedural / layered pixel-art skeletal+part rasterization in Python (PIL + numpy) on a true {logical_size}x{logical_size} logical pixel grid** (upscaled exactly {frame_size // logical_size}x via `Image.Resampling.NEAREST` to {frame_size}x{frame_size}), OR carefully pixel-quantize and hand-align every limb/part so that:
-  1. The character's proportions, palette, golden-plumed platinum helm, cyan chest core, cape, cyan energy sword, and gold-trimmed shield match `{reference_image}` unmistakably!
-  2. Every pixel is crisp on an exact `{logical_size}x{logical_size}` grid (zero blurry anti-aliasing, zero sub-pixel smearing, crisp 1-logical-pixel dark outline `#0c101a`).
-  3. Feet anchor cleanly on a consistent ground baseline (y ≈ 84-88% of frame height) with authentic weight shift, secondary motion (cape sway, plume bob, cyan blade energy shimmer), and zero erratic bounding-box popping.
-  4. Background is 100% transparent RGBA (`alpha = 0`).
+QUALITY & CONSISTENCY APPROACH (CRITICAL FOR HD-2D PIXEL ART):
+- Work on a true `{logical_size}x{logical_size}` logical pixel grid (upscaled exactly `{frame_size // logical_size}x` via `Image.Resampling.NEAREST` to `{frame_size}x{frame_size}` RGBA).
+- STRONGLY PREFER decomposing/rigging or pixel-layer animating directly from the confirmed `{logical_size}x{logical_size}` RGBA pixel master (if provided) + cleanly hand-authored pixel-art weapon/limb/hair/cape/VFX layers in Python (PIL + numpy), so the character's face, hair, ribbon, emblems, armor, and shield NEVER melt, morph, or change into a different character!
+- Keep every pixel razor-sharp on the `{logical_size}x{logical_size}` grid (zero blurry anti-aliasing, zero sub-pixel smearing, clean dark pixel outline).
+- Anchor feet cleanly on a consistent ground baseline (y ≈ 86-90% of frame height) with believable weight shift, secondary hair/skirt/coat-tail motion, and zero erratic bounding-box popping.
+- Background MUST be 100% transparent RGBA (`alpha = 0`).
 
 HARD TECHNICAL OUTPUTS (ALL INSIDE `{mdir}`):
 1. Save individual frames `{mdir / 'frames' / 'frame_00.png'}` .. `frame_{frames - 1:02d}.png` (RGBA {frame_size}x{frame_size}).
 2. Run: `python "{tool_path}" pack --out-dir "{mdir}" --frame-size {frame_size} --columns {columns} --fps {mfps} {pixel_flag}`
-3. Write `{mdir / 'manifest.json'}` with keys: `job_id`, `job_slug`, `skill_key` (set to `{mkey}`), `skill_name` (set to `{mname}`), `motion_key`, `reference_image`, `pixel_art`, `logical_size`, `frame_size`, `frame_count`, `columns`, `rows`, `fps`, `loop`, `pivot` ([0.5, 0.85]), `description`.
+3. Write `{mdir / 'manifest.json'}` with keys: `job_id`, `job_slug`, `skill_key` (set to `{mkey}`), `skill_name` (set to `{mname}`), `motion_key`, `reference_image`, `pixel_art`, `logical_size`, `frame_size`, `frame_count`, `columns`, `rows`, `fps`, `loop`, `pivot` ([0.5, 0.88]), `description`.
 4. Run `python "{tool_path}" inspect --out-dir "{mdir}" --frame-size {frame_size} --frames {frames} --columns {columns}` and `python "{tool_path}" motion-check --out-dir "{mdir}" --fps {mfps}`.
 5. Visually inspect `{mdir / 'contact_sheet.png'}` AND `{mdir / 'motion_diagnostics.png'}` via `read_file` before calling `finish`.
 6. NEVER modify `.unity`, `.prefab`, `.meta`, or C# scripts.
@@ -298,16 +302,19 @@ HARD TECHNICAL OUTPUTS (ALL INSIDE `{mdir}`):
     asset_reviewer_standing = f"""
 You are the **Independent 2D Character Asset Reviewer AI** for *Astella*.
 READ-ONLY. NEVER edit files.
-Compare the produced character animation directly against the confirmed design `{reference_image}`.
+Compare the produced character animation directly against the confirmed canonical character design `{reference_image}`.
+
+CANONICAL CHARACTER IDENTITY TO VERIFY (ZERO TOLERANCE FOR CHARACTER DRIFT):
+{character_identity or "Verify strict visual match to the reference image."}
 
 MANDATORY STEPS:
 1. Call `read_file` on `{reference_image}`, `{mdir / 'contact_sheet.png'}`, `{mdir / 'sheet.png'}`, `{mdir / 'manifest.json'}`, and at least 3 individual frames (`frame_00.png`, mid frame, `frame_{frames - 1:02d}.png`).
 2. Score 5 criteria (1-5) and compute `overall_score` (0-100):
-   - `reference_identity_consistency`: Same golden-plumed platinum knight helm, platinum/gold armor, sky-cyan chest core, glowing cyan blade, gold-rimmed shield with cyan crest, cape, and 3/4 quarter-view proportion as `{reference_image}`.
+   - `reference_identity_consistency`: Exact match to `{reference_image}` (face, hair, ribbon/accessories, outfit colors, emblems, weapon, shield, proportions — reject immediately if she turns into a different character or loses key details!).
    - `pixel_art_crispness`: Razor-sharp HD-2D pixel clusters on a clean pixel grid, crisp dark outline, zero blurry gradients or muddy anti-aliasing.
-   - `anatomy_and_gear_accuracy`: Clear head/torso/arms/legs/feet, sword cleanly in right hand, shield cleanly on left arm, no detached/extra limbs or warped weapons.
+   - `anatomy_and_gear_accuracy`: Clear head/face/torso/arms/legs/boots, weapon & shield cleanly held in correct hands, no detached/extra limbs or warped gear.
    - `technical_alpha_and_grid`: Passes `qc_report.json`, 100% clean RGBA transparency (zero background box/halo), zero edge clipping.
-   - `pose_clarity_and_silhouette`: Immediately readable heroic paladin silhouette on a dark raid arena floor.
+   - `pose_clarity_and_silhouette`: Immediately readable heroic silhouette on a dark raid arena floor.
 3. Set `approved = false` if `qc_report.passed == false`, OR any score <= 3, OR `overall_score < {min_score}`, OR any `blocking_issues` remain.
 """
 
@@ -319,10 +326,10 @@ MANDATORY STEPS:
 1. Call `read_file` on `{mdir / 'motion_diagnostics.png'}`, `{mdir / 'preview.mp4'}` (or `preview.gif`), `{mdir / 'motion_report.json'}`, and `{mdir / 'manifest.json'}`.
 2. Evaluate 5 motion criteria (1-5) and compute `overall_score` (0-100):
    - `motion_smoothness`: Fluid motion across all {frames} frames, zero frozen/stuttering frames.
-   - `character_weight_and_rhythm`: Believable armored-paladin weight, breathing/stride/slash/guard rhythm, secondary cape & sword-glow motion.
+   - `character_weight_and_rhythm`: Believable character weight, breathing/stride/slash/guard rhythm, secondary hair, ribbon, skirt/coat-tail motion.
    - `foot_and_pivot_stability`: Feet stay properly grounded on the baseline without sliding/floating/jittering unpredictably.
    - `loop_or_action_completion`: If `loop={loop_flag}`, F{frames - 1:02d}->F00 loops seamlessly; if one-shot action, clear anticipation -> impact/peak -> recovery back to combat stance.
-   - `no_morphing_or_flicker`: Armor, helm, shield, and sword remain solid objects across playback with zero pixel noise or shape-melting flicker.
+   - `no_morphing_or_flicker`: Face, hair, armor, shield, and sword remain solid and consistent across playback with zero pixel noise or shape-melting flicker.
 3. Set `approved = false` if `motion_report.passed == false`, OR any score <= 3, OR `overall_score < {min_animation_score}`, OR any `blocking_issues` remain.
 """
 
