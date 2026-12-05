@@ -1,5 +1,7 @@
+import base64
 import json
 import hashlib
+import shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -305,8 +307,17 @@ def build_comparison_sheet(south: Image.Image, items: list, out_path: Path):
     bg.convert("RGB").save(out_path, quality=95)
 
 
-def build_html_viewer(manifest: dict, out_path: Path):
-    items_json = json.dumps(manifest["variations"], ensure_ascii=False, indent=2)
+def png_data_uri(path: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def build_html_viewer(manifest: dict, out_path: Path, south_local_path: Path):
+    south_uri = png_data_uri(south_local_path)
+    embedded_vars = []
+    for v in manifest["variations"]:
+        vp = OUT_DIR / v["native"]
+        embedded_vars.append({**v, "dataUri": png_data_uri(vp)})
+    items_json = json.dumps(embedded_vars, ensure_ascii=False, indent=2)
     html = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -404,7 +415,8 @@ const ITEMS = [
     title: '기준 · 확정 앞모습 (SOUTH)',
     tag: '45° 탑다운 · 아래 정면(카메라 미주시)',
     summary: '확정된 클래식 16비트 앞모습 기준. 오른쪽 N1~N5의 카메라 각도·정수리·치마 곡선 일치 여부를 비교하세요.',
-    native: '../Native-80px/Aegis_16Bit_South_Idle.png',
+    native: 'Native-80px/Aegis_16Bit_South_Idle.png',
+    dataUri: '{south_uri}',
     isRef: true
   }},
   ...{items_json}
@@ -426,7 +438,7 @@ function render() {{
           <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
           <div class="guide-head" style="display:${{showGuides ? 'block' : 'none'}};"></div>
           <div class="guide-foot" style="display:${{showGuides ? 'block' : 'none'}};"></div>
-          <img class="px" src="${{it.native}}" width="${{px}}" height="${{px}}" alt="${{it.title}}" />
+          <img class="px" src="${{it.dataUri}}" width="${{px}}" height="${{px}}" alt="${{it.title}}" />
         </div>
       </div>
       <div class="meta">
@@ -464,7 +476,9 @@ def main():
     for d in (raw_dir, nat_dir, sc_dir):
         d.mkdir(parents=True, exist_ok=True)
 
-    south = Image.open(SOUTH_NATIVE).convert("RGBA")
+    south_local = nat_dir / "Aegis_16Bit_South_Idle.png"
+    shutil.copy2(SOUTH_NATIVE, south_local)
+    south = Image.open(south_local).convert("RGBA")
     built_items = []
     manifest_vars = []
 
@@ -508,11 +522,11 @@ def main():
         "schemaVersion": 1,
         "character": "이지스 (Aegis · 01_수호기사)",
         "style": "Classic 16-Bit Compact Pixel Art (80x80 native)",
-        "southReference": "../Native-80px/Aegis_16Bit_South_Idle.png",
+        "southReference": "Native-80px/Aegis_16Bit_South_Idle.png",
         "variations": manifest_vars,
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    build_html_viewer(manifest, OUT_DIR / "index.html")
+    build_html_viewer(manifest, OUT_DIR / "index.html", south_local)
     print("Done! Sheet:", sheet_path)
 
 

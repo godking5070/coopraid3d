@@ -1,3 +1,4 @@
+import base64
 import json
 import hashlib
 from pathlib import Path
@@ -295,7 +296,13 @@ def build_preview_sheet(south: Image.Image, north: Image.Image, m_south: dict, m
     bg.convert("RGB").save(out_path, quality=95)
 
 
-def build_html_viewer(manifest: dict, out_path: Path):
+def png_data_uri(path: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def build_html_viewer(manifest: dict, out_path: Path, south_path: Path, north_path: Path):
+    south_uri = png_data_uri(south_path)
+    north_uri = png_data_uri(north_path)
     html = """<!doctype html>
 <html lang="ko">
 <head>
@@ -388,7 +395,7 @@ def build_html_viewer(manifest: dict, out_path: Path):
         <div class="ground-shadow"></div>
         <div class="guide-head" style="display:none;"></div>
         <div class="guide-foot" style="display:none;"></div>
-        <img class="px" src="Native-80px/Aegis_16Bit_South_Idle.png" alt="이지스 앞모습(남쪽)" />
+        <img class="px" src="__SOUTH_URI__" alt="이지스 앞모습(남쪽)" />
       </div>
     </div>
     <div class="meta">
@@ -403,7 +410,7 @@ def build_html_viewer(manifest: dict, out_path: Path):
         <div class="ground-shadow"></div>
         <div class="guide-head" style="display:none;"></div>
         <div class="guide-foot" style="display:none;"></div>
-        <img class="px" src="Native-80px/Aegis_16Bit_North_Idle.png" alt="이지스 뒷모습(북쪽)" />
+        <img class="px" src="__NORTH_URI__" alt="이지스 뒷모습(북쪽)" />
       </div>
     </div>
     <div class="meta">
@@ -438,6 +445,7 @@ apply();
 </body>
 </html>
 """
+    html = html.replace("__SOUTH_URI__", south_uri).replace("__NORTH_URI__", north_uri)
     out_path.write_text(html, encoding="utf-8")
 
 
@@ -535,7 +543,7 @@ def main():
         },
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    build_html_viewer(manifest, ROOT / "index.html")
+    build_html_viewer(manifest, ROOT / "index.html", south_native_path, north_native_path)
     print("South metrics:", m_south)
     print("North metrics:", m_north)
     print("Preview:", preview_path)
