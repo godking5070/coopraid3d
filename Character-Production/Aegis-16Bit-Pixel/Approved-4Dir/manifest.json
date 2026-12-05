@@ -38,7 +38,7 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "d874f9509729f5654905febc58986ff141ecec66bc31dc972099edceecc641f3"
+    "sheetSha256": "442978e622804e0084910f8a35917f102d558606741bf052f82a057dcbd8531c"
   },
   "directions": [
     {
@@ -54,10 +54,10 @@
       "key": "east",
       "id": "EAST (E1)",
       "label": "오른쪽 (EAST · E1)",
-      "tag": "확정 우측 · 앞 중심 정렬 완료",
+      "tag": "확정 우측 · 폭 -6px / 높이 1:1 슬림 보정",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "06fb3ff58230c0206c256893e940ac54ab4d270dfdeb157b667d7356a2efdb60"
+      "sha256": "77201202961568d496c26b2df1ddaabd7f3f8b05a63a0e1c05ac5a7cbc9d259d"
     },
     {
       "key": "north",
@@ -72,10 +72,10 @@
       "key": "west",
       "id": "WEST (W5)",
       "label": "왼쪽 (WEST · W5)",
-      "tag": "확정 좌측 · E1/앞 중심 대칭 정렬 (dx=-1px)",
+      "tag": "확정 좌측 · 폭 -6px / E1 대칭 슬림 보정",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "7510ed6f9c87e577f96a5543a4f3b25bcb97a22a8dc654401909f9c00d931714"
+      "sha256": "9e7d4b98f2a16553419e2afd3c9dae39b7881c973d44b2e24454f518cf50432e"
     }
   ]
 }

@@ -3,6 +3,7 @@ import json
 import hashlib
 import shutil
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(r"C:\Users\godki\orca\workspaces\Astella\Character-resource\Character-Production\Aegis-16Bit-Pixel")
@@ -24,10 +25,11 @@ APPROVED = [
         "key": "east",
         "id": "EAST (E1)",
         "label": "오른쪽 (EAST · E1)",
-        "tag": "확정 우측 · 앞 중심 정렬 완료",
+        "tag": "확정 우측 · 폭 -6px / 높이 1:1 슬림 보정",
         "source": ROOT / "East-5Variations" / "Native-80px" / "Aegis_16Bit_East_E1.png",
         "filename": "Aegis_16Bit_East.png",
         "shift": (0, 0),
+        "slim": True,
     },
     {
         "key": "north",
@@ -37,17 +39,187 @@ APPROVED = [
         "source": ROOT / "North-5Variations" / "Native-80px" / "Aegis_16Bit_North_N5.png",
         "filename": "Aegis_16Bit_North.png",
         "shift": (-4, 0),
+        "slim": False,
     },
     {
         "key": "west",
         "id": "WEST (W5)",
         "label": "왼쪽 (WEST · W5)",
-        "tag": "확정 좌측 · E1/앞 중심 대칭 정렬 (dx=-1px)",
+        "tag": "확정 좌측 · 폭 -6px / E1 대칭 슬림 보정",
         "source": ROOT / "West-5Variations" / "Native-80px" / "Aegis_16Bit_West_W5.png",
         "filename": "Aegis_16Bit_West.png",
-        "shift": (-1, 0),
+        "shift": (0, 0),
+        "slim": True,
     },
 ]
+
+
+def pixel_art_energy(arr, for_vertical=True, used_cols=None):
+    h, w, _ = arr.shape
+    rgb = arr[:, :, :3].astype(np.float32)
+    a = arr[:, :, 3] > 0
+    lum = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+
+    dx_l = np.zeros((h, w), dtype=np.float32)
+    dx_r = np.zeros((h, w), dtype=np.float32)
+    dy_u = np.zeros((h, w), dtype=np.float32)
+    dy_d = np.zeros((h, w), dtype=np.float32)
+    dx_l[:, 1:] = np.linalg.norm(rgb[:, 1:] - rgb[:, :-1], axis=-1)
+    dx_r[:, :-1] = np.linalg.norm(rgb[:, :-1] - rgb[:, 1:], axis=-1)
+    dy_u[1:, :] = np.linalg.norm(rgb[1:, :] - rgb[:-1, :], axis=-1)
+    dy_d[:-1, :] = np.linalg.norm(rgb[:-1, :] - rgb[1:, :], axis=-1)
+
+    energy = np.minimum(dx_l, dx_r) + 0.3 * np.minimum(dy_u, dy_d)
+
+    if for_vertical:
+        mid_rows = (np.arange(h)[:, None] >= 12) & (np.arange(h)[:, None] <= 66)
+        energy = np.where(a, energy + 2.0, np.where(mid_rows, 350.0, 0.0))
+        if used_cols is not None:
+            energy += used_cols
+    else:
+        energy = np.where(a, energy + 2.0, 0.0)
+
+    is_dark = a & (lum < 78.0)
+    energy[is_dark] += 550.0
+    p = np.pad(a, 1, mode="constant", constant_values=False)
+    border = a & (~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]))
+    energy[border] += 700.0
+    crown_slope = border & (np.arange(h)[:, None] <= 18)
+    energy[crown_slope] += 500.0
+
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    is_skin = a & (r > 180) & (g > 125) & (g < 220) & (b > 95) & (b < 195) & ((r - b) > 35)
+    is_eye_blue = a & (b > 130) & ((b - r) > 40) & (np.arange(h)[:, None] < 45)
+    face = is_skin | is_eye_blue
+    for _ in range(2):
+        pf = np.pad(face, 1, mode="constant", constant_values=False)
+        face = face | pf[:-2, 1:-1] | pf[2:, 1:-1] | pf[1:-1, :-2] | pf[1:-1, 2:]
+    energy[face] += 5000.0
+
+    is_gold = a & (r > 195) & (g > 155) & (b < 130)
+    energy[is_gold] += 220.0
+    boot_zone = a & (np.arange(h)[:, None] >= 67)
+    energy[boot_zone] += 1500.0
+    return energy
+
+
+def carve_vertical(arr, n_seams):
+    cur = arr.copy()
+    used = np.zeros(cur.shape[:2], dtype=np.float32)
+    for _ in range(n_seams):
+        h, w, _ = cur.shape
+        e = pixel_art_energy(cur, for_vertical=True, used_cols=used)
+        dp = e.copy()
+        back = np.zeros((h, w), dtype=np.int32)
+        for y in range(1, h):
+            for x in range(w):
+                x0, x1 = max(0, x - 1), min(w, x + 2)
+                best_rel = int(np.argmin(dp[y - 1, x0:x1]))
+                dp[y, x] += dp[y - 1, x0 + best_rel]
+                back[y, x] = x0 + best_rel
+        x = int(np.argmin(dp[h - 1]))
+        seam = np.zeros(h, dtype=np.int32)
+        for y in range(h - 1, -1, -1):
+            seam[y] = x
+            x = back[y, x]
+        nxt = np.zeros((h, w - 1, 4), dtype=np.uint8)
+        nxt_used = np.zeros((h, w - 1), dtype=np.float32)
+        for y in range(h):
+            sx = seam[y]
+            nxt[y, :sx] = cur[y, :sx]
+            nxt[y, sx:] = cur[y, sx + 1:]
+            row_u = np.delete(used[y], sx)
+            for off in (-2, -1, 0, 1):
+                ix = sx + off
+                if 0 <= ix < w - 1:
+                    row_u[ix] += 140.0 if off in (-1, 0) else 60.0
+            nxt_used[y] = row_u
+        cur = nxt
+        used = nxt_used
+    return cur
+
+
+def carve_horizontal(arr, n_seams):
+    t = np.transpose(arr, (1, 0, 2))
+    cur = t.copy()
+    for _ in range(n_seams):
+        h, w, _ = cur.shape
+        e = pixel_art_energy(cur, for_vertical=False)
+        e[:, :14] += 10000.0
+        e[:, 63:] += 10000.0
+        dp = e.copy()
+        back = np.zeros((h, w), dtype=np.int32)
+        for y in range(1, h):
+            for x in range(w):
+                x0, x1 = max(0, x - 1), min(w, x + 2)
+                best_rel = int(np.argmin(dp[y - 1, x0:x1]))
+                dp[y, x] += dp[y - 1, x0 + best_rel]
+                back[y, x] = x0 + best_rel
+        x = 14 + int(np.argmin(dp[h - 1, 14:63]))
+        seam = np.zeros(h, dtype=np.int32)
+        for y in range(h - 1, -1, -1):
+            seam[y] = x
+            x = back[y, x]
+        nxt = np.zeros((h, w - 1, 4), dtype=np.uint8)
+        for y in range(h):
+            sx = seam[y]
+            nxt[y, :sx] = cur[y, :sx]
+            nxt[y, sx:] = cur[y, sx + 1:]
+        cur = nxt
+    return np.transpose(cur, (1, 0, 2))
+
+
+def slim_side_sprite(src_img: Image.Image, facing_left: bool = False) -> Image.Image:
+    """Outline-preserving pixel-art slimming (-6px width, -2px height) + smooth crown curve,
+    locked to South's exact center axis (x=39.5) and boot baseline (y=74)."""
+    # Always carve in canonical right-facing orientation so East and West have 100% identical seam symmetry
+    work = src_img.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if facing_left else src_img
+    arr = np.asarray(work.convert("RGBA"))
+    carved = carve_horizontal(carve_vertical(arr, 6), 2)
+
+    h, w, _ = carved.shape
+    fg = carved[:, :, 3] > 0
+    ys, xs = np.where(fg)
+    med_x = int(round(np.median(xs)))
+    by, _ = np.where(fg[:, max(0, med_x - 16) : min(w, med_x + 16)])
+    cur_boot = int(by.max())
+    r, g, b = carved[:, :, 0].astype(int), carved[:, :, 1].astype(int), carved[:, :, 2].astype(int)
+    hair = fg & (np.minimum(np.minimum(r, g), b) > 155)
+    hy, _ = np.where(hair & (np.arange(h)[:, None] < 25))
+    htop = int(hy.min())
+    _, dome_x = np.where(hair[htop : htop + 6, :])
+    cx = (dome_x.min() + dome_x.max()) / 2.0
+    # Center between head crown and grounded boot/torso (+2px in right-facing space, exact mirror in West)
+    dx = int(round(39.5 - cx)) + 2
+    dy = 74 - cur_boot
+
+    canvas = np.zeros((NATIVE_SIZE, NATIVE_SIZE, 4), dtype=np.uint8)
+    for y in range(h):
+        ny = y + dy
+        if 0 <= ny < NATIVE_SIZE:
+            for x in range(w):
+                nx = x + dx
+                if 0 <= nx < NATIVE_SIZE:
+                    canvas[ny, nx] = carved[y, x]
+
+    # Smooth the 2px rear crown corner step on row 9 so the head dome is a smooth pixel-art oval
+    # (y=9 left-most 2 dark outline pixels step neatly down to y=10)
+    row9_fg = np.where(canvas[9, :, 3] > 0)[0]
+    if len(row9_fg) >= 10:
+        x_left = int(row9_fg[0])
+        outline_col = canvas[9, x_left].copy()
+        canvas[9, x_left] = (0, 0, 0, 0)
+        canvas[9, x_left + 1] = (0, 0, 0, 0)
+        canvas[10, x_left + 1] = outline_col
+        canvas[10, x_left + 2] = outline_col
+        if canvas[10, x_left - 1, 3] > 0 and canvas[11, x_left - 2, 3] == 0:
+            canvas[10, x_left - 1] = (0, 0, 0, 0)
+
+    out_img = Image.fromarray(canvas, mode="RGBA")
+    if facing_left:
+        # Mirror back to West and keep exact symmetry around x=39.5 (which FLIP_LEFT_RIGHT of 80px preserves!)
+        out_img = out_img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return out_img
 
 
 def sha256_file(path: Path) -> str:
@@ -421,12 +593,15 @@ def main():
     for idx, item in enumerate(APPROVED):
         dst_nat = nat_dir / item["filename"]
         src_spr = Image.open(item["source"]).convert("RGBA")
-        dx, dy = item.get("shift", (0, 0))
-        if dx != 0 or dy != 0:
-            spr = Image.new("RGBA", (NATIVE_SIZE, NATIVE_SIZE), (0, 0, 0, 0))
-            spr.alpha_composite(src_spr, (dx, dy))
+        if item.get("slim"):
+            spr = slim_side_sprite(src_spr, facing_left=(item["key"] == "west"))
         else:
-            spr = src_spr
+            dx, dy = item.get("shift", (0, 0))
+            if dx != 0 or dy != 0:
+                spr = Image.new("RGBA", (NATIVE_SIZE, NATIVE_SIZE), (0, 0, 0, 0))
+                spr.alpha_composite(src_spr, (dx, dy))
+            else:
+                spr = src_spr
         spr.save(dst_nat, format="PNG")
         sheet.alpha_composite(spr, (idx * NATIVE_SIZE, 0))
 
