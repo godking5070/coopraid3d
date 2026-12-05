@@ -35,11 +35,12 @@ APPROVED = [
         "key": "north",
         "id": "NORTH (N5)",
         "label": "뒷모습 (NORTH · N5)",
-        "tag": "확정 뒷모습 · 앞 중심 정렬 완료 (dx=-4px)",
+        "tag": "확정 뒷모습 · 전방(오른쪽 위) 검 + 중심 정렬",
         "source": ROOT / "North-5Variations" / "Native-80px" / "Aegis_16Bit_North_N5.png",
         "filename": "Aegis_16Bit_North.png",
         "shift": (-4, 0),
         "slim": False,
+        "upright_sword": True,
     },
     {
         "key": "west",
@@ -220,6 +221,71 @@ def slim_side_sprite(src_img: Image.Image, facing_left: bool = False) -> Image.I
         # Mirror back to West and keep exact symmetry around x=39.5 (which FLIP_LEFT_RIGHT of 80px preserves!)
         out_img = out_img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     return out_img
+
+
+def apply_north_upright_sword(n5_aligned: Image.Image) -> Image.Image:
+    """Replace N5's backward-pointing downward sword with N4's physically accurate
+    forward-pointing (up-right) 16-bit sword while keeping N5's body/hair/shield 100% intact."""
+    n5 = np.asarray(n5_aligned.convert("RGBA")).copy()
+    n4_raw = np.asarray(Image.open(ROOT / "North-5Variations" / "Native-80px" / "Aegis_16Bit_North_N4.png").convert("RGBA"))
+    n4 = np.zeros_like(n4_raw)
+    n4[:, :-2] = n4_raw[:, 2:]  # Exact dx=-2 alignment to center-aligned N5
+
+    out = n5.copy()
+    for y in range(54, 77):
+        cut_x = 59 if y <= 65 else 57
+        if y == 54:
+            cut_x = 61
+        elif y == 55:
+            cut_x = 59
+        elif y == 56:
+            cut_x = 58
+        elif y == 57:
+            cut_x = 57
+        out[y, cut_x:] = (0, 0, 0, 0)
+
+    for y in range(34, 62):
+        for x in range(56, 78):
+            if n4[y, x, 3] == 0:
+                continue
+            if y <= 49:
+                if out[y, x, 3] == 0 and x >= 62:
+                    out[y, x] = n4[y, x]
+            elif y <= 53:
+                if (x >= 60 and out[y, x, 3] == 0) or (x >= 62):
+                    out[y, x] = n4[y, x]
+            else:
+                if x >= 57:
+                    if y >= 58 and x <= 57 and n5[y, x, 3] > 0:
+                        continue
+                    out[y, x] = n4[y, x]
+
+    fg = out[:, :, 3] > 0
+    visited = np.zeros_like(fg, dtype=bool)
+    comps = []
+    for y in range(NATIVE_SIZE):
+        for x in range(NATIVE_SIZE):
+            if fg[y, x] and not visited[y, x]:
+                st = [(y, x)]
+                visited[y, x] = True
+                pts = []
+                while st:
+                    cy, cx = st.pop()
+                    pts.append((cy, cx))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < NATIVE_SIZE and 0 <= nx < NATIVE_SIZE and fg[ny, nx] and not visited[ny, nx]:
+                                visited[ny, nx] = True
+                                st.append((ny, nx))
+                comps.append(pts)
+    if comps:
+        largest = max(comps, key=len)
+        keep = np.zeros_like(fg, dtype=bool)
+        for py, px in largest:
+            keep[py, px] = True
+        out[~keep] = (0, 0, 0, 0)
+    return Image.fromarray(out, mode="RGBA")
 
 
 def sha256_file(path: Path) -> str:
@@ -602,6 +668,8 @@ def main():
                 spr.alpha_composite(src_spr, (dx, dy))
             else:
                 spr = src_spr
+            if item.get("upright_sword"):
+                spr = apply_north_upright_sword(spr)
         spr.save(dst_nat, format="PNG")
         sheet.alpha_composite(spr, (idx * NATIVE_SIZE, 0))
 

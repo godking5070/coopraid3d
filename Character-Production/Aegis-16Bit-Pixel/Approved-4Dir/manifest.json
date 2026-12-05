@@ -38,7 +38,7 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "442978e622804e0084910f8a35917f102d558606741bf052f82a057dcbd8531c"
+    "sheetSha256": "b35ae30eeb3fe17f2fba4e5e5664d69faf9513b50bf690ebcf6465d0d7b6df3a"
   },
   "directions": [
     {
@@ -63,10 +63,10 @@
       "key": "north",
       "id": "NORTH (N5)",
       "label": "뒷모습 (NORTH · N5)",
-      "tag": "확정 뒷모습 · 앞 중심 정렬 완료 (dx=-4px)",
+      "tag": "확정 뒷모습 · 전방(오른쪽 위) 검 + 중심 정렬",
       "native": "Native-80px/Aegis_16Bit_North.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
-      "sha256": "81d5d216bb271e8ef1e28e0d834e049c6f04f9503186cebb062a2b452d81c3d4"
+      "sha256": "408d02ecd6ca08fe0b62907c39d705cee6f807f2662f14930bac1675f0c738d9"
     },
     {
       "key": "west",
