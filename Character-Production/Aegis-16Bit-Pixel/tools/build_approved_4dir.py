@@ -25,10 +25,10 @@ APPROVED = [
         "key": "east",
         "id": "EAST",
         "label": "오른쪽 (EAST · 45°~50° 직립)",
-        "tag": "하이앵글 직립 · 오른손 검(근경) / 왼팔 방패(원경)",
+        "tag": "저눈높이 45°~50° · 정규 견갑/웨이브 · 오른손 검/왼팔 방패",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_East_Idle.png",
         "filename": "Aegis_16Bit_East.png",
-        "shift": (0, 0),
+        "shift": (-1, 0),
         "slim": False,
     },
     {
@@ -46,10 +46,10 @@ APPROVED = [
         "key": "west",
         "id": "WEST",
         "label": "왼쪽 (WEST · 45°~50° 직립)",
-        "tag": "하이앵글 직립 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
+        "tag": "저눈높이 45°~50° · 카이트 방패·리본(근경) / 오른손 검(원경)",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_West_Idle.png",
         "filename": "Aegis_16Bit_West.png",
-        "shift": (0, 0),
+        "shift": (1, 0),
         "slim": False,
     },
 ]
@@ -644,20 +644,86 @@ setDir('south');
     out_path.write_text(html, encoding="utf-8")
 
 
+def unify_shared_16bit_palette(raw_sprites: list, max_colors: int = 44) -> list:
+    """Snap all 4 directions to a single shared classic 16-bit palette (<= 48 colors)
+    using perceptual RGB-weighted k-means on foreground pixels (zero dithering, preserving
+    rare accent colors such as blue iris & gold star)."""
+    fg_pixels = []
+    weights = []
+    for sp in raw_sprites:
+        arr = np.asarray(sp.convert("RGBA"))
+        fg = arr[arr[:, :, 3] > 0][:, :3].astype(np.float32)
+        if len(fg):
+            fg_pixels.append(fg)
+            # Boost weight on blue iris and warm skin/gold accents so small features never wash out
+            r, g, b = fg[:, 0], fg[:, 1], fg[:, 2]
+            w = np.ones(len(fg), dtype=np.float32)
+            is_blue_eye = (b > 120) & ((b - r) > 35)
+            is_skin = (r > 180) & (g > 120) & ((r - b) > 35) & (b > 90)
+            w[is_blue_eye] = 18.0
+            w[is_skin] = 4.0
+            weights.append(w)
+
+    all_px = np.vstack(fg_pixels)
+    all_w = np.concatenate(weights)
+
+    # Deterministic k-means++ initialization in perceptual RGB space (R*2, G*4, B*3 weights)
+    scale = np.array([1.414, 2.0, 1.732], dtype=np.float32)
+    pts = all_px * scale
+    rng = np.random.default_rng(42)
+
+    # Seed first centroid with darkest outline color
+    lum = 0.299 * all_px[:, 0] + 0.587 * all_px[:, 1] + 0.114 * all_px[:, 2]
+    centers = [pts[int(np.argmin(lum))]]
+    min_d2 = np.sum((pts - centers[0]) ** 2, axis=1)
+    for _ in range(1, max_colors):
+        probs = min_d2 * all_w
+        s = float(probs.sum())
+        if s <= 1e-6:
+            break
+        idx = int(np.argmax(probs))  # deterministic farthest-point weighted seeding
+        centers.append(pts[idx])
+        d2 = np.sum((pts - centers[-1]) ** 2, axis=1)
+        min_d2 = np.minimum(min_d2, d2)
+    centers = np.array(centers, dtype=np.float32)
+
+    for _ in range(25):
+        # Assign each pixel to nearest center
+        d2 = np.sum((pts[:, None, :] - centers[None, :, :]) ** 2, axis=2)
+        labels = np.argmin(d2, axis=1)
+        new_centers = centers.copy()
+        for k in range(len(centers)):
+            m = labels == k
+            if np.any(m):
+                w_k = all_w[m, None]
+                new_centers[k] = np.sum(pts[m] * w_k, axis=0) / np.sum(w_k)
+        if np.allclose(new_centers, centers, atol=0.1):
+            break
+        centers = new_centers
+
+    palette_rgb = np.clip(np.round(centers / scale), 0, 255).astype(np.uint8)
+    palette_scaled = palette_rgb.astype(np.float32) * scale
+
+    quantized = []
+    for sp in raw_sprites:
+        arr = np.asarray(sp.convert("RGBA")).copy()
+        a_mask = arr[:, :, 3] > 0
+        fg = arr[a_mask][:, :3].astype(np.float32) * scale
+        d2 = np.sum((fg[:, None, :] - palette_scaled[None, :, :]) ** 2, axis=2)
+        nearest = np.argmin(d2, axis=1)
+        arr[a_mask, :3] = palette_rgb[nearest]
+        quantized.append(Image.fromarray(arr, mode="RGBA"))
+    return quantized, len(palette_rgb)
+
+
 def main():
     nat_dir = OUT_DIR / "Native-80px"
     sc_dir = OUT_DIR / "Scaled-6x-480px"
     nat_dir.mkdir(parents=True, exist_ok=True)
     sc_dir.mkdir(parents=True, exist_ok=True)
 
-    sprites = []
-    manifest_dirs = []
-    html_entries = []
-
-    sheet = Image.new("RGBA", (NATIVE_SIZE * 4, NATIVE_SIZE), (0, 0, 0, 0))
-
-    for idx, item in enumerate(APPROVED):
-        dst_nat = nat_dir / item["filename"]
+    raw_sprites = []
+    for item in APPROVED:
         src_spr = Image.open(item["source"]).convert("RGBA")
         if item.get("slim"):
             spr = slim_side_sprite(src_spr, facing_left=(item["key"] == "west"))
@@ -670,6 +736,18 @@ def main():
                 spr = src_spr
             if item.get("upright_sword"):
                 spr = apply_north_upright_sword(spr)
+        raw_sprites.append(spr)
+
+    unified_sprites, palette_size = unify_shared_16bit_palette(raw_sprites, max_colors=40)
+
+    sprites = []
+    manifest_dirs = []
+    html_entries = []
+
+    sheet = Image.new("RGBA", (NATIVE_SIZE * 4, NATIVE_SIZE), (0, 0, 0, 0))
+
+    for idx, (item, spr) in enumerate(zip(APPROVED, unified_sprites)):
+        dst_nat = nat_dir / item["filename"]
         spr.save(dst_nat, format="PNG")
         sheet.alpha_composite(spr, (idx * NATIVE_SIZE, 0))
 
@@ -727,6 +805,7 @@ def main():
             "filterMode": "Point (no filter)",
             "compression": "None",
             "pixelsPerUnitRecommended": 64,
+            "shared16BitPaletteColors": palette_size,
             "sheetSha256": sha256_file(sheet_path),
         },
         "directions": manifest_dirs,

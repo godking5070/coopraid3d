@@ -38,7 +38,8 @@
     "filterMode": "Point (no filter)",
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
-    "sheetSha256": "e4b65c8af95d297f4b4a5b378e999c1947c25b79dd7e2fc1333f7bb1a81eb6a8"
+    "shared16BitPaletteColors": 40,
+    "sheetSha256": "d851d0ddd766ddcca66250a78ae18d4665bcd7e4d2618469af9f64f3cf6063dd"
   },
   "directions": [
     {
@@ -48,16 +49,16 @@
       "tag": "확정 정면 · 중심 기준 (x=39.5, y=74)",
       "native": "Native-80px/Aegis_16Bit_South.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_6x.png",
-      "sha256": "aa6d45a9440a6b15bac29e5fd2cb8e576e98c50314febd5944a2fba7be08a08d"
+      "sha256": "c7c498c912ed689b2c6d9db7d4b6471eef4f3aab05f9b57f98ac19ddb37aa131"
     },
     {
       "key": "east",
       "id": "EAST",
       "label": "오른쪽 (EAST · 45°~50° 직립)",
-      "tag": "하이앵글 직립 · 오른손 검(근경) / 왼팔 방패(원경)",
+      "tag": "저눈높이 45°~50° · 정규 견갑/웨이브 · 오른손 검/왼팔 방패",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "d58f91ef6433a42679f9a38b6af7d8ad82f6deab2e858c82bba0a82811706422"
+      "sha256": "7668ebd98f3b42bc59ec6581b026c8da65791d14dc81411f832cb3147be7c948"
     },
     {
       "key": "north",
@@ -66,16 +67,16 @@
       "tag": "확정 뒷모습 · 전방(오른쪽 위) 검 + 중심 정렬",
       "native": "Native-80px/Aegis_16Bit_North.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
-      "sha256": "408d02ecd6ca08fe0b62907c39d705cee6f807f2662f14930bac1675f0c738d9"
+      "sha256": "ed91f7c7b8914d163ae3fae6b8c1a1d980eefbd080a00a72b87ad4ac3a26a2d9"
     },
     {
       "key": "west",
       "id": "WEST",
       "label": "왼쪽 (WEST · 45°~50° 직립)",
-      "tag": "하이앵글 직립 · 왼팔 방패·리본(근경) / 오른손 검(원경)",
+      "tag": "저눈높이 45°~50° · 카이트 방패·리본(근경) / 오른손 검(원경)",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "e43301a7d17672d50a230e17e9a427e9758a05910cba77d6805c7042448f5be6"
+      "sha256": "0b60008d71f0ac2ab390cc68dba5e45c8d482c69a526d9023d9a583081b10e66"
     }
   ]
 }
