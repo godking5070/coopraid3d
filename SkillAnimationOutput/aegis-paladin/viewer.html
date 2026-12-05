@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astella 2D 스킬 애니메이션 뷰어 — 이지스 팔라딘</title>
+<style>
+  :root {
+    --bg: #0f131b;
+    --panel: #171d29;
+    --border: #2a3448;
+    --text: #e6edf7;
+    --muted: #93a3bd;
+    --gold: #f5c96b;
+    --ok: #3ddc97;
+    --cyan: #59d0ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px 24px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 20px; color: var(--gold); }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  button, select {
+    background: #232c3d;
+    color: var(--text);
+    border: 1px solid #394863;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--gold); }
+  button.active { background: #334563; border-color: var(--cyan); color: #fff; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .skill-title { font-size: 17px; font-weight: 700; }
+  .skill-key { color: var(--cyan); font-family: Consolas, monospace; font-size: 13px; margin-right: 6px; }
+  .badge {
+    background: rgba(61, 220, 151, 0.16);
+    color: var(--ok);
+    border: 1px solid rgba(61, 220, 151, 0.45);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 360px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .bg-arena {
+    background:
+      radial-gradient(circle at center, rgba(64, 78, 108, 0.28) 0%, rgba(20, 24, 34, 0.96) 72%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 32px),
+      #141822;
+  }
+  .bg-checker {
+    background-image:
+      linear-gradient(45deg, #272d38 25%, transparent 25%),
+      linear-gradient(-45deg, #272d38 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #272d38 75%),
+      linear-gradient(-45deg, transparent 75%, #272d38 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    background-color: #1c2029;
+  }
+  .bg-black { background: #000; }
+  .bg-light { background: #d7dee8; }
+  .stage-wrap img {
+    width: 256px;
+    height: 256px;
+    image-rendering: auto;
+    pointer-events: none;
+    transition: transform 0.1s ease;
+  }
+  .crosshair {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+  }
+  .show-crosshair .crosshair { display: block; }
+  .crosshair::before, .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 215, 90, 0.35);
+  }
+  .crosshair::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .crosshair::after { top: 50%; left: 0; right: 0; height: 1px; }
+  .frame-hud {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    background: rgba(12, 15, 22, 0.78);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: var(--gold);
+  }
+  .scrub-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scrub-row input[type="range"] { flex: 1; }
+  .scores {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .scores strong { color: var(--text); }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .links a {
+    color: var(--cyan);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #121722;
+  }
+  .links a:hover { border-color: var(--cyan); }
+  .diag-preview {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Astella 2D 스킬 애니메이션 뷰어 — 이지스 팔라딘 (aegis-paladin)</h1>
+    <div class="subtitle">3 / 3 승인 완료 · 프레임별 알파 투명 배경 재생 · FPS/배경/프레임 스텝 조절 가능</div>
+  </div>
+  <div class="controls">
+    <button id="btnPlay" class="active">일시정지</button>
+    <button id="btnPrev">◀ 이전 프레임</button>
+    <button id="btnNext">다음 프레임 ▶</button>
+    <label>FPS: <input id="fpsSlider" type="range" min="2" max="24" value="12" /><span id="fpsVal">12</span></label>
+    <label>배율: <select id="zoomSel">
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1.0x (256px)</option>
+      <option value="1.25">1.25x</option>
+    </select></label>
+    <label>배경: <select id="bgSel">
+      <option value="bg-arena" selected>레이드 바닥</option>
+      <option value="bg-checker">체커보드(알파 확인)</option>
+      <option value="bg-black">검정</option>
+      <option value="bg-light">밝은 배경</option>
+    </select></label>
+    <label><input id="chkCross" type="checkbox" checked /> 중심선</label>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const SKILLS = [
+  {
+    key: "g1",
+    name: "섬광 베기",
+    desc: "근접 3m 전방 검격 슬래시 (3회차 통과 · 권장 18 FPS)",
+    defaultFps: 18,
+    frames: 8,
+    assetScore: 97,
+    motionScore: 96
+  },
+  {
+    key: "r_bulwark",
+    name: "여명의 성채",
+    desc: "지상 반경 2m 수호 문양 장판 (1회차 통과 · 12 FPS)",
+    defaultFps: 12,
+    frames: 8,
+    assetScore: 96,
+    motionScore: 96
+  },
+  {
+    key: "v",
+    name: "첫 번째 아침의 성역",
+    desc: "광역 궁극기 성광 빛기둥 + 파티 보호막 (1회차 통과 · 12 FPS)",
+    defaultFps: 12,
+    frames: 8,
+    assetScore: 94,
+    motionScore: 95
+  }
+];
+
+const state = {
+  playing: true,
+  fps: 12,
+  frame: 0,
+  lastTick: performance.now()
+};
+
+const grid = document.getElementById("grid");
+const cardRefs = [];
+
+for (const sk of SKILLS) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="skill-title"><span class="skill-key">${sk.key}</span>${sk.name}</div>
+        <div class="subtitle">${sk.desc}</div>
+      </div>
+      <span class="badge">APPROVED</span>
+    </div>
+    <div class="stage-wrap bg-arena show-crosshair">
+      <img alt="${sk.name}" src="./${sk.key}/frames/frame_00.png" />
+      <div class="crosshair"></div>
+      <div class="frame-hud">F00 / 07</div>
+    </div>
+    <div class="scrub-row">
+      <input type="range" min="0" max="${sk.frames - 1}" value="0" />
+    </div>
+    <div class="scores">
+      <span>정지 검토: <strong>${sk.assetScore}</strong></span>
+      <span>동작 검토: <strong>${sk.motionScore}</strong></span>
+      <span>승인 봉인: <strong>SHA-256 OK</strong></span>
+    </div>
+    <div class="links">
+      <a href="./${sk.key}/preview.mp4" target="_blank">MP4 영상</a>
+      <a href="./${sk.key}/preview.gif" target="_blank">GIF 미리보기</a>
+      <a href="./${sk.key}/sheet.png" target="_blank">원본 시트(RGBA)</a>
+      <a href="./${sk.key}/contact_sheet.png" target="_blank">컨택트 시트</a>
+      <a href="./${sk.key}/motion_diagnostics.png" target="_blank">모션 진단표</a>
+    </div>
+    <details>
+      <summary>모션 진단표 펼쳐보기</summary>
+      <a href="./${sk.key}/motion_diagnostics.png" target="_blank">
+        <img class="diag-preview" src="./${sk.key}/motion_diagnostics.png" alt="${sk.key} diagnostics" />
+      </a>
+    </details>
+  `;
+  grid.appendChild(card);
+
+  const stage = card.querySelector(".stage-wrap");
+  const img = stage.querySelector("img");
+  const hud = stage.querySelector(".frame-hud");
+  const slider = card.querySelector('input[type="range"]');
+
+  // Preload frames to prevent flicker while scrubbing/looping.
+  const urls = [];
+  for (let i = 0; i < sk.frames; i++) {
+    const u = `./${sk.key}/frames/frame_${String(i).padStart(2, "0")}.png`;
+    urls.push(u);
+    const preload = new Image();
+    preload.src = u;
+  }
+
+  slider.addEventListener("input", () => {
+    state.playing = false;
+    updatePlayBtn();
+    setFrame(Number(slider.value));
+  });
+
+  cardRefs.push({ sk, stage, img, hud, slider, urls });
+}
+
+function setFrame(f) {
+  state.frame = ((f % 8) + 8) % 8;
+  for (const c of cardRefs) {
+    const idx = state.frame % c.sk.frames;
+    c.img.src = c.urls[idx];
+    c.slider.value = String(idx);
+    c.hud.textContent = `F${String(idx).padStart(2, "0")} / ${String(c.sk.frames - 1).padStart(2, "0")} (${(idx / state.fps).toFixed(2)}s)`;
+  }
+}
+
+const btnPlay = document.getElementById("btnPlay");
+function updatePlayBtn() {
+  btnPlay.textContent = state.playing ? "일시정지" : "재생";
+  btnPlay.classList.toggle("active", state.playing);
+}
+
+btnPlay.addEventListener("click", () => {
+  state.playing = !state.playing;
+  state.lastTick = performance.now();
+  updatePlayBtn();
+});
+document.getElementById("btnPrev").addEventListener("click", () => {
+  state.playing = false;
+  updatePlayBtn();
+  setFrame(state.frame - 1);
+});
+document.getElementById("btnNext").addEventListener("click", () => {
+  state.playing = false;
+  updatePlayBtn();
+  setFrame(state.frame + 1);
+});
+
+const fpsSlider = document.getElementById("fpsSlider");
+const fpsVal = document.getElementById("fpsVal");
+fpsSlider.addEventListener("input", () => {
+  state.fps = Number(fpsSlider.value);
+  fpsVal.textContent = String(state.fps);
+  setFrame(state.frame);
+});
+
+document.getElementById("zoomSel").addEventListener("change", (e) => {
+  const scale = Number(e.target.value);
+  for (const c of cardRefs) c.img.style.transform = `scale(${scale})`;
+});
+
+document.getElementById("bgSel").addEventListener("change", (e) => {
+  const cls = e.target.value;
+  for (const c of cardRefs) {
+    c.stage.classList.remove("bg-arena", "bg-checker", "bg-black", "bg-light");
+    c.stage.classList.add(cls);
+  }
+});
+
+document.getElementById("chkCross").addEventListener("change", (e) => {
+  for (const c of cardRefs) c.stage.classList.toggle("show-crosshair", e.target.checked);
+});
+
+function loop(now) {
+  if (state.playing && now - state.lastTick >= 1000 / state.fps) {
+    state.lastTick = now;
+    setFrame(state.frame + 1);
+  }
+  requestAnimationFrame(loop);
+}
+setFrame(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
