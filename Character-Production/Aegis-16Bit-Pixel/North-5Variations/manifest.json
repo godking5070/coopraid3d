@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "character": "이지스 (Aegis · 01_수호기사)",
+  "style": "Classic 16-Bit Compact Pixel Art (80x80 native)",
+  "southReference": "../Native-80px/Aegis_16Bit_South_Idle.png",
+  "variations": [
+    {
+      "id": "N1",
+      "slug": "N1_classic45_crown_shoulders",
+      "title": "N1 · 45° 정수리·어깨 상면형",
+      "tag": "어깨 갑주 상면 + 곡선 흰 치마",
+      "summary": "정수리 소용돌이와 양쪽 어깨 갑주 상면이 또렷하고, 아래로 둥글게 휘어진 흰 클로버 치마와 짧은 발뒤꿈치로 45° 각도를 명확히 표현.",
+      "native": "Native-80px/Aegis_16Bit_North_N1.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N1_6x.png",
+      "sha256": "48c5614995e9aea9f6b6d7272b448f85058060c5c36be1a4138f5bbdd65847c7",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        15,
+        9,
+        65,
+        66
+      ],
+      "shiftApplied": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": "N2",
+      "slug": "N2_steep50_overhead_compact",
+      "title": "N2 · 50° 급경사 압축형",
+      "tag": "강한 상단 압축 + 돔형 치마",
+      "summary": "Unity 50° 쿼터뷰에 맞춘 강한 수직 원근 압축. 둥근 돔형 치마 밑으로 발뒤꿈치가 바짝 숨고 정수리 비중이 가장 큼.",
+      "native": "Native-80px/Aegis_16Bit_North_N2.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N2_6x.png",
+      "sha256": "4a40b3244e64b65b6ed7ad1542b271549317d6ce00fa0c60516b4e64ab0568fd",
+      "headTopY": 10,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        13,
+        10,
+        63,
+        65
+      ],
+      "shiftApplied": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "N3",
+      "slug": "N3_lush_curls_conical_skirt",
+      "title": "N3 · 풍성한 은발·원뿔 치마형",
+      "tag": "풍성한 뒷머리 + 45° 원뿔 치마",
+      "summary": "앞모습과 같은 풍성한 은발 웨이브·바보털 반전을 살리면서, 45° 위에서 내려다본 원뿔형 클로버 치마 곡선과 방패 깊이를 강조.",
+      "native": "Native-80px/Aegis_16Bit_North_N3.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N3_6x.png",
+      "sha256": "fed39f66805982634d4d431c69fa5e9365fe04267afc2b96bff2337dbdc56e26",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        13,
+        9,
+        59,
+        68
+      ],
+      "shiftApplied": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "N4",
+      "slug": "N4_combat_backarmor_forward_sword",
+      "title": "N4 · 등갑주·전방 검 깊이형",
+      "tag": "등갑주 노출 + 북쪽(안쪽) 향한 검",
+      "summary": "뒷머리를 살짝 정리해 양 어깨·등갑주·남색 치마를 또렷이 보이고, 검끝이 진행 방향(화면 안쪽)으로 향해 45° 공간 깊이감이 가장 큼.",
+      "native": "Native-80px/Aegis_16Bit_North_N4.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N4_6x.png",
+      "sha256": "330139398d43b02f066ebae534e5855f8487b1f26321c342117caf3264a75b27",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        10,
+        9,
+        69,
+        66
+      ],
+      "shiftApplied": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "N5",
+      "slug": "N5_retro16bit_jrpg_pair",
+      "title": "N5 · 정통 16비트 JRPG 페어형",
+      "tag": "남색 곡선 치마 + 1:1 페어 최적화",
+      "summary": "앞모습과 가장 자연스럽게 연결되는 정통 16비트 탑다운 백뷰. 정수리 광택 링, 아래로 휘어진 남색/금장 치마 곡선, 깔끔한 방패·검 분리.",
+      "native": "Native-80px/Aegis_16Bit_North_N5.png",
+      "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N5_6x.png",
+      "sha256": "29df2eaeeedaa3ac5d924d858ab93470479eb350e5945a204776a1def0c5824e",
+      "headTopY": 9,
+      "bootBottomY": 74,
+      "bboxLogical": [
+        14,
+        9,
+        60,
+        67
+      ],
+      "shiftApplied": [
+        4,
+        0
+      ]
+    }
+  ]
+}

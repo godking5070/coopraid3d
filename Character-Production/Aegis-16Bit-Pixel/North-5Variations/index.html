@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Astella · 이지스 16비트 도트 — 45° 뒷모습(NORTH) 5종 비교</title>
+<style>
+  :root { --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --mint:#38a888; --text:#f2efe7; --muted:#98a8c7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Malgun Gothic','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:24px 28px 48px; }
+  header { border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; }
+  h1 { margin:0 0 6px; font-size:24px; color:var(--gold); }
+  .sub { color:var(--muted); font-size:13px; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:20px; }
+  .ctrl-group { display:flex; align-items:center; gap:8px; padding-right:14px; border-right:1px solid var(--border); }
+  .ctrl-group:last-child { border-right:none; padding-right:0; }
+  .ctrl-label { font-size:12px; color:var(--muted); font-weight:600; }
+  button { background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button.active { background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.ref { border-color:var(--gold); }
+  .stage { position:relative; height:340px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .stage.bg-dark {
+    background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #26314c, #131826 75%);
+  }
+  .stage.bg-aoe {
+    background: radial-gradient(ellipse 140px 72px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
+                radial-gradient(circle at 50% 60%, #221a28, #12111b 80%);
+  }
+  .stage.bg-stone {
+    background: linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at 50% 60%, #d8d3c6, #b4ad9c 80%);
+  }
+  .stage.bg-checker {
+    background-image: linear-gradient(45deg, #2b3242 25%, transparent 25%), linear-gradient(-45deg, #2b3242 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
+    background-size:24px 24px; background-position:0 0, 0 12px, 12px -12px, -12px 0; background-color:#1e2330;
+  }
+  .sprite-wrap { position:relative; display:flex; align-items:center; justify-content:center; }
+  .ground-shadow { position:absolute; bottom:6%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }
+  .guide-head, .guide-foot { position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:4; }
+  .guide-head { top:11.25%; border-top:1px dashed rgba(96,240,192,.75); }
+  .guide-foot { top:92.5%; border-top:1px dashed rgba(255,204,102,.85); }
+  img.px { image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }
+  .badge { position:absolute; top:12px; left:12px; font-weight:800; font-size:12px; padding:4px 9px; border-radius:7px; z-index:3; background:var(--mint); color:#fff; }
+  .card.ref .badge { background:var(--gold); color:#151822; }
+  .meta { padding:14px 16px 16px; }
+  .title { font-size:16px; font-weight:700; margin-bottom:4px; }
+  .tag { font-size:12px; color:#8ec0ff; font-weight:600; margin-bottom:6px; }
+  .desc { font-size:12.5px; color:var(--muted); line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ASTELLA · 이지스 16비트 도트 — 45° 탑다운 뒷모습(NORTH) 5종 비교</h1>
+  <div class="sub">확정 앞모습(SOUTH)을 기준으로 N1~N5 뒷모습의 45° 카메라 각도·정수리·치마 곡선·발 원근을 비교하세요 (네이티브 80×80 RGBA)</div>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">배경</span>
+    <button class="active" data-bg="bg-dark">어두운 성소</button>
+    <button data-bg="bg-aoe">붉은 보스 장판</button>
+    <button data-bg="bg-stone">밝은 석조</button>
+    <button data-bg="bg-checker">체커보드</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">정수 배율</span>
+    <button data-scale="1">1× (80px)</button>
+    <button data-scale="2">2× (160px)</button>
+    <button class="active" data-scale="3">3× (240px)</button>
+    <button data-scale="4">4× (320px)</button>
+  </div>
+  <div class="ctrl-group">
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+      <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자
+    </label>
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;">
+      <input id="guideToggle" type="checkbox" checked /> 정수리/발 정렬선
+    </label>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const ITEMS = [
+  {
+    id: 'SOUTH',
+    title: '기준 · 확정 앞모습 (SOUTH)',
+    tag: '45° 탑다운 · 아래 정면(카메라 미주시)',
+    summary: '확정된 클래식 16비트 앞모습 기준. 오른쪽 N1~N5의 카메라 각도·정수리·치마 곡선 일치 여부를 비교하세요.',
+    native: '../Native-80px/Aegis_16Bit_South_Idle.png',
+    isRef: true
+  },
+  ...[
+  {
+    "id": "N1",
+    "slug": "N1_classic45_crown_shoulders",
+    "title": "N1 · 45° 정수리·어깨 상면형",
+    "tag": "어깨 갑주 상면 + 곡선 흰 치마",
+    "summary": "정수리 소용돌이와 양쪽 어깨 갑주 상면이 또렷하고, 아래로 둥글게 휘어진 흰 클로버 치마와 짧은 발뒤꿈치로 45° 각도를 명확히 표현.",
+    "native": "Native-80px/Aegis_16Bit_North_N1.png",
+    "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N1_6x.png",
+    "sha256": "48c5614995e9aea9f6b6d7272b448f85058060c5c36be1a4138f5bbdd65847c7",
+    "headTopY": 9,
+    "bootBottomY": 74,
+    "bboxLogical": [
+      15,
+      9,
+      65,
+      66
+    ],
+    "shiftApplied": [
+      4,
+      0
+    ]
+  },
+  {
+    "id": "N2",
+    "slug": "N2_steep50_overhead_compact",
+    "title": "N2 · 50° 급경사 압축형",
+    "tag": "강한 상단 압축 + 돔형 치마",
+    "summary": "Unity 50° 쿼터뷰에 맞춘 강한 수직 원근 압축. 둥근 돔형 치마 밑으로 발뒤꿈치가 바짝 숨고 정수리 비중이 가장 큼.",
+    "native": "Native-80px/Aegis_16Bit_North_N2.png",
+    "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N2_6x.png",
+    "sha256": "4a40b3244e64b65b6ed7ad1542b271549317d6ce00fa0c60516b4e64ab0568fd",
+    "headTopY": 10,
+    "bootBottomY": 74,
+    "bboxLogical": [
+      13,
+      10,
+      63,
+      65
+    ],
+    "shiftApplied": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "N3",
+    "slug": "N3_lush_curls_conical_skirt",
+    "title": "N3 · 풍성한 은발·원뿔 치마형",
+    "tag": "풍성한 뒷머리 + 45° 원뿔 치마",
+    "summary": "앞모습과 같은 풍성한 은발 웨이브·바보털 반전을 살리면서, 45° 위에서 내려다본 원뿔형 클로버 치마 곡선과 방패 깊이를 강조.",
+    "native": "Native-80px/Aegis_16Bit_North_N3.png",
+    "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N3_6x.png",
+    "sha256": "fed39f66805982634d4d431c69fa5e9365fe04267afc2b96bff2337dbdc56e26",
+    "headTopY": 9,
+    "bootBottomY": 74,
+    "bboxLogical": [
+      13,
+      9,
+      59,
+      68
+    ],
+    "shiftApplied": [
+      2,
+      0
+    ]
+  },
+  {
+    "id": "N4",
+    "slug": "N4_combat_backarmor_forward_sword",
+    "title": "N4 · 등갑주·전방 검 깊이형",
+    "tag": "등갑주 노출 + 북쪽(안쪽) 향한 검",
+    "summary": "뒷머리를 살짝 정리해 양 어깨·등갑주·남색 치마를 또렷이 보이고, 검끝이 진행 방향(화면 안쪽)으로 향해 45° 공간 깊이감이 가장 큼.",
+    "native": "Native-80px/Aegis_16Bit_North_N4.png",
+    "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N4_6x.png",
+    "sha256": "330139398d43b02f066ebae534e5855f8487b1f26321c342117caf3264a75b27",
+    "headTopY": 9,
+    "bootBottomY": 74,
+    "bboxLogical": [
+      10,
+      9,
+      69,
+      66
+    ],
+    "shiftApplied": [
+      2,
+      0
+    ]
+  },
+  {
+    "id": "N5",
+    "slug": "N5_retro16bit_jrpg_pair",
+    "title": "N5 · 정통 16비트 JRPG 페어형",
+    "tag": "남색 곡선 치마 + 1:1 페어 최적화",
+    "summary": "앞모습과 가장 자연스럽게 연결되는 정통 16비트 탑다운 백뷰. 정수리 광택 링, 아래로 휘어진 남색/금장 치마 곡선, 깔끔한 방패·검 분리.",
+    "native": "Native-80px/Aegis_16Bit_North_N5.png",
+    "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_N5_6x.png",
+    "sha256": "29df2eaeeedaa3ac5d924d858ab93470479eb350e5945a204776a1def0c5824e",
+    "headTopY": 9,
+    "bootBottomY": 74,
+    "bboxLogical": [
+      14,
+      9,
+      60,
+      67
+    ],
+    "shiftApplied": [
+      4,
+      0
+    ]
+  }
+]
+];
+
+let bgCls = 'bg-dark', scale = 3, showShadow = true, showGuides = true;
+const grid = document.getElementById('grid');
+
+function render() {
+  const px = 80 * scale;
+  grid.innerHTML = '';
+  for (const it of ITEMS) {
+    const card = document.createElement('div');
+    card.className = 'card' + (it.isRef ? ' ref' : '');
+    card.innerHTML = `
+      <div class="stage ${bgCls}">
+        <span class="badge">${it.id}</span>
+        <div class="sprite-wrap" style="width:${px}px;height:${px}px;">
+          <div class="ground-shadow" style="opacity:${showShadow ? 1 : 0};"></div>
+          <div class="guide-head" style="display:${showGuides ? 'block' : 'none'};"></div>
+          <div class="guide-foot" style="display:${showGuides ? 'block' : 'none'};"></div>
+          <img class="px" src="${it.native}" width="${px}" height="${px}" alt="${it.title}" />
+        </div>
+      </div>
+      <div class="meta">
+        <div class="title">${it.title}</div>
+        <div class="tag">${it.tag}</div>
+        <div class="desc">${it.summary}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); bgCls = b.dataset.bg; render();
+}));
+document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-scale]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); scale = Number(b.dataset.scale); render();
+}));
+document.getElementById('shadowToggle').addEventListener('change', e => { showShadow = e.target.checked; render(); });
+document.getElementById('guideToggle').addEventListener('change', e => { showGuides = e.target.checked; render(); });
+render();
+</script>
+</body>
+</html>
