@@ -1,0 +1,47 @@
+{
+  "num": "06",
+  "slug": "06_alchemist",
+  "ko": "연금술사",
+  "en": "Alchemist",
+  "role": "힐러/지원",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2103,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 48,
+      "h": 65
+    },
+    "east": {
+      "px": 1819,
+      "colors": 40,
+      "top": 10,
+      "boot_y": 74,
+      "w": 45,
+      "h": 65
+    },
+    "north": {
+      "px": 2193,
+      "colors": 35,
+      "top": 10,
+      "boot_y": 74,
+      "w": 49,
+      "h": 65
+    },
+    "west": {
+      "px": 1793,
+      "colors": 41,
+      "top": 10,
+      "boot_y": 74,
+      "w": 40,
+      "h": 65
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "06_alchemist/Native-80px/06_alchemist_4Dir_Sheet.png",
+  "idleSheet": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif"
+}

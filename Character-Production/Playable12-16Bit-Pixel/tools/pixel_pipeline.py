@@ -1,0 +1,588 @@
+"""Shared Classic 16-Bit (80x80) Sprite & Style-3 (6F 7fps) Idle Animation Pipeline
+for all 12 Astella Playable Characters.
+
+Locked to approved 01_수호기사 (Aegis) specifications:
+  - Native 80x80 RGBA PNG, Filter Mode: Point, Compression: None
+  - Boot baseline: boot_bottom = 74 (Unity normalized pivot 0.5, 0.075)
+  - Shared per-character 16-bit palette (<= 44 colors, zero dithering)
+  - 45°–50° high-angle overhead upright posture across S / E / N / W
+  - Approved Style 3 Idle: 6 frames @ 7.0 fps (0, -1, -1, 0, +1, +1 breathing + subtle wind sway, boots locked y=74)
+"""
+from __future__ import annotations
+
+import json
+import hashlib
+import shutil
+from collections import deque
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+REPO = Path(r"C:\Users\godki\orca\workspaces\Astella\Character-resource")
+ROOT = REPO / "Character-Production" / "Playable12-16Bit-Pixel"
+AEGIS_APPROVED = REPO / "Character-Production" / "Aegis-16Bit-Pixel" / "Approved-4Dir" / "Native-80px"
+AEGIS_IDLE3 = REPO / "Character-Production" / "Aegis-16Bit-Pixel" / "Idle-Animations-5Styles"
+
+NATIVE = 80
+BOOT_TARGET = 74
+CENTER_X = 39.5
+
+DIRS = [
+    ("south", "정면 (S)"),
+    ("east", "오른쪽 (E)"),
+    ("north", "뒷모습 (N)"),
+    ("west", "왼쪽 (W)"),
+]
+
+# Approved Style 3 cadence (6F @ 7.0fps — user confirmed "3번이 제일좋네")
+STYLE3_FPS = 7.0
+STYLE3_FRAMES = [
+    {"torso_dy": 0,  "wind": 0, "poise_dy": 0},
+    {"torso_dy": -1, "wind": 1, "poise_dy": -1},
+    {"torso_dy": -1, "wind": 1, "poise_dy": -1},
+    {"torso_dy": 0,  "wind": 0, "poise_dy": 0},
+    {"torso_dy": 1,  "wind": 0, "poise_dy": 1},
+    {"torso_dy": 1,  "wind": 0, "poise_dy": 0},
+]
+
+ROSTER = [
+    {"num": "01", "slug": "01_guardian",       "ko": "수호기사",      "en": "Guardian Knight",   "role": "탱커",    "chroma": "green",   "keep_floating": False},
+    {"num": "02", "slug": "02_lance_knight",   "ko": "랜스 창기사",   "en": "Lance Knight",      "role": "탱커",    "chroma": "green",   "keep_floating": False},
+    {"num": "03", "slug": "03_hammer_knight",  "ko": "성전 망치 기사","en": "Hammer Knight",     "role": "탱커",    "chroma": "green",   "keep_floating": False},
+    {"num": "04", "slug": "04_chronomancer",   "ko": "시간술사",      "en": "Chronomancer",      "role": "힐러/지원","chroma": "green",   "keep_floating": True},
+    {"num": "05", "slug": "05_bard",           "ko": "음유시인",      "en": "Bard",              "role": "힐러/지원","chroma": "cyan",    "keep_floating": True},
+    {"num": "06", "slug": "06_alchemist",      "ko": "연금술사",      "en": "Alchemist",         "role": "힐러/지원","chroma": "magenta", "keep_floating": False},
+    {"num": "07", "slug": "07_dual_blade",     "ko": "쌍검 암살자",   "en": "Dual-Blade",        "role": "근접 딜러","chroma": "green",   "keep_floating": True},
+    {"num": "08", "slug": "08_dragon_lancer",  "ko": "용창사",        "en": "Dragon Lancer",     "role": "근접 딜러","chroma": "green",   "keep_floating": False},
+    {"num": "09", "slug": "09_forest_archer",  "ko": "숲의 궁수",     "en": "Forest Archer",     "role": "원거리",  "chroma": "magenta", "keep_floating": False},
+    {"num": "10", "slug": "10_machinist",      "ko": "기공사",        "en": "Machinist",         "role": "원거리",  "chroma": "green",   "keep_floating": False},
+    {"num": "11", "slug": "11_nebula_mage",    "ko": "성운술사",      "en": "Nebula Mage",       "role": "캐스터",  "chroma": "green",   "keep_floating": True},
+    {"num": "12", "slug": "12_causality_mage", "ko": "인과술사",      "en": "Causality Mage",    "role": "캐스터",  "chroma": "green",   "keep_floating": True},
+]
+
+
+def load_font(size: int, bold: bool = False):
+    for p in (
+        [r"C:\Windows\Fonts\malgunbd.ttf", r"C:\Windows\Fonts\segoeui.ttf"]
+        if bold
+        else [r"C:\Windows\Fonts\malgun.ttf", r"C:\Windows\Fonts\segoeui.ttf"]
+    ):
+        if Path(p).exists():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def draw_shadow_ellipse(layer: Image.Image, cx: int, cy: int, rx: int, ry: int, opacity: int = 145):
+    sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(sh)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(6, 10, 22, opacity))
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=max(1, rx // 7)))
+    layer.alpha_composite(sh)
+
+
+def detect_chroma_mask(rgb: np.ndarray, chroma: str) -> np.ndarray:
+    """Return boolean mask of chroma background pixels (connected to image border + enclosed holes)."""
+    h, w, _ = rgb.shape
+    r = rgb[:, :, 0].astype(np.float32)
+    g = rgb[:, :, 1].astype(np.float32)
+    b = rgb[:, :, 2].astype(np.float32)
+
+    # Sample corners for exact background RGB
+    corners = np.concatenate([
+        rgb[:16, :16].reshape(-1, 3),
+        rgb[:16, -16:].reshape(-1, 3),
+        rgb[-16:, :16].reshape(-1, 3),
+        rgb[-16:, -16:].reshape(-1, 3),
+    ], axis=0).astype(np.float32)
+    bg_r, bg_g, bg_b = np.median(corners, axis=0)
+    dist = np.sqrt((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2)
+
+    if chroma == "green":
+        excess = g - np.maximum(r, b)
+        cand = ((excess > 24.0) & (g > 90.0)) | ((dist < 72.0) & (excess > 14.0))
+        strict_inner = (excess > 45.0) & (g > 130.0) & (dist < 110.0)
+    elif chroma == "magenta":
+        excess = np.minimum(r, b) - g
+        cand = ((excess > 24.0) & (r > 95.0) & (b > 95.0)) | ((dist < 72.0) & (excess > 14.0))
+        strict_inner = (excess > 48.0) & (r > 135.0) & (b > 135.0) & (dist < 110.0)
+    elif chroma == "cyan":
+        excess = np.minimum(g, b) - r
+        cand = ((excess > 24.0) & (g > 95.0) & (b > 95.0)) | ((dist < 72.0) & (excess > 14.0))
+        strict_inner = (excess > 48.0) & (g > 135.0) & (b > 135.0) & (dist < 110.0)
+    else:
+        cand = dist < 55.0
+        strict_inner = dist < 35.0
+
+    # Flood-fill from all 4 borders on `cand`
+    bg = np.zeros((h, w), dtype=bool)
+    q = deque()
+    for x in range(w):
+        if cand[0, x]:
+            bg[0, x] = True
+            q.append((0, x))
+        if cand[h - 1, x] and not bg[h - 1, x]:
+            bg[h - 1, x] = True
+            q.append((h - 1, x))
+    for y in range(h):
+        if cand[y, 0] and not bg[y, 0]:
+            bg[y, 0] = True
+            q.append((y, 0))
+        if cand[y, w - 1] and not bg[y, w - 1]:
+            bg[y, w - 1] = True
+            q.append((y, w - 1))
+
+    while q:
+        cy, cx = q.popleft()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = cy + dy, cx + dx
+            if 0 <= ny < h and 0 <= nx < w and not bg[ny, nx] and cand[ny, nx]:
+                bg[ny, nx] = True
+                q.append((ny, nx))
+
+    # Also remove pure chroma interior holes (e.g. between arm & body, bow & string, harp strings)
+    bg = bg | strict_inner
+
+    # Clean 1px chroma fringe adjacent to background
+    p = np.pad(bg, 1, mode="constant", constant_values=True)
+    adj_bg = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    if chroma == "green":
+        fringe = (~bg) & adj_bg & ((g - np.maximum(r, b)) > 14.0) & (g > 85.0)
+    elif chroma == "magenta":
+        fringe = (~bg) & adj_bg & ((np.minimum(r, b) - g) > 14.0) & (r > 90.0) & (b > 90.0)
+    elif chroma == "cyan":
+        fringe = (~bg) & adj_bg & ((np.minimum(g, b) - r) > 14.0) & (g > 90.0) & (b > 90.0)
+    else:
+        fringe = np.zeros_like(bg)
+    bg = bg | fringe
+    return bg
+
+
+def extract_80px_sprite(
+    raw_path: Path,
+    chroma: str = "green",
+    target_h: int = 65,
+    boot_target: int = BOOT_TARGET,
+    keep_floating: bool = False,
+    min_floating_px: int = 4,
+    manual_scale: float | None = None,
+    dx_adjust: int = 0,
+    dy_adjust: int = 0,
+) -> Image.Image:
+    """Extract raw AI pixel art onto crisp 80x80 RGBA grid with exact scale, pivot, and zero chroma bleed.
+
+    Uses robust block-median sampling on the resized logical grid so pixel-art edges stay razor sharp
+    without JPEG ringing or semi-transparent mixels.
+    """
+    im = Image.open(raw_path).convert("RGB")
+    rgb = np.asarray(im)
+    h, w, _ = rgb.shape
+    bg_hi = detect_chroma_mask(rgb, chroma)
+    fg_hi = ~bg_hi
+
+    ys, xs = np.where(fg_hi)
+    if len(ys) == 0:
+        raise ValueError(f"No foreground detected in {raw_path}")
+
+    # Measure core figure bounds (ignore tiny stray specs at hi-res by taking rows with >= 1.5% width)
+    row_counts = fg_hi.sum(axis=1)
+    core_rows = np.where(row_counts >= max(6, int(w * 0.015)))[0]
+    y_top_hi = int(core_rows[0]) if len(core_rows) else int(ys.min())
+    y_bot_hi = int(core_rows[-1]) if len(core_rows) else int(ys.max())
+    full_top_hi = int(ys.min())
+    full_bot_hi = int(ys.max())
+    full_left_hi = int(xs.min())
+    full_right_hi = int(xs.max())
+
+    # Estimate body height for scale locking to Aegis (65px tall: y=10..74)
+    # Use core_rows span so tall narrow lance tips don't shrink the character body!
+    core_h = max(1, y_bot_hi - y_top_hi + 1)
+    full_h = max(1, full_bot_hi - full_top_hi + 1)
+    full_w = max(1, full_right_hi - full_left_hi + 1)
+
+    if manual_scale is not None:
+        scale = manual_scale
+    else:
+        scale = target_h / core_h
+        # Ensure entire sprite (including lance/hat/halo/weapons) fits safely inside 78x76 margin
+        if full_h * scale > 76:
+            scale = 76.0 / full_h
+        if full_w * scale > 76:
+            scale = min(scale, 76.0 / full_w)
+
+    # Sample each output pixel via median of foreground pixels inside its source cell
+    out_w = max(1, int(round(full_w * scale)))
+    out_h = max(1, int(round(full_h * scale)))
+    cell = 1.0 / scale
+
+    sampled = np.zeros((out_h, out_w, 4), dtype=np.uint8)
+    for oy in range(out_h):
+        cy = full_top_hi + (oy + 0.5) * cell
+        y0 = max(0, int(round(cy - cell * 0.34)))
+        y1 = min(h, max(y0 + 1, int(round(cy + cell * 0.34))))
+        for ox in range(out_w):
+            cx = full_left_hi + (ox + 0.5) * cell
+            x0 = max(0, int(round(cx - cell * 0.34)))
+            x1 = min(w, max(x0 + 1, int(round(cx + cell * 0.34))))
+            sub_fg = fg_hi[y0:y1, x0:x1]
+            fg_frac = sub_fg.mean()
+            if fg_frac >= 0.45:
+                pts = rgb[y0:y1, x0:x1][sub_fg]
+                r, g, b = np.median(pts, axis=0)
+                # Slight chroma-spill suppression on boundary pixels only
+                if fg_frac < 0.92:
+                    if chroma == "green" and g > max(r, b) + 6:
+                        g = max(r, b) + 2
+                    elif chroma == "magenta" and min(r, b) > g + 10:
+                        excess = (min(r, b) - g) * 0.45
+                        r = max(0, r - excess)
+                        b = max(0, b - excess)
+                    elif chroma == "cyan" and min(g, b) > r + 10:
+                        excess = (min(g, b) - r) * 0.45
+                        g = max(0, g - excess)
+                        b = max(0, b - excess)
+                sampled[oy, ox] = (int(round(r)), int(round(g)), int(round(b)), 255)
+
+    # Despeckle connected components on sampled grid
+    fg_s = sampled[:, :, 3] > 0
+    vis = np.zeros_like(fg_s)
+    comps = []
+    for y in range(out_h):
+        for x in range(out_w):
+            if fg_s[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cy, cx))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < out_h and 0 <= nx < out_w and fg_s[ny, nx] and not vis[ny, nx]:
+                                vis[ny, nx] = True
+                                q.append((ny, nx))
+                comps.append(pts)
+
+    if comps:
+        comps.sort(key=len, reverse=True)
+        keep = np.zeros_like(fg_s)
+        for idx, comp in enumerate(comps):
+            if idx == 0 or (keep_floating and len(comp) >= min_floating_px):
+                for cy, cx in comp:
+                    keep[cy, cx] = True
+        sampled[~keep] = (0, 0, 0, 0)
+
+    # Compute center X from upper/middle body (torso + head, rows 15%..70% of core) and boot bottom
+    fg_s = sampled[:, :, 3] > 0
+    sy, sx = np.where(fg_s)
+    # Find boot row in central horizontal band (around median X +/- 14px)
+    med_x = float(np.median(sx))
+    mid_band = fg_s[:, max(0, int(med_x - 14)) : min(out_w, int(med_x + 15))]
+    by, _ = np.where(mid_band)
+    cur_boot = int(by.max()) if len(by) else int(sy.max())
+
+    # Center X using median of torso/head rows (avoids side weapons pulling character off-center!)
+    core_top_s = max(0, int(round((y_top_hi - full_top_hi) * scale)))
+    head_slice = fg_s[core_top_s : min(out_h, core_top_s + 26), :]
+    _, hxs = np.where(head_slice)
+    if len(hxs):
+        cx_s = float(np.median(hxs))
+    else:
+        cx_s = med_x
+
+    dx = int(round(CENTER_X - cx_s)) + dx_adjust
+    dy = (boot_target - cur_boot) + dy_adjust
+
+    # Keep inside 80x80 canvas vertically if top pokes above y=0
+    if sy.min() + dy < 1:
+        dy = 1 - int(sy.min())
+
+    canvas = np.zeros((NATIVE, NATIVE, 4), dtype=np.uint8)
+    for y in range(out_h):
+        ny = y + dy
+        if 0 <= ny < NATIVE:
+            for x in range(out_w):
+                nx = x + dx
+                if 0 <= nx < NATIVE and sampled[y, x, 3] > 0:
+                    canvas[ny, nx] = sampled[y, x]
+
+    return Image.fromarray(canvas, mode="RGBA")
+
+
+def unify_shared_palette(sprites: list[Image.Image], max_colors: int = 42) -> list[Image.Image]:
+    """Snap a character's 4 directional sprites to one unified Classic 16-bit palette (<= 44 colors),
+    preserving dark outlines and rare saturated accents (eyes, gold, gems, magic)."""
+    fg_pixels = []
+    weights = []
+    for sp in sprites:
+        arr = np.asarray(sp.convert("RGBA"))
+        fg = arr[arr[:, :, 3] > 0][:, :3].astype(np.float32)
+        fg_pixels.append(fg)
+        lum = 0.299 * fg[:, 0] + 0.587 * fg[:, 1] + 0.114 * fg[:, 2]
+        sat = fg.max(axis=1) - fg.min(axis=1)
+        w = np.ones(len(fg), dtype=np.float32)
+        w[sat > 55] = 2.6
+        w[lum < 75] = 2.0
+        weights.append(w)
+
+    all_rgb = np.concatenate(fg_pixels, axis=0)
+    all_w = np.concatenate(weights, axis=0)
+    p_scale = np.array([1.2, 1.4, 1.0], dtype=np.float32)
+    pts = all_rgb * p_scale
+
+    rng = np.random.default_rng(20261206)
+    n = len(pts)
+    k = min(max_colors, len(np.unique(all_rgb, axis=0)))
+    centers = np.zeros((k, 3), dtype=np.float32)
+    centers[0] = pts[int(np.argmin(all_rgb.sum(axis=1)))]
+    d2 = np.sum((pts - centers[0]) ** 2, axis=1)
+    for ci in range(1, k):
+        probs = d2 * all_w
+        s = probs.sum()
+        if s <= 0:
+            centers[ci] = pts[rng.integers(0, n)]
+        else:
+            centers[ci] = pts[int(np.argmax(probs))] if ci < 8 else pts[rng.choice(n, p=probs / s)]
+        new_d2 = np.sum((pts - centers[ci]) ** 2, axis=1)
+        d2 = np.minimum(d2, new_d2)
+
+    for _ in range(18):
+        dists = np.sum((pts[:, None, :] - centers[None, :, :]) ** 2, axis=2)
+        labels = np.argmin(dists, axis=1)
+        for ci in range(k):
+            mask = labels == ci
+            if np.any(mask):
+                cw = all_w[mask][:, None]
+                centers[ci] = (pts[mask] * cw).sum(axis=0) / cw.sum()
+
+    palette_rgb = np.clip(np.round(centers / p_scale), 0, 255).astype(np.uint8)
+    palette_p = palette_rgb.astype(np.float32) * p_scale
+
+    quantized = []
+    for sp in sprites:
+        arr = np.asarray(sp.convert("RGBA")).copy()
+        fg_mask = arr[:, :, 3] > 0
+        if np.any(fg_mask):
+            pix = arr[fg_mask][:, :3].astype(np.float32) * p_scale
+            dists = np.sum((pix[:, None, :] - palette_p[None, :, :]) ** 2, axis=2)
+            idx = np.argmin(dists, axis=1)
+            arr[fg_mask, :3] = palette_rgb[idx]
+            arr[fg_mask, 3] = 255
+        quantized.append(Image.fromarray(arr, mode="RGBA"))
+    return quantized
+
+
+def _detect_boot_split_row(base: np.ndarray) -> int:
+    """Find a clean anchor row right above the boots/lower-hem (typically y=63..66)."""
+    fg = base[:, :, 3] > 0
+    by, _ = np.where(fg[:, 24:56])
+    boot_y = int(by.max()) if len(by) else 74
+    # Stay 8-10px above boot sole (inside solid lower skirt/legs)
+    return max(58, min(66, boot_y - 9))
+
+
+def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_floating: bool = False) -> Image.Image:
+    """Render one Style-3 ('전투 경계 호흡' 6F 7fps) frame for ANY character.
+
+    Preserves 100% of original palette & detail, locks boots strictly on boot_y (y=74),
+    lifts upper torso -1px cleanly on inhale (bridging seam row seamlessly), settles +1px on exhale,
+    and applies subtle 1px wind sway on outer hair/cape flank bands during inhale.
+    """
+    torso_dy = spec["torso_dy"]
+    wind = spec["wind"]
+
+    if torso_dy == 0 and wind == 0:
+        return Image.fromarray(base.copy(), mode="RGBA")
+
+    fg = base[:, :, 3] > 0
+    split_y = _detect_boot_split_row(base)
+
+    # Identify lower-body boot anchor columns (center legs/boots band: x=26..53 for S/N, x=30..49 for E/W)
+    if direction in ("east", "west"):
+        boot_x0, boot_x1 = 30, 50
+    else:
+        boot_x0, boot_x1 = 25, 55
+
+    # Determine where feet actually sit in rows >= split_y (keep feet stationary, let flanking weapons/cloaks move with torso!)
+    boot_col_mask = np.zeros(NATIVE, dtype=bool)
+    boot_col_mask[boot_x0:boot_x1] = True
+
+    out = np.zeros_like(base)
+    if torso_dy > 0:
+        # Exhale (+1px): keep central boots/lower legs anchored, drop upper torso & outer flank weapons/capes +1px
+        out[split_y:, boot_col_mask] = base[split_y:, boot_col_mask]
+        for y in range(NATIVE - 1):
+            for x in range(NATIVE):
+                if (y < split_y) or (not boot_col_mask[x]):
+                    if base[y, x, 3] > 0:
+                        out[y + 1, x] = base[y, x]
+    elif torso_dy < 0:
+        # Inhale (-1px): keep central boots anchored, bridge seam row split_y-1 cleanly, lift upper torso & flanks -1px
+        out[split_y:, boot_col_mask] = base[split_y:, boot_col_mask]
+        out[split_y - 1, boot_col_mask] = base[split_y, boot_col_mask]
+        for y in range(1, NATIVE):
+            for x in range(NATIVE):
+                if (y < split_y) or (not boot_col_mask[x]):
+                    if base[y, x, 3] > 0:
+                        out[y - 1, x] = base[y, x]
+    else:
+        out = base.copy()
+
+    # Subtle 1px outer hair/cape wind flutter on inhale (zero vertical tears!)
+    if wind > 0:
+        src = out.copy()
+        fg2 = src[:, :, 3] > 0
+        # Only sway outermost 2px of long hair/cape in mid-band (y=36..56) so face/head stays rock solid
+        y0, y1 = 36, 56
+        if direction in ("south", "north"):
+            # Gentle rightward 1px tip flutter on rightmost 2 opaque pixels of rows y0..y1
+            for y in range(y0, y1):
+                xs = np.where(fg2[y])[0]
+                if len(xs) >= 18:
+                    rx = int(xs[-1])
+                    if rx + 1 < NATIVE and rx >= 48:
+                        out[y, rx + 1] = src[y, rx]
+        elif direction == "east":
+            # Back hair/cape on left edge flutters -1px left
+            for y in range(y0, y1):
+                xs = np.where(fg2[y])[0]
+                if len(xs) >= 12:
+                    lx = int(xs[0])
+                    if lx - 1 >= 0 and lx <= 33:
+                        out[y, lx - 1] = src[y, lx]
+        elif direction == "west":
+            # Back hair/cape on right edge flutters +1px right
+            for y in range(y0, y1):
+                xs = np.where(fg2[y])[0]
+                if len(xs) >= 12:
+                    rx = int(xs[-1])
+                    if rx + 1 < NATIVE and rx >= 46:
+                        out[y, rx + 1] = src[y, rx]
+
+    return Image.fromarray(out, mode="RGBA")
+
+
+def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Image], use_aegis_exact_idle: bool = False) -> dict:
+    """Save 4-dir base sprites (unified <=42-color palette), Style-3 6F 7fps idle sheets/frames/GIF, and audit report."""
+    slug = char_meta["slug"]
+    cdir = ROOT / slug
+    nat_dir = cdir / "Native-80px"
+    idle_dir = cdir / "Idle-Style3-6F"
+    frames_dir = idle_dir / "Frames-80px"
+    nat_dir.mkdir(parents=True, exist_ok=True)
+    frames_dir.mkdir(parents=True, exist_ok=True)
+
+    ordered = [sprites_by_dir[dk] for dk, _ in DIRS]
+    if not use_aegis_exact_idle:
+        ordered = unify_shared_palette(ordered, max_colors=42)
+
+    # Save 4 base sprites + 320x80 4-dir sheet
+    sheet4 = Image.new("RGBA", (NATIVE * 4, NATIVE), (0, 0, 0, 0))
+    base_arrs = {}
+    metrics = {}
+    all_colors = set()
+
+    for idx, ((dk, _), sp) in enumerate(zip(DIRS, ordered)):
+        p = nat_dir / f"{slug}_{dk}.png"
+        sp.save(p, format="PNG")
+        sheet4.alpha_composite(sp, (idx * NATIVE, 0))
+        arr = np.asarray(sp)
+        base_arrs[dk] = arr
+        fg = arr[:, :, 3] > 0
+        ys, xs = np.where(fg)
+        by, _ = np.where(fg[:, 24:56])
+        boot_y = int(by.max()) if len(by) else int(ys.max())
+        cols = np.unique(arr[fg][:, :3], axis=0)
+        for c in cols:
+            all_colors.add(tuple(int(v) for v in c))
+        metrics[dk] = {
+            "px": int(fg.sum()),
+            "colors": int(len(cols)),
+            "top": int(ys.min()),
+            "boot_y": boot_y,
+            "w": int(xs.max() - xs.min() + 1),
+            "h": int(ys.max() - ys.min() + 1),
+        }
+
+    sheet4.save(nat_dir / f"{slug}_4Dir_Sheet.png", format="PNG")
+
+    # Build Style-3 6F 7fps Unity 4-row sheet (480x320) + per-frame PNGs + 2x animated GIF
+    n_f = len(STYLE3_FRAMES)
+    idle_sheet = Image.new("RGBA", (NATIVE * n_f, NATIVE * 4), (0, 0, 0, 0))
+    all_frames = {}
+
+    for row_i, (dk, _) in enumerate(DIRS):
+        d_imgs = []
+        for fi, fspec in enumerate(STYLE3_FRAMES):
+            if use_aegis_exact_idle:
+                src_f = AEGIS_IDLE3 / "Frames-80px" / "03_paladin_guard_6f" / f"Aegis_16Bit_Idle_03_paladin_guard_6f_{dk}_f{fi:02d}.png"
+                fimg = Image.open(src_f).convert("RGBA")
+            else:
+                fimg = render_style3_frame(base_arrs[dk], dk, fspec, keep_floating=char_meta["keep_floating"])
+            fp = frames_dir / f"{slug}_idle3_{dk}_f{fi:02d}.png"
+            fimg.save(fp, format="PNG")
+            idle_sheet.alpha_composite(fimg, (fi * NATIVE, row_i * NATIVE))
+            d_imgs.append(fimg)
+        all_frames[dk] = d_imgs
+
+    idle_sheet_path = idle_dir / f"{slug}_Idle_Style3_6F_Sheet.png"
+    idle_sheet.save(idle_sheet_path, format="PNG")
+
+    # 2x 4-dir animated GIF
+    gif_frames = []
+    for fi in range(n_f):
+        strip = Image.new("RGBA", (160 * 4, 176), (20, 25, 40, 255))
+        for ci, (dk, _) in enumerate(DIRS):
+            draw_shadow_ellipse(strip, 80 + ci * 160, 152, 30, 8, opacity=145)
+            strip.alpha_composite(all_frames[dk][fi].resize((160, 160), Image.Resampling.NEAREST), (ci * 160, 4))
+        gif_frames.append(strip.convert("P", palette=Image.Palette.ADAPTIVE, colors=96))
+    gif_path = idle_dir / f"{slug}_Idle_Style3_2x.gif"
+    gif_frames[0].save(
+        gif_path,
+        save_all=True,
+        append_images=gif_frames[1:],
+        duration=int(round(1000 / STYLE3_FPS)),
+        loop=0,
+        optimize=True,
+    )
+
+    info = {
+        "num": char_meta["num"],
+        "slug": slug,
+        "ko": char_meta["ko"],
+        "en": char_meta["en"],
+        "role": char_meta["role"],
+        "sharedColors": len(all_colors),
+        "metrics": metrics,
+        "idleFps": STYLE3_FPS,
+        "idleFrameCount": n_f,
+        "sheet4Dir": f"{slug}/Native-80px/{slug}_4Dir_Sheet.png",
+        "idleSheet": f"{slug}/Idle-Style3-6F/{slug}_Idle_Style3_6F_Sheet.png",
+        "idleGif2x": f"{slug}/Idle-Style3-6F/{slug}_Idle_Style3_2x.gif",
+    }
+    (cdir / "manifest.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+    return info
+
+
+def bootstrap_aegis_01() -> dict:
+    """Copy approved 01_수호기사 (Aegis) 4-dir + exact approved Style 3 idle into 01_guardian/."""
+    sprites = {
+        "south": Image.open(AEGIS_APPROVED / "Aegis_16Bit_South.png").convert("RGBA"),
+        "east":  Image.open(AEGIS_APPROVED / "Aegis_16Bit_East.png").convert("RGBA"),
+        "north": Image.open(AEGIS_APPROVED / "Aegis_16Bit_North.png").convert("RGBA"),
+        "west":  Image.open(AEGIS_APPROVED / "Aegis_16Bit_West.png").convert("RGBA"),
+    }
+    return build_character_package(ROSTER[0], sprites, use_aegis_exact_idle=True)
+
+
+if __name__ == "__main__":
+    info = bootstrap_aegis_01()
+    print("Bootstrapped 01_guardian:", info["sharedColors"], "colors", info["metrics"])

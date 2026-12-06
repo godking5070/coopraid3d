@@ -1,0 +1,566 @@
+[
+  {
+    "num": "01",
+    "slug": "01_guardian",
+    "ko": "수호기사",
+    "en": "Guardian Knight",
+    "role": "탱커",
+    "sharedColors": 40,
+    "metrics": {
+      "south": {
+        "px": 2833,
+        "colors": 37,
+        "top": 9,
+        "boot_y": 74,
+        "w": 59,
+        "h": 68
+      },
+      "east": {
+        "px": 2361,
+        "colors": 28,
+        "top": 9,
+        "boot_y": 74,
+        "w": 55,
+        "h": 66
+      },
+      "north": {
+        "px": 2824,
+        "colors": 24,
+        "top": 9,
+        "boot_y": 74,
+        "w": 67,
+        "h": 66
+      },
+      "west": {
+        "px": 2287,
+        "colors": 31,
+        "top": 9,
+        "boot_y": 74,
+        "w": 57,
+        "h": 66
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "01_guardian/Native-80px/01_guardian_4Dir_Sheet.png",
+    "idleSheet": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "02",
+    "slug": "02_lance_knight",
+    "ko": "랜스 창기사",
+    "en": "Lance Knight",
+    "role": "탱커",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2765,
+        "colors": 42,
+        "top": 5,
+        "boot_y": 74,
+        "w": 64,
+        "h": 70
+      },
+      "east": {
+        "px": 2109,
+        "colors": 42,
+        "top": 8,
+        "boot_y": 74,
+        "w": 49,
+        "h": 67
+      },
+      "north": {
+        "px": 2781,
+        "colors": 40,
+        "top": 8,
+        "boot_y": 74,
+        "w": 66,
+        "h": 67
+      },
+      "west": {
+        "px": 2022,
+        "colors": 42,
+        "top": 8,
+        "boot_y": 74,
+        "w": 46,
+        "h": 67
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "02_lance_knight/Native-80px/02_lance_knight_4Dir_Sheet.png",
+    "idleSheet": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "03",
+    "slug": "03_hammer_knight",
+    "ko": "성전 망치 기사",
+    "en": "Hammer Knight",
+    "role": "탱커",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2103,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 48,
+        "h": 65
+      },
+      "east": {
+        "px": 2091,
+        "colors": 41,
+        "top": 10,
+        "boot_y": 74,
+        "w": 50,
+        "h": 65
+      },
+      "north": {
+        "px": 2454,
+        "colors": 39,
+        "top": 10,
+        "boot_y": 74,
+        "w": 59,
+        "h": 65
+      },
+      "west": {
+        "px": 2085,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 53,
+        "h": 65
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "03_hammer_knight/Native-80px/03_hammer_knight_4Dir_Sheet.png",
+    "idleSheet": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "04",
+    "slug": "04_chronomancer",
+    "ko": "시간술사",
+    "en": "Chronomancer",
+    "role": "힐러/지원",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2186,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 53,
+        "h": 65
+      },
+      "east": {
+        "px": 1629,
+        "colors": 39,
+        "top": 10,
+        "boot_y": 74,
+        "w": 49,
+        "h": 65
+      },
+      "north": {
+        "px": 2260,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 54,
+        "h": 65
+      },
+      "west": {
+        "px": 1709,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 48,
+        "h": 65
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "04_chronomancer/Native-80px/04_chronomancer_4Dir_Sheet.png",
+    "idleSheet": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "05",
+    "slug": "05_bard",
+    "ko": "음유시인",
+    "en": "Bard",
+    "role": "힐러/지원",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2004,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 57,
+        "h": 65
+      },
+      "east": {
+        "px": 1646,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 49,
+        "h": 65
+      },
+      "north": {
+        "px": 1869,
+        "colors": 39,
+        "top": 10,
+        "boot_y": 74,
+        "w": 54,
+        "h": 65
+      },
+      "west": {
+        "px": 1642,
+        "colors": 40,
+        "top": 10,
+        "boot_y": 74,
+        "w": 53,
+        "h": 65
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "05_bard/Native-80px/05_bard_4Dir_Sheet.png",
+    "idleSheet": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "06",
+    "slug": "06_alchemist",
+    "ko": "연금술사",
+    "en": "Alchemist",
+    "role": "힐러/지원",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2103,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 48,
+        "h": 65
+      },
+      "east": {
+        "px": 1819,
+        "colors": 40,
+        "top": 10,
+        "boot_y": 74,
+        "w": 45,
+        "h": 65
+      },
+      "north": {
+        "px": 2193,
+        "colors": 35,
+        "top": 10,
+        "boot_y": 74,
+        "w": 49,
+        "h": 65
+      },
+      "west": {
+        "px": 1793,
+        "colors": 41,
+        "top": 10,
+        "boot_y": 74,
+        "w": 40,
+        "h": 65
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "06_alchemist/Native-80px/06_alchemist_4Dir_Sheet.png",
+    "idleSheet": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "07",
+    "slug": "07_dual_blade",
+    "ko": "쌍검 암살자",
+    "en": "Dual-Blade",
+    "role": "근접 딜러",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2419,
+        "colors": 42,
+        "top": 9,
+        "boot_y": 74,
+        "w": 62,
+        "h": 66
+      },
+      "east": {
+        "px": 1655,
+        "colors": 40,
+        "top": 8,
+        "boot_y": 74,
+        "w": 47,
+        "h": 67
+      },
+      "north": {
+        "px": 2390,
+        "colors": 37,
+        "top": 9,
+        "boot_y": 74,
+        "w": 59,
+        "h": 66
+      },
+      "west": {
+        "px": 1793,
+        "colors": 41,
+        "top": 9,
+        "boot_y": 74,
+        "w": 48,
+        "h": 66
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "07_dual_blade/Native-80px/07_dual_blade_4Dir_Sheet.png",
+    "idleSheet": "07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "08",
+    "slug": "08_dragon_lancer",
+    "ko": "용창사",
+    "en": "Dragon Lancer",
+    "role": "근접 딜러",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2241,
+        "colors": 39,
+        "top": 7,
+        "boot_y": 74,
+        "w": 52,
+        "h": 68
+      },
+      "east": {
+        "px": 2255,
+        "colors": 40,
+        "top": 7,
+        "boot_y": 74,
+        "w": 57,
+        "h": 68
+      },
+      "north": {
+        "px": 2403,
+        "colors": 39,
+        "top": 7,
+        "boot_y": 74,
+        "w": 59,
+        "h": 68
+      },
+      "west": {
+        "px": 2215,
+        "colors": 41,
+        "top": 7,
+        "boot_y": 74,
+        "w": 58,
+        "h": 68
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "08_dragon_lancer/Native-80px/08_dragon_lancer_4Dir_Sheet.png",
+    "idleSheet": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "09",
+    "slug": "09_forest_archer",
+    "ko": "숲의 궁수",
+    "en": "Forest Archer",
+    "role": "원거리",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2235,
+        "colors": 42,
+        "top": 9,
+        "boot_y": 74,
+        "w": 55,
+        "h": 66
+      },
+      "east": {
+        "px": 2128,
+        "colors": 42,
+        "top": 9,
+        "boot_y": 74,
+        "w": 56,
+        "h": 66
+      },
+      "north": {
+        "px": 1979,
+        "colors": 40,
+        "top": 9,
+        "boot_y": 74,
+        "w": 61,
+        "h": 66
+      },
+      "west": {
+        "px": 2142,
+        "colors": 40,
+        "top": 9,
+        "boot_y": 74,
+        "w": 52,
+        "h": 66
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "09_forest_archer/Native-80px/09_forest_archer_4Dir_Sheet.png",
+    "idleSheet": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "10",
+    "slug": "10_machinist",
+    "ko": "기공사",
+    "en": "Machinist",
+    "role": "원거리",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2113,
+        "colors": 38,
+        "top": 10,
+        "boot_y": 74,
+        "w": 55,
+        "h": 65
+      },
+      "east": {
+        "px": 1282,
+        "colors": 39,
+        "top": 13,
+        "boot_y": 74,
+        "w": 45,
+        "h": 62
+      },
+      "north": {
+        "px": 1966,
+        "colors": 36,
+        "top": 10,
+        "boot_y": 74,
+        "w": 53,
+        "h": 65
+      },
+      "west": {
+        "px": 1998,
+        "colors": 37,
+        "top": 10,
+        "boot_y": 74,
+        "w": 51,
+        "h": 65
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "10_machinist/Native-80px/10_machinist_4Dir_Sheet.png",
+    "idleSheet": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "11",
+    "slug": "11_nebula_mage",
+    "ko": "성운술사",
+    "en": "Nebula Mage",
+    "role": "캐스터",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2574,
+        "colors": 41,
+        "top": 10,
+        "boot_y": 74,
+        "w": 62,
+        "h": 65
+      },
+      "east": {
+        "px": 2312,
+        "colors": 41,
+        "top": 9,
+        "boot_y": 74,
+        "w": 59,
+        "h": 66
+      },
+      "north": {
+        "px": 2640,
+        "colors": 39,
+        "top": 10,
+        "boot_y": 74,
+        "w": 62,
+        "h": 65
+      },
+      "west": {
+        "px": 2593,
+        "colors": 40,
+        "top": 9,
+        "boot_y": 74,
+        "w": 68,
+        "h": 66
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "11_nebula_mage/Native-80px/11_nebula_mage_4Dir_Sheet.png",
+    "idleSheet": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif"
+  },
+  {
+    "num": "12",
+    "slug": "12_causality_mage",
+    "ko": "인과술사",
+    "en": "Causality Mage",
+    "role": "캐스터",
+    "sharedColors": 42,
+    "metrics": {
+      "south": {
+        "px": 2372,
+        "colors": 42,
+        "top": 8,
+        "boot_y": 74,
+        "w": 50,
+        "h": 67
+      },
+      "east": {
+        "px": 1825,
+        "colors": 39,
+        "top": 8,
+        "boot_y": 74,
+        "w": 54,
+        "h": 67
+      },
+      "north": {
+        "px": 2391,
+        "colors": 38,
+        "top": 8,
+        "boot_y": 74,
+        "w": 50,
+        "h": 67
+      },
+      "west": {
+        "px": 1783,
+        "colors": 40,
+        "top": 8,
+        "boot_y": 74,
+        "w": 59,
+        "h": 67
+      }
+    },
+    "idleFps": 7.0,
+    "idleFrameCount": 6,
+    "sheet4Dir": "12_causality_mage/Native-80px/12_causality_mage_4Dir_Sheet.png",
+    "idleSheet": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_6F_Sheet.png",
+    "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif"
+  }
+]

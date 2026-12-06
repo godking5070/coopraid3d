@@ -1,0 +1,47 @@
+{
+  "num": "03",
+  "slug": "03_hammer_knight",
+  "ko": "성전 망치 기사",
+  "en": "Hammer Knight",
+  "role": "탱커",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2103,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 48,
+      "h": 65
+    },
+    "east": {
+      "px": 2091,
+      "colors": 41,
+      "top": 10,
+      "boot_y": 74,
+      "w": 50,
+      "h": 65
+    },
+    "north": {
+      "px": 2454,
+      "colors": 39,
+      "top": 10,
+      "boot_y": 74,
+      "w": 59,
+      "h": 65
+    },
+    "west": {
+      "px": 2085,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 53,
+      "h": 65
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "03_hammer_knight/Native-80px/03_hammer_knight_4Dir_Sheet.png",
+  "idleSheet": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif"
+}

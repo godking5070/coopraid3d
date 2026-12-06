@@ -1,0 +1,47 @@
+{
+  "num": "08",
+  "slug": "08_dragon_lancer",
+  "ko": "용창사",
+  "en": "Dragon Lancer",
+  "role": "근접 딜러",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2241,
+      "colors": 39,
+      "top": 7,
+      "boot_y": 74,
+      "w": 52,
+      "h": 68
+    },
+    "east": {
+      "px": 2255,
+      "colors": 40,
+      "top": 7,
+      "boot_y": 74,
+      "w": 57,
+      "h": 68
+    },
+    "north": {
+      "px": 2403,
+      "colors": 39,
+      "top": 7,
+      "boot_y": 74,
+      "w": 59,
+      "h": 68
+    },
+    "west": {
+      "px": 2215,
+      "colors": 41,
+      "top": 7,
+      "boot_y": 74,
+      "w": 58,
+      "h": 68
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "08_dragon_lancer/Native-80px/08_dragon_lancer_4Dir_Sheet.png",
+  "idleSheet": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif"
+}

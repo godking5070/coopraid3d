@@ -1,0 +1,47 @@
+{
+  "num": "01",
+  "slug": "01_guardian",
+  "ko": "수호기사",
+  "en": "Guardian Knight",
+  "role": "탱커",
+  "sharedColors": 40,
+  "metrics": {
+    "south": {
+      "px": 2833,
+      "colors": 37,
+      "top": 9,
+      "boot_y": 74,
+      "w": 59,
+      "h": 68
+    },
+    "east": {
+      "px": 2361,
+      "colors": 28,
+      "top": 9,
+      "boot_y": 74,
+      "w": 55,
+      "h": 66
+    },
+    "north": {
+      "px": 2824,
+      "colors": 24,
+      "top": 9,
+      "boot_y": 74,
+      "w": 67,
+      "h": 66
+    },
+    "west": {
+      "px": 2287,
+      "colors": 31,
+      "top": 9,
+      "boot_y": 74,
+      "w": 57,
+      "h": 66
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "01_guardian/Native-80px/01_guardian_4Dir_Sheet.png",
+  "idleSheet": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif"
+}

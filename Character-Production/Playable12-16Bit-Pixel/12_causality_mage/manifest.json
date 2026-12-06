@@ -1,0 +1,47 @@
+{
+  "num": "12",
+  "slug": "12_causality_mage",
+  "ko": "인과술사",
+  "en": "Causality Mage",
+  "role": "캐스터",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2372,
+      "colors": 42,
+      "top": 8,
+      "boot_y": 74,
+      "w": 50,
+      "h": 67
+    },
+    "east": {
+      "px": 1825,
+      "colors": 39,
+      "top": 8,
+      "boot_y": 74,
+      "w": 54,
+      "h": 67
+    },
+    "north": {
+      "px": 2391,
+      "colors": 38,
+      "top": 8,
+      "boot_y": 74,
+      "w": 50,
+      "h": 67
+    },
+    "west": {
+      "px": 1783,
+      "colors": 40,
+      "top": 8,
+      "boot_y": 74,
+      "w": 59,
+      "h": 67
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "12_causality_mage/Native-80px/12_causality_mage_4Dir_Sheet.png",
+  "idleSheet": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif"
+}

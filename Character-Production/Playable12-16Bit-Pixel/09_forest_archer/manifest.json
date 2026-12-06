@@ -1,0 +1,47 @@
+{
+  "num": "09",
+  "slug": "09_forest_archer",
+  "ko": "숲의 궁수",
+  "en": "Forest Archer",
+  "role": "원거리",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2235,
+      "colors": 42,
+      "top": 9,
+      "boot_y": 74,
+      "w": 55,
+      "h": 66
+    },
+    "east": {
+      "px": 2128,
+      "colors": 42,
+      "top": 9,
+      "boot_y": 74,
+      "w": 56,
+      "h": 66
+    },
+    "north": {
+      "px": 1979,
+      "colors": 40,
+      "top": 9,
+      "boot_y": 74,
+      "w": 61,
+      "h": 66
+    },
+    "west": {
+      "px": 2142,
+      "colors": 40,
+      "top": 9,
+      "boot_y": 74,
+      "w": 52,
+      "h": 66
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "09_forest_archer/Native-80px/09_forest_archer_4Dir_Sheet.png",
+  "idleSheet": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif"
+}

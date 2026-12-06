@@ -1,0 +1,47 @@
+{
+  "num": "05",
+  "slug": "05_bard",
+  "ko": "음유시인",
+  "en": "Bard",
+  "role": "힐러/지원",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2004,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 57,
+      "h": 65
+    },
+    "east": {
+      "px": 1646,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 49,
+      "h": 65
+    },
+    "north": {
+      "px": 1869,
+      "colors": 39,
+      "top": 10,
+      "boot_y": 74,
+      "w": 54,
+      "h": 65
+    },
+    "west": {
+      "px": 1642,
+      "colors": 40,
+      "top": 10,
+      "boot_y": 74,
+      "w": 53,
+      "h": 65
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "05_bard/Native-80px/05_bard_4Dir_Sheet.png",
+  "idleSheet": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif"
+}

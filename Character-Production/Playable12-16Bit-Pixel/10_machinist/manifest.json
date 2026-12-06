@@ -1,0 +1,47 @@
+{
+  "num": "10",
+  "slug": "10_machinist",
+  "ko": "기공사",
+  "en": "Machinist",
+  "role": "원거리",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2113,
+      "colors": 38,
+      "top": 10,
+      "boot_y": 74,
+      "w": 55,
+      "h": 65
+    },
+    "east": {
+      "px": 1282,
+      "colors": 39,
+      "top": 13,
+      "boot_y": 74,
+      "w": 45,
+      "h": 62
+    },
+    "north": {
+      "px": 1966,
+      "colors": 36,
+      "top": 10,
+      "boot_y": 74,
+      "w": 53,
+      "h": 65
+    },
+    "west": {
+      "px": 1998,
+      "colors": 37,
+      "top": 10,
+      "boot_y": 74,
+      "w": 51,
+      "h": 65
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "10_machinist/Native-80px/10_machinist_4Dir_Sheet.png",
+  "idleSheet": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif"
+}

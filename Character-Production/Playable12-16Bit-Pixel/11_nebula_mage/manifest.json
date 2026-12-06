@@ -1,0 +1,47 @@
+{
+  "num": "11",
+  "slug": "11_nebula_mage",
+  "ko": "성운술사",
+  "en": "Nebula Mage",
+  "role": "캐스터",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2574,
+      "colors": 41,
+      "top": 10,
+      "boot_y": 74,
+      "w": 62,
+      "h": 65
+    },
+    "east": {
+      "px": 2312,
+      "colors": 41,
+      "top": 9,
+      "boot_y": 74,
+      "w": 59,
+      "h": 66
+    },
+    "north": {
+      "px": 2640,
+      "colors": 39,
+      "top": 10,
+      "boot_y": 74,
+      "w": 62,
+      "h": 65
+    },
+    "west": {
+      "px": 2593,
+      "colors": 40,
+      "top": 9,
+      "boot_y": 74,
+      "w": 68,
+      "h": 66
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "11_nebula_mage/Native-80px/11_nebula_mage_4Dir_Sheet.png",
+  "idleSheet": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif"
+}

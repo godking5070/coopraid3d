@@ -1,0 +1,47 @@
+{
+  "num": "02",
+  "slug": "02_lance_knight",
+  "ko": "랜스 창기사",
+  "en": "Lance Knight",
+  "role": "탱커",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2765,
+      "colors": 42,
+      "top": 5,
+      "boot_y": 74,
+      "w": 64,
+      "h": 70
+    },
+    "east": {
+      "px": 2109,
+      "colors": 42,
+      "top": 8,
+      "boot_y": 74,
+      "w": 49,
+      "h": 67
+    },
+    "north": {
+      "px": 2781,
+      "colors": 40,
+      "top": 8,
+      "boot_y": 74,
+      "w": 66,
+      "h": 67
+    },
+    "west": {
+      "px": 2022,
+      "colors": 42,
+      "top": 8,
+      "boot_y": 74,
+      "w": 46,
+      "h": 67
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "02_lance_knight/Native-80px/02_lance_knight_4Dir_Sheet.png",
+  "idleSheet": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif"
+}

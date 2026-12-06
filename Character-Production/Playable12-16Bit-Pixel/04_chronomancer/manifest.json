@@ -1,0 +1,47 @@
+{
+  "num": "04",
+  "slug": "04_chronomancer",
+  "ko": "시간술사",
+  "en": "Chronomancer",
+  "role": "힐러/지원",
+  "sharedColors": 42,
+  "metrics": {
+    "south": {
+      "px": 2186,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 53,
+      "h": 65
+    },
+    "east": {
+      "px": 1629,
+      "colors": 39,
+      "top": 10,
+      "boot_y": 74,
+      "w": 49,
+      "h": 65
+    },
+    "north": {
+      "px": 2260,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 54,
+      "h": 65
+    },
+    "west": {
+      "px": 1709,
+      "colors": 42,
+      "top": 10,
+      "boot_y": 74,
+      "w": 48,
+      "h": 65
+    }
+  },
+  "idleFps": 7.0,
+  "idleFrameCount": 6,
+  "sheet4Dir": "04_chronomancer/Native-80px/04_chronomancer_4Dir_Sheet.png",
+  "idleSheet": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_6F_Sheet.png",
+  "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif"
+}
