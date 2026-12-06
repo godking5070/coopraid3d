@@ -36,105 +36,106 @@ DIRS = [
     ("back_right",  "후면 오른쪽", "BR (NE)"),
 ]
 
-OUTLINE = (31, 25, 40, 255)   # Sephiria dark plum-charcoal outline (#1f1928)
-SKIN    = (252, 224, 198, 255)
-SKIN_SH = (232, 186, 158, 255)
-BLUSH   = (238, 162, 152, 255)
-WHITE   = (246, 244, 240, 255)
-WHITE_S = (206, 206, 216, 255)
-GOLD    = (240, 200, 96, 255)
-GOLD_S  = (186, 140, 58, 255)
-BOOT_W  = (240, 234, 224, 255)
-BOOT_D  = (110, 96, 108, 255)
-IRON    = (210, 220, 232, 255)
-IRON_S  = (132, 144, 166, 255)
-WOOD    = (148, 96, 58, 255)
-WOOD_S  = (98, 60, 38, 255)
-CYAN    = (84, 214, 246, 255)
+OUTLINE = (35, 29, 44, 255)   # Soft Sephiria charcoal-plum body outline (#231d2c, calmer than weapon #100c18)
+SKIN    = (248, 220, 194, 255)
+SKIN_SH = (224, 180, 152, 255)
+BLUSH   = (232, 166, 158, 255)
+# Calm, matte body whites & antique gold so bright #ffffff / #ffe87a weapon shines POP effortlessly!
+WHITE   = (220, 218, 228, 255)
+WHITE_S = (178, 178, 194, 255)
+GOLD    = (204, 168, 88, 255)
+GOLD_S  = (156, 120, 56, 255)
+BOOT_W  = (216, 210, 204, 255)
+BOOT_D  = (104, 90, 102, 255)
+IRON    = (188, 196, 210, 255)
+IRON_S  = (124, 134, 154, 255)
+WOOD    = (142, 94, 58, 255)
+WOOD_S  = (94, 58, 38, 255)
+CYAN    = (84, 194, 224, 255)
 
 ROSTER = [
     {
         "num": "01", "slug": "01_guardian", "ko": "수호기사", "en": "Guardian Knight", "role": "탱커",
-        "hair": (222, 224, 236, 255), "hair_s": (162, 166, 190, 255),
-        "eye": (64, 118, 204, 255),
-        "body": (42, 56, 104, 255), "body_s": (28, 38, 74, 255), "trim": GOLD, "cape": WHITE,
+        "hair": (208, 210, 224, 255), "hair_s": (152, 156, 180, 255),
+        "eye": (50, 96, 176, 255),
+        "body": (44, 56, 98, 255), "body_s": (30, 38, 70, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "bow_navy", "weapon": "sword_shield", "hair_style": "long",
     },
     {
         "num": "02", "slug": "02_lance_knight", "ko": "랜스 창기사", "en": "Lance Knight", "role": "탱커",
-        "hair": (246, 204, 108, 255), "hair_s": (206, 150, 62, 255),
-        "eye": (58, 120, 206, 255),
-        "body": (44, 62, 112, 255), "body_s": (28, 40, 78, 255), "trim": GOLD, "cape": WHITE,
+        "hair": (228, 190, 106, 255), "hair_s": (188, 140, 62, 255),
+        "eye": (48, 98, 178, 255),
+        "body": (46, 62, 106, 255), "body_s": (30, 42, 74, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "none", "weapon": "lance_shield", "hair_style": "bob",
     },
     {
         "num": "03", "slug": "03_hammer_knight", "ko": "성전 망치 기사", "en": "Hammer Knight", "role": "탱커",
-        "hair": (226, 218, 236, 255), "hair_s": (170, 160, 188, 255),
-        "eye": (64, 120, 206, 255),
-        "body": (42, 54, 96, 255), "body_s": (28, 36, 68, 255), "trim": GOLD, "cape": WHITE,
+        "hair": (210, 204, 224, 255), "hair_s": (158, 150, 178, 255),
+        "eye": (50, 98, 176, 255),
+        "body": (44, 54, 92, 255), "body_s": (30, 38, 66, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "beret", "weapon": "warhammer", "hair_style": "long",
     },
     {
         "num": "04", "slug": "04_chronomancer", "ko": "시간술사", "en": "Chronomancer", "role": "힐러/지원",
-        "hair": (212, 184, 238, 255), "hair_s": (158, 128, 192, 255),
-        "eye": (76, 146, 224, 255),
-        "body": (244, 240, 232, 255), "body_s": (64, 108, 178, 255), "trim": GOLD, "cape": (232, 228, 220, 255),
+        "hair": (198, 174, 224, 255), "hair_s": (148, 122, 180, 255),
+        "eye": (56, 118, 192, 255),
+        "body": (220, 216, 214, 255), "body_s": (64, 100, 162, 255), "trim": GOLD, "cape": (206, 202, 200, 255),
         "headgear": "clock_pin", "weapon": "watch_dial", "hair_style": "bob",
     },
     {
         "num": "05", "slug": "05_bard", "ko": "음유시인", "en": "Bard", "role": "힐러/지원",
-        "hair": (246, 172, 158, 255), "hair_s": (204, 122, 114, 255),
-        "eye": (98, 168, 76, 255),
-        "body": (246, 236, 218, 255), "body_s": (212, 118, 112, 255), "trim": (122, 146, 94, 255), "cape": (244, 234, 214, 255),
+        "hair": (228, 162, 148, 255), "hair_s": (188, 114, 106, 255),
+        "eye": (74, 138, 62, 255),
+        "body": (224, 212, 196, 255), "body_s": (194, 108, 104, 255), "trim": (112, 134, 86, 255), "cape": (218, 206, 190, 255),
         "headgear": "flower", "weapon": "harp", "hair_style": "bob",
     },
     {
         "num": "06", "slug": "06_alchemist", "ko": "연금술사", "en": "Alchemist", "role": "힐러/지원",
-        "hair": (132, 122, 92, 255), "hair_s": (88, 82, 60, 255),
-        "eye": (58, 166, 174, 255),
-        "body": (118, 130, 96, 255), "body_s": (82, 92, 66, 255), "trim": (242, 234, 214, 255), "cape": (146, 102, 70, 255),
+        "hair": (124, 114, 88, 255), "hair_s": (82, 76, 56, 255),
+        "eye": (46, 138, 146, 255),
+        "body": (108, 120, 88, 255), "body_s": (76, 86, 62, 255), "trim": (214, 206, 190, 255), "cape": (134, 94, 66, 255),
         "headgear": "goggles_gold", "weapon": "flask", "hair_style": "bob",
     },
     {
         "num": "07", "slug": "07_dual_blade", "ko": "쌍검 암살자", "en": "Dual-Blade", "role": "근접 딜러",
-        "hair": (224, 222, 238, 255), "hair_s": (156, 148, 184, 255),
-        "eye": (136, 98, 204, 255),
-        "body": (68, 56, 98, 255), "body_s": (44, 34, 68, 255), "trim": (176, 138, 224, 255), "cape": (54, 42, 82, 255),
+        "hair": (208, 206, 224, 255), "hair_s": (146, 140, 174, 255),
+        "eye": (110, 76, 176, 255),
+        "body": (62, 52, 90, 255), "body_s": (40, 32, 62, 255), "trim": (156, 124, 198, 255), "cape": (50, 40, 76, 255),
         "headgear": "ribbon_violet", "weapon": "dual_blades", "hair_style": "long",
     },
     {
         "num": "08", "slug": "08_dragon_lancer", "ko": "용창사", "en": "Dragon Lancer", "role": "근접 딜러",
-        "hair": (88, 76, 142, 255), "hair_s": (166, 136, 206, 255),
-        "eye": (96, 118, 212, 255),
-        "body": (48, 54, 96, 255), "body_s": (238, 234, 228, 255), "trim": GOLD, "cape": (42, 46, 82, 255),
+        "hair": (84, 74, 134, 255), "hair_s": (148, 124, 188, 255),
+        "eye": (76, 98, 184, 255),
+        "body": (48, 54, 92, 255), "body_s": (214, 210, 208, 255), "trim": GOLD, "cape": (42, 46, 78, 255),
         "headgear": "dragon_horns", "weapon": "dragon_spear", "hair_style": "long",
     },
     {
         "num": "09", "slug": "09_forest_archer", "ko": "숲의 궁수", "en": "Forest Archer", "role": "원거리",
-        "hair": (236, 190, 104, 255), "hair_s": (184, 134, 62, 255),
-        "eye": (66, 152, 84, 255),
-        "body": (62, 118, 68, 255), "body_s": (42, 82, 48, 255), "trim": (164, 114, 68, 255), "cape": (54, 102, 58, 255),
+        "hair": (218, 176, 98, 255), "hair_s": (170, 124, 58, 255),
+        "eye": (54, 128, 70, 255),
+        "body": (58, 108, 64, 255), "body_s": (40, 76, 46, 255), "trim": (150, 106, 66, 255), "cape": (50, 94, 54, 255),
         "headgear": "ranger_hat", "weapon": "bow", "hair_style": "long",
     },
     {
         "num": "10", "slug": "10_machinist", "ko": "기공사", "en": "Machinist", "role": "원거리",
-        "hair": (228, 226, 234, 255), "hair_s": (170, 168, 184, 255),
-        "eye": (146, 100, 212, 255),
-        "body": (162, 48, 62, 255), "body_s": (52, 56, 86, 255), "trim": GOLD, "cape": (132, 38, 52, 255),
+        "hair": (212, 210, 222, 255), "hair_s": (158, 156, 174, 255),
+        "eye": (118, 80, 184, 255),
+        "body": (148, 46, 60, 255), "body_s": (50, 54, 82, 255), "trim": GOLD, "cape": (122, 38, 50, 255),
         "headgear": "goggles_red", "weapon": "twin_pistols", "hair_style": "short",
     },
     {
         "num": "11", "slug": "11_nebula_mage", "ko": "성운술사", "en": "Nebula Mage", "role": "캐스터",
-        "hair": (86, 74, 146, 255), "hair_s": (174, 144, 212, 255),
-        "eye": (112, 118, 216, 255),
-        "body": (44, 52, 92, 255), "body_s": (28, 34, 66, 255), "trim": GOLD, "cape": (218, 210, 238, 255),
+        "hair": (82, 72, 136, 255), "hair_s": (156, 130, 194, 255),
+        "eye": (88, 96, 188, 255),
+        "body": (44, 52, 88, 255), "body_s": (28, 34, 62, 255), "trim": GOLD, "cape": (196, 188, 216, 255),
         "headgear": "star_cap", "weapon": "armillary", "hair_style": "long",
     },
     {
         "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "en": "Causality Mage", "role": "캐스터",
-        "hair": (224, 218, 238, 255), "hair_s": (172, 162, 198, 255),
-        "eye": (142, 108, 218, 255),
-        "body": (244, 238, 228, 255), "body_s": (48, 54, 96, 255), "trim": GOLD, "cape": (182, 162, 222, 255),
+        "hair": (210, 204, 224, 255), "hair_s": (160, 152, 186, 255),
+        "eye": (116, 86, 190, 255),
+        "body": (218, 214, 214, 255), "body_s": (48, 54, 92, 255), "trim": GOLD, "cape": (166, 148, 204, 255),
         "headgear": "halo_bun", "weapon": "time_rings", "hair_style": "long",
     },
 ]
@@ -222,28 +223,22 @@ def draw_facing_right_34(
     fy = 19            # Feet fill (y=19..20 -> outline bottom y=21!)
 
     # ------------------------------------------------------------------
-    # 1. BACK LAYER (Halo, Veil, Trailing Back-Left Hair / Cape)
+    # 1. BACK LAYER (Compact Halo, Soft Veil, Sleek Trailing Hair / Cape)
     # ------------------------------------------------------------------
     if hg == "halo_bun":
-        for hx, hy0 in [(5, hy), (5, hy - 1), (6, hy - 2), (7, hy - 3), (8, hy - 3), (9, hy - 3), (10, hy - 3), (15, hy - 2), (16, hy - 1), (6, hy + 1)]:
+        # Compact calm golden crown-arc behind head so floating Time Rings remain the clear hero weapon!
+        for hx, hy0 in [(6, hy - 1), (7, hy - 2), (8, hy - 3), (9, hy - 3), (10, hy - 3), (14, hy - 2), (15, hy - 1)]:
             put(buf, hx, hy0, GOLD)
-        put(buf, 8, hy - 3, (172, 126, 232, 255))
 
     if hg == "star_cap":
-        rect(buf, 5 - hair_trail, hy + 1, 10, hy + 7, cape)
-        put(buf, 4 - hair_trail, hy + 3, cape)
-        put(buf, 4 - hair_trail, hy + 4, cape)
-        put(buf, 16, hy + 2, cape)
-        put(buf, 16, hy + 3, cape)
+        rect(buf, 6 - hair_trail, hy + 2, 9, hy + 7, cape)
+        put(buf, 5 - hair_trail, hy + 4, cape)
 
     if hs == "long":
-        rect(buf, 6 - hair_trail, hy + 4, 9, by + 4, hair_s)
-        put(buf, 6 - hair_trail, by + 2, hair)
-        put(buf, 7 - hair_trail, by + 3, hair)
+        rect(buf, 7 - hair_trail, hy + 4, 9, by + 4, hair_s)
+        put(buf, 7 - hair_trail, by + 2, hair)
     if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer"):
-        rect(buf, 6 - hair_trail, by + 1, 9, by + 5, cape)
-        put(buf, 6 - hair_trail, by + 4, trim)
-        put(buf, 7 - hair_trail, by + 4, trim)
+        rect(buf, 7 - hair_trail, by + 1, 9, by + 5, cape)
 
     # ------------------------------------------------------------------
     # 2. FEET (Idle planted OR crisp 4-frame alternating walk stride!)
@@ -275,108 +270,92 @@ def draw_facing_right_34(
         rect(buf, 12, fy - 1, 14, fy + 1, BOOT_W)
 
     # ------------------------------------------------------------------
-    # 3. COMPACT 3/4 BODY / ARMOR / DRESS (x=8..16, y=by..by+5)
+    # 3. CALM, CLEAN SEPHIRIA FLAT-BLOCK BODY (x=9..15, 6px sleek torso!)
+    #    Simplified 2-block color clarity (just like real Sephiria!) so weapons POP cleanly!
     # ------------------------------------------------------------------
-    rect(buf, 8, by, 16, by + 5, body)
-    # Back-left side shadow (2px on left edge sells 3/4 turn!)
-    rect(buf, 8, by + 1, 10, by + 5, body_s)
-    # Bottom skirt/coat trim
-    rect(buf, 8, by + 4, 16, by + 5, trim)
+    rect(buf, 9, by, 15, by + 5, body)
+    # Subtle back-left 1px 3/4 shading
+    rect(buf, 9, by + 1, 10, by + 5, body_s)
 
     if not is_back:
-        # 3/4 FRONT RIGHT chest shifted +1px right (x=12..14)
-        rect(buf, 12, by + 1, 14, by + 4, trim)
         if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight", "08_dragon_lancer"):
-            rect(buf, 9, by, 16, by + 2, WHITE)
-            rect(buf, 10, by, 15, by + 1, body_s)
-            rect(buf, 12, by + 2, 14, by + 4, body)
+            # Clean matte pearl-white shoulder mantle + calm navy skirt + single subtle gold clasp
+            rect(buf, 9, by, 15, by + 2, WHITE)
+            rect(buf, 9, by + 1, 10, by + 2, WHITE_S)
             put(buf, 12, by + 2, GOLD)
-            put(buf, 13, by + 2, GOLD)
         elif meta["slug"] in ("04_chronomancer", "12_causality_mage"):
-            rect(buf, 9, by, 16, by + 4, body)
-            rect(buf, 10, by, 15, by + 1, body_s)
-            rect(buf, 12, by + 1, 14, by + 4, body_s)
-            put(buf, 10, by + 3, GOLD)
-            put(buf, 14, by + 3, GOLD)
+            # Clean calm robe + bold central navy sash (zero noisy pixel confetti!)
+            rect(buf, 9, by, 15, by + 5, body)
+            rect(buf, 12, by, 14, by + 5, body_s)
+            put(buf, 12, by + 2, GOLD)
         elif meta["slug"] == "05_bard":
+            # Calm cream blouse + clean coral skirt + sage collar
             rect(buf, 10, by, 15, by + 1, trim)
-            rect(buf, 11, by + 1, 15, by + 4, body_s)
+            rect(buf, 9, by + 2, 15, by + 5, body_s)
             put(buf, 12, by + 1, GOLD)
-            put(buf, 13, by + 1, GOLD)
         elif meta["slug"] == "06_alchemist":
-            rect(buf, 10, by, 15, by + 1, body_s)
-            rect(buf, 11, by + 2, 15, by + 5, trim)
-            put(buf, 12, by + 3, body)
-            put(buf, 13, by + 3, body)
+            # Calm sage tunic + clean cream apron front
+            rect(buf, 10, by + 1, 15, by + 5, trim)
+            rect(buf, 9, by, 15, by + 1, body_s)
+        elif meta["slug"] == "10_machinist":
+            # Clean crimson coat + dark front vest + single gold button
+            rect(buf, 12, by + 1, 14, by + 5, body_s)
+            put(buf, 12, by + 2, GOLD)
         elif meta["slug"] == "11_nebula_mage":
-            put(buf, 12, by + 3, GOLD)
-            put(buf, 13, by + 3, GOLD)
-            put(buf, 10, by + 2, GOLD)
-            put(buf, 15, by + 2, GOLD)
+            # Calm midnight robe + single clean gold star hem
+            rect(buf, 9, by + 4, 15, by + 5, GOLD)
+        else:
+            # Clean single accent chest stripe (07_dual_blade, 09_forest_archer)
+            rect(buf, 12, by + 1, 14, by + 4, trim)
     else:
-        # 3/4 BACK RIGHT cape/coat back (weapon-free, clearly shows back drape turned right!)
-        rect(buf, 8, by, 15, by + 3, cape)
-        rect(buf, 8, by + 2, 14, by + 3, trim)
+        # 3/4 BACK RIGHT calm cape/coat block (clean flat Sephiria back silhouette!)
+        rect(buf, 9, by, 15, by + 4, cape)
+        rect(buf, 9, by + 3, 15, by + 4, trim)
         if meta["slug"] in ("04_chronomancer", "05_bard"):
-            rect(buf, 10, by + 1, 13, by + 3, body_s)
+            rect(buf, 11, by + 1, 13, by + 3, body_s)
         elif meta["slug"] == "09_forest_archer":
-            # Ranger hood/collar drape on back (weapon/quiver removed for separate weapon layer!)
-            rect(buf, 9, by, 14, by + 2, body_s)
-            put(buf, 11, by + 1, trim)
+            rect(buf, 10, by, 14, by + 2, body_s)
         elif meta["slug"] == "06_alchemist":
-            # Cute tiny leather belt pouch on back-left (non-weapon outfit detail)
-            rect(buf, 8, by + 2, 11, by + 4, WOOD)
-            put(buf, 9, by + 2, GOLD)
-        elif meta["slug"] == "11_nebula_mage":
-            put(buf, 10, by + 3, GOLD); put(buf, 13, by + 3, GOLD)
+            rect(buf, 9, by + 2, 12, by + 4, WOOD)
 
     # ------------------------------------------------------------------
-    # 4. ADORABLE SEPHIRIA 3/4 HEAD & SHIFTED SYMMETRICAL DOT EYES
+    # 4. ADORABLE COMPACT SEPHIRIA 3/4 HEAD & CRISP SYMMETRICAL DOT EYES
     # ------------------------------------------------------------------
-    # Rounded head dome (x=7..17, y=hy..hy+7)
-    rect(buf, 8, hy, 16, hy + 2, hair)
-    rect(buf, 7, hy + 1, 17, hy + 7, hair)
-    # Back-left curved hair volume & shading
-    rect(buf, 7, hy + 3, 9, hy + 7, hair_s)
+    # Compact rounded Sephiria cube-chibi head (x=8..16, 8px wide, y=hy..hy+7)
+    rect(buf, 9, hy, 15, hy + 1, hair)
+    rect(buf, 8, hy + 1, 16, hy + 7, hair)
+    # Clean 1px back-left hair shading
+    rect(buf, 8, hy + 3, 9, hy + 7, hair_s)
 
     if not is_back:
-        # 3/4 FRONT RIGHT FACE: shifted +1px toward the right edge (x=10..16, 6px wide)!
-        # Matches Sephiria's exact adorable 3/4 turned head with BOTH 1x2 dot eyes clearly visible!
+        # 3/4 FRONT RIGHT FACE: shifted +1px toward right edge (x=10..16, 6px wide)!
         rect(buf, 10, hy + 3, 16, hy + 7, SKIN)
-        # Bangs softly framing forehead
+        # Soft clean bangs (minimal noise!)
         put(buf, 10, hy + 3, hair)
-        put(buf, 12, hy + 3, hair_s)
         put(buf, 13, hy + 3, hair)
         put(buf, 15, hy + 3, hair)
-        # Cute rosy blush pixels at cheek edges
+        # Subtle rosy cheek blush
         put(buf, 10, hy + 6, BLUSH)
         put(buf, 15, hy + 6, BLUSH)
-        # BOTH symmetrical 1x2 Sephiria dot eyes shifted +1px right: x=11 and x=14 (2px clean skin gap!)
+        # Crisp iconic 1x2 Sephiria dot eyes (x=11 and x=14, 2px clean skin gap!)
         put(buf, 11, hy + 4, OUTLINE)
         put(buf, 11, hy + 5, eye)
         put(buf, 14, hy + 4, OUTLINE)
         put(buf, 14, hy + 5, eye)
-        # Right front hair strand framing far cheek slightly on long hair
-        if hs == "long":
-            put(buf, 16, hy + 6, hair)
-            put(buf, 16, hy + 7, hair_s)
     else:
-        # 3/4 BACK RIGHT HEAD: lush back hair turned up-right (NO eyes!), subtle 1px far-right cheek/ear hint!
-        rect(buf, 8, hy + 5, 16, hy + 7, hair_s)
-        # Subtle far-right cheek/ear edge pixel at x=16, y=hy+4..5 so the rightward 3/4 turn reads INSTANTLY!
-        put(buf, 16, hy + 4, SKIN_SH)
-        put(buf, 16, hy + 5, SKIN)
+        # 3/4 BACK RIGHT HEAD: clean back hair + subtle far-right ear/cheek edge
+        rect(buf, 9, hy + 5, 15, hy + 7, hair_s)
+        put(buf, 15, hy + 4, SKIN_SH)
+        put(buf, 15, hy + 5, SKIN)
         if hs == "long":
-            rect(buf, 7, hy + 7, 15, by + 3, hair)
-            rect(buf, 8, by + 1, 14, by + 3, hair_s)
-            put(buf, 9, by + 2, hair)
-            put(buf, 12, by + 2, hair)
+            rect(buf, 8, hy + 7, 15, by + 3, hair)
+            rect(buf, 9, by + 1, 14, by + 3, hair_s)
 
     # ------------------------------------------------------------------
-    # 5. ICONIC HEADGEAR (Angled cleanly in 3/4 rightward turn!)
+    # 5. ICONIC HEADGEAR (Clean & faithful, tucked neatly onto 8px head!)
     # ------------------------------------------------------------------
     if hg == "bow_navy":
-        bx = 8 if not is_back else 14
+        bx = 9 if not is_back else 14
         put(buf, bx, hy + 1, (38, 52, 98, 255))
         put(buf, bx + (1 if is_back else -1), hy + 2, (38, 52, 98, 255))
         put(buf, bx, hy + 2, GOLD)
@@ -384,7 +363,6 @@ def draw_facing_right_34(
         rect(buf, 8, hy - 2, 16, hy + 1, WHITE)
         rect(buf, 8, hy, 16, hy + 1, (40, 52, 96, 255))
         put(buf, 12 if not is_back else 11, hy - 1, GOLD)
-        put(buf, 13 if not is_back else 12, hy - 1, GOLD)
     elif hg == "clock_pin":
         px = 9 if not is_back else 14
         put(buf, px, hy + 1, GOLD)
@@ -392,8 +370,8 @@ def draw_facing_right_34(
     elif hg == "flower":
         px = 9 if not is_back else 14
         put(buf, px, hy + 1, WHITE)
-        put(buf, px, hy + 2, (122, 152, 96, 255))
-        put(buf, px + (1 if not is_back else -1), hy + 1, (242, 146, 138, 255))
+        put(buf, px, hy + 2, (112, 138, 86, 255))
+        put(buf, px + (1 if not is_back else -1), hy + 1, (226, 136, 128, 255))
     elif hg == "goggles_gold":
         if not is_back:
             rect(buf, 9, hy, 16, hy + 1, WOOD)
@@ -403,39 +381,36 @@ def draw_facing_right_34(
             rect(buf, 8, hy, 16, hy + 1, WOOD)
             put(buf, 15, hy, GOLD)
     elif hg == "ribbon_violet":
-        put(buf, 8, hy, (176, 134, 224, 255)); put(buf, 8, hy - 1, GOLD)
-        put(buf, 15, hy, (176, 134, 224, 255)); put(buf, 15, hy - 1, GOLD)
+        put(buf, 8, hy, (156, 120, 200, 255)); put(buf, 8, hy - 1, GOLD)
+        put(buf, 15, hy, (156, 120, 200, 255)); put(buf, 15, hy - 1, GOLD)
     elif hg == "dragon_horns":
         put(buf, 9, hy - 1, (54, 48, 64, 255)); put(buf, 8, hy - 2, (54, 48, 64, 255))
         put(buf, 15, hy - 1, (54, 48, 64, 255)); put(buf, 16, hy - 2, (54, 48, 64, 255))
-        put(buf, 8, hy + 1, GOLD); put(buf, 16 if not is_back else 9, hy + 1, GOLD)
     elif hg == "ranger_hat":
-        rect(buf, 7, hy, 17, hy + 1, (56, 112, 62, 255))
-        rect(buf, 9, hy - 2, 15, hy, (66, 128, 72, 255))
+        rect(buf, 7, hy, 17, hy + 1, (54, 104, 60, 255))
+        rect(buf, 9, hy - 2, 15, hy, (64, 120, 70, 255))
         rect(buf, 9, hy - 1, 15, hy, WOOD)
         put(buf, 14 if not is_back else 9, hy - 2, GOLD)
     elif hg == "goggles_red":
         if not is_back:
-            rect(buf, 9, hy, 16, hy + 1, (162, 46, 62, 255))
-            put(buf, 10, hy, GOLD); put(buf, 11, hy, (132, 204, 224, 255))
-            put(buf, 14, hy, (132, 204, 224, 255)); put(buf, 15, hy, GOLD)
+            rect(buf, 9, hy, 16, hy + 1, (148, 44, 58, 255))
+            put(buf, 10, hy, GOLD); put(buf, 11, hy, (124, 188, 208, 255))
+            put(buf, 14, hy, (124, 188, 208, 255)); put(buf, 15, hy, GOLD)
         else:
-            rect(buf, 8, hy, 16, hy + 1, (162, 46, 62, 255))
+            rect(buf, 8, hy, 16, hy + 1, (148, 44, 58, 255))
             put(buf, 15, hy, GOLD)
     elif hg == "star_cap":
-        rect(buf, 8, hy - 1, 16, hy + 2, (42, 50, 92, 255))
+        rect(buf, 8, hy - 1, 16, hy + 2, (42, 50, 88, 255))
         put(buf, 12 if not is_back else 11, hy - 1, GOLD)
-        put(buf, 13 if not is_back else 12, hy - 1, GOLD)
-        put(buf, 10, hy, GOLD); put(buf, 15, hy, GOLD)
+        put(buf, 10, hy, GOLD); put(buf, 14, hy, GOLD)
     elif hg == "halo_bun":
-        rect(buf, 9, hy + 1, 15, hy + 2, (48, 52, 92, 255))
+        rect(buf, 9, hy + 1, 15, hy + 2, (48, 52, 88, 255))
         bx = 9 if not is_back else 14
         rect(buf, bx - 1, hy - 1, bx + 1, hy + 1, hair)
         put(buf, bx, hy + 1, GOLD)
 
     # ------------------------------------------------------------------
-    # 6. UNARMED COMPACT ARMS / SLEEVE CUFFS (Zero held weapons/shields!)
-    #    Subtle 1px arm swing during walk; clean silhouette ready for separate weapon layer!
+    # 6. SLEEK TUCKED ARMS (Zero blocky side bumps — leaves crisp air around weapons!)
     # ------------------------------------------------------------------
     hand_col = SKIN
     if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight"):
@@ -443,7 +418,7 @@ def draw_facing_right_34(
         hand_col = WHITE_S
     elif meta["slug"] in ("07_dual_blade", "08_dragon_lancer", "12_causality_mage"):
         sleeve_col = WHITE if meta["slug"] != "07_dual_blade" else body
-        hand_col = (52, 46, 72, 255)  # sleek dark gloves
+        hand_col = (52, 46, 72, 255)
     elif meta["slug"] in ("04_chronomancer", "05_bard", "06_alchemist", "11_nebula_mage"):
         sleeve_col = WHITE
         hand_col = SKIN
@@ -451,15 +426,9 @@ def draw_facing_right_34(
         sleeve_col = body
         hand_col = SKIN
 
-    # Front-right sleeve/hand tucked cleanly at side (x=16); swings subtly on walk steps
     r_arm_dy = (1 if walk_step == 2 else (0 if walk_step != 0 else -1)) if walk_step is not None else 0
-    l_arm_dy = (-r_arm_dy) if walk_step is not None else 0
-    put(buf, 16, by + 1 + max(0, r_arm_dy), sleeve_col)
-    put(buf, 16, by + 2 + max(0, r_arm_dy), hand_col)
-    # Back-left tucked sleeve/hand hint (x=7)
-    if hs != "long" and meta["slug"] not in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer"):
-        put(buf, 7, by + 1 + max(0, l_arm_dy), sleeve_col)
-        put(buf, 7, by + 2 + max(0, l_arm_dy), hand_col)
+    put(buf, 15, by + 1 + max(0, r_arm_dy), sleeve_col)
+    put(buf, 15, by + 2 + max(0, r_arm_dy), hand_col)
 
     return apply_sephiria_outline(buf)
 

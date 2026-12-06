@@ -29,38 +29,38 @@ SEPH_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
 WEAP_ROOT = SEPH_ROOT / "Weapons"
 NAT_DIR = WEAP_ROOT / "Native-24px"
 W_SIZE = 24
-EQ_SIZE = 40  # Roomy 40x40 runtime equipped preview canvas (zero clipping even for 32px spear & large magic rings!)
+EQ_SIZE = 44  # Roomy 44x44 equipped canvas (generous open-air weapon projection & zero clipping!)
 
-# Sephiria-wiki crisp pure-dark outline & rich high-contrast palette
-OUT   = (20, 16, 28, 255)      # #14101c
-SHINE = (252, 252, 250, 255)   # pure white specular shine
-IVORY = (242, 236, 224, 255)
-SILV  = (196, 206, 222, 255)
-SILV_S= (124, 136, 162, 255)
-STEEL = (86, 94, 118, 255)
-NAVY  = (42, 60, 114, 255)
-NAVY_D= (26, 38, 76, 255)
-GOLD_L= (254, 232, 144, 255)
-GOLD  = (238, 190, 82, 255)
-GOLD_S= (176, 126, 44, 255)
-BLUE_L= (132, 214, 254, 255)
-BLUE  = (68, 152, 236, 255)
-BLUE_D= (38, 84, 168, 255)
-CYAN_L= (188, 248, 255, 255)
-CYAN  = (78, 208, 244, 255)
-CYAN_D= (36, 126, 188, 255)
-VIOL_L= (216, 182, 254, 255)
-VIOL  = (146, 100, 218, 255)
-VIOL_D= (88, 54, 152, 255)
-WOOD_L= (184, 126, 78, 255)
-WOOD  = (138, 86, 50, 255)
-WOOD_D= (88, 52, 32, 255)
-CORAL = (244, 142, 136, 255)
-LEAF  = (112, 162, 86, 255)
-AMBR_L= (254, 234, 146, 255)
-AMBR  = (244, 190, 74, 255)
-MINT  = (96, 218, 198, 255)
-DARK_G= (48, 44, 60, 255)
+# High-luminance Sephiria weapon palette (pure #ffffff shine & pitch-deep #100c18 outline POP against calm body!)
+OUT   = (16, 12, 24, 255)      # #100c18 crisp pitch-dark outline
+SHINE = (255, 255, 255, 255)   # pure white specular shine reserved for weapons!
+IVORY = (248, 244, 236, 255)
+SILV  = (210, 222, 240, 255)
+SILV_S= (130, 144, 174, 255)
+STEEL = (84, 94, 120, 255)
+NAVY  = (42, 64, 128, 255)
+NAVY_D= (24, 36, 78, 255)
+GOLD_L= (255, 240, 146, 255)
+GOLD  = (248, 196, 68, 255)
+GOLD_S= (184, 130, 40, 255)
+BLUE_L= (146, 226, 255, 255)
+BLUE  = (66, 162, 248, 255)
+BLUE_D= (36, 86, 178, 255)
+CYAN_L= (212, 252, 255, 255)
+CYAN  = (72, 224, 255, 255)
+CYAN_D= (32, 134, 200, 255)
+VIOL_L= (232, 194, 255, 255)
+VIOL  = (162, 108, 238, 255)
+VIOL_D= (94, 56, 164, 255)
+WOOD_L= (194, 132, 80, 255)
+WOOD  = (144, 88, 50, 255)
+WOOD_D= (90, 52, 30, 255)
+CORAL = (252, 146, 140, 255)
+LEAF  = (114, 174, 88, 255)
+AMBR_L= (255, 242, 152, 255)
+AMBR  = (252, 198, 66, 255)
+MINT  = (92, 234, 208, 255)
+DARK_G= (44, 40, 58, 255)
 
 
 def load_font(size: int, bold: bool = False):
@@ -125,11 +125,35 @@ def draw_01_sword() -> Image.Image:
     return outline(b)
 
 
+def draw_01_sword_equipped() -> Image.Image:
+    """
+    01 수호기사 장착용: 세피리아 레퍼런스처럼 몸 바깥쪽 사선(~32도)으로 당당하게 뻗은 성광의 검!
+    Projects boldly outward into open air (NEVER glued vertical against body!) with gleaming white edge.
+    """
+    b = new_buf(24, 24)
+    # Gleaming broad angled holy blade from guard (8, 14) outward-up-right to sharp tip (21, 6)!
+    for k in range(13):
+        px = 8 + k
+        py = 14 - int(round(k * 0.62))
+        put(b, px, py - 1, SHINE)
+        put(b, px, py, IVORY if k < 10 else SHINE)
+        put(b, px, py + 1, SILV if k < 11 else IVORY)
+    put(b, 21, 6, SHINE); put(b, 22, 6, SHINE)
+    # Winged golden crossguard perpendicular at (6..10, 11..17) + sapphire center jewel
+    put(b, 6, 11, GOLD_L); put(b, 7, 12, GOLD_L); put(b, 7, 13, GOLD)
+    put(b, 8, 14, BLUE_L); put(b, 8, 15, BLUE)
+    put(b, 9, 15, GOLD);   put(b, 9, 16, GOLD);   put(b, 10, 17, GOLD_S)
+    # Navy hilt + faceted gold pommel extending down-left toward hand (3..7, 15..18)
+    put(b, 6, 15, NAVY); put(b, 5, 16, NAVY); put(b, 5, 17, NAVY_D); put(b, 4, 17, NAVY_D)
+    put(b, 3, 18, GOLD_L); put(b, 4, 18, GOLD)
+    return outline(b)
+
+
 def draw_01_shield() -> Image.Image:
-    """01 수호기사 / 02 랜스 창기사: 성광 날개 방패 (Compact proud front-mounted winged kite shield)."""
+    """01 수호기사 / 02 랜스 창기사: 성광 날개 방패 (Standalone icon)."""
     b = new_buf()
     rect(b, 9, 6, 15, 7, GOLD_L)
-    rect(b, 8, 7, 16, 14, IVORY)
+    rect(b, 8, 7, 16, 14, SHINE)
     rect(b, 9, 14, 15, 16, IVORY)
     rect(b, 10, 16, 14, 18, GOLD)
     rect(b, 11, 18, 13, 19, GOLD_S)
@@ -143,8 +167,32 @@ def draw_01_shield() -> Image.Image:
     return outline(b)
 
 
+def draw_01_shield_equipped() -> Image.Image:
+    """
+    01/02 장착용 콤팩트 전면 방패 (16x16): 세피리아 레퍼런스처럼 순백 테두리 + 진한 외곽선으로
+    캐릭터 얼굴/눈은 전혀 가리지 않고 앞가슴~하단 코너에 또렷하게 분리 배치!
+    """
+    b = new_buf(16, 16)
+    # Pure white gleaming outer rim (8x10 compact kite shield -> 10x12 with dark outline!)
+    rect(b, 5, 3, 11, 4, SHINE)
+    rect(b, 4, 4, 12, 10, SHINE)
+    rect(b, 5, 10, 11, 12, IVORY)
+    rect(b, 6, 12, 10, 13, GOLD)
+    rect(b, 7, 13, 9, 14, GOLD_S)
+    # Crisp wing gold corners
+    put(b, 4, 4, GOLD_L); put(b, 11, 4, GOLD)
+    # Deep royal navy core + radiant golden cross inside (maximum contrast against pure-white rim!)
+    rect(b, 5, 5, 11, 10, NAVY)
+    rect(b, 6, 10, 10, 11, NAVY_D)
+    for y in range(5, 11):
+        put(b, 7, y, GOLD_L if y < 8 else GOLD)
+        put(b, 8, y, GOLD if y < 9 else GOLD_S)
+    put(b, 6, 7, GOLD_L); put(b, 9, 7, GOLD)
+    return outline(b)
+
+
 def draw_02_lance() -> Image.Image:
-    """02 랜스 창기사: 성전 콘 랜스."""
+    """02 랜스 창기사: 성전 콘 랜스 (Standalone icon)."""
     b = new_buf()
     put(b, 11, 2, SHINE); put(b, 12, 2, IVORY)
     put(b, 11, 3, SHINE); put(b, 12, 3, IVORY)
@@ -159,6 +207,35 @@ def draw_02_lance() -> Image.Image:
     rect(b, 11, 14, 13, 19, NAVY_D); put(b, 11, 15, NAVY); put(b, 11, 17, NAVY)
     rect(b, 10, 19, 14, 20, GOLD)
     put(b, 11, 20, IVORY); put(b, 12, 20, SILV); put(b, 11, 21, SHINE)
+    return outline(b)
+
+
+def draw_02_lance_equipped() -> Image.Image:
+    """
+    02 랜스 창기사 장착용 (24x20): 전방 사선(~24도)으로 힘차게 겨눈 백금 원뿔형 마상창!
+    Projects boldly forward-outward into open air with unmistakably wide flared golden knuckle cup.
+    """
+    b = new_buf(24, 20)
+    # Flared gold & navy knuckle-cup guard on left (x=5..10, y=10..16)
+    for k in range(5):
+        put(b, 5 + k // 2, 10 + k, GOLD_L if k < 2 else GOLD)
+        put(b, 6 + k // 2, 10 + k, NAVY if 1 <= k <= 3 else GOLD)
+        put(b, 7 + k // 2, 10 + k, GOLD if k < 3 else GOLD_S)
+    # Navy grip & gold butt extending down-left (x=2..5, y=14..17)
+    put(b, 4, 14, NAVY_D); put(b, 5, 14, NAVY); put(b, 3, 15, NAVY_D); put(b, 4, 15, NAVY)
+    put(b, 2, 16, GOLD_L); put(b, 3, 16, GOLD)
+    # Tapered gleaming white-gold conical lance barrel extending boldly out-right to tip (22, 5)!
+    for k in range(15):
+        px = 8 + k
+        py = 12 - int(round(k * 0.48))
+        half_w = 2 if k < 4 else (1 if k < 11 else 0)
+        for dy in range(-half_w, half_w + 1):
+            if k in (3, 7):
+                col = GOLD_L if dy < 0 else (GOLD if dy == 0 else GOLD_S)
+            else:
+                col = SHINE if dy <= 0 else (IVORY if dy == 1 else SILV)
+            put(b, px, py + dy, col)
+    put(b, 22, 5, SHINE)
     return outline(b)
 
 
@@ -184,42 +261,46 @@ def draw_03_warhammer() -> Image.Image:
 
 def draw_03_warhammer_shoulder() -> Image.Image:
     """
-    03 성전 망치 기사 장착용: 묵직한 대검처럼 어깨 뒤로 젖혀 멘 사선 대망치!
-    (When facing right: grip at lower-right near hand, massive white-navy-gold cross hammerhead
-    looming backward/upward over her back-left shoulder, ready for a heavy sweeping swing!)
+    03 성전 망치 기사 장착용 (34x30): 세피리아 대검/둔기 레퍼런스처럼 캐릭터 등 뒤를 대각선으로
+    완전히 가로지르는 초대형 성전 대망치!
+    - 우하단 손잡이 끝(폼멜)이 몸 반대편 밖으로 또렷하게 돌출
+    - 좌상단 거대 순백·남색·황금 십자 망치 머리가 어깨 뒤 허공으로 웅장하게 솟아 캐릭터와 100% 분리!
     """
-    b = new_buf(28, 28)
-    # Diagonal heavy shaft from grip (19, 19) up-left to neck (10, 10)
-    for k in range(10):
-        x, y = 19 - k, 19 - k
+    b = new_buf(34, 30)
+    # Full-span diagonal heavy shaft from lower-right grip (28, 25) all the way up-left to neck (12, 11)
+    for k in range(17):
+        x = 28 - k
+        y = 25 - int(round(k * 0.86))
         put(b, x, y, NAVY_D)
         put(b, x + 1, y, NAVY if k % 2 == 0 else NAVY_D)
-        if k in (4, 8):
-            put(b, x, y, GOLD); put(b, x + 1, y, GOLD_L)
-    # Faceted gold pommel at lower-right grip end
-    rect(b, 19, 19, 22, 22, GOLD); put(b, 19, 19, GOLD_L); put(b, 21, 21, GOLD_S)
-    # Gold collar socket at (9..12, 9..12)
-    rect(b, 9, 9, 12, 12, GOLD); put(b, 9, 9, GOLD_L)
-    # Massive chamfered diagonal-tilted hammerhead at upper-left (x=2..14, y=2..14)
-    # Drawn perpendicular to the diagonal shaft (tilted heavy greatsword-hammer aesthetic!)
-    for u in range(-5, 6):      # along hammerhead width (from bottom-left to top-right)
-        for v in range(-3, 4):  # hammerhead thickness
-            px = int(round(8 + u * 0.72 + v * 0.72))
+        put(b, x, y - 1, STEEL if k % 3 == 0 else NAVY)
+        if k in (4, 10, 15):
+            put(b, x, y, GOLD); put(b, x + 1, y, GOLD_L); put(b, x, y - 1, GOLD_L)
+    # Bold chunky faceted gold pommel visibly peeking out bottom-right (x=28..32, y=24..28)!
+    rect(b, 28, 24, 32, 28, GOLD)
+    put(b, 28, 24, GOLD_L); put(b, 29, 24, SHINE); put(b, 31, 27, GOLD_S)
+    put(b, 29, 25, NAVY); put(b, 30, 26, NAVY_D)
+    # Gold collar socket at hammer neck (10..14, 9..13)
+    rect(b, 10, 9, 14, 13, GOLD); put(b, 10, 9, GOLD_L)
+    # MASSIVE chunky diagonal chamfered Crusader Hammerhead at upper-left (centered at 9, 8)!
+    for u in range(-7, 8):      # bold wide hammerhead span (15px!)
+        for v in range(-4, 5):  # thick heavy impact depth (9px!)
+            px = int(round(9 + u * 0.72 + v * 0.72))
             py = int(round(8 - u * 0.72 + v * 0.72))
-            if abs(u) == 5 and abs(v) == 3:
+            if abs(u) == 7 and abs(v) >= 3:
                 continue
-            if abs(u) >= 4:
+            if abs(u) >= 6:
                 col = GOLD_L if v < 0 else (GOLD if u < 0 else GOLD_S)
-            elif abs(u) == 3:
+            elif abs(u) in (4, 5):
                 col = NAVY if v <= 0 else NAVY_D
             else:
-                col = SHINE if v <= -1 else IVORY
+                col = SHINE if v <= -1 else (IVORY if v <= 1 else SILV)
             put(b, px, py, col)
-    # Center golden cross + radiant sapphire star core on hammer face!
-    for d in (-1, 0, 1):
-        put(b, 8 + d, 8, GOLD_L if d < 0 else GOLD)
-        put(b, 8, 8 + d, GOLD_L if d < 0 else GOLD)
-    put(b, 8, 8, BLUE_L); put(b, 9, 8, BLUE)
+    # Bold radiant golden cross + sapphire star core on hammer face!
+    for d in (-2, -1, 0, 1, 2):
+        put(b, 9 + d, 8, GOLD_L if d < 0 else GOLD)
+        put(b, 9, 8 + d, GOLD_L if d < 0 else GOLD)
+    put(b, 9, 8, BLUE_L); put(b, 10, 8, BLUE); put(b, 9, 9, BLUE)
     return outline(b)
 
 
@@ -416,6 +497,43 @@ def draw_08_dragon_spear() -> Image.Image:
     return outline(b)
 
 
+def draw_08_dragon_spear_equipped() -> Image.Image:
+    """
+    08 용창사 장착용 (32x34): 가늘고 긴 창대 + 날렵한 순백 잎 창날이 돋보이는 대각선(~36도) 장대 백익 용창!
+    (Longer slender polearm shaft + sharper narrow leaf spearhead so it reads 100% as a SPEAR, never a sword!)
+    """
+    b = new_buf(32, 34)
+    # Extra-long slender dark-navy polearm shaft from bottom-left (3, 30) all the way up-right to (22, 9) (22px shaft!)
+    for k in range(22):
+        px = 3 + int(round(k * 0.90))
+        py = 30 - k
+        put(b, px, py, NAVY_D)
+        if k % 2 == 0:
+            put(b, px + 1, py, STEEL if k % 4 == 0 else NAVY)
+        if k in (5, 12, 18):
+            put(b, px, py, GOLD_L); put(b, px + 1, py, GOLD)
+    # White diamond spear butt peeking cleanly out bottom-left (x=1..4, y=30..32)!
+    put(b, 3, 30, GOLD_L); put(b, 4, 31, GOLD)
+    put(b, 2, 31, SHINE); put(b, 2, 32, IVORY); put(b, 1, 32, SHINE)
+    # Sweeping upturned golden dragon-wing guard around (22, 9) + sapphire gem!
+    for dx, dy, col in [
+        (-3, -3, GOLD_L), (-2, -2, GOLD_L), (-1, -1, GOLD),
+        (3, 3, GOLD_S), (2, 2, GOLD), (1, 1, GOLD_L),
+    ]:
+        put(b, 22 + dx, 9 + dy, col)
+    put(b, 22, 9, BLUE_L); put(b, 23, 9, BLUE)
+    # Sleek, narrow gleaming white-gold leaf spearhead soaring up-right from (23, 8) to needle tip (30, 1)!
+    for k in range(8):
+        px = 23 + k
+        py = 8 - k
+        put(b, px, py, GOLD_L if k < 4 else SHINE)
+        put(b, px - 1, py, SHINE if k < 6 else IVORY)
+        if k < 4:
+            put(b, px, py + 1, IVORY if k < 2 else SILV)
+    put(b, 30, 1, SHINE)
+    return outline(b)
+
+
 def draw_09_bow() -> Image.Image:
     """09 숲의 궁수: 황금 잎 장궁 & 화살."""
     b = new_buf()
@@ -471,10 +589,10 @@ def draw_10_hand_cannon() -> Image.Image:
 def draw_11_armillary() -> Image.Image:
     """11 성운술사: 크고 웅장한 성운 혼천의 (Grand 18x22 celestial armillary sphere + swirling nebula + floating star!)."""
     b = new_buf()
-    # Floating bright 4-point celestial star at upper-right (y=1..5)
-    put(b, 19, 3, SHINE)
-    put(b, 19, 1, GOLD_L); put(b, 19, 2, GOLD_L); put(b, 19, 4, GOLD); put(b, 19, 5, GOLD_S)
-    put(b, 17, 3, GOLD_L); put(b, 18, 3, GOLD_L); put(b, 20, 3, GOLD); put(b, 21, 3, GOLD_S)
+    # Floating bright 4-point celestial star at upper-right (y=1..5, x<=20 so outline stays inside 24px!)
+    put(b, 18, 3, SHINE)
+    put(b, 18, 1, GOLD_L); put(b, 18, 2, GOLD_L); put(b, 18, 4, GOLD); put(b, 18, 5, GOLD_S)
+    put(b, 16, 3, GOLD_L); put(b, 17, 3, GOLD_L); put(b, 19, 3, GOLD); put(b, 20, 3, GOLD_S)
     # Grand circular outer golden armillary ring (15x15 circle centered at (11, 12), radius 7!)
     for y in range(4, 21):
         for x in range(3, 20):
@@ -570,19 +688,21 @@ WEAPONS_SPEC = [
     {
         "num": "01", "slug": "01_guardian", "ko": "수호기사", "w_ko": "성광의 검 & 날개 방패", "w_en": "Holy Sword & Wing Shield",
         "main_fn": draw_01_sword, "off_fn": draw_01_shield,
-        "equip_main_fn": None, "equip_off_fn": None,
+        "equip_main_fn": draw_01_sword_equipped, "equip_off_fn": draw_01_shield_equipped,
         "grip_pivot": [12, 18], "off_pivot": [12, 12],
-        "equip_offset": [8, -2], "off_offset": [-5, 1],
-        "off_in_front_on_front": True,  # Shield IN FRONT on front_right & front_left!
+        # Sword projects boldly outward ~32deg into open air; compact bright-rimmed shield cleanly in front-lower corner!
+        "equip_offset": [11, -3], "off_offset": [-6, 2],
+        "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
     {
         "num": "02", "slug": "02_lance_knight", "ko": "랜스 창기사", "w_ko": "성전 콘 랜스 & 방패", "w_en": "Crusader Cone Lance & Shield",
         "main_fn": draw_02_lance, "off_fn": draw_01_shield,
-        "equip_main_fn": None, "equip_off_fn": None,
+        "equip_main_fn": draw_02_lance_equipped, "equip_off_fn": draw_01_shield_equipped,
         "grip_pivot": [12, 17], "off_pivot": [12, 12],
-        "equip_offset": [8, -3], "off_offset": [-5, 1],
-        "off_in_front_on_front": True,  # Shield IN FRONT on front_right & front_left!
+        # Forward-poised conical lance projecting into open air + proud compact front shield!
+        "equip_offset": [10, -2], "off_offset": [-6, 2],
+        "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
     {
@@ -590,18 +710,19 @@ WEAPONS_SPEC = [
         "main_fn": draw_03_warhammer, "off_fn": None,
         "equip_main_fn": draw_03_warhammer_shoulder, "equip_off_fn": None,
         "grip_pivot": [12, 18], "off_pivot": None,
-        # Held BACKWARD over trailing shoulder like a heavy greatsword ready to swing!
-        "equip_offset": [-5, -6], "off_offset": None,
+        # Full-span 45deg Crusader Greathammer crossing behind body (pommel bottom-right, giant head upper-left!)
+        "equip_offset": [-2, -6], "off_offset": None,
         "off_in_front_on_front": False,
-        "main_behind_on_front": True,   # Rests proudly behind shoulder on front view, visible across back on back view!
+        "main_behind_on_front": True,
     },
     {
-        "num": "04", "slug": "04_chronomancer", "ko": "시간술사", "w_ko": "황금 회중시계 & 천체 시계 마법진", "w_en": "Ornate Pocket Watch & Celestial Clock",
+        "num": "04", "slug": "04_chronomancer", "ko": "시간술사", "w_ko": "황금 회중시계 & 천체 마법진", "w_en": "Ornate Pocket Watch & Celestial Clock",
         "main_fn": draw_04_clock_dial, "off_fn": draw_04_pocket_watch,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [12, 12], "off_pivot": [12, 12],
-        "equip_offset": [10, -3], "off_offset": [-9, -2],
-        "off_in_front_on_front": True,
+        # Floating cleanly in open air on both sides (zero face/hair overlap!)
+        "equip_offset": [12, -4], "off_offset": [-11, -3],
+        "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
@@ -609,55 +730,53 @@ WEAPONS_SPEC = [
         "main_fn": draw_05_harp, "off_fn": None,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [10, 15], "off_pivot": None,
-        "equip_offset": [10, -1], "off_offset": None,
+        "equip_offset": [11, -1], "off_offset": None,
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
-        "num": "06", "slug": "06_alchemist", "ko": "연금술사", "w_ko": "연금술 플라스크 & 포션 바이알", "w_en": "Alchemy Flask & Potion Vials",
+        "num": "06", "slug": "06_alchemist", "ko": "연금술사", "w_ko": "연금술 플라스크 & 포션", "w_en": "Alchemy Flask & Potion Vials",
         "main_fn": draw_06_flask, "off_fn": draw_06_vials,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [12, 15], "off_pivot": [12, 14],
-        # Lifted cleanly up to chest/hand height (not dragging near feet!)
-        "equip_offset": [8, -5], "off_offset": [-8, -5],
+        "equip_offset": [11, -4], "off_offset": [-11, -4],
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
-        "num": "07", "slug": "07_dual_blade", "ko": "쌍검 암살자", "w_ko": "자수정 나비 쌍검 (교차 파지)", "w_en": "Amethyst Butterfly Twin Blades",
+        "num": "07", "slug": "07_dual_blade", "ko": "쌍검 암살자", "w_ko": "자수정 나비 쌍검 (교차)", "w_en": "Amethyst Butterfly Twin Blades",
         "main_fn": draw_07_dagger, "off_fn": draw_07_dagger,
         "equip_main_fn": draw_07_dagger_diag_fwd, "equip_off_fn": draw_07_dagger_diag_back,
         "grip_pivot": [12, 18], "off_pivot": [12, 18],
-        # Hand-angled diagonal combat grip raised cleanly to hand/chest height!
-        "equip_offset": [8, -4], "off_offset": [-7, -3],
+        "equip_offset": [10, -4], "off_offset": [-9, -3],
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
-        "num": "08", "slug": "08_dragon_lancer", "ko": "용창사", "w_ko": "장대 백익 용창 (32px 롱스피어)", "w_en": "Long White-Wing Dragon Spear",
+        "num": "08", "slug": "08_dragon_lancer", "ko": "용창사", "w_ko": "장대 백익 용창 (사선 파지)", "w_en": "Long White-Wing Dragon Spear",
         "main_fn": draw_08_dragon_spear, "off_fn": None,
-        "equip_main_fn": None, "equip_off_fn": None,
+        "equip_main_fn": draw_08_dragon_spear_equipped, "equip_off_fn": None,
         "grip_pivot": [10, 20], "off_pivot": None,
-        # Tall majestic polearm extending well above her head down to boot height!
-        "equip_offset": [8, -6], "off_offset": None,
+        # Graceful diagonal polearm sweeping across behind shoulder (spearhead high up-right, butt bottom-left!)
+        "equip_offset": [2, -5], "off_offset": None,
         "off_in_front_on_front": False,
-        "main_behind_on_front": False,
+        "main_behind_on_front": True,
     },
     {
         "num": "09", "slug": "09_forest_archer", "ko": "숲의 궁수", "w_ko": "황금 잎 장궁 & 화살", "w_en": "Golden-Leaf Recurve Bow",
         "main_fn": draw_09_bow, "off_fn": None,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [14, 12], "off_pivot": None,
-        "equip_offset": [10, -1], "off_offset": None,
+        "equip_offset": [11, -1], "off_offset": None,
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
-        "num": "10", "slug": "10_machinist", "ko": "기공사", "w_ko": "마도 핸드캐논 (단일 총기)", "w_en": "Magitech Hand Cannon",
-        "main_fn": draw_10_hand_cannon, "off_fn": None,  # Ambiguous rear gear prop removed!
+        "num": "10", "slug": "10_machinist", "ko": "기공사", "w_ko": "마도 핸드캐논", "w_en": "Magitech Hand Cannon",
+        "main_fn": draw_10_hand_cannon, "off_fn": None,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [6, 15], "off_pivot": None,
-        "equip_offset": [10, -1], "off_offset": None,
+        "equip_offset": [12, 0], "off_offset": None,
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
@@ -666,16 +785,16 @@ WEAPONS_SPEC = [
         "main_fn": draw_11_armillary, "off_fn": None,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [11, 20], "off_pivot": None,
-        "equip_offset": [11, -3], "off_offset": None,
+        "equip_offset": [13, -4], "off_offset": None,
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
     {
-        "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "w_ko": "대형 인과의 황금 시계 고리", "w_en": "Grand Causality Time Rings",
+        "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "w_ko": "대형 인과의 시계 고리", "w_en": "Grand Causality Time Rings",
         "main_fn": draw_12_time_ring, "off_fn": draw_12_time_ring,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [12, 12], "off_pivot": [12, 12],
-        "equip_offset": [11, -3], "off_offset": [-10, 0],
+        "equip_offset": [12, -3], "off_offset": [-12, -1],
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
@@ -691,12 +810,12 @@ def composite_equipped(
     dy: int = 0,
 ) -> Image.Image:
     """
-    Composite separate weapon sprite(s) onto an unarmed 24x24 Sephiria body inside a roomy 40x40 canvas.
-    Body sits at (8, 12) -> feet bottom = y=33 (12px headroom for tall 32px spear & shoulder hammer!).
+    Composite separate weapon sprite(s) onto an unarmed 24x24 Sephiria body inside a roomy 44x44 canvas.
+    Body sits at (10, 14) -> feet bottom = y=35 (14px headroom + 10px side wings for zero clipping!).
     """
     canvas = Image.new("RGBA", (EQ_SIZE, EQ_SIZE), (0, 0, 0, 0))
-    bx, by = 8, 12
-    cx, cy = 20, 28  # Character chest/hand center reference inside 40x40
+    bx, by = 10, 14
+    cx, cy = 22, 30  # Character chest/hand center reference inside 44x44
     facing_right = dk in ("front_right", "back_right")
     is_back = dk in ("back_left", "back_right")
 
@@ -763,8 +882,8 @@ def build_weapons_catalog(built: list[dict]):
     H = 76 + rows * (ch + 12) + 16
     img = Image.new("RGBA", (W, H), (22, 28, 26, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 세피리아(Sephiria) 스타일 별도 무기 도트 12세트 (개선 완료판)", fill=(242, 212, 130, 255), font=f_title)
-    dr.text((16, 44), "전면 방패(01·02) · 어깨 뒤 대망치(03) · 리디자인 시계(04) · 상단 배치(06) · 사선 쌍검(07) · 32px 롱스피어(08) · 명확한 캐논(10) · 대형 마법구/고리(11·12)", fill=(164, 198, 162, 255), font=f_sub)
+    dr.text((16, 14), "ASTELLA · 세피리아(Sephiria) 스타일 별도 무기 도트 12세트 (캐릭터-무기 분리 대비 강화판)", fill=(242, 212, 130, 255), font=f_title)
+    dr.text((16, 44), "차분한 2블록 본체 대비 · #ffffff 고휘도 무기 하이라이트 + #100c18 외곽선 · 바깥 사선 돌출(01·02·03·07·08) · 허공 이격 배치(04·05·06·10·11·12)", fill=(164, 198, 162, 255), font=f_sub)
 
     for idx, item in enumerate(built):
         c, r = idx % cols, idx // cols
@@ -785,12 +904,12 @@ def build_weapons_catalog(built: list[dict]):
         img.alpha_composite(ir, (wx + (112 - ir.width) // 2, wy + 18 + (108 - ir.height) // 2))
         dr.text((wx + 5, wy + 3), f"무기 ({icon.width}×{icon.height})", fill=(236, 224, 198, 255), font=f_tag)
 
-        # Right box: Live Equipped Preview (40x40 scaled 3x = 120px!)
-        ex, ey = x0 + 130, y0 + 36
-        dr.rounded_rectangle([ex, ey, ex + 126, ey + 130], radius=8, fill=(74, 106, 66, 255), outline=(104, 144, 92, 255))
-        dr.ellipse([ex + 43, ey + 102, ex + 83, ey + 110], fill=(54, 78, 48, 255))
-        eq_im = item["_eq_fr"].resize((120, 120), Image.Resampling.NEAREST)
-        img.alpha_composite(eq_im, (ex + 3, ey + 8))
+        # Right box: Live Equipped Preview (44x44 scaled 3x = 132px, centered cleanly inside 128px box!)
+        ex, ey = x0 + 128, y0 + 36
+        dr.rounded_rectangle([ex, ey, ex + 128, ey + 130], radius=8, fill=(74, 106, 66, 255), outline=(104, 144, 92, 255))
+        dr.ellipse([ex + 44, ey + 106, ex + 84, ey + 114], fill=(54, 78, 48, 255))
+        eq_im = item["_eq_fr"].resize((EQ_SIZE * 3, EQ_SIZE * 3), Image.Resampling.NEAREST)
+        img.alpha_composite(eq_im, (ex + (128 - eq_im.width) // 2, ey + 5))
         dr.text((ex + 5, ey + 3), "장착 결합 (FR)", fill=(230, 246, 224, 255), font=f_tag)
 
         dr.text((x0 + 12, y0 + 174), item["w_ko"], fill=(244, 218, 140, 255), font=f_tag)
@@ -803,39 +922,102 @@ def build_weapons_catalog(built: list[dict]):
 
 
 def build_equipped_4dir_audit(built: list[dict]):
-    """Build 4-direction equipped visual audit sheet (FR, FL, BL, BR) for all 12 characters."""
+    """Build 4-direction equipped visual audit sheet (FR, FL, BL, BR) for all 12 characters (zero text clipping!)."""
     f_hdr = load_font(20, bold=True)
-    f_sub = load_font(12, bold=False)
+    f_name = load_font(13, bold=True)
+    f_sub = load_font(11, bold=False)
     dirs = [("front_right", "정면우"), ("front_left", "정면좌"), ("back_left", "후면좌"), ("back_right", "후면우")]
-    cw, ch = 468, 104
+    cw, ch = 540, 112
     W = 28 + 2 * cw + 12
     H = 62 + 6 * (ch + 8) + 12
     img = Image.new("RGBA", (W, H), (22, 28, 26, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 세피리아 본체 + 별도 무기 대각 4방향 장착 검수판 (FR · FL · BL · BR)", fill=(242, 212, 130, 255), font=f_hdr)
+    dr.text((16, 14), "ASTELLA · 세피리아 본체-무기 분리 대비 강화 대각 4방향 장착 검수판 (FR · FL · BL · BR)", fill=(242, 212, 130, 255), font=f_hdr)
     for idx, item in enumerate(built):
         col, row = idx // 6, idx % 6
         x0 = 14 + col * (cw + 12)
         y0 = 56 + row * (ch + 8)
         dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=8, fill=(32, 40, 36, 255), outline=(74, 98, 74, 255))
-        dr.text((x0 + 10, y0 + 24), f"{item['num']} {item['ko']}", fill=(246, 242, 232, 255), font=f_sub)
-        dr.text((x0 + 10, y0 + 48), item["w_ko"][:12], fill=(236, 206, 128, 255), font=f_sub)
+        dr.text((x0 + 10, y0 + 24), f"{item['num']} {item['ko']}", fill=(246, 242, 232, 255), font=f_name)
+        dr.text((x0 + 10, y0 + 50), item["w_ko"][:18], fill=(236, 206, 128, 255), font=f_sub)
         for ci, (dk, dko) in enumerate(dirs):
-            sx = x0 + 114 + ci * 88
-            dr.rounded_rectangle([sx, y0 + 8, sx + 84, y0 + 96], radius=6, fill=(96, 74, 48, 255), outline=(126, 100, 68, 255))
-            dr.ellipse([sx + 27, y0 + 78, sx + 57, y0 + 84], fill=(72, 52, 34, 255))
-            sp = item["_eq_idle_all"][dk][0].resize((80, 80), Image.Resampling.NEAREST)
-            img.alpha_composite(sp, (sx + 2, y0 + 14))
-            dr.text((sx + 4, y0 + 10), dko, fill=(242, 228, 198, 255), font=f_sub)
+            sx = x0 + 150 + ci * 96
+            dr.rounded_rectangle([sx, y0 + 8, sx + 92, y0 + 104], radius=6, fill=(96, 74, 48, 255), outline=(126, 100, 68, 255))
+            dr.ellipse([sx + 31, y0 + 83, sx + 61, y0 + 89], fill=(72, 52, 34, 255))
+            sp = item["_eq_idle_all"][dk][0].resize((EQ_SIZE * 2, EQ_SIZE * 2), Image.Resampling.NEAREST)
+            img.alpha_composite(sp, (sx + 2, y0 + 16))
+            dr.text((sx + 5, y0 + 10), dko, fill=(242, 228, 198, 255), font=f_sub)
     out_p = WEAP_ROOT / "Preview-Sephiria12-Equipped-4Dir.png"
     img.convert("RGB").save(out_p)
     print("Saved 4-dir equipped audit:", out_p)
 
 
+def build_equipped_village_diorama(built: list[dict]):
+    """Build cozy Sephiria-palette in-world diorama PNG (4x) to directly verify character-vs-weapon readability on grass & dirt!"""
+    sw, sh = 216, 112
+    bg = np.zeros((sh, sw, 4), dtype=np.uint8)
+    GRASS_D, GRASS_M = (74, 108, 66, 255), (94, 132, 78, 255)
+    DIRT_M, DIRT_D, DIRT_L = (124, 90, 56, 255), (104, 74, 46, 255), (140, 104, 68, 255)
+    STONE_L, STONE_D, STONE_O = (146, 152, 162, 255), (112, 118, 130, 255), (76, 82, 94, 255)
+    bg[:, :] = GRASS_D
+    rng = np.random.default_rng(77)
+    for _ in range(220):
+        bg[int(rng.integers(0, sh)), int(rng.integers(0, sw))] = GRASS_M
+    for y in range(26, 86):
+        for x in range(10, sw - 10):
+            if (x < 18 or x > sw - 18) and (y < 32 or y > 80):
+                continue
+            bg[y, x] = DIRT_M
+    for x in range(12, sw - 12, 3):
+        dy = int((x * 7) % 3)
+        bg[25:27 + dy, x:x + 2] = GRASS_M
+        bg[84 - dy:87, x:x + 2] = GRASS_M
+    for pcx in (38, 86, 134, 182):
+        pcy = 58
+        for yy in range(pcy - 7, pcy + 8):
+            for xx in range(pcx - 8, pcx + 9):
+                d2 = ((xx - pcx) / 8.0) ** 2 + ((yy - pcy) / 6.0) ** 2
+                if d2 <= 1.0:
+                    bg[yy, xx] = STONE_L if d2 < 0.72 else STONE_D
+                    if d2 < 0.14:
+                        bg[yy, xx] = STONE_O
+    for fx, fy in [(10, 12), (20, 8), (196, 10), (204, 18), (16, 98), (198, 96)]:
+        bg[fy, fx] = GOLD
+        for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            bg[fy + dy, fx + dx] = IVORY
+
+    by_slug = {b["slug"]: b for b in built}
+    placements = [
+        ("05_bard",           28, 36, "front_right"),
+        ("06_alchemist",      74, 36, "front_right"),
+        ("07_dual_blade",    122, 36, "front_left"),
+        ("08_dragon_lancer", 174, 36, "front_left"),
+        ("01_guardian",       38, 58, "front_right"),
+        ("02_lance_knight",   86, 58, "front_right"),
+        ("03_hammer_knight", 134, 58, "front_left"),
+        ("04_chronomancer",  182, 58, "front_left"),
+        ("09_forest_archer",  36, 82, "front_right"),
+        ("10_machinist",      84, 82, "front_right"),
+        ("11_nebula_mage",   134, 82, "front_left"),
+        ("12_causality_mage",184, 82, "front_left"),
+    ]
+    frame = Image.fromarray(bg, "RGBA")
+    dr = ImageDraw.Draw(frame)
+    for slug, cx, cy, dk in sorted(placements, key=lambda t: t[2]):
+        sh_col = (84, 88, 98, 255) if cy == 58 else (88, 62, 38, 255)
+        dr.ellipse([cx - 5, cy - 1, cx + 5, cy + 1], fill=sh_col)
+        sp = by_slug[slug]["_eq_idle_all"][dk][0]
+        frame.alpha_composite(sp, (cx - EQ_SIZE // 2, cy - 35))
+
+    out_p = WEAP_ROOT / "Preview-Sephiria12-Equipped-Diorama.png"
+    frame.resize((sw * 4, sh * 4), Image.Resampling.NEAREST).convert("RGB").save(out_p)
+    print("Saved Sephiria equipped in-world diorama:", out_p)
+
+
 def build_equipped_walk_gif(built: list[dict]):
     """Build animated GIF showing all 12 unarmed characters walking with their separate weapons attached."""
     cols, rows = 4, 3
-    cw, ch = 160, 174
+    cw, ch = 166, 178
     W = 24 + cols * cw + (cols - 1) * 10
     H = 68 + rows * (ch + 10) + 14
     f_hdr = load_font(20, bold=True)
@@ -847,18 +1029,18 @@ def build_equipped_walk_gif(built: list[dict]):
         canvas = Image.new("RGBA", (W, H), (22, 28, 26, 255))
         dr = ImageDraw.Draw(canvas)
         dr.text((16, 14), "ASTELLA · 세피리아 본체 + 별도 무기 결합 걷기 미리보기 (4F · 8fps)", fill=(242, 212, 130, 255), font=f_hdr)
-        dr.text((16, 42), "비무장 24×24 본체 + 별도 무기 스프라이트 실시간 레이어 결합", fill=(164, 198, 162, 255), font=f_sub)
+        dr.text((16, 42), "차분한 본체 대비 + 사선/허공 돌출 무기 스프라이트 실시간 결합", fill=(164, 198, 162, 255), font=f_sub)
         for idx, item in enumerate(built):
             c, r = idx % cols, idx // cols
             x0 = 12 + c * (cw + 10)
             y0 = 66 + r * (ch + 10)
             dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=9, fill=(32, 40, 36, 255), outline=(74, 98, 74, 255))
-            dr.rounded_rectangle([x0 + 8, y0 + 8, x0 + cw - 8, y0 + 128], radius=7, fill=(104, 78, 50, 255))
-            dr.ellipse([x0 + 56, y0 + 105, x0 + 104, y0 + 113], fill=(76, 56, 36, 255))
-            eq_f = item["_eq_walk"][fi].resize((120, 120), Image.Resampling.NEAREST)
-            canvas.alpha_composite(eq_f, (x0 + 20, y0 + 8))
-            dr.text((x0 + 12, y0 + 134), f"{item['num']} {item['ko']}", fill=(246, 242, 232, 255), font=f_name)
-            dr.text((x0 + 12, y0 + 153), item["w_ko"][:16], fill=(236, 206, 128, 255), font=f_sub)
+            dr.rounded_rectangle([x0 + 8, y0 + 8, x0 + cw - 8, y0 + 132], radius=7, fill=(104, 78, 50, 255))
+            dr.ellipse([x0 + 59, y0 + 109, x0 + 107, y0 + 117], fill=(76, 56, 36, 255))
+            eq_f = item["_eq_walk"][fi].resize((EQ_SIZE * 3, EQ_SIZE * 3), Image.Resampling.NEAREST)
+            canvas.alpha_composite(eq_f, (x0 + (cw - eq_f.width) // 2, y0 + 4))
+            dr.text((x0 + 12, y0 + 138), f"{item['num']} {item['ko']}", fill=(246, 242, 232, 255), font=f_name)
+            dr.text((x0 + 12, y0 + 157), item["w_ko"][:16], fill=(236, 206, 128, 255), font=f_sub)
         gframes.append(canvas.convert("P", palette=Image.Palette.ADAPTIVE, colors=192))
 
     out_gif = WEAP_ROOT / "Preview-Sephiria12-Equipped-Walk.gif"
@@ -1060,7 +1242,7 @@ for (const ch of ROSTER) {{
 }}
 
 function refreshCards() {{
-  const px = equipped ? Math.min(40 * zoom, 98) : 24 * zoom;
+  const px = equipped ? Math.min({EQ_SIZE} * zoom, 100) : 24 * zoom;
   for (const item of domImgs) {{
     item.el.width = px;
     item.el.height = px;
@@ -1126,7 +1308,7 @@ function drawDiorama() {{
     ctx.beginPath(); ctx.ellipse(Math.round(o.cx)*S, Math.round(o.cy)*S, 5*S, 1.5*S, 0, 0, Math.PI*2); ctx.fill();
     const im = imgCache[o.slug][key][o.dk][o.fi];
     if (im.complete) {{
-      if (equipped) ctx.drawImage(im, Math.round(o.cx - 20)*S, Math.round(o.cy - 33)*S, 40*S, 40*S);
+      if (equipped) ctx.drawImage(im, Math.round(o.cx - {EQ_SIZE // 2})*S, Math.round(o.cy - 35)*S, {EQ_SIZE}*S, {EQ_SIZE}*S);
       else ctx.drawImage(im, Math.round(o.cx - 12)*S, Math.round(o.cy - 21)*S, 24*S, 24*S);
     }}
   }}
@@ -1278,9 +1460,10 @@ def main():
     (WEAP_ROOT / "weapons_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     build_weapons_catalog(built)
     build_equipped_4dir_audit(built)
+    build_equipped_village_diorama(built)
     build_equipped_walk_gif(built)
     update_sephiria_viewer_with_weapons(built)
-    print("ALL 12 POLISHED SEPHIRIA WEAPONS BUILT & EQUIPPED SUCCESSFULLY!")
+    print("ALL 12 SEPHIRIA HIGH-SEPARATION WEAPONS BUILT & EQUIPPED SUCCESSFULLY!")
 
 
 if __name__ == "__main__":

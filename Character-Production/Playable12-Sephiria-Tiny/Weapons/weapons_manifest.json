@@ -78,7 +78,7 @@
     "num": "04",
     "slug": "04_chronomancer",
     "ko": "시간술사",
-    "w_ko": "황금 회중시계 & 천체 시계 마법진",
+    "w_ko": "황금 회중시계 & 천체 마법진",
     "w_en": "Ornate Pocket Watch & Celestial Clock",
     "nativeSize": [
       24,
@@ -86,7 +86,7 @@
     ],
     "colors": 12,
     "hasOffhand": true,
-    "offInFrontOnFrontView": true,
+    "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
@@ -127,7 +127,7 @@
     "num": "06",
     "slug": "06_alchemist",
     "ko": "연금술사",
-    "w_ko": "연금술 플라스크 & 포션 바이알",
+    "w_ko": "연금술 플라스크 & 포션",
     "w_en": "Alchemy Flask & Potion Vials",
     "nativeSize": [
       24,
@@ -153,7 +153,7 @@
     "num": "07",
     "slug": "07_dual_blade",
     "ko": "쌍검 암살자",
-    "w_ko": "자수정 나비 쌍검 (교차 파지)",
+    "w_ko": "자수정 나비 쌍검 (교차)",
     "w_en": "Amethyst Butterfly Twin Blades",
     "nativeSize": [
       24,
@@ -179,7 +179,7 @@
     "num": "08",
     "slug": "08_dragon_lancer",
     "ko": "용창사",
-    "w_ko": "장대 백익 용창 (32px 롱스피어)",
+    "w_ko": "장대 백익 용창 (사선 파지)",
     "w_en": "Long White-Wing Dragon Spear",
     "nativeSize": [
       20,
@@ -188,7 +188,7 @@
     "colors": 12,
     "hasOffhand": false,
     "offInFrontOnFrontView": false,
-    "mainBehindOnFrontView": false,
+    "mainBehindOnFrontView": true,
     "gripPivot": [
       10,
       20
@@ -225,7 +225,7 @@
     "num": "10",
     "slug": "10_machinist",
     "ko": "기공사",
-    "w_ko": "마도 핸드캐논 (단일 총기)",
+    "w_ko": "마도 핸드캐논",
     "w_en": "Magitech Hand Cannon",
     "nativeSize": [
       24,
@@ -271,7 +271,7 @@
     "num": "12",
     "slug": "12_causality_mage",
     "ko": "인과술사",
-    "w_ko": "대형 인과의 황금 시계 고리",
+    "w_ko": "대형 인과의 시계 고리",
     "w_en": "Grand Causality Time Rings",
     "nativeSize": [
       24,
