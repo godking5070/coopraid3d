@@ -41,7 +41,11 @@
   },
   "idleFps": 7.0,
   "idleFrameCount": 6,
+  "walkFps": 9.0,
+  "walkFrameCount": 6,
   "sheet4Dir": "08_dragon_lancer/Native-80px/08_dragon_lancer_4Dir_Sheet.png",
   "idleSheet": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_6F_Sheet.png",
-  "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif"
+  "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif",
+  "walkSheet": "08_dragon_lancer/Walk-6F/08_dragon_lancer_Walk_6F_Sheet.png",
+  "walkGif2x": "08_dragon_lancer/Walk-6F/08_dragon_lancer_Walk_2x.gif"
 }

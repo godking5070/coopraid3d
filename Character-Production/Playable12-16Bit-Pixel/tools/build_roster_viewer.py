@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
-from pixel_pipeline import ROOT, NATIVE, DIRS, STYLE3_FPS, load_font, draw_shadow_ellipse
+from pixel_pipeline import ROOT, NATIVE, DIRS, STYLE3_FPS, WALK_FPS, load_font, draw_shadow_ellipse
 
 
 def png_data_uri(path: Path) -> str:
@@ -74,6 +74,79 @@ def build_live_12char_gif(infos: list[dict], out_path: Path):
     print("Saved live 12-char GIF:", out_path)
 
 
+def build_walk_12char_gif_and_strip(infos: list[dict], out_gif: Path, out_strip: Path):
+    """4x3 grid live animated WALK GIF (6F 9.0fps) + 6-frame South/East walk QA strip."""
+    cols, rows = 4, 3
+    cell_w, cell_h = 224, 232
+    mx, my, gap = 24, 96, 14
+    W = mx * 2 + cols * cell_w + (cols - 1) * gap
+    H = my + rows * cell_h + (rows - 1) * gap + 24
+
+    f_title = load_font(28, bold=True)
+    f_sub = load_font(15, bold=False)
+    f_name = load_font(16, bold=True)
+    f_role = load_font(12, bold=False)
+
+    frames_by_char = []
+    for info in infos:
+        slug = info["slug"]
+        fdir = ROOT / slug / "Walk-6F" / "Frames-80px"
+        frames_by_char.append([
+            Image.open(fdir / f"{slug}_walk_east_f{fi:02d}.png").convert("RGBA").resize((160, 160), Image.Resampling.NEAREST)
+            for fi in range(6)
+        ])
+
+    gif_frames = []
+    for fi in range(6):
+        canvas = Image.new("RGBA", (W, H), (14, 18, 30, 255))
+        draw = ImageDraw.Draw(canvas)
+        draw.text((mx, 20), "ASTELLA · 플레이어블 12캐릭터 클래식 16비트 걷기 애니메이션 (6F · 9.0fps)", fill=(244, 224, 168, 255), font=f_title)
+        draw.text((mx, 58), "네이티브 80×80 RGBA · 4방향(S/E/N/W) 걷기 사이클 · 발 피벗 y=74 통일 · 좌우 교차 보행", fill=(158, 178, 212, 255), font=f_sub)
+        for ci, info in enumerate(infos):
+            col, row = ci % cols, ci // cols
+            x0 = mx + col * (cell_w + gap)
+            y0 = my + row * (cell_h + gap)
+            draw.rounded_rectangle([x0, y0, x0 + cell_w, y0 + cell_h], radius=14, fill=(24, 30, 48, 255), outline=(74, 96, 142, 255), width=2)
+            draw.rounded_rectangle([x0 + 10, y0 + 10, x0 + cell_w - 10, y0 + 180], radius=10, fill=(32, 40, 62, 255), outline=(52, 66, 98, 255), width=1)
+            cx = x0 + cell_w // 2
+            draw_shadow_ellipse(canvas, cx, y0 + 164, 34, 9, opacity=145)
+            canvas.alpha_composite(frames_by_char[ci][fi], (cx - 80, y0 + 14))
+            draw.text((x0 + 14, y0 + 186), f"{info['num']} {info['ko']}", fill=(246, 242, 232, 255), font=f_name)
+            draw.text((x0 + 14, y0 + 208), f"{info['role']} · 걷기 6F", fill=(148, 190, 245, 255), font=f_role)
+        gif_frames.append(canvas.convert("P", palette=Image.Palette.ADAPTIVE, colors=240))
+
+    gif_frames[0].save(
+        out_gif,
+        save_all=True,
+        append_images=gif_frames[1:],
+        duration=int(round(1000 / WALK_FPS)),
+        loop=0,
+        optimize=True,
+    )
+    print("Saved live 12-char WALK GIF:", out_gif)
+
+    # Compact visual QA strip showing 01, 03, 04, 08, 11, 12 across SOUTH F0..F5 and EAST F0..F5
+    sample_slugs = ["01_guardian", "03_hammer_knight", "04_chronomancer", "08_dragon_lancer", "11_nebula_mage", "12_causality_mage"]
+    sw = 180 + 12 * 86 + 24
+    sh = 56 + len(sample_slugs) * 96 + 16
+    strip = Image.new("RGBA", (sw, sh), (14, 18, 30, 255))
+    dr = ImageDraw.Draw(strip)
+    dr.text((16, 14), "80×80 WALK 6F AUDIT STRIP · SOUTH F0~F5 | EAST F0~F5 (1x Native 80px)", fill=(244, 224, 168, 255), font=f_name)
+    for ri, slug in enumerate(sample_slugs):
+        y0 = 56 + ri * 96
+        dr.rounded_rectangle([12, y0, sw - 12, y0 + 88], radius=8, fill=(24, 30, 48, 255), outline=(66, 86, 128, 255))
+        dr.text((22, y0 + 34), slug, fill=(238, 242, 252, 255), font=f_role)
+        fdir = ROOT / slug / "Walk-6F" / "Frames-80px"
+        for k, (dk, fi) in enumerate([(d, f) for d in ("south", "east") for f in range(6)]):
+            x0 = 176 + k * 86 + (8 if k >= 6 else 0)
+            dr.rounded_rectangle([x0, y0 + 4, x0 + 82, y0 + 84], radius=5, fill=(32, 40, 62, 255))
+            dr.line([(x0 + 2, y0 + 4 + 74), (x0 + 80, y0 + 4 + 74)], fill=(255, 200, 92, 110), width=1)
+            sp = Image.open(fdir / f"{slug}_walk_{dk}_f{fi:02d}.png").convert("RGBA")
+            strip.alpha_composite(sp, (x0 + 1, y0 + 4))
+    strip.convert("RGB").save(out_strip)
+    print("Saved 80px walk audit strip:", out_strip)
+
+
 def build_showcase_sheet(infos: list[dict], out_path: Path):
     """High-res 2-column x 6-row static showcase PNG displaying ALL 12 characters x 4 directions (48 sprites)."""
     col_w = 180 + 4 * 172 + 24  # 892
@@ -127,9 +200,12 @@ def build_html_viewer(infos: list[dict], out_paths: list[Path]):
     for info in infos:
         slug = info["slug"]
         fdir = ROOT / slug / "Idle-Style3-6F" / "Frames-80px"
+        wdir = ROOT / slug / "Walk-6F" / "Frames-80px"
         frames_map = {}
+        walk_map = {}
         for dk, _ in DIRS:
             frames_map[dk] = [png_data_uri(fdir / f"{slug}_idle3_{dk}_f{fi:02d}.png") for fi in range(6)]
+            walk_map[dk] = [png_data_uri(wdir / f"{slug}_walk_{dk}_f{fi:02d}.png") for fi in range(6)]
         role_group = (
             "tank" if info["role"] == "탱커"
             else "healer" if "힐러" in info["role"]
@@ -145,8 +221,10 @@ def build_html_viewer(infos: list[dict], out_paths: list[Path]):
             "roleGroup": role_group,
             "colors": info["sharedColors"],
             "fps": info["idleFps"],
+            "walkFps": info.get("walkFps", WALK_FPS),
             "frameCount": info["idleFrameCount"],
             "frames": frames_map,
+            "walkFrames": walk_map,
         })
 
     data_json = json.dumps(payload, ensure_ascii=False)
@@ -213,11 +291,16 @@ def build_html_viewer(infos: list[dict], out_paths: list[Path]):
 </head>
 <body>
 <header>
-  <h1>ASTELLA · 플레이어블 12캐릭터 클래식 16비트 도트 &amp; 대기 애니메이션</h1>
-  <div class="sub">확정 스타일 3 (전투 경계 호흡 6F · 7.0fps) · 네이티브 80×80 RGBA · 발 피벗 y=74px 통일 · 4방향(S/E/N/W) 전체 내장</div>
+  <h1>ASTELLA · 플레이어블 12캐릭터 클래식 16비트 도트 (대기 + 걷기)</h1>
+  <div class="sub">스타일 3 대기 호흡(6F·7.0fps) + 4방향 걷기(6F·9.0fps) · 네이티브 80×80 RGBA · 발 피벗 y=74px 통일</div>
 </header>
 
 <div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">동작</span>
+    <button class="active" data-anim="walk">🚶 걷기 (6F)</button>
+    <button data-anim="idle">🧍 대기 (6F)</button>
+  </div>
   <div class="ctrl-group">
     <span class="ctrl-label">보기</span>
     <button class="active" data-view="grid">12명 한눈에</button>
@@ -280,6 +363,7 @@ const DIRS = [
 ];
 const DIR_ORDER = ['south', 'east', 'north', 'west'];
 
+let animMode = 'walk'; // 'walk' | 'idle'
 let viewMode = 'grid'; // 'grid' (12 cards) | 'all4' (each char 4 dirs row)
 let dirMode = 'south'; // 'south'|'east'|'north'|'west'|'spin'
 let roleFilter = 'all';
@@ -291,6 +375,10 @@ let showShadow = true;
 
 let frameIdx = 0, frameAcc = 0;
 let spinIdx = 0, spinAcc = 0;
+
+function activeFrames(c, dk) {{
+  return animMode === 'walk' ? c.walkFrames[dk] : c.frames[dk];
+}}
 
 function activeDirKey() {{
   return dirMode === 'spin' ? DIR_ORDER[spinIdx] : dirMode;
@@ -326,7 +414,7 @@ function renderDOM() {{
               <span class="dir-lbl">${{dl}}</span>
               <div class="sprite-wrap" style="width:${{px}}px;height:${{px}}px;">
                 <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
-                <img class="px" id="img-${{c.slug}}-${{dk}}" src="${{c.frames[dk][frameIdx]}}" width="${{px}}" height="${{px}}" alt="${{c.ko}} ${{dl}}" />
+                <img class="px" id="img-${{c.slug}}-${{dk}}" src="${{activeFrames(c, dk)[frameIdx]}}" width="${{px}}" height="${{px}}" alt="${{c.ko}} ${{dl}}" />
               </div>
             </div>
           `).join('')}}
@@ -351,7 +439,7 @@ function renderDOM() {{
             <span class="dir-lbl" id="lbl-${{c.slug}}">${{dl}}</span>
             <div class="sprite-wrap" style="width:${{px}}px;height:${{px}}px;">
               <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
-              <img class="px" id="img-${{c.slug}}" src="${{c.frames[dk][frameIdx]}}" width="${{px}}" height="${{px}}" alt="${{c.ko}}" />
+              <img class="px" id="img-${{c.slug}}" src="${{activeFrames(c, dk)[frameIdx]}}" width="${{px}}" height="${{px}}" alt="${{c.ko}}" />
             </div>
           </div>
         </div>
@@ -368,7 +456,7 @@ function updateImages() {{
     list.forEach(c => {{
       DIRS.forEach(([dk]) => {{
         const img = document.getElementById(`img-${{c.slug}}-${{dk}}`);
-        if (img) img.src = c.frames[dk][frameIdx];
+        if (img) img.src = activeFrames(c, dk)[frameIdx];
       }});
     }});
   }} else {{
@@ -376,7 +464,7 @@ function updateImages() {{
     const dl = dirLabel(dk);
     list.forEach(c => {{
       const img = document.getElementById(`img-${{c.slug}}`);
-      if (img) img.src = c.frames[dk][frameIdx];
+      if (img) img.src = activeFrames(c, dk)[frameIdx];
       const lbl = document.getElementById(`lbl-${{c.slug}}`);
       if (lbl) lbl.textContent = dl;
     }});
@@ -389,7 +477,8 @@ function loop(ts) {{
   lastTs = ts;
   if (playing) {{
     let changed = false;
-    const stepDur = 1.0 / (7.0 * speed);
+    const baseFps = animMode === 'walk' ? 9.0 : 7.0;
+    const stepDur = 1.0 / (baseFps * speed);
     frameAcc += dt;
     while (frameAcc >= stepDur) {{
       frameAcc -= stepDur;
@@ -409,6 +498,10 @@ function loop(ts) {{
   requestAnimationFrame(loop);
 }}
 
+document.querySelectorAll('[data-anim]').forEach(b => b.addEventListener('click', () => {{
+  document.querySelectorAll('[data-anim]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); animMode = b.dataset.anim; frameIdx = 0; updateImages();
+}}));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {{
   document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
   b.classList.add('active'); viewMode = b.dataset.view; renderDOM(); updateImages();
@@ -466,9 +559,14 @@ requestAnimationFrame(loop);
 def main():
     infos = json.loads((ROOT / "roster_manifest.json").read_text(encoding="utf-8"))
     build_live_12char_gif(infos, ROOT / "Preview-Playable12-Idle-Live.gif")
+    build_walk_12char_gif_and_strip(
+        infos,
+        ROOT / "Preview-Playable12-Walk-Live.gif",
+        ROOT / "Preview-Playable12-Walk-Strip.png",
+    )
     build_showcase_sheet(infos, ROOT / "Preview-Playable12-All4Dir-Sheet.png")
     build_html_viewer(infos, [ROOT / "roster-12chars.html", ROOT / "index.html"])
-    print("DONE building unified 12-character showcase!")
+    print("DONE building unified 12-character showcase (Idle + Walk)!")
 
 
 if __name__ == "__main__":

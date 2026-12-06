@@ -26,6 +26,7 @@ OUT_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
 NATIVE = 24
 FOOT_Y = 21  # Ground baseline inside 24x24 canvas (Unity pivot = 0.5, 0.125)
 IDLE_FPS = 6.0
+WALK_FPS = 8.0
 
 # Exact user-requested order: 정면오른쪽, 정면왼쪽, 후면왼쪽, 후면오른쪽
 DIRS = [
@@ -175,11 +176,17 @@ def apply_sephiria_outline(buf: np.ndarray) -> np.ndarray:
     return out
 
 
-def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: int = 0, weap_dy: int = 0) -> np.ndarray:
+def draw_facing_right_34(
+    meta: dict,
+    is_back: bool,
+    head_dy: int = 0,
+    body_dy: int = 0,
+    weap_dy: int = 0,
+    walk_step: int | None = None,
+) -> np.ndarray:
     """
     Draw canonical 3/4 diagonal sprite facing RIGHT (`front_right` if not is_back, `back_right` if is_back).
-    `front_left` and `back_left` are produced by crisp horizontal mirroring of this exact 3/4 rig,
-    guaranteeing 100% left-right symmetry and authentic Sephiria diagonal charm!
+    Supports both Idle (walk_step=None) and 4-frame snappy Sephiria Walk Cycle (walk_step=0..3).
     """
     buf = np.zeros((NATIVE, NATIVE, 4), dtype=np.uint8)
     hair = meta["hair"]
@@ -193,6 +200,23 @@ def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: i
     wp = meta["weapon"]
     hs = meta["hair_style"]
 
+    weap_dx = 0
+    hair_trail = 0
+    if walk_step is not None:
+        # 4F snappy Sephiria walk cycle:
+        # 0: Contact A (right foot forward, left lifted back)
+        # 1: Passing Hop A (body+head bounce -1px, feet tucked)
+        # 2: Contact B (left foot forward, right lifted back)
+        # 3: Passing Hop B (body+head bounce -1px, feet tucked)
+        if walk_step == 0:
+            head_dy, body_dy, weap_dy, weap_dx, hair_trail = 0, 0, 0, 1, 1
+        elif walk_step == 1:
+            head_dy, body_dy, weap_dy, weap_dx, hair_trail = -1, -1, -1, 0, 0
+        elif walk_step == 2:
+            head_dy, body_dy, weap_dy, weap_dx, hair_trail = 0, 0, 0, -1, 1
+        elif walk_step == 3:
+            head_dy, body_dy, weap_dy, weap_dx, hair_trail = -1, -1, -1, 0, 0
+
     hy = 7 + head_dy   # Head top fill (y=7..13, 7px tall)
     by = 14 + body_dy  # Compact torso fill (y=14..18, 5px tall)
     fy = 19            # Feet fill (y=19..20 -> outline bottom y=21!)
@@ -201,37 +225,54 @@ def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: i
     # 1. BACK LAYER (Halo, Veil, Trailing Back-Left Hair / Cape)
     # ------------------------------------------------------------------
     if hg == "halo_bun":
-        # Iconic diagonal golden halo arc floating cleanly behind back-left & upper crown
         for hx, hy0 in [(5, hy), (5, hy - 1), (6, hy - 2), (7, hy - 3), (8, hy - 3), (9, hy - 3), (10, hy - 3), (15, hy - 2), (16, hy - 1), (6, hy + 1)]:
             put(buf, hx, hy0, GOLD)
         put(buf, 8, hy - 3, (172, 126, 232, 255))
 
     if hg == "star_cap":
-        # Flowing sheer lavender veil trailing back-left in 3/4 angle!
-        rect(buf, 5, hy + 1, 10, hy + 7, cape)
-        put(buf, 4, hy + 3, cape)
-        put(buf, 4, hy + 4, cape)
+        rect(buf, 5 - hair_trail, hy + 1, 10, hy + 7, cape)
+        put(buf, 4 - hair_trail, hy + 3, cape)
+        put(buf, 4 - hair_trail, hy + 4, cape)
         put(buf, 16, hy + 2, cape)
         put(buf, 16, hy + 3, cape)
 
-    # Trailing long hair / cape on back-left (x=6..9) to sell the 3/4 rightward turn!
     if hs == "long":
-        rect(buf, 6, hy + 4, 9, by + 4, hair_s)
-        put(buf, 6, by + 2, hair)
-        put(buf, 7, by + 3, hair)
+        rect(buf, 6 - hair_trail, hy + 4, 9, by + 4, hair_s)
+        put(buf, 6 - hair_trail, by + 2, hair)
+        put(buf, 7 - hair_trail, by + 3, hair)
     if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer"):
-        rect(buf, 6, by + 1, 9, by + 5, cape)
-        put(buf, 6, by + 4, trim)
-        put(buf, 7, by + 4, trim)
+        rect(buf, 6 - hair_trail, by + 1, 9, by + 5, cape)
+        put(buf, 6 - hair_trail, by + 4, trim)
+        put(buf, 7 - hair_trail, by + 4, trim)
 
     # ------------------------------------------------------------------
-    # 2. FEET (Stepped slightly right for natural 3/4 diagonal stance!)
+    # 2. FEET (Idle planted OR crisp 4-frame alternating walk stride!)
     # ------------------------------------------------------------------
-    # Back-left foot (x=9..10) & front-right foot (x=13..14)
-    rect(buf, 9, fy, 11, fy + 2, BOOT_W)
-    rect(buf, 13, fy, 15, fy + 2, BOOT_W)
-    put(buf, 9, fy, BOOT_D)
-    put(buf, 13, fy, BOOT_D)
+    if walk_step is None:
+        rect(buf, 9, fy, 11, fy + 2, BOOT_W)
+        rect(buf, 13, fy, 15, fy + 2, BOOT_W)
+        put(buf, 9, fy, BOOT_D)
+        put(buf, 13, fy, BOOT_D)
+    elif walk_step == 0:
+        # Left foot lifted trailing back; right foot planted forward!
+        rect(buf, 8, fy - 1, 10, fy + 1, BOOT_D)
+        put(buf, 8, fy, BOOT_W)
+        rect(buf, 14, fy, 16, fy + 2, BOOT_W)
+        put(buf, 14, fy, BOOT_D)
+    elif walk_step == 1:
+        # Bouncy passing hop (feet neatly tucked near center!)
+        rect(buf, 10, fy - 1, 12, fy + 1, BOOT_W)
+        rect(buf, 12, fy, 14, fy + 1, BOOT_D)
+    elif walk_step == 2:
+        # Left foot planted forward-mid; right foot lifted back/mid!
+        rect(buf, 9, fy, 11, fy + 2, BOOT_W)
+        put(buf, 9, fy, BOOT_D)
+        rect(buf, 14, fy - 1, 16, fy + 1, BOOT_D)
+        put(buf, 15, fy, BOOT_W)
+    elif walk_step == 3:
+        # Bouncy passing hop B
+        rect(buf, 10, fy, 12, fy + 1, BOOT_D)
+        rect(buf, 12, fy - 1, 14, fy + 1, BOOT_W)
 
     # ------------------------------------------------------------------
     # 3. COMPACT 3/4 BODY / ARMOR / DRESS (x=8..16, y=by..by+5)
@@ -396,17 +437,16 @@ def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: i
     # ------------------------------------------------------------------
     wy = by + weap_dy
     if wp == "sword_shield":
+        sx = 16 + (1 if weap_dx > 0 else 0)
         if not is_back:
-            # Sword pointing cleanly forward-right + kite shield angled on left/front!
-            rect(buf, 16, wy + 2, 21, wy + 3, IRON)
-            put(buf, 20, wy + 2, WHITE)
-            put(buf, 16, wy + 1, GOLD); put(buf, 16, wy + 3, GOLD)
+            rect(buf, sx, wy + 2, min(22, sx + 5), wy + 3, IRON)
+            put(buf, min(21, sx + 4), wy + 2, WHITE)
+            put(buf, sx, wy + 1, GOLD); put(buf, sx, wy + 3, GOLD)
             rect(buf, 6, wy + 1, 9, wy + 5, (42, 56, 104, 255))
             put(buf, 7, wy + 2, GOLD); put(buf, 7, wy + 3, GOLD)
         else:
-            # Sword peeking forward-right, shield angled on back-left
-            rect(buf, 16, wy + 1, 20, wy + 2, IRON); put(buf, 19, wy + 1, WHITE)
-            put(buf, 16, wy + 2, GOLD)
+            rect(buf, sx, wy + 1, min(21, sx + 4), wy + 2, IRON); put(buf, min(20, sx + 3), wy + 1, WHITE)
+            put(buf, sx, wy + 2, GOLD)
             rect(buf, 6, wy + 1, 9, wy + 5, (42, 56, 104, 255))
             put(buf, 7, wy + 2, GOLD)
 
@@ -421,15 +461,16 @@ def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: i
         put(buf, 7, wy + 2, GOLD)
 
     elif wp == "warhammer":
-        # Heavy white-navy-gold cross hammer resting solidly on ground forward-right!
+        # Heavy white-navy-gold cross hammer (lifts 1px cleanly on walk hops!)
         hx = 18
-        for yk in range(wy - 2, fy - 2):
+        hy_lift = weap_dy if walk_step is not None else 0
+        for yk in range(wy - 2, fy - 2 + hy_lift):
             put(buf, hx, yk, (42, 52, 86, 255))
         put(buf, hx, wy - 2, GOLD)
-        rect(buf, hx - 2, fy - 2, hx + 3, fy + 2, WHITE)
-        rect(buf, hx - 2, fy - 2, hx - 1, fy + 2, GOLD)
-        rect(buf, hx + 2, fy - 2, hx + 3, fy + 2, GOLD)
-        put(buf, hx, fy, GOLD)
+        rect(buf, hx - 2, fy - 2 + hy_lift, hx + 3, fy + 2 + hy_lift, WHITE)
+        rect(buf, hx - 2, fy - 2 + hy_lift, hx - 1, fy + 2 + hy_lift, GOLD)
+        rect(buf, hx + 2, fy - 2 + hy_lift, hx + 3, fy + 2 + hy_lift, GOLD)
+        put(buf, hx, fy + hy_lift, GOLD)
 
     elif wp == "watch_dial":
         # Floating glowing cyan clock orb forward-right & golden pocket watch back-left!
@@ -496,16 +537,23 @@ def draw_facing_right_34(meta: dict, is_back: bool, head_dy: int = 0, body_dy: i
     return apply_sephiria_outline(buf)
 
 
-def draw_character_dir(meta: dict, dk: str, head_dy: int = 0, body_dy: int = 0, weap_dy: int = 0) -> Image.Image:
+def draw_character_dir(
+    meta: dict,
+    dk: str,
+    head_dy: int = 0,
+    body_dy: int = 0,
+    weap_dy: int = 0,
+    walk_step: int | None = None,
+) -> Image.Image:
     """Render any of the 4 canonical Sephiria diagonal 3/4 directions (FR, FL, BL, BR)."""
     if dk == "front_right":
-        arr = draw_facing_right_34(meta, is_back=False, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy)
+        arr = draw_facing_right_34(meta, is_back=False, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy, walk_step=walk_step)
     elif dk == "front_left":
-        arr = draw_facing_right_34(meta, is_back=False, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy)[:, ::-1, :].copy()
+        arr = draw_facing_right_34(meta, is_back=False, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy, walk_step=walk_step)[:, ::-1, :].copy()
     elif dk == "back_right":
-        arr = draw_facing_right_34(meta, is_back=True, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy)
+        arr = draw_facing_right_34(meta, is_back=True, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy, walk_step=walk_step)
     elif dk == "back_left":
-        arr = draw_facing_right_34(meta, is_back=True, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy)[:, ::-1, :].copy()
+        arr = draw_facing_right_34(meta, is_back=True, head_dy=head_dy, body_dy=body_dy, weap_dy=weap_dy, walk_step=walk_step)[:, ::-1, :].copy()
     else:
         raise ValueError(f"Unknown direction: {dk}")
     return Image.fromarray(arr, "RGBA")
@@ -648,15 +696,124 @@ def png_b64(im: Image.Image) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def build_html_viewer(all_frames: dict[str, dict[str, list[Image.Image]]], infos: list[dict]):
-    """Build self-contained iPad-safe (width=920) Sephiria diagonal 4-dir tiny pixel viewer."""
+def build_walk_live_gif_and_strip(all_walk: dict[str, dict[str, list[Image.Image]]], infos: list[dict]):
+    """Build animated Sephiria village WALK diorama GIF (12 chars patrolling!) + 4-frame walk inspection strip."""
+    # 1. 4-frame walk strip for visual QA (all 12 chars x front_right F0..F3 + back_right F0..F3)
+    f_hdr = load_font(18, bold=True)
+    f_sub = load_font(12, bold=False)
+    cw, ch = 560, 74
+    W = 28 + 2 * cw + 12
+    H = 62 + 6 * (ch + 6) + 12
+    strip = Image.new("RGBA", (W, H), (22, 28, 26, 255))
+    dr = ImageDraw.Draw(strip)
+    dr.text((16, 12), "ASTELLA · 세피리아(Sephiria) 4프레임 걷기 애니메이션 검수판 (정면 오른쪽 F0~F3 | 후면 오른쪽 F0~F3)", fill=(242, 212, 130, 255), font=f_hdr)
+    for idx, info in enumerate(infos):
+        col, row = idx // 6, idx % 6
+        x0 = 16 + col * (cw + 12)
+        y0 = 54 + row * (ch + 6)
+        dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=8, fill=(32, 40, 36, 255), outline=(74, 96, 72, 255))
+        dr.text((x0 + 10, y0 + 16), f"{info['num']} {info['ko']}", fill=(246, 242, 232, 255), font=f_sub)
+        dr.text((x0 + 10, y0 + 36), "FR 0..3 | BR 0..3", fill=(166, 204, 162, 255), font=f_sub)
+        slug = info["slug"]
+        for k, (dk, fi) in enumerate([("front_right", 0), ("front_right", 1), ("front_right", 2), ("front_right", 3), ("back_right", 0), ("back_right", 1), ("back_right", 2), ("back_right", 3)]):
+            sx = x0 + 132 + k * 52 + (8 if k >= 4 else 0)
+            dr.rounded_rectangle([sx, y0 + 10, sx + 48, y0 + 64], radius=5, fill=(96, 74, 48, 255), outline=(124, 98, 66, 255))
+            dr.ellipse([sx + 13, y0 + 51, sx + 35, y0 + 56], fill=(74, 54, 34, 255))
+            strip.alpha_composite(all_walk[slug][dk][fi].resize((48, 48), Image.Resampling.NEAREST), (sx, y0 + 12))
+    out_strip = OUT_ROOT / "Preview-Sephiria12-Walk-Strip.png"
+    strip.convert("RGB").save(out_strip)
+    print("Saved Sephiria walk strip:", out_strip)
+
+    # 2. Live patrolling Sephiria village WALK GIF (24 frames = smooth loop around courtyard!)
+    sw, sh = 180, 96
+    bg = np.zeros((sh, sw, 4), dtype=np.uint8)
+    GRASS_D, GRASS_M = (74, 108, 66, 255), (94, 132, 78, 255)
+    DIRT_M, DIRT_D, DIRT_L = (124, 90, 56, 255), (104, 74, 46, 255), (140, 104, 68, 255)
+    STONE_L, STONE_D, STONE_O = (146, 152, 162, 255), (112, 118, 130, 255), (76, 82, 94, 255)
+    bg[:, :] = GRASS_D
+    rng = np.random.default_rng(42)
+    for _ in range(180):
+        bg[int(rng.integers(0, sh)), int(rng.integers(0, sw))] = GRASS_M
+    for y in range(24, 74):
+        for x in range(10, 170):
+            if (x < 18 or x > 162) and (y < 30 or y > 68):
+                continue
+            bg[y, x] = DIRT_M
+    for x in range(12, 168, 3):
+        dy = int((x * 7) % 3)
+        bg[23:25 + dy, x:x + 2] = GRASS_M
+        bg[72 - dy:75, x:x + 2] = GRASS_M
+    for px0, py0 in [(34, 42), (62, 62), (96, 36), (126, 64), (146, 40), (78, 50)]:
+        bg[py0:py0 + 2, px0:px0 + 3] = DIRT_D
+        bg[py0, px0] = DIRT_L
+    for fx, fy in [(8, 12), (16, 8), (22, 16), (156, 10), (166, 16), (14, 84), (26, 88), (154, 86), (168, 82)]:
+        bg[fy, fx] = GOLD
+        for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if 0 <= fx + dx < sw and 0 <= fy + dy < sh:
+                bg[fy + dy, fx + dx] = WHITE
+    for pcx in (34, 70, 106, 142):
+        pcy = 49
+        for yy in range(pcy - 6, pcy + 7):
+            for xx in range(pcx - 7, pcx + 8):
+                d2 = ((xx - pcx) / 7.2) ** 2 + ((yy - pcy) / 5.5) ** 2
+                if d2 <= 1.0:
+                    bg[yy, xx] = STONE_L if d2 < 0.72 else STONE_D
+                    if d2 < 0.14:
+                        bg[yy, xx] = STONE_O
+
+    # 12 characters patrolling small diamond loops (24 steps per full loop!)
+    homes = [
+        ("01_guardian",       34, 49), ("02_lance_knight",   70, 49),
+        ("03_hammer_knight", 106, 49), ("04_chronomancer",  142, 49),
+        ("05_bard",           24, 32), ("06_alchemist",      56, 32),
+        ("07_dual_blade",     90, 32), ("08_dragon_lancer", 124, 32),
+        ("09_forest_archer", 154, 32), ("10_machinist",      40, 67),
+        ("11_nebula_mage",    92, 67), ("12_causality_mage",142, 67),
+    ]
+    n_steps = 24
+    gframes = []
+    for t in range(n_steps):
+        frame = Image.fromarray(bg.copy(), "RGBA")
+        drf = ImageDraw.Draw(frame)
+        objs = []
+        for idx, (slug, hx, hy) in enumerate(homes):
+            ang = 2.0 * np.pi * ((t + idx * 2) % n_steps) / n_steps
+            ang_next = 2.0 * np.pi * ((t + 1 + idx * 2) % n_steps) / n_steps
+            rx, ry = 10.0, 4.0
+            cx = hx + rx * np.cos(ang)
+            cy = hy + ry * np.sin(ang)
+            vx = np.cos(ang_next) - np.cos(ang)
+            vy = np.sin(ang_next) - np.sin(ang)
+            if vy >= 0:
+                dk = "front_right" if vx >= 0 else "front_left"
+            else:
+                dk = "back_right" if vx >= 0 else "back_left"
+            objs.append((cy, cx, slug, dk, (t + idx) % 4))
+        objs.sort(key=lambda o: o[0])
+        for cy, cx, slug, dk, wf in objs:
+            ix, iy = int(round(cx)), int(round(cy))
+            drf.ellipse([ix - 5, iy - 1, ix + 5, iy + 1], fill=(88, 62, 38, 255))
+            frame.alpha_composite(all_walk[slug][dk][wf], (ix - 12, iy - FOOT_Y))
+        gframes.append(frame.resize((sw * 4, sh * 4), Image.Resampling.NEAREST).convert("P", palette=Image.Palette.ADAPTIVE, colors=128))
+    out_gif = OUT_ROOT / "Preview-Sephiria12-Walk-Live.gif"
+    gframes[0].save(out_gif, save_all=True, append_images=gframes[1:], duration=int(round(1000 / WALK_FPS)), loop=0, optimize=True)
+    print("Saved Sephiria walking village GIF:", out_gif)
+
+
+def build_html_viewer(
+    all_idle: dict[str, dict[str, list[Image.Image]]],
+    all_walk: dict[str, dict[str, list[Image.Image]]],
+    infos: list[dict],
+):
+    """Build self-contained iPad-safe (width=920) Sephiria diagonal 4-dir Idle + Walk live viewer."""
     payload = []
     for info in infos:
         slug = info["slug"]
-        fmap = {dk: [png_b64(im) for im in all_frames[slug][dk]] for dk, _, _ in DIRS}
+        imap = {dk: [png_b64(im) for im in all_idle[slug][dk]] for dk, _, _ in DIRS}
+        wmap = {dk: [png_b64(im) for im in all_walk[slug][dk]] for dk, _, _ in DIRS}
         payload.append({
             "num": info["num"], "slug": slug, "ko": info["ko"], "en": info["en"],
-            "role": info["role"], "colors": info["sharedColors"], "frames": fmap,
+            "role": info["role"], "colors": info["sharedColors"], "idle": imap, "walk": wmap,
         })
 
     data_json = json.dumps(payload, ensure_ascii=False)
@@ -667,7 +824,7 @@ def build_html_viewer(all_frames: dict[str, dict[str, list[Image.Image]]], infos
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=920" />
-<title>Astella · 세피리아(Sephiria) 대각 4방향 초미니 도트 12캐릭터</title>
+<title>Astella · 세피리아(Sephiria) 대각 4방향 대기+걷기 초미니 도트 12캐릭터</title>
 <style>
   * {{ box-sizing: border-box; }}
   body {{
@@ -690,6 +847,7 @@ def build_html_viewer(all_frames: dict[str, dict[str, list[Image.Image]]], infos
     border-radius: 7px; padding: 6px 11px; font-size: 13px; cursor: pointer;
   }}
   .bar button.active {{ background: #e8be5a; color: #1d1724; font-weight: 700; border-color: #ffe399; }}
+  .sep {{ width: 1px; height: 22px; background: #46624a; margin: 0 2px; }}
   .stage-box {{
     background: #222d26; border: 1px solid #48644b; border-radius: 12px;
     padding: 10px; margin-bottom: 16px; text-align: center;
@@ -715,21 +873,25 @@ def build_html_viewer(all_frames: dict[str, dict[str, list[Image.Image]]], infos
 </style>
 </head>
 <body>
-  <h1>ASTELLA · 세피리아(Sephiria) 대각 4방향 초미니 도트 12캐릭터</h1>
-  <div class="sub">24×24 네이티브 · 정면 오른쪽(FR) / 정면 왼쪽(FL) / 후면 왼쪽(BL) / 후면 오른쪽(BR) · 4F(6fps) 바운스</div>
+  <h1>ASTELLA · 세피리아(Sephiria) 대각 4방향 대기 + 걷기 초미니 도트 12캐릭터</h1>
+  <div class="sub">24×24 네이티브 · 정면 오른쪽 / 정면 왼쪽 / 후면 왼쪽 / 후면 오른쪽 · 대기 4F(6fps) + 걷기 4F(8fps)</div>
 
   <div class="bar">
+    <button class="mbtn active" data-m="walk">🚶 걷기 (Walk 4F)</button>
+    <button class="mbtn" data-m="idle">🧍 대기 (Idle 4F)</button>
+    <div class="sep"></div>
     <button id="btnPlay" class="active">▶ 재생 중</button>
-    <button class="zbtn" data-z="2">2× (48px)</button>
-    <button class="zbtn active" data-z="3">3× (72px)</button>
-    <button class="zbtn" data-z="4">4× (96px)</button>
+    <button class="zbtn" data-z="2">2×</button>
+    <button class="zbtn active" data-z="3">3×</button>
+    <button class="zbtn" data-z="4">4×</button>
+    <div class="sep"></div>
     <button class="bgbtn active" data-bg="#6f5235">흙길</button>
     <button class="bgbtn" data-bg="#4a6c42">잔디</button>
     <button class="bgbtn" data-bg="#1d2536">다크</button>
   </div>
 
   <div class="stage-box">
-    <div class="stage-title">세피리아 광장 라이브 디오라마 (대각 4방향 동시 바운스 · 4× 도트 배율)</div>
+    <div class="stage-title" id="stageTitle">세피리아 광장 라이브 디오라마 — 12캐릭터 걷기 순찰 중 (대각 4방향 자동 전환)</div>
     <canvas id="diorama" width="720" height="384" style="width:720px;height:384px;"></canvas>
   </div>
 
@@ -738,20 +900,19 @@ def build_html_viewer(all_frames: dict[str, dict[str, list[Image.Image]]], infos
 <script>
 const ROSTER = {data_json};
 const DIRS = {dirs_json};
+let mode = "walk";
 let playing = true;
 let zoom = 3;
 let cellBg = "#6f5235";
 let frameIdx = 0;
+let patrolTick = 0;
 
 const imgCache = {{}};
 for (const ch of ROSTER) {{
-  imgCache[ch.slug] = {{}};
+  imgCache[ch.slug] = {{ idle: {{}}, walk: {{}} }};
   for (const d of DIRS) {{
-    imgCache[ch.slug][d.key] = ch.frames[d.key].map(src => {{
-      const im = new Image();
-      im.src = src;
-      return im;
-    }});
+    imgCache[ch.slug].idle[d.key] = ch.idle[d.key].map(src => {{ const im = new Image(); im.src = src; return im; }});
+    imgCache[ch.slug].walk[d.key] = ch.walk[d.key].map(src => {{ const im = new Image(); im.src = src; return im; }});
   }}
 }}
 
@@ -768,8 +929,8 @@ for (const ch of ROSTER) {{
     const im = document.createElement("img");
     im.width = 24 * zoom;
     im.height = 24 * zoom;
-    im.src = ch.frames[d.key][0];
-    domImgs.push({{ el: im, frames: ch.frames[d.key] }});
+    im.src = ch.walk[d.key][0];
+    domImgs.push({{ el: im, idle: ch.idle[d.key], walk: ch.walk[d.key] }});
     const lbl = document.createElement("div");
     lbl.className = "lbl";
     lbl.textContent = d.ko;
@@ -785,18 +946,18 @@ const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
 const PLACES = [
-  ["05_bard",           22, 31, "front_right"],
-  ["06_alchemist",      54, 31, "front_right"],
-  ["07_dual_blade",     88, 31, "front_left"],
-  ["08_dragon_lancer", 124, 31, "front_left"],
-  ["09_forest_archer", 156, 31, "front_left"],
+  ["05_bard",           24, 32, "front_right"],
+  ["06_alchemist",      56, 32, "front_right"],
+  ["07_dual_blade",     90, 32, "front_left"],
+  ["08_dragon_lancer", 124, 32, "front_left"],
+  ["09_forest_archer", 154, 32, "front_left"],
   ["01_guardian",       34, 49, "front_right"],
   ["02_lance_knight",   70, 49, "front_right"],
   ["03_hammer_knight", 106, 49, "front_left"],
   ["04_chronomancer",  142, 49, "front_left"],
-  ["10_machinist",      36, 69, "back_right"],
-  ["11_nebula_mage",    90, 69, "back_right"],
-  ["12_causality_mage",144, 69, "back_left"],
+  ["10_machinist",      40, 67, "back_right"],
+  ["11_nebula_mage",    92, 67, "back_right"],
+  ["12_causality_mage",142, 67, "back_left"],
 ];
 
 function drawDiorama() {{
@@ -827,27 +988,58 @@ function drawDiorama() {{
     ctx.fillStyle = "#4c525e";
     ctx.fillRect((pcx-1)*S, 48*S, 2*S, 2*S);
   }}
-  PLACES.forEach(([slug, cx, cy, dk], idx) => {{
-    const fi = (frameIdx + (idx % 2)) % 4;
-    ctx.fillStyle = cy === 49 ? "#545862" : "#583e26";
-    ctx.beginPath(); ctx.ellipse(cx*S, cy*S, 5*S, 1.5*S, 0, 0, Math.PI*2); ctx.fill();
-    const im = imgCache[slug][dk][fi];
-    if (im.complete) {{
-      ctx.drawImage(im, (cx - 12)*S, (cy - 21)*S, 24*S, 24*S);
+
+  const drawList = PLACES.map(([slug, hx, hy, idleDir], idx) => {{
+    if (mode === "idle") {{
+      return {{ slug, cx: hx, cy: hy, dk: idleDir, fi: (frameIdx + (idx % 2)) % 4 }};
     }}
+    const ang = (patrolTick * 0.14 + idx * 0.55);
+    const angN = ang + 0.14;
+    const cx = hx + 10 * Math.cos(ang);
+    const cy = hy + 4 * Math.sin(ang);
+    const vx = Math.cos(angN) - Math.cos(ang);
+    const vy = Math.sin(angN) - Math.sin(ang);
+    const dk = vy >= 0 ? (vx >= 0 ? "front_right" : "front_left") : (vx >= 0 ? "back_right" : "back_left");
+    return {{ slug, cx, cy, dk, fi: (frameIdx + idx) % 4 }};
   }});
-}}
+  drawList.sort((a, b) => a.cy - b.cy);
 
-function tick() {{
-  if (playing) {{
-    frameIdx = (frameIdx + 1) % 4;
-    for (const item of domImgs) item.el.src = item.frames[frameIdx];
+  for (const o of drawList) {{
+    ctx.fillStyle = (mode === "idle" && o.cy === 49) ? "#545862" : "#583e26";
+    ctx.beginPath(); ctx.ellipse(Math.round(o.cx)*S, Math.round(o.cy)*S, 5*S, 1.5*S, 0, 0, Math.PI*2); ctx.fill();
+    const im = imgCache[o.slug][mode][o.dk][o.fi];
+    if (im.complete) {{
+      ctx.drawImage(im, Math.round(o.cx - 12)*S, Math.round(o.cy - 21)*S, 24*S, 24*S);
+    }}
   }}
-  drawDiorama();
 }}
-setInterval(tick, Math.round(1000 / 6));
-setTimeout(drawDiorama, 60);
 
+let lastMs = 0;
+function loop(ts) {{
+  const stepMs = mode === "walk" ? 125 : 167; // 8fps walk vs 6fps idle
+  if (playing && ts - lastMs >= stepMs) {{
+    lastMs = ts;
+    frameIdx = (frameIdx + 1) % 4;
+    patrolTick += 1;
+    for (const item of domImgs) item.el.src = item[mode][frameIdx];
+    drawDiorama();
+  }}
+  requestAnimationFrame(loop);
+}}
+setTimeout(drawDiorama, 60);
+requestAnimationFrame(loop);
+
+document.querySelectorAll(".mbtn").forEach(btn => {{
+  btn.onclick = () => {{
+    mode = btn.dataset.m;
+    document.querySelectorAll(".mbtn").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("stageTitle").textContent = mode === "walk"
+      ? "세피리아 광장 라이브 디오라마 — 12캐릭터 걷기 순찰 중 (대각 4방향 자동 전환)"
+      : "세피리아 광장 라이브 디오라마 — 12캐릭터 제자리 대기 호흡 중";
+    for (const item of domImgs) item.el.src = item[mode][frameIdx];
+    drawDiorama();
+  }};
+}});
 document.getElementById("btnPlay").onclick = function() {{
   playing = !playing;
   this.classList.toggle("active", playing);
@@ -881,7 +1073,8 @@ document.querySelectorAll(".bgbtn").forEach(btn => {{
 def main():
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     all_base: dict[str, dict[str, Image.Image]] = {}
-    all_frames: dict[str, dict[str, list[Image.Image]]] = {}
+    all_idle: dict[str, dict[str, list[Image.Image]]] = {}
+    all_walk: dict[str, dict[str, list[Image.Image]]] = {}
     infos = []
 
     BOUNCE_4F = [
@@ -894,28 +1087,31 @@ def main():
     for meta in ROSTER:
         slug = meta["slug"]
         cdir = OUT_ROOT / slug
-        # Clean previous cardinal files so ONLY canonical diagonal 4-dir assets remain
         if cdir.exists():
             shutil.rmtree(cdir)
         nat_dir = cdir / "Native-24px"
         idle_dir = cdir / "Idle-4F"
         f_dir = idle_dir / "Frames-24px"
-        for d in (nat_dir, idle_dir, f_dir):
+        walk_dir = cdir / "Walk-4F"
+        wf_dir = walk_dir / "Frames-24px"
+        for d in (nat_dir, idle_dir, f_dir, walk_dir, wf_dir):
             d.mkdir(parents=True, exist_ok=True)
 
         base_map = {}
-        frame_map = {}
+        idle_map = {}
+        walk_map = {}
         sheet4 = Image.new("RGBA", (NATIVE * 4, NATIVE), (0, 0, 0, 0))
         idle_sheet = Image.new("RGBA", (NATIVE * 4, NATIVE * 4), (0, 0, 0, 0))
+        walk_sheet = Image.new("RGBA", (NATIVE * 4, NATIVE * 4), (0, 0, 0, 0))
         all_cols = set()
 
         for ri, (dk, _dko, _dtag) in enumerate(DIRS):
-            d_frames = []
+            d_idle = []
             for fi, (hdy, bdy, wdy) in enumerate(BOUNCE_4F):
-                im = draw_character_dir(meta, dk, head_dy=hdy, body_dy=bdy, weap_dy=wdy)
+                im = draw_character_dir(meta, dk, head_dy=hdy, body_dy=bdy, weap_dy=wdy, walk_step=None)
                 im.save(f_dir / f"{slug}_tiny_{dk}_f{fi:02d}.png", format="PNG")
                 idle_sheet.alpha_composite(im, (fi * NATIVE, ri * NATIVE))
-                d_frames.append(im)
+                d_idle.append(im)
                 if fi == 0:
                     im.save(nat_dir / f"{slug}_{dk}.png", format="PNG")
                     sheet4.alpha_composite(im, (ri * NATIVE, 0))
@@ -923,39 +1119,56 @@ def main():
                     fg = arr[:, :, 3] > 0
                     for c in np.unique(arr[fg][:, :3], axis=0):
                         all_cols.add(tuple(int(v) for v in c))
-            base_map[dk] = d_frames[0]
-            frame_map[dk] = d_frames
+            base_map[dk] = d_idle[0]
+            idle_map[dk] = d_idle
+
+            d_walk = []
+            for wi in range(4):
+                wim = draw_character_dir(meta, dk, walk_step=wi)
+                wim.save(wf_dir / f"{slug}_walk_{dk}_f{wi:02d}.png", format="PNG")
+                walk_sheet.alpha_composite(wim, (wi * NATIVE, ri * NATIVE))
+                d_walk.append(wim)
+            walk_map[dk] = d_walk
 
         sheet4.save(nat_dir / f"{slug}_4Dir_Sheet.png", format="PNG")
         idle_sheet.save(idle_dir / f"{slug}_Idle_4F_Sheet.png", format="PNG")
+        walk_sheet.save(walk_dir / f"{slug}_Walk_4F_Sheet.png", format="PNG")
 
-        gfs = []
-        for fi in range(4):
-            strip = Image.new("RGBA", (96 * 4, 108), (111, 82, 53, 255))
-            dr = ImageDraw.Draw(strip)
-            for ci, (dk, _, _) in enumerate(DIRS):
-                dr.ellipse([ci * 96 + 28, 86, ci * 96 + 68, 94], fill=(82, 58, 36, 255))
-                strip.alpha_composite(frame_map[dk][fi].resize((96, 96), Image.Resampling.NEAREST), (ci * 96, 4))
-            gfs.append(strip.convert("P", palette=Image.Palette.ADAPTIVE, colors=64))
-        gfs[0].save(idle_dir / f"{slug}_Idle_4x.gif", save_all=True, append_images=gfs[1:], duration=int(round(1000 / IDLE_FPS)), loop=0, optimize=True)
+        for anim_map, out_gif_p, fps_val in [
+            (idle_map, idle_dir / f"{slug}_Idle_4x.gif", IDLE_FPS),
+            (walk_map, walk_dir / f"{slug}_Walk_4x.gif", WALK_FPS),
+        ]:
+            gfs = []
+            for fi in range(4):
+                strip = Image.new("RGBA", (96 * 4, 108), (111, 82, 53, 255))
+                dr = ImageDraw.Draw(strip)
+                for ci, (dk, _, _) in enumerate(DIRS):
+                    dr.ellipse([ci * 96 + 28, 86, ci * 96 + 68, 94], fill=(82, 58, 36, 255))
+                    strip.alpha_composite(anim_map[dk][fi].resize((96, 96), Image.Resampling.NEAREST), (ci * 96, 4))
+                gfs.append(strip.convert("P", palette=Image.Palette.ADAPTIVE, colors=64))
+            gfs[0].save(out_gif_p, save_all=True, append_images=gfs[1:], duration=int(round(1000 / fps_val)), loop=0, optimize=True)
 
         info = {
             "num": meta["num"], "slug": slug, "ko": meta["ko"], "en": meta["en"],
             "role": meta["role"], "nativeSize": NATIVE, "footPivotY": FOOT_Y,
             "directions": [d[0] for d in DIRS],
-            "sharedColors": len(all_cols), "idleFps": IDLE_FPS, "idleFrames": 4,
+            "sharedColors": len(all_cols),
+            "idleFps": IDLE_FPS, "idleFrames": 4,
+            "walkFps": WALK_FPS, "walkFrames": 4,
         }
         (cdir / "manifest.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
         infos.append(info)
         all_base[slug] = base_map
-        all_frames[slug] = frame_map
-        print(f"[{info['num']}] {info['ko']}: 24x24 diagonal 4-dir | {info['sharedColors']} colors")
+        all_idle[slug] = idle_map
+        all_walk[slug] = walk_map
+        print(f"[{info['num']}] {info['ko']}: 24x24 diagonal 4-dir Idle+Walk | {info['sharedColors']} colors")
 
     (OUT_ROOT / "roster_manifest.json").write_text(json.dumps(infos, ensure_ascii=False, indent=2), encoding="utf-8")
     build_master_sheet(all_base, infos)
-    build_village_diorama_gif(all_frames)
-    build_html_viewer(all_frames, infos)
-    print("ALL 12 SEPHIRIA DIAGONAL-4DIR TINY CHARACTERS BUILT SUCCESSFULLY!")
+    build_village_diorama_gif(all_idle)
+    build_walk_live_gif_and_strip(all_walk, infos)
+    build_html_viewer(all_idle, all_walk, infos)
+    print("ALL 12 SEPHIRIA TINY CHARACTERS (IDLE + WALK) BUILT SUCCESSFULLY!")
 
 
 if __name__ == "__main__":

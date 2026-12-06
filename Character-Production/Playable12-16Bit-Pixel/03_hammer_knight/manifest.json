@@ -41,7 +41,11 @@
   },
   "idleFps": 7.0,
   "idleFrameCount": 6,
+  "walkFps": 9.0,
+  "walkFrameCount": 6,
   "sheet4Dir": "03_hammer_knight/Native-80px/03_hammer_knight_4Dir_Sheet.png",
   "idleSheet": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_6F_Sheet.png",
-  "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif"
+  "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif",
+  "walkSheet": "03_hammer_knight/Walk-6F/03_hammer_knight_Walk_6F_Sheet.png",
+  "walkGif2x": "03_hammer_knight/Walk-6F/03_hammer_knight_Walk_2x.gif"
 }

@@ -41,7 +41,11 @@
   },
   "idleFps": 7.0,
   "idleFrameCount": 6,
+  "walkFps": 9.0,
+  "walkFrameCount": 6,
   "sheet4Dir": "04_chronomancer/Native-80px/04_chronomancer_4Dir_Sheet.png",
   "idleSheet": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_6F_Sheet.png",
-  "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif"
+  "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif",
+  "walkSheet": "04_chronomancer/Walk-6F/04_chronomancer_Walk_6F_Sheet.png",
+  "walkGif2x": "04_chronomancer/Walk-6F/04_chronomancer_Walk_2x.gif"
 }

@@ -42,9 +42,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "01_guardian/Native-80px/01_guardian_4Dir_Sheet.png",
     "idleSheet": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif"
+    "idleGif2x": "01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif",
+    "walkSheet": "01_guardian/Walk-6F/01_guardian_Walk_6F_Sheet.png",
+    "walkGif2x": "01_guardian/Walk-6F/01_guardian_Walk_2x.gif"
   },
   {
     "num": "02",
@@ -89,9 +93,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "02_lance_knight/Native-80px/02_lance_knight_4Dir_Sheet.png",
     "idleSheet": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif"
+    "idleGif2x": "02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif",
+    "walkSheet": "02_lance_knight/Walk-6F/02_lance_knight_Walk_6F_Sheet.png",
+    "walkGif2x": "02_lance_knight/Walk-6F/02_lance_knight_Walk_2x.gif"
   },
   {
     "num": "03",
@@ -136,9 +144,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "03_hammer_knight/Native-80px/03_hammer_knight_4Dir_Sheet.png",
     "idleSheet": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif"
+    "idleGif2x": "03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif",
+    "walkSheet": "03_hammer_knight/Walk-6F/03_hammer_knight_Walk_6F_Sheet.png",
+    "walkGif2x": "03_hammer_knight/Walk-6F/03_hammer_knight_Walk_2x.gif"
   },
   {
     "num": "04",
@@ -183,9 +195,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "04_chronomancer/Native-80px/04_chronomancer_4Dir_Sheet.png",
     "idleSheet": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif"
+    "idleGif2x": "04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif",
+    "walkSheet": "04_chronomancer/Walk-6F/04_chronomancer_Walk_6F_Sheet.png",
+    "walkGif2x": "04_chronomancer/Walk-6F/04_chronomancer_Walk_2x.gif"
   },
   {
     "num": "05",
@@ -230,9 +246,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "05_bard/Native-80px/05_bard_4Dir_Sheet.png",
     "idleSheet": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif"
+    "idleGif2x": "05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif",
+    "walkSheet": "05_bard/Walk-6F/05_bard_Walk_6F_Sheet.png",
+    "walkGif2x": "05_bard/Walk-6F/05_bard_Walk_2x.gif"
   },
   {
     "num": "06",
@@ -277,9 +297,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "06_alchemist/Native-80px/06_alchemist_4Dir_Sheet.png",
     "idleSheet": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif"
+    "idleGif2x": "06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif",
+    "walkSheet": "06_alchemist/Walk-6F/06_alchemist_Walk_6F_Sheet.png",
+    "walkGif2x": "06_alchemist/Walk-6F/06_alchemist_Walk_2x.gif"
   },
   {
     "num": "07",
@@ -324,9 +348,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "07_dual_blade/Native-80px/07_dual_blade_4Dir_Sheet.png",
     "idleSheet": "07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif"
+    "idleGif2x": "07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif",
+    "walkSheet": "07_dual_blade/Walk-6F/07_dual_blade_Walk_6F_Sheet.png",
+    "walkGif2x": "07_dual_blade/Walk-6F/07_dual_blade_Walk_2x.gif"
   },
   {
     "num": "08",
@@ -371,9 +399,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "08_dragon_lancer/Native-80px/08_dragon_lancer_4Dir_Sheet.png",
     "idleSheet": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif"
+    "idleGif2x": "08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif",
+    "walkSheet": "08_dragon_lancer/Walk-6F/08_dragon_lancer_Walk_6F_Sheet.png",
+    "walkGif2x": "08_dragon_lancer/Walk-6F/08_dragon_lancer_Walk_2x.gif"
   },
   {
     "num": "09",
@@ -418,9 +450,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "09_forest_archer/Native-80px/09_forest_archer_4Dir_Sheet.png",
     "idleSheet": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif"
+    "idleGif2x": "09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif",
+    "walkSheet": "09_forest_archer/Walk-6F/09_forest_archer_Walk_6F_Sheet.png",
+    "walkGif2x": "09_forest_archer/Walk-6F/09_forest_archer_Walk_2x.gif"
   },
   {
     "num": "10",
@@ -465,9 +501,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "10_machinist/Native-80px/10_machinist_4Dir_Sheet.png",
     "idleSheet": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif"
+    "idleGif2x": "10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif",
+    "walkSheet": "10_machinist/Walk-6F/10_machinist_Walk_6F_Sheet.png",
+    "walkGif2x": "10_machinist/Walk-6F/10_machinist_Walk_2x.gif"
   },
   {
     "num": "11",
@@ -512,9 +552,13 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "11_nebula_mage/Native-80px/11_nebula_mage_4Dir_Sheet.png",
     "idleSheet": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif"
+    "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif",
+    "walkSheet": "11_nebula_mage/Walk-6F/11_nebula_mage_Walk_6F_Sheet.png",
+    "walkGif2x": "11_nebula_mage/Walk-6F/11_nebula_mage_Walk_2x.gif"
   },
   {
     "num": "12",
@@ -559,8 +603,12 @@
     },
     "idleFps": 7.0,
     "idleFrameCount": 6,
+    "walkFps": 9.0,
+    "walkFrameCount": 6,
     "sheet4Dir": "12_causality_mage/Native-80px/12_causality_mage_4Dir_Sheet.png",
     "idleSheet": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_6F_Sheet.png",
-    "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif"
+    "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif",
+    "walkSheet": "12_causality_mage/Walk-6F/12_causality_mage_Walk_6F_Sheet.png",
+    "walkGif2x": "12_causality_mage/Walk-6F/12_causality_mage_Walk_2x.gif"
   }
 ]

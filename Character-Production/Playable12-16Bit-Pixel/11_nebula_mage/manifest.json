@@ -41,7 +41,11 @@
   },
   "idleFps": 7.0,
   "idleFrameCount": 6,
+  "walkFps": 9.0,
+  "walkFrameCount": 6,
   "sheet4Dir": "11_nebula_mage/Native-80px/11_nebula_mage_4Dir_Sheet.png",
   "idleSheet": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_6F_Sheet.png",
-  "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif"
+  "idleGif2x": "11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif",
+  "walkSheet": "11_nebula_mage/Walk-6F/11_nebula_mage_Walk_6F_Sheet.png",
+  "walkGif2x": "11_nebula_mage/Walk-6F/11_nebula_mage_Walk_2x.gif"
 }

@@ -14,5 +14,7 @@
   ],
   "sharedColors": 17,
   "idleFps": 6.0,
-  "idleFrames": 4
+  "idleFrames": 4,
+  "walkFps": 8.0,
+  "walkFrames": 4
 }

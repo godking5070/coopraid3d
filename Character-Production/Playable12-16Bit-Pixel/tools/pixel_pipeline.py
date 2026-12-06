@@ -478,6 +478,200 @@ def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_float
     return Image.fromarray(out, mode="RGBA")
 
 
+WALK_FPS = 9.0
+
+
+def render_walk_frame(
+    base_arr: np.ndarray,
+    direction: str,
+    frame_idx: int,
+    slug: str = "",
+) -> Image.Image:
+    """
+    Generate a crisp classic 16-bit 6-frame (9.0fps) 80x80 walk cycle frame:
+      F0: Step A peak (stride open, body bob -1, hair/cape trailing)
+      F1: Step A contact/push (body neutral 0)
+      F2: Passing A (feet passing, weight settle +1)
+      F3: Step B peak (opposite stride open, body bob -1, hair/cape trailing)
+      F4: Step B contact/push (body neutral 0)
+      F5: Passing B (feet passing, weight settle +1)
+    """
+    h, w, _ = base_arr.shape
+    src = base_arr.copy()
+    fg = src[:, :, 3] > 0
+    out = np.zeros_like(src)
+
+    # Vertical bob & subtle sway per frame
+    bobs = [-1, 0, 1, -1, 0, 1]
+    body_dy = bobs[frame_idx]
+
+    if direction in ("south", "north"):
+        # Alternating left/right boot lifts + subtle skirt sway + upper body bob
+        # (left_dy, right_dy, skirt_dx, upper_dx)
+        specs = [
+            (-2,  0, -1,  0),  # F0: left boot lifted, right planted
+            (-1,  0,  0,  0),  # F1: left descending
+            ( 0,  0,  0,  0),  # F2: passing neutral (body +1 settle)
+            ( 0, -2,  1,  0),  # F3: right boot lifted, left planted
+            ( 0, -1,  0,  0),  # F4: right descending
+            ( 0,  0,  0,  0),  # F5: passing neutral (body +1 settle)
+        ]
+        l_dy, r_dy, sk_dx, u_dx = specs[frame_idx]
+
+        # 1. Determine boot split y (y >= 66 = boots, y 54..65 = lower skirt/legs, y < 54 = torso+head)
+        leg_y = 66
+        skirt_y = 54
+        # Keep hammer knight's warhammer solid & lifted cleanly with her body while walking
+        hammer_side_x = 27 if direction == "south" else 53
+
+        # Layer A: Boots (y >= leg_y)
+        for y in range(leg_y, h):
+            for x in range(w):
+                if not fg[y, x]:
+                    continue
+                if slug == "03_hammer_knight" and (
+                    (direction == "south" and x < hammer_side_x)
+                    or (direction == "north" and x > hammer_side_x)
+                ):
+                    # Hammer moves cleanly with her right arm/body bob!
+                    ny = y + body_dy
+                    if 0 <= ny < h:
+                        out[ny, x] = src[y, x]
+                    continue
+                dy = l_dy if x < 40 else r_dy
+                ny = y + dy
+                if 0 <= ny < h:
+                    out[ny, x] = src[y, x]
+
+        # Layer B: Skirt / lower coat (skirt_y <= y < leg_y)
+        for y in range(skirt_y, leg_y):
+            for x in range(w):
+                if not fg[y, x]:
+                    continue
+                if slug == "03_hammer_knight" and (
+                    (direction == "south" and x < hammer_side_x)
+                    or (direction == "north" and x > hammer_side_x)
+                ):
+                    ny = y + body_dy
+                    if 0 <= ny < h:
+                        out[ny, x] = src[y, x]
+                    continue
+                ny = y + (body_dy if body_dy < 0 else 0)
+                nx = x + sk_dx
+                if 0 <= ny < h and 0 <= nx < w:
+                    out[ny, nx] = src[y, x]
+
+        # Layer C: Upper body + head (y < skirt_y) — cleanly overlaps skirt collar so zero gap!
+        for y in range(0, skirt_y + 1):
+            for x in range(w):
+                if not fg[y, x]:
+                    continue
+                ny = y + body_dy
+                nx = x + u_dx
+                if 0 <= ny < h and 0 <= nx < w:
+                    out[ny, nx] = src[y, x]
+
+        # Subtle trailing hair flutter at stride peaks (F0, F3)
+        if frame_idx in (0, 3):
+            fg2 = out[:, :, 3] > 0
+            for y in range(36, 56):
+                xs = np.where(fg2[y])[0]
+                if len(xs) >= 18:
+                    lx, rx = int(xs[0]), int(xs[-1])
+                    if frame_idx == 0 and lx - 1 >= 0:
+                        out[y, lx - 1] = out[y, lx]
+                    elif frame_idx == 3 and rx + 1 < w:
+                        out[y, rx + 1] = out[y, rx]
+
+    else:
+        # EAST / WEST: Classic crisp 2-boot scissor stride beneath compact skirt!
+        sign = 1 if direction == "east" else -1
+        # (near_dx, near_dy, far_dx, far_dy, skirt_dx, trail_px)
+        side_specs = [
+            ( 2,  0, -2, -1,  1, 1),  # F0: near forward, far lifted back
+            ( 1,  0, -1,  0,  0, 0),  # F1: stride closing
+            ( 0,  0,  0,  0,  0, 0),  # F2: passing neutral (body +1)
+            (-2, -1,  2,  0, -1, 1),  # F3: far forward, near lifted back
+            (-1,  0,  1,  0,  0, 0),  # F4: stride closing
+            ( 0,  0,  0,  0,  0, 0),  # F5: passing neutral (body +1)
+        ]
+        n_dx, n_dy, f_dx, f_dy, sk_dx, trail = side_specs[frame_idx]
+        n_dx *= sign
+        f_dx *= sign
+        sk_dx *= sign
+
+        boot_y0 = 67
+        skirt_y0 = 54
+
+        # Extract boot silhouette strictly in central boot column (x=28..52) so hammers/swords aren't duplicated
+        boot_mask = np.zeros((h, w), dtype=bool)
+        boot_mask[boot_y0:h, 28:52] = fg[boot_y0:h, 28:52]
+
+        # Layer 1: Far (back) boot — softly shaded (0.80x) for unmistakable depth separation!
+        if f_dx != 0 or f_dy != 0:
+            for y in range(boot_y0, h):
+                for x in range(28, 52):
+                    if not boot_mask[y, x]:
+                        continue
+                    nx, ny = x + f_dx, y + f_dy
+                    if 0 <= nx < w and 0 <= ny < h:
+                        r, g, b, a = src[y, x]
+                        out[ny, nx] = (int(r * 0.80), int(g * 0.80), int(b * 0.84), int(a))
+
+        # Layer 2: Near (front) boot
+        for y in range(boot_y0, h):
+            for x in range(28, 52):
+                if not boot_mask[y, x]:
+                    continue
+                nx, ny = x + n_dx, y + n_dy
+                if 0 <= nx < w and 0 <= ny < h:
+                    out[ny, nx] = src[y, x]
+
+        # Layer 3: Non-boot lower props (e.g. hammer head, sword tip, lance butt) move cleanly with body bob
+        for y in range(boot_y0, h):
+            for x in range(w):
+                if fg[y, x] and not boot_mask[y, x]:
+                    ny = y + body_dy
+                    if 0 <= ny < h:
+                        out[ny, x] = src[y, x]
+
+        # Layer 4: Skirt / lower body (skirt_y0 .. boot_y0)
+        for y in range(skirt_y0, boot_y0 + 1):
+            for x in range(w):
+                if not fg[y, x]:
+                    continue
+                ny = y + (body_dy if body_dy < 0 else 0)
+                nx = x + (sk_dx if 26 <= x <= 54 else 0)
+                if 0 <= ny < h and 0 <= nx < w:
+                    out[ny, nx] = src[y, x]
+
+        # Layer 5: Upper body, arms, weapon & head (y < skirt_y0 + 1)
+        for y in range(0, skirt_y0 + 1):
+            for x in range(w):
+                if not fg[y, x]:
+                    continue
+                ny = y + body_dy
+                if 0 <= ny < h:
+                    out[ny, x] = src[y, x]
+
+        # Trailing back hair / cape flutter opposite movement direction on stride peaks (F0, F3)
+        if trail:
+            fg2 = out[:, :, 3] > 0
+            for y in range(34, 62):
+                xs = np.where(fg2[y])[0]
+                if len(xs) >= 12:
+                    if direction == "east":
+                        lx = int(xs[0])
+                        if lx - 1 >= 0 and lx <= 34:
+                            out[y, lx - 1] = out[y, lx]
+                    else:
+                        rx = int(xs[-1])
+                        if rx + 1 < w and rx >= 45:
+                            out[y, rx + 1] = out[y, rx]
+
+    return Image.fromarray(out, mode="RGBA")
+
+
 def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Image], use_aegis_exact_idle: bool = False) -> dict:
     """Save 4-dir base sprites (unified <=42-color palette), Style-3 6F 7fps idle sheets/frames/GIF, and audit report."""
     slug = char_meta["slug"]
@@ -562,6 +756,41 @@ def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Ima
         optimize=True,
     )
 
+    # Build Walk 6F 9.0fps Unity 4-row sheet (480x320) + per-frame PNGs + 2x animated GIF
+    walk_dir = cdir / "Walk-6F"
+    wframes_dir = walk_dir / "Frames-80px"
+    wframes_dir.mkdir(parents=True, exist_ok=True)
+    walk_sheet = Image.new("RGBA", (NATIVE * 6, NATIVE * 4), (0, 0, 0, 0))
+    all_walk_frames = {}
+
+    for row_i, (dk, _) in enumerate(DIRS):
+        w_imgs = []
+        for fi in range(6):
+            wfimg = render_walk_frame(base_arrs[dk], dk, fi, slug=slug)
+            wfimg.save(wframes_dir / f"{slug}_walk_{dk}_f{fi:02d}.png", format="PNG")
+            walk_sheet.alpha_composite(wfimg, (fi * NATIVE, row_i * NATIVE))
+            w_imgs.append(wfimg)
+        all_walk_frames[dk] = w_imgs
+
+    walk_sheet.save(walk_dir / f"{slug}_Walk_6F_Sheet.png", format="PNG")
+
+    wgif_frames = []
+    for fi in range(6):
+        strip = Image.new("RGBA", (160 * 4, 176), (20, 25, 40, 255))
+        for ci, (dk, _) in enumerate(DIRS):
+            draw_shadow_ellipse(strip, 80 + ci * 160, 152, 30, 8, opacity=145)
+            strip.alpha_composite(all_walk_frames[dk][fi].resize((160, 160), Image.Resampling.NEAREST), (ci * 160, 4))
+        wgif_frames.append(strip.convert("P", palette=Image.Palette.ADAPTIVE, colors=96))
+    wgif_path = walk_dir / f"{slug}_Walk_2x.gif"
+    wgif_frames[0].save(
+        wgif_path,
+        save_all=True,
+        append_images=wgif_frames[1:],
+        duration=int(round(1000 / WALK_FPS)),
+        loop=0,
+        optimize=True,
+    )
+
     info = {
         "num": char_meta["num"],
         "slug": slug,
@@ -572,9 +801,13 @@ def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Ima
         "metrics": metrics,
         "idleFps": STYLE3_FPS,
         "idleFrameCount": n_f,
+        "walkFps": WALK_FPS,
+        "walkFrameCount": 6,
         "sheet4Dir": f"{slug}/Native-80px/{slug}_4Dir_Sheet.png",
         "idleSheet": f"{slug}/Idle-Style3-6F/{slug}_Idle_Style3_6F_Sheet.png",
         "idleGif2x": f"{slug}/Idle-Style3-6F/{slug}_Idle_Style3_2x.gif",
+        "walkSheet": f"{slug}/Walk-6F/{slug}_Walk_6F_Sheet.png",
+        "walkGif2x": f"{slug}/Walk-6F/{slug}_Walk_2x.gif",
     }
     (cdir / "manifest.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
     return info

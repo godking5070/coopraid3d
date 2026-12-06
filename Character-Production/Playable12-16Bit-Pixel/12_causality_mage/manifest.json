@@ -41,7 +41,11 @@
   },
   "idleFps": 7.0,
   "idleFrameCount": 6,
+  "walkFps": 9.0,
+  "walkFrameCount": 6,
   "sheet4Dir": "12_causality_mage/Native-80px/12_causality_mage_4Dir_Sheet.png",
   "idleSheet": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_6F_Sheet.png",
-  "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif"
+  "idleGif2x": "12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif",
+  "walkSheet": "12_causality_mage/Walk-6F/12_causality_mage_Walk_6F_Sheet.png",
+  "walkGif2x": "12_causality_mage/Walk-6F/12_causality_mage_Walk_2x.gif"
 }
