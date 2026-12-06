@@ -623,7 +623,8 @@ WEAPONS_SPEC = [
         "pair_mode": "shield_slash",
         "grip_pivot": [5, 16], "off_pivot": [8, 8],
         # Sword projects boldly outward ~32deg (full black tip outline preserved!); compact shield in front-lower corner!
-        "equip_offset": [9, -3], "off_offset": [-6, 2],
+        # On back views (BL/BR), shield sits higher in 3/4 perspective so it reads at chest height above the feet!
+        "equip_offset": [9, -3], "off_offset": [-6, 2], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
@@ -633,7 +634,7 @@ WEAPONS_SPEC = [
         "pair_mode": "shield_slash",
         "grip_pivot": [4, 15], "off_pivot": [8, 8],
         # Forward-poised conical lance projecting into open air + proud compact front/back shield!
-        "equip_offset": [9, -2], "off_offset": [-6, 2],
+        "equip_offset": [9, -2], "off_offset": [-6, 2], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
@@ -759,11 +760,12 @@ def composite_equipped(
     o_src = off_back_im if (is_back and off_back_im is not None) else off_im
     o_use = None
     ox = oy = 0
-    if o_src is not None and w_spec["off_offset"] is not None:
+    off_off = w_spec.get("off_offset_back") if (is_back and w_spec.get("off_offset_back") is not None) else w_spec["off_offset"]
+    if o_src is not None and off_off is not None:
         o_use = o_src.copy()
         if not facing_right:
             o_use = o_use.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        ox_o, oy_o = w_spec["off_offset"]
+        ox_o, oy_o = off_off
         if not facing_right:
             ox_o = -ox_o
         ox = cx + ox_o - o_use.width // 2
