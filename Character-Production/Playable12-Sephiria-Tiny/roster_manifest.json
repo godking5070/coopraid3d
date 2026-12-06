@@ -36,7 +36,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 19,
+    "sharedColors": 21,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -79,7 +79,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 18,
+    "sharedColors": 20,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -122,7 +122,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 19,
+    "sharedColors": 21,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -165,7 +165,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 19,
+    "sharedColors": 21,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -208,7 +208,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 21,
+    "sharedColors": 23,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -251,7 +251,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 19,
+    "sharedColors": 21,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -294,7 +294,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 18,
+    "sharedColors": 20,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -337,7 +337,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 21,
+    "sharedColors": 23,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -380,7 +380,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 22,
+    "sharedColors": 24,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -423,7 +423,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 21,
+    "sharedColors": 23,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -466,7 +466,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 20,
+    "sharedColors": 22,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -509,7 +509,7 @@
         "layer": "back"
       }
     },
-    "sharedColors": 20,
+    "sharedColors": 22,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,

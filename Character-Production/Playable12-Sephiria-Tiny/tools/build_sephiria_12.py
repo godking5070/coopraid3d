@@ -61,7 +61,8 @@ ROSTER = [
     {
         "num": "01", "slug": "01_guardian", "ko": "수호기사", "en": "Guardian Knight", "role": "탱커",
         "hair": (208, 210, 224, 255), "hair_s": (156, 160, 188, 255),
-        "hair_hi": (236, 236, 246, 255), "hair_deep": (118, 122, 158, 255), "hair_tip": (196, 188, 228, 255),
+        "hair_hi": (236, 236, 246, 255), "hair_hi2": (246, 246, 252, 255),
+        "hair_deep": (114, 118, 156, 255), "hair_tip_l": (214, 206, 238, 255), "hair_tip": (196, 188, 228, 255),
         "eye": (50, 96, 176, 255),
         "body": (44, 56, 98, 255), "body_s": (30, 38, 70, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "bow_navy", "weapon": "sword_shield", "hair_style": "long",
@@ -69,7 +70,8 @@ ROSTER = [
     {
         "num": "02", "slug": "02_lance_knight", "ko": "랜스 창기사", "en": "Lance Knight", "role": "탱커",
         "hair": (228, 190, 106, 255), "hair_s": (188, 140, 62, 255),
-        "hair_hi": (246, 222, 146, 255), "hair_deep": (146, 100, 44, 255), "hair_tip": (214, 158, 76, 255),
+        "hair_hi": (246, 222, 146, 255), "hair_hi2": (252, 238, 178, 255),
+        "hair_deep": (140, 94, 42, 255), "hair_tip_l": (224, 174, 88, 255), "hair_tip": (214, 158, 76, 255),
         "eye": (48, 98, 178, 255),
         "body": (46, 62, 106, 255), "body_s": (30, 42, 74, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "none", "weapon": "lance_shield", "hair_style": "bob",
@@ -77,7 +79,8 @@ ROSTER = [
     {
         "num": "03", "slug": "03_hammer_knight", "ko": "성전 망치 기사", "en": "Hammer Knight", "role": "탱커",
         "hair": (210, 204, 224, 255), "hair_s": (160, 152, 184, 255),
-        "hair_hi": (236, 230, 246, 255), "hair_deep": (120, 112, 150, 255), "hair_tip": (202, 178, 228, 255),
+        "hair_hi": (236, 230, 246, 255), "hair_hi2": (246, 242, 252, 255),
+        "hair_deep": (116, 108, 148, 255), "hair_tip_l": (216, 194, 236, 255), "hair_tip": (202, 178, 228, 255),
         "eye": (50, 98, 176, 255),
         "body": (44, 54, 92, 255), "body_s": (30, 38, 66, 255), "trim": GOLD, "cape": WHITE,
         "headgear": "beret", "weapon": "warhammer", "hair_style": "long",
@@ -85,7 +88,8 @@ ROSTER = [
     {
         "num": "04", "slug": "04_chronomancer", "ko": "시간술사", "en": "Chronomancer", "role": "힐러/지원",
         "hair": (198, 174, 224, 255), "hair_s": (148, 122, 180, 255),
-        "hair_hi": (226, 204, 244, 255), "hair_deep": (108, 86, 144, 255), "hair_tip": (176, 150, 222, 255),
+        "hair_hi": (226, 204, 244, 255), "hair_hi2": (242, 226, 252, 255),
+        "hair_deep": (106, 84, 142, 255), "hair_tip_l": (192, 168, 232, 255), "hair_tip": (176, 150, 222, 255),
         "eye": (56, 118, 192, 255),
         "body": (220, 216, 214, 255), "body_s": (64, 100, 162, 255), "trim": GOLD, "cape": (206, 202, 200, 255),
         "headgear": "clock_pin", "weapon": "watch_dial", "hair_style": "bob",
@@ -93,7 +97,8 @@ ROSTER = [
     {
         "num": "05", "slug": "05_bard", "ko": "음유시인", "en": "Bard", "role": "힐러/지원",
         "hair": (228, 162, 148, 255), "hair_s": (188, 114, 106, 255),
-        "hair_hi": (244, 198, 182, 255), "hair_deep": (146, 82, 82, 255), "hair_tip": (216, 130, 136, 255),
+        "hair_hi": (244, 198, 182, 255), "hair_hi2": (252, 218, 202, 255),
+        "hair_deep": (140, 78, 82, 255), "hair_tip_l": (226, 146, 146, 255), "hair_tip": (216, 130, 136, 255),
         "eye": (74, 138, 62, 255),
         "body": (224, 212, 196, 255), "body_s": (194, 108, 104, 255), "trim": (112, 134, 86, 255), "cape": (218, 206, 190, 255),
         "headgear": "flower", "weapon": "harp", "hair_style": "bob",
@@ -101,7 +106,8 @@ ROSTER = [
     {
         "num": "06", "slug": "06_alchemist", "ko": "연금술사", "en": "Alchemist", "role": "힐러/지원",
         "hair": (124, 114, 88, 255), "hair_s": (84, 78, 58, 255),
-        "hair_hi": (162, 150, 118, 255), "hair_deep": (60, 54, 42, 255), "hair_tip": (104, 96, 72, 255),
+        "hair_hi": (162, 150, 118, 255), "hair_hi2": (186, 174, 140, 255),
+        "hair_deep": (58, 52, 40, 255), "hair_tip_l": (114, 104, 80, 255), "hair_tip": (104, 96, 72, 255),
         "eye": (46, 138, 146, 255),
         "body": (108, 120, 88, 255), "body_s": (76, 86, 62, 255), "trim": (214, 206, 190, 255), "cape": (134, 94, 66, 255),
         "headgear": "goggles_gold", "weapon": "flask", "hair_style": "bob",
@@ -109,7 +115,8 @@ ROSTER = [
     {
         "num": "07", "slug": "07_dual_blade", "ko": "쌍검 암살자", "en": "Dual-Blade", "role": "근접 딜러",
         "hair": (208, 206, 224, 255), "hair_s": (150, 144, 178, 255),
-        "hair_hi": (236, 234, 248, 255), "hair_deep": (112, 106, 144, 255), "hair_tip": (192, 174, 228, 255),
+        "hair_hi": (236, 234, 248, 255), "hair_hi2": (246, 244, 252, 255),
+        "hair_deep": (110, 104, 142, 255), "hair_tip_l": (210, 194, 236, 255), "hair_tip": (192, 174, 228, 255),
         "eye": (110, 76, 176, 255),
         "body": (62, 52, 90, 255), "body_s": (40, 32, 62, 255), "trim": (156, 124, 198, 255), "cape": (50, 40, 76, 255),
         "headgear": "ribbon_violet", "weapon": "dual_blades", "hair_style": "long",
@@ -117,7 +124,8 @@ ROSTER = [
     {
         "num": "08", "slug": "08_dragon_lancer", "ko": "용창사", "en": "Dragon Lancer", "role": "근접 딜러",
         "hair": (84, 74, 134, 255), "hair_s": (56, 48, 102, 255),
-        "hair_hi": (132, 118, 188, 255), "hair_deep": (40, 34, 76, 255), "hair_tip": (174, 148, 220, 255),
+        "hair_hi": (132, 118, 188, 255), "hair_hi2": (166, 152, 222, 255),
+        "hair_deep": (38, 32, 74, 255), "hair_tip_l": (146, 122, 204, 255), "hair_tip": (174, 148, 220, 255),
         "eye": (76, 98, 184, 255),
         "body": (48, 54, 92, 255), "body_s": (214, 210, 208, 255), "trim": GOLD, "cape": (42, 46, 78, 255),
         "headgear": "dragon_horns", "weapon": "dragon_spear", "hair_style": "long",
@@ -125,7 +133,8 @@ ROSTER = [
     {
         "num": "09", "slug": "09_forest_archer", "ko": "숲의 궁수", "en": "Forest Archer", "role": "원거리",
         "hair": (218, 176, 98, 255), "hair_s": (170, 124, 58, 255),
-        "hair_hi": (242, 208, 136, 255), "hair_deep": (132, 92, 44, 255), "hair_tip": (204, 154, 82, 255),
+        "hair_hi": (242, 208, 136, 255), "hair_hi2": (250, 226, 166, 255),
+        "hair_deep": (128, 88, 42, 255), "hair_tip_l": (216, 168, 90, 255), "hair_tip": (204, 154, 82, 255),
         "eye": (54, 128, 70, 255),
         "body": (58, 108, 64, 255), "body_s": (40, 76, 46, 255), "trim": (150, 106, 66, 255), "cape": (50, 94, 54, 255),
         "headgear": "ranger_hat", "weapon": "bow", "hair_style": "long",
@@ -133,7 +142,8 @@ ROSTER = [
     {
         "num": "10", "slug": "10_machinist", "ko": "기공사", "en": "Machinist", "role": "원거리",
         "hair": (212, 210, 222, 255), "hair_s": (160, 158, 178, 255),
-        "hair_hi": (238, 236, 246, 255), "hair_deep": (122, 120, 144, 255), "hair_tip": (194, 186, 216, 255),
+        "hair_hi": (238, 236, 246, 255), "hair_hi2": (248, 246, 252, 255),
+        "hair_deep": (120, 118, 142, 255), "hair_tip_l": (206, 200, 224, 255), "hair_tip": (194, 186, 216, 255),
         "eye": (118, 80, 184, 255),
         "body": (148, 46, 60, 255), "body_s": (50, 54, 82, 255), "trim": GOLD, "cape": (122, 38, 50, 255),
         "headgear": "goggles_red", "weapon": "twin_pistols", "hair_style": "short",
@@ -141,7 +151,8 @@ ROSTER = [
     {
         "num": "11", "slug": "11_nebula_mage", "ko": "성운술사", "en": "Nebula Mage", "role": "캐스터",
         "hair": (82, 72, 136, 255), "hair_s": (54, 46, 100, 255),
-        "hair_hi": (134, 120, 194, 255), "hair_deep": (38, 32, 74, 255), "hair_tip": (180, 154, 224, 255),
+        "hair_hi": (134, 120, 194, 255), "hair_hi2": (170, 156, 226, 255),
+        "hair_deep": (36, 30, 72, 255), "hair_tip_l": (150, 126, 208, 255), "hair_tip": (180, 154, 224, 255),
         "eye": (88, 96, 188, 255),
         "body": (44, 52, 88, 255), "body_s": (28, 34, 62, 255), "trim": GOLD, "cape": (196, 188, 216, 255),
         "headgear": "star_cap", "weapon": "armillary", "hair_style": "long",
@@ -149,7 +160,8 @@ ROSTER = [
     {
         "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "en": "Causality Mage", "role": "캐스터",
         "hair": (210, 204, 224, 255), "hair_s": (162, 154, 188, 255),
-        "hair_hi": (236, 232, 246, 255), "hair_deep": (124, 116, 154, 255), "hair_tip": (196, 178, 228, 255),
+        "hair_hi": (236, 232, 246, 255), "hair_hi2": (246, 244, 252, 255),
+        "hair_deep": (120, 112, 152, 255), "hair_tip_l": (212, 198, 236, 255), "hair_tip": (196, 178, 228, 255),
         "eye": (116, 86, 190, 255),
         "body": (218, 214, 214, 255), "body_s": (48, 54, 92, 255), "trim": GOLD, "cape": (166, 148, 204, 255),
         "headgear": "halo_bun", "weapon": "time_rings", "hair_style": "long",
@@ -590,7 +602,52 @@ def draw_facing_right_34(
     put(buf, 15, by + 1 + max(0, r_arm_dy), sleeve_col)
     put(buf, 15, by + 2 + max(0, r_arm_dy), hand_col)
 
-    return apply_sephiria_outline(buf)
+    out = apply_sephiria_outline(buf)
+    if is_back:
+        # Apply approved Back-Hair Quality 5 (Master Silk-Wave Full Rendering — 100% silhouette-locked!)
+        hi2, hi, mid, sh, deep, tip_l, tip = (
+            meta["hair_hi2"], meta["hair_hi"], meta["hair"], meta["hair_s"],
+            meta["hair_deep"], meta["hair_tip_l"], meta["hair_tip"],
+        )
+        orig_hair_cols = {tuple(c[:3]) for c in (hi, mid, sh, deep, tip)}
+        for y in range(NATIVE):
+            for x in range(NATIVE):
+                if out[y, x, 3] != 255 or tuple(int(v) for v in out[y, x, :3]) not in orig_hair_cols:
+                    continue
+                if y <= hy:
+                    col = hi if 10 <= x <= 14 else mid
+                elif y == hy + 1:
+                    col = hi2 if x in (11, 12) else (hi if x in (10, 13) else (sh if x <= 8 else mid))
+                elif y == hy + 2:
+                    col = hi2 if x in (10, 13) else (hi if x in (9, 11, 12, 14) else sh)
+                elif y == hy + 3:
+                    col = deep if x in (8, 11) else (sh if x in (9, 13, 14) else mid)
+                elif y == hy + 4:
+                    col = deep if x <= 7 else (sh if x in (8, 11, 14) else mid)
+                elif y == hy + 5:
+                    if hs == "long":
+                        col = deep if x <= 7 else (sh if x in (8, 11, 14) else (hi if x in (10, 12) else mid))
+                    else:
+                        col = sh if x in (7, 8, 11, 14) else (hi if x in (10, 12, 13) else tip_l)
+                else:
+                    if hs == "long":
+                        if y == hy + 6:
+                            col = sh if x in (7, 8, 11, 15) else (hi2 if x == 12 else (hi if x in (10, 13) else mid))
+                        elif y == hy + 7:
+                            col = deep if x in (7, 11) else (sh if x in (8, 14) else (tip_l if x in (9, 10, 12, 13) else mid))
+                        elif y == by:
+                            col = deep if x <= 6 else (sh if x in (7, 10, 14) else tip_l)
+                        elif y == by + 1:
+                            col = sh if x in (6, 10, 13) else (tip if x in (7, 8, 11, 12, 14) else tip_l)
+                        else:
+                            col = sh if x in (10, 14) else (hi if (y == by + 2 and x == 12 and slug not in ("08_dragon_lancer", "11_nebula_mage")) else tip)
+                    else:
+                        if y == hy + 6:
+                            col = deep if x in (8, 11, 14) else (tip_l if x in (9, 10, 12, 13) else tip)
+                        else:
+                            col = sh if x == 11 else tip
+                out[y, x] = col
+    return out
 
 
 def draw_character_dir(
