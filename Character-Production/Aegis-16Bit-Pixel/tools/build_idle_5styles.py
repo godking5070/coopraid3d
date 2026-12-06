@@ -539,68 +539,61 @@ def build_html_viewer(viewer_data: list, out_path: Path):
 <style>
   :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }}
   * {{ box-sizing:border-box; }}
-  html, body {{ overflow-x:hidden; }}
-  body {{ margin:0; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:18px 22px 48px; -webkit-tap-highlight-color:transparent; }}
-  header {{ border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px; }}
-  h1 {{ margin:0 0 6px; font-size:clamp(18px, 3vw, 24px); color:var(--gold); line-height:1.3; }}
-  .sub {{ color:var(--muted); font-size:clamp(11px, 2vw, 13px); line-height:1.45; }}
-  .controls {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:16px; position:sticky; top:8px; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.35); }}
-  .ctrl-group {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-right:12px; border-right:1px solid var(--border); }}
+  html {{ -webkit-text-size-adjust:100%; text-size-adjust:100%; overflow-x:hidden; }}
+  body {{ margin:0 auto; max-width:1040px; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:12px 14px 32px; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }}
+  header {{ border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px; }}
+  h1 {{ margin:0 0 4px; font-size:18px; color:var(--gold); line-height:1.25; }}
+  .sub {{ color:var(--muted); font-size:12px; line-height:1.35; }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:8px 10px; margin-bottom:12px; }}
+  .ctrl-group {{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding-right:8px; border-right:1px solid var(--border); }}
   .ctrl-group:last-child {{ border-right:none; padding-right:0; }}
-  .ctrl-label {{ font-size:12px; color:var(--muted); font-weight:600; }}
-  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:7px 10px; font-size:12px; cursor:pointer; touch-action:manipulation; }}
+  .ctrl-label {{ font-size:11px; color:var(--muted); font-weight:600; }}
+  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:7px; padding:5px 8px; font-size:11px; line-height:1.2; cursor:pointer; touch-action:manipulation; }}
   button:hover {{ border-color:var(--gold); }}
   button.active {{ background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }}
-  .styles-list {{ display:flex; flex-direction:column; gap:16px; }}
-  .style-card {{ background:var(--panel); border:1.5px solid var(--border); border-radius:16px; overflow:hidden; }}
+  .styles-list {{ display:flex; flex-direction:column; gap:10px; }}
+  .style-card {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }}
   .style-card:hover {{ border-color:var(--gold); }}
-  .style-head {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; background:#1c243a; border-bottom:1px solid var(--border); }}
-  .style-title-wrap {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
-  .code-badge {{ background:var(--gold); color:#151822; font-weight:800; font-size:12px; padding:3px 9px; border-radius:7px; }}
-  .style-name {{ font-size:16px; font-weight:700; }}
-  .frame-pill {{ font-size:12px; color:#8ec0ff; font-weight:600; background:#121828; padding:4px 9px; border-radius:999px; border:1px solid var(--border); }}
-  .style-desc {{ padding:10px 16px 0; font-size:12.5px; color:var(--muted); line-height:1.45; }}
-  .dir-grid {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; padding:14px 16px 16px; }}
+  .style-head {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:8px 12px; background:#1c243a; border-bottom:1px solid var(--border); }}
+  .style-title-wrap {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .code-badge {{ background:var(--gold); color:#151822; font-weight:800; font-size:11px; padding:2px 7px; border-radius:6px; }}
+  .style-name {{ font-size:14px; font-weight:700; }}
+  .frame-pill {{ font-size:11px; color:#8ec0ff; font-weight:600; background:#121828; padding:2px 8px; border-radius:999px; border:1px solid var(--border); }}
+  .style-desc {{ padding:6px 12px 0; font-size:11.5px; color:var(--muted); line-height:1.35; }}
+  .dir-grid {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; padding:8px 10px 10px; }}
   .dir-grid.single {{ grid-template-columns:minmax(0, 1fr); }}
-  .dir-cell {{ position:relative; border-radius:12px; border:1px solid var(--border); min-height:200px; padding:26px 8px 12px; display:flex; align-items:center; justify-content:center; overflow:hidden; }}
+  .dir-cell {{ position:relative; border-radius:10px; border:1px solid var(--border); padding:22px 4px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-width:0; }}
   .dir-cell.bg-dark {{
-    background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
-                linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
+    background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 24px 24px,
+                linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 24px 24px,
                 radial-gradient(circle at 50% 62%, #26314c, #131826 75%);
   }}
   .dir-cell.bg-aoe {{
-    background: radial-gradient(ellipse 120px 62px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
+    background: radial-gradient(ellipse 96px 50px at 50% 64%, rgba(235,44,58,.48), rgba(185,24,36,.30) 58%, rgba(255,95,95,.82) 60%, transparent 63%),
                 radial-gradient(circle at 50% 60%, #221a28, #12111b 80%);
   }}
   .dir-cell.bg-stone {{
-    background: linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
-                linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 32px 32px,
+    background: linear-gradient(rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 24px 24px,
+                linear-gradient(90deg, rgba(120,115,105,.18) 1px, transparent 1px) 0 0 / 24px 24px,
                 radial-gradient(circle at 50% 60%, #d8d3c6, #b4ad9c 80%);
   }}
   .dir-cell.bg-checker {{
     background-image: linear-gradient(45deg, #2b3242 25%, transparent 25%), linear-gradient(-45deg, #2b3242 25%, transparent 25%),
                       linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
-    background-size:24px 24px; background-position:0 0, 0 12px, 12px -12px, -12px 0; background-color:#1e2330;
+    background-size:20px 20px; background-position:0 0, 0 10px, 10px -10px, -10px 0; background-color:#1e2330;
   }}
-  .dir-lbl {{ position:absolute; top:8px; left:8px; font-size:11px; font-weight:700; color:#d8e3f8; background:rgba(13,17,28,.75); padding:2px 7px; border-radius:6px; z-index:3; }}
-  .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; max-width:100%; aspect-ratio:1/1; }}
+  .dir-lbl {{ position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#d8e3f8; background:rgba(13,17,28,.75); padding:1px 6px; border-radius:5px; z-index:3; }}
+  .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
   .ground-shadow {{ position:absolute; bottom:6%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }}
   img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; width:100%; height:100%; display:block; }}
 
-  @media (max-width: 960px) {{
-    .dir-grid {{ grid-template-columns:repeat(2, minmax(0, 1fr)); }}
-  }}
   @media (max-width: 640px) {{
-    body {{ padding:10px 10px 36px; }}
-    .controls {{ position:static; padding:10px; gap:8px; }}
-    .ctrl-group {{ width:100%; padding-right:0; padding-bottom:8px; border-right:none; border-bottom:1px solid var(--border); }}
-    .ctrl-group:last-child {{ padding-bottom:0; border-bottom:none; }}
-    button {{ min-height:36px; padding:6px 9px; font-size:12px; }}
-    .style-head {{ padding:10px 12px; }}
-    .style-name {{ font-size:14px; }}
-    .style-desc {{ padding:8px 12px 0; font-size:11.5px; }}
-    .dir-grid {{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; padding:10px 12px 12px; }}
-    .dir-cell {{ min-height:152px; padding:24px 4px 8px; }}
+    body {{ padding:8px 8px 28px; }}
+    h1 {{ font-size:15px; }}
+    .sub {{ font-size:11px; }}
+    .ctrl-group {{ border-right:none; padding-right:0; }}
+    .style-name {{ font-size:13px; }}
+    .dir-grid {{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; padding:6px 8px 8px; }}
   }}
 </style>
 </head>
@@ -659,16 +652,24 @@ const DIR_LIST = [
   ['west', '왼쪽 (W)'],
 ];
 
-const isPhone = window.matchMedia('(max-width: 640px)').matches;
-let dirFilter = 'all', bgCls = 'bg-dark', scale = isPhone ? 2 : 3, speed = 1.0, playing = true, showShadow = true;
+const vw = window.innerWidth || 1024;
+let dirFilter = 'all', bgCls = 'bg-dark', scale = vw <= 480 ? 1 : (vw <= 1180 ? 2 : 2), speed = 1.0, playing = true, showShadow = true;
 const frameState = STYLES.map(() => ({{ idx: 0, acc: 0 }}));
+
+function calcDisplayPx() {{
+  const desired = 80 * scale;
+  const cols = dirFilter !== 'all' ? 1 : ((window.innerWidth || 1024) <= 640 ? 2 : 4);
+  const avail = Math.min(1040, window.innerWidth || 1024) - 44;
+  const maxPerCell = Math.max(80, Math.floor(avail / cols) - 18);
+  return Math.min(desired, maxPerCell);
+}}
 
 function syncScaleBtns() {{
   document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', Number(b.dataset.scale) === scale));
 }}
 
 function renderDOM() {{
-  const px = 80 * scale;
+  const px = calcDisplayPx();
   const activeDirs = dirFilter === 'all' ? DIR_LIST : DIR_LIST.filter(d => d[0] === dirFilter);
   document.getElementById('stylesList').innerHTML = STYLES.map((st, si) => `
     <section class="style-card">
@@ -684,9 +685,9 @@ function renderDOM() {{
         ${{activeDirs.map(([dk, dl]) => `
           <div class="dir-cell ${{bgCls}}">
             <span class="dir-lbl">${{dl}}</span>
-            <div class="sprite-wrap" style="width:${{px}}px;">
+            <div class="sprite-wrap" style="width:${{px}}px;height:${{px}}px;">
               <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
-              <img class="px" id="img-${{si}}-${{dk}}" src="${{st.frames[dk][frameState[si].idx]}}" alt="${{st.name}} ${{dl}}" />
+              <img class="px" id="img-${{si}}-${{dk}}" src="${{st.frames[dk][frameState[si].idx]}}" width="${{px}}" height="${{px}}" alt="${{st.name}} ${{dl}}" />
             </div>
           </div>
         `).join('')}}
@@ -695,6 +696,7 @@ function renderDOM() {{
   `).join('');
   syncScaleBtns();
 }}
+window.addEventListener('resize', () => {{ renderDOM(); updateImages(); }});
 
 function updateImages() {{
   const activeDirs = dirFilter === 'all' ? DIR_LIST : DIR_LIST.filter(d => d[0] === dirFilter);

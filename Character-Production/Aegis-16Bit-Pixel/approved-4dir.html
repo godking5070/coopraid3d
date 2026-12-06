@@ -7,22 +7,22 @@
 <style>
   :root { --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }
   * { box-sizing:border-box; }
-  html, body { overflow-x:hidden; }
-  body { margin:0; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px 24px 48px; -webkit-tap-highlight-color:transparent; }
-  header { border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; }
-  h1 { margin:0 0 6px; font-size:clamp(17px, 3vw, 24px); color:var(--gold); line-height:1.3; }
-  .sub { color:var(--muted); font-size:clamp(11px, 2vw, 13px); line-height:1.45; }
-  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:18px; }
-  .ctrl-group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-right:12px; border-right:1px solid var(--border); }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; overflow-x:hidden; }
+  body { margin:0 auto; max-width:1040px; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:12px 14px 36px; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
+  header { border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px; }
+  h1 { margin:0 0 4px; font-size:18px; color:var(--gold); line-height:1.25; }
+  .sub { color:var(--muted); font-size:12px; line-height:1.35; }
+  .controls { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:8px 10px; margin-bottom:12px; }
+  .ctrl-group { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding-right:8px; border-right:1px solid var(--border); }
   .ctrl-group:last-child { border-right:none; padding-right:0; }
-  .ctrl-label { font-size:12px; color:var(--muted); font-weight:600; margin-right:2px; }
-  button { background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:7px 11px; font-size:12px; cursor:pointer; touch-action:manipulation; }
+  .ctrl-label { font-size:11px; color:var(--muted); font-weight:600; margin-right:2px; }
+  button { background:#202a42; color:var(--text); border:1px solid #384972; border-radius:7px; padding:5px 8px; font-size:11px; cursor:pointer; touch-action:manipulation; }
   button:hover { border-color:var(--gold); }
   button.active { background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }
-  .grid4 { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:22px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-bottom:14px; }
   .grid4.cols-1 { grid-template-columns:minmax(0, 1fr); }
-  .card { background:var(--panel); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; cursor:pointer; min-width:0; }
-  .stage { position:relative; min-height:260px; padding:14px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .card { background:var(--panel); border:1.5px solid var(--gold); border-radius:12px; overflow:hidden; cursor:pointer; min-width:0; }
+  .stage { position:relative; padding:24px 6px 10px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .stage.bg-dark {
     background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
                 linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
@@ -61,29 +61,25 @@
   .dir-pad button { min-height:42px; padding:9px 6px; font-weight:700; font-size:13px; }
   .mobile-only { display:none; }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 720px) {
     .grid4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
-    body { padding:12px 12px 36px; }
-    .controls { padding:10px 12px; gap:8px; }
-    .ctrl-group { width:100%; padding-right:0; padding-bottom:8px; border-right:none; border-bottom:1px solid var(--border); }
-    .ctrl-group:last-child { padding-bottom:0; border-bottom:none; }
-    button { min-height:36px; padding:6px 10px; font-size:12px; }
-    .grid4 { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-bottom:16px; }
+    body { padding:8px 8px 28px; }
+    h1 { font-size:15px; }
+    .ctrl-group { border-right:none; padding-right:0; }
+    .grid4 { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
     .grid4.cols-1 { grid-template-columns:minmax(0, 1fr); }
-    .card { border-radius:12px; }
-    .stage { min-height:172px; padding:28px 6px 10px; }
-    .grid4.cols-1 .stage { min-height:260px; }
-    .badge { top:7px; left:7px; font-size:10px; padding:2px 6px; }
-    .meta { padding:8px 10px 10px; }
-    .title { font-size:13px; }
-    .tag { font-size:11px; }
-    .turntable-box { padding:14px; gap:14px; }
-    .tt-stage { width:100%; height:220px; }
+    .card { border-radius:10px; }
+    .badge { top:6px; left:6px; font-size:10px; padding:2px 6px; }
+    .meta { padding:7px 9px 9px; }
+    .title { font-size:12.5px; }
+    .tag { font-size:10.5px; }
+    .turntable-box { padding:12px; gap:12px; }
+    .tt-stage { width:100%; height:190px; }
     .tt-info { min-width:0; width:100%; text-align:center; }
-    .dir-pad { justify-content:center; grid-template-columns:repeat(3, minmax(76px, 1fr)); max-width:280px; margin:12px auto 0; }
-    .dir-pad button { min-height:46px; font-size:13px; }
+    .dir-pad { justify-content:center; grid-template-columns:repeat(3, minmax(72px, 1fr)); max-width:260px; margin:10px auto 0; }
+    .dir-pad button { min-height:40px; font-size:12px; }
     .mobile-only { display:inline-flex; }
   }
 </style>
@@ -183,28 +179,37 @@ const APPROVED = [
 const BY_KEY = Object.fromEntries(APPROVED.map(x => [x.key, x]));
 const ORDER = ['south', 'east', 'north', 'west'];
 
-const isPhone = window.matchMedia('(max-width: 640px)').matches;
-let bgCls = 'bg-dark', scale = isPhone ? 2 : 3, mobileCols = 2, showShadow = true, showGuides = true;
+const vw = window.innerWidth || 1024;
+const isPhone = vw <= 640;
+let bgCls = 'bg-dark', scale = vw <= 480 ? 1 : 2, mobileCols = 2, showShadow = true, showGuides = true;
 let activeDir = 'south', spinning = true, spinIdx = 0;
+
+function calcCardPx() {
+  const desired = 80 * scale;
+  const cols = (mobileCols === 1 && window.innerWidth <= 640) ? 1 : ((window.innerWidth || 1024) <= 720 ? 2 : 4);
+  const avail = Math.min(1040, window.innerWidth || 1024) - 36;
+  const maxPerCell = Math.max(80, Math.floor(avail / cols) - 20);
+  return Math.min(desired, maxPerCell);
+}
 
 function syncScaleButtons() {
   document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', Number(b.dataset.scale) === scale));
 }
 
 function renderGrid() {
-  const px = 80 * scale;
+  const px = calcCardPx();
   const grid = document.getElementById('grid4');
   grid.classList.toggle('cols-1', mobileCols === 1);
   grid.innerHTML = APPROVED.map(it => `
     <div class="card" data-pick="${it.key}">
       <div class="stage ${bgCls}">
         <span class="badge">${it.id}</span>
-        <div class="sprite-wrap" style="width:${px}px;">
+        <div class="sprite-wrap" style="width:${px}px;height:${px}px;">
           <div class="ground-shadow" style="opacity:${showShadow ? 1 : 0};"></div>
           <div class="guide-head" style="display:${showGuides ? 'block' : 'none'};"></div>
           <div class="guide-foot" style="display:${showGuides ? 'block' : 'none'};"></div>
           <div class="guide-center" style="display:${showGuides ? 'block' : 'none'};"></div>
-          <img class="px" src="${it.dataUri}" alt="${it.label}" />
+          <img class="px" src="${it.dataUri}" width="${px}" height="${px}" alt="${it.label}" />
         </div>
       </div>
       <div class="meta">
@@ -219,14 +224,17 @@ function renderGrid() {
     sb.textContent = '자동 360° 회전: OFF'; sb.classList.remove('active');
     setDir(card.dataset.pick);
   }));
-  const ttPx = Math.min(240, Math.max(160, px));
-  document.getElementById('ttWrap').style.width = ttPx + 'px';
+  const ttPx = Math.min(200, Math.max(120, px));
+  const ttWrap = document.getElementById('ttWrap');
+  ttWrap.style.width = ttPx + 'px';
+  ttWrap.style.height = ttPx + 'px';
   document.getElementById('ttStage').className = 'tt-stage stage ' + bgCls;
   document.getElementById('ttShadow').style.opacity = showShadow ? 1 : 0;
   document.getElementById('ttGuideC').style.display = showGuides ? 'block' : 'none';
   document.getElementById('ttGuideF').style.display = showGuides ? 'block' : 'none';
   syncScaleButtons();
 }
+window.addEventListener('resize', () => { renderGrid(); });
 
 function setDir(k) {
   activeDir = k;
