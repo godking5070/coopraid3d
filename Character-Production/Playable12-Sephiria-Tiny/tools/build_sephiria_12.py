@@ -648,16 +648,16 @@ def draw_facing_right_34(
                             col = sh if x == 11 else tip
                 out[y, x] = col
 
-    # Apply approved Outfit Quality 5 (Master Fantasy Costume Full-Detail — 100% silhouette-locked & hair-protected!)
-    apply_master_outfit_detail(out, meta, is_back=is_back, by=by)
+    # Apply approved Outfit Quality 5 (Master Fantasy Costume Full-Detail — 100% silhouette-locked & head/face/hair-protected!)
+    apply_master_outfit_detail(out, meta, is_back=is_back, by=by, hy=hy)
     return out
 
 
-def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: int) -> None:
+def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: int, hy: int) -> None:
     """
     Upgrade interior outfit pixels (`y = by..by+4`) to approved Outfit Quality 5
     (3D fabric volume + collar/waist/pleats + metallic gold emblems + layered cuffs/frills/cape lining).
-    Strictly preserves outer silhouette, outline, skin, and Quality-5 Front/Back Hair!
+    Strictly preserves outer silhouette, outline, head/face (even during Idle F3 head squash), skin, and Quality-5 Front/Back Hair!
     """
     slug = meta["slug"]
     W_HI, W_MID, W_SH, W_DEEP = (238, 236, 244, 255), (220, 218, 228, 255), (176, 178, 196, 255), (138, 142, 168, 255)
@@ -683,9 +683,13 @@ def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: i
     }
     out_rgb = tuple(OUTLINE[:3])
     skin_rgb = {tuple(SKIN[:3]), tuple(SKIN_SH[:3])}
+    face_rgb = {tuple(SKIN[:3]), tuple(SKIN_SH[:3]), tuple(BLUSH[:3]), tuple(meta["eye"][:3])}
 
     def oput(x: int, y: int, col):
         if not (0 <= x < NATIVE and by <= y <= by + 4):
+            return
+        # Never overwrite the head/face region (especially during Idle F3 downward squash where hy+6 == by)
+        if y <= hy + 6 and 8 <= x <= 15:
             return
         if snap[y, x, 3] != 255:
             return
@@ -693,6 +697,8 @@ def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: i
         if rgb == out_rgb or rgb in hair_cols:
             return
         if is_back and rgb in skin_rgb:
+            return
+        if y <= hy + 6 and rgb in face_rgb:
             return
         out[y, x] = col
 
