@@ -46,7 +46,7 @@ APPROVED = [
         "key": "west",
         "id": "WEST",
         "label": "왼쪽 (WEST · 45°~50° 직립)",
-        "tag": "45°~50° 직립 · 대형 방패(왼팔) / 전방 오른손 검",
+        "tag": "45°~50° 직립 · 정중앙 왼팔·대형 방패 / 원경 오른손 검",
         "source": ROOT / "Native-80px" / "Aegis_16Bit_West_Idle.png",
         "filename": "Aegis_16Bit_West.png",
         "shift": (0, 0),

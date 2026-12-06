@@ -39,7 +39,7 @@
     "compression": "None",
     "pixelsPerUnitRecommended": 64,
     "shared16BitPaletteColors": 40,
-    "sheetSha256": "f87ef9ab016463499a82b213d56d28aaef171a667442a9e7297acfb0f1ce78d3"
+    "sheetSha256": "47520342be5c777a57c4e9d1ad5f15211e58341073f383dd84325c55e1be146d"
   },
   "directions": [
     {
@@ -49,7 +49,7 @@
       "tag": "확정 정면 · 중심 기준 (x=39.5, y=74)",
       "native": "Native-80px/Aegis_16Bit_South.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_South_6x.png",
-      "sha256": "ea30462f6e64c0f3208aa36a77fe7d1736b066f6a052bfd9cd92c90b41dddc6b"
+      "sha256": "3336b201e6e3aba0ed565bf527d10e35f639c7847ea603e9a4dc4bef2aefc44a"
     },
     {
       "key": "east",
@@ -58,7 +58,7 @@
       "tag": "45°~50° 직립 · 옆구리 갑옷/치마 자락 통일 · 오른손 검",
       "native": "Native-80px/Aegis_16Bit_East.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_East_6x.png",
-      "sha256": "7c71c46b8327aa2942924868ca6577b167e281f3cc62d89551590175c3eda69b"
+      "sha256": "52282723f510c181c1f328469cdeb15c7b444d9c9bf96c1cace5f21b2b1480bf"
     },
     {
       "key": "north",
@@ -67,16 +67,16 @@
       "tag": "확정 뒷모습 · 전방(오른쪽 위) 검 + 중심 정렬",
       "native": "Native-80px/Aegis_16Bit_North.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_North_6x.png",
-      "sha256": "b7f3d049a377c888706aaa979566611e7e727727d3673feb3d3960bd8bb78321"
+      "sha256": "db5c6853f9b62b94a9179bdecaa9df8892a975eea17c7062e4d36158509d51c2"
     },
     {
       "key": "west",
       "id": "WEST",
       "label": "왼쪽 (WEST · 45°~50° 직립)",
-      "tag": "45°~50° 직립 · 대형 방패(왼팔) / 전방 오른손 검",
+      "tag": "45°~50° 직립 · 정중앙 왼팔·대형 방패 / 원경 오른손 검",
       "native": "Native-80px/Aegis_16Bit_West.png",
       "scaled6x": "Scaled-6x-480px/Aegis_16Bit_West_6x.png",
-      "sha256": "b8177885e6196dc6445963b34b03ecae2d0bcf5187ec1a2bf874cba59cede9f1"
+      "sha256": "83e2bcc1712d8dfad5bcab3a45dadf66e949eb18233957e974fa00b2dfd8f1d2"
     }
   ]
 }
