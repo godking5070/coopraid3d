@@ -432,32 +432,145 @@ def build_approved_sheet(sprites: list, out_path: Path):
     bg.convert("RGB").save(out_path, quality=95)
 
 
+def build_mobile_sheet(sprites: list, out_path: Path):
+    """9:16 portrait mobile-friendly preview (1080x1920) with crisp integer scaling."""
+    W, H = 1080, 1920
+    bg = Image.new("RGBA", (W, H), (14, 18, 30, 255))
+    draw = ImageDraw.Draw(bg)
+
+    f_title = load_font(36, bold=True)
+    f_sub = load_font(20, bold=False)
+    f_card = load_font(24, bold=True)
+    f_tag = load_font(17, bold=False)
+    f_small = load_font(20, bold=True)
+    f_badge = load_font(16, bold=True)
+
+    draw.text((34, 24), "ASTELLA · 이지스 4방향 (모바일 세로 보기)", fill=(244, 240, 228, 255), font=f_title)
+    draw.text((34, 72), "80×80 16비트 · 45°~50° 하이앵글 직립 · 오른손 검 / 왼팔 방패", fill=(168, 182, 210, 255), font=f_sub)
+
+    # 2x2 big showcase cards (4x = 320px sprites, crisp nearest-neighbor)
+    mx, gap = 34, 20
+    card_w = (W - mx * 2 - gap) // 2  # 496
+    card_h = 468
+    grid_y0 = 118
+
+    for i, (meta, spr) in enumerate(sprites):
+        col = i % 2
+        row = i // 2
+        x = mx + col * (card_w + gap)
+        y = grid_y0 + row * (card_h + gap)
+        draw.rounded_rectangle([x, y, x + card_w, y + card_h], radius=18, fill=(24, 30, 48, 255), outline=(214, 174, 94, 255), width=2)
+        stage_bot = y + 372
+        draw.rounded_rectangle([x + 14, y + 14, x + card_w - 14, stage_bot], radius=12, fill=(32, 40, 62, 255), outline=(52, 64, 96, 255), width=1)
+        for gy in range(y + 54, stage_bot, 40):
+            draw.line([(x + 16, gy), (x + card_w - 16, gy)], fill=(42, 52, 78, 135), width=1)
+        for gx in range(x + 54, x + card_w - 16, 40):
+            draw.line([(gx, y + 16), (gx, stage_bot - 2)], fill=(42, 52, 78, 135), width=1)
+
+        sc = 4  # 320x320 exact integer
+        sp4 = spr.resize((NATIVE_SIZE * sc, NATIVE_SIZE * sc), Image.Resampling.NEAREST)
+        cx = x + card_w // 2
+        sy = y + 36
+        hy_px = sy + 9 * sc
+        by_px = sy + 74 * sc
+        draw.line([(x + 18, hy_px), (x + card_w - 18, hy_px)], fill=(86, 224, 178, 100), width=1)
+        draw.line([(x + 18, by_px), (x + card_w - 18, by_px)], fill=(255, 198, 92, 120), width=1)
+        draw.line([(cx, y + 18), (cx, stage_bot - 4)], fill=(120, 210, 255, 115), width=1)
+
+        draw_shadow_ellipse(bg, cx, by_px + 2, 70, 20, opacity=145)
+        bg.alpha_composite(sp4, (cx - (NATIVE_SIZE * sc) // 2, sy))
+
+        draw.rounded_rectangle([x + 22, y + 22, x + 138, y + 52], radius=8, fill=(214, 174, 94, 255))
+        draw.text((x + 32, y + 26), meta["id"], fill=(20, 22, 30, 255), font=f_badge)
+
+        draw.text((x + 20, y + 386), meta["label"], fill=(248, 246, 240, 255), font=f_card)
+        short_tag = meta["tag"]
+        draw.text((x + 20, y + 422), short_tag, fill=(154, 194, 248, 255), font=f_tag)
+
+    s_map = {m["key"]: sp for m, sp in sprites}
+
+    # Row 3 (y=1094..1484): Compass 4-way (left) | Red Boss AoE 2x2 (right)
+    r3_y, r3_h = 1094, 390
+    p1_x = mx
+    p2_x = mx + card_w + gap
+
+    # Panel 1: Compass
+    draw.rounded_rectangle([p1_x, r3_y, p1_x + card_w, r3_y + r3_h], radius=18, fill=(22, 26, 40, 255), outline=(72, 92, 134, 255), width=2)
+    draw.text((p1_x + 20, r3_y + 16), "4방향 십자 배치 (회전 일체감)", fill=(235, 198, 128, 255), font=f_small)
+    ccx, ccy = p1_x + card_w // 2, r3_y + 216
+    draw.ellipse([ccx - 180, ccy - 116, ccx + 180, ccy + 116], fill=(28, 35, 56, 255), outline=(64, 80, 120, 190), width=2)
+    draw.line([(ccx - 166, ccy), (ccx + 166, ccy)], fill=(54, 68, 102, 130), width=1)
+    draw.line([(ccx, ccy - 104), (ccx, ccy + 104)], fill=(54, 68, 102, 130), width=1)
+    for key, px, py in [
+        ("north", ccx, ccy - 92),
+        ("west", ccx - 130, ccy + 2),
+        ("east", ccx + 130, ccy + 2),
+        ("south", ccx, ccy + 94),
+    ]:
+        sp2 = s_map[key].resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, px, py + 68, 34, 10, opacity=155)
+        bg.alpha_composite(sp2, (px - 80, py - 80))
+
+    # Panel 2: Red Boss AoE (2x2)
+    draw.rounded_rectangle([p2_x, r3_y, p2_x + card_w, r3_y + r3_h], radius=18, fill=(22, 18, 28, 255), outline=(124, 62, 74, 255), width=2)
+    aoe = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ad = ImageDraw.Draw(aoe)
+    ad.ellipse([p2_x + 24, r3_y + 62, p2_x + card_w - 24, r3_y + r3_h - 24], fill=(195, 32, 42, 108), outline=(255, 78, 88, 225), width=3)
+    ad.ellipse([p2_x + 92, r3_y + 112, p2_x + card_w - 92, r3_y + r3_h - 68], fill=(225, 42, 52, 72), outline=(255, 132, 120, 150), width=2)
+    bg.alpha_composite(aoe)
+    draw.text((p2_x + 20, r3_y + 16), "붉은 보스 장판(AoE) 시인성 (2×)", fill=(255, 162, 162, 255), font=f_small)
+    for idx, (meta, spr) in enumerate(sprites):
+        gx = p2_x + 138 + (idx % 2) * 220
+        gy = r3_y + 138 + (idx // 2) * 150
+        sp2 = spr.resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, gx, gy + 66, 34, 10, opacity=165)
+        bg.alpha_composite(sp2, (gx - 80, gy - 80))
+
+    # Row 4 (y=1504..1888): Dark Sanctuary full-width 2x + 1x lineup
+    r4_y, r4_h = 1504, 384
+    full_w = W - mx * 2
+    draw.rounded_rectangle([mx, r4_y, mx + full_w, r4_y + r4_h], radius=18, fill=(20, 23, 36, 255), outline=(72, 92, 134, 255), width=2)
+    draw.text((mx + 22, r4_y + 16), "어두운 성소 전장 · 실전 2× (160px) & 원본 1× (80px)", fill=(168, 188, 224, 255), font=f_small)
+    for i, (meta, spr) in enumerate(sprites):
+        cx4 = mx + 126 + i * 252
+        sp2 = spr.resize((160, 160), Image.Resampling.NEAREST)
+        draw_shadow_ellipse(bg, cx4, r4_y + 204, 34, 10, opacity=155)
+        bg.alpha_composite(sp2, (cx4 - 80, r4_y + 58))
+        draw.text((cx4 - 28, r4_y + 222), meta["id"].split()[0], fill=(176, 190, 218, 255), font=f_tag)
+
+        draw_shadow_ellipse(bg, cx4, r4_y + 340, 17, 5, opacity=150)
+        bg.alpha_composite(spr, (cx4 - 40, r4_y + 266))
+
+    bg.convert("RGB").save(out_path, quality=95)
+
+
 def build_approved_html(approved_entries: list, out_path: Path):
     data_json = json.dumps(approved_entries, ensure_ascii=False, indent=2)
     html = f"""<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Astella · 이지스(Aegis) 4방향 뷰어 (직립 · 좌우 3D 손 정합)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Astella · 이지스(Aegis) 4방향 뷰어 (PC · 모바일 반응형)</title>
 <style>
   :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }}
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; font-family:'Malgun Gothic','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:24px 28px 52px; }}
-  header {{ border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; }}
-  h1 {{ margin:0 0 6px; font-size:24px; color:var(--gold); }}
-  .sub {{ color:var(--muted); font-size:13px; }}
-  .controls {{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:20px; }}
-  .ctrl-group {{ display:flex; align-items:center; gap:8px; padding-right:14px; border-right:1px solid var(--border); }}
+  html, body {{ overflow-x:hidden; }}
+  body {{ margin:0; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:20px 24px 48px; -webkit-tap-highlight-color:transparent; }}
+  header {{ border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; }}
+  h1 {{ margin:0 0 6px; font-size:clamp(17px, 3vw, 24px); color:var(--gold); line-height:1.3; }}
+  .sub {{ color:var(--muted); font-size:clamp(11px, 2vw, 13px); line-height:1.45; }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:18px; }}
+  .ctrl-group {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-right:12px; border-right:1px solid var(--border); }}
   .ctrl-group:last-child {{ border-right:none; padding-right:0; }}
-  .ctrl-label {{ font-size:12px; color:var(--muted); font-weight:600; }}
-  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; }}
+  .ctrl-label {{ font-size:12px; color:var(--muted); font-weight:600; margin-right:2px; }}
+  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:8px; padding:7px 11px; font-size:12px; cursor:pointer; touch-action:manipulation; }}
   button:hover {{ border-color:var(--gold); }}
   button.active {{ background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }}
-  .grid4 {{ display:grid; grid-template-columns:repeat(4, minmax(220px, 1fr)); gap:18px; margin-bottom:24px; }}
-  @media (max-width: 1080px) {{ .grid4 {{ grid-template-columns:repeat(2, minmax(220px, 1fr)); }} }}
-  .card {{ background:var(--panel); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; }}
-  .stage {{ position:relative; height:320px; display:flex; align-items:center; justify-content:center; overflow:hidden; }}
+  .grid4 {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:22px; }}
+  .grid4.cols-1 {{ grid-template-columns:minmax(0, 1fr); }}
+  .card {{ background:var(--panel); border:1.5px solid var(--gold); border-radius:16px; overflow:hidden; cursor:pointer; min-width:0; }}
+  .stage {{ position:relative; min-height:260px; padding:14px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; }}
   .stage.bg-dark {{
     background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
                 linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 32px 32px,
@@ -477,29 +590,56 @@ def build_approved_html(approved_entries: list, out_path: Path):
                       linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
     background-size:24px 24px; background-position:0 0, 0 12px, 12px -12px, -12px 0; background-color:#1e2330;
   }}
-  .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; }}
+  .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; max-width:100%; aspect-ratio:1/1; }}
   .ground-shadow {{ position:absolute; bottom:6%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }}
   .guide-head, .guide-foot {{ position:absolute; left:0; right:0; height:1px; pointer-events:none; z-index:4; }}
   .guide-head {{ top:11.25%; border-top:1px dashed rgba(96,240,192,.75); }}
   .guide-foot {{ top:92.5%; border-top:1px dashed rgba(255,204,102,.85); }}
   .guide-center {{ position:absolute; top:0; bottom:0; left:50%; width:1px; border-left:1px dashed rgba(120,210,255,.8); pointer-events:none; z-index:4; }}
-  img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; }}
-  .badge {{ position:absolute; top:12px; left:12px; background:var(--gold); color:#151822; font-weight:800; font-size:12px; padding:4px 9px; border-radius:7px; z-index:3; }}
-  .meta {{ padding:12px 15px 15px; }}
-  .title {{ font-size:16px; font-weight:700; margin-bottom:4px; }}
-  .tag {{ font-size:12px; color:#8ec0ff; font-weight:600; }}
-  .turntable-box {{ background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:24px; }}
-  .tt-stage {{ width:300px; height:260px; border-radius:14px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative; }}
-  .tt-info {{ flex:1; min-width:260px; }}
-  .tt-info h2 {{ margin:0 0 8px; font-size:18px; color:var(--gold); }}
-  .dir-pad {{ display:grid; grid-template-columns:repeat(3, 76px); gap:6px; margin-top:14px; }}
-  .dir-pad button {{ padding:9px 6px; font-weight:700; }}
+  img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; width:100%; height:100%; display:block; }}
+  .badge {{ position:absolute; top:10px; left:10px; background:var(--gold); color:#151822; font-weight:800; font-size:11px; padding:3px 8px; border-radius:7px; z-index:3; }}
+  .meta {{ padding:11px 13px 13px; }}
+  .title {{ font-size:15px; font-weight:700; margin-bottom:4px; line-height:1.3; }}
+  .tag {{ font-size:12px; color:#8ec0ff; font-weight:600; line-height:1.35; }}
+  .turntable-box {{ background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; }}
+  .tt-stage {{ width:min(100%, 300px); height:250px; border-radius:14px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative; }}
+  .tt-info {{ flex:1; min-width:240px; }}
+  .tt-info h2 {{ margin:0 0 8px; font-size:17px; color:var(--gold); }}
+  .dir-pad {{ display:grid; grid-template-columns:repeat(3, minmax(72px, 92px)); gap:8px; margin-top:14px; }}
+  .dir-pad button {{ min-height:42px; padding:9px 6px; font-weight:700; font-size:13px; }}
+  .mobile-only {{ display:none; }}
+
+  @media (max-width: 1080px) {{
+    .grid4 {{ grid-template-columns:repeat(2, minmax(0, 1fr)); }}
+  }}
+  @media (max-width: 640px) {{
+    body {{ padding:12px 12px 36px; }}
+    .controls {{ padding:10px 12px; gap:8px; }}
+    .ctrl-group {{ width:100%; padding-right:0; padding-bottom:8px; border-right:none; border-bottom:1px solid var(--border); }}
+    .ctrl-group:last-child {{ padding-bottom:0; border-bottom:none; }}
+    button {{ min-height:36px; padding:6px 10px; font-size:12px; }}
+    .grid4 {{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-bottom:16px; }}
+    .grid4.cols-1 {{ grid-template-columns:minmax(0, 1fr); }}
+    .card {{ border-radius:12px; }}
+    .stage {{ min-height:172px; padding:28px 6px 10px; }}
+    .grid4.cols-1 .stage {{ min-height:260px; }}
+    .badge {{ top:7px; left:7px; font-size:10px; padding:2px 6px; }}
+    .meta {{ padding:8px 10px 10px; }}
+    .title {{ font-size:13px; }}
+    .tag {{ font-size:11px; }}
+    .turntable-box {{ padding:14px; gap:14px; }}
+    .tt-stage {{ width:100%; height:220px; }}
+    .tt-info {{ min-width:0; width:100%; text-align:center; }}
+    .dir-pad {{ justify-content:center; grid-template-columns:repeat(3, minmax(76px, 1fr)); max-width:280px; margin:12px auto 0; }}
+    .dir-pad button {{ min-height:46px; font-size:13px; }}
+    .mobile-only {{ display:inline-flex; }}
+  }}
 </style>
 </head>
 <body>
 <header>
-  <h1>ASTELLA · 이지스(Aegis) 4방향 한눈에 보기 (직립 · 오른손 검 / 왼팔 방패 정합)</h1>
-  <div class="sub">클래식 16비트 콤팩트 도트 · 네이티브 80×80 RGBA (인라인 내장) · 45°~50° 하이앵글 탑다운 · Unity 4×1 시트 준비 완료</div>
+  <h1>ASTELLA · 이지스(Aegis) 4방향 한눈에 보기</h1>
+  <div class="sub">클래식 16비트 80×80 RGBA (인라인 내장) · 45°~50° 하이앵글 직립 · 오른손 검 / 왼팔 방패 정합 · PC/모바일 자동 대응</div>
 </header>
 
 <div class="controls">
@@ -514,15 +654,20 @@ def build_approved_html(approved_entries: list, out_path: Path):
     <span class="ctrl-label">정수 배율</span>
     <button data-scale="1">1× (80px)</button>
     <button data-scale="2">2× (160px)</button>
-    <button class="active" data-scale="3">3× (240px)</button>
+    <button data-scale="3">3× (240px)</button>
     <button data-scale="4">4× (320px)</button>
+  </div>
+  <div class="ctrl-group mobile-only">
+    <span class="ctrl-label">모바일 배열</span>
+    <button class="active" data-cols="2">2×2 한눈에</button>
+    <button data-cols="1">1열 크게</button>
   </div>
   <div class="ctrl-group">
     <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
       <input id="shadowToggle" type="checkbox" checked /> 엔진 바닥 그림자
     </label>
-    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:10px;">
-      <input id="guideToggle" type="checkbox" checked /> 중심축·정수리/발 정렬선
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:8px;">
+      <input id="guideToggle" type="checkbox" checked /> 중심축·정렬선
     </label>
   </div>
 </div>
@@ -532,17 +677,17 @@ def build_approved_html(approved_entries: list, out_path: Path):
 <div class="turntable-box">
   <div class="tt-stage stage bg-dark" id="ttStage">
     <span class="badge" id="ttBadge">SOUTH</span>
-    <div class="sprite-wrap" style="width:240px;height:240px;">
+    <div class="sprite-wrap" id="ttWrap" style="width:200px;">
       <div class="ground-shadow" id="ttShadow"></div>
       <div class="guide-center" id="ttGuideC"></div>
       <div class="guide-foot" id="ttGuideF"></div>
-      <img class="px" id="ttImg" width="240" height="240" alt="턴테이블" />
+      <img class="px" id="ttImg" alt="턴테이블" />
     </div>
   </div>
   <div class="tt-info">
-    <h2>실시간 4방향 전환 테스트 (WASD / 방향키 지원)</h2>
-    <div class="sub">키보드 <b>W / A / S / D</b> 또는 <b>방향키</b>를 누르거나 아래 버튼·자동 회전으로 4방향 전환 일체감을 바로 테스트할 수 있습니다.</div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <h2>실시간 4방향 전환 테스트</h2>
+    <div class="sub">카드를 탭하거나 아래 방향 버튼 · 자동 회전(PC: <b>WASD / 방향키</b>)으로 4방향 일체감을 바로 확인할 수 있습니다.</div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:inherit;">
       <button id="spinBtn" class="active">자동 360° 회전: ON</button>
     </div>
     <div class="dir-pad">
@@ -557,21 +702,28 @@ const APPROVED = {data_json};
 const BY_KEY = Object.fromEntries(APPROVED.map(x => [x.key, x]));
 const ORDER = ['south', 'east', 'north', 'west'];
 
-let bgCls = 'bg-dark', scale = 3, showShadow = true, showGuides = true;
+const isPhone = window.matchMedia('(max-width: 640px)').matches;
+let bgCls = 'bg-dark', scale = isPhone ? 2 : 3, mobileCols = 2, showShadow = true, showGuides = true;
 let activeDir = 'south', spinning = true, spinIdx = 0;
+
+function syncScaleButtons() {{
+  document.querySelectorAll('[data-scale]').forEach(b => b.classList.toggle('active', Number(b.dataset.scale) === scale));
+}}
 
 function renderGrid() {{
   const px = 80 * scale;
-  document.getElementById('grid4').innerHTML = APPROVED.map(it => `
-    <div class="card">
+  const grid = document.getElementById('grid4');
+  grid.classList.toggle('cols-1', mobileCols === 1);
+  grid.innerHTML = APPROVED.map(it => `
+    <div class="card" data-pick="${{it.key}}">
       <div class="stage ${{bgCls}}">
         <span class="badge">${{it.id}}</span>
-        <div class="sprite-wrap" style="width:${{px}}px;height:${{px}}px;">
+        <div class="sprite-wrap" style="width:${{px}}px;">
           <div class="ground-shadow" style="opacity:${{showShadow ? 1 : 0}};"></div>
           <div class="guide-head" style="display:${{showGuides ? 'block' : 'none'}};"></div>
           <div class="guide-foot" style="display:${{showGuides ? 'block' : 'none'}};"></div>
           <div class="guide-center" style="display:${{showGuides ? 'block' : 'none'}};"></div>
-          <img class="px" src="${{it.dataUri}}" width="${{px}}" height="${{px}}" alt="${{it.label}}" />
+          <img class="px" src="${{it.dataUri}}" alt="${{it.label}}" />
         </div>
       </div>
       <div class="meta">
@@ -580,10 +732,19 @@ function renderGrid() {{
       </div>
     </div>
   `).join('');
+  grid.querySelectorAll('[data-pick]').forEach(card => card.addEventListener('click', () => {{
+    spinning = false;
+    const sb = document.getElementById('spinBtn');
+    sb.textContent = '자동 360° 회전: OFF'; sb.classList.remove('active');
+    setDir(card.dataset.pick);
+  }}));
+  const ttPx = Math.min(240, Math.max(160, px));
+  document.getElementById('ttWrap').style.width = ttPx + 'px';
   document.getElementById('ttStage').className = 'tt-stage stage ' + bgCls;
   document.getElementById('ttShadow').style.opacity = showShadow ? 1 : 0;
   document.getElementById('ttGuideC').style.display = showGuides ? 'block' : 'none';
   document.getElementById('ttGuideF').style.display = showGuides ? 'block' : 'none';
+  syncScaleButtons();
 }}
 
 function setDir(k) {{
@@ -629,8 +790,14 @@ document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', 
   b.classList.add('active'); bgCls = b.dataset.bg; renderGrid();
 }}));
 document.querySelectorAll('[data-scale]').forEach(b => b.addEventListener('click', () => {{
-  document.querySelectorAll('[data-scale]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); scale = Number(b.dataset.scale); renderGrid();
+  scale = Number(b.dataset.scale); renderGrid();
+}}));
+document.querySelectorAll('[data-cols]').forEach(b => b.addEventListener('click', () => {{
+  document.querySelectorAll('[data-cols]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); mobileCols = Number(b.dataset.cols);
+  if (mobileCols === 1 && scale < 3) scale = 3;
+  if (mobileCols === 2 && isPhone && scale > 2) scale = 2;
+  renderGrid();
 }}));
 document.getElementById('shadowToggle').addEventListener('change', e => {{ showShadow = e.target.checked; renderGrid(); }});
 document.getElementById('guideToggle').addEventListener('change', e => {{ showGuides = e.target.checked; renderGrid(); }});
@@ -778,6 +945,9 @@ def main():
     preview_path = OUT_DIR / "Preview-Aegis-16Bit-4Dir-Approved.png"
     build_approved_sheet(sprites, preview_path)
 
+    mobile_preview_path = OUT_DIR / "Preview-Aegis-16Bit-4Dir-Mobile.png"
+    build_mobile_sheet(sprites, mobile_preview_path)
+
     build_approved_html(html_entries, OUT_DIR / "index.html")
     # Also place a convenient copy at ROOT/approved-4dir.html
     build_approved_html(html_entries, ROOT / "approved-4dir.html")
@@ -788,6 +958,11 @@ def main():
             "id": "job.aegis-paladin",
             "name": "이지스 (01_수호기사)",
             "style": "Classic 16-Bit Compact Pixel Art",
+        },
+        "previews": {
+            "desktop": "Preview-Aegis-16Bit-4Dir-Approved.png",
+            "mobilePortrait": "Preview-Aegis-16Bit-4Dir-Mobile.png",
+            "html": "index.html",
         },
         "selection": {
             "south": "Aegis_16Bit_South_Idle.png",
@@ -812,6 +987,7 @@ def main():
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Done! Preview:", preview_path)
+    print("Done! Mobile Preview:", mobile_preview_path)
     print("Done! Sheet:", sheet_path)
 
 
