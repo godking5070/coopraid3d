@@ -33,16 +33,16 @@ SOURCES = {
         "west":  ("p02_lance_west_1796537408082.jpg",     67, -1),
     },
     "03_hammer_knight": {
-        "south": ("r03_hammer_south_v2_1796539836785.jpg", 65, -2),
+        "south": ("f03_hammer_south_1796548356446.jpg",  65, -2),
         "east":  ("p03_hammer_east_jpg_1796537485593.jpg", 65, 1),
         "north": ("p03_hammer_north_1796537484009.jpg",    65, 2),
-        "west":  ("p03_hammer_west_1796537531654.jpg",     65, 0),
+        "west":  ("f03_hammer_west_1796548333963.jpg",   65, 0),
     },
     "04_chronomancer": {
-        "south": ("r04_chrono_south_v2_1796539850049.jpg", 65, 0),
-        "east":  ("r04_chrono_east_1796540094834.jpg",     65, 1),
-        "north": ("r04_chrono_north_1796540062853.jpg",    65, 0),
-        "west":  ("r04_chrono_west_1796540127933.jpg",     65, -1),
+        "south": ("r04_chrono_south_v2_1796539850049.jpg",  65, 0),
+        "east":  ("f04_chrono_east_clean.png",              65, 1),
+        "north": ("r04_chrono_north_1796540062853.jpg",     65, 0),
+        "west":  ("f04_chrono_west_v2_1796548473865.jpg",   65, -1),
     },
     "05_bard": {
         "south": ("r05_bard_south_1796540445430.jpg", 65, 1),
@@ -64,8 +64,8 @@ SOURCES = {
     },
     "08_dragon_lancer": {
         "south": ("r08_dragonlancer_south_1796540615878.jpg",    68, -2),
-        "east":  ("r08_dragonlancer_east_1796541142739.jpg",     67, 0),
-        "north": ("r08_dragonlancer_north_1796541093692.jpg",    68, 2),
+        "east":  ("f08_dragonlancer_east_1796548535752.jpg",     67, 0),
+        "north": ("f08_dragonlancer_north_1796548637528.jpg",    68, 2),
         "west":  ("r08_dragonlancer_west_jpg_1796541208236.jpg", 67, 0),
     },
     "09_forest_archer": {
@@ -82,15 +82,15 @@ SOURCES = {
     },
     "11_nebula_mage": {
         "south": ("p11_nebula_south_1796537274694.jpg",     65, 0),
-        "east":  ("p11_nebula_east_1796538035878.jpg",      65, 1),
-        "north": ("p11_nebula_north_jpg_1796538036225.jpg", 65, 0),
+        "east":  ("f11_nebula_east_v2_1796548654393.jpg",   65, 1),
+        "north": ("f11_nebula_north_1796548762377.jpg",     65, 0),
         "west":  ("p11_nebula_west_1796538036026.jpg",      65, -1),
     },
     "12_causality_mage": {
-        "south": ("r12_causality_south_v2_1796541395151.jpg", 67, 0),
-        "east":  ("r12_causality_east_1796541847341.jpg",     67, 0),
-        "north": ("r12_causality_north_1796542065375.jpg",    67, 0),
-        "west":  ("r12_causality_west_1796542097181.jpg",     67, 0),
+        "south": ("r12_causality_south_v2_1796541395151.jpg",   67, 0),
+        "east":  ("f12_causality_east_jpg_1796548818029.jpg",   67, 0),
+        "north": ("f12_causality_north_1796548929446.jpg",      67, 0),
+        "west":  ("r12_causality_west_1796542097181.jpg",       67, 0),
     },
 }
 

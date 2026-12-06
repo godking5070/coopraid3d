@@ -8,31 +8,31 @@
   "metrics": {
     "south": {
       "px": 2542,
-      "colors": 41,
+      "colors": 42,
       "top": 8,
       "boot_y": 74,
       "w": 54,
       "h": 67
     },
     "east": {
-      "px": 2261,
-      "colors": 39,
+      "px": 2291,
+      "colors": 41,
       "top": 8,
       "boot_y": 74,
-      "w": 52,
+      "w": 58,
       "h": 67
     },
     "north": {
-      "px": 2825,
-      "colors": 37,
+      "px": 2476,
+      "colors": 40,
       "top": 8,
       "boot_y": 74,
-      "w": 60,
+      "w": 53,
       "h": 67
     },
     "west": {
       "px": 2398,
-      "colors": 40,
+      "colors": 41,
       "top": 8,
       "boot_y": 74,
       "w": 59,

@@ -389,12 +389,12 @@ def _detect_boot_split_row(base: np.ndarray) -> int:
     return max(58, min(66, boot_y - 9))
 
 
-def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_floating: bool = False) -> Image.Image:
+def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_floating: bool = False, slug: str = "") -> Image.Image:
     """Render one Style-3 ('전투 경계 호흡' 6F 7fps) frame for ANY character.
 
     Preserves 100% of original palette & detail, locks boots strictly on boot_y (y=74),
     lifts upper torso -1px cleanly on inhale (bridging seam row seamlessly), settles +1px on exhale,
-    and applies subtle 1px wind sway on outer hair/cape flank bands during inhale.
+    and keeps full lower hem / grounded weapons continuous with ZERO vertical seam tears.
     """
     torso_dy = spec["torso_dy"]
     wind = spec["wind"]
@@ -402,22 +402,30 @@ def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_float
     if torso_dy == 0 and wind == 0:
         return Image.fromarray(base.copy(), mode="RGBA")
 
-    fg = base[:, :, 3] > 0
     split_y = _detect_boot_split_row(base)
 
-    # Identify lower-body boot anchor columns (center legs/boots band: x=26..53 for S/N, x=30..49 for E/W)
-    if direction in ("east", "west"):
-        boot_x0, boot_x1 = 30, 50
+    # For Hammer Knight, keep grounded warhammer head (y>=57) + boots rock-solid planted on ground!
+    if slug == "03_hammer_knight":
+        split_y = 57
+        full_width_anchor = True
+    elif slug in ("04_chronomancer", "05_bard", "06_alchemist", "11_nebula_mage", "12_causality_mage"):
+        # Wide 3D bell-dome skirts: anchor full lower hem continuously so skirt never steps 1px!
+        full_width_anchor = True
     else:
-        boot_x0, boot_x1 = 25, 55
+        full_width_anchor = False
 
-    # Determine where feet actually sit in rows >= split_y (keep feet stationary, let flanking weapons/cloaks move with torso!)
-    boot_col_mask = np.zeros(NATIVE, dtype=bool)
-    boot_col_mask[boot_x0:boot_x1] = True
+    if full_width_anchor:
+        boot_col_mask = np.ones(NATIVE, dtype=bool)
+    elif direction in ("east", "west"):
+        boot_col_mask = np.zeros(NATIVE, dtype=bool)
+        boot_col_mask[30:50] = True
+    else:
+        boot_col_mask = np.zeros(NATIVE, dtype=bool)
+        boot_col_mask[25:55] = True
 
     out = np.zeros_like(base)
     if torso_dy > 0:
-        # Exhale (+1px): keep central boots/lower legs anchored, drop upper torso & outer flank weapons/capes +1px
+        # Exhale (+1px): keep grounded lower anchor fixed, drop upper torso +1px smoothly over lower skirt/anchor
         out[split_y:, boot_col_mask] = base[split_y:, boot_col_mask]
         for y in range(NATIVE - 1):
             for x in range(NATIVE):
@@ -425,7 +433,7 @@ def render_style3_frame(base: np.ndarray, direction: str, spec: dict, keep_float
                     if base[y, x, 3] > 0:
                         out[y + 1, x] = base[y, x]
     elif torso_dy < 0:
-        # Inhale (-1px): keep central boots anchored, bridge seam row split_y-1 cleanly, lift upper torso & flanks -1px
+        # Inhale (-1px): keep grounded lower anchor fixed, bridge seam row split_y-1 cleanly, lift upper torso -1px
         out[split_y:, boot_col_mask] = base[split_y:, boot_col_mask]
         out[split_y - 1, boot_col_mask] = base[split_y, boot_col_mask]
         for y in range(1, NATIVE):
@@ -526,7 +534,7 @@ def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Ima
                 src_f = AEGIS_IDLE3 / "Frames-80px" / "03_paladin_guard_6f" / f"Aegis_16Bit_Idle_03_paladin_guard_6f_{dk}_f{fi:02d}.png"
                 fimg = Image.open(src_f).convert("RGBA")
             else:
-                fimg = render_style3_frame(base_arrs[dk], dk, fspec, keep_floating=char_meta["keep_floating"])
+                fimg = render_style3_frame(base_arrs[dk], dk, fspec, keep_floating=char_meta["keep_floating"], slug=slug)
             fp = frames_dir / f"{slug}_idle3_{dk}_f{fi:02d}.png"
             fimg.save(fp, format="PNG")
             idle_sheet.alpha_composite(fimg, (fi * NATIVE, row_i * NATIVE))

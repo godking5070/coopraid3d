@@ -15,24 +15,24 @@
       "h": 68
     },
     "east": {
-      "px": 2265,
-      "colors": 39,
+      "px": 2250,
+      "colors": 40,
       "top": 8,
       "boot_y": 74,
       "w": 58,
       "h": 67
     },
     "north": {
-      "px": 2904,
+      "px": 2675,
       "colors": 41,
       "top": 7,
       "boot_y": 74,
-      "w": 61,
+      "w": 60,
       "h": 68
     },
     "west": {
       "px": 2379,
-      "colors": 40,
+      "colors": 41,
       "top": 8,
       "boot_y": 74,
       "w": 60,
