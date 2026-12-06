@@ -472,8 +472,8 @@ def draw_facing_right_34(
 
         if hs == "long":
             rect(buf, 7, hy + 6, 16, by + 3, hair)
-            put(buf, 8, hy + 6, hair_s); put(buf, 10, hy + 7, hair_hi); put(buf, 12, hy + 7, hair_hi)
-            put(buf, 11, by + 1, hair_deep); put(buf, 13, by + 2, hair_deep)
+            put(buf, 10, hy + 7, hair_hi); put(buf, 12, hy + 7, hair_hi)
+            put(buf, 13, by + 2, hair_deep)
             for sx in (8, 10, 12, 14):
                 put(buf, sx, hy + 7, hair_s if sx % 4 == 0 else hair)
                 put(buf, sx, by + 1, hair_tip)
