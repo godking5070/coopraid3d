@@ -7,36 +7,36 @@
   "sharedColors": 42,
   "metrics": {
     "south": {
-      "px": 2542,
-      "colors": 42,
-      "top": 8,
+      "px": 2988,
+      "colors": 41,
+      "top": 4,
       "boot_y": 74,
-      "w": 54,
-      "h": 67
+      "w": 63,
+      "h": 71
     },
     "east": {
-      "px": 2291,
-      "colors": 41,
-      "top": 8,
+      "px": 2538,
+      "colors": 40,
+      "top": 5,
       "boot_y": 74,
-      "w": 58,
-      "h": 67
+      "w": 67,
+      "h": 70
     },
     "north": {
-      "px": 2476,
+      "px": 2941,
       "colors": 40,
-      "top": 8,
+      "top": 4,
       "boot_y": 74,
-      "w": 53,
-      "h": 67
+      "w": 63,
+      "h": 71
     },
     "west": {
-      "px": 2398,
+      "px": 2742,
       "colors": 41,
-      "top": 8,
+      "top": 5,
       "boot_y": 74,
-      "w": 59,
-      "h": 67
+      "w": 68,
+      "h": 70
     }
   },
   "idleFps": 7.0,
