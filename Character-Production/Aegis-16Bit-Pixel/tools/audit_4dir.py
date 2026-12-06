@@ -60,7 +60,7 @@ def main() -> int:
         ys_s = np.where(silver)[0]
         ys_e = np.where(eye)[0]
         ys_b = np.where(a[:, 22:58])[0]
-        bxs = np.where(a[ys_b.max() - 3 : ys_b.max() + 1, 22:58].any(axis=0))[0] + 22
+        bxs = np.where(a[ys_b.max() - 2 : ys_b.max() + 1, 22:58].any(axis=0))[0] + 22
         hxs = np.where(a[14:27].any(axis=0))[0]
         fg_rgb = arr[a][:, :3]
         all_fg_colors.append(fg_rgb)
