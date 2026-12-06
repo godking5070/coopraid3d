@@ -7,7 +7,13 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 14,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -19,7 +25,13 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 13,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 14,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -31,7 +43,13 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 14,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -43,7 +61,13 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 15,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 16,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -55,7 +79,13 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 17,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 18,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -67,7 +97,13 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 16,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 17,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -79,7 +115,13 @@
     "role": "근접 딜러",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 17,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 18,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -91,7 +133,13 @@
     "role": "근접 딜러",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 15,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 16,
     "idleFps": 6.0,
     "idleFrames": 4
   },
@@ -103,6 +151,12 @@
     "role": "원거리",
     "nativeSize": 24,
     "footPivotY": 21,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
     "sharedColors": 18,
     "idleFps": 6.0,
     "idleFrames": 4
@@ -115,6 +169,12 @@
     "role": "원거리",
     "nativeSize": 24,
     "footPivotY": 21,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
     "sharedColors": 17,
     "idleFps": 6.0,
     "idleFrames": 4
@@ -127,6 +187,12 @@
     "role": "캐스터",
     "nativeSize": 24,
     "footPivotY": 21,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
     "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4
@@ -139,7 +205,13 @@
     "role": "캐스터",
     "nativeSize": 24,
     "footPivotY": 21,
-    "sharedColors": 14,
+    "directions": [
+      "front_right",
+      "front_left",
+      "back_left",
+      "back_right"
+    ],
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4
   }

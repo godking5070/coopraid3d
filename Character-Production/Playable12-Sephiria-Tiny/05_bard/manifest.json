@@ -6,7 +6,13 @@
   "role": "힐러/지원",
   "nativeSize": 24,
   "footPivotY": 21,
-  "sharedColors": 17,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "sharedColors": 18,
   "idleFps": 6.0,
   "idleFrames": 4
 }

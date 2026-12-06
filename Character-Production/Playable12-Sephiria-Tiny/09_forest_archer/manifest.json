@@ -6,6 +6,12 @@
   "role": "원거리",
   "nativeSize": 24,
   "footPivotY": 21,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
   "sharedColors": 18,
   "idleFps": 6.0,
   "idleFrames": 4

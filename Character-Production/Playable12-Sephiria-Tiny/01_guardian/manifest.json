@@ -6,7 +6,13 @@
   "role": "탱커",
   "nativeSize": 24,
   "footPivotY": 21,
-  "sharedColors": 14,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "sharedColors": 15,
   "idleFps": 6.0,
   "idleFrames": 4
 }
