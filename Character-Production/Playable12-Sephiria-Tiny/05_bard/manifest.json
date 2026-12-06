@@ -1,0 +1,12 @@
+{
+  "num": "05",
+  "slug": "05_bard",
+  "ko": "음유시인",
+  "en": "Bard",
+  "role": "힐러/지원",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 17,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

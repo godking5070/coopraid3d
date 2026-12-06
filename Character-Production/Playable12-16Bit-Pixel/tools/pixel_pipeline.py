@@ -580,6 +580,190 @@ def build_character_package(char_meta: dict, sprites_by_dir: dict[str, Image.Ima
     return info
 
 
+FACE_EYE_SPECS = {
+    # Full Aegis face + symmetrical eyes (exact 01_guardian pixel grammar)
+    "02_lance_knight": {
+        "full_face": True,
+        "pal": {
+            "I": (27, 24, 39, 255),      # dark indigo lash
+            "M": (44, 68, 126, 255),     # deep cerulean upper iris
+            "P": (78, 132, 206, 255),    # bright sapphire mid iris
+            "Q": (88, 144, 214, 255),    # vivid sky-blue lower iris
+            "R": (118, 174, 232, 255),   # luminous lower highlight
+            "J": (210, 210, 224, 255),   # soft sclera
+            "O": (244, 244, 240, 255),   # crisp catchlight
+            "D": (250, 213, 186, 255),   # Aegis luminous peach skin
+            "S": (236, 172, 154, 255),   # soft rosy cheek blush
+            "B": (217, 155, 134, 255),   # dainty mouth / chin shade
+        },
+        "south": (33, 35),               # left-eye origin (lx0, ey0); right eye = lx0 + 10
+        "south_gap": 10,
+        "east": (44, 33),                # 3x4 side eye origin (ex0, ey0)
+        "west": (32, 31),                # 3x4 mirrored side eye origin (matches 02 west socket!)
+        "west_clear": (31, 31, 36, 36),  # clear old sleepy eye pixels cleanly
+    },
+    "03_hammer_knight": {
+        "full_face": True,
+        "pal": {
+            "I": (27, 24, 39, 255),      # dark indigo lash (Aegis exact)
+            "M": (48, 66, 118, 255),     # deep royal-blue upper iris
+            "P": (86, 132, 202, 255),    # bright royal-blue mid iris
+            "Q": (94, 140, 208, 255),    # bright blue lower iris
+            "R": (118, 166, 224, 255),   # luminous lower highlight
+            "J": (205, 204, 218, 255),   # soft sclera
+            "O": (242, 242, 238, 255),   # crisp catchlight
+            "D": (250, 213, 186, 255),   # Aegis luminous peach skin
+            "S": (234, 170, 154, 255),   # soft rosy cheek blush
+            "B": (217, 155, 134, 255),   # dainty mouth / chin shade
+        },
+        "south": (31, 35),               # centered on 03's face (x=38.5)
+        "south_gap": 10,
+        "east": (49, 34),
+        "west": (28, 34),
+    },
+    "05_bard": {
+        "full_face": False,
+        "pal": {
+            "I": (42, 30, 42, 255),      # warm dark lash
+            "M": (62, 98, 52, 255),      # deep leaf-olive upper iris
+            "P": (112, 168, 78, 255),    # vibrant sage-green mid iris
+            "Q": (128, 184, 92, 255),    # bright emerald-leaf lower iris
+            "R": (176, 216, 128, 255),   # luminous lime highlight
+            "J": (222, 224, 214, 255),   # soft sclera
+            "O": (246, 244, 236, 255),   # crisp catchlight
+            "D": (252, 214, 188, 255),   # bard luminous peach skin
+            "S": (238, 172, 156, 255),   # soft cheek blush
+            "B": (218, 156, 138, 255),
+        },
+        "south": (33, 33),               # centered on 05's face (x=40.5)
+        "south_gap": 10,
+        "east": (49, 33),
+        "east_clear": (48, 32, 52, 37),
+        "west": (28, 33),
+        "west_clear": (27, 32, 31, 37),
+    },
+    "06_alchemist": {
+        "full_face": False,
+        "pal": {
+            "I": (32, 28, 40, 255),      # crisp dark lash
+            "M": (34, 92, 108, 255),     # deep marine-teal upper iris
+            "P": (58, 156, 168, 255),    # vivid turquoise mid iris
+            "Q": (72, 176, 184, 255),    # bright aqua-teal lower iris
+            "R": (122, 210, 210, 255),   # luminous cyan-mint highlight
+            "J": (214, 224, 226, 255),   # soft sclera
+            "O": (244, 246, 242, 255),   # crisp catchlight
+            "D": (250, 214, 186, 255),   # alchemist luminous skin
+            "S": (234, 172, 156, 255),   # soft cheek blush
+            "B": (216, 156, 136, 255),
+        },
+        "south": (31, 34),               # centered on 06's face (x=38.5)
+        "south_gap": 10,
+        "east": (48, 34),
+        "west": (28, 34),
+        "west_clear": (28, 33, 32, 38),
+    },
+}
+
+
+def harmonize_aegis_face_eyes(slug: str, dk: str, sp: Image.Image) -> Image.Image:
+    """Apply exact 01_guardian (Aegis) symmetrical eye & face pixel grammar to specified characters."""
+    spec = FACE_EYE_SPECS.get(slug)
+    if not spec or dk not in spec:
+        return sp
+
+    out = sp.copy()
+    px = out.load()
+    pal = spec["pal"]
+
+    if dk == "south":
+        lx0, ey0 = spec["south"]
+        gap = spec["south_gap"]
+        rx0 = lx0 + gap  # right eye 5-col box starts here; symmetric across (lx0 + rx0 + 4) / 2
+
+        # Exact Aegis 5x4 left-eye pattern & its exact horizontal mirror for right eye
+        left_eye = [
+            "IIII.",
+            "IJMMI",
+            ".OPMJ",
+            "..QRO",
+        ]
+        right_eye = [row[::-1] for row in left_eye]
+
+        # First gently clean old asymmetrical eye pixels inside each 5x4 socket to clean skin
+        for bx in (lx0, rx0):
+            for dy in range(4):
+                for dx in range(5):
+                    x, y = bx + dx, ey0 + dy
+                    if 0 <= x < NATIVE and 0 <= y < NATIVE:
+                        r, g, b, a = px[x, y]
+                        if a >= 128:
+                            # Clear dark/iris/sclera pixels in socket while keeping outer bangs on top row if hair
+                            px[x, y] = pal["D"]
+
+        # For full_face characters (02, 03), also harmonize lower cheeks, blush & dainty centered mouth to Aegis
+        if spec["full_face"]:
+            cx_l = lx0 + 6  # left pixel of 2px center
+            cx_r = lx0 + 7  # right pixel of 2px center
+            # Clean luminous skin across cheeks & lower face (ey0+3 .. ey0+6)
+            for dy, x_span in [(3, range(lx0 + 1, rx0 + 4)), (4, range(lx0 + 1, rx0 + 4)), (5, range(lx0 + 2, rx0 + 3)), (6, range(lx0 + 3, rx0 + 2))]:
+                y = ey0 + dy
+                for x in x_span:
+                    if 0 <= x < NATIVE and 0 <= y < NATIVE and px[x, y][3] >= 128:
+                        px[x, y] = pal["D"]
+            # Rosy cheek blush under outer eye corners (Aegis y=39 exact)
+            for bx in (lx0 + 1, rx0 + 3):
+                if 0 <= bx < NATIVE:
+                    px[bx, ey0 + 4] = pal["S"]
+            # Dainty 2px centered mouth / chin highlight (Aegis y=41 exact)
+            px[cx_l, ey0 + 6] = pal["B"]
+            px[cx_r, ey0 + 6] = pal["B"]
+
+        # Paint 100% symmetrical left & right eyes
+        for bx, grid in ((lx0, left_eye), (rx0, right_eye)):
+            for dy, row in enumerate(grid):
+                for dx, ch in enumerate(row):
+                    if ch != ".":
+                        x, y = bx + dx, ey0 + dy
+                        if 0 <= x < NATIVE and 0 <= y < NATIVE:
+                            px[x, y] = pal[ch]
+
+    elif dk in ("east", "west"):
+        ex0, ey0 = spec[dk]
+        # Exact Aegis 3x4 side eye pattern (EAST facing right; WEST exact horizontal mirror)
+        side_east = [
+            "III",
+            "IIM",
+            "IJM",
+            ".OP",
+        ]
+        grid = side_east if dk == "east" else [row[::-1] for row in side_east]
+        # Clean socket around eye to luminous skin (preserving hair outline above)
+        clear_box = spec.get(f"{dk}_clear")
+        if clear_box:
+            cx0, cy0, cx1, cy1 = clear_box
+            for y in range(cy0, cy1):
+                for x in range(cx0, cx1):
+                    if 0 <= x < NATIVE and 0 <= y < NATIVE and px[x, y][3] >= 128:
+                        px[x, y] = pal["D"]
+        for dy in range(4):
+            for dx in range(3):
+                x, y = ex0 + dx, ey0 + dy
+                if 0 <= x < NATIVE and 0 <= y < NATIVE and px[x, y][3] >= 128:
+                    px[x, y] = pal["D"]
+        for dy, row in enumerate(grid):
+            for dx, ch in enumerate(row):
+                if ch != ".":
+                    x, y = ex0 + dx, ey0 + dy
+                    if 0 <= x < NATIVE and 0 <= y < NATIVE:
+                        px[x, y] = pal[ch]
+        # Soft rosy blush pixel directly beneath outer eye corner
+        blush_x = ex0 if dk == "east" else ex0 + 2
+        if 0 <= blush_x < NATIVE and 0 <= ey0 + 4 < NATIVE and px[blush_x, ey0 + 4][3] >= 128:
+            px[blush_x, ey0 + 4] = pal["S"]
+
+    return out
+
+
 def bootstrap_aegis_01() -> dict:
     """Copy approved 01_수호기사 (Aegis) 4-dir + exact approved Style 3 idle into 01_guardian/."""
     sprites = {

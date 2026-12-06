@@ -1,0 +1,12 @@
+{
+  "num": "07",
+  "slug": "07_dual_blade",
+  "ko": "쌍검 암살자",
+  "en": "Dual-Blade",
+  "role": "근접 딜러",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 17,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

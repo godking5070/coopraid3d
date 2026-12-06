@@ -15,6 +15,7 @@ from pixel_pipeline import (
     DIRS,
     ROSTER,
     extract_80px_sprite,
+    harmonize_aegis_face_eyes,
     build_character_package,
     bootstrap_aegis_01,
     load_font,
@@ -149,13 +150,14 @@ def main():
             fn, th, dx_adj = src_map[dk]
             raw_p = ART / fn
             assert raw_p.exists(), f"Missing source: {raw_p}"
-            sprites[dk] = extract_80px_sprite(
+            sp = extract_80px_sprite(
                 raw_p,
                 chroma=meta["chroma"],
                 target_h=th,
                 keep_floating=meta["keep_floating"],
                 dx_adjust=dx_adj,
             )
+            sprites[dk] = harmonize_aegis_face_eyes(slug, dk, sp)
         info = build_character_package(meta, sprites, use_aegis_exact_idle=False)
         infos.append(info)
         boots = [info["metrics"][d]["boot_y"] for d, _ in DIRS]

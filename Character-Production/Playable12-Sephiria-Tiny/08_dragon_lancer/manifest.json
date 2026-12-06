@@ -1,0 +1,12 @@
+{
+  "num": "08",
+  "slug": "08_dragon_lancer",
+  "ko": "용창사",
+  "en": "Dragon Lancer",
+  "role": "근접 딜러",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 15,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

@@ -16,7 +16,7 @@
     },
     "east": {
       "px": 2652,
-      "colors": 40,
+      "colors": 42,
       "top": 7,
       "boot_y": 74,
       "w": 62,
@@ -24,7 +24,7 @@
     },
     "north": {
       "px": 2736,
-      "colors": 39,
+      "colors": 37,
       "top": 6,
       "boot_y": 73,
       "w": 61,
@@ -32,7 +32,7 @@
     },
     "west": {
       "px": 2645,
-      "colors": 41,
+      "colors": 42,
       "top": 7,
       "boot_y": 74,
       "w": 62,

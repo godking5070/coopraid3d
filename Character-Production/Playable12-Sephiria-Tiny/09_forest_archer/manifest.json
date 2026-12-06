@@ -1,0 +1,12 @@
+{
+  "num": "09",
+  "slug": "09_forest_archer",
+  "ko": "숲의 궁수",
+  "en": "Forest Archer",
+  "role": "원거리",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 18,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

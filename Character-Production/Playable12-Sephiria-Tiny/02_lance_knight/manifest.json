@@ -1,0 +1,12 @@
+{
+  "num": "02",
+  "slug": "02_lance_knight",
+  "ko": "랜스 창기사",
+  "en": "Lance Knight",
+  "role": "탱커",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 13,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

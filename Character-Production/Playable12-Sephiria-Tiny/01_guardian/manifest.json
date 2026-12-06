@@ -1,0 +1,12 @@
+{
+  "num": "01",
+  "slug": "01_guardian",
+  "ko": "수호기사",
+  "en": "Guardian Knight",
+  "role": "탱커",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 14,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

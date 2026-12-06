@@ -1,0 +1,12 @@
+{
+  "num": "12",
+  "slug": "12_causality_mage",
+  "ko": "인과술사",
+  "en": "Causality Mage",
+  "role": "캐스터",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 14,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

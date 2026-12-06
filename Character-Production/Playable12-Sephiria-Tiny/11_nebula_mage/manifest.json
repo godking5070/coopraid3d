@@ -1,0 +1,12 @@
+{
+  "num": "11",
+  "slug": "11_nebula_mage",
+  "ko": "성운술사",
+  "en": "Nebula Mage",
+  "role": "캐스터",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 15,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

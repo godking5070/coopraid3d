@@ -1,0 +1,12 @@
+{
+  "num": "06",
+  "slug": "06_alchemist",
+  "ko": "연금술사",
+  "en": "Alchemist",
+  "role": "힐러/지원",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 16,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

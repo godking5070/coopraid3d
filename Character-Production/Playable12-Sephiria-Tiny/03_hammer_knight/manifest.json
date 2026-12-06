@@ -1,0 +1,12 @@
+{
+  "num": "03",
+  "slug": "03_hammer_knight",
+  "ko": "성전 망치 기사",
+  "en": "Hammer Knight",
+  "role": "탱커",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 14,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

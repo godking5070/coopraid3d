@@ -1,0 +1,12 @@
+{
+  "num": "04",
+  "slug": "04_chronomancer",
+  "ko": "시간술사",
+  "en": "Chronomancer",
+  "role": "힐러/지원",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 15,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}

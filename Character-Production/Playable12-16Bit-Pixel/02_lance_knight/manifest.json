@@ -8,7 +8,7 @@
   "metrics": {
     "south": {
       "px": 2637,
-      "colors": 40,
+      "colors": 39,
       "top": 6,
       "boot_y": 74,
       "w": 57,
@@ -16,7 +16,7 @@
     },
     "east": {
       "px": 2109,
-      "colors": 42,
+      "colors": 40,
       "top": 8,
       "boot_y": 74,
       "w": 49,
@@ -24,7 +24,7 @@
     },
     "north": {
       "px": 2862,
-      "colors": 39,
+      "colors": 35,
       "top": 6,
       "boot_y": 74,
       "w": 63,
@@ -32,7 +32,7 @@
     },
     "west": {
       "px": 2022,
-      "colors": 41,
+      "colors": 39,
       "top": 8,
       "boot_y": 74,
       "w": 46,

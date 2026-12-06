@@ -1,0 +1,12 @@
+{
+  "num": "10",
+  "slug": "10_machinist",
+  "ko": "기공사",
+  "en": "Machinist",
+  "role": "원거리",
+  "nativeSize": 24,
+  "footPivotY": 21,
+  "sharedColors": 17,
+  "idleFps": 6.0,
+  "idleFrames": 4
+}
