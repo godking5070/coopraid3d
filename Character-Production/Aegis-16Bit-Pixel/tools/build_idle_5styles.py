@@ -534,35 +534,36 @@ def build_html_viewer(viewer_data: list, out_path: Path):
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="viewport" content="width=920" />
 <title>Astella · 이지스(Aegis) 대기(Idle) 애니메이션 5종 비교</title>
 <style>
   :root {{ --bg:#0d111c; --panel:#161d2e; --border:#2c3858; --gold:#e4be73; --text:#f2efe7; --muted:#98a8c7; }}
   * {{ box-sizing:border-box; }}
-  html {{ -webkit-text-size-adjust:100%; text-size-adjust:100%; overflow-x:hidden; }}
-  body {{ margin:0 auto; max-width:1040px; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:12px 14px 32px; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }}
-  header {{ border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px; }}
-  h1 {{ margin:0 0 4px; font-size:18px; color:var(--gold); line-height:1.25; }}
-  .sub {{ color:var(--muted); font-size:12px; line-height:1.35; }}
-  .controls {{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:8px 10px; margin-bottom:12px; }}
-  .ctrl-group {{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding-right:8px; border-right:1px solid var(--border); }}
+  html {{ -webkit-text-size-adjust:100%; text-size-adjust:100%; background:var(--bg); }}
+  body {{ margin:0 auto; width:900px; font-family:'Malgun Gothic','Apple SD Gothic Neo','Pretendard',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:16px 18px 40px; -webkit-tap-highlight-color:transparent; }}
+  header {{ border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px; }}
+  h1 {{ margin:0 0 4px; font-size:20px; color:var(--gold); line-height:1.3; }}
+  .sub {{ color:var(--muted); font-size:12.5px; line-height:1.4; }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:14px; }}
+  .ctrl-group {{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding-right:10px; border-right:1px solid var(--border); }}
   .ctrl-group:last-child {{ border-right:none; padding-right:0; }}
-  .ctrl-label {{ font-size:11px; color:var(--muted); font-weight:600; }}
-  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:7px; padding:5px 8px; font-size:11px; line-height:1.2; cursor:pointer; touch-action:manipulation; }}
+  .ctrl-label {{ font-size:11.5px; color:var(--muted); font-weight:600; }}
+  button {{ background:#202a42; color:var(--text); border:1px solid #384972; border-radius:7px; padding:6px 10px; font-size:12px; line-height:1.2; cursor:pointer; touch-action:manipulation; }}
   button:hover {{ border-color:var(--gold); }}
   button.active {{ background:var(--gold); color:#151822; border-color:var(--gold); font-weight:700; }}
-  .styles-list {{ display:flex; flex-direction:column; gap:10px; }}
-  .style-card {{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }}
+  .styles-list {{ display:flex; flex-direction:column; gap:12px; }}
+  .style-card {{ background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }}
   .style-card:hover {{ border-color:var(--gold); }}
-  .style-head {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:8px 12px; background:#1c243a; border-bottom:1px solid var(--border); }}
+  .style-head {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 14px; background:#1c243a; border-bottom:1px solid var(--border); }}
   .style-title-wrap {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
-  .code-badge {{ background:var(--gold); color:#151822; font-weight:800; font-size:11px; padding:2px 7px; border-radius:6px; }}
-  .style-name {{ font-size:14px; font-weight:700; }}
-  .frame-pill {{ font-size:11px; color:#8ec0ff; font-weight:600; background:#121828; padding:2px 8px; border-radius:999px; border:1px solid var(--border); }}
-  .style-desc {{ padding:6px 12px 0; font-size:11.5px; color:var(--muted); line-height:1.35; }}
-  .dir-grid {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; padding:8px 10px 10px; }}
+  .code-badge {{ background:var(--gold); color:#151822; font-weight:800; font-size:11.5px; padding:3px 8px; border-radius:6px; }}
+  .style-name {{ font-size:15px; font-weight:700; }}
+  .frame-pill {{ font-size:11.5px; color:#8ec0ff; font-weight:600; background:#121828; padding:3px 9px; border-radius:999px; border:1px solid var(--border); }}
+  .style-desc {{ padding:7px 14px 0; font-size:12px; color:var(--muted); line-height:1.4; }}
+  .dir-grid {{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; padding:10px 14px 12px; }}
+  .dir-grid.cols-2 {{ grid-template-columns:repeat(2, minmax(0, 1fr)); }}
   .dir-grid.single {{ grid-template-columns:minmax(0, 1fr); }}
-  .dir-cell {{ position:relative; border-radius:10px; border:1px solid var(--border); padding:22px 4px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-width:0; }}
+  .dir-cell {{ position:relative; border-radius:10px; border:1px solid var(--border); padding:24px 6px 10px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-width:0; }}
   .dir-cell.bg-dark {{
     background: linear-gradient(rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 24px 24px,
                 linear-gradient(90deg, rgba(72,92,138,.12) 1px, transparent 1px) 0 0 / 24px 24px,
@@ -582,19 +583,10 @@ def build_html_viewer(viewer_data: list, out_path: Path):
                       linear-gradient(45deg, transparent 75%, #2b3242 75%), linear-gradient(-45deg, transparent 75%, #2b3242 75%);
     background-size:20px 20px; background-position:0 0, 0 10px, 10px -10px, -10px 0; background-color:#1e2330;
   }}
-  .dir-lbl {{ position:absolute; top:5px; left:6px; font-size:10px; font-weight:700; color:#d8e3f8; background:rgba(13,17,28,.75); padding:1px 6px; border-radius:5px; z-index:3; }}
+  .dir-lbl {{ position:absolute; top:6px; left:7px; font-size:10.5px; font-weight:700; color:#d8e3f8; background:rgba(13,17,28,.75); padding:2px 6px; border-radius:5px; z-index:3; }}
   .sprite-wrap {{ position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
   .ground-shadow {{ position:absolute; bottom:6%; width:46%; height:12%; border-radius:50%; background:radial-gradient(ellipse, rgba(6,10,20,.65) 0%, rgba(6,10,20,.3) 55%, transparent 78%); pointer-events:none; }}
   img.px {{ image-rendering:pixelated; image-rendering:crisp-edges; position:relative; z-index:2; width:100%; height:100%; display:block; }}
-
-  @media (max-width: 640px) {{
-    body {{ padding:8px 8px 28px; }}
-    h1 {{ font-size:15px; }}
-    .sub {{ font-size:11px; }}
-    .ctrl-group {{ border-right:none; padding-right:0; }}
-    .style-name {{ font-size:13px; }}
-    .dir-grid {{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; padding:6px 8px 8px; }}
-  }}
 </style>
 </head>
 <body>
@@ -652,16 +644,11 @@ const DIR_LIST = [
   ['west', '왼쪽 (W)'],
 ];
 
-const vw = window.innerWidth || 1024;
-let dirFilter = 'all', bgCls = 'bg-dark', scale = vw <= 480 ? 1 : (vw <= 1180 ? 2 : 2), speed = 1.0, playing = true, showShadow = true;
+let dirFilter = 'all', bgCls = 'bg-dark', scale = 2, speed = 1.0, playing = true, showShadow = true;
 const frameState = STYLES.map(() => ({{ idx: 0, acc: 0 }}));
 
 function calcDisplayPx() {{
-  const desired = 80 * scale;
-  const cols = dirFilter !== 'all' ? 1 : ((window.innerWidth || 1024) <= 640 ? 2 : 4);
-  const avail = Math.min(1040, window.innerWidth || 1024) - 44;
-  const maxPerCell = Math.max(80, Math.floor(avail / cols) - 18);
-  return Math.min(desired, maxPerCell);
+  return 80 * scale;
 }}
 
 function syncScaleBtns() {{
@@ -671,6 +658,7 @@ function syncScaleBtns() {{
 function renderDOM() {{
   const px = calcDisplayPx();
   const activeDirs = dirFilter === 'all' ? DIR_LIST : DIR_LIST.filter(d => d[0] === dirFilter);
+  const gridCls = activeDirs.length === 1 ? 'single' : (scale >= 3 ? 'cols-2' : '');
   document.getElementById('stylesList').innerHTML = STYLES.map((st, si) => `
     <section class="style-card">
       <div class="style-head">
@@ -681,7 +669,7 @@ function renderDOM() {{
         <span class="frame-pill" id="fp-${{si}}">${{st.frameCount}}F · ${{st.fps}}fps</span>
       </div>
       <div class="style-desc">${{st.desc}}</div>
-      <div class="dir-grid ${{activeDirs.length === 1 ? 'single' : ''}}">
+      <div class="dir-grid ${{gridCls}}">
         ${{activeDirs.map(([dk, dl]) => `
           <div class="dir-cell ${{bgCls}}">
             <span class="dir-lbl">${{dl}}</span>
@@ -696,7 +684,6 @@ function renderDOM() {{
   `).join('');
   syncScaleBtns();
 }}
-window.addEventListener('resize', () => {{ renderDOM(); updateImages(); }});
 
 function updateImages() {{
   const activeDirs = dirFilter === 'all' ? DIR_LIST : DIR_LIST.filter(d => d[0] === dirFilter);
