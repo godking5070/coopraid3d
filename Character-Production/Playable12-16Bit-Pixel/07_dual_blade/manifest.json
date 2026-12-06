@@ -15,28 +15,28 @@
       "h": 66
     },
     "east": {
-      "px": 1655,
-      "colors": 40,
-      "top": 8,
+      "px": 1862,
+      "colors": 41,
+      "top": 9,
       "boot_y": 74,
-      "w": 47,
-      "h": 67
+      "w": 50,
+      "h": 66
     },
     "north": {
       "px": 2390,
-      "colors": 37,
+      "colors": 39,
       "top": 9,
       "boot_y": 74,
       "w": 59,
       "h": 66
     },
     "west": {
-      "px": 1793,
-      "colors": 41,
-      "top": 9,
+      "px": 1812,
+      "colors": 40,
+      "top": 8,
       "boot_y": 74,
-      "w": 48,
-      "h": 66
+      "w": 47,
+      "h": 67
     }
   },
   "idleFps": 7.0,

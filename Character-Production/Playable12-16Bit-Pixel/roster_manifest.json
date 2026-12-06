@@ -55,12 +55,12 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2765,
-        "colors": 42,
-        "top": 5,
+        "px": 2637,
+        "colors": 40,
+        "top": 6,
         "boot_y": 74,
-        "w": 64,
-        "h": 70
+        "w": 57,
+        "h": 69
       },
       "east": {
         "px": 2109,
@@ -71,16 +71,16 @@
         "h": 67
       },
       "north": {
-        "px": 2781,
-        "colors": 40,
-        "top": 8,
+        "px": 2862,
+        "colors": 39,
+        "top": 6,
         "boot_y": 74,
-        "w": 66,
-        "h": 67
+        "w": 63,
+        "h": 69
       },
       "west": {
         "px": 2022,
-        "colors": 42,
+        "colors": 41,
         "top": 8,
         "boot_y": 74,
         "w": 46,
@@ -102,16 +102,16 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2103,
+        "px": 2370,
         "colors": 42,
         "top": 10,
         "boot_y": 74,
-        "w": 48,
+        "w": 53,
         "h": 65
       },
       "east": {
         "px": 2091,
-        "colors": 41,
+        "colors": 40,
         "top": 10,
         "boot_y": 74,
         "w": 50,
@@ -119,7 +119,7 @@
       },
       "north": {
         "px": 2454,
-        "colors": 39,
+        "colors": 40,
         "top": 10,
         "boot_y": 74,
         "w": 59,
@@ -127,7 +127,7 @@
       },
       "west": {
         "px": 2085,
-        "colors": 42,
+        "colors": 41,
         "top": 10,
         "boot_y": 74,
         "w": 53,
@@ -149,35 +149,35 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2186,
+        "px": 2661,
         "colors": 42,
         "top": 10,
         "boot_y": 74,
-        "w": 53,
+        "w": 60,
         "h": 65
       },
       "east": {
-        "px": 1629,
+        "px": 2051,
         "colors": 39,
         "top": 10,
         "boot_y": 74,
-        "w": 49,
+        "w": 52,
         "h": 65
       },
       "north": {
-        "px": 2260,
+        "px": 2738,
         "colors": 42,
         "top": 10,
         "boot_y": 74,
-        "w": 54,
+        "w": 59,
         "h": 65
       },
       "west": {
-        "px": 1709,
-        "colors": 42,
+        "px": 1972,
+        "colors": 41,
         "top": 10,
         "boot_y": 74,
-        "w": 48,
+        "w": 47,
         "h": 65
       }
     },
@@ -196,32 +196,32 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2004,
+        "px": 2176,
         "colors": 42,
-        "top": 10,
-        "boot_y": 74,
-        "w": 57,
-        "h": 65
-      },
-      "east": {
-        "px": 1646,
-        "colors": 42,
-        "top": 10,
-        "boot_y": 74,
-        "w": 49,
-        "h": 65
-      },
-      "north": {
-        "px": 1869,
-        "colors": 39,
         "top": 10,
         "boot_y": 74,
         "w": 54,
         "h": 65
       },
+      "east": {
+        "px": 1988,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 53,
+        "h": 65
+      },
+      "north": {
+        "px": 2121,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 52,
+        "h": 65
+      },
       "west": {
-        "px": 1642,
-        "colors": 40,
+        "px": 1969,
+        "colors": 41,
         "top": 10,
         "boot_y": 74,
         "w": 53,
@@ -243,35 +243,35 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2103,
+        "px": 2048,
         "colors": 42,
-        "top": 10,
-        "boot_y": 74,
-        "w": 48,
-        "h": 65
-      },
-      "east": {
-        "px": 1819,
-        "colors": 40,
         "top": 10,
         "boot_y": 74,
         "w": 45,
         "h": 65
       },
-      "north": {
-        "px": 2193,
-        "colors": 35,
+      "east": {
+        "px": 1852,
+        "colors": 39,
         "top": 10,
         "boot_y": 74,
-        "w": 49,
+        "w": 39,
+        "h": 65
+      },
+      "north": {
+        "px": 2050,
+        "colors": 36,
+        "top": 10,
+        "boot_y": 74,
+        "w": 45,
         "h": 65
       },
       "west": {
-        "px": 1793,
-        "colors": 41,
+        "px": 1955,
+        "colors": 42,
         "top": 10,
         "boot_y": 74,
-        "w": 40,
+        "w": 41,
         "h": 65
       }
     },
@@ -298,28 +298,28 @@
         "h": 66
       },
       "east": {
-        "px": 1655,
-        "colors": 40,
-        "top": 8,
+        "px": 1862,
+        "colors": 41,
+        "top": 9,
         "boot_y": 74,
-        "w": 47,
-        "h": 67
+        "w": 50,
+        "h": 66
       },
       "north": {
         "px": 2390,
-        "colors": 37,
+        "colors": 39,
         "top": 9,
         "boot_y": 74,
         "w": 59,
         "h": 66
       },
       "west": {
-        "px": 1793,
-        "colors": 41,
-        "top": 9,
+        "px": 1812,
+        "colors": 40,
+        "top": 8,
         "boot_y": 74,
-        "w": 48,
-        "h": 66
+        "w": 47,
+        "h": 67
       }
     },
     "idleFps": 7.0,
@@ -337,36 +337,36 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2241,
-        "colors": 39,
+        "px": 2824,
+        "colors": 42,
         "top": 7,
         "boot_y": 74,
-        "w": 52,
+        "w": 61,
         "h": 68
       },
       "east": {
-        "px": 2255,
-        "colors": 40,
-        "top": 7,
+        "px": 2265,
+        "colors": 39,
+        "top": 8,
         "boot_y": 74,
-        "w": 57,
-        "h": 68
+        "w": 58,
+        "h": 67
       },
       "north": {
-        "px": 2403,
-        "colors": 39,
-        "top": 7,
-        "boot_y": 74,
-        "w": 59,
-        "h": 68
-      },
-      "west": {
-        "px": 2215,
+        "px": 2904,
         "colors": 41,
         "top": 7,
         "boot_y": 74,
-        "w": 58,
+        "w": 61,
         "h": 68
+      },
+      "west": {
+        "px": 2379,
+        "colors": 40,
+        "top": 8,
+        "boot_y": 74,
+        "w": 60,
+        "h": 67
       }
     },
     "idleFps": 7.0,
@@ -384,36 +384,36 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2235,
-        "colors": 42,
+        "px": 2553,
+        "colors": 41,
         "top": 9,
         "boot_y": 74,
-        "w": 55,
-        "h": 66
+        "w": 57,
+        "h": 68
       },
       "east": {
-        "px": 2128,
-        "colors": 42,
-        "top": 9,
+        "px": 2287,
+        "colors": 41,
+        "top": 8,
         "boot_y": 74,
-        "w": 56,
-        "h": 66
+        "w": 53,
+        "h": 67
       },
       "north": {
-        "px": 1979,
-        "colors": 40,
-        "top": 9,
+        "px": 2447,
+        "colors": 41,
+        "top": 7,
         "boot_y": 74,
-        "w": 61,
-        "h": 66
+        "w": 56,
+        "h": 68
       },
       "west": {
-        "px": 2142,
-        "colors": 40,
-        "top": 9,
+        "px": 2211,
+        "colors": 42,
+        "top": 8,
         "boot_y": 74,
-        "w": 52,
-        "h": 66
+        "w": 51,
+        "h": 67
       }
     },
     "idleFps": 7.0,
@@ -431,35 +431,35 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2113,
-        "colors": 38,
-        "top": 10,
-        "boot_y": 74,
-        "w": 55,
-        "h": 65
-      },
-      "east": {
-        "px": 1282,
-        "colors": 39,
-        "top": 13,
-        "boot_y": 74,
-        "w": 45,
-        "h": 62
-      },
-      "north": {
-        "px": 1966,
-        "colors": 36,
-        "top": 10,
-        "boot_y": 74,
-        "w": 53,
-        "h": 65
-      },
-      "west": {
-        "px": 1998,
-        "colors": 37,
+        "px": 2051,
+        "colors": 42,
         "top": 10,
         "boot_y": 74,
         "w": 51,
+        "h": 65
+      },
+      "east": {
+        "px": 1888,
+        "colors": 41,
+        "top": 10,
+        "boot_y": 74,
+        "w": 47,
+        "h": 65
+      },
+      "north": {
+        "px": 1960,
+        "colors": 42,
+        "top": 10,
+        "boot_y": 74,
+        "w": 49,
+        "h": 65
+      },
+      "west": {
+        "px": 1832,
+        "colors": 41,
+        "top": 10,
+        "boot_y": 74,
+        "w": 47,
         "h": 65
       }
     },
@@ -525,31 +525,31 @@
     "sharedColors": 42,
     "metrics": {
       "south": {
-        "px": 2372,
-        "colors": 42,
-        "top": 8,
-        "boot_y": 74,
-        "w": 50,
-        "h": 67
-      },
-      "east": {
-        "px": 1825,
-        "colors": 39,
+        "px": 2542,
+        "colors": 41,
         "top": 8,
         "boot_y": 74,
         "w": 54,
         "h": 67
       },
-      "north": {
-        "px": 2391,
-        "colors": 38,
+      "east": {
+        "px": 2261,
+        "colors": 39,
         "top": 8,
         "boot_y": 74,
-        "w": 50,
+        "w": 52,
+        "h": 67
+      },
+      "north": {
+        "px": 2825,
+        "colors": 37,
+        "top": 8,
+        "boot_y": 74,
+        "w": 60,
         "h": 67
       },
       "west": {
-        "px": 1783,
+        "px": 2398,
         "colors": 40,
         "top": 8,
         "boot_y": 74,

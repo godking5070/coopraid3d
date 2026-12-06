@@ -7,35 +7,35 @@
   "sharedColors": 42,
   "metrics": {
     "south": {
-      "px": 2103,
+      "px": 2048,
       "colors": 42,
-      "top": 10,
-      "boot_y": 74,
-      "w": 48,
-      "h": 65
-    },
-    "east": {
-      "px": 1819,
-      "colors": 40,
       "top": 10,
       "boot_y": 74,
       "w": 45,
       "h": 65
     },
-    "north": {
-      "px": 2193,
-      "colors": 35,
+    "east": {
+      "px": 1852,
+      "colors": 39,
       "top": 10,
       "boot_y": 74,
-      "w": 49,
+      "w": 39,
+      "h": 65
+    },
+    "north": {
+      "px": 2050,
+      "colors": 36,
+      "top": 10,
+      "boot_y": 74,
+      "w": 45,
       "h": 65
     },
     "west": {
-      "px": 1793,
-      "colors": 41,
+      "px": 1955,
+      "colors": 42,
       "top": 10,
       "boot_y": 74,
-      "w": 40,
+      "w": 41,
       "h": 65
     }
   },
