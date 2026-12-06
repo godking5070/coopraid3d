@@ -9,20 +9,22 @@
       24,
       24
     ],
-    "colors": 11,
+    "colors": 17,
     "hasOffhand": true,
+    "hasOffhandBack": true,
     "offInFrontOnFrontView": true,
     "mainBehindOnFrontView": false,
     "gripPivot": [
-      12,
-      18
+      5,
+      16
     ],
     "offPivot": [
-      12,
-      12
+      8,
+      8
     ],
     "mainhandPng": "Weapons/Native-24px/01_guardian_mainhand.png",
     "offhandPng": "Weapons/Native-24px/01_guardian_offhand.png",
+    "offhandBackPng": "Weapons/Native-24px/01_guardian_offhand_back.png",
     "iconPng": "Weapons/Native-24px/01_guardian_weapon_icon.png"
   },
   {
@@ -33,22 +35,24 @@
     "w_en": "Crusader Cone Lance & Shield",
     "nativeSize": [
       24,
-      24
+      20
     ],
-    "colors": 9,
+    "colors": 15,
     "hasOffhand": true,
+    "hasOffhandBack": true,
     "offInFrontOnFrontView": true,
     "mainBehindOnFrontView": false,
     "gripPivot": [
-      12,
-      17
+      4,
+      15
     ],
     "offPivot": [
-      12,
-      12
+      8,
+      8
     ],
     "mainhandPng": "Weapons/Native-24px/02_lance_knight_mainhand.png",
     "offhandPng": "Weapons/Native-24px/02_lance_knight_offhand.png",
+    "offhandBackPng": "Weapons/Native-24px/02_lance_knight_offhand_back.png",
     "iconPng": "Weapons/Native-24px/02_lance_knight_weapon_icon.png"
   },
   {
@@ -58,20 +62,22 @@
     "w_ko": "성전 대망치 (대검식 어깨 파지)",
     "w_en": "Crusader Greathammer",
     "nativeSize": [
-      24,
-      24
+      34,
+      30
     ],
-    "colors": 10,
+    "colors": 12,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": true,
     "gripPivot": [
-      12,
-      18
+      22,
+      20
     ],
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/03_hammer_knight_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/03_hammer_knight_weapon_icon.png"
   },
   {
@@ -86,6 +92,7 @@
     ],
     "colors": 12,
     "hasOffhand": true,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -98,6 +105,7 @@
     ],
     "mainhandPng": "Weapons/Native-24px/04_chronomancer_mainhand.png",
     "offhandPng": "Weapons/Native-24px/04_chronomancer_offhand.png",
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/04_chronomancer_weapon_icon.png"
   },
   {
@@ -112,6 +120,7 @@
     ],
     "colors": 8,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -121,6 +130,7 @@
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/05_bard_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/05_bard_weapon_icon.png"
   },
   {
@@ -135,6 +145,7 @@
     ],
     "colors": 8,
     "hasOffhand": true,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -147,6 +158,7 @@
     ],
     "mainhandPng": "Weapons/Native-24px/06_alchemist_mainhand.png",
     "offhandPng": "Weapons/Native-24px/06_alchemist_offhand.png",
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/06_alchemist_weapon_icon.png"
   },
   {
@@ -159,20 +171,22 @@
       24,
       24
     ],
-    "colors": 10,
+    "colors": 11,
     "hasOffhand": true,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
-      12,
-      18
+      8,
+      16
     ],
     "offPivot": [
-      12,
-      18
+      15,
+      16
     ],
     "mainhandPng": "Weapons/Native-24px/07_dual_blade_mainhand.png",
     "offhandPng": "Weapons/Native-24px/07_dual_blade_offhand.png",
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/07_dual_blade_weapon_icon.png"
   },
   {
@@ -182,20 +196,22 @@
     "w_ko": "장대 백익 용창 (사선 파지)",
     "w_en": "Long White-Wing Dragon Spear",
     "nativeSize": [
-      20,
-      32
+      32,
+      34
     ],
-    "colors": 12,
+    "colors": 11,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": true,
     "gripPivot": [
-      10,
+      12,
       20
     ],
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/08_dragon_lancer_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/08_dragon_lancer_weapon_icon.png"
   },
   {
@@ -210,6 +226,7 @@
     ],
     "colors": 10,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -219,6 +236,7 @@
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/09_forest_archer_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/09_forest_archer_weapon_icon.png"
   },
   {
@@ -233,6 +251,7 @@
     ],
     "colors": 11,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -242,6 +261,7 @@
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/10_machinist_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/10_machinist_weapon_icon.png"
   },
   {
@@ -256,6 +276,7 @@
     ],
     "colors": 11,
     "hasOffhand": false,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -265,6 +286,7 @@
     "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/11_nebula_mage_mainhand.png",
     "offhandPng": null,
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/11_nebula_mage_weapon_icon.png"
   },
   {
@@ -279,6 +301,7 @@
     ],
     "colors": 7,
     "hasOffhand": true,
+    "hasOffhandBack": false,
     "offInFrontOnFrontView": false,
     "mainBehindOnFrontView": false,
     "gripPivot": [
@@ -291,6 +314,7 @@
     ],
     "mainhandPng": "Weapons/Native-24px/12_causality_mage_mainhand.png",
     "offhandPng": "Weapons/Native-24px/12_causality_mage_offhand.png",
+    "offhandBackPng": null,
     "iconPng": "Weapons/Native-24px/12_causality_mage_weapon_icon.png"
   }
 ]
