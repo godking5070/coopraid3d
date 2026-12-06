@@ -5,9 +5,14 @@
     "ko": "수호기사",
     "w_ko": "성광의 검 & 날개 방패",
     "w_en": "Holy Sword & Wing Shield",
-    "nativeSize": 24,
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 11,
     "hasOffhand": true,
+    "offInFrontOnFrontView": true,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       18
@@ -16,7 +21,6 @@
       12,
       12
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/01_guardian_mainhand.png",
     "offhandPng": "Weapons/Native-24px/01_guardian_offhand.png",
     "iconPng": "Weapons/Native-24px/01_guardian_weapon_icon.png"
@@ -27,9 +31,14 @@
     "ko": "랜스 창기사",
     "w_ko": "성전 콘 랜스 & 방패",
     "w_en": "Crusader Cone Lance & Shield",
-    "nativeSize": 24,
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 9,
     "hasOffhand": true,
+    "offInFrontOnFrontView": true,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       17
@@ -38,7 +47,6 @@
       12,
       12
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/02_lance_knight_mainhand.png",
     "offhandPng": "Weapons/Native-24px/02_lance_knight_offhand.png",
     "iconPng": "Weapons/Native-24px/02_lance_knight_weapon_icon.png"
@@ -47,17 +55,21 @@
     "num": "03",
     "slug": "03_hammer_knight",
     "ko": "성전 망치 기사",
-    "w_ko": "성전 대망치",
-    "w_en": "Crusader Warhammer",
-    "nativeSize": 24,
+    "w_ko": "성전 대망치 (대검식 어깨 파지)",
+    "w_en": "Crusader Greathammer",
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 10,
     "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": true,
     "gripPivot": [
       12,
       18
     ],
     "offPivot": null,
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/03_hammer_knight_mainhand.png",
     "offhandPng": null,
     "iconPng": "Weapons/Native-24px/03_hammer_knight_weapon_icon.png"
@@ -66,20 +78,24 @@
     "num": "04",
     "slug": "04_chronomancer",
     "ko": "시간술사",
-    "w_ko": "황금 회중시계 & 푸른 시계판",
-    "w_en": "Pocket Watch & Magic Clock",
-    "nativeSize": 24,
-    "colors": 8,
+    "w_ko": "황금 회중시계 & 천체 시계 마법진",
+    "w_en": "Ornate Pocket Watch & Celestial Clock",
+    "nativeSize": [
+      24,
+      24
+    ],
+    "colors": 12,
     "hasOffhand": true,
+    "offInFrontOnFrontView": true,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       12
     ],
     "offPivot": [
       12,
-      13
+      12
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/04_chronomancer_mainhand.png",
     "offhandPng": "Weapons/Native-24px/04_chronomancer_offhand.png",
     "iconPng": "Weapons/Native-24px/04_chronomancer_weapon_icon.png"
@@ -90,15 +106,19 @@
     "ko": "음유시인",
     "w_ko": "꽃장식 황금 하프",
     "w_en": "Floral Golden Harp",
-    "nativeSize": 24,
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 8,
     "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       10,
       15
     ],
     "offPivot": null,
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/05_bard_mainhand.png",
     "offhandPng": null,
     "iconPng": "Weapons/Native-24px/05_bard_weapon_icon.png"
@@ -107,11 +127,16 @@
     "num": "06",
     "slug": "06_alchemist",
     "ko": "연금술사",
-    "w_ko": "연금술 플라스크 & 바이알",
-    "w_en": "Alchemy Flask & Vials",
-    "nativeSize": 24,
+    "w_ko": "연금술 플라스크 & 포션 바이알",
+    "w_en": "Alchemy Flask & Potion Vials",
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 8,
     "hasOffhand": true,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       15
@@ -120,7 +145,6 @@
       12,
       14
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/06_alchemist_mainhand.png",
     "offhandPng": "Weapons/Native-24px/06_alchemist_offhand.png",
     "iconPng": "Weapons/Native-24px/06_alchemist_weapon_icon.png"
@@ -129,11 +153,16 @@
     "num": "07",
     "slug": "07_dual_blade",
     "ko": "쌍검 암살자",
-    "w_ko": "자수정 나비 쌍검",
+    "w_ko": "자수정 나비 쌍검 (교차 파지)",
     "w_en": "Amethyst Butterfly Twin Blades",
-    "nativeSize": 24,
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 10,
     "hasOffhand": true,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       18
@@ -142,7 +171,6 @@
       12,
       18
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/07_dual_blade_mainhand.png",
     "offhandPng": "Weapons/Native-24px/07_dual_blade_offhand.png",
     "iconPng": "Weapons/Native-24px/07_dual_blade_weapon_icon.png"
@@ -151,17 +179,21 @@
     "num": "08",
     "slug": "08_dragon_lancer",
     "ko": "용창사",
-    "w_ko": "백익 용창",
-    "w_en": "White-Wing Dragon Spear",
-    "nativeSize": 24,
+    "w_ko": "장대 백익 용창 (32px 롱스피어)",
+    "w_en": "Long White-Wing Dragon Spear",
+    "nativeSize": [
+      20,
+      32
+    ],
     "colors": 12,
     "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
-      12,
-      16
+      10,
+      20
     ],
     "offPivot": null,
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/08_dragon_lancer_mainhand.png",
     "offhandPng": null,
     "iconPng": "Weapons/Native-24px/08_dragon_lancer_weapon_icon.png"
@@ -172,15 +204,19 @@
     "ko": "숲의 궁수",
     "w_ko": "황금 잎 장궁 & 화살",
     "w_en": "Golden-Leaf Recurve Bow",
-    "nativeSize": 24,
+    "nativeSize": [
+      24,
+      24
+    ],
     "colors": 10,
     "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       14,
       12
     ],
     "offPivot": null,
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/09_forest_archer_mainhand.png",
     "offhandPng": null,
     "iconPng": "Weapons/Native-24px/09_forest_archer_weapon_icon.png"
@@ -189,39 +225,44 @@
     "num": "10",
     "slug": "10_machinist",
     "ko": "기공사",
-    "w_ko": "마도 핸드캐논 & 기어 코어",
-    "w_en": "Magitech Cannon & Gear Core",
-    "nativeSize": 24,
-    "colors": 10,
-    "hasOffhand": true,
+    "w_ko": "마도 핸드캐논 (단일 총기)",
+    "w_en": "Magitech Hand Cannon",
+    "nativeSize": [
+      24,
+      24
+    ],
+    "colors": 11,
+    "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
-      7,
+      6,
       15
     ],
-    "offPivot": [
-      12,
-      12
-    ],
-    "equipAngle": 0,
+    "offPivot": null,
     "mainhandPng": "Weapons/Native-24px/10_machinist_mainhand.png",
-    "offhandPng": "Weapons/Native-24px/10_machinist_offhand.png",
+    "offhandPng": null,
     "iconPng": "Weapons/Native-24px/10_machinist_weapon_icon.png"
   },
   {
     "num": "11",
     "slug": "11_nebula_mage",
     "ko": "성운술사",
-    "w_ko": "성운 혼천의",
-    "w_en": "Celestial Nebula Armillary",
-    "nativeSize": 24,
-    "colors": 8,
+    "w_ko": "대형 성운 혼천의",
+    "w_en": "Grand Celestial Nebula Armillary",
+    "nativeSize": [
+      24,
+      24
+    ],
+    "colors": 11,
     "hasOffhand": false,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
-      12,
-      18
+      11,
+      20
     ],
     "offPivot": null,
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/11_nebula_mage_mainhand.png",
     "offhandPng": null,
     "iconPng": "Weapons/Native-24px/11_nebula_mage_weapon_icon.png"
@@ -230,11 +271,16 @@
     "num": "12",
     "slug": "12_causality_mage",
     "ko": "인과술사",
-    "w_ko": "인과의 황금 시계 고리",
-    "w_en": "Causality Golden Time Rings",
-    "nativeSize": 24,
-    "colors": 6,
+    "w_ko": "대형 인과의 황금 시계 고리",
+    "w_en": "Grand Causality Time Rings",
+    "nativeSize": [
+      24,
+      24
+    ],
+    "colors": 7,
     "hasOffhand": true,
+    "offInFrontOnFrontView": false,
+    "mainBehindOnFrontView": false,
     "gripPivot": [
       12,
       12
@@ -243,7 +289,6 @@
       12,
       12
     ],
-    "equipAngle": 0,
     "mainhandPng": "Weapons/Native-24px/12_causality_mage_mainhand.png",
     "offhandPng": "Weapons/Native-24px/12_causality_mage_offhand.png",
     "iconPng": "Weapons/Native-24px/12_causality_mage_weapon_icon.png"
