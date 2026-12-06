@@ -628,24 +628,22 @@ def draw_11_armillary() -> Image.Image:
 
 
 def draw_12_time_ring() -> Image.Image:
-    """12 인과술사: 크고 화려한 인과의 황금 시계 고리 (Large 17x15 luminous golden clock-tick magic halo ring!)."""
+    """12 인과술사: 균형 잡힌 인과의 황금 시계 고리 (Sleek 13x11 luminous golden clock-tick magic halo ring!)."""
     b = new_buf()
-    # Large crisp oval-circle golden clock halo (rx=7.5, ry=6.0 centered at 12,12!)
-    for y in range(5, 20):
-        for x in range(3, 21):
-            d = (((x - 12) / 7.5) ** 2 + ((y - 12) / 6.0) ** 2) ** 0.5
-            if 0.80 <= d <= 1.08:
-                col = GOLD_L if (x + y) <= 22 else (GOLD if (x + y) <= 27 else GOLD_S)
+    # Sleek balanced oval-circle golden clock halo (rx=5.3, ry=4.4 centered at 12,12 -> ~13x11 fill!)
+    for y in range(7, 18):
+        for x in range(6, 19):
+            d = (((x - 12) / 5.3) ** 2 + ((y - 12) / 4.4) ** 2) ** 0.5
+            if 0.78 <= d <= 1.10:
+                col = GOLD_L if (x + y) <= 22 else (GOLD if (x + y) <= 26 else GOLD_S)
                 put(b, x, y, col)
-    # Inner golden clock tick spokes at 12, 3, 6, 9 o'clock + diagonal ticks
-    put(b, 12, 7, SHINE); put(b, 12, 8, GOLD_L)
-    put(b, 12, 16, GOLD); put(b, 12, 17, GOLD_S)
-    put(b, 6, 12, SHINE); put(b, 7, 12, GOLD_L)
-    put(b, 17, 12, GOLD_L); put(b, 18, 12, GOLD)
-    # Glowing faceted violet-amethyst gems embedded on ring (concept art exact!)
-    rect(b, 4, 11, 6, 14, VIOL_L); put(b, 5, 12, SHINE)
-    rect(b, 18, 11, 20, 14, VIOL); put(b, 19, 12, VIOL_L)
-    put(b, 12, 5, VIOL_L); put(b, 12, 19, VIOL)
+    # Inner golden clock tick spokes at 12, 3, 6, 9 o'clock
+    put(b, 12, 9, SHINE);  put(b, 12, 15, GOLD_S)
+    put(b, 8, 12, SHINE);  put(b, 16, 12, GOLD)
+    # Glowing faceted violet-amethyst gems embedded cleanly on ring
+    put(b, 6, 12, VIOL_L); put(b, 7, 12, SHINE)
+    put(b, 18, 12, VIOL);  put(b, 17, 12, VIOL_L)
+    put(b, 12, 7, VIOL_L); put(b, 12, 17, VIOL)
     # Radiant golden-violet star core mote floating in center of ring!
     put(b, 12, 12, SHINE)
     put(b, 11, 12, GOLD_L); put(b, 13, 12, GOLD_L); put(b, 12, 11, VIOL_L); put(b, 12, 13, VIOL_L)
@@ -790,11 +788,11 @@ WEAPONS_SPEC = [
         "main_behind_on_front": False,
     },
     {
-        "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "w_ko": "대형 인과의 시계 고리", "w_en": "Grand Causality Time Rings",
+        "num": "12", "slug": "12_causality_mage", "ko": "인과술사", "w_ko": "인과의 황금 시계 고리", "w_en": "Causality Time Rings",
         "main_fn": draw_12_time_ring, "off_fn": draw_12_time_ring,
         "equip_main_fn": None, "equip_off_fn": None,
         "grip_pivot": [12, 12], "off_pivot": [12, 12],
-        "equip_offset": [12, -3], "off_offset": [-12, -1],
+        "equip_offset": [11, -3], "off_offset": [-10, -1],
         "off_in_front_on_front": False,
         "main_behind_on_front": False,
     },
