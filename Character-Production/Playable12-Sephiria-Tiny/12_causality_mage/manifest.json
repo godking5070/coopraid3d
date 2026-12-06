@@ -6,13 +6,36 @@
   "role": "캐스터",
   "nativeSize": 24,
   "footPivotY": 21,
+  "unarmedBodyOnly": true,
   "directions": [
     "front_right",
     "front_left",
     "back_left",
     "back_right"
   ],
-  "sharedColors": 15,
+  "weaponSocket": {
+    "front_right": {
+      "x": 16,
+      "y": 16,
+      "layer": "front"
+    },
+    "front_left": {
+      "x": 7,
+      "y": 16,
+      "layer": "front"
+    },
+    "back_left": {
+      "x": 7,
+      "y": 15,
+      "layer": "back"
+    },
+    "back_right": {
+      "x": 16,
+      "y": 15,
+      "layer": "back"
+    }
+  },
+  "sharedColors": 16,
   "idleFps": 6.0,
   "idleFrames": 4,
   "walkFps": 8.0,

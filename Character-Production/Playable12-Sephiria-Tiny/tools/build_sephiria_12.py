@@ -1,15 +1,15 @@
 """
 Build all 12 Astella Playable Characters in Sephiria-style ultra-tiny micro-pixel art (24x24 native).
-Canonical Sephiria 4 Diagonal 3/4 Directions:
+UNARMED CHARACTER BODIES (Weapon-Separated Architecture: Character Sprite + Separate Weapon Sprite):
   1. front_right (정면 오른쪽 · SE)
   2. front_left  (정면 왼쪽 · SW)
   3. back_left   (후면 왼쪽 · NW)
   4. back_right  (후면 오른쪽 · NE)
 Features:
 - Crisp 1px plum-charcoal outer silhouette outline (#1f1928)
-- Adorable 11-13px wide x 14-16px tall 3/4 diagonal body, symmetrical shifted 1x2px Sephiria dot-eyes
-- 4-frame (6.0fps) snappy Sephiria idle bounce
-- Cozy Sephiria-palette mossy grass & dirt village diorama GIF + interactive HTML viewer (width=920 iPad-safe)
+- Adorable unarmed 3/4 diagonal chibi bodies with subtle arm/sleeve swing and weaponSocket metadata
+- 4-frame (6.0fps) Idle bounce + 4-frame (8.0fps) snappy Walk cycle
+- Cozy Sephiria village diorama GIFs (Idle + Walk patrol) & interactive HTML viewer (width=920 iPad-safe)
 """
 from __future__ import annotations
 
@@ -314,16 +314,17 @@ def draw_facing_right_34(
             put(buf, 10, by + 2, GOLD)
             put(buf, 15, by + 2, GOLD)
     else:
-        # 3/4 BACK RIGHT cape/coat back (clearly shows back drape turned right!)
+        # 3/4 BACK RIGHT cape/coat back (weapon-free, clearly shows back drape turned right!)
         rect(buf, 8, by, 15, by + 3, cape)
         rect(buf, 8, by + 2, 14, by + 3, trim)
         if meta["slug"] in ("04_chronomancer", "05_bard"):
             rect(buf, 10, by + 1, 13, by + 3, body_s)
         elif meta["slug"] == "09_forest_archer":
-            # Cute tiny leather arrow quiver diagonally on back!
-            put(buf, 10, by, WOOD); put(buf, 11, by + 1, WOOD); put(buf, 10, by - 1, WHITE)
+            # Ranger hood/collar drape on back (weapon/quiver removed for separate weapon layer!)
+            rect(buf, 9, by, 14, by + 2, body_s)
+            put(buf, 11, by + 1, trim)
         elif meta["slug"] == "06_alchemist":
-            # Cute tiny brown satchel on back-left!
+            # Cute tiny leather belt pouch on back-left (non-weapon outfit detail)
             rect(buf, 8, by + 2, 11, by + 4, WOOD)
             put(buf, 9, by + 2, GOLD)
         elif meta["slug"] == "11_nebula_mage":
@@ -433,106 +434,32 @@ def draw_facing_right_34(
         put(buf, bx, hy + 1, GOLD)
 
     # ------------------------------------------------------------------
-    # 6. SIGNATURE MINIATURE WEAPON / PROP (Held forward-right in 3/4!)
+    # 6. UNARMED COMPACT ARMS / SLEEVE CUFFS (Zero held weapons/shields!)
+    #    Subtle 1px arm swing during walk; clean silhouette ready for separate weapon layer!
     # ------------------------------------------------------------------
-    wy = by + weap_dy
-    if wp == "sword_shield":
-        sx = 16 + (1 if weap_dx > 0 else 0)
-        if not is_back:
-            rect(buf, sx, wy + 2, min(22, sx + 5), wy + 3, IRON)
-            put(buf, min(21, sx + 4), wy + 2, WHITE)
-            put(buf, sx, wy + 1, GOLD); put(buf, sx, wy + 3, GOLD)
-            rect(buf, 6, wy + 1, 9, wy + 5, (42, 56, 104, 255))
-            put(buf, 7, wy + 2, GOLD); put(buf, 7, wy + 3, GOLD)
-        else:
-            rect(buf, sx, wy + 1, min(21, sx + 4), wy + 2, IRON); put(buf, min(20, sx + 3), wy + 1, WHITE)
-            put(buf, sx, wy + 2, GOLD)
-            rect(buf, 6, wy + 1, 9, wy + 5, (42, 56, 104, 255))
-            put(buf, 7, wy + 2, GOLD)
+    hand_col = SKIN
+    if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight"):
+        sleeve_col = WHITE
+        hand_col = WHITE_S
+    elif meta["slug"] in ("07_dual_blade", "08_dragon_lancer", "12_causality_mage"):
+        sleeve_col = WHITE if meta["slug"] != "07_dual_blade" else body
+        hand_col = (52, 46, 72, 255)  # sleek dark gloves
+    elif meta["slug"] in ("04_chronomancer", "05_bard", "06_alchemist", "11_nebula_mage"):
+        sleeve_col = WHITE
+        hand_col = SKIN
+    else:
+        sleeve_col = body
+        hand_col = SKIN
 
-    elif wp == "lance_shield":
-        # Tall white-gold conical lance held upright forward-right + shield on left
-        for yk in range(max(2, hy - 2), fy + 1):
-            put(buf, 18, yk, (46, 54, 86, 255))
-        rect(buf, 17, hy, 20, hy + 5, WHITE)
-        put(buf, 18, max(2, hy - 2), WHITE); put(buf, 18, max(3, hy - 1), WHITE)
-        rect(buf, 17, hy + 4, 20, hy + 5, GOLD)
-        rect(buf, 6, wy + 1, 9, wy + 5, (44, 62, 112, 255))
-        put(buf, 7, wy + 2, GOLD)
-
-    elif wp == "warhammer":
-        # Heavy white-navy-gold cross hammer (lifts 1px cleanly on walk hops!)
-        hx = 18
-        hy_lift = weap_dy if walk_step is not None else 0
-        for yk in range(wy - 2, fy - 2 + hy_lift):
-            put(buf, hx, yk, (42, 52, 86, 255))
-        put(buf, hx, wy - 2, GOLD)
-        rect(buf, hx - 2, fy - 2 + hy_lift, hx + 3, fy + 2 + hy_lift, WHITE)
-        rect(buf, hx - 2, fy - 2 + hy_lift, hx - 1, fy + 2 + hy_lift, GOLD)
-        rect(buf, hx + 2, fy - 2 + hy_lift, hx + 3, fy + 2 + hy_lift, GOLD)
-        put(buf, hx, fy + hy_lift, GOLD)
-
-    elif wp == "watch_dial":
-        # Floating glowing cyan clock orb forward-right & golden pocket watch back-left!
-        rect(buf, 17, wy, 20, wy + 3, GOLD); put(buf, 18, wy + 1, CYAN)
-        rect(buf, 5, wy + 1, 7, wy + 3, GOLD); put(buf, 6, wy + 2, WHITE)
-
-    elif wp == "harp":
-        # Golden open-frame harp held forward-right!
-        hx = 16
-        rect(buf, hx, wy - 1, hx + 3, wy + 4, GOLD)
-        put(buf, hx + 1, wy, WHITE); put(buf, hx + 1, wy + 1, WHITE); put(buf, hx + 1, wy + 2, WHITE)
-        put(buf, hx + 2, wy - 1, (244, 152, 146, 255))
-        put(buf, hx + 2, wy + 1, (0, 0, 0, 0))
-
-    elif wp == "flask":
-        # Glowing yellow alchemy flask held forward-right!
-        fx0 = 16
-        rect(buf, fx0, wy + 1, fx0 + 3, wy + 4, (248, 212, 108, 255))
-        put(buf, fx0 + 1, wy, WHITE); put(buf, fx0 + 1, wy + 1, WHITE)
-
-    elif wp == "dual_blades":
-        # Forward-right silver blade + trailing back-left dagger!
-        rect(buf, 16, wy + 2, 21, wy + 3, IRON); put(buf, 20, wy + 2, WHITE)
-        put(buf, 16, wy + 1, (176, 134, 224, 255))
-        rect(buf, 4, wy + 3, 8, wy + 4, IRON_S); put(buf, 7, wy + 2, (176, 134, 224, 255))
-
-    elif wp == "dragon_spear":
-        # Tall white-gold winged dragon spear upright forward-right!
-        sx = 18
-        top_y = max(2, hy - 2)
-        for yk in range(top_y, fy + 1):
-            put(buf, sx, yk, (44, 48, 76, 255))
-        put(buf, sx, top_y, WHITE); put(buf, sx, top_y + 1, WHITE); put(buf, sx, top_y + 2, WHITE)
-        put(buf, sx - 1, top_y + 3, GOLD); put(buf, sx + 1, top_y + 3, GOLD); put(buf, sx, top_y + 3, (98, 168, 232, 255))
-        put(buf, sx, fy, WHITE)
-
-    elif wp == "bow":
-        # Curved wooden archer bow held forward-right!
-        bx0 = 17
-        for dyk in range(-1, 5):
-            put(buf, bx0 + (0 if 0 <= dyk <= 3 else -1), wy + dyk, WOOD)
-        for dyk in range(0, 4):
-            put(buf, bx0 - 1, wy + dyk, WHITE_S)
-
-    elif wp == "twin_pistols":
-        # Twin brass-steel pistols aimed forward-right & ready left!
-        rect(buf, 16, wy + 1, 20, wy + 3, IRON); put(buf, 16, wy + 2, GOLD)
-        rect(buf, 5, wy + 2, 8, wy + 4, GOLD_S); put(buf, 5, wy + 2, IRON)
-
-    elif wp == "armillary":
-        # Golden armillary nebula sphere + floating tiny gold star forward-right!
-        ox = 17
-        rect(buf, ox, wy, ox + 3, wy + 3, GOLD)
-        put(buf, ox + 1, wy + 1, (96, 128, 238, 255))
-        put(buf, ox + 1, wy - 2, GOLD)
-
-    elif wp == "time_rings":
-        # Asymmetric glowing golden-violet time rings (higher forward-right, lower back-left)!
-        RING_V = (164, 126, 228, 255)
-        rect(buf, 17, wy - 1, 20, wy + 2, GOLD)
-        put(buf, 18, wy, (0, 0, 0, 0)); put(buf, 19, wy, RING_V)
-        rect(buf, 5, wy + 2, 7, wy + 4, GOLD); put(buf, 5, wy + 3, RING_V)
+    # Front-right sleeve/hand tucked cleanly at side (x=16); swings subtly on walk steps
+    r_arm_dy = (1 if walk_step == 2 else (0 if walk_step != 0 else -1)) if walk_step is not None else 0
+    l_arm_dy = (-r_arm_dy) if walk_step is not None else 0
+    put(buf, 16, by + 1 + max(0, r_arm_dy), sleeve_col)
+    put(buf, 16, by + 2 + max(0, r_arm_dy), hand_col)
+    # Back-left tucked sleeve/hand hint (x=7)
+    if hs != "long" and meta["slug"] not in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer"):
+        put(buf, 7, by + 1 + max(0, l_arm_dy), sleeve_col)
+        put(buf, 7, by + 2 + max(0, l_arm_dy), hand_col)
 
     return apply_sephiria_outline(buf)
 
@@ -661,8 +588,8 @@ def build_master_sheet(all_base: dict[str, dict[str, Image.Image]], infos: list[
     H = 74 + rows * (ch + 10) + 16
     img = Image.new("RGBA", (W, H), (22, 28, 26, 255))
     draw = ImageDraw.Draw(img)
-    draw.text((20, 14), "ASTELLA · 세피리아(Sephiria) 스타일 대각 4방향 초미니 도트 12캐릭터 (24×24 · 4배)", fill=(242, 212, 130, 255), font=f_title)
-    draw.text((20, 44), "정면 오른쪽(FR) · 정면 왼쪽(FL) · 후면 왼쪽(BL) · 후면 오른쪽(BR) | 1px 외곽선(#1f1928) · 대칭 1×2 점눈 · 4F 바운스", fill=(164, 198, 162, 255), font=f_sub)
+    draw.text((20, 14), "ASTELLA · 세피리아(Sephiria) 캐릭터 본체 12종 (무기 분리형 · 대각 4방향 · 24×24)", fill=(242, 212, 130, 255), font=f_title)
+    draw.text((20, 44), "정면 오른쪽(FR) · 정면 왼쪽(FL) · 후면 왼쪽(BL) · 후면 오른쪽(BR) | 무기 제거 본체 · 별도 무기 스프라이트 장착용 소켓 포함", fill=(164, 198, 162, 255), font=f_sub)
 
     for idx, info in enumerate(infos):
         col = idx // 6
@@ -706,7 +633,7 @@ def build_walk_live_gif_and_strip(all_walk: dict[str, dict[str, list[Image.Image
     H = 62 + 6 * (ch + 6) + 12
     strip = Image.new("RGBA", (W, H), (22, 28, 26, 255))
     dr = ImageDraw.Draw(strip)
-    dr.text((16, 12), "ASTELLA · 세피리아(Sephiria) 4프레임 걷기 애니메이션 검수판 (정면 오른쪽 F0~F3 | 후면 오른쪽 F0~F3)", fill=(242, 212, 130, 255), font=f_hdr)
+    dr.text((16, 12), "ASTELLA · 세피리아(Sephiria) 캐릭터 본체(무기 분리) 4프레임 걷기 검수판 (정면 오른쪽 F0~F3 | 후면 오른쪽 F0~F3)", fill=(242, 212, 130, 255), font=f_hdr)
     for idx, info in enumerate(infos):
         col, row = idx // 6, idx % 6
         x0 = 16 + col * (cw + 12)
@@ -873,8 +800,8 @@ def build_html_viewer(
 </style>
 </head>
 <body>
-  <h1>ASTELLA · 세피리아(Sephiria) 대각 4방향 대기 + 걷기 초미니 도트 12캐릭터</h1>
-  <div class="sub">24×24 네이티브 · 정면 오른쪽 / 정면 왼쪽 / 후면 왼쪽 / 후면 오른쪽 · 대기 4F(6fps) + 걷기 4F(8fps)</div>
+  <h1>ASTELLA · 세피리아(Sephiria) 캐릭터 본체 12종 (무기 분리 · 대각 4방향)</h1>
+  <div class="sub">24×24 네이티브 본체 · 정면 오른쪽 / 정면 왼쪽 / 후면 왼쪽 / 후면 오른쪽 · 대기 4F(6fps) + 걷기 4F(8fps) · 별도 무기 결합용</div>
 
   <div class="bar">
     <button class="mbtn active" data-m="walk">🚶 걷기 (Walk 4F)</button>
@@ -1151,7 +1078,14 @@ def main():
         info = {
             "num": meta["num"], "slug": slug, "ko": meta["ko"], "en": meta["en"],
             "role": meta["role"], "nativeSize": NATIVE, "footPivotY": FOOT_Y,
+            "unarmedBodyOnly": True,
             "directions": [d[0] for d in DIRS],
+            "weaponSocket": {
+                "front_right": {"x": 16, "y": 16, "layer": "front"},
+                "front_left":  {"x": 7,  "y": 16, "layer": "front"},
+                "back_left":   {"x": 7,  "y": 15, "layer": "back"},
+                "back_right":  {"x": 16, "y": 15, "layer": "back"},
+            },
             "sharedColors": len(all_cols),
             "idleFps": IDLE_FPS, "idleFrames": 4,
             "walkFps": WALK_FPS, "walkFrames": 4,

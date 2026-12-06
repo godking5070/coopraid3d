@@ -7,12 +7,35 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
     "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
@@ -27,12 +50,35 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
     "sharedColors": 14,
     "idleFps": 6.0,
     "idleFrames": 4,
@@ -47,12 +93,35 @@
     "role": "탱커",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
     "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
@@ -67,13 +136,36 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 16,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -87,13 +179,36 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 18,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 17,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -107,13 +222,36 @@
     "role": "힐러/지원",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 17,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 16,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -127,13 +265,36 @@
     "role": "근접 딜러",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 18,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 16,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -147,13 +308,36 @@
     "role": "근접 딜러",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 16,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -167,13 +351,36 @@
     "role": "원거리",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 18,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 17,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -187,13 +394,36 @@
     "role": "원거리",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 17,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
@@ -207,12 +437,35 @@
     "role": "캐스터",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
     "sharedColors": 15,
     "idleFps": 6.0,
     "idleFrames": 4,
@@ -227,13 +480,36 @@
     "role": "캐스터",
     "nativeSize": 24,
     "footPivotY": 21,
+    "unarmedBodyOnly": true,
     "directions": [
       "front_right",
       "front_left",
       "back_left",
       "back_right"
     ],
-    "sharedColors": 15,
+    "weaponSocket": {
+      "front_right": {
+        "x": 16,
+        "y": 16,
+        "layer": "front"
+      },
+      "front_left": {
+        "x": 7,
+        "y": 16,
+        "layer": "front"
+      },
+      "back_left": {
+        "x": 7,
+        "y": 15,
+        "layer": "back"
+      },
+      "back_right": {
+        "x": 16,
+        "y": 15,
+        "layer": "back"
+      }
+    },
+    "sharedColors": 16,
     "idleFps": 6.0,
     "idleFrames": 4,
     "walkFps": 8.0,
