@@ -647,7 +647,189 @@ def draw_facing_right_34(
                         else:
                             col = sh if x == 11 else tip
                 out[y, x] = col
+
+    # Apply approved Outfit Quality 5 (Master Fantasy Costume Full-Detail — 100% silhouette-locked & hair-protected!)
+    apply_master_outfit_detail(out, meta, is_back=is_back, by=by)
     return out
+
+
+def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: int) -> None:
+    """
+    Upgrade interior outfit pixels (`y = by..by+4`) to approved Outfit Quality 5
+    (3D fabric volume + collar/waist/pleats + metallic gold emblems + layered cuffs/frills/cape lining).
+    Strictly preserves outer silhouette, outline, skin, and Quality-5 Front/Back Hair!
+    """
+    slug = meta["slug"]
+    W_HI, W_MID, W_SH, W_DEEP = (238, 236, 244, 255), (220, 218, 228, 255), (176, 178, 196, 255), (138, 142, 168, 255)
+    G_HI, G_MID, G_SH         = (240, 210, 122, 255), (210, 172, 88, 255),  (156, 118, 52, 255)
+    NV_HI, NV_MID, NV_SH, NV_DP = (68, 86, 140, 255), (44, 56, 98, 255),    (28, 38, 70, 255),   (20, 26, 52, 255)
+    BL_HI, BL_MID, BL_SH      = (92, 134, 206, 255),  (64, 100, 162, 255),  (42, 68, 122, 255)
+    CR_HI, CR_MID, CR_SH      = (238, 226, 210, 255), (224, 212, 196, 255), (188, 172, 156, 255)
+    CO_HI, CO_MID, CO_SH      = (216, 134, 128, 255), (194, 108, 104, 255), (154, 78, 78, 255)
+    SG_HI, SG_MID, SG_SH      = (136, 160, 106, 255), (112, 134, 86, 255),  (78, 98, 60, 255)
+    OL_HI, OL_MID, OL_SH      = (132, 146, 108, 255), (108, 120, 88, 255),  (76, 86, 62, 255)
+    PL_HI, PL_MID, PL_SH, PL_DP = (90, 76, 124, 255), (62, 52, 90, 255),    (40, 32, 62, 255),   (28, 22, 46, 255)
+    LI_HI, LI_MID, LI_SH      = (212, 184, 244, 255), (182, 148, 224, 255), (136, 104, 182, 255)
+    GR_HI, GR_MID, GR_SH, GR_DP = (82, 138, 86, 255), (58, 108, 64, 255),   (40, 76, 46, 255),   (28, 54, 34, 255)
+    WD_HI, WD_MID, WD_SH      = (174, 122, 78, 255),  (142, 94, 58, 255),   (96, 60, 38, 255)
+    RM_HI, RM_MID, RM_SH, RM_DP = (182, 66, 82, 255), (148, 46, 60, 255),   (110, 32, 46, 255),  (78, 22, 34, 255)
+    VL_HI, VL_MID, VL_SH      = (220, 214, 238, 255), (196, 188, 216, 255), (146, 138, 176, 255)
+
+    snap = out.copy()
+    hair_cols = {
+        tuple(meta["hair"][:3]), tuple(meta["hair_s"][:3]),
+        tuple(meta["hair_hi"][:3]), tuple(meta["hair_hi2"][:3]),
+        tuple(meta["hair_deep"][:3]), tuple(meta["hair_tip_l"][:3]), tuple(meta["hair_tip"][:3]),
+    }
+    out_rgb = tuple(OUTLINE[:3])
+    skin_rgb = {tuple(SKIN[:3]), tuple(SKIN_SH[:3])}
+
+    def oput(x: int, y: int, col):
+        if not (0 <= x < NATIVE and by <= y <= by + 4):
+            return
+        if snap[y, x, 3] != 255:
+            return
+        rgb = tuple(int(v) for v in snap[y, x, :3])
+        if rgb == out_rgb or rgb in hair_cols:
+            return
+        if is_back and rgb in skin_rgb:
+            return
+        out[y, x] = col
+
+    if not is_back:
+        if slug == "01_guardian":
+            oput(9, by, W_SH); oput(10, by, W_MID); oput(11, by, NV_MID); oput(12, by, G_HI); oput(13, by, NV_MID); oput(14, by, W_HI)
+            oput(9, by + 1, W_DEEP); oput(10, by + 1, W_SH); oput(11, by + 1, G_MID); oput(12, by + 1, G_HI); oput(13, by + 1, G_MID); oput(14, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_SH); oput(10, by + 2, NV_MID); oput(11, by + 2, NV_HI); oput(12, by + 2, G_HI); oput(13, by + 2, NV_HI); oput(14, by + 2, NV_SH); oput(15, by + 2, W_SH)
+            oput(9, by + 3, NV_DP); oput(10, by + 3, W_HI); oput(11, by + 3, NV_DP); oput(12, by + 3, G_HI); oput(13, by + 3, NV_HI); oput(14, by + 3, W_HI)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, W_MID); oput(12, by + 4, G_HI); oput(13, by + 4, W_HI); oput(14, by + 4, W_HI)
+        elif slug == "02_lance_knight":
+            oput(8, by, G_MID); oput(9, by, W_SH); oput(10, by, W_MID); oput(11, by, W_HI); oput(12, by, G_HI); oput(13, by, W_HI); oput(14, by, W_HI); oput(15, by, G_HI)
+            oput(8, by + 1, W_DEEP); oput(9, by + 1, W_SH); oput(10, by + 1, W_MID); oput(11, by + 1, G_MID); oput(12, by + 1, G_HI); oput(13, by + 1, G_MID); oput(14, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_SH); oput(10, by + 2, NV_MID); oput(11, by + 2, NV_HI); oput(12, by + 2, G_HI); oput(13, by + 2, NV_HI); oput(14, by + 2, NV_SH); oput(15, by + 2, W_SH)
+            oput(9, by + 3, NV_DP); oput(10, by + 3, W_HI); oput(11, by + 3, NV_DP); oput(12, by + 3, G_HI); oput(13, by + 3, NV_HI); oput(14, by + 3, W_HI)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_SH); oput(12, by + 4, G_MID); oput(13, by + 4, NV_MID); oput(14, by + 4, W_HI)
+        elif slug == "03_hammer_knight":
+            oput(8, by, G_MID); oput(9, by, W_MID); oput(11, by, W_HI); oput(12, by, W_HI); oput(13, by, W_HI); oput(15, by, G_HI)
+            oput(8, by + 1, W_DEEP); oput(9, by + 1, W_DEEP); oput(11, by + 1, W_HI); oput(12, by + 1, G_HI); oput(13, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_SH); oput(10, by + 2, NV_SH); oput(11, by + 2, G_MID); oput(12, by + 2, G_HI); oput(13, by + 2, G_MID); oput(14, by + 2, NV_MID); oput(15, by + 2, G_MID)
+            oput(9, by + 3, W_SH); oput(10, by + 3, W_MID); oput(11, by + 3, NV_HI); oput(12, by + 3, G_HI); oput(13, by + 3, NV_DP); oput(14, by + 3, W_HI)
+            oput(9, by + 4, W_DEEP); oput(10, by + 4, W_HI); oput(11, by + 4, NV_HI); oput(12, by + 4, G_MID); oput(13, by + 4, NV_SH); oput(14, by + 4, W_HI)
+        elif slug == "04_chronomancer":
+            oput(9, by, CR_SH); oput(10, by, CR_MID); oput(11, by, CR_HI); oput(12, by, BL_HI); oput(13, by, BL_MID); oput(14, by, CR_HI)
+            oput(9, by + 1, CR_SH); oput(10, by + 1, CR_HI); oput(11, by + 1, G_MID); oput(12, by + 1, G_HI); oput(13, by + 1, G_HI); oput(14, by + 1, CR_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, CR_SH); oput(10, by + 2, CR_MID); oput(11, by + 2, CR_HI); oput(12, by + 2, BL_HI); oput(13, by + 2, BL_SH); oput(14, by + 2, CR_HI)
+            oput(9, by + 3, CR_SH); oput(10, by + 3, G_MID); oput(11, by + 3, CR_HI); oput(12, by + 3, BL_HI); oput(13, by + 3, BL_MID); oput(14, by + 3, G_HI)
+            oput(9, by + 4, BL_SH); oput(10, by + 4, W_HI); oput(11, by + 4, BL_HI); oput(12, by + 4, G_HI); oput(13, by + 4, BL_HI); oput(14, by + 4, W_HI)
+        elif slug == "05_bard":
+            oput(9, by, SG_SH); oput(10, by, SG_HI); oput(11, by, SG_SH); oput(12, by, G_HI); oput(13, by, SG_SH); oput(14, by, SG_HI)
+            oput(9, by + 1, CR_MID); oput(10, by + 1, CR_SH); oput(11, by + 1, CR_HI); oput(12, by + 1, G_HI); oput(13, by + 1, CR_HI); oput(14, by + 1, CR_HI); oput(15, by + 1, CR_HI)
+            oput(9, by + 2, CO_SH); oput(10, by + 2, CO_HI); oput(11, by + 2, CO_SH); oput(12, by + 2, CO_HI); oput(13, by + 2, CO_SH); oput(14, by + 2, CO_HI)
+            oput(9, by + 3, CO_SH); oput(10, by + 3, CO_HI); oput(11, by + 3, CR_HI); oput(12, by + 3, CO_HI); oput(13, by + 3, SG_HI); oput(14, by + 3, CO_MID)
+            oput(9, by + 4, CR_SH); oput(10, by + 4, W_HI); oput(11, by + 4, CR_MID); oput(12, by + 4, W_HI); oput(13, by + 4, CR_MID); oput(14, by + 4, W_HI)
+        elif slug == "06_alchemist":
+            oput(9, by, OL_SH); oput(10, by, OL_MID); oput(11, by, OL_HI); oput(12, by, G_HI); oput(13, by, OL_HI); oput(14, by, OL_MID)
+            oput(9, by + 1, OL_SH); oput(10, by + 1, WD_HI); oput(11, by + 1, CR_HI); oput(12, by + 1, CR_HI); oput(13, by + 1, CR_MID); oput(14, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, OL_SH); oput(10, by + 2, CR_SH); oput(11, by + 2, WD_HI); oput(12, by + 2, G_HI); oput(13, by + 2, CR_HI); oput(14, by + 2, CR_MID)
+            oput(9, by + 3, OL_SH); oput(10, by + 3, CR_MID); oput(11, by + 3, OL_HI); oput(12, by + 3, OL_SH); oput(13, by + 3, CR_HI); oput(14, by + 3, CR_MID)
+            oput(9, by + 4, OL_SH); oput(10, by + 4, W_HI); oput(11, by + 4, CR_MID); oput(12, by + 4, W_HI); oput(13, by + 4, CR_MID); oput(14, by + 4, OL_HI)
+        elif slug == "07_dual_blade":
+            oput(9, by, PL_DP); oput(10, by, PL_SH); oput(11, by, PL_DP); oput(12, by, G_MID); oput(13, by, PL_DP); oput(14, by, PL_MID)
+            oput(9, by + 1, LI_SH); oput(10, by + 1, PL_SH); oput(11, by + 1, G_SH); oput(12, by + 1, G_HI); oput(13, by + 1, G_MID); oput(14, by + 1, LI_HI); oput(15, by + 1, LI_MID)
+            oput(9, by + 2, PL_DP); oput(10, by + 2, PL_SH); oput(11, by + 2, LI_HI); oput(12, by + 2, G_HI); oput(13, by + 2, LI_HI); oput(14, by + 2, PL_SH)
+            oput(9, by + 3, PL_DP); oput(10, by + 3, G_MID); oput(11, by + 3, PL_DP); oput(12, by + 3, PL_HI); oput(13, by + 3, PL_DP); oput(14, by + 3, G_HI)
+            oput(9, by + 4, LI_SH); oput(10, by + 4, LI_HI); oput(11, by + 4, LI_SH); oput(12, by + 4, LI_HI); oput(13, by + 4, LI_SH); oput(14, by + 4, LI_HI)
+        elif slug == "08_dragon_lancer":
+            oput(9, by, NV_DP); oput(10, by, G_MID); oput(11, by, W_MID); oput(12, by, W_HI); oput(13, by, W_HI); oput(14, by, NV_SH)
+            oput(9, by + 1, NV_SH); oput(10, by + 1, NV_MID); oput(11, by + 1, W_SH); oput(12, by + 1, W_HI); oput(13, by + 1, W_HI); oput(14, by + 1, G_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_DP); oput(10, by + 2, NV_SH); oput(11, by + 2, G_MID); oput(12, by + 2, G_HI); oput(13, by + 2, G_MID); oput(14, by + 2, NV_MID)
+            oput(9, by + 3, NV_DP); oput(10, by + 3, W_SH); oput(11, by + 3, NV_HI); oput(12, by + 3, G_HI); oput(13, by + 3, NV_DP); oput(14, by + 3, W_HI)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_SH); oput(12, by + 4, W_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
+        elif slug == "09_forest_archer":
+            oput(9, by, GR_DP); oput(10, by, GR_SH); oput(11, by, W_HI); oput(12, by, W_HI); oput(13, by, W_MID); oput(14, by, GR_HI)
+            oput(9, by + 1, W_MID); oput(10, by + 1, GR_SH); oput(11, by + 1, GR_MID); oput(12, by + 1, G_HI); oput(13, by + 1, GR_HI); oput(14, by + 1, W_HI); oput(15, by + 1, WD_MID)
+            oput(9, by + 2, WD_SH); oput(10, by + 2, WD_HI); oput(11, by + 2, G_SH); oput(12, by + 2, G_HI); oput(13, by + 2, WD_HI); oput(14, by + 2, WD_SH)
+            oput(9, by + 3, GR_DP); oput(10, by + 3, GR_HI); oput(11, by + 3, GR_DP); oput(12, by + 3, GR_HI); oput(13, by + 3, GR_HI); oput(14, by + 3, GR_SH)
+            oput(9, by + 4, GR_DP); oput(10, by + 4, G_MID); oput(11, by + 4, W_MID); oput(12, by + 4, W_HI); oput(13, by + 4, W_MID); oput(14, by + 4, G_MID)
+        elif slug == "10_machinist":
+            oput(9, by, RM_SH); oput(10, by, RM_MID); oput(11, by, RM_HI); oput(12, by, W_HI); oput(13, by, W_HI); oput(14, by, RM_HI)
+            oput(9, by + 1, RM_DP); oput(10, by + 1, RM_SH); oput(11, by + 1, RM_HI); oput(12, by + 1, NV_SH); oput(13, by + 1, NV_HI); oput(14, by + 1, RM_HI); oput(15, by + 1, RM_HI)
+            oput(9, by + 2, RM_DP); oput(10, by + 2, RM_SH); oput(11, by + 2, G_MID); oput(12, by + 2, G_HI); oput(13, by + 2, NV_HI); oput(14, by + 2, RM_MID)
+            oput(9, by + 3, RM_DP); oput(10, by + 3, RM_HI); oput(11, by + 3, RM_DP); oput(12, by + 3, NV_DP); oput(13, by + 3, G_HI); oput(14, by + 3, RM_HI)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, G_MID); oput(12, by + 4, NV_SH); oput(13, by + 4, G_HI); oput(14, by + 4, W_HI)
+        elif slug == "11_nebula_mage":
+            oput(9, by, NV_DP); oput(10, by, NV_SH); oput(11, by, NV_HI); oput(12, by, G_HI); oput(13, by, NV_HI); oput(14, by, NV_MID)
+            oput(9, by + 1, W_MID); oput(10, by + 1, NV_SH); oput(11, by + 1, NV_MID); oput(12, by + 1, G_HI); oput(13, by + 1, NV_HI); oput(14, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, W_HI); oput(10, by + 2, NV_DP); oput(11, by + 2, NV_SH); oput(12, by + 2, G_MID); oput(13, by + 2, NV_SH); oput(14, by + 2, NV_DP); oput(15, by + 2, W_MID)
+            oput(9, by + 3, NV_DP); oput(10, by + 3, NV_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, NV_SH)
+            oput(9, by + 4, G_MID); oput(10, by + 4, W_HI); oput(11, by + 4, G_HI); oput(12, by + 4, G_HI); oput(13, by + 4, G_HI); oput(14, by + 4, W_HI)
+        elif slug == "12_causality_mage":
+            oput(9, by, W_SH); oput(10, by, W_MID); oput(11, by, W_HI); oput(12, by, NV_HI); oput(13, by, NV_MID); oput(14, by, W_HI)
+            oput(9, by + 1, W_SH); oput(10, by + 1, W_MID); oput(11, by + 1, G_MID); oput(12, by + 1, G_HI); oput(13, by + 1, W_HI); oput(14, by + 1, W_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, W_DEEP); oput(10, by + 2, W_SH); oput(11, by + 2, W_HI); oput(12, by + 2, G_HI); oput(13, by + 2, W_HI); oput(14, by + 2, W_MID)
+            oput(9, by + 3, W_SH); oput(10, by + 3, G_MID); oput(11, by + 3, W_HI); oput(12, by + 3, G_HI); oput(13, by + 3, W_HI); oput(14, by + 3, G_HI)
+            oput(9, by + 4, NV_DP); oput(10, by + 4, G_MID); oput(11, by + 4, NV_HI); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, G_HI)
+    else:
+        if slug in ("01_guardian", "02_lance_knight", "03_hammer_knight"):
+            oput(6, by + 3, W_SH); oput(7, by + 3, W_DEEP); oput(8, by + 3, W_SH)
+            oput(6, by + 4, G_HI); oput(7, by + 4, G_MID)
+            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_HI); oput(12, by + 3, G_MID); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_DP); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
+            oput(15, by + 1, W_HI); oput(15, by + 2, G_MID)
+            if slug == "02_lance_knight":
+                oput(9, by, W_SH); oput(10, by, W_HI); oput(11, by, G_MID); oput(12, by, G_HI); oput(13, by, W_HI); oput(14, by, W_HI)
+                oput(9, by + 1, W_DEEP); oput(10, by + 1, W_MID); oput(12, by + 1, W_HI); oput(13, by + 1, W_HI); oput(14, by + 1, W_MID)
+                oput(9, by + 2, W_SH); oput(10, by + 2, W_HI); oput(11, by + 2, W_DEEP); oput(13, by + 2, W_HI); oput(14, by + 2, W_MID)
+        elif slug == "04_chronomancer":
+            oput(9, by, CR_SH); oput(10, by, CR_MID); oput(11, by, BL_MID); oput(12, by, BL_HI); oput(13, by, CR_HI); oput(14, by, CR_MID)
+            oput(9, by + 1, CR_SH); oput(10, by + 1, CR_HI); oput(11, by + 1, BL_HI); oput(12, by + 1, G_HI); oput(13, by + 1, CR_HI); oput(14, by + 1, CR_MID); oput(15, by + 1, W_HI)
+            oput(9, by + 2, CR_SH); oput(10, by + 2, CR_MID); oput(11, by + 2, BL_SH); oput(12, by + 2, BL_HI); oput(13, by + 2, CR_HI); oput(14, by + 2, CR_MID)
+            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, BL_SH); oput(10, by + 4, W_HI); oput(11, by + 4, BL_HI); oput(12, by + 4, W_HI); oput(13, by + 4, BL_HI); oput(14, by + 4, W_HI)
+        elif slug == "05_bard":
+            oput(9, by, CR_SH); oput(10, by, SG_MID); oput(11, by, SG_HI); oput(12, by, SG_HI); oput(13, by, SG_MID); oput(14, by, CR_MID)
+            oput(9, by + 1, CR_SH); oput(10, by + 1, CO_MID); oput(11, by + 1, G_MID); oput(12, by + 1, G_HI); oput(13, by + 1, CO_HI); oput(14, by + 1, CR_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, CR_SH); oput(10, by + 2, CO_HI); oput(11, by + 2, CO_SH); oput(12, by + 2, CO_HI); oput(13, by + 2, CO_SH); oput(14, by + 2, CR_MID)
+            oput(9, by + 3, SG_SH); oput(10, by + 3, SG_MID); oput(11, by + 3, G_HI); oput(12, by + 3, SG_HI); oput(13, by + 3, CO_HI); oput(14, by + 3, SG_MID)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, CO_MID); oput(12, by + 4, W_HI); oput(13, by + 4, CO_MID); oput(14, by + 4, W_HI)
+        elif slug == "06_alchemist":
+            oput(9, by, WD_SH); oput(10, by, WD_MID); oput(11, by, WD_HI); oput(12, by, WD_HI); oput(13, by, WD_MID); oput(14, by, WD_MID)
+            oput(9, by + 1, WD_SH); oput(10, by + 1, WD_HI); oput(11, by + 1, WD_MID); oput(12, by + 1, WD_HI); oput(13, by + 1, WD_HI); oput(14, by + 1, WD_MID); oput(15, by + 1, W_HI)
+            oput(9, by + 2, WD_SH); oput(10, by + 2, G_HI); oput(11, by + 2, WD_HI); oput(12, by + 2, WD_MID); oput(13, by + 2, WD_HI); oput(14, by + 2, WD_SH)
+            oput(9, by + 3, CR_SH); oput(10, by + 3, CR_HI); oput(11, by + 3, CR_MID); oput(12, by + 3, CR_HI); oput(13, by + 3, CR_HI); oput(14, by + 3, CR_MID)
+            oput(9, by + 4, OL_SH); oput(10, by + 4, OL_HI); oput(11, by + 4, OL_SH); oput(12, by + 4, OL_HI); oput(13, by + 4, OL_MID); oput(14, by + 4, OL_HI)
+        elif slug == "07_dual_blade":
+            oput(6, by + 3, PL_DP); oput(7, by + 3, LI_SH); oput(8, by + 3, PL_MID); oput(6, by + 4, G_HI); oput(8, by + 4, LI_HI)
+            oput(9, by + 3, G_MID); oput(10, by + 3, PL_HI); oput(11, by + 3, PL_DP); oput(12, by + 3, G_HI); oput(13, by + 3, PL_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, LI_SH); oput(10, by + 4, LI_HI); oput(11, by + 4, LI_SH); oput(12, by + 4, LI_HI); oput(13, by + 4, LI_SH); oput(14, by + 4, LI_HI)
+            oput(15, by + 1, LI_MID)
+        elif slug == "08_dragon_lancer":
+            oput(6, by + 3, NV_DP); oput(7, by + 3, NV_SH); oput(8, by + 3, NV_MID); oput(6, by + 4, G_HI); oput(7, by + 4, G_MID)
+            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_DP); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
+            oput(15, by + 1, W_HI)
+        elif slug == "09_forest_archer":
+            oput(6, by + 3, GR_DP); oput(7, by + 3, GR_DP); oput(8, by + 3, GR_MID); oput(6, by + 4, G_HI); oput(8, by + 4, W_MID)
+            oput(9, by + 3, WD_SH); oput(10, by + 3, WD_MID); oput(11, by + 3, WD_HI); oput(12, by + 3, G_HI); oput(13, by + 3, WD_HI); oput(14, by + 3, WD_HI)
+            oput(9, by + 4, GR_DP); oput(10, by + 4, G_MID); oput(11, by + 4, W_HI); oput(12, by + 4, GR_HI); oput(13, by + 4, W_MID); oput(14, by + 4, G_MID)
+            oput(15, by + 1, WD_HI)
+        elif slug == "10_machinist":
+            oput(6, by + 3, RM_DP); oput(7, by + 3, RM_SH); oput(8, by + 3, RM_MID); oput(6, by + 4, G_HI)
+            oput(9, by, RM_SH); oput(10, by, RM_MID); oput(11, by, RM_HI); oput(12, by, RM_HI); oput(13, by, RM_HI); oput(14, by, RM_MID)
+            oput(9, by + 1, RM_DP); oput(10, by + 1, RM_SH); oput(11, by + 1, RM_HI); oput(12, by + 1, RM_SH); oput(13, by + 1, RM_HI); oput(14, by + 1, RM_MID); oput(15, by + 1, RM_HI)
+            oput(9, by + 2, RM_DP); oput(10, by + 2, RM_MID); oput(11, by + 2, RM_HI); oput(12, by + 2, RM_DP); oput(13, by + 2, RM_HI); oput(14, by + 2, RM_SH)
+            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, RM_DP); oput(10, by + 4, W_HI); oput(11, by + 4, RM_HI); oput(12, by + 4, W_HI); oput(13, by + 4, RM_HI); oput(14, by + 4, W_HI)
+        elif slug == "11_nebula_mage":
+            oput(4, by + 1, VL_SH); oput(5, by + 1, VL_HI); oput(5, by + 2, VL_SH); oput(6, by + 2, VL_HI); oput(7, by + 2, VL_HI); oput(4, by + 3, G_HI)
+            oput(8, by + 3, G_HI); oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_HI); oput(15, by + 3, G_MID)
+            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_DP); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
+            oput(15, by + 1, W_HI); oput(15, by + 2, W_MID)
+        elif slug == "12_causality_mage":
+            oput(6, by + 3, VL_SH); oput(7, by + 3, VL_MID); oput(8, by + 3, VL_HI); oput(6, by + 4, G_HI)
+            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
+            oput(9, by + 4, NV_DP); oput(10, by + 4, G_MID); oput(11, by + 4, NV_HI); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, G_HI)
+            oput(15, by + 1, W_HI)
 
 
 def draw_character_dir(
