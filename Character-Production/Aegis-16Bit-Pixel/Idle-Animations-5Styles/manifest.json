@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "character": "job.aegis-paladin (이지스 · 01_수호기사)",
+  "baseApprovedCommit": "80ff8390938ef9bf999c7cec71e4b00908815a16",
+  "cellSizePx": [
+    80,
+    80
+  ],
+  "pivotTopLeftPx": [
+    40,
+    74
+  ],
+  "pivotUnityNormalized": [
+    0.5,
+    0.075
+  ],
+  "liveComparisonGif": "Preview-Aegis-Idle-5Styles-Live.gif",
+  "htmlViewer": "index.html",
+  "styles": [
+    {
+      "id": "01_classic_4f",
+      "code": "STYLE 01",
+      "name": "클래식 16비트 정통 호흡 (4프레임)",
+      "fps": 5.5,
+      "frameCount": 4,
+      "sheet": "Sheets/Aegis_16Bit_Idle_01_classic_4f_Sheet.png",
+      "sheetSizePx": [
+        320,
+        320
+      ],
+      "gridCellSizePx": [
+        80,
+        80
+      ],
+      "rowsOrder": [
+        "south",
+        "east",
+        "north",
+        "west"
+      ],
+      "gif2x": "Gifs-2x/Aegis_16Bit_Idle_01_classic_4f_2x.gif",
+      "sheetSha256": "28d5429e699d75db4e2509d143ffd2bd24ba769b98cf71aeca35026c65062abf"
+    },
+    {
+      "id": "02_calm_blink_8f",
+      "code": "STYLE 02",
+      "name": "차분한 호흡 + 눈 깜빡임·머리 시간차 (8프레임)",
+      "fps": 6.5,
+      "frameCount": 8,
+      "sheet": "Sheets/Aegis_16Bit_Idle_02_calm_blink_8f_Sheet.png",
+      "sheetSizePx": [
+        640,
+        320
+      ],
+      "gridCellSizePx": [
+        80,
+        80
+      ],
+      "rowsOrder": [
+        "south",
+        "east",
+        "north",
+        "west"
+      ],
+      "gif2x": "Gifs-2x/Aegis_16Bit_Idle_02_calm_blink_8f_2x.gif",
+      "sheetSha256": "fe6248b7022fa5eb33b4dd3706856a3c368fcda8893904c8576172a40667ef8e"
+    },
+    {
+      "id": "03_paladin_guard_6f",
+      "code": "STYLE 03",
+      "name": "수호기사 전투 경계 호흡 (6프레임)",
+      "fps": 7.0,
+      "frameCount": 6,
+      "sheet": "Sheets/Aegis_16Bit_Idle_03_paladin_guard_6f_Sheet.png",
+      "sheetSizePx": [
+        480,
+        320
+      ],
+      "gridCellSizePx": [
+        80,
+        80
+      ],
+      "rowsOrder": [
+        "south",
+        "east",
+        "north",
+        "west"
+      ],
+      "gif2x": "Gifs-2x/Aegis_16Bit_Idle_03_paladin_guard_6f_2x.gif",
+      "sheetSha256": "fc2e47aee6dc267e8f19f22da6e379425753fdc79c22f873de4abeb7c5e0fcef"
+    },
+    {
+      "id": "04_sanctuary_breeze_8f",
+      "code": "STYLE 04",
+      "name": "성소 바람결 · 은발·리본 살랑임 (8프레임)",
+      "fps": 6.0,
+      "frameCount": 8,
+      "sheet": "Sheets/Aegis_16Bit_Idle_04_sanctuary_breeze_8f_Sheet.png",
+      "sheetSizePx": [
+        640,
+        320
+      ],
+      "gridCellSizePx": [
+        80,
+        80
+      ],
+      "rowsOrder": [
+        "south",
+        "east",
+        "north",
+        "west"
+      ],
+      "gif2x": "Gifs-2x/Aegis_16Bit_Idle_04_sanctuary_breeze_8f_2x.gif",
+      "sheetSha256": "fdff6a8f311036a65e0569576efb67cd6e44deb4fe0677b1ee81d17946532ff3"
+    },
+    {
+      "id": "05_heroic_glint_8f",
+      "code": "STYLE 05",
+      "name": "성기사 호흡 + 방패·검 황금 광택 (8프레임)",
+      "fps": 6.5,
+      "frameCount": 8,
+      "sheet": "Sheets/Aegis_16Bit_Idle_05_heroic_glint_8f_Sheet.png",
+      "sheetSizePx": [
+        640,
+        320
+      ],
+      "gridCellSizePx": [
+        80,
+        80
+      ],
+      "rowsOrder": [
+        "south",
+        "east",
+        "north",
+        "west"
+      ],
+      "gif2x": "Gifs-2x/Aegis_16Bit_Idle_05_heroic_glint_8f_2x.gif",
+      "sheetSha256": "3d23d573b8500b66e3e0767426fe3f5fede69f39914e006df22feece486a4351"
+    }
+  ]
+}
