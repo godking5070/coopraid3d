@@ -44,7 +44,11 @@ BLUSH   = (232, 166, 158, 255)
 WHITE   = (220, 218, 228, 255)
 WHITE_S = (178, 178, 194, 255)
 GOLD    = (204, 168, 88, 255)
+GOLD_H  = (228, 194, 110, 255)  # Soft warm gold accent (still calmer than weapon #fff092!)
 GOLD_S  = (156, 120, 56, 255)
+NAVY_C  = (40, 54, 98, 255)
+LILAC_H = (188, 156, 228, 255)
+CRIMSON = (164, 52, 68, 255)
 BOOT_W  = (216, 210, 204, 255)
 BOOT_D  = (104, 90, 102, 255)
 IRON    = (188, 196, 210, 255)
@@ -223,25 +227,45 @@ def draw_facing_right_34(
     fy = 19            # Feet fill (y=19..20 -> outline bottom y=21!)
 
     # ------------------------------------------------------------------
-    # 1. BACK LAYER (Compact Halo, Soft Veil, Sleek Trailing Hair / Cape)
+    # 1. BACK LAYER (Proposal-5 Silhouette Polish: Halo, Flowing Veil, Wavy Hair, Fluttering Cape)
     # ------------------------------------------------------------------
+    slug = meta["slug"]
     if hg == "halo_bun":
-        # Compact calm golden crown-arc behind head so floating Time Rings remain the clear hero weapon!
         for hx, hy0 in [(6, hy - 1), (7, hy - 2), (8, hy - 3), (9, hy - 3), (10, hy - 3), (14, hy - 2), (15, hy - 1)]:
-            put(buf, hx, hy0, GOLD)
+            put(buf, hx, hy0, GOLD_H if hy0 <= hy - 2 else GOLD)
 
     if hg == "star_cap":
-        rect(buf, 6 - hair_trail, hy + 2, 9, hy + 7, cape)
-        put(buf, 5 - hair_trail, hy + 4, cape)
+        # Flowing translucent lavender-white veil streaming gracefully down back + golden diamond weight!
+        rect(buf, 5 - hair_trail, hy + 2, 9, by + 4, cape)
+        put(buf, 4 - hair_trail, by + 1, cape)
+        put(buf, 4 - hair_trail, by + 3, GOLD_H)
 
     if hs == "long":
         rect(buf, 7 - hair_trail, hy + 4, 9, by + 4, hair_s)
         put(buf, 7 - hair_trail, by + 2, hair)
-    if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer"):
+        # Soft billowing wavy long-hair curl (faithful to official Astella wavy long hair!)
+        put(buf, 6 - hair_trail, by + 1, hair)
+        put(buf, 6 - hair_trail, by + 2, hair_s)
+        put(buf, 6 - hair_trail, by + 3, hair if slug != "08_dragon_lancer" else hair_s)
+    elif slug in ("02_lance_knight", "04_chronomancer", "05_bard"):
+        # Cute bouncy bob-hair curl flare on back-left!
+        put(buf, 7 - hair_trail, hy + 5, hair)
+        put(buf, 7 - hair_trail, hy + 6, hair_s)
+    elif slug == "06_alchemist":
+        # Official small side ponytail tied with cream ribbon!
+        put(buf, 7 - hair_trail, hy + 5, trim)
+        put(buf, 6 - hair_trail, hy + 6, hair)
+        put(buf, 6 - hair_trail, hy + 7, hair_s)
+
+    if slug in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "08_dragon_lancer", "09_forest_archer", "10_machinist", "12_causality_mage"):
         rect(buf, 7 - hair_trail, by + 1, 9, by + 5, cape)
+        # Subtle 1px fluttering cape/coat corner tail!
+        put(buf, 6 - hair_trail, by + 3, cape)
+        put(buf, 6 - hair_trail, by + 4, LILAC_H if slug == "07_dual_blade" else GOLD)
 
     # ------------------------------------------------------------------
-    # 2. FEET (Idle planted OR crisp 4-frame alternating walk stride!)
+    # 2. UNIFIED FEET & LEGS (100% Consistent Grounded Baseline fy=19 Across ALL 12 Chars!)
+    #    Zero per-class jumping, hovering, crouching, or uneven leg stances!
     # ------------------------------------------------------------------
     if walk_step is None:
         rect(buf, 9, fy, 11, fy + 2, BOOT_W)
@@ -270,80 +294,128 @@ def draw_facing_right_34(
         rect(buf, 12, fy - 1, 14, fy + 1, BOOT_W)
 
     # ------------------------------------------------------------------
-    # 3. CALM, CLEAN SEPHIRIA FLAT-BLOCK BODY (x=9..15, 6px sleek torso!)
-    #    Simplified 2-block color clarity (just like real Sephiria!) so weapons POP cleanly!
+    # 3. CALM SEPHIRIA BODY + PROPOSAL-5 SIGNATURE OFFICIAL COSTUME EMBLEMS
     # ------------------------------------------------------------------
     rect(buf, 9, by, 15, by + 5, body)
-    # Subtle back-left 1px 3/4 shading
     rect(buf, 9, by + 1, 10, by + 5, body_s)
 
     if not is_back:
-        if meta["slug"] in ("01_guardian", "02_lance_knight", "03_hammer_knight", "08_dragon_lancer"):
-            # Clean matte pearl-white shoulder mantle + calm navy skirt + single subtle gold clasp
+        if slug == "01_guardian":
+            # Official navy neck bow + white-gold armor mantle + split white coat panels + gold crest!
             rect(buf, 9, by, 15, by + 2, WHITE)
             rect(buf, 9, by + 1, 10, by + 2, WHITE_S)
-            put(buf, 12, by + 2, GOLD)
-        elif meta["slug"] in ("04_chronomancer", "12_causality_mage"):
-            # Clean calm robe + bold central navy sash (zero noisy pixel confetti!)
-            rect(buf, 9, by, 15, by + 5, body)
-            rect(buf, 12, by, 14, by + 5, body_s)
-            put(buf, 12, by + 2, GOLD)
-        elif meta["slug"] == "05_bard":
-            # Calm cream blouse + clean coral skirt + sage collar
-            rect(buf, 10, by, 15, by + 1, trim)
-            rect(buf, 9, by + 2, 15, by + 5, body_s)
-            put(buf, 12, by + 1, GOLD)
-        elif meta["slug"] == "06_alchemist":
-            # Calm sage tunic + clean cream apron front
-            rect(buf, 10, by + 1, 15, by + 5, trim)
+            put(buf, 12, by, NAVY_C); put(buf, 13, by, NAVY_C)
+            put(buf, 10, by + 3, WHITE); put(buf, 14, by + 3, WHITE)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 12, by + 3, GOLD)
+        elif slug == "02_lance_knight":
+            # Official gold-trimmed white knight pauldrons + navy tabard + gold crest!
+            rect(buf, 8, by, 16, by + 2, WHITE)
+            put(buf, 8, by, GOLD_H); put(buf, 15, by, GOLD_H)
+            rect(buf, 9, by + 1, 10, by + 2, WHITE_S)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 12, by + 3, GOLD)
+        elif slug == "03_hammer_knight":
+            # Official white shoulder capelet + twin lavender front braids + gold cross clasp!
+            rect(buf, 8, by, 16, by + 2, WHITE); put(buf, 8, by + 1, WHITE_S)
+            put(buf, 10, by + 1, hair); put(buf, 14, by + 1, hair)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 12, by + 3, GOLD)
+        elif slug == "04_chronomancer":
+            # Official cream bell-coat + blue center sash/bow + blue-white ruffled under-hem!
+            rect(buf, 9, by, 15, by + 4, body)
+            rect(buf, 12, by, 14, by + 4, body_s)
+            put(buf, 12, by + 1, GOLD_H); put(buf, 13, by + 1, GOLD)
+            rect(buf, 9, by + 4, 15, by + 5, body_s); put(buf, 12, by + 4, GOLD_H)
+        elif slug == "05_bard":
+            # Official sage scalloped collar + coral-cream layered floral dress hem!
+            rect(buf, 9, by, 15, by + 1, trim)
+            rect(buf, 10, by + 1, 14, by + 2, body)
+            rect(buf, 9, by + 2, 15, by + 4, body_s)
+            rect(buf, 9, by + 4, 15, by + 5, body)
+            put(buf, 12, by + 1, GOLD_H)
+        elif slug == "06_alchemist":
+            # Official olive collar + cream apron with leaf emblem + brown leather satchel strap!
             rect(buf, 9, by, 15, by + 1, body_s)
-        elif meta["slug"] == "10_machinist":
-            # Clean crimson coat + dark front vest + single gold button
+            rect(buf, 10, by + 1, 15, by + 5, trim)
+            put(buf, 10, by + 1, WOOD); put(buf, 11, by + 2, WOOD)
+            put(buf, 12, by + 3, body); put(buf, 13, by + 3, body_s)
+        elif slug == "07_dual_blade":
+            # Official lilac butterfly waist buckle + dark dress + lilac ruffled underskirt hem!
+            rect(buf, 9, by, 15, by + 4, body)
+            rect(buf, 9, by + 1, 10, by + 4, body_s)
+            put(buf, 11, by + 2, LILAC_H); put(buf, 12, by + 2, GOLD_H); put(buf, 13, by + 2, LILAC_H)
+            rect(buf, 9, by + 4, 15, by + 5, LILAC_H)
+        elif slug == "08_dragon_lancer":
+            # Official high white armored collar + dark pauldrons + gold waist gem + white hem!
+            put(buf, 9, by, body_s); put(buf, 14, by, body_s)
+            rect(buf, 11, by, 14, by + 2, WHITE)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 12, by + 4, WHITE)
+        elif slug == "09_forest_archer":
+            # Official cream-collared green ranger tunic + brown leather belt & gold buckle!
+            put(buf, 11, by, WHITE); put(buf, 12, by, WHITE); put(buf, 13, by, WHITE)
+            rect(buf, 9, by + 2, 15, by + 3, WOOD)
+            put(buf, 12, by + 2, GOLD_H)
+        elif slug == "10_machinist":
+            # Official crimson engineer jacket + white collar + dark front vest + gold buckle!
+            put(buf, 12, by, WHITE); put(buf, 13, by, WHITE)
             rect(buf, 12, by + 1, 14, by + 5, body_s)
-            put(buf, 12, by + 2, GOLD)
-        elif meta["slug"] == "11_nebula_mage":
-            # Calm midnight robe + single clean gold star hem
-            rect(buf, 9, by + 4, 15, by + 5, GOLD)
-        else:
-            # Clean single accent chest stripe (07_dual_blade, 09_forest_archer)
-            rect(buf, 12, by + 1, 14, by + 4, trim)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 13, by + 4, GOLD)
+        elif slug == "11_nebula_mage":
+            # Official puffy white sleeves + golden crescent/star emblem + gold skirt hem!
+            put(buf, 9, by + 1, WHITE); put(buf, 9, by + 2, WHITE_S)
+            put(buf, 14, by + 1, WHITE); put(buf, 15, by + 2, WHITE)
+            put(buf, 12, by + 1, GOLD_H); put(buf, 12, by + 3, GOLD_H)
+            rect(buf, 9, by + 4, 15, by + 5, GOLD_H)
+        elif slug == "12_causality_mage":
+            # Official cream-gold coat + navy neck ribbon + navy-gold clock hem!
+            rect(buf, 9, by, 15, by + 4, body)
+            put(buf, 12, by, body_s); put(buf, 13, by, body_s)
+            put(buf, 12, by + 2, GOLD_H)
+            rect(buf, 9, by + 4, 15, by + 5, body_s); put(buf, 12, by + 4, GOLD_H)
     else:
-        # 3/4 BACK RIGHT calm cape/coat block (clean flat Sephiria back silhouette!)
         rect(buf, 9, by, 15, by + 4, cape)
         rect(buf, 9, by + 3, 15, by + 4, trim)
-        if meta["slug"] in ("04_chronomancer", "05_bard"):
+        if slug in ("04_chronomancer", "05_bard"):
             rect(buf, 11, by + 1, 13, by + 3, body_s)
-        elif meta["slug"] == "09_forest_archer":
+        elif slug == "07_dual_blade":
+            rect(buf, 9, by + 3, 15, by + 5, LILAC_H)
+        elif slug == "09_forest_archer":
             rect(buf, 10, by, 14, by + 2, body_s)
-        elif meta["slug"] == "06_alchemist":
+        elif slug == "06_alchemist":
             rect(buf, 9, by + 2, 12, by + 4, WOOD)
+        elif slug == "11_nebula_mage":
+            rect(buf, 8, by, 16, by + 4, cape); rect(buf, 8, by + 3, 16, by + 4, GOLD_H)
 
     # ------------------------------------------------------------------
-    # 4. ADORABLE COMPACT SEPHIRIA 3/4 HEAD & CRISP SYMMETRICAL DOT EYES
+    # 4. ADORABLE SEPHIRIA 8px HEAD & UNIFIED 2-PIXEL (1x2) SYMMETRICAL EYES!
     # ------------------------------------------------------------------
-    # Compact rounded Sephiria cube-chibi head (x=8..16, 8px wide, y=hy..hy+7)
     rect(buf, 9, hy, 15, hy + 1, hair)
     rect(buf, 8, hy + 1, 16, hy + 7, hair)
-    # Clean 1px back-left hair shading
     rect(buf, 8, hy + 3, 9, hy + 7, hair_s)
+    # Soft 2px crown highlight for lively hair sheen!
+    hair_hi = tuple(min(242, c + 16) for c in hair[:3]) + (255,)
+    put(buf, 11, hy + 1, hair_hi); put(buf, 12, hy + 1, hair_hi)
+    if slug in ("01_guardian", "02_lance_knight"):
+        put(buf, 11, hy - 1, hair_hi)  # tiny signature ahoge curl!
 
     if not is_back:
-        # 3/4 FRONT RIGHT FACE: shifted +1px toward right edge (x=10..16, 6px wide)!
         rect(buf, 10, hy + 3, 16, hy + 7, SKIN)
-        # Soft clean bangs (minimal noise!)
-        put(buf, 10, hy + 3, hair)
-        put(buf, 13, hy + 3, hair)
-        put(buf, 15, hy + 3, hair)
-        # Subtle rosy cheek blush
+        # Subtle character-specific bangs framing forehead
+        if slug == "07_dual_blade":
+            put(buf, 10, hy + 3, hair); put(buf, 11, hy + 3, hair_s); put(buf, 15, hy + 3, hair)
+        elif slug == "08_dragon_lancer":
+            put(buf, 10, hy + 3, hair); put(buf, 12, hy + 3, hair); put(buf, 13, hy + 3, hair_s); put(buf, 15, hy + 3, hair)
+        elif slug == "11_nebula_mage":
+            put(buf, 10, hy + 3, hair); put(buf, 12, hy + 3, hair); put(buf, 13, hy + 3, hair); put(buf, 15, hy + 3, hair)
+        else:
+            put(buf, 10, hy + 3, hair); put(buf, 13, hy + 3, hair); put(buf, 15, hy + 3, hair)
+
         put(buf, 10, hy + 6, BLUSH)
         put(buf, 15, hy + 6, BLUSH)
-        # Crisp iconic 1x2 Sephiria dot eyes (x=11 and x=14, 2px clean skin gap!)
+        # STRICTLY UNIFIED 2-PIXEL (1x2) SYMMETRICAL SEPHIRIA EYES FOR ALL 12 CHARACTERS!
         put(buf, 11, hy + 4, OUTLINE)
         put(buf, 11, hy + 5, eye)
         put(buf, 14, hy + 4, OUTLINE)
         put(buf, 14, hy + 5, eye)
     else:
-        # 3/4 BACK RIGHT HEAD: clean back hair + subtle far-right ear/cheek edge
         rect(buf, 9, hy + 5, 15, hy + 7, hair_s)
         put(buf, 15, hy + 4, SKIN_SH)
         put(buf, 15, hy + 5, SKIN)
@@ -352,62 +424,86 @@ def draw_facing_right_34(
             rect(buf, 9, by + 1, 14, by + 3, hair_s)
 
     # ------------------------------------------------------------------
-    # 5. ICONIC HEADGEAR (Clean & faithful, tucked neatly onto 8px head!)
+    # 5. PROPOSAL-5 ENHANCED OFFICIAL HEADGEAR SILHOUETTES (100% Concept Faithful!)
     # ------------------------------------------------------------------
     if hg == "bow_navy":
         bx = 9 if not is_back else 14
-        put(buf, bx, hy + 1, (38, 52, 98, 255))
-        put(buf, bx + (1 if is_back else -1), hy + 2, (38, 52, 98, 255))
-        put(buf, bx, hy + 2, GOLD)
+        dx_t = 1 if is_back else -1
+        put(buf, bx, hy + 1, NAVY_C)
+        put(buf, bx + dx_t, hy + 1, NAVY_C)
+        put(buf, bx + dx_t, hy + 2, NAVY_C)
+        put(buf, bx, hy + 2, GOLD_H)
+        put(buf, bx + 2 * dx_t, hy + 2, NAVY_C)
+        put(buf, bx + 2 * dx_t, hy + 3, GOLD_H)
+    elif slug == "02_lance_knight":
+        # Subtle white-gold wing hairclip on side!
+        px = 9 if not is_back else 14
+        put(buf, px, hy + 1, GOLD_H); put(buf, px + (-1 if not is_back else 1), hy + 1, WHITE)
     elif hg == "beret":
+        rect(buf, 9, hy - 3, 15, hy - 2, WHITE)
         rect(buf, 8, hy - 2, 16, hy + 1, WHITE)
-        rect(buf, 8, hy, 16, hy + 1, (40, 52, 96, 255))
-        put(buf, 12 if not is_back else 11, hy - 1, GOLD)
+        rect(buf, 8, hy, 16, hy + 1, NAVY_C)
+        cx_b = 12 if not is_back else 11
+        put(buf, cx_b, hy - 2, GOLD_H); put(buf, cx_b, hy - 1, GOLD)
+        put(buf, 8 if not is_back else 16, hy + 1, WHITE)
     elif hg == "clock_pin":
         px = 9 if not is_back else 14
-        put(buf, px, hy + 1, GOLD)
-        put(buf, px, hy + 2, GOLD_S)
+        dx_t = -1 if not is_back else 1
+        # Cute lavender side-bun + ornate golden clock-gear ornament!
+        rect(buf, min(px, px + dx_t), hy, max(px, px + dx_t) + 1, hy + 2, hair)
+        put(buf, px, hy + 1, GOLD_H); put(buf, px, hy + 2, GOLD_S)
     elif hg == "flower":
         px = 9 if not is_back else 14
+        dx_f = 1 if not is_back else -1
+        put(buf, px, hy, WHITE)
         put(buf, px, hy + 1, WHITE)
         put(buf, px, hy + 2, (112, 138, 86, 255))
-        put(buf, px + (1 if not is_back else -1), hy + 1, (226, 136, 128, 255))
+        put(buf, px + dx_f, hy + 1, (226, 136, 128, 255))
+        put(buf, px - dx_f, hy + 1, (238, 154, 144, 255))
     elif hg == "goggles_gold":
         if not is_back:
             rect(buf, 9, hy, 16, hy + 1, WOOD)
-            put(buf, 10, hy, GOLD); put(buf, 11, hy, WHITE)
-            put(buf, 14, hy, WHITE); put(buf, 15, hy, GOLD)
+            put(buf, 10, hy, GOLD_H); put(buf, 11, hy, WHITE)
+            put(buf, 14, hy, WHITE); put(buf, 15, hy, GOLD_H)
         else:
             rect(buf, 8, hy, 16, hy + 1, WOOD)
-            put(buf, 15, hy, GOLD)
+            put(buf, 15, hy, GOLD_H)
     elif hg == "ribbon_violet":
-        put(buf, 8, hy, (156, 120, 200, 255)); put(buf, 8, hy - 1, GOLD)
-        put(buf, 15, hy, (156, 120, 200, 255)); put(buf, 15, hy - 1, GOLD)
+        # Iconic tall pointed dark-violet butterfly ear-headpieces from official concept art!
+        put(buf, 7, hy - 2, body_s); put(buf, 8, hy - 2, body); put(buf, 7, hy - 1, LILAC_H); put(buf, 8, hy - 1, GOLD_H); put(buf, 8, hy, LILAC_H)
+        put(buf, 16, hy - 2, body_s); put(buf, 15, hy - 2, body); put(buf, 16, hy - 1, LILAC_H); put(buf, 15, hy - 1, GOLD_H); put(buf, 15, hy, LILAC_H)
     elif hg == "dragon_horns":
-        put(buf, 9, hy - 1, (54, 48, 64, 255)); put(buf, 8, hy - 2, (54, 48, 64, 255))
-        put(buf, 15, hy - 1, (54, 48, 64, 255)); put(buf, 16, hy - 2, (54, 48, 64, 255))
+        # Taller curved dark dragon horns + golden horn rings!
+        put(buf, 9, hy - 1, (54, 48, 64, 255)); put(buf, 8, hy - 2, (54, 48, 64, 255)); put(buf, 8, hy - 3, (78, 70, 96, 255)); put(buf, 9, hy, GOLD_H)
+        put(buf, 15, hy - 1, (54, 48, 64, 255)); put(buf, 16, hy - 2, (54, 48, 64, 255)); put(buf, 16, hy - 3, (78, 70, 96, 255)); put(buf, 15, hy, GOLD_H)
     elif hg == "ranger_hat":
         rect(buf, 7, hy, 17, hy + 1, (54, 104, 60, 255))
         rect(buf, 9, hy - 2, 15, hy, (64, 120, 70, 255))
         rect(buf, 9, hy - 1, 15, hy, WOOD)
-        put(buf, 14 if not is_back else 9, hy - 2, GOLD)
+        # Signature cream-white ranger hat feather plume!
+        fx = 8 if not is_back else 15
+        put(buf, fx, hy - 2, WHITE); put(buf, fx + (-1 if not is_back else 1), hy - 3, WHITE)
+        put(buf, 14 if not is_back else 9, hy - 2, GOLD_H)
     elif hg == "goggles_red":
         if not is_back:
             rect(buf, 9, hy, 16, hy + 1, (148, 44, 58, 255))
-            put(buf, 10, hy, GOLD); put(buf, 11, hy, (124, 188, 208, 255))
-            put(buf, 14, hy, (124, 188, 208, 255)); put(buf, 15, hy, GOLD)
+            put(buf, 10, hy, GOLD_H); put(buf, 11, hy, (124, 188, 208, 255))
+            put(buf, 14, hy, (124, 188, 208, 255)); put(buf, 15, hy, GOLD_H)
+            # Signature crimson side-bow/feather beside goggles!
+            put(buf, 8, hy - 1, CRIMSON); put(buf, 7, hy, CRIMSON); put(buf, 8, hy + 1, GOLD_H)
         else:
             rect(buf, 8, hy, 16, hy + 1, (148, 44, 58, 255))
-            put(buf, 15, hy, GOLD)
+            put(buf, 15, hy, GOLD_H); put(buf, 16, hy - 1, CRIMSON)
     elif hg == "star_cap":
         rect(buf, 8, hy - 1, 16, hy + 2, (42, 50, 88, 255))
-        put(buf, 12 if not is_back else 11, hy - 1, GOLD)
-        put(buf, 10, hy, GOLD); put(buf, 14, hy, GOLD)
+        cx_t = 12 if not is_back else 11
+        put(buf, cx_t, hy - 2, GOLD_H); put(buf, cx_t - 1, hy - 1, GOLD); put(buf, cx_t + 1, hy - 1, GOLD)
+        put(buf, 10, hy, GOLD_H); put(buf, 14, hy, GOLD_H)
     elif hg == "halo_bun":
         rect(buf, 9, hy + 1, 15, hy + 2, (48, 52, 88, 255))
         bx = 9 if not is_back else 14
         rect(buf, bx - 1, hy - 1, bx + 1, hy + 1, hair)
-        put(buf, bx, hy + 1, GOLD)
+        put(buf, bx, hy + 1, GOLD_H)
 
     # ------------------------------------------------------------------
     # 6. SLEEK TUCKED ARMS (Zero blocky side bumps — leaves crisp air around weapons!)

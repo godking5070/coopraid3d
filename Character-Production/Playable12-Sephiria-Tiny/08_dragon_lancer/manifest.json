@@ -35,7 +35,7 @@
       "layer": "back"
     }
   },
-  "sharedColors": 16,
+  "sharedColors": 19,
   "idleFps": 6.0,
   "idleFrames": 4,
   "walkFps": 8.0,
