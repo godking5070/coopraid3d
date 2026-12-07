@@ -1062,7 +1062,7 @@ def anim_1_2_holy_cross(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[1-3] 여명의 검격 (8F, 12fps): 완주 피니셔! 도약 충전 → 거대 여명 내려베기(검 끝 밀착) + 십자 성광 폭발."""
+    """[1-3] 여명의 검격 (8F, 12fps): 완주 피니셔 본체 모션 (십자 여명 폭발은 타겟 히트박스 최단점 분리 VFX로 스폰!)."""
     frames = []
     vy = -2 if is_back else 0
     for f in range(8):
@@ -1072,7 +1072,7 @@ def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
             draw_sparkle(fg, 32, 16, 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, squash_y=1, tint_gold=0.22,
                 sword_key="sword_up_glow", sword_off=(2, -13), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
+                shield_off=(-8, 1), bg_vfx=bg, fg_vfx=fg)
         elif f == 1:  # Energetic small hop + blade blazing bright overhead!
             draw_sparkle(fg, 33, 10, 4, SHINE, GOLD_L)
             draw_sparkle(fg, 25, 16, 2, GOLD_L, GOLD)
@@ -1083,45 +1083,34 @@ def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
         elif f == 2:  # Mid-cleave giant golden smear descending cleanly into exact 0-deg blade tip!
             sw_off = (12, -4 + vy)
             geom = get_sword_world_geom(assets, "sword_horiz_glow", 2, -2, sw_off, is_back)
-            draw_sword_smear(sm, geom, tail_ang_deg=-132.0, width_ratio=0.72, extra_reach=1.5)
+            draw_sword_smear(sm, geom, tail_ang_deg=-132.0, width_ratio=0.72)
             draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, body_dy=-2, lean_x=1, cape_flare=2, tint_gold=0.3,
                 sword_key="sword_horiz_glow", sword_off=sw_off, sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
-        elif f == 3:  # PEAK IMPACT: heavy ground cleave + Dawnlight Cross Burst RIGHT AT SWORD TIP!
+                shield_off=(-8, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 3:  # PEAK CLEAVE: crisp sword-tip-anchored giant smear (target Cross Dawn Explosion spawns on hitbox closest point!)
             sw_off = (11, 2 + vy)
             geom = get_sword_world_geom(assets, "sword_cleave_glow", 3, 0, sw_off, is_back)
-            ix, iy = int(round(geom["tx"])), int(round(geom["ty"]))
-            # Keep ground impact neatly inside 64x64
-            gx = min(51, ix)
-            draw_ground_cracks(bg, gx, 48 + vy, 11, glow=True)
-            draw_ground_ellipse_ring(bg, gx, 48 + vy, 12, 5, GOLD, GOLD_L, (255, 240, 146, 75))
-            draw_sword_smear(sm, geom, tail_ang_deg=-108.0, width_ratio=0.74, extra_reach=1.5)
-            draw_dawn_pillar(fg, gx, 48 + vy, half_w=4, intensity=0.85)
-            draw_cross_flash(fg, ix, iy, arm=8, diag=5)
+            draw_sword_smear(sm, geom, tail_ang_deg=-108.0, width_ratio=0.74)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
             draw_dust_puff(bg, 25, 47, 3, 0.9)
             im = compose_skill_frame(assets, is_back, body_dx=3, squash_y=1, lean_x=1, cape_flare=2, tint_gold=0.25,
                 walk_pose="walk0", sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
-                shield_off=(-9, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
-        elif f == 4:  # Expanding shockwave + ascending holy motes (+20 성광!)
+                shield_off=(-9, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 4:  # Follow-through afterglow + self dawnlight sparks (+20 성광!)
             sw_off = (10, 2 + vy)
             geom = get_sword_world_geom(assets, "sword_cleave", 2, 0, sw_off, is_back)
-            gx = min(51, int(round(geom["tx"])))
-            draw_ground_cracks(bg, gx, 48 + vy, 12, glow=True)
-            draw_ground_ellipse_ring(bg, gx, 48 + vy, 13, 6, GOLD_S, GOLD)
             draw_sword_smear(sm, geom, tail_ang_deg=-38.0, width_ratio=0.40, fade_mode=True)
-            draw_dawn_pillar(fg, gx, 48 + vy, half_w=2, intensity=0.55)
-            for sx, sy in [(gx - 4, 34), (gx + 4, 30), (gx, 24), (36, 26), (29, 29)]:
+            for sx, sy in [(36, 26), (29, 29), (42, 32)]:
                 draw_sparkle(fg, sx, sy + vy, 1, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
                 sword_key="sword_cleave", sword_off=sw_off, sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+                shield_off=(-8, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 5:  # Rising dawnlight resource sparks absorbed into paladin
-            draw_ground_cracks(bg, 50, 48 + vy, 9, glow=False)
-            for sx, sy in [(34, 24), (40, 28), (28, 30), (48, 36)]:
+            for sx, sy in [(34, 24), (40, 28), (28, 30)]:
                 draw_sparkle(fg, sx, sy, 1, GOLD_L, GOLD)
             im = compose_skill_frame(assets, is_back, body_dx=2,
-                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
+                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
         elif f == 6:
             im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2))
         else:
@@ -1131,7 +1120,7 @@ def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[2 기본] 방패 연격 (8F, 12fps): 방패 강타 → 성스러운 내려찍기 → 단죄의 철퇴 + 자기 보호막."""
+    """[2 기본] 방패 연격 (8F, 12fps): 방패 강타 → 내려찍기 본체 모션 + 자기 보호막 (지면 폭발은 히트박스 최단점 분리 VFX!)."""
     frames = []
     for f in range(8):
         bg, fg = new_buf(), new_buf()
@@ -1139,8 +1128,7 @@ def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, body_dx=-1, squash_y=1, lean_x=-1,
                 sword_key="sword_idle", sword_off=(6, -2), shield_key="shield_guard", shield_off=(-2, 1), shield_front=True)
         elif f == 1:  # Hit 1: 방패 강타 (forward shield ram!)
-            draw_slash_arc(fg, 37, 41, 15, 11, -60, 60, thickness=4.6, core=SHINE, mid=GOLD_L, tail=GOLD)
-            draw_cross_flash(fg, 50, 41, arm=5, diag=3)
+            draw_slash_arc(fg, 40, 41, 11, 9, -52, 52, thickness=3.4, core=SHINE, mid=GOLD_L, tail=GOLD)
             draw_dust_puff(bg, 26, 47, 2, 0.85)
             im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
                 sword_key="sword_windup", sword_off=(-4, -5), sword_front=False,
@@ -1150,13 +1138,11 @@ def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, body_dx=2, body_dy=-3, tint_gold=0.2,
                 sword_key="sword_idle", sword_off=(-6, -3), sword_front=False,
                 shield_key="shield_guard", shield_off=(6, -12), shield_front=not is_back, bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Hit 2/3 PEAK: 성스러운 내려찍기 / 단죄의 철퇴 ground slam!
-            draw_ground_cracks(bg, 45, 47, 13, glow=True)
-            draw_ground_ellipse_ring(bg, 44, 47, 15, 7, GOLD, GOLD_L, (255, 240, 146, 85))
-            line_px(fg, 44, 24, 45, 42, GOLD_L, 3)
+        elif f == 3:  # Hit 2/3 PEAK: 성스러운 내려찍기 / 단죄의 철퇴 slam pose (impact crack spawns on target hitbox closest point!)
+            line_px(fg, 44, 24, 45, 42, GOLD_L, 2)
             line_px(fg, 44, 26, 45, 42, SHINE, 1)
-            draw_cross_flash(fg, 45, 44, arm=9, diag=6)
-            draw_dust_puff(bg, 30, 47, 2, 0.85); draw_dust_puff(bg, 56, 46, 2, 0.8)
+            draw_sparkle(fg, 46, 44, 2, SHINE, GOLD_L)
+            draw_dust_puff(bg, 29, 47, 2, 0.85)
             im = compose_skill_frame(assets, is_back, body_dx=4, squash_y=1, lean_x=1, cape_flare=2,
                 sword_key="sword_cleave", sword_off=(11, 2), sword_front=False,
                 shield_key="shield_bash", shield_off=(11, 4), shield_front=True, bg_vfx=bg, fg_vfx=fg)
@@ -1166,12 +1152,12 @@ def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
             draw_sparkle(fg, 35, 23, 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=3, tint_gold=0.25,
                 sword_key="sword_idle", sword_off=(9, -2),
-                shield_key="shield_guard", shield_off=(-3, 1), shield_front=True, bg_vfx=bg, fg_vfx=fg)
+                shield_key="shield_guard", shield_off=(-5, 1), shield_front=True, bg_vfx=bg, fg_vfx=fg)
         elif f == 5:  # Self-shield settles cleanly
             draw_dome_barrier(fg, 34, 38, 14, 15, rim_hi=GOLD_L, rim=GOLD, fill=(248, 196, 68, 32), hex_marks=False)
             im = compose_skill_frame(assets, is_back, body_dx=2, tint_gold=0.12,
                 sword_key="sword_idle", sword_off=(9, -3),
-                shield_key="shield_guard", shield_off=(-5, 1), bg_vfx=bg, fg_vfx=fg)
+                shield_key="shield_guard", shield_off=(-6, 1), bg_vfx=bg, fg_vfx=fg)
         elif f == 6:
             draw_sparkle(fg, 24, 32, 1, GOLD_L, GOLD); draw_sparkle(fg, 44, 34, 1, GOLD_L, GOLD)
             im = compose_skill_frame(assets, is_back, body_dx=1, fg_vfx=fg)
@@ -1182,7 +1168,7 @@ def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_2_2_sword_wave(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[2 교체] 성검 파동 (6F, 12fps): 빛의 참격 → 교차 검기 → 여명 파동 (검 끝에서 발사되는 중거리 검기!)."""
+    """[2 교체] 성검 파동 (6F, 12fps): 검 끝 발사 본체 모션 (비행 초승달 검기 파동은 투사체 분리 VFX로 타겟 히트박스까지 이동!)."""
     frames = []
     vy = -2 if is_back else 0
     for f in range(6):
@@ -1191,36 +1177,28 @@ def anim_2_2_sword_wave(assets: dict, is_back: bool) -> list[Image.Image]:
             draw_sparkle(fg, 22, 34, 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=-2, lean_x=-1, squash_y=1, tint_gold=0.18,
                 sword_key="sword_windup_glow", sword_off=(-6, -6), sword_front=False,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # Swing & release radiant crescent energy wave directly from exact sword tip!
+                shield_off=(-8, 1), bg_vfx=bg, fg_vfx=fg)
+        elif f == 1:  # Swing & release radiant wave cleanly from exact sword tip!
             sw_off = (10, -2 + vy)
             geom = get_sword_world_geom(assets, "sword_horiz_glow", 2, 0, sw_off, is_back)
             draw_sword_smear(sm, geom, tail_ang_deg=-112.0, width_ratio=0.58)
-            # Wave launches cleanly forward from exact sword tip (no downward hook!)
             draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
-            draw_crescent_wave(fg, int(round(geom["tx"])) + 1, int(round(geom["ty"])), h=13, thick=3)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=2, walk_pose="walk0",
                 sword_key="sword_horiz_glow", sword_off=sw_off, sword_front=True,
-                shield_off=(-7, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
-        elif f == 2:  # Dual dawn wave surges forward ahead of cleaved sword tip!
+                shield_off=(-7, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 2:  # Follow-through sword-tip smear after releasing wave projectile
             sw_off = (10, 2 + vy)
             geom = get_sword_world_geom(assets, "sword_cleave_glow", 2, 0, sw_off, is_back)
-            draw_sword_smear(sm, geom, tail_ang_deg=-42.0, width_ratio=0.45, fade_mode=True)
-            draw_crescent_wave(fg, 54, 38 + vy, h=19, thick=4)
-            draw_crescent_wave(fg, 48, 38 + vy, h=13, thick=3, core=GOLD_L, mid=GOLD, tail=GOLD_S)
-            draw_sparkle(fg, 51, 30 + vy, 1, SHINE, GOLD_L); draw_sparkle(fg, 51, 46 + vy, 1, SHINE, GOLD_L)
+            draw_sword_smear(sm, geom, tail_ang_deg=-48.0, width_ratio=0.45, fade_mode=True)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=2,
                 sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
-        elif f == 3:  # Wave flies off right edge with glowing golden wake!
-            draw_crescent_wave(fg, 58, 38 + vy, h=20, thick=4, core=SHINE, mid=GOLD_L, tail=GOLD)
-            line_px(fg, 44, 38 + vy, 55, 38 + vy, GOLD_L, 1)
-            draw_sparkle(fg, 53, 33 + vy, 2, SHINE, GOLD_L)
+                shield_off=(-8, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 3:
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 2), fg_vfx=fg)
-        elif f == 4:  # Trail sparkles fade
-            draw_sparkle(fg, 56, 36 + vy, 1, GOLD_L, GOLD); draw_sparkle(fg, 50, 41 + vy, 1, GOLD, GOLD_S)
-            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2), fg_vfx=fg)
+                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 1))
+        elif f == 4:
+            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2))
         else:
             im = compose_skill_frame(assets, is_back)
         frames.append(im)
@@ -1228,49 +1206,42 @@ def anim_2_2_sword_wave(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_2_3_judgment_combo(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[2 교체] 심판 연격 (8F, 12fps): 방패 파쇄 + 천상 심판 내려치기 (무력화 2배)."""
+    """[2 교체] 심판 연격 (8F, 12fps): 방패 파쇄 + 성검 내려치기 본체 모션 (천상 심판검 강타는 타겟 히트박스 최단점 분리 VFX!)."""
     frames = []
+    vy = -2 if is_back else 0
     for f in range(8):
-        bg, fg = new_buf(), new_buf()
+        bg, sm, fg = new_buf(), new_buf(), new_buf()
         if f == 0:  # Heavy stance with shield & blade drawn back
             im = compose_skill_frame(assets, is_back, body_dx=-1, squash_y=1,
                 sword_key="sword_windup", sword_off=(-5, -7), sword_front=False,
                 shield_key="shield_guard", shield_off=(-3, 1), shield_front=True)
-        elif f == 1:  # Hit 1: 방패 파쇄 (crisp horizontal guard break!)
-            draw_slash_arc(fg, 36, 40, 15, 9, -40, 45, thickness=4.0, core=SHINE, mid=CYAN_L, tail=BLUE_L)
-            draw_cross_flash(fg, 48, 40, arm=5, diag=4, core=SHINE, edge=CYAN_L, outer=BLUE)
+        elif f == 1:  # Hit 1: 방패 파쇄 (crisp guard-break bash!)
+            draw_slash_arc(fg, 40, 40, 11, 8, -42, 42, thickness=3.6, core=SHINE, mid=CYAN_L, tail=BLUE_L)
             im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
                 sword_key="sword_windup_glow", sword_off=(-4, -8), sword_front=False,
                 shield_key="shield_bash", shield_off=(10, 0), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Summon heavenly golden judgment blade above target!
-            draw_dawn_pillar(bg, 47, 46, half_w=2, intensity=0.45)
-            draw_sparkle(fg, 47, 10, 3, SHINE, GOLD_L)
+        elif f == 2:  # Raise blazing sword high to call down Heavenly Judgment!
+            draw_sparkle(fg, 39, 14, 3, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=1, body_dy=-2, tint_gold=0.25,
                 sword_key="sword_up_glow", sword_off=(6, -13), sword_front=True,
                 shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # PEAK: 심판 내려치기! Giant golden judgment sword crashes onto target!
-            draw_dawn_pillar(fg, 47, 47, half_w=5, intensity=0.95)
-            # Giant pixel judgment sword silhouette descending at x=47!
-            rect(fg, 45, 12, 50, 41, SHINE)
-            rect(fg, 44, 14, 45, 40, GOLD_L); rect(fg, 50, 14, 51, 40, GOLD)
-            rect(fg, 41, 19, 54, 22, GOLD_L); rect(fg, 42, 20, 53, 21, SHINE)
-            draw_ground_cracks(bg, 47, 47, 13, glow=True)
-            draw_ground_ellipse_ring(bg, 47, 47, 14, 6, GOLD, SHINE, (255, 240, 146, 90))
-            draw_cross_flash(fg, 47, 45, arm=9, diag=6)
+        elif f == 3:  # PEAK CLEAVE: sword-tip-anchored cleave calling down Judgment Sword on target hitbox closest point!
+            sw_off = (11, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave_glow", 3, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-102.0, width_ratio=0.68)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
+            draw_dust_puff(bg, 26, 47, 2, 0.85)
             im = compose_skill_frame(assets, is_back, body_dx=3, squash_y=1, lean_x=1, cape_flare=2, tint_gold=0.28,
-                walk_pose="walk0", sword_key="sword_cleave_glow", sword_off=(13, 3), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 4:  # Stagger shockwave ripples outward!
-            draw_ground_cracks(bg, 47, 47, 14, glow=True)
-            draw_ground_ellipse_ring(bg, 47, 47, 15, 7, GOLD_M, GOLD_L)
-            draw_dawn_pillar(fg, 47, 47, half_w=3, intensity=0.5)
-            draw_dust_puff(bg, 36, 47, 2, 0.8); draw_dust_puff(bg, 57, 46, 2, 0.8)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(12, 3), shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
+                walk_pose="walk0", sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 4:  # Follow-through
+            sw_off = (10, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-32.0, width_ratio=0.38, fade_mode=True)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
+                sword_key="sword_cleave", sword_off=sw_off, shield_off=(-8, 1), bg_vfx=bg, smear_vfx=sm)
         elif f == 5:
-            draw_ground_cracks(bg, 47, 47, 11, glow=False)
-            draw_sparkle(fg, 47, 32, 2, GOLD_L, GOLD)
-            im = compose_skill_frame(assets, is_back, body_dx=2, sword_key="sword_cleave", sword_off=(11, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=2, sword_key="sword_cleave", sword_off=(10, 2 + vy))
         elif f == 6:
             im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2))
         else:
@@ -1280,7 +1251,7 @@ def anim_2_3_judgment_combo(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_3_1_light_spear(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[3 기본] 빛창 투척 (6F, 12fps): 황금 빛창 소환 → 뒤로 조준 → 고속 투척."""
+    """[3 기본] 빛창 투척 (6F, 12fps): 빛창 소환·조준·투척 본체 모션 (비행 빛창은 투사체 분리 VFX로 타겟 히트박스 적중!)."""
     frames = []
     vy = -2 if is_back else 0
     for f in range(6):
@@ -1293,35 +1264,26 @@ def anim_3_1_light_spear(assets: dict, is_back: bool) -> list[Image.Image]:
             fg = np.asarray(fg_im).copy()
             im = compose_skill_frame(assets, is_back, body_dx=-1, lean_x=-1, squash_y=1, tint_gold=0.2,
                 sword_key=None, shield_key="shield_default", shield_off=(-5, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # Draw back spear to throw!
+        elif f == 1:  # Draw back spear to aim!
             fg_im = Image.fromarray(fg, "RGBA")
             blit_centered(fg_im, assets["light_spear"], 27, 29 + vy)
             fg = np.asarray(fg_im).copy()
             draw_sparkle(fg, 40, 29 + vy, 2, SHINE, CYAN_L)
             im = compose_skill_frame(assets, is_back, body_dx=-2, lean_x=-1, cape_flare=1, tint_gold=0.25,
                 sword_key=None, shield_key="shield_guard", shield_off=(6, 0), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # LAUNCH! High-speed forward spear throw with golden motion streak!
-            line_px(fg, 26, 33 + vy, 48, 33 + vy, GOLD_L, 2)
-            line_px(fg, 28, 33 + vy, 46, 33 + vy, SHINE, 1)
-            fg_im = Image.fromarray(fg, "RGBA")
-            blit_centered(fg_im, assets["light_spear"], 46, 33 + vy)
-            fg = np.asarray(fg_im).copy()
+        elif f == 2:  # LAUNCH! Release spark & throw lunge (projectile VFX rockets to target hitbox closest point!)
+            line_px(fg, 30, 33 + vy, 45, 33 + vy, GOLD_L, 2)
+            line_px(fg, 33, 33 + vy, 46, 33 + vy, SHINE, 1)
+            draw_sparkle(fg, 46, 33 + vy, 3, SHINE, GOLD_L)
             draw_dust_puff(bg, 24, 47, 2, 0.8)
             im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
-                sword_key=None, shield_key="shield_default", shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Spear rockets out right edge with bright light trail!
-            line_px(fg, 34, 33 + vy, 58, 33 + vy, GOLD, 2)
-            line_px(fg, 38, 33 + vy, 60, 33 + vy, DAWN_W, 1)
-            fg_im = Image.fromarray(fg, "RGBA")
-            blit_centered(fg_im, assets["light_spear"], 57, 33 + vy)
-            fg = np.asarray(fg_im).copy()
-            draw_sparkle(fg, 42, 31 + vy, 1, SHINE, GOLD_L)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=1,
-                sword_key="sword_idle", sword_off=(8, -1), shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 4:  # Trail sparkles fade
-            line_px(fg, 46, 33 + vy, 62, 33 + vy, (248, 196, 68, 130), 1)
-            draw_sparkle(fg, 54, 33 + vy, 2, GOLD_L, GOLD)
-            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(9, -2), fg_vfx=fg)
+                sword_key=None, shield_key="shield_default", shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
+        elif f == 3:  # Follow-through hand & fading release trail
+            draw_sparkle(fg, 44, 33 + vy, 2, GOLD_L, GOLD)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
+                sword_key="sword_idle", sword_off=(8, -1), shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
+        elif f == 4:
+            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(9, -2))
         else:
             im = compose_skill_frame(assets, is_back)
         frames.append(im)
@@ -1372,7 +1334,7 @@ def anim_3_2_guardian_hand(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_3_3_judgment_slam(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[3 교체] 심판 강타 (6F, 12fps): 근거리 고무력화 방패+성광 지면 강타."""
+    """[3 교체] 심판 강타 (6F, 12fps): 방패·성검 도약 지면 강타 본체 모션 (지면 충격파는 타겟 히트박스 최단점 분리 VFX!)."""
     frames = []
     for f in range(6):
         bg, fg = new_buf(), new_buf()
@@ -1387,24 +1349,18 @@ def anim_3_3_judgment_slam(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, body_dx=2, body_dy=-1, lean_x=1, cape_flare=2,
                 sword_key="sword_cleave_glow", sword_off=(12, -2), sword_front=True,
                 shield_key="shield_bash", shield_off=(9, -3), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # PEAK SLAM: Heavy ground fracture + high-stagger golden ring!
-            draw_ground_cracks(bg, 44, 47, 16, glow=True)
-            draw_ground_ellipse_ring(bg, 43, 47, 17, 7, GOLD, SHINE, (255, 240, 146, 95))
-            draw_cross_flash(fg, 44, 44, arm=10, diag=7)
-            draw_dust_puff(bg, 27, 47, 3, 0.95); draw_dust_puff(bg, 57, 46, 3, 0.9)
+        elif f == 2:  # PEAK SLAM: grounded slam poise (heavy ground shockwave spawns on target hitbox closest point!)
+            draw_sparkle(fg, 44, 44, 3, SHINE, GOLD_L)
+            draw_dust_puff(bg, 27, 47, 3, 0.95)
             im = compose_skill_frame(assets, is_back, body_dx=4, squash_y=1, lean_x=1, cape_flare=2, tint_gold=0.25,
                 walk_pose="walk0", sword_key="sword_down_glow", sword_off=(13, 1), sword_front=True,
                 shield_key="shield_bash", shield_off=(8, 4), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Shockwave expands outward
-            draw_ground_cracks(bg, 44, 47, 17, glow=True)
-            draw_ground_ellipse_ring(bg, 43, 47, 20, 8, GOLD_M, GOLD_L)
-            draw_dust_puff(bg, 23, 46, 2, 0.65); draw_dust_puff(bg, 59, 45, 2, 0.65)
-            draw_sparkle(fg, 44, 34, 2, SHINE, GOLD_L)
+        elif f == 3:
+            draw_dust_puff(bg, 23, 46, 2, 0.65)
             im = compose_skill_frame(assets, is_back, body_dx=3, squash_y=1, lean_x=1,
                 sword_key="sword_down", sword_off=(12, 1), shield_key="shield_guard", shield_off=(6, 3), bg_vfx=bg, fg_vfx=fg)
         elif f == 4:
-            draw_ground_cracks(bg, 44, 47, 13, glow=False)
-            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2), bg_vfx=bg)
+            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2))
         else:
             im = compose_skill_frame(assets, is_back)
         frames.append(im)
@@ -1412,7 +1368,7 @@ def anim_3_3_judgment_slam(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_4_shield_bash(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[4 카운터] 심판의 방패치기 (6F, 12fps): 날개 방패 정면 강타 + 청백·황금 카운터 파동."""
+    """[4 카운터] 심판의 방패치기 (6F, 12fps): 날개 방패 정면 강타 본체 모션 (카운터 폭발은 타겟 히트박스 최단점 분리 VFX!)."""
     frames = []
     vy = -2 if is_back else 0
     for f in range(6):
@@ -1422,27 +1378,22 @@ def anim_4_shield_bash(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, body_dx=-1, squash_y=1, tint_cyan=0.22,
                 sword_key="sword_windup", sword_off=(-5, -4), sword_front=False,
                 shield_key="shield_mirror", shield_off=(3, 0), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # PEAK COUNTER BASH! Blazing cyan-gold concave shockwave!
-            draw_slash_arc(fg, 38, 40 + vy, 18, 14, -68, 68, thickness=5.0, core=SHINE, mid=CYAN_L, tail=BLUE)
-            draw_slash_arc(fg, 36, 40 + vy, 13, 10, -58, 58, thickness=3.0, core=SHINE, mid=GOLD_L, tail=GOLD)
-            draw_cross_flash(fg, 52, 40 + vy, arm=8, diag=6, core=SHINE, edge=CYAN_L, outer=BLUE)
+        elif f == 1:  # PEAK COUNTER BASH: shield-edge crescent gleam (counter cross shockwave spawns on target hitbox!)
+            draw_slash_arc(fg, 41, 40 + vy, 12, 11, -60, 60, thickness=4.0, core=SHINE, mid=CYAN_L, tail=BLUE)
             draw_dust_puff(bg, 25, 47, 3, 0.9)
             im = compose_skill_frame(assets, is_back, body_dx=4, lean_x=1, cape_flare=2, walk_pose="walk0", tint_cyan=0.25,
                 sword_key="sword_windup", sword_off=(-6, -5), sword_front=False,
                 shield_key="shield_bash", shield_off=(12, 0 + vy), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Concussive counter ring pushes forward!
-            draw_slash_arc(fg, 43, 40 + vy, 17, 15, -62, 62, thickness=3.6, core=CYAN_W, mid=BLUE_L, tail=BLUE)
-            draw_cross_flash(fg, 54, 40 + vy, arm=6, diag=4, core=SHINE, edge=GOLD_L, outer=GOLD)
+        elif f == 2:  # Follow-through bash arc
+            draw_slash_arc(fg, 44, 40 + vy, 12, 11, -50, 50, thickness=2.6, core=CYAN_W, mid=BLUE_L, tail=BLUE)
             draw_dust_puff(bg, 23, 47, 2, 0.6)
             im = compose_skill_frame(assets, is_back, body_dx=4, lean_x=1, cape_flare=1,
                 sword_key="sword_idle", sword_off=(4, -2), sword_front=False,
                 shield_key="shield_bash", shield_off=(11, 0 + vy), shield_front=True, bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Counter sparks scatter
-            for sx, sy in [(55, 34), (58, 42), (51, 47), (48, 32)]:
-                draw_sparkle(fg, sx, sy + vy, 1, SHINE, CYAN_L)
+        elif f == 3:
             im = compose_skill_frame(assets, is_back, body_dx=2,
                 sword_key="sword_idle", sword_off=(8, -2),
-                shield_key="shield_guard", shield_off=(5, 1), shield_front=True, fg_vfx=fg)
+                shield_key="shield_guard", shield_off=(5, 1), shield_front=True)
         elif f == 4:
             im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(9, -3))
         else:
@@ -1541,7 +1492,7 @@ def anim_Space_shield_backstep(assets: dict, is_back: bool) -> list[Image.Image]
 
 
 def anim_R1_dawn_citadel(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[R · 불멸의 성벽] 여명의 성채 (8F, 10fps): 검을 꽂아 전방 지상에 황금 십자 수호 문양(성채 진) 설치."""
+    """[R · 불멸의 성벽] 여명의 성채 (8F, 10fps): 성검 지면 시전 본체 모션 (성채 수호 문양은 타겟 히트박스 최단점 분리 VFX로 설치!)."""
     frames = []
     for f in range(8):
         bg, fg = new_buf(), new_buf()
@@ -1550,38 +1501,28 @@ def anim_R1_dawn_citadel(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, tint_gold=0.2,
                 sword_key="sword_up_glow", sword_off=(5, -12), sword_front=True,
                 shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # Drive sword downward into ground!
-            draw_ground_ellipse_ring(bg, 45, 48, 8, 3, GOLD, SHINE, (255, 240, 146, 75))
+        elif f == 1:  # Drive sword downward to cast!
+            draw_ground_ellipse_ring(bg, 32, 47, 10, 4, GOLD, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, squash_y=1, lean_x=1, tint_gold=0.25,
                 sword_key="sword_down_glow", sword_off=(12, 2), sword_front=True,
                 shield_key="shield_guard", shield_off=(-6, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Citadel Glyph blooms wide on the ground!
-            draw_ground_ellipse_ring(bg, 44, 48, 16, 7, GOLD, SHINE, (255, 240, 146, 90), cross=True)
-            draw_cross_flash(fg, 44, 48, arm=8, diag=4)
+        elif f == 2:  # Cast pulse at sword tip -> Citadel Glyph blooms on target hitbox closest ground point!
+            draw_ground_ellipse_ring(bg, 32, 47, 13, 5, GOLD, SHINE)
+            draw_sparkle(fg, 44, 45, 3, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, squash_y=1, lean_x=1, tint_gold=0.28,
                 sword_key="sword_down_glow", sword_off=(12, 3), sword_front=True,
                 shield_key="shield_guard", shield_off=(-6, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f in (3, 4, 5):  # Active Sanctuary Wall Glyph pulsing with rising golden pillars!
-            pulse = 18 if f == 4 else 17
-            draw_ground_ellipse_ring(bg, 44, 48, pulse, 8, GOLD, GOLD_L, (255, 240, 146, 75), cross=True)
-            # Mini golden citadel barrier walls rising at glyph perimeter!
-            wall_h = 8 if f == 3 else (11 if f == 4 else 9)
-            for wx in (29, 44, 58):
-                wy_base = 48 if wx != 44 else 41
-                line_px(fg, wx, wy_base, wx, wy_base - wall_h, GOLD_L, 1)
-                put(fg, wx, wy_base - wall_h, SHINE)
-            draw_sparkle(fg, 37, 39 - (f - 3) * 2, 1, SHINE, GOLD_L)
-            draw_sparkle(fg, 51, 38 - (f - 3) * 2, 1, SHINE, GOLD_L)
+        elif f in (3, 4):  # Hold cast posture with soft golden aura around Paladin
+            draw_ground_ellipse_ring(bg, 32, 47, 12, 5, GOLD_M, GOLD_L)
+            draw_sparkle(fg, 44, 41 - (f - 3) * 3, 1, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=1, tint_gold=0.18 if f == 3 else 0.1,
                 sword_key="sword_down" if f == 3 else "sword_idle",
                 sword_off=(11, 2) if f == 3 else (9, -3),
                 bg_vfx=bg, fg_vfx=fg)
-        elif f == 6:  # Glyph settles calmly on floor
-            draw_ground_ellipse_ring(bg, 44, 48, 16, 7, GOLD_S, GOLD, (255, 240, 146, 40), cross=True)
-            im = compose_skill_frame(assets, is_back, bg_vfx=bg)
+        elif f == 5:
+            im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(9, -3))
         else:
-            draw_ground_ellipse_ring(bg, 44, 48, 15, 6, GOLD_S, GOLD_S)
-            im = compose_skill_frame(assets, is_back, bg_vfx=bg)
+            im = compose_skill_frame(assets, is_back)
         frames.append(im)
     return frames
 
@@ -1790,6 +1731,332 @@ def anim_V_first_dawn_sanctuary(assets: dict, is_back: bool) -> list[Image.Image
     return frames
 
 
+# ==============================================================================
+# 5B. SEPARATE WORLD / TARGET-HITBOX-CLOSEST VFX ANIMATIONS (64x64 RGBA!)
+#     Unity spawns these at targetCollider.ClosestPoint(paladin.position) so
+#     explosions, citadel glyphs, judgment swords, and projectiles always lock
+#     onto the enemy hitbox's closest edge to the character!
+# ==============================================================================
+
+def vfx_01_dawn_cross_burst(assets: dict) -> list[Image.Image]:
+    """십자 여명 폭발 (6F, 12fps, pivot 32,46): 여명의 검격(1-3) 타겟 히트박스 최단점 폭발!"""
+    frames = []
+    for f in range(6):
+        b = new_buf()
+        if f == 0:  # Impact flash spark
+            draw_ground_ellipse_ring(b, 32, 46, 10, 4, GOLD, SHINE, (255, 248, 200, 110))
+            draw_cross_flash(b, 32, 42, arm=9, diag=6)
+        elif f == 1:  # PEAK: towering dawn flash beam + ground fissures + big sacred cross!
+            draw_ground_cracks(b, 32, 46, 15, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 18, 7, GOLD, SHINE, (255, 240, 146, 95), cross=True)
+            draw_dawn_pillar(b, 32, 46, half_w=6, intensity=0.95)
+            draw_cross_flash(b, 32, 40, arm=14, diag=9)
+        elif f == 2:  # Expanding golden cross shockwave + ascending dawnlight motes
+            draw_ground_cracks(b, 32, 46, 17, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 22, 9, GOLD_M, GOLD_L, (255, 240, 146, 55), cross=True)
+            draw_dawn_pillar(b, 32, 46, half_w=4, intensity=0.65)
+            draw_cross_flash(b, 32, 39, arm=10, diag=6, core=DAWN_W, edge=GOLD_L, outer=GOLD)
+            for sx, sy in [(22, 32), (42, 30), (32, 22), (26, 40), (38, 38)]:
+                draw_sparkle(b, sx, sy, 1, SHINE, GOLD_L)
+        elif f == 3:
+            draw_ground_cracks(b, 32, 46, 16, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 25, 10, GOLD_S, GOLD)
+            draw_dawn_pillar(b, 32, 46, half_w=2, intensity=0.38)
+            for sx, sy in [(20, 26), (44, 24), (32, 16), (26, 33), (38, 31)]:
+                draw_sparkle(b, sx, sy, 1, SHINE, GOLD_L)
+        elif f == 4:
+            draw_ground_cracks(b, 32, 46, 13, glow=False)
+            for sx, sy in [(23, 20), (41, 20), (32, 13)]:
+                draw_sparkle(b, sx, sy, 1, GOLD_L, GOLD)
+        else:
+            draw_sparkle(b, 32, 18, 1, GOLD, GOLD_S)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_02_shield_slam_impact(assets: dict) -> list[Image.Image]:
+    """방패·심판 지면 충격파 (6F, 12fps, pivot 32,46): 방패 연격(2-1) / 심판 강타(3-3) 고무력화 충격!"""
+    frames = []
+    for f in range(6):
+        b = new_buf()
+        if f == 0:
+            draw_ground_ellipse_ring(b, 32, 46, 12, 5, GOLD, SHINE, (255, 240, 146, 110))
+            draw_cross_flash(b, 32, 44, arm=10, diag=7)
+            draw_dust_puff(b, 22, 46, 3, 0.9); draw_dust_puff(b, 42, 46, 3, 0.9)
+        elif f == 1:
+            draw_ground_cracks(b, 32, 46, 18, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 20, 8, GOLD, SHINE, (255, 240, 146, 85))
+            draw_cross_flash(b, 32, 43, arm=12, diag=8)
+            draw_dust_puff(b, 18, 45, 3, 0.95); draw_dust_puff(b, 46, 45, 3, 0.95)
+        elif f == 2:
+            draw_ground_cracks(b, 32, 46, 20, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 24, 10, GOLD_M, GOLD_L)
+            draw_dust_puff(b, 14, 44, 2, 0.75); draw_dust_puff(b, 50, 44, 2, 0.75)
+            draw_sparkle(b, 32, 34, 2, SHINE, GOLD_L)
+        elif f == 3:
+            draw_ground_cracks(b, 32, 46, 18, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 27, 11, GOLD_S, GOLD)
+            draw_dust_puff(b, 12, 43, 2, 0.45); draw_dust_puff(b, 52, 43, 2, 0.45)
+        elif f == 4:
+            draw_ground_cracks(b, 32, 46, 14, glow=False)
+            draw_sparkle(b, 26, 38, 1, GOLD_L, GOLD); draw_sparkle(b, 38, 38, 1, GOLD_L, GOLD)
+        else:
+            draw_ground_cracks(b, 32, 46, 10, glow=False)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_03_sword_wave_proj(assets: dict) -> list[Image.Image]:
+    """성검 파동 검기 (5F, 14fps, pivot 32,32): 성검 파동(2-2) 비행 초승달 검기 & 히트박스 적중 폭발!"""
+    frames = []
+    for f in range(5):
+        b = new_buf()
+        if f in (0, 1):  # Flying twin golden crescent wave (flipped horizontally when heading left)
+            draw_crescent_wave(b, 33 + f, 32, h=20, thick=5, core=SHINE, mid=GOLD_L, tail=GOLD)
+            draw_crescent_wave(b, 26 + f, 32, h=14, thick=3, core=GOLD_L, mid=GOLD, tail=GOLD_S)
+            draw_sparkle(b, 31, 22, 1, SHINE, GOLD_L); draw_sparkle(b, 31, 42, 1, SHINE, GOLD_L)
+        elif f == 2:  # Impact burst on target hitbox closest edge!
+            draw_crescent_wave(b, 34, 32, h=24, thick=4, core=SHINE, mid=DAWN_W, tail=GOLD_L)
+            draw_cross_flash(b, 32, 32, arm=11, diag=8)
+        elif f == 3:
+            draw_cross_flash(b, 32, 32, arm=8, diag=5, core=DAWN_W, edge=GOLD_L, outer=GOLD)
+            for sx, sy in [(24, 24), (40, 24), (24, 40), (40, 40)]:
+                draw_sparkle(b, sx, sy, 1, SHINE, GOLD_L)
+        else:
+            for sx, sy in [(26, 26), (38, 38), (32, 22)]:
+                draw_sparkle(b, sx, sy, 1, GOLD_L, GOLD)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_04_judgment_heaven_sword(assets: dict) -> list[Image.Image]:
+    """천상 심판검 강타 (6F, 12fps, pivot 32,46): 심판 연격(2-3) 타겟 히트박스 최단점 천상 심판검 낙하!"""
+    frames = []
+    for f in range(6):
+        b = new_buf()
+        if f == 0:  # Sky-beam lock-on over target hitbox
+            draw_dawn_pillar(b, 32, 46, half_w=3, intensity=0.55)
+            draw_ground_ellipse_ring(b, 32, 46, 12, 5, GOLD, SHINE)
+            draw_sparkle(b, 32, 10, 3, SHINE, GOLD_L)
+        elif f == 1:  # PEAK: Giant heavenly golden Judgment Sword crashes straight down!
+            draw_dawn_pillar(b, 32, 46, half_w=7, intensity=0.95)
+            rect(b, 30, 8, 35, 42, SHINE)
+            rect(b, 29, 10, 30, 41, GOLD_L); rect(b, 35, 10, 36, 41, GOLD)
+            rect(b, 25, 16, 40, 19, GOLD_L); rect(b, 26, 17, 39, 18, SHINE)
+            draw_ground_cracks(b, 32, 46, 16, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 18, 7, GOLD, SHINE, (255, 240, 146, 95))
+            draw_cross_flash(b, 32, 44, arm=11, diag=7)
+        elif f == 2:  # Embedded judgment sword + expanding stagger shockwave!
+            draw_dawn_pillar(b, 32, 46, half_w=4, intensity=0.6)
+            rect(b, 30, 12, 35, 44, DAWN_W)
+            rect(b, 29, 14, 30, 43, GOLD); rect(b, 35, 14, 36, 43, GOLD_S)
+            rect(b, 26, 19, 39, 21, GOLD_L)
+            draw_ground_cracks(b, 32, 46, 19, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 23, 9, GOLD_M, GOLD_L)
+            draw_dust_puff(b, 18, 46, 2, 0.85); draw_dust_puff(b, 46, 46, 2, 0.85)
+        elif f == 3:
+            draw_ground_cracks(b, 32, 46, 17, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 26, 10, GOLD_S, GOLD)
+            for sx, sy in [(26, 24), (38, 22), (32, 14), (24, 36), (40, 36)]:
+                draw_sparkle(b, sx, sy, 1, SHINE, GOLD_L)
+        elif f == 4:
+            draw_ground_cracks(b, 32, 46, 13, glow=False)
+            draw_sparkle(b, 32, 28, 2, GOLD_L, GOLD)
+        else:
+            draw_ground_cracks(b, 32, 46, 9, glow=False)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_05_light_spear_proj(assets: dict) -> list[Image.Image]:
+    """빛창 투사체 & 적중 (5F, 14fps, pivot 32,32): 빛창 투척(3-1) 비행 빛창 & 히트박스 최단점 관통 섬광!"""
+    frames = []
+    spear = assets["light_spear"]
+    for f in range(5):
+        b = new_buf()
+        if f in (0, 1):  # Flying blazing golden light spear + light wake
+            line_px(b, 8, 32, 38, 32, GOLD, 2)
+            line_px(b, 14, 32, 40, 32, DAWN_W, 1)
+            im = Image.fromarray(b, "RGBA")
+            blit_centered(im, spear, 34, 32)
+            frames.append(im)
+            continue
+        elif f == 2:  # Piercing hit burst at target hitbox closest point!
+            draw_cross_flash(b, 32, 32, arm=12, diag=8, core=SHINE, edge=GOLD_L, outer=CYAN_L)
+            line_px(b, 18, 32, 46, 32, SHINE, 2)
+        elif f == 3:
+            draw_cross_flash(b, 32, 32, arm=8, diag=5, core=DAWN_W, edge=GOLD_L, outer=GOLD)
+            draw_sparkle(b, 24, 24, 1, SHINE, CYAN_L); draw_sparkle(b, 40, 40, 1, SHINE, GOLD_L)
+        else:
+            draw_sparkle(b, 32, 32, 2, GOLD_L, GOLD)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_06_counter_impact(assets: dict) -> list[Image.Image]:
+    """카운터 방패 충격 (5F, 14fps, pivot 32,36): 심판의 방패치기(4) 히트박스 최단점 청백·황금 카운터 폭발!"""
+    frames = []
+    for f in range(5):
+        b = new_buf()
+        if f == 0:
+            draw_cross_flash(b, 32, 36, arm=11, diag=8, core=SHINE, edge=CYAN_L, outer=BLUE)
+            draw_slash_arc(b, 26, 36, 14, 12, -68, 68, thickness=4.5, core=SHINE, mid=CYAN_L, tail=BLUE)
+        elif f == 1:
+            draw_cross_flash(b, 32, 36, arm=13, diag=9, core=SHINE, edge=GOLD_L, outer=CYAN_L)
+            draw_slash_arc(b, 28, 36, 17, 14, -72, 72, thickness=3.8, core=CYAN_W, mid=GOLD_L, tail=BLUE)
+        elif f == 2:
+            draw_slash_arc(b, 30, 36, 20, 16, -65, 65, thickness=2.5, core=CYAN_L, mid=BLUE_L, tail=BLUE)
+            for sx, sy in [(22, 24), (42, 26), (24, 46), (44, 44)]:
+                draw_sparkle(b, sx, sy, 2, SHINE, CYAN_L)
+        elif f == 3:
+            for sx, sy in [(20, 22), (44, 24), (22, 48), (44, 46)]:
+                draw_sparkle(b, sx, sy, 1, GOLD_L, CYAN_L)
+        else:
+            draw_sparkle(b, 32, 36, 1, CYAN_L, BLUE)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_07_dawn_citadel_glyph(assets: dict) -> list[Image.Image]:
+    """여명의 성채 수호 문양 (8F, 10fps, pivot 32,46, layer=ground): R1 여명의 성채 지상 수호 문양 + 성벽 빛기둥!"""
+    frames = []
+    for f in range(8):
+        b = new_buf()
+        if f == 0:  # Initial glyph ignition
+            draw_ground_ellipse_ring(b, 32, 46, 11, 5, GOLD, SHINE, (255, 240, 146, 90))
+            draw_cross_flash(b, 32, 46, arm=8, diag=4)
+        elif f == 1:  # Rapid bloom to full sanctuary glyph!
+            draw_ground_ellipse_ring(b, 32, 46, 20, 9, GOLD, SHINE, (255, 240, 146, 95), cross=True)
+            draw_cross_flash(b, 32, 46, arm=11, diag=5)
+        elif f in (2, 3, 4, 5):  # Active Sanctuary Wall Glyph pulsing with rising golden barrier pillars!
+            pulse = 22 if f in (3, 4) else 21
+            draw_ground_ellipse_ring(b, 32, 46, pulse, 9, GOLD, GOLD_L, (255, 240, 146, 78), cross=True)
+            draw_ground_ellipse_ring(b, 32, 46, pulse - 5, 6, GOLD_L, SHINE)
+            wall_h = 10 + (3 if f in (3, 4) else 0)
+            for wx, wy_base in [(12, 46), (22, 39), (42, 39), (52, 46), (32, 37)]:
+                line_px(b, wx, wy_base, wx, wy_base - wall_h, GOLD_L, 1)
+                put(b, wx, wy_base - wall_h, SHINE)
+            draw_sparkle(b, 20 + (f * 3) % 24, 32 - (f - 2) * 2, 1, SHINE, GOLD_L)
+            draw_sparkle(b, 44 - (f * 3) % 24, 30 - (f - 2) * 2, 1, SHINE, GOLD_L)
+        elif f == 6:  # Calm persistent floor glyph state
+            draw_ground_ellipse_ring(b, 32, 46, 21, 9, GOLD, GOLD_L, (255, 240, 146, 62), cross=True)
+            for wx, wy_base in [(12, 46), (32, 37), (52, 46)]:
+                line_px(b, wx, wy_base, wx, wy_base - 6, GOLD, 1)
+                put(b, wx, wy_base - 6, GOLD_L)
+        else:
+            draw_ground_ellipse_ring(b, 32, 46, 20, 8, GOLD_M, GOLD_L, (255, 240, 146, 52), cross=True)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+def vfx_08_first_dawn_pillar(assets: dict) -> list[Image.Image]:
+    """첫 번째 아침 천상 빛기둥 (8F, 11fps, pivot 32,46): 필살기(V) 타겟 히트박스 최단점 공격 빛기둥 강림!"""
+    frames = []
+    for f in range(8):
+        b = new_buf()
+        if f == 0:
+            draw_dawn_pillar(b, 32, 46, half_w=4, intensity=0.65)
+            draw_ground_ellipse_ring(b, 32, 46, 14, 6, GOLD, SHINE, (255, 240, 146, 75))
+        elif f == 1:
+            draw_dawn_pillar(b, 32, 46, half_w=13, intensity=1.0)
+            draw_ground_cracks(b, 32, 46, 20, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 24, 10, GOLD, SHINE, (255, 252, 220, 115), cross=True)
+            draw_cross_flash(b, 32, 38, arm=16, diag=11)
+        elif f == 2:
+            draw_dawn_pillar(b, 32, 46, half_w=11, intensity=0.92)
+            draw_ground_cracks(b, 32, 46, 22, glow=True)
+            draw_ground_ellipse_ring(b, 32, 46, 27, 11, GOLD, SHINE, (255, 240, 146, 90), cross=True)
+            for sx, sy in [(14, 24), (50, 24), (22, 12), (42, 12), (32, 32)]:
+                draw_sparkle(b, sx, sy, 2, SHINE, GOLD_L)
+        elif f == 3:
+            draw_dawn_pillar(b, 32, 46, half_w=7, intensity=0.72)
+            draw_ground_ellipse_ring(b, 32, 46, 28, 11, GOLD_M, GOLD_L, (255, 240, 146, 62), cross=True)
+            for sx, sy in [(16, 18), (48, 18), (26, 28), (38, 28)]:
+                draw_sparkle(b, sx, sy, 2, SHINE, GOLD_L)
+        elif f == 4:
+            draw_dawn_pillar(b, 32, 46, half_w=4, intensity=0.45)
+            draw_ground_ellipse_ring(b, 32, 46, 26, 10, GOLD_S, GOLD, (255, 240, 146, 36), cross=True)
+            for sx, sy in [(18, 22), (46, 22), (32, 14)]:
+                draw_sparkle(b, sx, sy, 1, SHINE, GOLD_L)
+        elif f == 5:
+            draw_ground_ellipse_ring(b, 32, 46, 24, 9, GOLD_S, GOLD)
+            draw_sparkle(b, 24, 18, 1, GOLD_L, GOLD); draw_sparkle(b, 40, 18, 1, GOLD_L, GOLD)
+        elif f == 6:
+            draw_ground_ellipse_ring(b, 32, 46, 20, 8, GOLD_S, GOLD_S)
+        else:
+            draw_sparkle(b, 32, 24, 1, GOLD, GOLD_S)
+        frames.append(Image.fromarray(b, "RGBA"))
+    return frames
+
+
+VFX_SPECS = [
+    {
+        "slug": "vfx_01_dawn_cross_burst",
+        "ko": "십자 여명 폭발", "en": "Dawn Cross Burst",
+        "skills": "1-3 여명의 검격",
+        "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
+        "desc": "대상 히트박스 최단점에 터지는 여명 빛기둥 + 십자 성광 폭발 + 지면 균열",
+        "fn": vfx_01_dawn_cross_burst,
+    },
+    {
+        "slug": "vfx_02_shield_slam_impact",
+        "ko": "방패·심판 지면 충격파", "en": "Shield Slam Impact",
+        "skills": "2-1 방패 연격 · 3-3 심판 강타",
+        "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
+        "desc": "대상 히트박스 최단점 바닥에 터지는 고무력화 황금 균열 + 충격파",
+        "fn": vfx_02_shield_slam_impact,
+    },
+    {
+        "slug": "vfx_03_sword_wave_proj",
+        "ko": "성검 파동 검기", "en": "Holy Sword Wave Projectile",
+        "skills": "2-2 성검 파동",
+        "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
+        "desc": "검 끝에서 사출되어 대상 히트박스 최단점에 적중·폭발하는 쌍초승달 검기",
+        "fn": vfx_03_sword_wave_proj,
+    },
+    {
+        "slug": "vfx_04_judgment_heaven_sword",
+        "ko": "천상 심판검 강타", "en": "Heavenly Judgment Sword",
+        "skills": "2-3 심판 연격",
+        "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
+        "desc": "대상 히트박스 최단점에 천상 황금 심판검이 내리꽂히는 고무력화 폭발",
+        "fn": vfx_04_judgment_heaven_sword,
+    },
+    {
+        "slug": "vfx_05_light_spear_proj",
+        "ko": "빛창 투사체 & 관통", "en": "Light Spear Projectile",
+        "skills": "3-1 빛창 투척",
+        "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
+        "desc": "팔라딘 손에서 고속 비행해 대상 히트박스 최단점을 관통하는 황금 빛창",
+        "fn": vfx_05_light_spear_proj,
+    },
+    {
+        "slug": "vfx_06_counter_impact",
+        "ko": "카운터 방패 충격", "en": "Counter Bash Impact",
+        "skills": "4 심판의 방패치기",
+        "fps": 14.0, "pivot": [32, 36], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
+        "desc": "대상 히트박스 최단점에 터지는 청백·황금 정면 카운터 그로기 충격파",
+        "fn": vfx_06_counter_impact,
+    },
+    {
+        "slug": "vfx_07_dawn_citadel_glyph",
+        "ko": "여명의 성채 수호 문양", "en": "Dawn Citadel Glyph",
+        "skills": "R1 여명의 성채",
+        "fps": 10.0, "pivot": [32, 46], "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
+        "desc": "대상 히트박스 최단점 지면에 설치·유지되는 황금 십자 성채 수호 진 (최대 2개)",
+        "fn": vfx_07_dawn_citadel_glyph,
+    },
+    {
+        "slug": "vfx_08_first_dawn_pillar",
+        "ko": "첫 번째 아침 천상 빛기둥", "en": "First Dawn Sky Pillar",
+        "skills": "V 첫 번째 아침의 성역",
+        "fps": 11.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
+        "desc": "대상 히트박스 최단점에 강림하는 필살기 거대 여명 빛기둥 + 성역 폭발",
+        "fn": vfx_08_first_dawn_pillar,
+    },
+]
+
+
 SKILLS = [
     {
         "slug": "01_key1_combo1_flash_slash",
@@ -1798,7 +2065,7 @@ SKILLS = [
         "ko": "섬광 베기", "en": "Flash Slash",
         "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "여명의 검술 1단. 빠른 전방 대각 성광 일섬 (위력 100 / 무력화 10)",
-        "fn": anim_1_1_flash_slash,
+        "fn": anim_1_1_flash_slash, "vfx": None,
     },
     {
         "slug": "02_key1_combo2_holy_cross",
@@ -1807,7 +2074,7 @@ SKILLS = [
         "ko": "신성 교차베기", "en": "Holy Cross Slash",
         "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "여명의 검술 2단. 상향·하향 2연속 X자 성광 교차 베기 (위력 150 / 무력화 15)",
-        "fn": anim_1_2_holy_cross,
+        "fn": anim_1_2_holy_cross, "vfx": None,
     },
     {
         "slug": "03_key1_combo3_dawn_blade",
@@ -1815,8 +2082,9 @@ SKILLS = [
         "skillId": "job.aegis-paladin.slot.gcd1#3",
         "ko": "여명의 검격", "en": "Dawn Blade",
         "fps": 12.0, "hitFrame": 3, "peakFrame": 3,
-        "desc": "여명의 검술 완주 피니셔. 도약 내려베기 + 십자 여명 폭발 (위력 220 · 성광 +20 · 필살기 +10)",
+        "desc": "여명의 검술 완주 피니셔. 도약 내려베기 + 대상 히트박스 최단점에 십자 여명 폭발 (성광 +20)",
         "fn": anim_1_3_dawn_blade,
+        "vfx": {"slug": "vfx_01_dawn_cross_burst", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"},
     },
     {
         "slug": "04_key2_shield_combo",
@@ -1824,17 +2092,19 @@ SKILLS = [
         "skillId": "job.aegis-paladin.slot.gcd2",
         "ko": "방패 연격", "en": "Shield Combo",
         "fps": 12.0, "hitFrame": 3, "peakFrame": 3,
-        "desc": "방패 강타 → 성스러운 내려찍기 → 단죄의 철퇴. 근거리 완주 시 자기 보호막 10% + 성광 +20",
+        "desc": "방패 강타 → 내려찍기 → 대상 히트박스 최단점 충격파 + 자기 보호막 10% (성광 +20)",
         "fn": anim_2_1_shield_combo,
+        "vfx": {"slug": "vfx_02_shield_slam_impact", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"},
     },
     {
         "slug": "05_key2_sword_wave",
         "key": "2", "sub": "2 교체", "category": "선택 2번 콤보",
         "skillId": "aegis.combo.wave",
         "ko": "성검 파동", "en": "Holy Sword Wave",
-        "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
-        "desc": "빛의 참격 → 교차 검기 → 여명 파동. 중거리 12m 성광 초승달 검기 사출 (피해 80%)",
+        "fps": 12.0, "hitFrame": 1, "peakFrame": 1,
+        "desc": "중거리 12m 성광 초승달 검기 사출 → 대상 히트박스 최단점에 적중·폭발 (피해 80%)",
         "fn": anim_2_2_sword_wave,
+        "vfx": {"slug": "vfx_03_sword_wave_proj", "anchor": "projectile_to_target", "triggerFrame": 1, "layer": "over"},
     },
     {
         "slug": "06_key2_judgment_combo",
@@ -1842,8 +2112,9 @@ SKILLS = [
         "skillId": "aegis.combo.judgment",
         "ko": "심판 연격", "en": "Judgment Combo",
         "fps": 12.0, "hitFrame": 3, "peakFrame": 3,
-        "desc": "중단 베기 → 방패 파쇄 → 심판 내려치기. 천상 심판검 강타로 무력화 2배 강화",
+        "desc": "방패 파쇄 → 대상 히트박스 최단점에 천상 심판검 강타 (무력화 2배 강화)",
         "fn": anim_2_3_judgment_combo,
+        "vfx": {"slug": "vfx_04_judgment_heaven_sword", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"},
     },
     {
         "slug": "07_key3_light_spear",
@@ -1851,8 +2122,9 @@ SKILLS = [
         "skillId": "job.aegis-paladin.slot.offgcd1",
         "ko": "빛창 투척", "en": "Light Spear Throw",
         "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
-        "desc": "중거리 20m 즉발 투척. 황금 빛창을 소환해 전방 사출 (위력 180 / 적중 시 성광 +10)",
+        "desc": "중거리 20m 즉발 투척. 황금 빛창이 대상 히트박스 최단점을 관통 (위력 180 / 성광 +10)",
         "fn": anim_3_1_light_spear,
+        "vfx": {"slug": "vfx_05_light_spear_proj", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"},
     },
     {
         "slug": "08_key3_guardian_hand",
@@ -1861,7 +2133,7 @@ SKILLS = [
         "ko": "수호자의 손길", "en": "Guardian's Hand",
         "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "자신 또는 지정 동료(20m)에게 성광 날개 수호 결계와 즉발 보호막 부여 (쿨타임 15초)",
-        "fn": anim_3_2_guardian_hand,
+        "fn": anim_3_2_guardian_hand, "vfx": None,
     },
     {
         "slug": "09_key3_judgment_slam",
@@ -1869,8 +2141,9 @@ SKILLS = [
         "skillId": "aegis.support.slam",
         "ko": "심판 강타", "en": "Judgment Slam",
         "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
-        "desc": "근거리 즉발 고무력화 강타. 방패와 성검을 지면에 내리꽂아 충격파 발동 (무력화 100)",
+        "desc": "근거리 즉발 고무력화 강타. 대상 히트박스 최단점에 지면 균열 충격파 (무력화 100)",
         "fn": anim_3_3_judgment_slam,
+        "vfx": {"slug": "vfx_02_shield_slam_impact", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"},
     },
     {
         "slug": "10_key4_shield_bash",
@@ -1878,8 +2151,9 @@ SKILLS = [
         "skillId": "job.aegis-paladin.slot.counter",
         "ko": "심판의 방패치기", "en": "Judgment Shield Bash",
         "fps": 12.0, "hitFrame": 1, "peakFrame": 1,
-        "desc": "전방 120° 정면 카운터. 날개 방패 충격파로 보스 공격 중단 및 그로기 유발 (무력화 40+100)",
+        "desc": "전방 120° 정면 카운터. 대상 히트박스 최단점에 청백·황금 카운터 충격 (무력화 40+100)",
         "fn": anim_4_shield_bash,
+        "vfx": {"slug": "vfx_06_counter_impact", "anchor": "target_hitbox_closest", "triggerFrame": 1, "layer": "over"},
     },
     {
         "slug": "11_keyQ_unyielding_faith",
@@ -1888,7 +2162,7 @@ SKILLS = [
         "ko": "불굴의 신념", "en": "Unyielding Faith",
         "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "성광 무소비 개인 방어. 방패를 굳건히 세우고 6초간 받는 피해 30% 감소 (특성 시 8초)",
-        "fn": anim_Q_unyielding_faith,
+        "fn": anim_Q_unyielding_faith, "vfx": None,
     },
     {
         "slug": "12_keySpace_shield_backstep",
@@ -1897,16 +2171,17 @@ SKILLS = [
         "ko": "방패 물러서기", "en": "Shield Backstep",
         "fps": 14.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "바라보는 정면 시선을 유지한 채 방패를 앞세워 뒤로 3m 급후퇴 (0.28초 / 1충전 · 6초 회복)",
-        "fn": anim_Space_shield_backstep,
+        "fn": anim_Space_shield_backstep, "vfx": None,
     },
     {
         "slug": "13_keyR1_dawn_citadel",
         "key": "R", "sub": "R · 불멸의 성벽", "category": "기원 핵심 (3루트)",
         "skillId": "aegis.origin.bulwark.identity",
         "ko": "여명의 성채", "en": "Dawn Citadel",
-        "fps": 10.0, "hitFrame": 3, "peakFrame": 4,
-        "desc": "불멸의 성벽 기원. 성광 40으로 지상에 수호 문양 설치 (최대 2개 · 통과 시 동료 보호막 10%)",
+        "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
+        "desc": "불멸의 성벽 기원. 대상 히트박스 최단점 지면에 성채 수호 문양 설치 (최대 2개 · 보호막 10%)",
         "fn": anim_R1_dawn_citadel,
+        "vfx": {"slug": "vfx_07_dawn_citadel_glyph", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"},
     },
     {
         "slug": "14_keyR2_dawn_oath",
@@ -1915,7 +2190,7 @@ SKILLS = [
         "ko": "여명의 맹세", "en": "Dawn Oath",
         "fps": 12.0, "hitFrame": 1, "peakFrame": 1,
         "desc": "태양의 집행관 기원. 성광 무소비 검/방패 태세 전환 및 태양 광륜 점화 (협공/선택 보호)",
-        "fn": anim_R2_dawn_oath,
+        "fn": anim_R2_dawn_oath, "vfx": None,
     },
     {
         "slug": "15_keyR3_mirror_guard",
@@ -1924,7 +2199,7 @@ SKILLS = [
         "ko": "거울 수호", "en": "Mirror Guard",
         "fps": 12.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "응보의 거울방패 기원. 성광 30 · 2초 수호 / 첫 0.6초 정밀 방어 시 응보 획득 & 반사 섬광",
-        "fn": anim_R3_mirror_guard,
+        "fn": anim_R3_mirror_guard, "vfx": None,
     },
     {
         "slug": "16_keyF_dawns_call",
@@ -1933,7 +2208,7 @@ SKILLS = [
         "ko": "여명의 부름", "en": "Dawn's Call",
         "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
         "desc": "적 지정 시 최상위 도발 / 아군 탱커 지정 시 보스 적개심 80% 인계 (20m / 쿨타임 20초)",
-        "fn": anim_F_dawns_call,
+        "fn": anim_F_dawns_call, "vfx": None,
     },
     {
         "slug": "17_keyV_first_dawn_sanctuary",
@@ -1941,8 +2216,9 @@ SKILLS = [
         "skillId": "aegis.v.morning",
         "ko": "첫 번째 아침의 성역", "en": "Sanctuary of the First Dawn",
         "fps": 11.0, "hitFrame": 3, "peakFrame": 4,
-        "desc": "필살기 게이지 100 소비. 천상 여명 빛기둥 강림(위력 1200) + 주변 30m 파티 보호막 20%·8초",
+        "desc": "필살기 게이지 100 소비. 대상 히트박스 최단점에 천상 빛기둥 강림 + 주변 파티 보호막 20%·8초",
         "fn": anim_V_first_dawn_sanctuary,
+        "vfx": {"slug": "vfx_08_first_dawn_pillar", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"},
     },
 ]
 
@@ -2073,8 +2349,58 @@ def build_4dir_audit_sheet(built: list[dict]):
     print("Saved 4-dir peak audit sheet:", out_p)
 
 
-def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle_fl: list[Image.Image], idle_bl: list[Image.Image], idle_br: list[Image.Image]):
-    """Build interactive 9-Key Combat Sandbox + All 17 Skills Frame-by-Frame Inspector (iPad-safe 920px viewport)."""
+def build_vfx_overview_sheet(built_vfx: list[dict]):
+    """Build crisp contact sheet showing all 8 standalone target/world VFX sprite strips (2x uncropped)."""
+    f_title = load_font(22, bold=True)
+    f_sub = load_font(13, bold=False)
+    f_name = load_font(14, bold=True)
+    f_tag = load_font(11, bold=False)
+
+    cw, ch = 1090, 194
+    W = 28 + cw
+    H = 78 + len(built_vfx) * (ch + 10) + 16
+    img = Image.new("RGBA", (W, H), (18, 22, 32, 255))
+    dr = ImageDraw.Draw(img)
+    dr.text((16, 14), "ASTELLA · 01 수호기사 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰 규격)", fill=(252, 224, 134, 255), font=f_title)
+    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 독립 VFX 스프라이트 시트 — Unity Collider.ClosestPoint(캐릭터 위치) 기준 스폰!", fill=(168, 206, 236, 255), font=f_sub)
+
+    for idx, item in enumerate(built_vfx):
+        x0 = 14
+        y0 = 76 + idx * (ch + 10)
+        dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=10, fill=(28, 34, 48, 255), outline=(82, 108, 146, 255))
+        acol = (246, 200, 86, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255)
+        atxt = "히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점"
+        dr.rounded_rectangle([x0 + 12, y0 + 10, x0 + 114, y0 + 30], radius=5, fill=acol)
+        dr.text((x0 + 18, y0 + 12), atxt, fill=(18, 16, 28, 255), font=f_tag)
+        dr.text((x0 + 124, y0 + 10), f"{item['ko']}  ({item['skills']} · {item['frameCount']}F · {int(item['fps'])}fps · 피벗 {item['pivot']})", fill=(248, 244, 236, 255), font=f_name)
+        dr.text((x0 + 12, y0 + 34), item["desc"], fill=(176, 198, 222, 255), font=f_tag)
+
+        frames = item["_frames"]
+        for fi, im in enumerate(frames[:8]):
+            bx = x0 + 12 + fi * 134
+            by = y0 + 54
+            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(74, 92, 120, 255))
+            # Draw subtle crosshair showing exact spawn pivot!
+            px, py = item["pivot"][0] * 2, item["pivot"][1] * 2
+            dr.line([(bx + px - 6, by + py), (bx + px + 6, by + py)], fill=(242, 108, 108, 180), width=1)
+            dr.line([(bx + px, by + py - 6), (bx + px, by + py + 6)], fill=(242, 108, 108, 180), width=1)
+            img.alpha_composite(im.resize((128, 128), Image.Resampling.NEAREST), (bx, by + 2))
+            dr.text((bx + 5, by + 116), f"F{fi}", fill=(208, 220, 238, 255), font=f_tag)
+
+    out_p = OUT_ROOT / "Preview-Guardian-VFX-All8.png"
+    img.convert("RGB").save(out_p)
+    print("Saved 8 standalone VFX overview sheet:", out_p)
+
+
+def build_interactive_viewer(
+    built: list[dict],
+    built_vfx: list[dict],
+    idle_fr: list[Image.Image],
+    idle_fl: list[Image.Image],
+    idle_bl: list[Image.Image],
+    idle_br: list[Image.Image],
+):
+    """Build interactive 9-Key Combat Sandbox with exact Target-Hitbox Closest-Point VFX Spawning!"""
     payload = []
     for item in built:
         frames_uri = {}
@@ -2086,7 +2412,17 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
             "ko": item["ko"], "en": item["en"], "desc": item["desc"],
             "fps": item["fps"], "frameCount": item["frameCount"],
             "hitFrame": item["hitFrame"], "peakFrame": item["peakFrame"],
+            "vfx": item.get("vfx"),
             "frames": frames_uri,
+        })
+    vfx_payload = []
+    for v in built_vfx:
+        vfx_payload.append({
+            "slug": v["slug"], "ko": v["ko"], "en": v["en"], "skills": v["skills"],
+            "fps": v["fps"], "frameCount": v["frameCount"], "pivot": v["pivot"],
+            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"], "desc": v["desc"],
+            "frames": [to_data_uri(im) for im in v["_frames"]],
+            "framesFlip": [to_data_uri(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)) for im in v["_frames"]],
         })
     idle_uri = {
         "front_right": [to_data_uri(im) for im in idle_fr],
@@ -2096,6 +2432,7 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
     }
 
     skills_json = json.dumps(payload, ensure_ascii=False)
+    vfx_json = json.dumps(vfx_payload, ensure_ascii=False)
     idle_json = json.dumps(idle_uri, ensure_ascii=False)
     dirs_json = json.dumps([{"key": dk, "ko": dko, "short": ds} for dk, dko, ds in DIRS], ensure_ascii=False)
 
@@ -2104,7 +2441,7 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=920" />
-<title>ASTELLA · 01 수호기사(이지스 팔라딘) 세피리아 9키 스킬 애니메이션 17종</title>
+<title>ASTELLA · 01 수호기사(이지스 팔라딘) 세피리아 9키 스킬 &amp; 히트박스 최단점 VFX</title>
 <style>
   * {{ box-sizing: border-box; }}
   body {{
@@ -2120,23 +2457,24 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
     background: #1a2132; border: 1px solid #303d5a; border-radius: 12px; padding: 14px; margin-bottom: 14px;
   }}
   .sandbox-wrap {{ display: flex; gap: 14px; align-items: stretch; }}
-  .stage-col {{ flex: 0 0 430px; }}
+  .stage-col {{ flex: 0 0 440px; }}
   canvas#arena {{
     display: block; border-radius: 10px; border: 1px solid #3c4c6e;
-    image-rendering: pixelated; background: #262e40;
+    image-rendering: pixelated; background: #262e40; cursor: crosshair;
   }}
-  .ctrl-col {{ flex: 1; display: flex; flex-direction: column; gap: 8px; }}
+  .stage-hint {{ font-size: 11px; color: #95adc9; margin-top: 5px; }}
+  .ctrl-col {{ flex: 1; display: flex; flex-direction: column; gap: 7px; }}
   .info-box {{
-    background: #131826; border: 1px solid #2c3852; border-radius: 8px; padding: 10px 12px; min-height: 92px;
+    background: #131826; border: 1px solid #2c3852; border-radius: 8px; padding: 9px 11px; min-height: 86px;
   }}
-  .info-title {{ font-size: 15px; font-weight: 700; color: #ffe48f; margin-bottom: 4px; }}
-  .info-meta {{ font-size: 11.5px; color: #8ec5ff; margin-bottom: 4px; }}
-  .info-desc {{ font-size: 12px; color: #c7d4e8; line-height: 1.45; }}
-  .row {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
-  .lbl-sm {{ font-size: 11.5px; color: #9db0cc; font-weight: 700; margin-right: 2px; }}
+  .info-title {{ font-size: 14.5px; font-weight: 700; color: #ffe48f; margin-bottom: 3px; }}
+  .info-meta {{ font-size: 11px; color: #8ec5ff; margin-bottom: 3px; }}
+  .info-desc {{ font-size: 11.5px; color: #c7d4e8; line-height: 1.4; }}
+  .row {{ display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }}
+  .lbl-sm {{ font-size: 11px; color: #9db0cc; font-weight: 700; margin-right: 2px; }}
   button {{
     background: #253049; color: #e4ebf7; border: 1px solid #3f5075; border-radius: 6px;
-    padding: 5px 9px; font-size: 12px; cursor: pointer; font-family: inherit;
+    padding: 4px 8px; font-size: 11.5px; cursor: pointer; font-family: inherit;
   }}
   button:hover {{ background: #314060; }}
   button.active {{ background: #e8b84a; color: #161421; border-color: #ffe38e; font-weight: 700; }}
@@ -2164,10 +2502,14 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
   .card {{
     background: #1a2132; border: 1px solid #2f3c58; border-radius: 10px; padding: 10px;
   }}
-  .card-hd {{ display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }}
+  .card-hd {{ display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }}
   .badge {{
     background: #f2c456; color: #161321; font-weight: 800; font-size: 11px;
     padding: 2px 7px; border-radius: 4px;
+  }}
+  .vbadge {{
+    background: #223b57; color: #8fd2ff; border: 1px solid #3c6996;
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
   }}
   .cname {{ font-size: 13.5px; font-weight: 700; color: #f6f4ec; }}
   .csub {{ font-size: 11px; color: #94aac8; margin-left: auto; }}
@@ -2193,29 +2535,30 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
 </style>
 </head>
 <body>
-  <h1>ASTELLA · 01 수호기사(이지스 팔라딘) 9키 스킬 애니메이션 17종</h1>
+  <h1>ASTELLA · 01 수호기사(이지스 팔라딘) 9키 스킬 &amp; 히트박스 최단점 VFX</h1>
   <div class="sub">
-    메인라인 <b>Playable12-Sephiria-Tiny</b> · 네이티브 <b>64×64px</b> (발 피벗 32, 47) · 4대각 방향(FR/FL/BL/BR) · Quality-5 본체 &amp; 성광의 검/날개 방패 분리 규격 일치<br/>
-    키보드 <b>1 2 3 4 Q R F V Space</b> 로 직접 스킬 시전 · <b>방향키/WASD</b> 로 4대각 방향 전환 가능!
+    메인라인 <b>Playable12-Sephiria-Tiny</b> · <b>십자 여명 폭발 · 여명의 성채 · 천상 심판검 · 방패 충격파 · 빛창/파동 · 여명 빛기둥</b>을 캐릭터 스프라이트에서 분리해 <b>대상 히트박스에서 캐릭터와 가장 가까운 지점(ClosestPoint)</b>에 스폰합니다.<br/>
+    키보드 <b>1 2 3 4 Q R F V Space</b> 시전 · <b>아레나 클릭/드래그</b>로 타겟 히트박스 이동 테스트!
   </div>
 
   <div class="panel">
     <div class="sandbox-wrap">
       <div class="stage-col">
-        <canvas id="arena" width="430" height="256" style="width:430px;height:256px;"></canvas>
+        <canvas id="arena" width="440" height="270" style="width:440px;height:270px;"></canvas>
+        <div class="stage-hint">💡 아레나를 클릭/드래그해 대상 위치를 옮기면 <b>★ 히트박스 최단점</b>이 자동 갱신되고 VFX가 그 지점에 스폰됩니다.</div>
       </div>
       <div class="ctrl-col">
         <div class="info-box">
           <div class="info-title" id="sbTitle">대기 상태 (Idle) — 9키 버튼이나 키보드를 눌러 시전하세요</div>
-          <div class="info-meta" id="sbMeta">방향: 정면 오른쪽 (FR) · [1] 키 연타 시 3단 콤보 자동 연계!</div>
-          <div class="info-desc" id="sbDesc">수호기사(이지스 팔라딘)의 9키 스킬(1 3단 콤보, 2 교체 3종, 3 교체 3종, 4 카운터, Q 방어, Space 정면유지 후퇴, R 3루트, F 도발, V 필살기)을 실시간 테스트합니다.</div>
+          <div class="info-meta" id="sbMeta">타겟: 대형 보스 히트박스 · ★ 최단점 스폰 활성화 · [1] 연타 3단 콤보!</div>
+          <div class="info-desc" id="sbDesc">대형 보스나 허수아비 위치를 옮기며 여명의 검격(1-3 십자 폭발)과 여명의 성채(R1) 등이 히트박스 최단점에 정확히 생성되는지 확인하세요.</div>
         </div>
         <div class="row">
-          <span class="lbl-sm">방향</span>
-          <button class="dbtn active" data-d="front_right">FR 정면우</button>
-          <button class="dbtn" data-d="front_left">FL 정면좌</button>
-          <button class="dbtn" data-d="back_left">BL 후면좌</button>
-          <button class="dbtn" data-d="back_right">BR 후면우</button>
+          <span class="lbl-sm">타겟</span>
+          <button class="tbtn active" data-t="boss">대형 보스 히트박스</button>
+          <button class="tbtn" data-t="dummy">소형 허수아비</button>
+          <button id="btnHitbox" class="active">히트박스/최단점 표시</button>
+          <button id="btnClearGlyph">성채 지우기</button>
         </div>
         <div class="row">
           <span class="lbl-sm">2번 교체</span>
@@ -2235,6 +2578,13 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
           <button class="vrbtn" data-s="14_keyR2_dawn_oath">태양(맹세)</button>
           <button class="vrbtn" data-s="15_keyR3_mirror_guard">거울(수호)</button>
         </div>
+        <div class="row">
+          <span class="lbl-sm">방향</span>
+          <button class="dbtn active" data-d="front_right">FR 정면우</button>
+          <button class="dbtn" data-d="front_left">FL 정면좌</button>
+          <button class="dbtn" data-d="back_left">BL 후면좌</button>
+          <button class="dbtn" data-d="back_right">BR 후면우</button>
+        </div>
       </div>
     </div>
 
@@ -2251,7 +2601,10 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
     </div>
   </div>
 
-  <h2>전체 17종 스킬 프레임별 정밀 검수 (클릭 시 샌드박스 즉시 재생 · 프레임 썸네일 클릭 시 일시정지)</h2>
+  <h2>1. 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰용 독립 시트)</h2>
+  <div class="grid" id="vfxGrid"></div>
+
+  <h2>2. 캐릭터 본체 스킬 애니메이션 17종 (클릭 시 샌드박스 즉시 재생 · 프레임 클릭 시 정지)</h2>
   <div class="toolbar">
     <button id="btnPlayAll" class="active">▶ 전체 재생</button>
     <div class="sep"></div>
@@ -2277,12 +2630,14 @@ def build_interactive_viewer(built: list[dict], idle_fr: list[Image.Image], idle
 
 <script>
 const SKILLS = {skills_json};
+const VFXS = {vfx_json};
 const IDLE = {idle_json};
 const DIRS = {dirs_json};
 const BY_SLUG = Object.fromEntries(SKILLS.map(s => [s.slug, s]));
+const VFX_BY_SLUG = Object.fromEntries(VFXS.map(v => [v.slug, v]));
 
-// Preload Image objects for smooth zero-flicker canvas rendering
-const cache = {{ idle: {{}}, skills: {{}} }};
+// Preload Image objects
+const cache = {{ idle: {{}}, skills: {{}}, vfx: {{}}, vfxFlip: {{}} }};
 for (const d of DIRS) {{
   cache.idle[d.key] = IDLE[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
 }}
@@ -2292,8 +2647,17 @@ for (const s of SKILLS) {{
     cache.skills[s.slug][d.key] = s.frames[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
   }}
 }}
+for (const v of VFXS) {{
+  cache.vfx[v.slug] = v.frames.map(u => {{ const i = new Image(); i.src = u; return i; }});
+  cache.vfxFlip[v.slug] = v.framesFlip.map(u => {{ const i = new Image(); i.src = u; return i; }});
+}}
 
 // Sandbox state
+const PALADIN_X = 165, PALADIN_Y = 174;
+let targetMode = "boss"; // "boss" (large elliptical hitbox) or "dummy" (small)
+let targetX = 310, targetY = 162;
+let showHitbox = true;
+let draggingTarget = false;
 let sbDir = "front_right";
 let sel2 = "04_key2_shield_combo";
 let sel3 = "07_key3_light_spear";
@@ -2302,6 +2666,7 @@ let combo1Step = 0;
 let activeSkill = null;
 let activeFrame = 0;
 let activeTimer = 0;
+let vfxFiredThisCast = false;
 let idleFrame = 0;
 let idleTimer = 0;
 let dummyShake = 0;
@@ -2310,7 +2675,63 @@ let cardBg = "#2a3346";
 let playAll = true;
 let speed = 1.0;
 
+// Live spawned world/target VFX instances & persistent Dawn Citadel glyphs (max 2!)
+let liveVfx = [];
+let persistentGlyphs = [];
+
 const COMBO1 = ["01_key1_combo1_flash_slash", "02_key1_combo2_holy_cross", "03_key1_combo3_dawn_blade"];
+
+function getTargetRadius() {{
+  return targetMode === "boss" ? {{ rx: 58, ry: 26 }} : {{ rx: 24, ry: 11 }};
+}}
+
+function closestPointOnTargetHitbox() {{
+  // Exact closest point on target's ground ellipse hitbox to Paladin's foot position (PALADIN_X, PALADIN_Y)
+  const {{ rx, ry }} = getTargetRadius();
+  const dx = PALADIN_X - targetX;
+  const dy = PALADIN_Y - targetY;
+  const norm = Math.hypot(dx / rx, dy / ry);
+  if (norm <= 1.0) return {{ x: PALADIN_X, y: PALADIN_Y }};
+  return {{
+    x: Math.round(targetX + (dx / norm)),
+    y: Math.round(targetY + (dy / norm)),
+  }};
+}}
+
+function faceTarget() {{
+  const dx = targetX - PALADIN_X;
+  const dy = targetY - PALADIN_Y;
+  sbDir = dy >= 0 ? (dx >= 0 ? "front_right" : "front_left") : (dx >= 0 ? "back_right" : "back_left");
+  document.querySelectorAll(".dbtn").forEach(b => b.classList.toggle("active", b.dataset.d === sbDir));
+}}
+
+function spawnSkillVfx(skill) {{
+  if (!skill.vfx) return;
+  const spec = VFX_BY_SLUG[skill.vfx.slug];
+  if (!spec) return;
+  const cp = closestPointOnTargetHitbox();
+  if (spec.anchor === "projectile_to_target") {{
+    const flip = cp.x < PALADIN_X;
+    liveVfx.push({{
+      spec, flip,
+      x: PALADIN_X + (flip ? -26 : 26), y: PALADIN_Y - 22,
+      sx: PALADIN_X + (flip ? -26 : 26), sy: PALADIN_Y - 22,
+      tx: cp.x, ty: cp.y - 18,
+      progress: 0, travelDur: 0.16, hit: false,
+      fi: 0, acc: 0,
+    }});
+  }} else if (spec.persist) {{
+    // Dawn Citadel (R1): install persistent floor glyph at target hitbox closest point (max 2!)
+    if (persistentGlyphs.length >= 2) persistentGlyphs.shift();
+    persistentGlyphs.push({{ spec, x: cp.x, y: cp.y, fi: 0, acc: 0, loopMode: false }});
+  }} else {{
+    const flip = cp.x < PALADIN_X;
+    liveVfx.push({{
+      spec, flip, x: cp.x, y: cp.y, hit: true, fi: 0, acc: 0,
+    }});
+    dummyShake = 0.24;
+  }}
+}}
 
 function triggerSkill(slug) {{
   const s = BY_SLUG[slug];
@@ -2318,8 +2739,10 @@ function triggerSkill(slug) {{
   activeSkill = s;
   activeFrame = 0;
   activeTimer = 0;
+  vfxFiredThisCast = false;
+  const vtxt = s.vfx ? ` · 🎯 분리 VFX(${{VFX_BY_SLUG[s.vfx.slug].ko}}) → 히트박스 최단점` : " · 본체 자체 연출";
   document.getElementById("sbTitle").textContent = `[${{s.key}}] ${{s.ko}} (${{s.en}})`;
-  document.getElementById("sbMeta").textContent = `${{s.sub}} · ${{s.frameCount}}프레임 · ${{s.fps}}fps · ID: ${{s.skillId}}`;
+  document.getElementById("sbMeta").textContent = `${{s.sub}} · ${{s.frameCount}}F · ${{s.fps}}fps${{vtxt}}`;
   document.getElementById("sbDesc").textContent = s.desc;
 }}
 
@@ -2340,17 +2763,63 @@ function pressSlot(slot) {{
   else if (slot === "Space") triggerSkill("12_keySpace_shield_backstep");
 }}
 
+// Build 8 VFX cards
+const vfxGrid = document.getElementById("vfxGrid");
+const vfxCardStates = [];
+for (const v of VFXS) {{
+  const card = document.createElement("div");
+  card.className = "card";
+  const atxt = v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🏹 투사체→최단점";
+  card.innerHTML = `
+    <div class="card-hd">
+      <span class="vbadge">${{atxt}}</span>
+      <span class="cname">${{v.ko}}</span>
+      <span class="csub">${{v.skills}} · ${{v.frameCount}}F</span>
+    </div>
+    <div class="cdesc">${{v.desc}}</div>
+    <div class="card-body">
+      <div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
+      <div class="strip-col"><div class="strip"></div></div>
+    </div>`;
+  const mainImg = card.querySelector(".prev-box img");
+  const fbadge = card.querySelector(".fbadge");
+  const prevBox = card.querySelector(".prev-box");
+  const strip = card.querySelector(".strip");
+  const st = {{ v, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
+  for (let i = 0; i < v.frameCount; i++) {{
+    const th = document.createElement("div");
+    th.className = "thumb";
+    th.style.background = cardBg;
+    const ti = document.createElement("img");
+    ti.src = v.frames[i];
+    th.appendChild(ti);
+    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderVfxCard(st); }};
+    strip.appendChild(th);
+    st.thumbs.push({{ el: th, img: ti }});
+  }}
+  vfxGrid.appendChild(card);
+  vfxCardStates.push(st);
+  renderVfxCard(st);
+}}
+function renderVfxCard(st) {{
+  st.mainImg.src = st.v.frames[st.fi];
+  st.fbadge.textContent = `F${{st.fi}}`;
+  st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi));
+}}
+
 // Build 17 skill cards
 const grid = document.getElementById("skillGrid");
 const cardStates = [];
 for (const s of SKILLS) {{
   const card = document.createElement("div");
   card.className = "card";
+  const vtag = s.vfx ? `<span class="vbadge">🎯 최단점 VFX</span>` : "";
   card.innerHTML = `
     <div class="card-hd">
       <span class="badge">${{s.key}}</span>
       <span class="cname">${{s.ko}}</span>
-      <span class="csub">${{s.sub}} · ${{s.frameCount}}F · ${{s.fps}}fps</span>
+      ${{vtag}}
+      <span class="csub">${{s.sub}} · ${{s.frameCount}}F</span>
     </div>
     <div class="cdesc">${{s.desc}}</div>
     <div class="card-body">
@@ -2396,58 +2865,100 @@ const cv = document.getElementById("arena");
 const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
+function drawVfxSprite(vfxObj, scale = 3) {{
+  const arr = vfxObj.flip ? cache.vfxFlip[vfxObj.spec.slug] : cache.vfx[vfxObj.spec.slug];
+  const im = arr[Math.min(vfxObj.fi, arr.length - 1)];
+  if (!im || !im.complete) return;
+  const pvX = vfxObj.flip ? (64 - vfxObj.spec.pivot[0]) : vfxObj.spec.pivot[0];
+  const pvY = vfxObj.spec.pivot[1];
+  ctx.drawImage(im, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - pvY * scale), 64 * scale, 64 * scale);
+}}
+
 function drawArena() {{
-  // Sanctuary stone arena floor
-  ctx.fillStyle = "#202738"; ctx.fillRect(0, 0, 430, 256);
-  ctx.fillStyle = "#2b354b"; ctx.fillRect(16, 20, 398, 216);
-  // Decorative sanctuary floor tile lines + center golden dawn circle
+  ctx.fillStyle = "#202738"; ctx.fillRect(0, 0, 440, 270);
+  ctx.fillStyle = "#2b354b"; ctx.fillRect(14, 16, 412, 238);
   ctx.strokeStyle = "#394664"; ctx.lineWidth = 2;
-  for (let x = 66; x < 410; x += 50) {{ ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, 236); ctx.stroke(); }}
-  for (let y = 60; y < 230; y += 44) {{ ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(414, y); ctx.stroke(); }}
-  ctx.strokeStyle = "rgba(242,196,86,0.28)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(215, 162, 118, 44, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(215, 162, 74, 28, 0, 0, Math.PI * 2); ctx.stroke();
+  for (let x = 64; x < 420; x += 50) {{ ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x, 254); ctx.stroke(); }}
+  for (let y = 56; y < 250; y += 44) {{ ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(426, y); ctx.stroke(); }}
+  ctx.strokeStyle = "rgba(242,196,86,0.22)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(220, 165, 130, 50, 0, 0, Math.PI * 2); ctx.stroke();
 
-  // Training boss target marker in facing direction
-  const fRight = (sbDir === "front_right" || sbDir === "back_right");
-  const isBack = (sbDir === "back_left" || sbDir === "back_right");
-  const tx = fRight ? 286 : 144;
-  const ty = isBack ? 132 : 172;
-  const shakeX = dummyShake > 0 ? ((Math.floor(dummyShake * 40) % 2 === 0) ? 4 : -4) : 0;
+  const {{ rx, ry }} = getTargetRadius();
+  const cp = closestPointOnTargetHitbox();
+  const shakeX = dummyShake > 0 ? ((Math.floor(dummyShake * 45) % 2 === 0) ? 4 : -4) : 0;
 
-  // Draw dummy behind or in front depending on Y
-  const drawDummy = () => {{
-    ctx.fillStyle = "rgba(12,16,26,0.5)";
-    ctx.beginPath(); ctx.ellipse(tx + shakeX, ty + 14, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = dummyShake > 0 ? "#ffe79b" : "#6c485c";
-    ctx.fillRect(tx - 12 + shakeX, ty - 24, 24, 34);
-    ctx.strokeStyle = "#161120"; ctx.lineWidth = 2;
-    ctx.strokeRect(tx - 12 + shakeX, ty - 24, 24, 34);
-    ctx.fillStyle = dummyShake > 0 ? "#ffffff" : "#d96c7c";
-    ctx.fillRect(tx - 5 + shakeX, ty - 14, 10, 10);
-    ctx.fillStyle = "#b4c3db"; ctx.font = "10px Malgun Gothic"; ctx.textAlign = "center";
-    ctx.fillText("허수아비", tx + shakeX, ty - 30);
+  // 1. Target ground hitbox ellipse & closest-point tether
+  if (showHitbox) {{
+    ctx.save();
+    ctx.fillStyle = "rgba(232, 82, 104, 0.16)";
+    ctx.strokeStyle = "rgba(255, 118, 134, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.ellipse(targetX, targetY, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Line from Paladin feet to closest hitbox point
+    ctx.strokeStyle = "rgba(255, 224, 118, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(PALADIN_X, PALADIN_Y); ctx.lineTo(cp.x, cp.y); ctx.stroke();
+    ctx.restore();
+  }}
+
+  // 2. Persistent ground-layer VFX (R1 여명의 성채!)
+  for (const g of persistentGlyphs) drawVfxSprite(g, 2.5);
+  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 2.5);
+
+  // 3. Y-sorted entities (Paladin vs Target Boss/Dummy)
+  const drawTarget = () => {{
+    ctx.fillStyle = "rgba(12,16,26,0.52)";
+    ctx.beginPath(); ctx.ellipse(targetX + shakeX, targetY, rx * 0.82, ry * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+    if (targetMode === "boss") {{
+      // Large stylized raid boss sentinel silhouette
+      ctx.fillStyle = dummyShake > 0 ? "#ffe79b" : "#4a3350";
+      ctx.fillRect(targetX - 34 + shakeX, targetY - 68, 68, 66);
+      ctx.strokeStyle = "#140f1e"; ctx.lineWidth = 3;
+      ctx.strokeRect(targetX - 34 + shakeX, targetY - 68, 68, 66);
+      ctx.fillStyle = dummyShake > 0 ? "#ffffff" : "#e36b84";
+      ctx.fillRect(targetX - 18 + shakeX, targetY - 46, 12, 10);
+      ctx.fillRect(targetX + 6 + shakeX, targetY - 46, 12, 10);
+      ctx.fillStyle = "#f2c456";
+      ctx.fillRect(targetX - 12 + shakeX, targetY - 76, 24, 8);
+      ctx.fillStyle = "#f0c8cf"; ctx.font = "bold 11px Malgun Gothic"; ctx.textAlign = "center";
+      ctx.fillText("보스 히트박스 (드래그 이동)", targetX + shakeX, targetY - 82);
+    }} else {{
+      ctx.fillStyle = dummyShake > 0 ? "#ffe79b" : "#6c485c";
+      ctx.fillRect(targetX - 12 + shakeX, targetY - 38, 24, 36);
+      ctx.strokeStyle = "#161120"; ctx.lineWidth = 2;
+      ctx.strokeRect(targetX - 12 + shakeX, targetY - 38, 24, 36);
+      ctx.fillStyle = dummyShake > 0 ? "#ffffff" : "#d96c7c";
+      ctx.fillRect(targetX - 5 + shakeX, targetY - 26, 10, 10);
+      ctx.fillStyle = "#b4c3db"; ctx.font = "10.5px Malgun Gothic"; ctx.textAlign = "center";
+      ctx.fillText("허수아비", targetX + shakeX, targetY - 44);
+    }}
   }};
 
-  if (isBack) drawDummy();
+  const drawPaladin = () => {{
+    ctx.fillStyle = "rgba(10,14,24,0.52)";
+    ctx.beginPath(); ctx.ellipse(PALADIN_X, PALADIN_Y, 21, 7, 0, 0, Math.PI * 2); ctx.fill();
+    const im = activeSkill ? cache.skills[activeSkill.slug][sbDir][activeFrame] : cache.idle[sbDir][idleFrame];
+    if (im && im.complete) {{
+      ctx.drawImage(im, PALADIN_X - 96, PALADIN_Y - 141, 192, 192);
+    }}
+  }};
 
-  // Paladin ground shadow & 3x 64x64 sprite anchored at (200, 162)
-  const px = 200, py = 162;
-  ctx.fillStyle = "rgba(10,14,24,0.52)";
-  ctx.beginPath(); ctx.ellipse(px, py, 21, 7, 0, 0, Math.PI * 2); ctx.fill();
+  if (targetY < PALADIN_Y) {{ drawTarget(); drawPaladin(); }}
+  else {{ drawPaladin(); drawTarget(); }}
 
-  let im = null;
-  if (activeSkill) {{
-    im = cache.skills[activeSkill.slug][sbDir][activeFrame];
-  }} else {{
-    im = cache.idle[sbDir][idleFrame];
+  // 4. Over-layer Target/World VFX (십자 여명 폭발, 천상 심판검, 빛창, 방패 충격파, 여명 빛기둥!)
+  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 3);
+
+  // 5. Closest-point marker ★ right on hitbox edge!
+  if (showHitbox) {{
+    ctx.fillStyle = "#ffe46b";
+    ctx.strokeStyle = "#181222";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffe88a"; ctx.font = "bold 10px Malgun Gothic"; ctx.textAlign = "center";
+    ctx.fillText("★ 최단점", cp.x, cp.y + 15);
   }}
-  if (im && im.complete) {{
-    // Foot pivot inside 64x64 is (32, 47) -> at 3x scale = (96, 141)
-    ctx.drawImage(im, px - 96, py - 141, 192, 192);
-  }}
-
-  if (!isBack) drawDummy();
 }}
 
 let lastTs = performance.now();
@@ -2457,13 +2968,17 @@ function tick(ts) {{
   if (dummyShake > 0) dummyShake = Math.max(0, dummyShake - dt);
 
   if (activeSkill) {{
+    if (!vfxFiredThisCast && activeSkill.vfx && activeFrame >= activeSkill.vfx.triggerFrame) {{
+      vfxFiredThisCast = true;
+      spawnSkillVfx(activeSkill);
+    }}
     activeTimer += dt * speed;
     const step = 1.0 / activeSkill.fps;
     if (activeTimer >= step) {{
       activeTimer -= step;
       activeFrame += 1;
-      if (activeFrame === activeSkill.hitFrame && !["Q", "Space"].includes(activeSkill.key)) {{
-        dummyShake = 0.24;
+      if (activeFrame === activeSkill.hitFrame && !activeSkill.vfx && !["Q", "Space", "R", "F"].includes(activeSkill.key)) {{
+        dummyShake = 0.22;
       }}
       if (activeFrame >= activeSkill.frameCount) {{
         activeSkill = null;
@@ -2477,9 +2992,53 @@ function tick(ts) {{
       idleFrame = (idleFrame + 1) % 4;
     }}
   }}
+
+  // Advance live world/target VFX
+  for (let i = liveVfx.length - 1; i >= 0; i--) {{
+    const v = liveVfx[i];
+    if (!v.hit) {{
+      v.progress += (dt * speed) / v.travelDur;
+      if (v.progress >= 1.0) {{
+        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = 2; v.acc = 0;
+        dummyShake = 0.24;
+      }} else {{
+        v.x = v.sx + (v.tx - v.sx) * v.progress;
+        v.y = v.sy + (v.ty - v.sy) * v.progress;
+        v.fi = (Math.floor(v.progress * 6) % 2);
+      }}
+    }} else {{
+      v.acc += dt * speed;
+      if (v.acc >= 1.0 / v.spec.fps) {{
+        v.acc -= 1.0 / v.spec.fps;
+        v.fi += 1;
+        if (v.fi >= v.spec.frameCount) liveVfx.splice(i, 1);
+      }}
+    }}
+  }}
+
+  // Advance persistent Dawn Citadel glyphs (bloom 0..5 then gentle pulse 3..6)
+  for (const g of persistentGlyphs) {{
+    g.acc += dt * speed;
+    if (g.acc >= 1.0 / g.spec.fps) {{
+      g.acc -= 1.0 / g.spec.fps;
+      g.fi += 1;
+      if (!g.loopMode && g.fi >= 6) {{ g.loopMode = true; g.fi = 3; }}
+      else if (g.loopMode && g.fi >= 7) {{ g.fi = 3; }}
+    }}
+  }}
+
   drawArena();
 
   if (playAll) {{
+    for (const st of vfxCardStates) {{
+      st.acc += dt * speed;
+      const step = 1.0 / st.v.fps;
+      if (st.acc >= (st.fi === st.v.frameCount - 1 ? step * 2.2 : step)) {{
+        st.acc = 0;
+        st.fi = (st.fi + 1) % st.v.frameCount;
+        renderVfxCard(st);
+      }}
+    }}
     for (const st of cardStates) {{
       st.acc += dt * speed;
       const step = 1.0 / st.s.fps;
@@ -2495,8 +3054,28 @@ function tick(ts) {{
 }}
 requestAnimationFrame(tick);
 
+// Arena click/drag to reposition target hitbox
+function setTargetFromEvent(e) {{
+  const r = cv.getBoundingClientRect();
+  targetX = Math.max(46, Math.min(394, Math.round((e.clientX - r.left) * (cv.width / r.width))));
+  targetY = Math.max(76, Math.min(234, Math.round((e.clientY - r.top) * (cv.height / r.height))));
+  faceTarget();
+}}
+cv.addEventListener("mousedown", e => {{ draggingTarget = true; setTargetFromEvent(e); }});
+window.addEventListener("mousemove", e => {{ if (draggingTarget) setTargetFromEvent(e); }});
+window.addEventListener("mouseup", () => {{ draggingTarget = false; }});
+
 // UI bindings
 document.querySelectorAll(".hk").forEach(el => el.onclick = () => pressSlot(el.dataset.slot));
+document.querySelectorAll(".tbtn").forEach(btn => btn.onclick = () => {{
+  targetMode = btn.dataset.t;
+  document.querySelectorAll(".tbtn").forEach(b => b.classList.toggle("active", b === btn));
+}});
+document.getElementById("btnHitbox").onclick = function() {{
+  showHitbox = !showHitbox;
+  this.classList.toggle("active", showHitbox);
+}};
+document.getElementById("btnClearGlyph").onclick = () => {{ persistentGlyphs = []; }};
 document.querySelectorAll(".dbtn").forEach(btn => btn.onclick = () => {{
   sbDir = btn.dataset.d;
   document.querySelectorAll(".dbtn").forEach(b => b.classList.toggle("active", b === btn));
@@ -2537,6 +3116,10 @@ document.querySelectorAll(".bgbtn").forEach(btn => btn.onclick = () => {{
   cardBg = btn.dataset.bg;
   document.querySelectorAll(".bgbtn").forEach(b => b.classList.toggle("active", b === btn));
   cardStates.forEach(st => {{
+    st.prevBox.style.background = cardBg;
+    st.thumbs.forEach(t => t.el.style.background = cardBg);
+  }});
+  vfxCardStates.forEach(st => {{
     st.prevBox.style.background = cardBg;
     st.thumbs.forEach(t => t.el.style.background = cardBg);
   }});
@@ -2656,6 +3239,7 @@ def main():
             "fps": spec["fps"],
             "hitFrame": spec["hitFrame"],
             "peakFrame": spec["peakFrame"],
+            "vfx": spec.get("vfx"),
             "sheet4Dir": f"{slug}/{slug}_4Dir_Sheet.png",
             "previewGif3x": f"{slug}/{slug}_FR_3x.gif",
         }
@@ -2663,11 +3247,48 @@ def main():
         built.append({**entry, "_frames": dir_frames})
         print(f"  [{spec['key']:5s}] {spec['ko']} ({slug}) -> {n_frames}F x 4dir ({sheet.width}x{sheet.height})")
 
+    # Build 8 standalone World/Target-Hitbox-Closest VFX sprite sheets!
+    vfx_root = OUT_ROOT / "VFX"
+    vfx_root.mkdir(parents=True, exist_ok=True)
+    built_vfx = []
+    vfx_manifest = {
+        "character": "01_guardian",
+        "frameSize": [CANVAS, CANVAS],
+        "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
+        "vfx": [],
+    }
+    for vspec in VFX_SPECS:
+        vslug = vspec["slug"]
+        vdir = vfx_root / vslug
+        vfdir = vdir / "Frames-64px"
+        vfdir.mkdir(parents=True, exist_ok=True)
+        vframes = vspec["fn"](assets)
+        vn = len(vframes)
+        vsheet = Image.new("RGBA", (CANVAS * vn, CANVAS), (0, 0, 0, 0))
+        for fi, vim in enumerate(vframes):
+            vim.save(vfdir / f"{vslug}_f{fi:02d}.png", format="PNG")
+            vsheet.alpha_composite(vim, (fi * CANVAS, 0))
+        vsheet.save(vdir / f"{vslug}_Sheet.png", format="PNG")
+        ventry = {
+            "slug": vslug, "ko": vspec["ko"], "en": vspec["en"], "skills": vspec["skills"],
+            "desc": vspec["desc"], "frameCount": vn, "fps": vspec["fps"],
+            "pivotPx": vspec["pivot"],
+            "unityPivot": [round(vspec["pivot"][0] / CANVAS, 6), round((CANVAS - vspec["pivot"][1]) / CANVAS, 6)],
+            "layer": vspec["layer"], "anchor": vspec["anchor"], "persist": vspec["persist"],
+            "sheet": f"VFX/{vslug}/{vslug}_Sheet.png",
+        }
+        vfx_manifest["vfx"].append(ventry)
+        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes})
+        print(f"  [VFX  ] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, anchor={vspec['anchor']})")
+
+    manifest["vfxManifest"] = "VFX/vfx_manifest.json"
+    (vfx_root / "vfx_manifest.json").write_text(json.dumps(vfx_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT_ROOT / "skills_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     build_overview_sheet(built)
     build_4dir_audit_sheet(built)
-    build_interactive_viewer(built, idle_64["front_right"], idle_64["front_left"], idle_64["back_left"], idle_64["back_right"])
-    print(f"ALL {len(SKILLS)} GUARDIAN KNIGHT SKILL ANIMATIONS BUILT SUCCESSFULLY!")
+    build_vfx_overview_sheet(built_vfx)
+    build_interactive_viewer(built, built_vfx, idle_64["front_right"], idle_64["front_left"], idle_64["back_left"], idle_64["back_right"])
+    print(f"ALL {len(SKILLS)} GUARDIAN SKILLS + {len(VFX_SPECS)} TARGET-HITBOX VFX BUILT SUCCESSFULLY!")
 
 
 if __name__ == "__main__":

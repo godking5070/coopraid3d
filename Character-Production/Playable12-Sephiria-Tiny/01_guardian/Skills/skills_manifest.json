@@ -34,6 +34,7 @@
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "01_key1_combo1_flash_slash/01_key1_combo1_flash_slash_4Dir_Sheet.png",
       "previewGif3x": "01_key1_combo1_flash_slash/01_key1_combo1_flash_slash_FR_3x.gif"
     },
@@ -50,6 +51,7 @@
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "02_key1_combo2_holy_cross/02_key1_combo2_holy_cross_4Dir_Sheet.png",
       "previewGif3x": "02_key1_combo2_holy_cross/02_key1_combo2_holy_cross_FR_3x.gif"
     },
@@ -61,11 +63,17 @@
       "skillId": "job.aegis-paladin.slot.gcd1#3",
       "ko": "여명의 검격",
       "en": "Dawn Blade",
-      "desc": "여명의 검술 완주 피니셔. 도약 내려베기 + 십자 여명 폭발 (위력 220 · 성광 +20 · 필살기 +10)",
+      "desc": "여명의 검술 완주 피니셔. 도약 내려베기 + 대상 히트박스 최단점에 십자 여명 폭발 (성광 +20)",
       "frameCount": 8,
       "fps": 12.0,
       "hitFrame": 3,
       "peakFrame": 3,
+      "vfx": {
+        "slug": "vfx_01_dawn_cross_burst",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 3,
+        "layer": "over"
+      },
       "sheet4Dir": "03_key1_combo3_dawn_blade/03_key1_combo3_dawn_blade_4Dir_Sheet.png",
       "previewGif3x": "03_key1_combo3_dawn_blade/03_key1_combo3_dawn_blade_FR_3x.gif"
     },
@@ -77,11 +85,17 @@
       "skillId": "job.aegis-paladin.slot.gcd2",
       "ko": "방패 연격",
       "en": "Shield Combo",
-      "desc": "방패 강타 → 성스러운 내려찍기 → 단죄의 철퇴. 근거리 완주 시 자기 보호막 10% + 성광 +20",
+      "desc": "방패 강타 → 내려찍기 → 대상 히트박스 최단점 충격파 + 자기 보호막 10% (성광 +20)",
       "frameCount": 8,
       "fps": 12.0,
       "hitFrame": 3,
       "peakFrame": 3,
+      "vfx": {
+        "slug": "vfx_02_shield_slam_impact",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 3,
+        "layer": "over"
+      },
       "sheet4Dir": "04_key2_shield_combo/04_key2_shield_combo_4Dir_Sheet.png",
       "previewGif3x": "04_key2_shield_combo/04_key2_shield_combo_FR_3x.gif"
     },
@@ -93,11 +107,17 @@
       "skillId": "aegis.combo.wave",
       "ko": "성검 파동",
       "en": "Holy Sword Wave",
-      "desc": "빛의 참격 → 교차 검기 → 여명 파동. 중거리 12m 성광 초승달 검기 사출 (피해 80%)",
+      "desc": "중거리 12m 성광 초승달 검기 사출 → 대상 히트박스 최단점에 적중·폭발 (피해 80%)",
       "frameCount": 6,
       "fps": 12.0,
-      "hitFrame": 2,
-      "peakFrame": 2,
+      "hitFrame": 1,
+      "peakFrame": 1,
+      "vfx": {
+        "slug": "vfx_03_sword_wave_proj",
+        "anchor": "projectile_to_target",
+        "triggerFrame": 1,
+        "layer": "over"
+      },
       "sheet4Dir": "05_key2_sword_wave/05_key2_sword_wave_4Dir_Sheet.png",
       "previewGif3x": "05_key2_sword_wave/05_key2_sword_wave_FR_3x.gif"
     },
@@ -109,11 +129,17 @@
       "skillId": "aegis.combo.judgment",
       "ko": "심판 연격",
       "en": "Judgment Combo",
-      "desc": "중단 베기 → 방패 파쇄 → 심판 내려치기. 천상 심판검 강타로 무력화 2배 강화",
+      "desc": "방패 파쇄 → 대상 히트박스 최단점에 천상 심판검 강타 (무력화 2배 강화)",
       "frameCount": 8,
       "fps": 12.0,
       "hitFrame": 3,
       "peakFrame": 3,
+      "vfx": {
+        "slug": "vfx_04_judgment_heaven_sword",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 3,
+        "layer": "over"
+      },
       "sheet4Dir": "06_key2_judgment_combo/06_key2_judgment_combo_4Dir_Sheet.png",
       "previewGif3x": "06_key2_judgment_combo/06_key2_judgment_combo_FR_3x.gif"
     },
@@ -125,11 +151,17 @@
       "skillId": "job.aegis-paladin.slot.offgcd1",
       "ko": "빛창 투척",
       "en": "Light Spear Throw",
-      "desc": "중거리 20m 즉발 투척. 황금 빛창을 소환해 전방 사출 (위력 180 / 적중 시 성광 +10)",
+      "desc": "중거리 20m 즉발 투척. 황금 빛창이 대상 히트박스 최단점을 관통 (위력 180 / 성광 +10)",
       "frameCount": 6,
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": {
+        "slug": "vfx_05_light_spear_proj",
+        "anchor": "projectile_to_target",
+        "triggerFrame": 2,
+        "layer": "over"
+      },
       "sheet4Dir": "07_key3_light_spear/07_key3_light_spear_4Dir_Sheet.png",
       "previewGif3x": "07_key3_light_spear/07_key3_light_spear_FR_3x.gif"
     },
@@ -146,6 +178,7 @@
       "fps": 10.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "08_key3_guardian_hand/08_key3_guardian_hand_4Dir_Sheet.png",
       "previewGif3x": "08_key3_guardian_hand/08_key3_guardian_hand_FR_3x.gif"
     },
@@ -157,11 +190,17 @@
       "skillId": "aegis.support.slam",
       "ko": "심판 강타",
       "en": "Judgment Slam",
-      "desc": "근거리 즉발 고무력화 강타. 방패와 성검을 지면에 내리꽂아 충격파 발동 (무력화 100)",
+      "desc": "근거리 즉발 고무력화 강타. 대상 히트박스 최단점에 지면 균열 충격파 (무력화 100)",
       "frameCount": 6,
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": {
+        "slug": "vfx_02_shield_slam_impact",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 2,
+        "layer": "over"
+      },
       "sheet4Dir": "09_key3_judgment_slam/09_key3_judgment_slam_4Dir_Sheet.png",
       "previewGif3x": "09_key3_judgment_slam/09_key3_judgment_slam_FR_3x.gif"
     },
@@ -173,11 +212,17 @@
       "skillId": "job.aegis-paladin.slot.counter",
       "ko": "심판의 방패치기",
       "en": "Judgment Shield Bash",
-      "desc": "전방 120° 정면 카운터. 날개 방패 충격파로 보스 공격 중단 및 그로기 유발 (무력화 40+100)",
+      "desc": "전방 120° 정면 카운터. 대상 히트박스 최단점에 청백·황금 카운터 충격 (무력화 40+100)",
       "frameCount": 6,
       "fps": 12.0,
       "hitFrame": 1,
       "peakFrame": 1,
+      "vfx": {
+        "slug": "vfx_06_counter_impact",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 1,
+        "layer": "over"
+      },
       "sheet4Dir": "10_key4_shield_bash/10_key4_shield_bash_4Dir_Sheet.png",
       "previewGif3x": "10_key4_shield_bash/10_key4_shield_bash_FR_3x.gif"
     },
@@ -194,6 +239,7 @@
       "fps": 10.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "11_keyQ_unyielding_faith/11_keyQ_unyielding_faith_4Dir_Sheet.png",
       "previewGif3x": "11_keyQ_unyielding_faith/11_keyQ_unyielding_faith_FR_3x.gif"
     },
@@ -210,6 +256,7 @@
       "fps": 14.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "12_keySpace_shield_backstep/12_keySpace_shield_backstep_4Dir_Sheet.png",
       "previewGif3x": "12_keySpace_shield_backstep/12_keySpace_shield_backstep_FR_3x.gif"
     },
@@ -221,11 +268,17 @@
       "skillId": "aegis.origin.bulwark.identity",
       "ko": "여명의 성채",
       "en": "Dawn Citadel",
-      "desc": "불멸의 성벽 기원. 성광 40으로 지상에 수호 문양 설치 (최대 2개 · 통과 시 동료 보호막 10%)",
+      "desc": "불멸의 성벽 기원. 대상 히트박스 최단점 지면에 성채 수호 문양 설치 (최대 2개 · 보호막 10%)",
       "frameCount": 8,
       "fps": 10.0,
-      "hitFrame": 3,
-      "peakFrame": 4,
+      "hitFrame": 2,
+      "peakFrame": 2,
+      "vfx": {
+        "slug": "vfx_07_dawn_citadel_glyph",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 2,
+        "layer": "ground"
+      },
       "sheet4Dir": "13_keyR1_dawn_citadel/13_keyR1_dawn_citadel_4Dir_Sheet.png",
       "previewGif3x": "13_keyR1_dawn_citadel/13_keyR1_dawn_citadel_FR_3x.gif"
     },
@@ -242,6 +295,7 @@
       "fps": 12.0,
       "hitFrame": 1,
       "peakFrame": 1,
+      "vfx": null,
       "sheet4Dir": "14_keyR2_dawn_oath/14_keyR2_dawn_oath_4Dir_Sheet.png",
       "previewGif3x": "14_keyR2_dawn_oath/14_keyR2_dawn_oath_FR_3x.gif"
     },
@@ -258,6 +312,7 @@
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "15_keyR3_mirror_guard/15_keyR3_mirror_guard_4Dir_Sheet.png",
       "previewGif3x": "15_keyR3_mirror_guard/15_keyR3_mirror_guard_FR_3x.gif"
     },
@@ -274,6 +329,7 @@
       "fps": 10.0,
       "hitFrame": 2,
       "peakFrame": 2,
+      "vfx": null,
       "sheet4Dir": "16_keyF_dawns_call/16_keyF_dawns_call_4Dir_Sheet.png",
       "previewGif3x": "16_keyF_dawns_call/16_keyF_dawns_call_FR_3x.gif"
     },
@@ -285,13 +341,20 @@
       "skillId": "aegis.v.morning",
       "ko": "첫 번째 아침의 성역",
       "en": "Sanctuary of the First Dawn",
-      "desc": "필살기 게이지 100 소비. 천상 여명 빛기둥 강림(위력 1200) + 주변 30m 파티 보호막 20%·8초",
+      "desc": "필살기 게이지 100 소비. 대상 히트박스 최단점에 천상 빛기둥 강림 + 주변 파티 보호막 20%·8초",
       "frameCount": 10,
       "fps": 11.0,
       "hitFrame": 3,
       "peakFrame": 4,
+      "vfx": {
+        "slug": "vfx_08_first_dawn_pillar",
+        "anchor": "target_hitbox_closest",
+        "triggerFrame": 3,
+        "layer": "over"
+      },
       "sheet4Dir": "17_keyV_first_dawn_sanctuary/17_keyV_first_dawn_sanctuary_4Dir_Sheet.png",
       "previewGif3x": "17_keyV_first_dawn_sanctuary/17_keyV_first_dawn_sanctuary_FR_3x.gif"
     }
-  ]
+  ],
+  "vfxManifest": "VFX/vfx_manifest.json"
 }
