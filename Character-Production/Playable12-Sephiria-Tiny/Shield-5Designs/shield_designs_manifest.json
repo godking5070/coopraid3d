@@ -1,0 +1,98 @@
+[
+  {
+    "id": "current",
+    "num": "기존",
+    "slug": "00_current",
+    "ko": "현재 적용 (박스 십자)",
+    "en": "Current Box Cross",
+    "tag": "비교 기준선",
+    "desc": "현재 수호기사·랜스 창기사가 공용으로\n사용 중인 기본 직사각 십자 방패",
+    "size": [
+      16,
+      16
+    ],
+    "colors": 8,
+    "frontPng": "Sprites/00_current_front.png",
+    "backPng": "Sprites/00_current_back.png"
+  },
+  {
+    "id": "p1",
+    "num": "시안 1",
+    "slug": "01_gothic_wing_kite",
+    "ko": "원화 충실 고딕 윙 카이트",
+    "en": "Gothic Winged Kite",
+    "tag": "공식 원화 직계 · 추천",
+    "desc": "01_수호기사 원화 기반 뾰족 고딕 상단 +\n백금·금장 테두리 + 황금 날개 성창 문장",
+    "size": [
+      18,
+      18
+    ],
+    "colors": 8,
+    "frontPng": "Sprites/01_gothic_wing_kite_front.png",
+    "backPng": "Sprites/01_gothic_wing_kite_back.png"
+  },
+  {
+    "id": "p2",
+    "num": "시안 2",
+    "slug": "02_seraph_winged_aegis",
+    "ko": "천사 날개장식 에이지스",
+    "en": "Seraph Winged Aegis",
+    "tag": "수호기사 특화",
+    "desc": "양옆 상단으로 순백·황금 천사 날개가\n펼쳐진 실루엣 + 중앙 사파이어 여명 보석",
+    "size": [
+      18,
+      18
+    ],
+    "colors": 14,
+    "frontPng": "Sprites/02_seraph_winged_aegis_front.png",
+    "backPng": "Sprites/02_seraph_winged_aegis_back.png"
+  },
+  {
+    "id": "p3",
+    "num": "시안 3",
+    "slug": "03_crusader_heavy_tower",
+    "ko": "성전 헤비 타워 쉴드",
+    "en": "Crusader Heavy Tower",
+    "tag": "중장갑 성벽 탱커",
+    "desc": "각진 성벽 숄더와 굵은 황금 십자 리브·\n리벳 장식으로 중장갑 방벽감을 강조",
+    "size": [
+      18,
+      18
+    ],
+    "colors": 11,
+    "frontPng": "Sprites/03_crusader_heavy_tower_front.png",
+    "backPng": "Sprites/03_crusader_heavy_tower_back.png"
+  },
+  {
+    "id": "p4",
+    "num": "시안 4",
+    "slug": "04_jousting_bouche_heater",
+    "ko": "마상창 노치 히터 쉴드",
+    "en": "Jousting Bouche Heater",
+    "tag": "랜스 창기사 특화",
+    "desc": "우측 상단 마상창 거치 노치(Bouche) +\n역동적 V자 금장 셰브론과 사파이어 별",
+    "size": [
+      18,
+      18
+    ],
+    "colors": 13,
+    "frontPng": "Sprites/04_jousting_bouche_heater_front.png",
+    "backPng": "Sprites/04_jousting_bouche_heater_back.png"
+  },
+  {
+    "id": "p5",
+    "num": "시안 5",
+    "slug": "05_astral_hex_mirror",
+    "ko": "성좌 육각 미러 쉴드",
+    "en": "Astral Hex Mirror",
+    "tag": "성좌 / 거울수호 감성",
+    "desc": "황금 육각 프레임 + 사선 광택이 빛나는\n사파이어 거울면과 중앙 4각 성좌 별",
+    "size": [
+      18,
+      18
+    ],
+    "colors": 8,
+    "frontPng": "Sprites/05_astral_hex_mirror_front.png",
+    "backPng": "Sprites/05_astral_hex_mirror_back.png"
+  }
+]
