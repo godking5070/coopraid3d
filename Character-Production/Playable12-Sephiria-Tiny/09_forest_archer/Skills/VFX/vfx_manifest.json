@@ -1,0 +1,199 @@
+{
+  "character": "09_forest_archer",
+  "frameSize": [
+    64,
+    64
+  ],
+  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "vfx": [
+    {
+      "slug": "vfx_01_wind_arrow",
+      "ko": "바람 화살 투사체",
+      "en": "Wind Arrow Flight",
+      "skills": "1-1 바람 화살 · 1-2 이중 시위",
+      "desc": "장궁에서 발사되어 대상 최단점에 적중하는 에메랄드 바람 화살",
+      "frameCount": 5,
+      "fps": 14.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_01_wind_arrow/vfx_01_wind_arrow_Sheet.png"
+    },
+    {
+      "slug": "vfx_02_hawkeye_pierce",
+      "ko": "매의 눈 직선 관통",
+      "en": "Hawkeye Pierce Beam",
+      "skills": "1-3 매의 눈 · 2 관통시",
+      "desc": "폭 1.2m 직선 관통 황금 화살 광선 (투사체→최단점 관통)",
+      "frameCount": 5,
+      "fps": 14.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_02_hawkeye_pierce/vfx_02_hawkeye_pierce_Sheet.png"
+    },
+    {
+      "slug": "vfx_03_split_fan",
+      "ko": "갈래시 3갈래 확산",
+      "en": "Split Arrow Fan",
+      "skills": "2 갈래시 · R2 질풍노도",
+      "desc": "반경 3m 범위로 퍼지는 다중 갈래 화살 충격파",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_03_split_fan/vfx_03_split_fan_Sheet.png"
+    },
+    {
+      "slug": "vfx_04_wind_knot",
+      "ko": "바람매듭 소용돌이",
+      "en": "Wind Knot Vortex",
+      "skills": "2 바람매듭시 · 4 돌풍 파쇄시",
+      "desc": "대상 최단점을 감싸는 청록 돌풍 소용돌이 타격",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_04_wind_knot/vfx_04_wind_knot_Sheet.png"
+    },
+    {
+      "slug": "vfx_05_homing_spirit",
+      "ko": "유도 정령시 3연발",
+      "en": "Homing Spirit Arrows",
+      "skills": "3 유도 정령시 · 3 귀환시",
+      "desc": "3발의 정령 화살이 일제히 대상 최단점을 추적 타격",
+      "frameCount": 5,
+      "fps": 14.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_05_homing_spirit/vfx_05_homing_spirit_Sheet.png"
+    },
+    {
+      "slug": "vfx_06_root_stake",
+      "ko": "뿌리 쐐기 말뚝",
+      "en": "Root Stake Arrow",
+      "skills": "3 쐐기시 · 4 뿌리 쐐기시",
+      "desc": "대상 최단점 지면에 깊게 박히는 고무력화 황금·뿌리 쐐기",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_06_root_stake/vfx_06_root_stake_Sheet.png"
+    },
+    {
+      "slug": "vfx_07_twin_star_arrow",
+      "ko": "쌍성 합류 관통",
+      "en": "Twin-Star Confluence",
+      "skills": "R1 쌍성 관통시",
+      "desc": "풍압 40 + 합류 소비. 쌍성 화살이 최단점에서 동시 작렬",
+      "frameCount": 6,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_07_twin_star_arrow/vfx_07_twin_star_arrow_Sheet.png"
+    },
+    {
+      "slug": "vfx_08_season_field",
+      "ko": "사계 꽃바람 영역",
+      "en": "Four Seasons Field",
+      "skills": "R3 계절의 발도 · F 순풍 이정표",
+      "desc": "봄·여름·가을·겨울 잎사귀가 순환하는 사계 영역 장판 (유지)",
+      "frameCount": 7,
+      "fps": 10.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": true,
+      "sheet": "VFX/vfx_08_season_field/vfx_08_season_field_Sheet.png"
+    },
+    {
+      "slug": "vfx_09_four_seasons_end",
+      "ko": "사계의 종언 화살폭풍",
+      "en": "Four Seasons Arrowstorm",
+      "skills": "V 사계의 종언",
+      "desc": "필살기 사계의 종언. 대상 최단점에 쏟아지는 사계 관통 화살비와 폭풍 기둥",
+      "frameCount": 7,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        47
+      ],
+      "unityPivot": [
+        0.5,
+        0.265625
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_09_four_seasons_end/vfx_09_four_seasons_end_Sheet.png"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "character": "07_dual_blade",
+  "frameSize": [
+    64,
+    64
+  ],
+  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "vfx": [
+    {
+      "slug": "vfx_01_blackmoon_x",
+      "ko": "흑월 X자 절개",
+      "en": "Blackmoon Cross Rip",
+      "skills": "1-3 흑월 절개 · 2 절개 연격 · 3 순간 절개",
+      "desc": "대상 히트박스 최단점에 새겨지는 자수정 X자 쌍검 교차 참격",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_01_blackmoon_x/vfx_01_blackmoon_x_Sheet.png"
+    },
+    {
+      "slug": "vfx_02_kunai_throw",
+      "ko": "자수정 비수 투사체",
+      "en": "Amethyst Kunai Throw",
+      "skills": "2 비수 투척술 · 3 급소 투척",
+      "desc": "중거리(15m) 자수정 비수가 대상 최단점에 꽂히며 X자 섬광 폭발",
+      "frameCount": 5,
+      "fps": 14.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_02_kunai_throw/vfx_02_kunai_throw_Sheet.png"
+    },
+    {
+      "slug": "vfx_03_shatter_rend",
+      "ko": "파쇄 무력화 균열",
+      "en": "Shatter Rend Burst",
+      "skills": "2 파쇄 연격 · 4 힘줄 절단",
+      "desc": "대상 최단점에 높은 무력화 충격을 주는 황금·자수정 파쇄 폭발",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_03_shatter_rend/vfx_03_shatter_rend_Sheet.png"
+    },
+    {
+      "slug": "vfx_04_shadow_counter",
+      "ko": "그림자 반전 카운터",
+      "en": "Shadow Reversal Counter",
+      "skills": "4 그림자 반전",
+      "desc": "청백·자수정 정면 카운터 X섬광",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_04_shadow_counter/vfx_04_shadow_counter_Sheet.png"
+    },
+    {
+      "slug": "vfx_05_smoke_ward",
+      "ko": "연막·밤의 장막",
+      "en": "Shadow Veil Ward",
+      "skills": "3 연막 수호 · 4 밤의 장막",
+      "desc": "지정 아군을 감싸는 자수정 그림자 수호 장막",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_05_smoke_ward/vfx_05_smoke_ward_Sheet.png"
+    },
+    {
+      "slug": "vfx_06_poison_needle",
+      "ko": "유도 독침 투사체",
+      "en": "Homing Poison Needle",
+      "skills": "F 유도 독침",
+      "desc": "적에게 날아가 독성 표식을 새기는 유도 독침 투사체",
+      "frameCount": 5,
+      "fps": 14.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_06_poison_needle/vfx_06_poison_needle_Sheet.png"
+    },
+    {
+      "slug": "vfx_07_execution_mark",
+      "ko": "종언의 처형 십자",
+      "en": "Execution Cross Burst",
+      "skills": "R1 종언의 일격 · R2 흑월 종결",
+      "desc": "인장·박자를 소비해 대상 히트박스 최단점을 가르는 초대형 처형 참격",
+      "frameCount": 6,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_07_execution_mark/vfx_07_execution_mark_Sheet.png"
+    },
+    {
+      "slug": "vfx_08_seal_rune",
+      "ko": "기폭 봉인 인장",
+      "en": "Detonation Seal Rune",
+      "skills": "R3 기폭 봉인",
+      "desc": "대상 최단점 지면에 부착되어 조건 기폭을 대기하는 그림자 봉인 장판",
+      "frameCount": 7,
+      "fps": 10.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": true,
+      "sheet": "VFX/vfx_08_seal_rune/vfx_08_seal_rune_Sheet.png"
+    },
+    {
+      "slug": "vfx_09_eternal_demise",
+      "ko": "영겁의 절명 대참격",
+      "en": "Eternal Demise Cataclysm",
+      "skills": "V 영겁의 절명",
+      "desc": "필살기 영겁의 절명. 자수정 그림자 난무와 수직 대참격 폭발",
+      "frameCount": 7,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        47
+      ],
+      "unityPivot": [
+        0.5,
+        0.265625
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_09_eternal_demise/vfx_09_eternal_demise_Sheet.png"
+    }
+  ]
+}

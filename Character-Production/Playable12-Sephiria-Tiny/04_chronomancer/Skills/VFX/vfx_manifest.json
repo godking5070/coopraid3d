@@ -1,0 +1,178 @@
+{
+  "character": "04_chronomancer",
+  "frameSize": [
+    64,
+    64
+  ],
+  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "vfx": [
+    {
+      "slug": "vfx_01_worldtree_echo",
+      "ko": "세계수 시계 공명",
+      "en": "Worldtree Chrono Echo",
+      "skills": "1-3 세계수의 울림",
+      "desc": "신록의 주문 3타 적중 시 대상 히트박스 최단점에 터지는 시계·신록 공명파",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_01_worldtree_echo/vfx_01_worldtree_echo_Sheet.png"
+    },
+    {
+      "slug": "vfx_02_sprout_bloom",
+      "ko": "생명의 새싹 개화",
+      "en": "Life Sprout Bloom",
+      "skills": "2 기본 생명의 새싹 · Q 개화",
+      "desc": "대상/아군 위치에 피어나는 치유의 새싹과 황금 꽃봉오리",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_02_sprout_bloom/vfx_02_sprout_bloom_Sheet.png"
+    },
+    {
+      "slug": "vfx_03_forest_pulse",
+      "ko": "숲의 맥박 파동",
+      "en": "Forest Pulse Wave",
+      "skills": "2 교체 숲의 맥박 · F 축복",
+      "desc": "아군 발밑으로 퍼져나가는 신록 잎사귀 치유 파동",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_03_forest_pulse/vfx_03_forest_pulse_Sheet.png"
+    },
+    {
+      "slug": "vfx_04_morning_dew",
+      "ko": "아침 이슬 투사체",
+      "en": "Morning Dew Orb",
+      "skills": "2 교체 이슬방울 · 3 청명한 이슬",
+      "desc": "맑은 청록 이슬 방울이 날아가 아군/대상 최단점에서 정화·치유 물결로 확산",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_04_morning_dew/vfx_04_morning_dew_Sheet.png"
+    },
+    {
+      "slug": "vfx_05_thorn_vine",
+      "ko": "가시덩굴 무력화",
+      "en": "Thorn Vine Lash",
+      "skills": "3 기본 가시덩굴",
+      "desc": "대상 히트박스 최단점 지면에서 솟아오르는 가시덩굴 무력화 타격",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_05_thorn_vine/vfx_05_thorn_vine_Sheet.png"
+    },
+    {
+      "slug": "vfx_06_life_sapling",
+      "ko": "생명의 묘목 장판",
+      "en": "Life Sapling HoT",
+      "skills": "R1 생명의 묘목",
+      "desc": "대상 위치에 자리 잡아 성장하는 지속 치유 묘목 (샌드박스 유지)",
+      "frameCount": 7,
+      "fps": 10.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": true,
+      "sheet": "VFX/vfx_06_life_sapling/vfx_06_life_sapling_Sheet.png"
+    },
+    {
+      "slug": "vfx_07_season_flower",
+      "ko": "계절꽃 시계 중계",
+      "en": "Season Relay Flower",
+      "skills": "R2 계절의 중계",
+      "desc": "최대 2곳 설치되어 2번 완주를 중계하는 황금 시계 계절꽃 장판",
+      "frameCount": 7,
+      "fps": 10.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": true,
+      "sheet": "VFX/vfx_07_season_flower/vfx_07_season_flower_Sheet.png"
+    },
+    {
+      "slug": "vfx_08_worldtree_bloom",
+      "ko": "세계수 만개 빛기둥",
+      "en": "Worldtree Bloom Pillar",
+      "skills": "V 세계수의 만개",
+      "desc": "필살기 세계수의 만개. 천체 시계륜과 신록 빛기둥이 대지를 감싸는 광역 회복",
+      "frameCount": 7,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        47
+      ],
+      "unityPivot": [
+        0.5,
+        0.265625
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_08_worldtree_bloom/vfx_08_worldtree_bloom_Sheet.png"
+    }
+  ]
+}

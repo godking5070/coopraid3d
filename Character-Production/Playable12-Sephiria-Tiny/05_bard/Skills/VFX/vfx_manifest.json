@@ -1,0 +1,178 @@
+{
+  "character": "05_bard",
+  "frameSize": [
+    64,
+    64
+  ],
+  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "vfx": [
+    {
+      "slug": "vfx_01_staccato_note",
+      "ko": "스타카토 음표탄",
+      "en": "Staccato Note Bolt",
+      "skills": "1-1 스타카토",
+      "desc": "하프에서 튕겨져 대상 히트박스 최단점에 작렬하는 황금 스타카토 음표 투사체",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_01_staccato_note/vfx_01_staccato_note_Sheet.png"
+    },
+    {
+      "slug": "vfx_02_piercing_treble",
+      "ko": "천상의 관통음",
+      "en": "Heavenly Piercing Treble",
+      "skills": "1-3 천상의 관통음",
+      "desc": "고음 음파 광선이 대상 최단점을 관통하며 공명음 자원을 울립니다.",
+      "frameCount": 5,
+      "fps": 13.0,
+      "pivotPx": [
+        32,
+        32
+      ],
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "sheet": "VFX/vfx_02_piercing_treble/vfx_02_piercing_treble_Sheet.png"
+    },
+    {
+      "slug": "vfx_03_solo_melody",
+      "ko": "독주 치유 선율",
+      "en": "Solo Healing Melody",
+      "skills": "2 기본 독주 선율 · Q 수호천사",
+      "desc": "단일 아군 위로 황금·장미빛 음표가 피어오르는 직접 치유 선율",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_03_solo_melody/vfx_03_solo_melody_Sheet.png"
+    },
+    {
+      "slug": "vfx_04_choir_harmony",
+      "ko": "합창 성가 파동",
+      "en": "Choir Harmony Wave",
+      "skills": "2 교체 합창 선율 · F 성가대",
+      "desc": "넓은 황금·장미빛 오선지 파동이 파티를 감싸는 합창 회복",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_04_choir_harmony/vfx_04_choir_harmony_Sheet.png"
+    },
+    {
+      "slug": "vfx_05_dissonance_burst",
+      "ko": "불협화음 충격",
+      "en": "Dissonance Shock",
+      "skills": "3 기본 불협화음",
+      "desc": "대상 히트박스 최단점에 터지는 장미빛 고무력화 불협화음 충격파",
+      "frameCount": 5,
+      "fps": 12.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_05_dissonance_burst/vfx_05_dissonance_burst_Sheet.png"
+    },
+    {
+      "slug": "vfx_06_ensemble_sigil",
+      "ko": "협연 지휘 문장",
+      "en": "Ensemble Sigil",
+      "skills": "R1 협연 지휘",
+      "desc": "동료와 화답을 연결하는 황금 지휘 수호 문장",
+      "frameCount": 5,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_06_ensemble_sigil/vfx_06_ensemble_sigil_Sheet.png"
+    },
+    {
+      "slug": "vfx_07_requiem_stage",
+      "ko": "진혼가 연주 무대",
+      "en": "Requiem Stage Zone",
+      "skills": "R3 영웅의 진혼가",
+      "desc": "악절 연주 중 음표가 떠오르는 황금·장미빛 진혼가 장판 (유지)",
+      "frameCount": 7,
+      "fps": 10.0,
+      "pivotPx": [
+        32,
+        46
+      ],
+      "unityPivot": [
+        0.5,
+        0.28125
+      ],
+      "layer": "ground",
+      "anchor": "target_hitbox_closest",
+      "persist": true,
+      "sheet": "VFX/vfx_07_requiem_stage/vfx_07_requiem_stage_Sheet.png"
+    },
+    {
+      "slug": "vfx_08_heroic_march_pillars",
+      "ko": "영웅 행진곡 빛기둥",
+      "en": "Heroic March Pillars",
+      "skills": "V 영웅들의 행진곡",
+      "desc": "필살기 영웅들의 행진곡. 황금·장미빛 화음 빛기둥이 내려오는 광역 성가",
+      "frameCount": 7,
+      "fps": 11.0,
+      "pivotPx": [
+        32,
+        47
+      ],
+      "unityPivot": [
+        0.5,
+        0.265625
+      ],
+      "layer": "over",
+      "anchor": "target_hitbox_closest",
+      "persist": false,
+      "sheet": "VFX/vfx_08_heroic_march_pillars/vfx_08_heroic_march_pillars_Sheet.png"
+    }
+  ]
+}
