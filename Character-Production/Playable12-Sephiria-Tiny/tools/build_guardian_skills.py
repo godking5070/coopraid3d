@@ -911,9 +911,12 @@ def compose_skill_frame(
         # Preserve approved raised back-shield placement offset (-1, -5 relative to front!)
         shield_off = (shield_off[0] - 1, shield_off[1] - 4)
 
-    # Default sortingOrder matching build_sephiria_weapons.py
-    if sword_front is None:
-        sword_front = not is_back
+    # Default sortingOrder: on front views (FR/FL), the left-hand sword renders BEHIND the character body
+    # so face/eyes/torso stay 100% uncovered while the shield stays cleanly in front!
+    if not is_back:
+        sword_front = False
+    elif sword_front is None:
+        sword_front = False
     if shield_front is None:
         shield_front = not is_back
     # On back views, shields held at body front stay BEHIND hair/back unless thrusting wide out front!
@@ -926,10 +929,13 @@ def compose_skill_frame(
     sh_cx = CX + body_dx + shield_off[0]
     sh_cy = CY + body_dy + shield_off[1]
 
-    # 3. Weapons behind body
+    # 3. Weapons behind body (smear trail renders RIGHT BEHIND sword so blade tip is always crisp!)
     if sh_im is not None and not shield_front:
         blit_centered(canvas, sh_im, sh_cx, sh_cy)
     if sw_im is not None and not sword_front:
+        if smear_vfx is not None:
+            canvas.alpha_composite(Image.fromarray(smear_vfx, "RGBA"))
+            smear_vfx = None
         blit_centered(canvas, sw_im, sw_cx, sw_cy)
 
     # 4. Exact 01_guardian Quality-5 body
@@ -942,7 +948,7 @@ def compose_skill_frame(
     if w > 0 and h > 0:
         canvas.alpha_composite(body_im.crop((sx0, sy0, sx0 + w, sy0 + h)), (dx0, dy0))
 
-    # 5. Weapons in front of body (sword smear trail sits right BEHIND the sword blade so blade is the crisp leading edge!)
+    # 5. Weapons in front of body
     if sh_im is not None and shield_front:
         blit_centered(canvas, sh_im, sh_cx, sh_cy)
     if smear_vfx is not None:
@@ -3166,9 +3172,9 @@ def build_equipped_idle_64(assets: dict) -> dict[str, list[Image.Image]]:
                 blit_centered(canvas, sw, CX + 9, CY - 3 + dy)
                 canvas.alpha_composite(body_raw, (BX, BY))
             else:
+                blit_centered(canvas, sw, CX + 9, CY - 3 + dy)
                 canvas.alpha_composite(body_raw, (BX, BY))
                 blit_centered(canvas, sh, CX - 6, CY + 1 + dy)
-                blit_centered(canvas, sw, CX + 9, CY - 3 + dy)
             fr_list.append(canvas)
         res[dk_r] = fr_list
         res[dk_l] = [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in fr_list]

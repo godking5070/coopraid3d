@@ -918,8 +918,12 @@ def compose_skill_frame(
     if shield_off is None:
         shield_off = (-7, -3) if is_back else (-6, 1)
 
-    if lance_front is None:
-        lance_front = (not is_back) or (lance_off[0] >= 8)
+    # On front views (FR/FL), the left-hand conical lance renders BEHIND the character body
+    # so face/eyes/torso stay 100% uncovered while the Proposal-1 shield stays cleanly in front!
+    if not is_back:
+        lance_front = False
+    elif lance_front is None:
+        lance_front = lance_off[0] >= 8
     if shield_front is None:
         shield_front = not is_back
     elif is_back and shield_off[0] < 10:
@@ -3353,9 +3357,9 @@ def build_equipped_idle_64(assets: dict) -> dict[str, list[Image.Image]]:
                 blit_centered(canvas, ln, CX + 10, CY - 2 + dy)
                 canvas.alpha_composite(body_raw, (BX, BY))
             else:
+                blit_centered(canvas, ln, CX + 10, CY - 2 + dy)
                 canvas.alpha_composite(body_raw, (BX, BY))
                 blit_centered(canvas, sh, CX - 6, CY + 1 + dy)
-                blit_centered(canvas, ln, CX + 10, CY - 2 + dy)
             fr_list.append(canvas)
         res[dk_r] = fr_list
         res[dk_l] = [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in fr_list]

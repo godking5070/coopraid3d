@@ -689,7 +689,8 @@ WEAPONS_SPEC = [
         # On back views (BL/BR), shield sits higher in 3/4 perspective so it reads at chest height above the feet!
         "equip_offset": [9, -3], "off_offset": [-6, 1], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
-        "main_behind_on_front": False,
+        "main_behind_on_front": True,
+        "main_in_front_on_back": False,
     },
     {
         "num": "02", "slug": "02_lance_knight", "ko": "랜스 창기사", "w_ko": "성전 콘 랜스 & 방패", "w_en": "Crusader Cone Lance & Shield",
@@ -699,7 +700,8 @@ WEAPONS_SPEC = [
         # Forward-poised conical lance projecting into open air + proud compact gothic winged kite shield!
         "equip_offset": [9, -2], "off_offset": [-6, 1], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
-        "main_behind_on_front": False,
+        "main_behind_on_front": True,
+        "main_in_front_on_back": False,
     },
     {
         "num": "03", "slug": "03_hammer_knight", "ko": "성전 망치 기사", "w_ko": "성전 대망치 (대검식 어깨 파지)", "w_en": "Crusader Greathammer",
@@ -836,9 +838,9 @@ def composite_equipped(
 
     # Exact Unity-style sortingOrder layering per direction!
     if is_back:
-        # On back views: weapons held behind the body except shoulder-rested greatsword-hammer (03) which rests ON her back!
-        if w_spec.get("main_behind_on_front"):
-            # 03 Hammer resting across her back -> visible ON TOP of her back when viewed from behind!
+        # On back views: weapons held behind the body except shoulder-rested greatsword-hammer (03) & spear (08) which rest ON her back!
+        if w_spec.get("main_in_front_on_back", w_spec.get("main_behind_on_front")):
+            # 03 Hammer / 08 Spear resting across her back -> visible ON TOP of her back when viewed from behind!
             canvas.alpha_composite(body_im, (bx, by))
             canvas.alpha_composite(m_use, (mx, my))
         else:

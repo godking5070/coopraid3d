@@ -13,7 +13,7 @@
     "hasOffhand": true,
     "hasOffhandBack": true,
     "offInFrontOnFrontView": true,
-    "mainBehindOnFrontView": false,
+    "mainBehindOnFrontView": true,
     "gripPivot": [
       5,
       16
@@ -41,7 +41,7 @@
     "hasOffhand": true,
     "hasOffhandBack": true,
     "offInFrontOnFrontView": true,
-    "mainBehindOnFrontView": false,
+    "mainBehindOnFrontView": true,
     "gripPivot": [
       4,
       15
