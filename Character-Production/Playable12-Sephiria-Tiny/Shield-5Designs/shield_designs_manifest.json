@@ -6,7 +6,7 @@
     "ko": "현재 적용 (박스 십자)",
     "en": "Current Box Cross",
     "tag": "비교 기준선",
-    "desc": "현재 수호기사·랜스 창기사가 공용으로\n사용 중인 기본 직사각 십자 방패",
+    "desc": "현재 적용 중인 직사각 십자 방패 (컨셉아트의 고딕 카이트/날개 문장 미반영)",
     "size": [
       16,
       16
@@ -18,81 +18,81 @@
   {
     "id": "p1",
     "num": "시안 1",
-    "slug": "01_gothic_wing_kite",
-    "ko": "원화 충실 고딕 윙 카이트",
-    "en": "Gothic Winged Kite",
-    "tag": "공식 원화 직계 · 추천",
-    "desc": "01_수호기사 원화 기반 뾰족 고딕 상단 +\n백금·금장 테두리 + 황금 날개 성창 문장",
+    "slug": "01_compact_faithful",
+    "ko": "콤팩트 원화 정면 카이트",
+    "en": "Compact Faithful Kite",
+    "tag": "균형 · 아담한 표준",
+    "desc": "캐릭터를 가리지 않는 아담한 크기에 뾰족 고딕 상단과 황금 날개 성창을 압축",
     "size": [
-      18,
+      16,
       18
     ],
     "colors": 8,
-    "frontPng": "Sprites/01_gothic_wing_kite_front.png",
-    "backPng": "Sprites/01_gothic_wing_kite_back.png"
+    "frontPng": "Sprites/01_compact_faithful_front.png",
+    "backPng": "Sprites/01_compact_faithful_back.png"
   },
   {
     "id": "p2",
     "num": "시안 2",
-    "slug": "02_seraph_winged_aegis",
-    "ko": "천사 날개장식 에이지스",
-    "en": "Seraph Winged Aegis",
-    "tag": "수호기사 특화",
-    "desc": "양옆 상단으로 순백·황금 천사 날개가\n펼쳐진 실루엣 + 중앙 사파이어 여명 보석",
+    "slug": "02_angled_34_concept",
+    "ko": "원화 3/4 사선 투시 카이트",
+    "en": "3/4 Angled Concept Kite",
+    "tag": "일러스트 입체 각도",
+    "desc": "원화처럼 방패를 살짝 3/4로 튼 입체 투시 좌측 백금·금장 두꺼운 측면 베벨 강조",
     "size": [
       18,
-      18
+      20
     ],
-    "colors": 14,
-    "frontPng": "Sprites/02_seraph_winged_aegis_front.png",
-    "backPng": "Sprites/02_seraph_winged_aegis_back.png"
+    "colors": 8,
+    "frontPng": "Sprites/02_angled_34_concept_front.png",
+    "backPng": "Sprites/02_angled_34_concept_back.png"
   },
   {
     "id": "p3",
     "num": "시안 3",
-    "slug": "03_crusader_heavy_tower",
-    "ko": "성전 헤비 타워 쉴드",
-    "en": "Crusader Heavy Tower",
-    "tag": "중장갑 성벽 탱커",
-    "desc": "각진 성벽 숄더와 굵은 황금 십자 리브·\n리벳 장식으로 중장갑 방벽감을 강조",
+    "slug": "03_grand_long_kite",
+    "ko": "대형 성전 롱 카이트",
+    "en": "Grand Long Kite",
+    "tag": "대방패 존재감 · 추천",
+    "desc": "01·02 원화의 길고 당당한 대방패 비율 상하단 금장 클로버 + 3단 다이아 날개 성창",
     "size": [
       18,
-      18
+      20
     ],
-    "colors": 11,
-    "frontPng": "Sprites/03_crusader_heavy_tower_front.png",
-    "backPng": "Sprites/03_crusader_heavy_tower_back.png"
+    "colors": 8,
+    "frontPng": "Sprites/03_grand_long_kite_front.png",
+    "backPng": "Sprites/03_grand_long_kite_back.png"
   },
   {
     "id": "p4",
     "num": "시안 4",
-    "slug": "04_jousting_bouche_heater",
-    "ko": "마상창 노치 히터 쉴드",
-    "en": "Jousting Bouche Heater",
-    "tag": "랜스 창기사 특화",
-    "desc": "우측 상단 마상창 거치 노치(Bouche) +\n역동적 V자 금장 셰브론과 사파이어 별",
+    "slug": "04_royal_gold_bevel",
+    "ko": "3중 금장·백금 로열 카이트",
+    "en": "Triple-Trim Royal Kite",
+    "tag": "전장 시인성 특화",
+    "desc": "외곽 금장→순백 띠→내곽 금장 3중 테두리 어두운 보스전에서도 실루엣 대비 극대화",
     "size": [
       18,
-      18
+      19
     ],
-    "colors": 13,
-    "frontPng": "Sprites/04_jousting_bouche_heater_front.png",
-    "backPng": "Sprites/04_jousting_bouche_heater_back.png"
+    "colors": 8,
+    "frontPng": "Sprites/04_royal_gold_bevel_front.png",
+    "backPng": "Sprites/04_royal_gold_bevel_back.png"
   },
   {
     "id": "p5",
     "num": "시안 5",
-    "slug": "05_astral_hex_mirror",
-    "ko": "성좌 육각 미러 쉴드",
-    "en": "Astral Hex Mirror",
-    "tag": "성좌 / 거울수호 감성",
-    "desc": "황금 육각 프레임 + 사선 광택이 빛나는\n사파이어 거울면과 중앙 4각 성좌 별",
+    "slug": "05_stepped_gothic_wings",
+    "ko": "고딕 단차 + 윙 문장 극대화",
+    "en": "Stepped Gothic Wing Crest",
+    "tag": "원화 문장 디테일 최상",
+    "desc": "원화 특유의 어깨 계단식 꺾임 실루엣 + 활짝 솟은 황금 쌍날개·3단 다이아 성창",
     "size": [
       18,
-      18
+      20
     ],
     "colors": 8,
-    "frontPng": "Sprites/05_astral_hex_mirror_front.png",
-    "backPng": "Sprites/05_astral_hex_mirror_back.png"
+    "frontPng": "Sprites/05_stepped_gothic_wings_front.png",
+    "backPng": "Sprites/05_stepped_gothic_wings_back.png"
   }
 ]
