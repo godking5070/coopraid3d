@@ -287,73 +287,155 @@ def draw_sword_windup_back(glow: bool = False) -> Image.Image:
 
 
 def draw_shield_guard_big(cyan: bool = False) -> Image.Image:
-    """Reinforced raised holy wing-shield (18x18) for Counter, Faith, Backstep, and Mirror Guard."""
-    b = new_buf(18, 18)
-    rim_hi = CYAN_W if cyan else SHINE
-    rim_md = CYAN_L if cyan else IVORY
-    core_a = BLUE if cyan else NAVY
-    core_b = BLUE_D if cyan else NAVY_D
-    cross_h = CYAN_W if cyan else GOLD_L
-    cross_m = CYAN_L if cyan else GOLD
-    # Winged top shoulders
-    put(b, 3, 3, GOLD_L); put(b, 4, 3, GOLD_L); put(b, 13, 3, GOLD_L); put(b, 14, 3, GOLD)
-    rect(b, 5, 2, 13, 4, rim_hi)
-    rect(b, 4, 4, 14, 11, rim_hi)
-    rect(b, 5, 11, 13, 13, rim_md)
-    rect(b, 6, 13, 12, 14, GOLD)
-    rect(b, 7, 14, 11, 15, GOLD)
-    rect(b, 8, 15, 10, 16, GOLD_S)
-    # Core & glowing holy cross
-    rect(b, 5, 4, 13, 11, core_a)
-    rect(b, 6, 11, 12, 12, core_b)
-    for y in range(4, 12):
-        put(b, 8, y, cross_h if y < 8 else cross_m)
-        put(b, 9, y, cross_m if y < 9 else GOLD_S)
-    rect(b, 6, 7, 12, 9, cross_m)
-    put(b, 8, 7, SHINE); put(b, 9, 7, SHINE)
+    """Reinforced raised gothic winged-kite shield (18x20 — matches Approved Proposal 1!) for Counter, Faith, Backstep & Mirror Guard."""
+    b = new_buf(18, 20)
+    rim_hi  = CYAN_W if cyan else SHINE
+    rim_md  = CYAN_L if cyan else IVORY
+    core_a  = BLUE   if cyan else NAVY
+    core_b  = BLUE_D if cyan else NAVY_D
+    crest_h = CYAN_W if cyan else GOLD_L
+    crest_m = CYAN_L if cyan else GOLD
+    crest_s = BLUE_L if cyan else GOLD_S
+    outer = {
+        2:  (8, 10),
+        3:  (7, 11),
+        4:  (5, 13),
+        5:  (4, 14),
+        6:  (3, 15),
+        7:  (3, 15),
+        8:  (3, 15),
+        9:  (4, 14),
+        10: (4, 14),
+        11: (5, 13),
+        12: (5, 13),
+        13: (6, 12),
+        14: (6, 12),
+        15: (7, 11),
+        16: (8, 10),
+    }
+    for y, (x0, x1) in outer.items():
+        for x in range(x0, x1):
+            put(b, x, y, rim_hi if (y <= 5 or x == x0) else rim_md)
+    # Gold peak, shoulder corners, bottom tip & top clover stud
+    put(b, 8, 2, crest_h); put(b, 9, 2, crest_m)
+    put(b, 5, 4, crest_h); put(b, 12, 4, crest_m)
+    put(b, 3, 6, crest_h); put(b, 14, 6, crest_m)
+    put(b, 8, 16, crest_m); put(b, 9, 16, crest_s)
+    put(b, 8, 3, crest_h); put(b, 9, 3, crest_m)
+    # Deep gothic arch core
+    core = {
+        5:  (7, 11),
+        6:  (5, 13),
+        7:  (4, 14),
+        8:  (4, 14),
+        9:  (5, 13),
+        10: (5, 13),
+        11: (6, 12),
+        12: (6, 12),
+        13: (7, 11),
+        14: (8, 10),
+    }
+    for y, (x0, x1) in core.items():
+        rect(b, x0, y, x1, y + 1, core_a if y < 12 else core_b)
+    # Iconic Golden Winged Spear Crest
+    for y in range(6, 14):
+        put(b, 8, y, crest_h if y < 10 else crest_m)
+        put(b, 9, y, crest_m if y < 11 else crest_s)
+    put(b, 8, 7, SHINE); put(b, 7, 7, crest_h); put(b, 10, 7, crest_m)
+    put(b, 5, 8, crest_h); put(b, 5, 9, crest_h); put(b, 6, 9, crest_m); put(b, 6, 10, crest_m); put(b, 7, 11, crest_s)
+    put(b, 12, 8, crest_m); put(b, 12, 9, crest_m); put(b, 11, 9, crest_m); put(b, 11, 10, crest_s); put(b, 10, 11, crest_s)
     return outline_im(b, OUT)
 
 
 def draw_shield_guard_back(cyan: bool = False) -> Image.Image:
-    """Back-view raised forged-steel kite shield (18x18) with leather arm strap & holy aura rim."""
-    b = new_buf(18, 18)
+    """Back-view raised forged-steel gothic kite shield (18x20 — silhouette-matched to Approved Proposal 1!)."""
+    b = new_buf(18, 20)
     rim_hi = CYAN_L if cyan else SILV
     rim_md = BLUE_L if cyan else SILV_S
-    rect(b, 5, 2, 13, 4, rim_hi)
-    rect(b, 4, 4, 14, 11, rim_md)
-    rect(b, 4, 4, 6, 10, rim_hi)
-    rect(b, 5, 11, 13, 13, STEEL)
-    rect(b, 6, 13, 12, 14, STEEL)
-    rect(b, 7, 14, 11, 15, (44, 40, 58, 255))
-    put(b, 3, 3, GOLD_S); put(b, 14, 3, GOLD_S)
-    # Recessed dark iron backplate + leather forearm strap + brass buckle
-    rect(b, 5, 4, 13, 11, (44, 40, 58, 255))
-    rect(b, 6, 11, 12, 12, (44, 40, 58, 255))
-    rect(b, 5, 4, 7, 10, STEEL)
-    rect(b, 5, 7, 13, 9, (144, 88, 50, 255))
-    put(b, 6, 7, (194, 132, 80, 255)); put(b, 8, 7, GOLD); put(b, 9, 7, GOLD); put(b, 8, 8, GOLD_S)
-    put(b, 5, 8, (90, 52, 30, 255)); put(b, 12, 8, (90, 52, 30, 255))
+    outer = {
+        2:  (8, 10),
+        3:  (7, 11),
+        4:  (5, 13),
+        5:  (4, 14),
+        6:  (3, 15),
+        7:  (3, 15),
+        8:  (3, 15),
+        9:  (4, 14),
+        10: (4, 14),
+        11: (5, 13),
+        12: (5, 13),
+        13: (6, 12),
+        14: (6, 12),
+        15: (7, 11),
+        16: (8, 10),
+    }
+    for y, (x0, x1) in outer.items():
+        for x in range(x0, x1):
+            col = rim_hi if (y < 7 or x == x0) else (STEEL if y > 12 else rim_md)
+            put(b, x, y, col)
+    inner = {
+        4:  (7, 11),
+        5:  (5, 13),
+        6:  (4, 14),
+        7:  (4, 14),
+        8:  (4, 14),
+        9:  (5, 13),
+        10: (5, 13),
+        11: (6, 12),
+        12: (6, 12),
+        13: (7, 11),
+        14: (8, 10),
+    }
+    for y, (x0, x1) in inner.items():
+        for x in range(x0, x1):
+            put(b, x, y, STEEL if (x < 8 and y < 10) else (44, 40, 58, 255))
+    # Horizontal leather forearm strap + central brass buckle
+    for x in range(5, 13):
+        put(b, x, 8, (194, 132, 80, 255) if 7 <= x <= 10 else (144, 88, 50, 255))
+        put(b, x, 9, (144, 88, 50, 255) if 8 <= x <= 9 else (90, 52, 30, 255))
+    put(b, 8, 8, GOLD); put(b, 9, 8, GOLD_L); put(b, 8, 9, GOLD_S)
+    put(b, 8, 7, SILV); put(b, 9, 10, STEEL)
     return outline_im(b, OUT)
 
 
 def draw_shield_bash_angled() -> Image.Image:
-    """Forward-thrusting slanted kite shield (18x18) with blazing leading edge for Shield Bash!"""
-    b = new_buf(18, 18)
-    for row_i, y in enumerate(range(3, 15)):
-        shift = (row_i - 5) // 3
-        x0 = 4 + shift + (1 if row_i >= 9 else 0) + (1 if row_i >= 11 else 0)
-        x1 = 13 + shift - (1 if row_i >= 9 else 0) - (1 if row_i >= 11 else 0)
-        if x1 > x0:
-            rect(b, x0, y, x1, y + 1, SHINE)
-            if x1 - x0 >= 4 and 1 <= row_i <= 8:
-                rect(b, x0 + 1, y, x1 - 1, y + 1, NAVY)
-                mx = (x0 + x1) // 2
-                put(b, mx, y, GOLD_L if row_i < 5 else GOLD)
-                if row_i in (4, 5):
-                    rect(b, x0 + 2, y, x1 - 2, y + 1, GOLD_L)
-            # Blazing leading right edge
-            put(b, x1 - 1, y, DAWN_W)
+    """Forward-thrusting slanted gothic kite shield (18x20 — Approved Proposal 1!) with blazing leading edge for Shield Bash!"""
+    b = new_buf(18, 20)
+    spans = {
+        2:  (9, 11),
+        3:  (8, 12),
+        4:  (6, 14),
+        5:  (5, 15),
+        6:  (4, 15),
+        7:  (4, 15),
+        8:  (4, 15),
+        9:  (4, 14),
+        10: (5, 14),
+        11: (5, 13),
+        12: (6, 13),
+        13: (6, 12),
+        14: (7, 12),
+        15: (8, 11),
+        16: (9, 11),
+    }
+    for y, (x0, x1) in spans.items():
+        for x in range(x0, x1):
+            put(b, x, y, SHINE if (y <= 5 or x == x0) else IVORY)
+        # Blazing forward-right leading bash edge!
+        put(b, x1 - 1, y, DAWN_W)
+        if x1 < 17 and 4 <= y <= 13:
             put(b, x1, y, GOLD_L)
+    # Navy core + winged spear emblem tilted slightly forward
+    for y in range(5, 14):
+        x0, x1 = spans[y]
+        if x1 - x0 >= 4:
+            rect(b, x0 + 1, y, x1 - 1, y + 1, NAVY if y < 12 else NAVY_D)
+            mx = (x0 + x1) // 2
+            put(b, mx, y, GOLD_L if y < 10 else GOLD)
+            if y in (7, 8):
+                put(b, mx - 2, y, GOLD_L); put(b, mx + 2, y, GOLD_L)
+            elif y == 9:
+                put(b, mx - 1, y, GOLD); put(b, mx + 1, y, GOLD)
     return outline_im(b, OUT)
 
 
@@ -824,7 +906,7 @@ def compose_skill_frame(
         sh_im = None
 
     if shield_off is None:
-        shield_off = (-7, -3) if is_back else (-6, 2)
+        shield_off = (-7, -3) if is_back else (-6, 1)
     elif is_back and shield_key == "shield_default":
         # Preserve approved raised back-shield placement offset (-1, -5 relative to front!)
         shield_off = (shield_off[0] - 1, shield_off[1] - 4)
@@ -2502,7 +2584,7 @@ def build_equipped_idle_64(assets: dict) -> dict[str, list[Image.Image]]:
                 canvas.alpha_composite(body_raw, (BX, BY))
             else:
                 canvas.alpha_composite(body_raw, (BX, BY))
-                blit_centered(canvas, sh, CX - 6, CY + 2 + dy)
+                blit_centered(canvas, sh, CX - 6, CY + 1 + dy)
                 blit_centered(canvas, sw, CX + 9, CY - 3 + dy)
             fr_list.append(canvas)
         res[dk_r] = fr_list

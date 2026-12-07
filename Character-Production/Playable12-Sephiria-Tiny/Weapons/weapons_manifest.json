@@ -20,7 +20,7 @@
     ],
     "offPivot": [
       8,
-      8
+      9
     ],
     "mainhandPng": "Weapons/Native-24px/01_guardian_mainhand.png",
     "offhandPng": "Weapons/Native-24px/01_guardian_offhand.png",
@@ -48,7 +48,7 @@
     ],
     "offPivot": [
       8,
-      8
+      9
     ],
     "mainhandPng": "Weapons/Native-24px/02_lance_knight_mainhand.png",
     "offhandPng": "Weapons/Native-24px/02_lance_knight_offhand.png",

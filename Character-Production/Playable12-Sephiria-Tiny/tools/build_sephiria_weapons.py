@@ -133,53 +133,116 @@ def draw_01_sword_equipped() -> Image.Image:
 
 def draw_01_shield_equipped() -> Image.Image:
     """
-    01/02 보조무기 (정면 방패, 16x16): 순백 테두리 + 로열 네이비·황금 십자 문장!
+    01/02 보조무기 (정면 방패, 16x18 — 확정 시안 1: 콤팩트 원화 정면 카이트):
+    공식 컨셉아트(01_수호기사·02_랜스 창기사)의 뾰족 고딕 상단 + 순백·금장 테두리 + 딥 네이비 아치 + 황금 날개 성창 문장!
     """
-    b = new_buf(16, 16)
-    # Pure white gleaming outer rim (8x10 compact kite shield -> 10x12 with dark outline!)
-    rect(b, 5, 3, 11, 4, SHINE)
-    rect(b, 4, 4, 12, 10, SHINE)
-    rect(b, 5, 10, 11, 12, IVORY)
-    rect(b, 6, 12, 10, 13, GOLD)
-    rect(b, 7, 13, 9, 14, GOLD_S)
-    # Crisp wing gold corners
+    b = new_buf(16, 18)
+    outer = {
+        2:  (7, 9),
+        3:  (6, 10),
+        4:  (4, 12),
+        5:  (3, 13),
+        6:  (3, 13),
+        7:  (3, 13),
+        8:  (3, 13),
+        9:  (4, 12),
+        10: (4, 12),
+        11: (5, 11),
+        12: (5, 11),
+        13: (6, 10),
+        14: (6, 10),
+        15: (7, 9),
+    }
+    for y, (x0, x1) in outer.items():
+        for x in range(x0, x1):
+            col = SHINE if (y <= 4 or x == x0) else IVORY
+            put(b, x, y, col)
+    # Outer gold peak/corner accents & top golden clover stud
+    put(b, 7, 2, GOLD_L); put(b, 8, 2, GOLD)
     put(b, 4, 4, GOLD_L); put(b, 11, 4, GOLD)
-    # Deep royal navy core + radiant golden cross inside (maximum contrast against pure-white rim!)
-    rect(b, 5, 5, 11, 10, NAVY)
-    rect(b, 6, 10, 10, 11, NAVY_D)
-    for y in range(5, 11):
-        put(b, 7, y, GOLD_L if y < 8 else GOLD)
-        put(b, 8, y, GOLD if y < 9 else GOLD_S)
-    put(b, 6, 7, GOLD_L); put(b, 9, 7, GOLD)
+    put(b, 3, 5, GOLD_L); put(b, 12, 5, GOLD)
+    put(b, 7, 15, GOLD);  put(b, 8, 15, GOLD_S)
+    put(b, 7, 3, GOLD_L); put(b, 8, 3, GOLD)
+    # Deep royal navy pointed gothic arch core
+    core = {
+        5:  (5, 11),
+        6:  (4, 12),
+        7:  (4, 12),
+        8:  (4, 12),
+        9:  (5, 11),
+        10: (5, 11),
+        11: (6, 10),
+        12: (6, 10),
+        13: (7, 9),
+    }
+    for y, (x0, x1) in core.items():
+        rect(b, x0, y, x1, y + 1, NAVY if y < 11 else NAVY_D)
+    put(b, 7, 4, NAVY); put(b, 8, 4, NAVY)
+    # Official concept-art Golden Winged Spear Crest (vertical spear + diamond head + sweeping upward wings!)
+    for y in range(5, 13):
+        put(b, 7, y, GOLD_L if y < 9 else GOLD)
+        put(b, 8, y, GOLD if y < 10 else GOLD_S)
+    put(b, 7, 6, SHINE); put(b, 6, 6, GOLD_L); put(b, 9, 6, GOLD)
+    put(b, 5, 7, GOLD_L); put(b, 5, 8, GOLD_L); put(b, 6, 9, GOLD); put(b, 6, 10, GOLD_S)
+    put(b, 10, 7, GOLD);  put(b, 10, 8, GOLD);  put(b, 9, 9, GOLD); put(b, 9, 10, GOLD_S)
     return outline(b)
 
 
 def draw_01_shield_equipped_back() -> Image.Image:
     """
-    01/02 보조무기 (후면 방패, 16x16): 캐릭터 뒷모습(BL/BR)에서 보이는 방패 안쪽 뒷면!
-    강철 내측 테두리 + 어두운 슬레이트 안감 + 가로 가죽 팔걸이 스트랩 & 손잡이 버클.
+    01/02 보조무기 (후면 방패, 16x18 — 시안 1 실루엣 1:1 일치 강철 뒷면):
+    캐릭터 뒷모습(BL/BR)에서 보이는 뾰족 고딕 카이트 강철 내측 테두리 + 어두운 철판 안감 + 가로 가죽 팔걸이 & 황동 버클.
     """
-    b = new_buf(16, 16)
-    # Identical kite-shield silhouette, rendered as matte forged steel back-rim!
-    rect(b, 5, 3, 11, 4, SILV)
-    rect(b, 4, 4, 12, 10, SILV_S)
-    rect(b, 4, 4, 6, 9, SILV)
-    rect(b, 5, 10, 11, 12, STEEL)
-    rect(b, 6, 12, 10, 13, STEEL)
-    rect(b, 7, 13, 9, 14, DARK_G)
-    # Subtle antique brass back-corner rivets
-    put(b, 4, 4, GOLD_S); put(b, 11, 4, GOLD_S)
-    # Recessed dark brushed-iron inner shield backing (clearly reads as back face!)
-    rect(b, 5, 5, 11, 10, DARK_G)
-    rect(b, 6, 10, 10, 11, DARK_G)
-    rect(b, 5, 5, 7, 9, STEEL)
-    # Horizontal brown leather forearm strap + central brass grip buckle & metal rivets!
-    rect(b, 5, 7, 11, 9, WOOD)
-    put(b, 5, 7, SILV);   put(b, 6, 7, WOOD_L); put(b, 7, 7, GOLD);   put(b, 8, 7, WOOD_L); put(b, 9, 7, WOOD);   put(b, 10, 7, SILV_S)
-    put(b, 5, 8, WOOD_D); put(b, 6, 8, WOOD);   put(b, 7, 8, GOLD_S); put(b, 8, 8, WOOD_D); put(b, 9, 8, WOOD_D); put(b, 10, 8, DARK_G)
-    # Vertical grip bar handle stud above/below strap
-    put(b, 7, 6, SILV); put(b, 8, 6, STEEL)
-    put(b, 7, 9, STEEL); put(b, 8, 9, DARK_G)
+    b = new_buf(16, 18)
+    outer = {
+        2:  (7, 9),
+        3:  (6, 10),
+        4:  (4, 12),
+        5:  (3, 13),
+        6:  (3, 13),
+        7:  (3, 13),
+        8:  (3, 13),
+        9:  (4, 12),
+        10: (4, 12),
+        11: (5, 11),
+        12: (5, 11),
+        13: (6, 10),
+        14: (6, 10),
+        15: (7, 9),
+    }
+    for y, (x0, x1) in outer.items():
+        for x in range(x0, x1):
+            if y < 6 or x == x0:
+                col = SILV
+            elif y > 11:
+                col = STEEL
+            else:
+                col = SILV_S
+            put(b, x, y, col)
+    # Recessed dark brushed-iron backing inside gothic silhouette
+    inner = {
+        4:  (6, 10),
+        5:  (4, 12),
+        6:  (4, 12),
+        7:  (4, 12),
+        8:  (4, 12),
+        9:  (5, 11),
+        10: (5, 11),
+        11: (6, 10),
+        12: (6, 10),
+        13: (7, 9),
+    }
+    for y, (x0, x1) in inner.items():
+        for x in range(x0, x1):
+            put(b, x, y, STEEL if (x < 7 and y < 9) else DARK_G)
+    # Horizontal brown leather forearm strap (y=8..9) + central brass buckle + handle studs
+    for x in range(4, 12):
+        put(b, x, 8, WOOD_L if 6 <= x <= 9 else WOOD)
+    for x in range(5, 11):
+        put(b, x, 9, WOOD if 7 <= x <= 8 else WOOD_D)
+    put(b, 7, 8, GOLD); put(b, 8, 8, GOLD_L); put(b, 7, 9, GOLD_S)
+    put(b, 7, 7, SILV); put(b, 8, 7, STEEL)
+    put(b, 7, 10, STEEL); put(b, 8, 10, DARK_G)
     return outline(b)
 
 
@@ -621,10 +684,10 @@ WEAPONS_SPEC = [
         "num": "01", "slug": "01_guardian", "ko": "수호기사", "w_ko": "성광의 검 & 날개 방패", "w_en": "Holy Sword & Wing Shield",
         "main_fn": draw_01_sword_equipped, "off_fn": draw_01_shield_equipped, "off_back_fn": draw_01_shield_equipped_back,
         "pair_mode": "shield_slash",
-        "grip_pivot": [5, 16], "off_pivot": [8, 8],
-        # Sword projects boldly outward ~32deg (full black tip outline preserved!); compact shield in front-lower corner!
+        "grip_pivot": [5, 16], "off_pivot": [8, 9],
+        # Sword projects boldly outward ~32deg (full black tip outline preserved!); compact gothic winged kite shield in front-lower corner!
         # On back views (BL/BR), shield sits higher in 3/4 perspective so it reads at chest height above the feet!
-        "equip_offset": [9, -3], "off_offset": [-6, 2], "off_offset_back": [-7, -3],
+        "equip_offset": [9, -3], "off_offset": [-6, 1], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
@@ -632,9 +695,9 @@ WEAPONS_SPEC = [
         "num": "02", "slug": "02_lance_knight", "ko": "랜스 창기사", "w_ko": "성전 콘 랜스 & 방패", "w_en": "Crusader Cone Lance & Shield",
         "main_fn": draw_02_lance_equipped, "off_fn": draw_01_shield_equipped, "off_back_fn": draw_01_shield_equipped_back,
         "pair_mode": "shield_slash",
-        "grip_pivot": [4, 15], "off_pivot": [8, 8],
-        # Forward-poised conical lance projecting into open air + proud compact front/back shield!
-        "equip_offset": [9, -2], "off_offset": [-6, 2], "off_offset_back": [-7, -3],
+        "grip_pivot": [4, 15], "off_pivot": [8, 9],
+        # Forward-poised conical lance projecting into open air + proud compact gothic winged kite shield!
+        "equip_offset": [9, -2], "off_offset": [-6, 1], "off_offset_back": [-7, -3],
         "off_in_front_on_front": True,
         "main_behind_on_front": False,
     },
