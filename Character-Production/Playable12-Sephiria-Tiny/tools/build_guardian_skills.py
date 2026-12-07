@@ -482,6 +482,114 @@ def draw_sparkle(buf: np.ndarray, cx: int, cy: int, r: int = 2, core=SHINE, edge
         put(buf, cx, cy + k, c); put(buf, cx, cy - k, c)
 
 
+# Exact local (hilt_x, hilt_y, tip_x, tip_y, guard_r) inside each sword pose sprite
+SWORD_ANCHORS = {
+    "sword_idle":        (5.0,  16.0, 22.0,  6.0, 4.0),
+    "sword_up":          (6.5,  19.0,  6.5,  1.5, 4.0),
+    "sword_up_glow":     (6.5,  19.0,  6.5,  1.5, 4.0),
+    "sword_down":        (6.5,   4.5,  6.5, 22.0, 4.0),
+    "sword_down_glow":   (6.5,   4.5,  6.5, 22.0, 4.0),
+    "sword_horiz":       (5.0,   6.0, 22.5,  6.0, 4.5),
+    "sword_horiz_glow":  (5.0,   6.0, 22.5,  6.0, 4.5),
+    "sword_cleave":      (5.0,   6.0, 22.0, 17.0, 4.5),
+    "sword_cleave_glow": (5.0,   6.0, 22.0, 17.0, 4.5),
+    "sword_windup":      (18.0, 17.0,  1.0,  6.0, 4.5),
+    "sword_windup_glow": (18.0, 17.0,  1.0,  6.0, 4.5),
+}
+
+
+def get_sword_world_geom(
+    assets: dict,
+    sword_key: str,
+    body_dx: int,
+    body_dy: int,
+    sword_off: tuple[int, int],
+    is_back: bool,
+) -> dict:
+    """Compute exact 64x64 canvas coordinates of the sword hilt, tip, radius, and blade angle."""
+    im = assets[sword_key]
+    hx_l, hy_l, tx_l, ty_l, guard_r = SWORD_ANCHORS[sword_key]
+    sw_cx = CX + body_dx + sword_off[0]
+    sw_cy = CY + body_dy + sword_off[1] + (-2 if (is_back and sword_off[0] > 10) else 0)
+    x0 = round(sw_cx - im.width / 2.0)
+    y0 = round(sw_cy - im.height / 2.0)
+    hx, hy = x0 + hx_l, y0 + hy_l
+    tx, ty = x0 + tx_l, y0 + ty_l
+    tip_r = math.hypot(tx - hx, ty - hy)
+    ang_deg = math.degrees(math.atan2(ty - hy, tx - hx))
+    return {
+        "hx": hx, "hy": hy, "tx": tx, "ty": ty,
+        "guard_r": guard_r, "tip_r": tip_r, "ang_deg": ang_deg,
+    }
+
+
+def draw_sword_smear(
+    buf: np.ndarray,
+    geom: dict,
+    tail_ang_deg: float,
+    width_ratio: float = 0.56,
+    core=SHINE,
+    mid=GOLD_L,
+    tail=GOLD,
+    outer=(232, 162, 42, 155),
+    extra_reach: float = 0.0,
+    fade_mode: bool = False,
+):
+    """
+    Draw a blade-anchored crescent smear fan centered on the sword's exact hand pivot (hx, hy)
+    whose leading edge and outer rim connect PIXEL-EXACTLY to the sword blade & tip (tx, ty)!
+    - `tail_ang_deg`: starting angle where the swing came from (sharp tapered tail)
+    - leading angle is automatically `geom['ang_deg']` (exact current blade angle!)
+    - never overshoots past the sword blade or cuts through the middle of the sword.
+    """
+    hx, hy = geom["hx"], geom["hy"]
+    tip_r = geom["tip_r"] + extra_reach
+    guard_r = geom["guard_r"]
+    lead_ang = geom["ang_deg"]
+    # Pick shortest directed sweep from tail_ang_deg -> lead_ang (caller can pass >180 diff intentionally via raw deg)
+    span = lead_ang - tail_ang_deg
+    steps = max(48, int(abs(span) * 1.15))
+
+    for i in range(steps + 1):
+        t = i / steps  # 0.0 = trailing tail, 1.0 = exact sword blade leading edge!
+        ang = math.radians(tail_ang_deg + span * t)
+        # Outer rim curves gently up to EXACT sword tip radius at t=1.0
+        r_out = tip_r * (0.86 + 0.14 * math.sin(t * math.pi * 0.5))
+        # Crescent opens smoothly from needle-sharp tail (r_in == r_out) to full blade width at t=1.0
+        max_w = max(3.0, (tip_r - guard_r) * width_ratio)
+        local_w = max_w * (t ** 0.72)
+        r_in = max(guard_r + 0.5, r_out - local_w)
+        if r_out - r_in < 0.45:
+            px = int(round(hx + r_out * math.cos(ang)))
+            py = int(round(hy + r_out * math.sin(ang)))
+            put(buf, px, py, outer)
+            continue
+
+        r_samples = max(4, int((r_out - r_in) * 2.2))
+        for r in np.linspace(r_in, r_out, r_samples):
+            px = int(round(hx + r * math.cos(ang)))
+            py = int(round(hy + r * math.sin(ang)))
+            # Normalized radial position (0=inner edge near guard, 1=outer tip arc)
+            rn = (r - r_in) / max(0.01, r_out - r_in)
+            if fade_mode:
+                if rn > 0.78 and t > 0.45:
+                    col = mid
+                elif t > 0.25:
+                    col = tail
+                else:
+                    col = outer
+            else:
+                if (rn > 0.80 and t > 0.35) or (t > 0.84 and rn > 0.25):
+                    col = core
+                elif (rn > 0.42 and t > 0.28) or t > 0.62:
+                    col = mid
+                elif t > 0.16:
+                    col = tail
+                else:
+                    col = outer
+            put(buf, px, py, col)
+
+
 def draw_slash_arc(
     buf: np.ndarray,
     cx: float, cy: float,
@@ -666,6 +774,7 @@ def compose_skill_frame(
     shield_off: tuple[int, int] | None = None,
     shield_front: bool | None = None,
     bg_vfx: np.ndarray | None = None,
+    smear_vfx: np.ndarray | None = None,
     fg_vfx: np.ndarray | None = None,
     ghost_list: list[tuple[int, int, tuple[int, int, int], int]] | None = None,
 ) -> Image.Image:
@@ -751,9 +860,11 @@ def compose_skill_frame(
     if w > 0 and h > 0:
         canvas.alpha_composite(body_im.crop((sx0, sy0, sx0 + w, sy0 + h)), (dx0, dy0))
 
-    # 5. Weapons in front of body
+    # 5. Weapons in front of body (sword smear trail sits right BEHIND the sword blade so blade is the crisp leading edge!)
     if sh_im is not None and shield_front:
         blit_centered(canvas, sh_im, sh_cx, sh_cy)
+    if smear_vfx is not None:
+        canvas.alpha_composite(Image.fromarray(smear_vfx, "RGBA"))
     if sw_im is not None and sword_front:
         blit_centered(canvas, sw_im, sw_cx, sw_cy)
 
@@ -769,37 +880,42 @@ def compose_skill_frame(
 # ==============================================================================
 
 def anim_1_1_flash_slash(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[1-1] 섬광 베기 (6F, 12fps): 빠른 전방 대각 성광 일섬."""
+    """[1-1] 섬광 베기 (6F, 12fps): 빠른 전방 대각 성광 일섬 (검 끝·칼날에 100% 밀착 스미어!)."""
     frames = []
-    vy = -3 if is_back else 0
+    vy = -2 if is_back else 0
     for f in range(6):
-        bg, fg = new_buf(), new_buf()
+        bg, sm, fg = new_buf(), new_buf(), new_buf()
         if f == 0:  # Anticipation: lean back, draw sword back over shoulder
             draw_sparkle(fg, 22, 30, 1, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=-1, lean_x=-1, squash_y=1,
                 sword_key="sword_windup", sword_off=(-5, -8), sword_front=False,
                 shield_off=(-8, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # Fast lunge + crisp golden-white forward slash arc!
-            draw_slash_arc(fg, 35, 39 + vy, 18, 13, -110, 32, thickness=3.8)
-            draw_sparkle(fg, 52, 36 + vy, 2, SHINE, GOLD_L)
+        elif f == 1:  # Fast lunge + sword-tip-anchored smear sweeping cleanly into 0-deg horizontal blade!
+            sw_off = (12, -2 + vy)
+            geom = get_sword_world_geom(assets, "sword_horiz_glow", 3, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-122.0, width_ratio=0.58)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 2, SHINE, GOLD_L)
             draw_dust_puff(bg, 25, 47, 2, 0.85)
             im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
-                sword_key="sword_horiz_glow", sword_off=(15, -2 + vy), sword_front=True,
-                shield_off=(-7, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Peak cleave follow-through + gleaming flash arc
-            draw_slash_arc(fg, 36, 40 + vy, 19, 14, -75, 52, thickness=4.4)
-            draw_cross_flash(fg, 51, 41 + vy, arm=5, diag=3)
+                sword_key="sword_horiz_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-7, 1), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 2:  # Peak cleave follow-through: smear sweeps from -85deg right into exact +33deg blade tip!
+            sw_off = (11, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave_glow", 3, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-86.0, width_ratio=0.64)
+            draw_cross_flash(fg, int(round(geom["tx"])), int(round(geom["ty"])), arm=5, diag=3)
             draw_dust_puff(bg, 23, 47, 2, 0.55)
-            im = compose_skill_frame(assets, is_back, body_dx=4, lean_x=1, cape_flare=2, walk_pose="walk0",
-                sword_key="sword_cleave_glow", sword_off=(14, 3 + vy), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Afterglow dissipation
-            draw_slash_arc(fg, 37, 41 + vy, 18, 13, -25, 55, thickness=2.2, core=GOLD_L, mid=GOLD, tail=(232, 162, 42, 140))
-            draw_sparkle(fg, 50, 44 + vy, 1, DAWN_W, GOLD)
-            draw_sparkle(fg, 44, 33 + vy, 1, GOLD_L, GOLD)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(12, 3 + vy), sword_front=True,
-                shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
+                sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 3:  # Afterglow dissipation anchored right behind cleaved blade
+            sw_off = (10, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-30.0, width_ratio=0.38, fade_mode=True)
+            draw_sparkle(fg, int(round(geom["tx"])) - 1, int(round(geom["ty"])) - 1, 1, DAWN_W, GOLD)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
+                sword_key="sword_cleave", sword_off=sw_off, sword_front=True,
+                shield_off=(-7, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 4:  # Recovery step back
             im = compose_skill_frame(assets, is_back, body_dx=1,
                 sword_key="sword_idle", sword_off=(10, -1), shield_off=(-6, 2))
@@ -810,42 +926,51 @@ def anim_1_1_flash_slash(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_1_2_holy_cross(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[1-2] 신성 교차베기 (6F, 12fps): X자 2연속 교차 성광 참격."""
+    """[1-2] 신성 교차베기 (6F, 12fps): X자 2연속 교차 성광 참격 (상향·하향 모두 검 끝 밀착 스미어!)."""
     frames = []
-    vy = -3 if is_back else 0
+    vy = -2 if is_back else 0
     for f in range(6):
-        bg, fg = new_buf(), new_buf()
+        bg, sm, fg = new_buf(), new_buf(), new_buf()
         if f == 0:  # Low reverse coil
             im = compose_skill_frame(assets, is_back, body_dx=-1, lean_x=-1, squash_y=1,
                 sword_key="sword_cleave", sword_off=(5, 4), shield_off=(-7, 1))
-        elif f == 1:  # First upward diagonal slash (/)
-            draw_slash_arc(fg, 35, 40 + vy, 18, 13, 55, -88, thickness=3.8)
-            line_px(fg, 36, 48 + vy, 54, 30 + vy, SHINE, 2)
-            line_px(fg, 36, 49 + vy, 54, 31 + vy, GOLD_L, 1)
+        elif f == 1:  # First upward diagonal slash (/): sweeps CCW from +42deg right up to exact -90deg vertical tip!
+            sw_off = (8, -11 + vy)
+            geom = get_sword_world_geom(assets, "sword_up_glow", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=42.0, width_ratio=0.60)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=2, walk_pose="walk2",
-                sword_key="sword_up_glow", sword_off=(12, -10 + vy), sword_front=True,
-                shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Second downward cross slash (\) -> X-Cross!
-            # Lingering first slash
-            line_px(fg, 38, 47 + vy, 54, 31 + vy, GOLD, 1)
-            # Blazing second slash forming X!
-            draw_slash_arc(fg, 36, 39 + vy, 19, 14, -100, 48, thickness=4.4)
-            line_px(fg, 37, 30 + vy, 55, 48 + vy, SHINE, 2)
-            draw_cross_flash(fg, 46, 39 + vy, arm=7, diag=6)
+                sword_key="sword_up_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-7, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 2:  # Second downward cross slash (\): sweeps CW from -95deg to exact +33deg blade tip, crossing F1's trail!
+            sw_off = (11, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave_glow", 3, 0, sw_off, is_back)
+            # Lingering upward diagonal slash ribbon from Hit 1 (forming crisp X-Cross!)
+            line_px(fg, 40, 49 + vy, 58, 29 + vy, GOLD, 2)
+            line_px(fg, 41, 48 + vy, 58, 29 + vy, DAWN_W, 1)
+            # Second downward sword-anchored smear terminating pixel-exact at sword tip!
+            draw_sword_smear(sm, geom, tail_ang_deg=-96.0, width_ratio=0.62)
+            # X-Cross flare right at the intersection along the blade path
+            cx_hit = int(round((geom["hx"] + geom["tx"]) * 0.5 + 3))
+            cy_hit = int(round((geom["hy"] + geom["ty"]) * 0.5 - 2))
+            draw_cross_flash(fg, cx_hit, cy_hit, arm=6, diag=5)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 2, SHINE, GOLD_L)
             draw_dust_puff(bg, 25, 47, 2, 0.8)
-            im = compose_skill_frame(assets, is_back, body_dx=4, lean_x=1, cape_flare=2, walk_pose="walk0",
-                sword_key="sword_cleave_glow", sword_off=(14, 3 + vy), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # Sacred X-Cross resonance glow
-            line_px(fg, 39, 32 + vy, 53, 46 + vy, GOLD_L, 2)
-            line_px(fg, 39, 46 + vy, 53, 32 + vy, GOLD_L, 2)
-            draw_cross_flash(fg, 46, 39 + vy, arm=6, diag=5, core=DAWN_W, edge=GOLD)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(13, 3 + vy), sword_front=True,
-                shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2, walk_pose="walk0",
+                sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 3:  # Sacred X-Cross resonance glow anchored behind cleaved blade
+            sw_off = (10, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-32.0, width_ratio=0.36, fade_mode=True)
+            line_px(fg, 41, 46 + vy, 54, 33 + vy, GOLD_L, 1)
+            draw_cross_flash(fg, 48, 40 + vy, arm=5, diag=4, core=DAWN_W, edge=GOLD)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
+                sword_key="sword_cleave", sword_off=sw_off, sword_front=True,
+                shield_off=(-7, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 4:  # Sparkle fade & recover
-            draw_sparkle(fg, 46, 39 + vy, 2, GOLD_L, GOLD)
-            draw_sparkle(fg, 52, 33 + vy, 1, SHINE, GOLD_L)
+            draw_sparkle(fg, 48, 40 + vy, 2, GOLD_L, GOLD)
+            draw_sparkle(fg, 53, 34 + vy, 1, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=1,
                 sword_key="sword_idle", sword_off=(10, -2), fg_vfx=fg)
         else:
@@ -855,11 +980,11 @@ def anim_1_2_holy_cross(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[1-3] 여명의 검격 (8F, 12fps): 완주 피니셔! 도약 충전 → 거대 여명 내려베기 + 십자 성광 폭발."""
+    """[1-3] 여명의 검격 (8F, 12fps): 완주 피니셔! 도약 충전 → 거대 여명 내려베기(검 끝 밀착) + 십자 성광 폭발."""
     frames = []
     vy = -2 if is_back else 0
     for f in range(8):
-        bg, fg = new_buf(), new_buf()
+        bg, sm, fg = new_buf(), new_buf(), new_buf()
         if f == 0:  # Crouch & charge golden dawnlight into raised sword
             draw_ground_ellipse_ring(bg, 32, 47, 10, 4, GOLD_S, GOLD)
             draw_sparkle(fg, 32, 16, 2, SHINE, GOLD_L)
@@ -873,37 +998,48 @@ def anim_1_3_dawn_blade(assets: dict, is_back: bool) -> list[Image.Image]:
             im = compose_skill_frame(assets, is_back, body_dx=1, body_dy=-4, cape_flare=2, tint_gold=0.35,
                 sword_key="sword_up_glow", sword_off=(3, -15), sword_front=True,
                 shield_off=(-8, 1), bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Mid-cleave giant golden arc descending!
-            draw_slash_arc(fg, 35, 36 + vy, 23, 21, -125, 25, thickness=5.2)
-            draw_slash_arc(fg, 35, 36 + vy, 18, 16, -110, 15, thickness=2.6, core=SHINE, mid=DAWN_W, tail=GOLD_L)
-            im = compose_skill_frame(assets, is_back, body_dx=3, body_dy=-2, lean_x=1, cape_flare=2, tint_gold=0.3,
-                sword_key="sword_horiz_glow", sword_off=(15, -4 + vy), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 3:  # PEAK IMPACT: heavy ground cleave + Dawnlight Cross Burst!
-            draw_ground_cracks(bg, 47, 47 + vy, 11, glow=True)
-            draw_ground_ellipse_ring(bg, 46, 47 + vy, 13, 6, GOLD, GOLD_L, (255, 240, 146, 70))
-            draw_slash_arc(fg, 35, 38 + vy, 21, 18, -95, 58, thickness=5.2)
-            draw_dawn_pillar(fg, 47, 47 + vy, half_w=4, intensity=0.85)
-            draw_cross_flash(fg, 47, 44 + vy, arm=9, diag=6)
+        elif f == 2:  # Mid-cleave giant golden smear descending cleanly into exact 0-deg blade tip!
+            sw_off = (12, -4 + vy)
+            geom = get_sword_world_geom(assets, "sword_horiz_glow", 2, -2, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-132.0, width_ratio=0.72, extra_reach=1.5)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
+            im = compose_skill_frame(assets, is_back, body_dx=2, body_dy=-2, lean_x=1, cape_flare=2, tint_gold=0.3,
+                sword_key="sword_horiz_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 3:  # PEAK IMPACT: heavy ground cleave + Dawnlight Cross Burst RIGHT AT SWORD TIP!
+            sw_off = (11, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave_glow", 3, 0, sw_off, is_back)
+            ix, iy = int(round(geom["tx"])), int(round(geom["ty"]))
+            # Keep ground impact neatly inside 64x64
+            gx = min(51, ix)
+            draw_ground_cracks(bg, gx, 48 + vy, 11, glow=True)
+            draw_ground_ellipse_ring(bg, gx, 48 + vy, 12, 5, GOLD, GOLD_L, (255, 240, 146, 75))
+            draw_sword_smear(sm, geom, tail_ang_deg=-108.0, width_ratio=0.74, extra_reach=1.5)
+            draw_dawn_pillar(fg, gx, 48 + vy, half_w=4, intensity=0.85)
+            draw_cross_flash(fg, ix, iy, arm=8, diag=5)
             draw_dust_puff(bg, 25, 47, 3, 0.9)
-            im = compose_skill_frame(assets, is_back, body_dx=4, squash_y=1, lean_x=1, cape_flare=2, tint_gold=0.25,
-                walk_pose="walk0", sword_key="sword_cleave_glow", sword_off=(14, 4 + vy), sword_front=True,
-                shield_off=(-9, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=3, squash_y=1, lean_x=1, cape_flare=2, tint_gold=0.25,
+                walk_pose="walk0", sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-9, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 4:  # Expanding shockwave + ascending holy motes (+20 성광!)
-            draw_ground_cracks(bg, 47, 47 + vy, 12, glow=True)
-            draw_ground_ellipse_ring(bg, 46, 47 + vy, 14, 6, GOLD_S, GOLD)
-            draw_dawn_pillar(fg, 47, 47 + vy, half_w=2, intensity=0.55)
-            for sx, sy in [(43, 34), (51, 30), (47, 24), (36, 26), (29, 29)]:
+            sw_off = (10, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave", 2, 0, sw_off, is_back)
+            gx = min(51, int(round(geom["tx"])))
+            draw_ground_cracks(bg, gx, 48 + vy, 12, glow=True)
+            draw_ground_ellipse_ring(bg, gx, 48 + vy, 13, 6, GOLD_S, GOLD)
+            draw_sword_smear(sm, geom, tail_ang_deg=-38.0, width_ratio=0.40, fade_mode=True)
+            draw_dawn_pillar(fg, gx, 48 + vy, half_w=2, intensity=0.55)
+            for sx, sy in [(gx - 4, 34), (gx + 4, 30), (gx, 24), (36, 26), (29, 29)]:
                 draw_sparkle(fg, sx, sy + vy, 1, SHINE, GOLD_L)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(13, 4 + vy), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
+                sword_key="sword_cleave", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 5:  # Rising dawnlight resource sparks absorbed into paladin
-            draw_ground_cracks(bg, 47, 47 + vy, 9, glow=False)
+            draw_ground_cracks(bg, 50, 48 + vy, 9, glow=False)
             for sx, sy in [(34, 24), (40, 28), (28, 30), (48, 36)]:
                 draw_sparkle(fg, sx, sy, 1, GOLD_L, GOLD)
-            im = compose_skill_frame(assets, is_back, body_dx=3,
-                sword_key="sword_cleave", sword_off=(12, 3 + vy), shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
+            im = compose_skill_frame(assets, is_back, body_dx=2,
+                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
         elif f == 6:
             im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2))
         else:
@@ -964,35 +1100,42 @@ def anim_2_1_shield_combo(assets: dict, is_back: bool) -> list[Image.Image]:
 
 
 def anim_2_2_sword_wave(assets: dict, is_back: bool) -> list[Image.Image]:
-    """[2 교체] 성검 파동 (6F, 12fps): 빛의 참격 → 교차 검기 → 여명 파동 (12m 중거리 검기 사출)."""
+    """[2 교체] 성검 파동 (6F, 12fps): 빛의 참격 → 교차 검기 → 여명 파동 (검 끝에서 발사되는 중거리 검기!)."""
     frames = []
-    vy = -3 if is_back else 0
+    vy = -2 if is_back else 0
     for f in range(6):
-        bg, fg = new_buf(), new_buf()
+        bg, sm, fg = new_buf(), new_buf(), new_buf()
         if f == 0:  # Windup sword horizontally behind
             draw_sparkle(fg, 22, 34, 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=-2, lean_x=-1, squash_y=1, tint_gold=0.18,
                 sword_key="sword_windup_glow", sword_off=(-6, -6), sword_front=False,
                 shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 1:  # Swing & release radiant crescent energy wave!
-            draw_slash_arc(fg, 33, 39 + vy, 15, 11, -90, 45, thickness=3.6)
-            draw_crescent_wave(fg, 44, 39 + vy, h=15, thick=4)
+        elif f == 1:  # Swing & release radiant crescent energy wave directly from exact sword tip!
+            sw_off = (10, -2 + vy)
+            geom = get_sword_world_geom(assets, "sword_horiz_glow", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-112.0, width_ratio=0.58)
+            # Wave launches cleanly forward from exact sword tip (no downward hook!)
+            draw_sparkle(fg, int(round(geom["tx"])), int(round(geom["ty"])), 3, SHINE, GOLD_L)
+            draw_crescent_wave(fg, int(round(geom["tx"])) + 1, int(round(geom["ty"])), h=13, thick=3)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=2, walk_pose="walk0",
-                sword_key="sword_horiz_glow", sword_off=(14, -2 + vy), sword_front=True,
-                shield_off=(-7, 2), bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Dual dawn wave surges forward!
-            draw_crescent_wave(fg, 52, 38 + vy, h=19, thick=5)
-            draw_crescent_wave(fg, 44, 38 + vy, h=13, thick=3, core=GOLD_L, mid=GOLD, tail=GOLD_S)
-            draw_sparkle(fg, 48, 30 + vy, 1, SHINE, GOLD_L); draw_sparkle(fg, 48, 46 + vy, 1, SHINE, GOLD_L)
-            im = compose_skill_frame(assets, is_back, body_dx=3, lean_x=1, cape_flare=2,
-                sword_key="sword_cleave_glow", sword_off=(13, 2 + vy), sword_front=True,
-                shield_off=(-8, 2), bg_vfx=bg, fg_vfx=fg)
+                sword_key="sword_horiz_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-7, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
+        elif f == 2:  # Dual dawn wave surges forward ahead of cleaved sword tip!
+            sw_off = (10, 2 + vy)
+            geom = get_sword_world_geom(assets, "sword_cleave_glow", 2, 0, sw_off, is_back)
+            draw_sword_smear(sm, geom, tail_ang_deg=-42.0, width_ratio=0.45, fade_mode=True)
+            draw_crescent_wave(fg, 54, 38 + vy, h=19, thick=4)
+            draw_crescent_wave(fg, 48, 38 + vy, h=13, thick=3, core=GOLD_L, mid=GOLD, tail=GOLD_S)
+            draw_sparkle(fg, 51, 30 + vy, 1, SHINE, GOLD_L); draw_sparkle(fg, 51, 46 + vy, 1, SHINE, GOLD_L)
+            im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=2,
+                sword_key="sword_cleave_glow", sword_off=sw_off, sword_front=True,
+                shield_off=(-8, 2), bg_vfx=bg, smear_vfx=sm, fg_vfx=fg)
         elif f == 3:  # Wave flies off right edge with glowing golden wake!
-            draw_crescent_wave(fg, 59, 38 + vy, h=20, thick=4, core=SHINE, mid=GOLD_L, tail=GOLD)
-            line_px(fg, 43, 38 + vy, 55, 38 + vy, GOLD_L, 1)
+            draw_crescent_wave(fg, 58, 38 + vy, h=20, thick=4, core=SHINE, mid=GOLD_L, tail=GOLD)
+            line_px(fg, 44, 38 + vy, 55, 38 + vy, GOLD_L, 1)
             draw_sparkle(fg, 53, 33 + vy, 2, SHINE, GOLD_L)
             im = compose_skill_frame(assets, is_back, body_dx=2, lean_x=1, cape_flare=1,
-                sword_key="sword_cleave", sword_off=(12, 2 + vy), shield_off=(-7, 2), fg_vfx=fg)
+                sword_key="sword_cleave", sword_off=(10, 2 + vy), shield_off=(-7, 2), fg_vfx=fg)
         elif f == 4:  # Trail sparkles fade
             draw_sparkle(fg, 56, 36 + vy, 1, GOLD_L, GOLD); draw_sparkle(fg, 50, 41 + vy, 1, GOLD, GOLD_S)
             im = compose_skill_frame(assets, is_back, body_dx=1, sword_key="sword_idle", sword_off=(10, -2), fg_vfx=fg)
