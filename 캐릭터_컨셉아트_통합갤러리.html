@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTELLA — 캐릭터 컨셉아트 통합 아카이브</title>
+  <style>
+    :root {
+      --bg: #0c1220;
+      --bg-elev: #121b2e;
+      --bg-card: #162238;
+      --bg-hover: #1c2c48;
+      --ink: #eef2f9;
+      --muted: #98a7c2;
+      --gold: #d6bc84;
+      --gold-dim: rgba(214, 188, 132, 0.22);
+      --accent: #6da8ff;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --stage-checker: repeating-conic-gradient(#1f2b42 0% 25%, #162033 0% 50%) 50% / 18px 18px;
+      --stage-dark: radial-gradient(circle at 50% 42%, #243354 0%, #101726 78%);
+      --stage-light: linear-gradient(180deg, #f7f4ec 0%, #ebe5d6 100%);
+      --stage-boss: radial-gradient(circle at 50% 62%, rgba(210, 46, 62, 0.45) 0%, rgba(118, 22, 34, 0.55) 42%, #17121f 85%);
+      --radius: 14px;
+      --font-sans: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+      --font-serif: Georgia, 'Batang', serif;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f1ea;
+      --bg-elev: #fbf9f4;
+      --bg-card: #ffffff;
+      --bg-hover: #f3eee2;
+      --ink: #1d293d;
+      --muted: #616d80;
+      --gold: #9a7a3a;
+      --gold-dim: rgba(154, 122, 58, 0.16);
+      --accent: #2c62c9;
+      --border: rgba(29, 41, 61, 0.12);
+      --shadow: 0 10px 28px rgba(25, 36, 56, 0.08);
+      --stage-checker: repeating-conic-gradient(#e7e3d8 0% 25%, #f6f4ee 0% 50%) 50% / 18px 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .wrap {
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #101b33 0%, #172746 58%, #1d2d4e 100%);
+      color: #f3efe4;
+      border-bottom: 1px solid rgba(214, 188, 132, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 520px; height: 520px;
+      right: -80px; top: -180px;
+      border-radius: 50%;
+      border: 1px solid rgba(214, 188, 132, 0.16);
+      box-shadow: inset 0 0 90px rgba(214, 188, 132, 0.08);
+      pointer-events: none;
+    }
+    .hero-inner {
+      padding: 28px 0 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #d6bc84;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: -0.02em;
+    }
+    .hero h1 span { color: #e6cf9b; }
+    .hero-desc {
+      margin: 8px 0 0;
+      color: #c2cde0;
+      max-width: 720px;
+      font-size: 13px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: rgba(12, 18, 32, 0.45);
+      border: 1px solid rgba(214, 188, 132, 0.25);
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-width: 110px;
+      text-align: center;
+    }
+    .stat-pill strong {
+      display: block;
+      font-size: 22px;
+      font-family: var(--font-serif);
+      color: #eedab0;
+      line-height: 1.1;
+    }
+    .stat-pill span {
+      font-size: 11px;
+      color: #b7c4da;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 10px;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--bg-hover); color: var(--ink); }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #121826;
+      border-color: var(--gold);
+    }
+    .tab-btn .cnt {
+      font-size: 11px;
+      opacity: 0.78;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 0 0 12px;
+    }
+    .search-box {
+      flex: 1 1 260px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 34px 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 2px 6px;
+      display: none;
+    }
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .ctrl-group label {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+    .select-filter {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12.5px;
+    }
+    .theme-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .theme-btn:hover { background: var(--bg-hover); }
+
+    /* Interactive Viewers Hub */
+    .hub-panel {
+      margin: 22px 0 8px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .hub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hub-head h2 {
+      margin: 0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-head h2 .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+    .hub-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .hub-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+    .hub-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-card strong { font-size: 13px; }
+    .hub-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hub-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hub-panel.collapsed .hub-grid { display: none; }
+
+    /* Gallery Sections */
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 8px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .section-block {
+      margin: 26px 0 40px;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .section-header h2 .en {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--gold);
+      font-size: 14px;
+      margin-left: 10px;
+      font-weight: 400;
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .subgroup-title {
+      margin: 22px 0 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subgroup-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 275px), 1fr));
+      gap: 16px;
+    }
+    body[data-size="sm"] .grid { --card-min: 210px; }
+    body[data-size="md"] .grid { --card-min: 280px; }
+    body[data-size="lg"] .grid { --card-min: 390px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(214, 188, 132, 0.55);
+    }
+    .card-stage {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: var(--stage-checker);
+    }
+    .card.tall .card-stage { aspect-ratio: 2 / 3; padding: 0; }
+    .card.wide { grid-column: span 2; }
+    .card.wide .card-stage { aspect-ratio: 16 / 9; }
+    @media (max-width: 720px) { .card.wide { grid-column: span 1; } }
+    body[data-stage="checker"] .card-stage { background: var(--stage-checker); }
+    body[data-stage="dark"] .card-stage { background: var(--stage-dark); }
+    body[data-stage="light"] .card-stage { background: var(--stage-light); }
+    body[data-stage="boss"] .card-stage { background: var(--stage-boss); }
+
+    .card-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .card.tall .card-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .card:hover .card-stage img { transform: scale(1.03); }
+    .card-stage img.pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      min-width: 52%;
+      min-height: 52%;
+    }
+    .card-badge {
+      position: absolute;
+      top: 9px; left: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(12, 18, 32, 0.78);
+      color: #f2dfb3;
+      border: 1px solid rgba(214, 188, 132, 0.36);
+      backdrop-filter: blur(4px);
+    }
+    .card-zoom-hint {
+      position: absolute;
+      right: 9px; bottom: 9px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(12, 18, 32, 0.72);
+      color: #eef2f9;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .card:hover .card-zoom-hint { opacity: 1; }
+    .img-fallback {
+      font-size: 12px;
+      color: #ff9e9e;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .card-body {
+      padding: 13px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12.2px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .branch-chip {
+      max-width: 64%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(127, 148, 184, 0.12);
+    }
+    .card-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .mini-link {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-link:hover { text-decoration: underline; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      margin: 24px 0;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      color: #eef2f9;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(14, 21, 36, 0.92);
+      flex-wrap: wrap;
+    }
+    .lb-title-group h3 { margin: 0; font-size: 16px; }
+    .lb-title-group p { margin: 2px 0 0; font-size: 12px; color: #b7c4da; }
+    .lb-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef2f9;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .lb-btn.active { background: #d6bc84; color: #121826; border-color: #d6bc84; }
+
+    .lb-main {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 64px;
+    }
+    .lb-main[data-stage="checker"] { background: repeating-conic-gradient(#1f2b42 0% 25%, #162033 0% 50%) 50% / 22px 22px; }
+    .lb-main[data-stage="dark"] { background: radial-gradient(circle at 50% 42%, #243354 0%, #0d1322 80%); }
+    .lb-main[data-stage="light"] { background: linear-gradient(180deg, #f7f4ec 0%, #e9e2d2 100%); }
+    .lb-main[data-stage="boss"] { background: radial-gradient(circle at 50% 60%, rgba(210, 46, 62, 0.45) 0%, rgba(118, 22, 34, 0.55) 42%, #17121f 85%); }
+
+    .lb-img {
+      max-width: 92vw;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+    .lb-img.zoomed {
+      max-width: none;
+      max-height: none;
+    }
+    .lb-img.pixel {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .lb-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px; height: 56px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(12, 18, 32, 0.72);
+      color: #fff;
+      font-size: 22px;
+      z-index: 105;
+    }
+    .lb-nav:hover { background: rgba(214, 188, 132, 0.35); }
+    .lb-prev { left: 14px; }
+    .lb-next { right: 14px; }
+
+    .lb-bottom {
+      padding: 11px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(14, 21, 36, 0.94);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .lb-desc { color: #d4deef; max-width: 820px; }
+    .lb-meta { color: #9eb0cf; font-size: 11.5px; }
+
+    footer {
+      margin-top: 48px;
+      padding: 24px 0 42px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body data-stage="checker" data-size="md">
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <div class="eyebrow">ASTELLA · CHARACTER CONCEPT ART ARCHIVE</div>
+        <h1>아스텔라 <span>캐릭터 컨셉아트</span> 통합 갤러리</h1>
+        <p class="hero-desc">
+          6개 Git 브랜치에 흩어져 있던 공식 12인 원화 일러스트, 화풍 방향성 비교(S01~S10·이지스 6종·플레이어블 5인 10종),
+          세피리아/16비트 12인 도트, 아이리스 2D·8방향·픽셀 진화 컨셉을 한곳에서 검색·비교·확대할 수 있는 오프라인 아트북입니다.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>129</strong><span>수록 컨셉</span></div>
+        <div class="stat-pill"><strong>8</strong><span>카테고리</span></div>
+        <div class="stat-pill"><strong>6</strong><span>통합 브랜치</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="wrap">
+      <nav class="tabs" id="sectionTabs" aria-label="카테고리 필터"></nav>
+      <div class="controls">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="캐릭터명, 화풍, 브랜치, 키워드 검색 (예: 수호기사, 세피리아, 수채화, S03, 아이리스, GIF)">
+          <button class="search-clear" id="searchClear" title="검색어 지우기">×</button>
+        </div>
+
+        <select id="typeFilter" class="select-filter" aria-label="유형 필터">
+          <option value="all">전체 유형</option>
+          <option value="illust">원화 · 일러스트 / 2D</option>
+          <option value="pixel">픽셀 · 도트만</option>
+          <option value="gif">애니메이션 GIF만</option>
+        </select>
+
+        <select id="branchFilter" class="select-filter" aria-label="브랜치 필터">
+          <option value="all">전체 출처 브랜치</option>
+        </select>
+
+        <div class="ctrl-group" role="group" aria-label="배경 전환">
+          <label>배경</label>
+          <button class="seg-btn active" data-stage-btn="checker">체커</button>
+          <button class="seg-btn" data-stage-btn="dark">성소</button>
+          <button class="seg-btn" data-stage-btn="light">밝게</button>
+          <button class="seg-btn" data-stage-btn="boss">장판</button>
+        </div>
+
+        <div class="ctrl-group" role="group" aria-label="카드 크기">
+          <label>크기</label>
+          <button class="seg-btn" data-size-btn="sm">소</button>
+          <button class="seg-btn active" data-size-btn="md">중</button>
+          <button class="seg-btn" data-size-btn="lg">대</button>
+        </div>
+
+        <button class="theme-btn" id="themeToggle">라이트 모드</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="hub-panel collapsed" id="hubPanel">
+      <div class="hub-head" id="hubToggle">
+        <h2><span class="dot"></span>현재 워크트리 전문 인터랙티브 뷰어 바로가기 9종 (애니메이션 · 무기 장착 · 9키 스킬 샌드박스)</h2>
+        <span id="hubArrow" style="font-size:12px;color:var(--muted);">펼치기 ▼</span>
+      </div>
+      <div class="hub-grid" id="hubGrid"></div>
+    </section>
+
+    <div class="result-bar">
+      <span id="resultCount">불러오는 중...</span>
+      <span>카드 클릭 → 크게 보기 (←/→ 탐색 · 1×/2×/4× 확대 · ESC 닫기)</span>
+    </div>
+
+    <div id="galleryRoot"></div>
+
+    <footer>
+      <div>ASTELLA Character Concept Art Unified Archive · Generated 2026-12-07 19:18:18</div>
+      <div>재생성 도구: <code>Character-Production/ConceptArt-Archive/build_archive.py</code></div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+    <div class="lb-top">
+      <div class="lb-title-group">
+        <h3 id="lbTitle">제목</h3>
+        <p id="lbSub">부제</p>
+      </div>
+      <div class="lb-tools">
+        <button class="lb-btn" data-lb-zoom="fit">화면 맞춤</button>
+        <button class="lb-btn" data-lb-zoom="1">1×</button>
+        <button class="lb-btn" data-lb-zoom="2">2×</button>
+        <button class="lb-btn" data-lb-zoom="4">4×</button>
+        <button class="lb-btn" id="lbPixelToggle">픽셀 또렷하게</button>
+        <button class="lb-btn" data-lb-stage="checker">체커</button>
+        <button class="lb-btn" data-lb-stage="dark">성소</button>
+        <button class="lb-btn" data-lb-stage="light">밝게</button>
+        <button class="lb-btn" data-lb-stage="boss">장판</button>
+        <a class="lb-btn" id="lbOpenRaw" href="#" target="_blank" rel="noopener">원본 열기 ↗</a>
+        <a class="lb-btn" id="lbOpenViewer" href="#" target="_blank" rel="noopener" style="display:none;">상세 뷰어 ↗</a>
+        <button class="lb-btn" id="lbClose">닫기 (ESC)</button>
+      </div>
+    </div>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="이전">‹</button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="다음">›</button>
+    <div class="lb-main" id="lbMain" data-stage="checker">
+      <img class="lb-img" id="lbImg" alt="">
+    </div>
+    <div class="lb-bottom">
+      <div class="lb-desc" id="lbDesc"></div>
+      <div class="lb-meta" id="lbMeta"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATALOG = {"generatedAt": "2026-12-07 19:18:18", "project": "ASTELLA", "branches": ["godking5070/Character-resource (현재)", "origin/godking5070/캐릭터-컨셉아트", "origin/godking5070/캐릭터-리소스-제작-2", "origin/godking5070/캐릭터-스프라이트-리소스-메이커", "origin/godking5070/캐릭터-스킬-제작", "origin/godking5070/캐릭터-애니메이션-시트-제작"], "sections": [{"id": "official-12", "title": "공식 12인 원화", "en": "Official 12 Roster", "desc": "플레이어블 12캐릭터의 기준이 되는 최종 수정 고해상도 원화 일러스트 (1024×1536)"}, {"id": "art-styles", "title": "화풍 방향성 비교", "en": "Art Style Exploration", "desc": "화풍 10종(S01~S10), 이지스 45° 순수 2D 6종, 이지스 A~D 4종, 신규 영웅 5인 × 5화풍"}, {"id": "playable5-2d", "title": "플레이어블 5인 2D/SD", "en": "Playable 5 × 2D & SD", "desc": "역할군 대표 5인의 0° 수평 1차 5화풍 및 하이엔드 SD 스파인 베리에이션 5-1~5-5"}, {"id": "roster-heroes", "title": "영웅 5인 로스터 컨셉", "en": "5 Heroes Roster Concepts", "desc": "서브컬처 말랑 SD 정면 5인 및 세피리아 2-E 스타일 1× 도트 영웅 5인"}, {"id": "sephiria-12", "title": "세피리아 12인 도트", "en": "Sephiria Tiny 12 (Latest)", "desc": "현재 최신 메인 작업물: 12인 본체+별도 무기 12세트, 퀄리티 5단계 진화, 수호기사 9키 스킬 17종"}, {"id": "pixel16-12", "title": "16비트 12인 도트", "en": "Classic 16-Bit 80px", "desc": "80×80px 클래식 16비트 도트 12캐릭터 4방향, 대기/걷기 6프레임 애니메이션, 이지스 QA"}, {"id": "iris-styles", "title": "아이리스 2D·8방향", "en": "Iris 2D & 8-Dir", "desc": "아이리스 기준 원화, 0°/45°/인게임/소프트셀/쿼터뷰 화풍 컨셉 및 8방향 턴어라운드 7화풍"}, {"id": "iris-pixel", "title": "아이리스 픽셀 진화", "en": "Iris Pixel Evolution", "desc": "정면·GT/CQ·미니·세피리아 5종에서 세피리아 2-E 4방향까지 이어진 픽셀 화풍 진화 기록"}], "interactiveViewers": [{"title": "세피리아 12인 본체 + 별도 무기 뷰어", "badge": "최신 메인", "desc": "12캐릭터 대각 4방향 무기 장착 ON/OFF, 애니메이션 재생 및 확대 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"title": "01 수호기사 9키 스킬 17종 샌드박스", "badge": "인터랙티브", "desc": "키보드로 직접 17개 스킬 애니메이션과 VFX를 재생해 보는 인터랙티브 샌드박스", "href": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/index.html"}, {"title": "세피리아 5스타일 컨셉 비교 뷰어", "badge": "비교 뷰어", "desc": "헤어·표정·의상·스탠스·종합 5개 제안 실시간 전환 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/index.html"}, {"title": "세피리아 앞머리 / 뒷머리 / 의상 5퀄리티", "badge": "3종 링크", "desc": "앞머리 5단계 퀄리티 비교 뷰어 (뒷머리/의상도 바로 이동 가능)", "href": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/index.html"}, {"title": "세피리아 뒷머리 5퀄리티 뷰어", "badge": "비교 뷰어", "desc": "실루엣 고정 뒷머리 렌더링 5단계 밀도 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/index.html"}, {"title": "세피리아 의상 5퀄리티 뷰어", "badge": "비교 뷰어", "desc": "앞/뒤 의상 원단·주름·금속 문장·프릴 5단계 퀄리티 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/index.html"}, {"title": "플레이어블 12인 16비트 도트 뷰어", "badge": "16비트", "desc": "80px 12캐릭터 4방향 + 대기/걷기 6F 라이브 뷰어", "href": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"title": "이지스 45° 탑다운 순수 2D 6종 뷰어", "badge": "화풍 비교", "desc": "배경 4종·크기 슬라이더·인게임 128px·바닥 그림자 토글 뷰어", "href": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"title": "이지스 16비트 4방향 & 대기 5스타일", "badge": "이지스 QA", "desc": "이지스 16비트 확정 4방향 및 대기 모션 5스타일 비교 뷰어", "href": "Character-Production/Aegis-16Bit-Pixel/index.html"}], "items": [{"id": "off-00-overview", "section": "official-12", "subgroup": "전체 로스터 미리보기", "title": "00 · 플레이어블 12캐릭터 전체 미리보기", "subtitle": "OFFICIAL 12 ROSTER OVERVIEW", "desc": "아스텔라 플레이어블 12종(수호·지원·근접·원거리·마법)의 최종 원화 일러스트 한눈에 보기 보드.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/00_전체 미리보기.jpg", "src": "Character-Production/ConceptArt-Archive/assets/official-12/00_all_preview.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-00-overview.jpg", "width": 1400, "height": 1620, "bytes": 530334, "isPixel": false, "isGif": false, "badge": "전체 시트", "tags": ["공식원화", "12캐릭터", "전체보기", "로스터", "일러스트"], "viewerHref": ""}, {"id": "off-01_guardian", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "01 · 수호기사", "subtitle": "GUARDIAN KNIGHT · 탱커 · 직검 & 성문 방패", "desc": "은발과 푸른 눈의 기사. 방패를 몸 앞에 내밀고 검끝을 바깥쪽으로 낮춘 경계 자세. 흰 갑옷과 남색 드레스에 기사단 문장.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/01_수호기사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/01_guardian.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-01_guardian.jpg", "width": 1024, "height": 1536, "bytes": 1713815, "isPixel": false, "isGif": false, "badge": "탱커", "tags": ["공식원화", "12캐릭터", "일러스트", "수호기사", "guardian knight", "탱커"], "viewerHref": ""}, {"id": "off-02_lance_knight", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "02 · 랜스 창기사", "subtitle": "LANCE KNIGHT · 탱커 · 원뿔형 중창 & 대형 방패", "desc": "금발 단발의 창기사. 원뿔형 중창을 곧게 세우고 대형 방패의 아래끝을 땅에 받친 안정적인 수비 태세.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/02_랜스 창기사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/02_lance_knight.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-02_lance_knight.jpg", "width": 1024, "height": 1536, "bytes": 1638362, "isPixel": false, "isGif": false, "badge": "탱커", "tags": ["공식원화", "12캐릭터", "일러스트", "랜스 창기사", "lance knight", "탱커"], "viewerHref": ""}, {"id": "off-03_hammer_knight", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "03 · 성전 망치 기사", "subtitle": "HAMMER KNIGHT · 탱커 · 대형 워해머", "desc": "여린 체격에 흰색과 남색 중갑을 입은 기사. 조금 겁먹은 표정으로 커다란 워해머를 몸 가까이 붙든 모습.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/03_성전 망치 기사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/03_hammer_knight.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-03_hammer_knight.jpg", "width": 1024, "height": 1536, "bytes": 1756996, "isPixel": false, "isGif": false, "badge": "탱커", "tags": ["공식원화", "12캐릭터", "일러스트", "성전 망치 기사", "hammer knight", "탱커"], "viewerHref": ""}, {"id": "off-04_chronomancer", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "04 · 시간술사", "subtitle": "TIME MAGE · 지원 · 회중시계 & 시계판", "desc": "연보라색 머리의 마법사. 한 손에는 열린 회중시계를 들고, 반대쪽 손 위에는 빛나는 시계판을 띄운다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/04_시간술사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/04_chronomancer.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-04_chronomancer.jpg", "width": 1024, "height": 1536, "bytes": 1706456, "isPixel": false, "isGif": false, "badge": "지원", "tags": ["공식원화", "12캐릭터", "일러스트", "시간술사", "time mage", "지원"], "viewerHref": ""}, {"id": "off-05_bard", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "05 · 음유시인", "subtitle": "BARD · 치유/지원 · 꽃 장식 하프", "desc": "꽃으로 꾸민 분홍색 단발의 연주자. 꽃 장식 하프를 몸 옆에 안고 노래하며 현을 튕긴다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/05_음유시인.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/05_bard.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-05_bard.jpg", "width": 1024, "height": 1536, "bytes": 1703861, "isPixel": false, "isGif": false, "badge": "치유/지원", "tags": ["공식원화", "12캐릭터", "일러스트", "음유시인", "bard", "치유/지원"], "viewerHref": ""}, {"id": "off-06_alchemist", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "06 · 연금술사", "subtitle": "ALCHEMIST · 지원 · 둥근 플라스크 & 약병", "desc": "짙은 올리브색 머리에 고글을 올린 약제사. 가죽 가방에 약병을 꽂고 두 손으로 호박빛 약제를 젓는다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/06_연금술사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/06_alchemist.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-06_alchemist.jpg", "width": 1024, "height": 1536, "bytes": 1703843, "isPixel": false, "isGif": false, "badge": "지원", "tags": ["공식원화", "12캐릭터", "일러스트", "연금술사", "alchemist", "지원"], "viewerHref": ""}, {"id": "off-07_dual_blade", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "07 · 쌍검 암살자", "subtitle": "DUAL BLADE ASSASSIN · 근접 딜러 · 나비 장식 쌍검", "desc": "긴 은발과 보라색 눈, 검은색과 자주색의 나비 장식이 특징. 쌍검을 몸 양옆으로 낮게 쥔다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/07_쌍검 암살자.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/07_dual_blade.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-07_dual_blade.jpg", "width": 1024, "height": 1536, "bytes": 1839120, "isPixel": false, "isGif": false, "badge": "근접 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "쌍검 암살자", "dual blade assassin", "근접 딜러"], "viewerHref": ""}, {"id": "off-08_dragon_lancer", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "08 · 용창사", "subtitle": "DRAGON LANCER · 근접 딜러 · 용창", "desc": "긴 남보라색 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/08_용창사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/08_dragon_lancer.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-08_dragon_lancer.jpg", "width": 1024, "height": 1536, "bytes": 1833466, "isPixel": false, "isGif": false, "badge": "근접 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "용창사", "dragon lancer", "근접 딜러"], "viewerHref": ""}, {"id": "off-09_forest_archer", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "09 · 숲의 궁수", "subtitle": "FOREST ARCHER · 원거리 딜러 · 고대 목재 장궁", "desc": "깃털 모자를 쓴 금발 궁수. 초록색 망토와 갈색 가죽 장비를 걸치고 활을 가로로 잡고 화살을 낮춘다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/09_숲의 궁수.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/09_forest_archer.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-09_forest_archer.jpg", "width": 1024, "height": 1536, "bytes": 1825136, "isPixel": false, "isGif": false, "badge": "원거리 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "숲의 궁수", "forest archer", "원거리 딜러"], "viewerHref": ""}, {"id": "off-10_machinist", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "10 · 기공사", "subtitle": "MACHINIST · 원거리 딜러 · 마도 총기 & 장치", "desc": "은빛 단발에 고글을 올린 마도 기계 기술자. 붉고 검은 제복을 입고 장식 총을 들어 올린다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/10_기공사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/10_machinist.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-10_machinist.jpg", "width": 1024, "height": 1536, "bytes": 1832648, "isPixel": false, "isGif": false, "badge": "원거리 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "기공사", "machinist", "원거리 딜러"], "viewerHref": ""}, {"id": "off-11_nebula_mage", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "11 · 성운술사", "subtitle": "NEBULA MAGE · 마법 딜러 · 금빛 천구의 & 성운 구체", "desc": "짙은 보라색 긴 머리의 별 마법사. 금빛 천구의 안에 빛나는 구체를 띄우고 별의 궤도를 짚는다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/11_성운술사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/11_nebula_mage.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-11_nebula_mage.jpg", "width": 1024, "height": 1536, "bytes": 1846915, "isPixel": false, "isGif": false, "badge": "마법 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "성운술사", "nebula mage", "마법 딜러"], "viewerHref": ""}, {"id": "off-12_causality_mage", "section": "official-12", "subgroup": "개별 원화 일러스트 (1024×1536)", "title": "12 · 인과술사", "subtitle": "CAUSALITY MAGE · 마법 딜러 · 마도 장갑 & 시간 고리", "desc": "은보라색 긴 머리의 마법사. 마도 장갑으로 서로 다른 높이의 시간 고리를 다루며 등 뒤에 큰 금빛 고리가 떠 있다.", "branch": "캐릭터-컨셉아트", "sourcePath": "ConceptArt/CharacterOverview/originals/일러스트/12_인과술사.png", "src": "Character-Production/ConceptArt-Archive/assets/official-12/12_causality_mage.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/official-12/off-12_causality_mage.jpg", "width": 1024, "height": 1536, "bytes": 1905550, "isPixel": false, "isGif": false, "badge": "마법 딜러", "tags": ["공식원화", "12캐릭터", "일러스트", "인과술사", "causality mage", "마법 딜러"], "viewerHref": ""}, {"id": "style10-board", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "화풍 방향성 10종 종합 비교 보드 (S01~S10)", "subtitle": "10 DISTINCT 2D ART STYLES · AEGIS KNIGHT", "desc": "동일 캐릭터(수호기사)를 할로우 고딕·플랫 벡터·림버스 시크 SD·페이퍼 컷아웃·카툰·지브리·수묵화·에픽세븐 애니메 등 10개 화풍으로 비교.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/Preview-10ArtStyles-AegisKnight.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/00_board.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-board.jpg", "width": 1616, "height": 1092, "bytes": 1081887, "isPixel": false, "isGif": false, "badge": "10종 보드", "tags": ["화풍비교", "10종", "수호기사", "종합보드"], "viewerHref": ""}, {"id": "style10-s01", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S01 · 미니멀 고딕 실루엣", "subtitle": "할로우 나이트 / 나인 솔즈 계열", "desc": "단순화된 가면·망토 실루엣과 차가운 발광 눈", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S01-HollowGothic.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S01-HollowGothic.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s01.webp", "width": 478, "height": 600, "bytes": 279348, "isPixel": false, "isGif": false, "badge": "S01", "tags": ["화풍비교", "10종", "수호기사", "S01", "S01-HollowGothic", "할로우 나이트 / 나인 솔즈 계열"], "viewerHref": ""}, {"id": "style10-s02", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S02 · 볼드 플랫 벡터", "subtitle": "쿠키런 / 컬트 오브 더 램 계열", "desc": "굵고 둥근 벡터 외곽선 · 노그라데이션 명쾌함", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S02-FlatVector.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S02-FlatVector.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s02.webp", "width": 541, "height": 600, "bytes": 380931, "isPixel": false, "isGif": false, "badge": "S02", "tags": ["화풍비교", "10종", "수호기사", "S02", "S02-FlatVector", "쿠키런 / 컬트 오브 더 램 계열"], "viewerHref": ""}, {"id": "style10-s03", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S03 · 쿨톤 택티컬 시크 SD", "subtitle": "림버스 컴퍼니 / 명일방주 SD 계열", "desc": "2.8등신 저채도 쿨톤 · 세련된 다크판타지 SD", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S03-LimbusChicSD.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S03-LimbusChicSD.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s03.webp", "width": 556, "height": 600, "bytes": 342807, "isPixel": false, "isGif": false, "badge": "S03", "tags": ["화풍비교", "10종", "수호기사", "S03", "S03-LimbusChicSD", "림버스 컴퍼니 / 명일방주 SD 계열"], "viewerHref": ""}, {"id": "style10-s04", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S04 · 종이인형 다이컷", "subtitle": "페이퍼 마리오 / 버그 페이블즈 계열", "desc": "도톰한 흰색 종이 테두리 · 스티커형 2D 감성", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S04-PaperCutout.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S04-PaperCutout.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s04.webp", "width": 436, "height": 600, "bytes": 332267, "isPixel": false, "isGif": false, "badge": "S04", "tags": ["화풍비교", "10종", "수호기사", "S04", "S04-PaperCutout", "페이퍼 마리오 / 버그 페이블즈 계열"], "viewerHref": ""}, {"id": "style10-s05", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S05 · 1930s 러버호스 카툰", "subtitle": "컵헤드 / 클래식 셀 카툰 계열", "desc": "파이아이·흰 장갑·탄력 있는 곡선 팔다리", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S05-CupheadCartoon.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S05-CupheadCartoon.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s05.webp", "width": 483, "height": 600, "bytes": 347583, "isPixel": false, "isGif": false, "badge": "S05", "tags": ["화풍비교", "10종", "수호기사", "S05", "S05-CupheadCartoon", "컵헤드 / 클래식 셀 카툰 계열"], "viewerHref": ""}, {"id": "style10-s06", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S06 · 클래식 극장판 셀 애니", "subtitle": "지브리 / 니노쿠니 계열", "desc": "따뜻한 연필·잉크 선화 · 담백한 모험 동화 감성", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S06-GhibliCel.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S06-GhibliCel.png", "thumb": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S06-GhibliCel.png", "width": 369, "height": 600, "bytes": 256343, "isPixel": false, "isGif": false, "badge": "S06", "tags": ["화풍비교", "10종", "수호기사", "S06", "S06-GhibliCel", "지브리 / 니노쿠니 계열"], "viewerHref": ""}, {"id": "style10-s07", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S07 · 스트리트 팝 그래픽", "subtitle": "TWEWY / 페르소나 / 젯셋 계열", "desc": "각진 흑백 그래픽 그림자 · 시안/골드 팝 대비", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S07-TWEWYPop.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S07-TWEWYPop.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s07.webp", "width": 560, "height": 600, "bytes": 304495, "isPixel": false, "isGif": false, "badge": "S07", "tags": ["화풍비교", "10종", "수호기사", "S07", "S07-TWEWYPop", "TWEWY / 페르소나 / 젯셋 계열"], "viewerHref": ""}, {"id": "style10-s08", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S08 · 동양 수묵 붓터치", "subtitle": "오카미 / 나인솔즈 수묵 계열", "desc": "먹선 강약이 살아있는 붓 외곽선 · 주홍/금 포인트", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S08-OkamiSumie.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S08-OkamiSumie.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s08.webp", "width": 502, "height": 600, "bytes": 463802, "isPixel": false, "isGif": false, "badge": "S08", "tags": ["화풍비교", "10종", "수호기사", "S08", "S08-OkamiSumie", "오카미 / 나인솔즈 수묵 계열"], "viewerHref": ""}, {"id": "style10-s09", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S09 · 펜 해칭 고딕 스케치", "subtitle": "돈 스타브 / 팀 버튼 계열", "desc": "딥펜 빗금 음영 · 단추 눈 · 기괴 귀염 동화풍", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S09-DontStarveSketch.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S09-DontStarveSketch.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s09.webp", "width": 425, "height": 600, "bytes": 371487, "isPixel": false, "isGif": false, "badge": "S09", "tags": ["화풍비교", "10종", "수호기사", "S09", "S09-DontStarveSketch", "돈 스타브 / 팀 버튼 계열"], "viewerHref": ""}, {"id": "style10-s10", "section": "art-styles", "subgroup": "화풍 방향성 10종 (이지스 수호기사 통일 비교)", "title": "S10 · 하이엔드 4.5등신 배틀", "subtitle": "에픽세븐 / 그랑블루 / 스컬걸즈 계열", "desc": "시원한 정통 2D 배틀 등신 · 정밀 메탈 셀 채색", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/ArtStyle-10Concepts/S10-Epic7Anime4H.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/artstyle10/S10-Epic7Anime4H.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/style10-s10.webp", "width": 572, "height": 600, "bytes": 498384, "isPixel": false, "isGif": false, "badge": "S10", "tags": ["화풍비교", "10종", "수호기사", "S10", "S10-Epic7Anime4H", "에픽세븐 / 그랑블루 / 스컬걸즈 계열"], "viewerHref": ""}, {"id": "aegis6-sheet", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "이지스 45° 탑다운 순수 2D 6종 비교 시트", "subtitle": "AEGIS TOP-DOWN 45° PURE 2D · 6 STYLES", "desc": "45° 하이앵글 탑다운·2.6등신 컴팩트 SD 기준 순수 2D 화풍 6종 및 전장/붉은 보스 장판 시인성 테스트 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Preview-Aegis-6Styles-Pure2D-Sheet.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Preview-Aegis-6Styles-Pure2D-Sheet.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/aegis6-sheet.jpg", "width": 2480, "height": 1180, "bytes": 1209506, "isPixel": false, "isGif": false, "badge": "6종 시트", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "순수2D"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-01_modern_cel_sd", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "01 · 모던 애니메 셀 셰이딩 SD", "subtitle": "Modern Anime Cel-Shaded SD · 유지 · Spine2D / 모던 2D RPG", "desc": "깔끔한 다크네이비 선화와 2단 셀 명암·광택 하이라이트. 애니메이션 생산성과 전장 시인성의 표준 밸런스.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/01_modern_cel_sd.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/01_modern_cel_sd.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/aegis6-01_modern_cel_sd.webp", "width": 512, "height": 512, "bytes": 264405, "isPixel": false, "isGif": false, "badge": "2D #01", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "모던 애니메 셀 셰이딩 SD", "유지 · Spine2D / 모던 2D RPG"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-02_classic_16bit_pixel", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "02 · 클래식 16비트 콤팩트 도트", "subtitle": "Classic 16-Bit Chunky Pixel Art · 신규 · 라그나로크 / GBA / 정통 도트", "desc": "48~56px급 굵직하고 아기자기한 정통 16비트 도트. 작은 인게임 해상도에서 가장 명쾌한 클래식 RPG 매력.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/02_classic_16bit_pixel.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/02_classic_16bit_pixel.png", "thumb": "Character-Production/Aegis-TopDown45-Concepts/Sprites/02_classic_16bit_pixel.png", "width": 512, "height": 512, "bytes": 181868, "isPixel": true, "isGif": false, "badge": "픽셀", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "클래식 16비트 콤팩트 도트", "신규 · 라그나로크 / GBA / 정통 도트"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-03_watercolor_ink_wash", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "03 · 수채화 & 만년필 잉크 워시", "subtitle": "Storybook Watercolor & Dip-Pen Wash · 신규 · 동화책 수채화 / 펜화", "desc": "섬세한 세피아·인디고 펜선과 투명한 수채 번짐. 아스텔라의 성좌·성소 세계관과 서정적으로 어우러지는 순수 2D.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/03_watercolor_ink_wash.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/03_watercolor_ink_wash.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/aegis6-03_watercolor_ink_wash.webp", "width": 512, "height": 512, "bytes": 288574, "isPixel": false, "isGif": false, "badge": "2D #03", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "수채화 & 만년필 잉크 워시", "신규 · 동화책 수채화 / 펜화"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-04_lineless_flat_vector", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "04 · 플랫 벡터 · 페이퍼 컷아웃", "subtitle": "Lineless Flat Vector / Paper Cutout · 신규 · 모던 인디 / 리소그래프", "desc": "외곽선 없이 면과 도형·은은한 종이 질감으로 쌓은 세련된 플랫 2D. 깔끔한 실루엣과 독보적인 인디 감성.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/04_lineless_flat_vector.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/04_lineless_flat_vector.png", "thumb": "Character-Production/Aegis-TopDown45-Concepts/Sprites/04_lineless_flat_vector.png", "width": 512, "height": 512, "bytes": 256450, "isPixel": false, "isGif": false, "badge": "2D #04", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "플랫 벡터 · 페이퍼 컷아웃", "신규 · 모던 인디 / 리소그래프"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-05_gothic_stained_glass", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "05 · 고딕 스테인드글라스 · 펜 해칭", "subtitle": "Gothic Stained-Glass & Ink Hatching · 신규 · 성당 유리화 / 다크 판타지", "desc": "납선(lead-line)·펜 크로스해칭과 보석빛 사파이어·금장 채색. 성전/시계태엽 보스 레이드 테마와 압도적 개성.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/05_gothic_stained_glass.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/05_gothic_stained_glass.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/aegis6-05_gothic_stained_glass.webp", "width": 512, "height": 512, "bytes": 317870, "isPixel": false, "isGif": false, "badge": "2D #05", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "고딕 스테인드글라스 · 펜 해칭", "신규 · 성당 유리화 / 다크 판타지"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "aegis6-06_colored_pencil_storybook", "section": "art-styles", "subgroup": "이지스 45° 탑다운 순수 2D 화풍 6종", "title": "06 · 색연필 · 파스텔 크레용 그림책", "subtitle": "Colored Pencil & Pastel Storybook · 신규 · 핸드드로잉 그림책 2D", "desc": "포근한 색연필 아웃라인과 부드러운 파스텔·크레용 질감. 따뜻하고 친근한 아날로그 손그림 2D 캐릭터 감성.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-TopDown45-Concepts/Sprites/06_colored_pencil_storybook.png", "src": "Character-Production/Aegis-TopDown45-Concepts/Sprites/06_colored_pencil_storybook.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/aegis6-06_colored_pencil_storybook.webp", "width": 512, "height": 512, "bytes": 284003, "isPixel": false, "isGif": false, "badge": "2D #06", "tags": ["화풍비교", "이지스", "수호기사", "탑다운45", "색연필 · 파스텔 크레용 그림책", "신규 · 핸드드로잉 그림책 2D"], "viewerHref": "Character-Production/Aegis-TopDown45-Concepts/index.html"}, {"id": "skill-grid", "section": "art-styles", "subgroup": "이지스 팔라딘 2D 컨셉 4종 (A/B/C/D)", "title": "이지스 2D 컨셉 4종 비교 그리드 (A/B/C/D)", "subtitle": "AEGIS PALADIN 4 CONCEPTS GRID", "desc": "쿼터뷰 치비(A)·쿼터뷰 애니메(B)·탑다운 택티컬(C)·HD-2D 픽셀(D) 4종 한눈에 비교.", "branch": "캐릭터-스킬-제작", "sourcePath": "SkillAnimationOutput/aegis-paladin/character-concepts/comparison_grid.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/comparison_grid.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/skill-grid.jpg", "width": 1072, "height": 1140, "bytes": 1116469, "isPixel": false, "isGif": false, "badge": "4종 그리드", "tags": ["화풍비교", "이지스", "수호기사", "HD-2D", "4종 그리드"], "viewerHref": ""}, {"id": "skill-a", "section": "art-styles", "subgroup": "이지스 팔라딘 2D 컨셉 4종 (A/B/C/D)", "title": "컨셉 A · 쿼터뷰 치비 (Quarter Chibi)", "subtitle": "CONCEPT A", "desc": "둥글고 친근한 쿼터뷰 SD 치비 비율의 이지스 팔라딘 컨셉.", "branch": "캐릭터-스킬-제작", "sourcePath": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_a_quarter_chibi.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/concept_a_quarter_chibi.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/skill-a.jpg", "width": 1024, "height": 1024, "bytes": 977065, "isPixel": false, "isGif": false, "badge": "A안", "tags": ["화풍비교", "이지스", "수호기사", "HD-2D", "A안"], "viewerHref": ""}, {"id": "skill-b", "section": "art-styles", "subgroup": "이지스 팔라딘 2D 컨셉 4종 (A/B/C/D)", "title": "컨셉 B · 쿼터뷰 애니메 (Quarter Anime)", "subtitle": "CONCEPT B", "desc": "선명한 애니메 비율과 갑주 디테일이 강조된 쿼터뷰 이지스 컨셉.", "branch": "캐릭터-스킬-제작", "sourcePath": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_b_quarter_anime.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/concept_b_quarter_anime.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/skill-b.jpg", "width": 1024, "height": 1024, "bytes": 1079826, "isPixel": false, "isGif": false, "badge": "B안", "tags": ["화풍비교", "이지스", "수호기사", "HD-2D", "B안"], "viewerHref": ""}, {"id": "skill-c", "section": "art-styles", "subgroup": "이지스 팔라딘 2D 컨셉 4종 (A/B/C/D)", "title": "컨셉 C · 탑다운 택티컬 (Top-Down Tactical)", "subtitle": "CONCEPT C", "desc": "전술 탑다운 시점에 맞춘 방패·검 실루엣 강조 이지스 컨셉.", "branch": "캐릭터-스킬-제작", "sourcePath": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_c_topdown_tactical.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/concept_c_topdown_tactical.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/skill-c.jpg", "width": 1024, "height": 1024, "bytes": 948014, "isPixel": false, "isGif": false, "badge": "C안", "tags": ["화풍비교", "이지스", "수호기사", "HD-2D", "C안"], "viewerHref": ""}, {"id": "skill-d", "section": "art-styles", "subgroup": "이지스 팔라딘 2D 컨셉 4종 (A/B/C/D)", "title": "컨셉 D · HD-2D 픽셀 정준안 (Canonical HD-2D)", "subtitle": "CONCEPT D · APPROVED", "desc": "01_수호기사 원화 기반으로 확정된 HD-2D 픽셀아트 정준 레퍼런스.", "branch": "캐릭터-스킬-제작", "sourcePath": "SkillAnimationOutput/aegis-paladin/character-concepts/concept_d_aegis_canonical_hd2d.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/concept_d_aegis_canonical_hd2d.png", "thumb": "Character-Production/ConceptArt-Archive/assets/art-styles/aegis-skill/concept_d_aegis_canonical_hd2d.png", "width": 1024, "height": 1024, "bytes": 918917, "isPixel": true, "isGif": false, "badge": "D안 확정", "tags": ["화풍비교", "이지스", "수호기사", "HD-2D", "D안 확정"], "viewerHref": ""}, {"id": "roster5s-board", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "영웅 5인 × 5화풍 탐색 종합 보드", "subtitle": "ROSTER 5-STYLE CONCEPTS BOARD", "desc": "아스트로맨서·나이트블레이드·건슬링거·실반오라클·버서커 각 영웅에 서로 다른 5가지 2D 화풍을 적용한 비교 보드.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Preview-Roster-5Style-Concepts.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/00_board.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/roster5s-board.jpg", "width": 1616, "height": 926, "bytes": 670881, "isPixel": false, "isGif": false, "badge": "5화풍 보드", "tags": ["화풍비교", "5인영웅", "종합보드"], "viewerHref": ""}, {"id": "roster5s-1", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "1안 · 서브컬처 말랑 SD — 아스트로맨서 (캐스터)", "subtitle": "트릭컬·블루아카 SD", "desc": "2.0등신 볼살 SD · 부드러운 색선 · 2D 스파인(Spine) 애니메이션 최적", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Style1-SubcultureSD-Astromancer.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style1-SubcultureSD-Astromancer.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/roster5s-1.webp", "width": 448, "height": 640, "bytes": 384888, "isPixel": false, "isGif": false, "badge": "1안", "tags": ["화풍비교", "5인영웅", "아스트로맨서 (캐스터)", "트릭컬·블루아카 SD"], "viewerHref": ""}, {"id": "roster5s-2", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "2안 · 다크판타지 잉크 셀 — 나이트블레이드 (근딜)", "subtitle": "하데스·다키스트 던전", "desc": "강약 있는 검은 잉크선 · 강렬한 림라이트 · 어두운 레이드 아레나에서 최고 타격감", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Style2-InkCel-Nightblade.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style2-InkCel-Nightblade.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/roster5s-2.webp", "width": 482, "height": 640, "bytes": 365347, "isPixel": false, "isGif": false, "badge": "2안", "tags": ["화풍비교", "5인영웅", "나이트블레이드 (근딜)", "하데스·다키스트 던전"], "viewerHref": ""}, {"id": "roster5s-3", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "3안 · K-2D 액션 횡스크롤 — 건슬링어 (원딜)", "subtitle": "메이플·던파 2D 액션", "desc": "2.5등신 쨍한 셀 채색 · 날렵한 실루엣 · 화려한 스킬 모션·스킨 확장에 유리", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Style3-K2DAction-Gunslinger.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style3-K2DAction-Gunslinger.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/roster5s-3.webp", "width": 342, "height": 640, "bytes": 297737, "isPixel": false, "isGif": false, "badge": "3안", "tags": ["화풍비교", "5인영웅", "건슬링어 (원딜)", "메이플·던파 2D 액션"], "viewerHref": ""}, {"id": "roster5s-4", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "4안 · 동화풍 수채·과슈 회화 — 실반 오라클 (힐러)", "subtitle": "바닐라웨어·엔더릴리즈", "desc": "따뜻한 세피아 선화 · 투명 수채 명암 · 독보적인 감성·고급 아트북 분위기", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Style4-Painterly-SylvanOracle.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style4-Painterly-SylvanOracle.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/art-styles/roster5s-4.webp", "width": 452, "height": 640, "bytes": 425157, "isPixel": false, "isGif": false, "badge": "4안", "tags": ["화풍비교", "5인영웅", "실반 오라클 (힐러)", "바닐라웨어·엔더릴리즈"], "viewerHref": ""}, {"id": "roster5s-5", "section": "art-styles", "subgroup": "신규 영웅 5인 × 5화풍 탐색", "title": "5안 · 하이엔드 액션 도트 — 버서커 (탱커)", "subtitle": "스컬·이스트워드 도트", "desc": "역동적 전투 스탠스 · 휴시프트 도트 · RPG메이커 느낌 탈피한 정통 인디 도트", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-5Style-Concepts/Style5-ElitePixel-Berserker-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style5-ElitePixel-Berserker-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/art-styles/roster-5styles/Style5-ElitePixel-Berserker-1x.png", "width": 87, "height": 89, "bytes": 6498, "isPixel": true, "isGif": false, "badge": "픽셀", "tags": ["화풍비교", "5인영웅", "버서커 (탱커)", "스컬·이스트워드 도트"], "viewerHref": ""}, {"id": "p5-concepts-sheet", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "플레이어블 5인 × 1차 5화풍 종합 시트", "subtitle": "PLAYABLE 5 HEROES × 5 ART STYLES", "desc": "5개 역할군 대표(수호기사·음유시인·쌍검 암살자·숲의 궁수·성운술사)를 0° 수평 인게임 시점으로 5가지 2D 화풍 비교.", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Preview-Playable5-2D-Concepts-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/00_concepts_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-concepts-sheet.jpg", "width": 1436, "height": 1406, "bytes": 646366, "isPixel": false, "isGif": false, "badge": "5화풍 시트", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "종합시트"], "viewerHref": ""}, {"id": "p5-c-01-vanillaware-painterly", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "01. 바닐라웨어 회화 2D", "subtitle": "Vanillaware Painterly 2D · 약 4.5~5등신 회화형 실루엣", "desc": "유화·과슈 붓터치 · 따뜻한 등불 림라이트 · 극장형 횡스크롤 회화 — 어두운 황혼 배경에서 금빛 림라이트와 질감이 돋보이며, 동화·고전 판타지 감성이 가장 강함", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Concepts/01_vanillaware_painterly.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/01_vanillaware_painterly.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-c-01-vanillaware-painterly.jpg", "width": 1376, "height": 768, "bytes": 1021860, "isPixel": false, "isGif": false, "badge": "화풍 01", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "01. 바닐라웨어 회화 2D"], "viewerHref": ""}, {"id": "p5-c-02-modern-spine-cel", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "02. 모던 스파인 셀 2D", "subtitle": "Modern Spine Cel 2D · 약 4.2~4.5등신 원화 충실형", "desc": "균일한 클린 선화 · 2~3단 명암 셀 셰이딩 · 스파인 파츠 분리 최적화 — 기존 아스텔라 12종 원화 감성을 거의 그대로 인게임으로 옮기며 파츠 경계가 깔끔함", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Concepts/02_modern_spine_cel.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/02_modern_spine_cel.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-c-02-modern-spine-cel.jpg", "width": 1376, "height": 768, "bytes": 959993, "isPixel": false, "isGif": false, "badge": "화풍 02", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "02. 모던 스파인 셀 2D"], "viewerHref": ""}, {"id": "p5-c-03-bold-ink-action", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "03. 굵은 잉크 · 그래픽 액션 2D", "subtitle": "Bold Ink Action 2D · 약 4.0등신 다이내믹 액션 비율", "desc": "강약 있는 검은 잉크 외곽선 · 해칭 음영 · 보스 장판 고대비 실루엣 — 붉은 보스 장판·파티 이펙트가 겹치는 레이드 전장에서 외곽선 분리도와 포즈 판독력이 최상급", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Concepts/03_bold_ink_action.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/03_bold_ink_action.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-c-03-bold-ink-action.jpg", "width": 1376, "height": 768, "bytes": 1105534, "isPixel": false, "isGif": false, "badge": "화풍 03", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "03. 굵은 잉크 · 그래픽 액션 2D"], "viewerHref": ""}, {"id": "p5-c-04-storybook-watercolor", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "04. 동화 수채 · 에칭 판타지 2D", "subtitle": "Storybook Watercolor 2D · 약 4.5등신 서정적 동화 비율", "desc": "섬세한 세피아·남색 펜선 · 투명 수채 번짐 · 몽환적 별빛 톤 — 밝고 투명한 색채와 종이 질감이 독보적이며, 어두운 레이드 장판 위에서는 외곽선 대비 보강 검토 필요", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Concepts/04_storybook_watercolor.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/04_storybook_watercolor.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-c-04-storybook-watercolor.jpg", "width": 1376, "height": 768, "bytes": 989244, "isPixel": false, "isGif": false, "badge": "화풍 04", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "04. 동화 수채 · 에칭 판타지 2D"], "viewerHref": ""}, {"id": "p5-c-05-highend-sd-spine", "section": "playable5-2d", "subgroup": "1차 5화풍 (수호기사·음유시인·쌍검·궁수·성운술사)", "title": "05. 하이엔드 SD · 컴팩트 스파인 2D (기준)", "subtitle": "High-End SD Spine 2D (Base) · 약 2.7등신 하이엔드 SD 비율", "desc": "2.7등신 컴팩트 SD · 강조된 무기 실루엣 · 4인 레이드 축소 시인성 극대화 — 화면을 넓게 쓰는 보스 레이드에서 캐릭터가 작아져도 역할·무기·표정이 한눈에 구분됨", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/Concepts/05_highend_sd_spine.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_highend_sd_spine.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-c-05-highend-sd-spine.jpg", "width": 1376, "height": 768, "bytes": 1021232, "isPixel": false, "isGif": false, "badge": "화풍 05", "tags": ["플레이어블5인", "화풍비교", "2D컨셉", "05. 하이엔드 SD · 컴팩트 스파인 2D (기준)"], "viewerHref": ""}, {"id": "p5-sd-sheet", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "하이엔드 SD 스파인 6분할 비교 시트 (기준 05 + 5-1~5-5)", "subtitle": "HIGH-END SD SPINE 2D · 5 VARIATIONS", "desc": "05번 하이엔드 SD 스파인(2.7등신) 그림체 고정 상태에서 전투 VFX·표정·야간 림라이트·주간 글로시·질주 대시 5종 비교.", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/Preview-SD-5Variations-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_sd_variations_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-sheet.jpg", "width": 1436, "height": 1406, "bytes": 700911, "isPixel": false, "isGif": false, "badge": "SD 6분할", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "종합시트"], "viewerHref": ""}, {"id": "p5-sd-05-1-combat-vfx-sd", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "5-1. 실전 전투 스킬 & 역할 VFX SD", "subtitle": "Live Combat Action & Role VFX SD · 약 2.7등신 5번 동일 그림체", "desc": "5번 그림체 100% 유지 · 방패 결계·치유 악보·보라 참격·바람 화살·성운 부유 시전 — 전투 중 각 역할군 스킬 이펙트가 터질 때 캐릭터 실루엣과 역할 정체성이 즉각 읽힘", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/05_1_combat_vfx_sd.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_1_combat_vfx_sd.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-05-1-combat-vfx-sd.jpg", "width": 1376, "height": 768, "bytes": 1095338, "isPixel": false, "isGif": false, "badge": "5-1", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "5-1. 실전 전투 스킬 & 역할 VFX SD"], "viewerHref": ""}, {"id": "p5-sd-05-2-cute-bounce-sd", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "5-2. 활기찬 귀염 표정 & 통통 포즈 SD", "subtitle": "Expressive Cute Faces & Bouncy Poses SD · 약 2.7등신 5번 동일 그림체", "desc": "5번 그림체 100% 유지 · 볼빵빵·눈웃음·윙크·도약 등 생동감 있는 SD 감정표현과 리듬감 — 작은 SD 크기에서도 캐릭터별 성격과 표정 변화가 또렷하게 전달됨", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/05_2_cute_bounce_sd.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_2_cute_bounce_sd.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-05-2-cute-bounce-sd.jpg", "width": 1376, "height": 768, "bytes": 1101800, "isPixel": false, "isGif": false, "badge": "5-2", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "5-2. 활기찬 귀염 표정 & 통통 포즈 SD"], "viewerHref": ""}, {"id": "p5-sd-05-3-night-raid-rim-sd", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "5-3. 야간 레이드 성소 & 별빛 림라이트 SD", "subtitle": "Night Raid Sanctuary & Starlight Rim-Light SD · 약 2.7등신 5번 동일 그림체", "desc": "5번 그림체 100% 유지 · 깊은 밤 전장 + 선명한 별빛 림라이트·전투 경계 자세 — 어두운 석상·성소 배경과 붉은 보스 장판 위에서 밝은 별빛 림라이트로 윤곽이 선명히 분리됨", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/05_3_night_raid_rim_sd.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_3_night_raid_rim_sd.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-05-3-night-raid-rim-sd.jpg", "width": 1376, "height": 768, "bytes": 1054893, "isPixel": false, "isGif": false, "badge": "5-3", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "5-3. 야간 레이드 성소 & 별빛 림라이트 SD"], "viewerHref": ""}, {"id": "p5-sd-05-4-daylight-glossy-sd", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "5-4. 주간 햇살 성소 & 글로시 파스텔 셀 SD", "subtitle": "Bright Daylight Sanctuary & Glossy Pastel SD · 약 2.7등신 5번 동일 그림체", "desc": "5번 그림체 100% 유지 · 맑은 낮 대리석 성소 + 따뜻한 햇살 광택·화사한 파스텔 톤 — 밝은 대리석 배경에서도 5인 고유의 색상 대비와 깔끔한 외곽선이 무너지지 않음", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/05_4_daylight_glossy_sd.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_4_daylight_glossy_sd.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-05-4-daylight-glossy-sd.jpg", "width": 1376, "height": 768, "bytes": 1046287, "isPixel": false, "isGif": false, "badge": "5-4", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "5-4. 주간 햇살 성소 & 글로시 파스텔 셀 SD"], "viewerHref": ""}, {"id": "p5-sd-05-5-run-dash-motion-sd", "section": "playable5-2d", "subgroup": "5번 하이엔드 SD 스파인 베리에이션 5종 (5-1 ~ 5-5)", "title": "5-5. 횡스크롤 질주 & 대시 이동 모션 SD", "subtitle": "Side-Scrolling Run & Dash Movement SD · 약 2.7등신 5번 동일 그림체", "desc": "5번 그림체 100% 유지 · 좌→우 돌진·스킵·닌자 대시·전력 질주·부유 이동 실전 검증 — 이동·회피 중에도 5개 역할군의 무기 방향·실루엣·속도감이 깔끔하게 읽힘", "branch": "캐릭터-리소스-제작-2", "sourcePath": "Character-Production/Playable5-2D-Concepts/SD-Variations/05_5_run_dash_motion_sd.jpg", "src": "Character-Production/ConceptArt-Archive/assets/playable5-2d/05_5_run_dash_motion_sd.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/playable5-2d/p5-sd-05-5-run-dash-motion-sd.jpg", "width": 1376, "height": 768, "bytes": 1048423, "isPixel": false, "isGif": false, "badge": "5-5", "tags": ["플레이어블5인", "하이엔드SD", "스파인", "베리에이션", "5-5. 횡스크롤 질주 & 대시 이동 모션 SD"], "viewerHref": ""}, {"id": "sd5-preview", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "서브컬처 말랑 SD 정면 5인 프리뷰 보드", "subtitle": "STYLE 1 · SQUISHY SD FRONT 5 HEROES", "desc": "트릭컬·블루아카 계열 2.0등신 말랑 SD 화풍으로 통일한 5인 영웅 정면 라인업.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Preview-Style1-Front-5Heroes.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/00_preview.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/roster-heroes/sd5-preview.jpg", "width": 1616, "height": 942, "bytes": 755261, "isPixel": false, "isGif": false, "badge": "5인 보드", "tags": ["5인영웅", "말랑SD", "서브컬처", "정면", "프리뷰"], "viewerHref": ""}, {"id": "sd5-style1-front-1-berserker", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "1 · 버서커 (Berserker)", "subtitle": "탱커 · Tank · 사자 갈기 망토 · 태양 벨트 · 흑철 갑주", "desc": "호탕한 미소 · 2.0등신 탱커 말랑 SD", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Style1-Front-1-Berserker.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-1-Berserker.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-1-Berserker.png", "width": 285, "height": 507, "bytes": 229170, "isPixel": false, "isGif": false, "badge": "탱커", "tags": ["5인영웅", "말랑SD", "서브컬처", "1 · 버서커 (Berserker)", "탱커 · Tank"], "viewerHref": ""}, {"id": "sd5-style1-front-2-nightblade", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "2 · 나이트블레이드", "subtitle": "근거리 딜러 · Melee · 오버사이즈 후드 · 초승달 브로치 · 은발", "desc": "새침한 자수정 눈빛 · 자정 암살자 SD", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Style1-Front-2-Nightblade.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-2-Nightblade.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-2-Nightblade.png", "width": 258, "height": 486, "bytes": 178913, "isPixel": false, "isGif": false, "badge": "근거리 딜러", "tags": ["5인영웅", "말랑SD", "서브컬처", "2 · 나이트블레이드", "근거리 딜러 · Melee"], "viewerHref": ""}, {"id": "sd5-style1-front-3-gunslinger", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "3 · 건슬링어", "subtitle": "원거리 물리 · Ranged · 루비 깃털 삼각모 · 백금발 · 은장 부츠", "desc": "장난기 있는 하늘색 눈 · 퇴마 사수 SD", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Style1-Front-3-Gunslinger.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-3-Gunslinger.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-3-Gunslinger.png", "width": 255, "height": 517, "bytes": 196160, "isPixel": false, "isGif": false, "badge": "원거리 물리", "tags": ["5인영웅", "말랑SD", "서브컬처", "3 · 건슬링어", "원거리 물리 · Ranged"], "viewerHref": ""}, {"id": "sd5-style1-front-4-astromancer", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "4 · 아스트로맨서", "subtitle": "원거리 마법 · Caster · 초승달·별 마녀모자 · 성좌 케이프 · 원피스", "desc": "1안 기준 캐릭터 정면(S) 버전", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Style1-Front-4-Astromancer.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-4-Astromancer.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-4-Astromancer.png", "width": 332, "height": 528, "bytes": 253765, "isPixel": false, "isGif": false, "badge": "원거리 마법", "tags": ["5인영웅", "말랑SD", "서브컬처", "4 · 아스트로맨서", "원거리 마법 · Caster"], "viewerHref": ""}, {"id": "sd5-style1-front-5-sylvanoracle", "section": "roster-heroes", "subgroup": "서브컬처 말랑 SD 정면 5인 (2.0등신 Spine 2D)", "title": "5 · 실반 오라클", "subtitle": "힐러 · Healer · 벚꽃·잎사귀 화관 · 땋은 머리 · 숲 케이프", "desc": "포근한 에메랄드 눈 · 세계수 치유사 SD", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Style1-SD-Front5/Style1-Front-5-SylvanOracle.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-5-SylvanOracle.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/sd-front5/Style1-Front-5-SylvanOracle.png", "width": 236, "height": 463, "bytes": 205600, "isPixel": false, "isGif": false, "badge": "힐러", "tags": ["5인영웅", "말랑SD", "서브컬처", "5 · 실반 오라클", "힐러 · Healer"], "viewerHref": ""}, {"id": "px5-preview", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "세피리아풍 도트 영웅 5인 프리뷰 보드", "subtitle": "SEPHIRIA 2-E STYLE PIXEL · 5 HEROES", "desc": "아이리스 세피리아 2-E 도트 규격에 맞춘 버서커·나이트블레이드·건슬링거·아스트로맨서·실반오라클 5인 도트 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Preview-Astella-Roster-5Heroes.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/00_preview.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/00_preview.png", "width": 1422, "height": 910, "bytes": 125340, "isPixel": true, "isGif": false, "badge": "도트 보드", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "프리뷰"], "viewerHref": ""}, {"id": "px5-hero-1-berserker", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "1 · 버서커 (Berserker)", "subtitle": "탱커 · Tank · 붉은 사자 갈기 망토 · 철갑 · 대검", "desc": "정오의 열기 · 압도적 상체 실루엣", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Hero-1-Berserker-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-1-Berserker-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-1-Berserker-1x.png", "width": 47, "height": 92, "bytes": 5514, "isPixel": true, "isGif": false, "badge": "1× 도트", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "1 · 버서커 (Berserker)", "탱커 · Tank"], "viewerHref": ""}, {"id": "px5-hero-2-nightblade", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "2 · 나이트블레이드", "subtitle": "근거리 딜러 · Melee · 자정 후드 · 초승달 브로치 · 은발", "desc": "그림자 암살 · 자수정 눈빛 포인트", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Hero-2-Nightblade-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-2-Nightblade-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-2-Nightblade-1x.png", "width": 41, "height": 87, "bytes": 3631, "isPixel": true, "isGif": false, "badge": "1× 도트", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "2 · 나이트블레이드", "근거리 딜러 · Melee"], "viewerHref": ""}, {"id": "px5-hero-3-gunslinger", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "3 · 건슬링어", "subtitle": "원거리 물리 · Ranged · 붉은 깃털 중절모 · 은단추 코트", "desc": "유성 은탄 · 날렵한 퇴마 사수 컨셉", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Hero-3-Gunslinger-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-3-Gunslinger-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-3-Gunslinger-1x.png", "width": 42, "height": 90, "bytes": 4443, "isPixel": true, "isGif": false, "badge": "1× 도트", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "3 · 건슬링어", "원거리 물리 · Ranged"], "viewerHref": ""}, {"id": "px5-hero-4-astromancer", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "4 · 아스트로맨서", "subtitle": "원거리 마법 · Caster · 초승달·별 마녀모자 · 성좌 케이프", "desc": "천체 공전 · 별빛 금장 로브 포인트", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Hero-4-Astromancer-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-4-Astromancer-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-4-Astromancer-1x.png", "width": 52, "height": 96, "bytes": 5714, "isPixel": true, "isGif": false, "badge": "1× 도트", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "4 · 아스트로맨서", "원거리 마법 · Caster"], "viewerHref": ""}, {"id": "px5-hero-5-sylvanoracle", "section": "roster-heroes", "subgroup": "세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)", "title": "5 · 실반 오라클", "subtitle": "힐러 · Healer · 꽃잎 화관 · 땋은 머리 · 숲 케이프", "desc": "봄의 세계수 · 화사한 자연 치유사", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Roster-Concepts-5Heroes/Hero-5-SylvanOracle-1x.png", "src": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-5-SylvanOracle-1x.png", "thumb": "Character-Production/ConceptArt-Archive/assets/roster-heroes/pixel-5heroes/Hero-5-SylvanOracle-1x.png", "width": 38, "height": 83, "bytes": 4893, "isPixel": true, "isGif": false, "badge": "1× 도트", "tags": ["5인영웅", "도트", "픽셀", "세피리아", "5 · 실반 오라클", "힐러 · Healer"], "viewerHref": ""}, {"id": "seph-eq-4dir", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "세피리아 12인 무기 장착 4방향 전체 시트", "subtitle": "SEPHIRIA TINY · EQUIPPED 4-DIR ALL 12", "desc": "헤어·뒷머리·의상 퀄리티 5 및 분리형 무기 12세트가 적용된 최신 통합 4방향 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-4Dir.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-4Dir.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-4Dir.png", "width": 1120, "height": 794, "bytes": 73887, "isPixel": true, "isGif": false, "badge": "최신 통합", "tags": ["세피리아", "도트", "12캐릭터", "최신", "최신 통합"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-eq-walk", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "세피리아 12인 무기 장착 걷기 라이브 (GIF)", "subtitle": "SEPHIRIA TINY · EQUIPPED WALK LIVE", "desc": "12캐릭터가 각자 전용 무기를 장착한 채 대각 4방향으로 걷는 라이브 프리뷰.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-Walk.gif", "src": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-Walk.gif", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Equipped-Walk.gif", "width": 718, "height": 646, "bytes": 92694, "isPixel": true, "isGif": true, "badge": "LIVE GIF", "tags": ["세피리아", "도트", "12캐릭터", "최신", "LIVE GIF"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-weapons", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "별도 무기 도트 12세트 카탈로그", "subtitle": "SEPHIRIA SEPARATE WEAPONS 12 SETS", "desc": "주무기/보조무기 분리형 24px 네이티브 도트 무기 12종 전체 카탈로그.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Weapons-Catalog.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Weapons-Catalog.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Weapons/Preview-Sephiria12-Weapons-Catalog.png", "width": 1128, "height": 800, "bytes": 69809, "isPixel": true, "isGif": false, "badge": "무기 12종", "tags": ["세피리아", "도트", "12캐릭터", "최신", "무기 12종"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-diorama", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "세피리아 12인 마을 디오라마 (GIF)", "subtitle": "VILLAGE DIORAMA LIVE", "desc": "인게임 배경 스케일과 시인성을 확인하는 12캐릭터 마을 디오라마 애니메이션.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-Village-Diorama.gif", "src": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-Village-Diorama.gif", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-Village-Diorama.gif", "width": 720, "height": 384, "bytes": 42219, "isPixel": true, "isGif": true, "badge": "디오라마", "tags": ["세피리아", "도트", "12캐릭터", "최신", "디오라마"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-all4dir", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "세피리아 12인 본체 4방향 시트 (무기 미장착)", "subtitle": "BODY ONLY 4-DIR SHEET", "desc": "무기 소켓 분리형 본체 12인의 대각 4방향 전체 비교 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-All4Dir-Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-All4Dir-Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Preview-Sephiria12-All4Dir-Sheet.png", "width": 1116, "height": 930, "bytes": 79106, "isPixel": true, "isGif": false, "badge": "본체 시트", "tags": ["세피리아", "도트", "12캐릭터", "최신", "본체 시트"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-skills-17", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "01 수호기사 9키 스킬 17종 애니메이션 시트", "subtitle": "01 GUARDIAN · 17 SKILL ANIMATIONS", "desc": "기본 3타·방패 강타·수호 결계·궁극기 등 9키 전투 액션 17종 스프라이트 프리뷰.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-All17.png", "src": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-All17.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-All17.png", "width": 1690, "height": 1964, "bytes": 222040, "isPixel": true, "isGif": false, "badge": "스킬 17종", "tags": ["세피리아", "도트", "12캐릭터", "최신", "스킬 17종"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/index.html"}, {"id": "seph-skills-4dir", "section": "sephiria-12", "subgroup": "전체 시트 · 무기 · 스킬 · 디오라마", "title": "01 수호기사 스킬 4방향 비교 시트", "subtitle": "01 GUARDIAN · SKILLS 4-DIR", "desc": "수호기사 대표 스킬들의 대각 4방향 연출 정렬 비교 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-4Dir.png", "src": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-4Dir.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/Preview-Guardian-Skills-4Dir.png", "width": 1462, "height": 1516, "bytes": 125802, "isPixel": true, "isGif": false, "badge": "4방향 스킬", "tags": ["세피리아", "도트", "12캐릭터", "최신", "4방향 스킬"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/index.html"}, {"id": "seph-exp-styles", "section": "sephiria-12", "subgroup": "세피리아 퀄리티 진화 실험 비교 (4종)", "title": "세피리아 5스타일 컨셉 진화 비교", "subtitle": "CONCEPT 5 STYLES", "desc": "헤어 실루엣·눈 표정·의상 문장·스탠스 모션·종합 밸런스 5개 제안 비교 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/Preview-5Concepts-Comparison.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/Preview-5Concepts-Comparison.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/Preview-5Concepts-Comparison.png", "width": 1236, "height": 1302, "bytes": 140881, "isPixel": true, "isGif": false, "badge": "5단계 비교", "tags": ["세피리아", "도트", "퀄리티비교", "12캐릭터"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/index.html"}, {"id": "seph-exp-hair", "section": "sephiria-12", "subgroup": "세피리아 퀄리티 진화 실험 비교 (4종)", "title": "앞머리 렌더링 5단계 퀄리티 비교", "subtitle": "HAIR 5 QUALITIES (FRONT)", "desc": "클린 3톤부터 마스터 풀 디테일(5단계)까지 앞머리 렌더링 밀도 비교.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/Preview-5HairQualities-Comparison.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/Preview-5HairQualities-Comparison.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/Preview-5HairQualities-Comparison.png", "width": 1280, "height": 1374, "bytes": 161583, "isPixel": true, "isGif": false, "badge": "5단계 비교", "tags": ["세피리아", "도트", "퀄리티비교", "12캐릭터"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/index.html"}, {"id": "seph-exp-backhair", "section": "sephiria-12", "subgroup": "세피리아 퀄리티 진화 실험 비교 (4종)", "title": "뒷머리 렌더링 5단계 퀄리티 비교", "subtitle": "BACK-HAIR 5 QUALITIES", "desc": "실루엣 고정 상태에서 3D 볼륨·엔젤링·파스텔 그라데이션·실크 웨이브 5단계 비교.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/Preview-5BackHairQualities-Comparison.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/Preview-5BackHairQualities-Comparison.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/Preview-5BackHairQualities-Comparison.png", "width": 1170, "height": 1326, "bytes": 137087, "isPixel": true, "isGif": false, "badge": "5단계 비교", "tags": ["세피리아", "도트", "퀄리티비교", "12캐릭터"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/index.html"}, {"id": "seph-exp-outfit", "section": "sephiria-12", "subgroup": "세피리아 퀄리티 진화 실험 비교 (4종)", "title": "의상 렌더링 5단계 퀄리티 비교", "subtitle": "OUTFIT 5 QUALITIES", "desc": "원단 볼륨·칼라 주름·금속 문장·프릴 커프스·마스터 코스튬 5단계 비교.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/Preview-5OutfitQualities-Comparison.png", "src": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/Preview-5OutfitQualities-Comparison.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/Preview-5OutfitQualities-Comparison.png", "width": 1280, "height": 1374, "bytes": 176378, "isPixel": true, "isGif": false, "badge": "5단계 비교", "tags": ["세피리아", "도트", "퀄리티비교", "12캐릭터"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/index.html"}, {"id": "seph-char-01_guardian", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "01 · 수호기사 (세피리아 4방향)", "subtitle": "GUARDIAN KNIGHT · Native 24px 4-Dir Sheet", "desc": "은발과 푸른 눈의 기사. 방패를 몸 앞에 내밀고 검끝을 바깥쪽으로 낮춘 경계 자세. 흰 갑옷과 남색 드레스에 기사단 문장.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Native-24px/01_guardian_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Native-24px/01_guardian_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Native-24px/01_guardian_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1186, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "수호기사", "guardian knight"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-02_lance_knight", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "02 · 랜스 창기사 (세피리아 4방향)", "subtitle": "LANCE KNIGHT · Native 24px 4-Dir Sheet", "desc": "금발 단발의 창기사. 원뿔형 중창을 곧게 세우고 대형 방패의 아래끝을 땅에 받친 안정적인 수비 태세.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/02_lance_knight/Native-24px/02_lance_knight_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/02_lance_knight/Native-24px/02_lance_knight_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/02_lance_knight/Native-24px/02_lance_knight_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1115, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "랜스 창기사", "lance knight"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-03_hammer_knight", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "03 · 성전 망치 기사 (세피리아 4방향)", "subtitle": "HAMMER KNIGHT · Native 24px 4-Dir Sheet", "desc": "여린 체격에 흰색과 남색 중갑을 입은 기사. 조금 겁먹은 표정으로 커다란 워해머를 몸 가까이 붙든 모습.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/03_hammer_knight/Native-24px/03_hammer_knight_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/03_hammer_knight/Native-24px/03_hammer_knight_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/03_hammer_knight/Native-24px/03_hammer_knight_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1160, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "성전 망치 기사", "hammer knight"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-04_chronomancer", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "04 · 시간술사 (세피리아 4방향)", "subtitle": "TIME MAGE · Native 24px 4-Dir Sheet", "desc": "연보라색 머리의 마법사. 한 손에는 열린 회중시계를 들고, 반대쪽 손 위에는 빛나는 시계판을 띄운다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/04_chronomancer/Native-24px/04_chronomancer_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/04_chronomancer/Native-24px/04_chronomancer_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/04_chronomancer/Native-24px/04_chronomancer_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 932, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "시간술사", "time mage"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-05_bard", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "05 · 음유시인 (세피리아 4방향)", "subtitle": "BARD · Native 24px 4-Dir Sheet", "desc": "꽃으로 꾸민 분홍색 단발의 연주자. 꽃 장식 하프를 몸 옆에 안고 노래하며 현을 튕긴다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/05_bard/Native-24px/05_bard_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/05_bard/Native-24px/05_bard_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/05_bard/Native-24px/05_bard_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1103, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "음유시인", "bard"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-06_alchemist", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "06 · 연금술사 (세피리아 4방향)", "subtitle": "ALCHEMIST · Native 24px 4-Dir Sheet", "desc": "짙은 올리브색 머리에 고글을 올린 약제사. 가죽 가방에 약병을 꽂고 두 손으로 호박빛 약제를 젓는다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/06_alchemist/Native-24px/06_alchemist_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/06_alchemist/Native-24px/06_alchemist_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/06_alchemist/Native-24px/06_alchemist_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1141, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "연금술사", "alchemist"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-07_dual_blade", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "07 · 쌍검 암살자 (세피리아 4방향)", "subtitle": "DUAL BLADE ASSASSIN · Native 24px 4-Dir Sheet", "desc": "긴 은발과 보라색 눈, 검은색과 자주색의 나비 장식이 특징. 쌍검을 몸 양옆으로 낮게 쥔다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/07_dual_blade/Native-24px/07_dual_blade_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/07_dual_blade/Native-24px/07_dual_blade_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/07_dual_blade/Native-24px/07_dual_blade_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1147, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "쌍검 암살자", "dual blade assassin"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-08_dragon_lancer", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "08 · 용창사 (세피리아 4방향)", "subtitle": "DRAGON LANCER · Native 24px 4-Dir Sheet", "desc": "긴 남보라색 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/08_dragon_lancer/Native-24px/08_dragon_lancer_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/08_dragon_lancer/Native-24px/08_dragon_lancer_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/08_dragon_lancer/Native-24px/08_dragon_lancer_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1212, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "용창사", "dragon lancer"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-09_forest_archer", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "09 · 숲의 궁수 (세피리아 4방향)", "subtitle": "FOREST ARCHER · Native 24px 4-Dir Sheet", "desc": "깃털 모자를 쓴 금발 궁수. 초록색 망토와 갈색 가죽 장비를 걸치고 활을 가로로 잡고 화살을 낮춘다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/09_forest_archer/Native-24px/09_forest_archer_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/09_forest_archer/Native-24px/09_forest_archer_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/09_forest_archer/Native-24px/09_forest_archer_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1117, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "숲의 궁수", "forest archer"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-10_machinist", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "10 · 기공사 (세피리아 4방향)", "subtitle": "MACHINIST · Native 24px 4-Dir Sheet", "desc": "은빛 단발에 고글을 올린 마도 기계 기술자. 붉고 검은 제복을 입고 장식 총을 들어 올린다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/10_machinist/Native-24px/10_machinist_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/10_machinist/Native-24px/10_machinist_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/10_machinist/Native-24px/10_machinist_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1185, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "기공사", "machinist"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-11_nebula_mage", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "11 · 성운술사 (세피리아 4방향)", "subtitle": "NEBULA MAGE · Native 24px 4-Dir Sheet", "desc": "짙은 보라색 긴 머리의 별 마법사. 금빛 천구의 안에 빛나는 구체를 띄우고 별의 궤도를 짚는다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/11_nebula_mage/Native-24px/11_nebula_mage_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/11_nebula_mage/Native-24px/11_nebula_mage_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/11_nebula_mage/Native-24px/11_nebula_mage_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1196, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "성운술사", "nebula mage"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "seph-char-12_causality_mage", "section": "sephiria-12", "subgroup": "12캐릭터 개별 4방향 네이티브 도트", "title": "12 · 인과술사 (세피리아 4방향)", "subtitle": "CAUSALITY MAGE · Native 24px 4-Dir Sheet", "desc": "은보라색 긴 머리의 마법사. 마도 장갑으로 서로 다른 높이의 시간 고리를 다루며 등 뒤에 큰 금빛 고리가 떠 있다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-Sephiria-Tiny/12_causality_mage/Native-24px/12_causality_mage_4Dir_Sheet.png", "src": "Character-Production/Playable12-Sephiria-Tiny/12_causality_mage/Native-24px/12_causality_mage_4Dir_Sheet.png", "thumb": "Character-Production/Playable12-Sephiria-Tiny/12_causality_mage/Native-24px/12_causality_mage_4Dir_Sheet.png", "width": 96, "height": 24, "bytes": 1247, "isPixel": true, "isGif": false, "badge": "24px 도트", "tags": ["세피리아", "도트", "12캐릭터", "인과술사", "causality mage"], "viewerHref": "Character-Production/Playable12-Sephiria-Tiny/index.html"}, {"id": "px16-all4dir", "section": "pixel16-12", "subgroup": "16비트 도트 전체 시트 & 라이브 애니메이션", "title": "플레이어블 12인 클래식 16비트 4방향 시트", "subtitle": "PLAYABLE 12 · 16-BIT 80PX 4-DIR", "desc": "80×80px 무손실 16비트 도트 화풍으로 제작한 플레이어블 12캐릭터 4방향(남·동·북·서) 통합 시트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-All4Dir-Sheet.png", "src": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-All4Dir-Sheet.png", "thumb": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-All4Dir-Sheet.png", "width": 1864, "height": 1344, "bytes": 349105, "isPixel": true, "isGif": false, "badge": "12인 시트", "tags": ["16비트", "도트", "12캐릭터", "80px", "12인 시트"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-idle-gif", "section": "pixel16-12", "subgroup": "16비트 도트 전체 시트 & 라이브 애니메이션", "title": "플레이어블 12인 16비트 대기(Idle) 라이브 (GIF)", "subtitle": "PLAYABLE 12 · IDLE 6F LIVE", "desc": "12캐릭터 전체의 6프레임 대기 모션을 한 화면에서 확인하는 라이브 GIF.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Idle-Live.gif", "src": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Idle-Live.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Idle-Live.gif", "width": 986, "height": 844, "bytes": 301271, "isPixel": true, "isGif": true, "badge": "IDLE GIF", "tags": ["16비트", "도트", "12캐릭터", "80px", "IDLE GIF"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-walk-gif", "section": "pixel16-12", "subgroup": "16비트 도트 전체 시트 & 라이브 애니메이션", "title": "플레이어블 12인 16비트 걷기(Walk) 라이브 (GIF)", "subtitle": "PLAYABLE 12 · WALK 6F LIVE", "desc": "12캐릭터 전체의 6프레임 걷기 사이클을 한 화면에서 확인하는 라이브 GIF.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Walk-Live.gif", "src": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Walk-Live.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/Preview-Playable12-Walk-Live.gif", "width": 986, "height": 844, "bytes": 343392, "isPixel": true, "isGif": true, "badge": "WALK GIF", "tags": ["16비트", "도트", "12캐릭터", "80px", "WALK GIF"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-aegis-fb", "section": "pixel16-12", "subgroup": "16비트 도트 전체 시트 & 라이브 애니메이션", "title": "이지스 16비트 도트 앞/뒤 & 전장 AoE 시인성 QA", "subtitle": "AEGIS 16-BIT · FRONT/BACK QA", "desc": "이지스 80×80px 앞/뒤 5배 쇼케이스, 픽셀 정렬선, 인게임 1×/2×/3× 및 붉은 장판 AoE 테스트.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Aegis-16Bit-Pixel/Preview-Aegis-16Bit-FrontBack.png", "src": "Character-Production/Aegis-16Bit-Pixel/Preview-Aegis-16Bit-FrontBack.png", "thumb": "Character-Production/Aegis-16Bit-Pixel/Preview-Aegis-16Bit-FrontBack.png", "width": 1680, "height": 1080, "bytes": 213317, "isPixel": true, "isGif": false, "badge": "이지스 QA", "tags": ["16비트", "도트", "12캐릭터", "80px", "이지스 QA"], "viewerHref": "Character-Production/Aegis-16Bit-Pixel/index.html"}, {"id": "px16-char-01_guardian", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "01 · 수호기사 (16비트 대기 모션)", "subtitle": "GUARDIAN KNIGHT · 80px 6F Idle GIF", "desc": "은발과 푸른 눈의 기사. 방패를 몸 앞에 내밀고 검끝을 바깥쪽으로 낮춘 경계 자세. 흰 갑옷과 남색 드레스에 기사단 문장.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/01_guardian/Idle-Style3-6F/01_guardian_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 55706, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "수호기사", "guardian knight"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-02_lance_knight", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "02 · 랜스 창기사 (16비트 대기 모션)", "subtitle": "LANCE KNIGHT · 80px 6F Idle GIF", "desc": "금발 단발의 창기사. 원뿔형 중창을 곧게 세우고 대형 방패의 아래끝을 땅에 받친 안정적인 수비 태세.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/02_lance_knight/Idle-Style3-6F/02_lance_knight_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 57516, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "랜스 창기사", "lance knight"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-03_hammer_knight", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "03 · 성전 망치 기사 (16비트 대기 모션)", "subtitle": "HAMMER KNIGHT · 80px 6F Idle GIF", "desc": "여린 체격에 흰색과 남색 중갑을 입은 기사. 조금 겁먹은 표정으로 커다란 워해머를 몸 가까이 붙든 모습.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/03_hammer_knight/Idle-Style3-6F/03_hammer_knight_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 57725, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "성전 망치 기사", "hammer knight"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-04_chronomancer", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "04 · 시간술사 (16비트 대기 모션)", "subtitle": "TIME MAGE · 80px 6F Idle GIF", "desc": "연보라색 머리의 마법사. 한 손에는 열린 회중시계를 들고, 반대쪽 손 위에는 빛나는 시계판을 띄운다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/04_chronomancer/Idle-Style3-6F/04_chronomancer_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 45364, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "시간술사", "time mage"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-05_bard", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "05 · 음유시인 (16비트 대기 모션)", "subtitle": "BARD · 80px 6F Idle GIF", "desc": "꽃으로 꾸민 분홍색 단발의 연주자. 꽃 장식 하프를 몸 옆에 안고 노래하며 현을 튕긴다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/05_bard/Idle-Style3-6F/05_bard_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 53952, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "음유시인", "bard"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-06_alchemist", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "06 · 연금술사 (16비트 대기 모션)", "subtitle": "ALCHEMIST · 80px 6F Idle GIF", "desc": "짙은 올리브색 머리에 고글을 올린 약제사. 가죽 가방에 약병을 꽂고 두 손으로 호박빛 약제를 젓는다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/06_alchemist/Idle-Style3-6F/06_alchemist_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 47607, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "연금술사", "alchemist"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-07_dual_blade", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "07 · 쌍검 암살자 (16비트 대기 모션)", "subtitle": "DUAL BLADE ASSASSIN · 80px 6F Idle GIF", "desc": "긴 은발과 보라색 눈, 검은색과 자주색의 나비 장식이 특징. 쌍검을 몸 양옆으로 낮게 쥔다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/07_dual_blade/Idle-Style3-6F/07_dual_blade_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 58139, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "쌍검 암살자", "dual blade assassin"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-08_dragon_lancer", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "08 · 용창사 (16비트 대기 모션)", "subtitle": "DRAGON LANCER · 80px 6F Idle GIF", "desc": "긴 남보라색 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 68045, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "용창사", "dragon lancer"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-09_forest_archer", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "09 · 숲의 궁수 (16비트 대기 모션)", "subtitle": "FOREST ARCHER · 80px 6F Idle GIF", "desc": "깃털 모자를 쓴 금발 궁수. 초록색 망토와 갈색 가죽 장비를 걸치고 활을 가로로 잡고 화살을 낮춘다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/09_forest_archer/Idle-Style3-6F/09_forest_archer_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 60540, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "숲의 궁수", "forest archer"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-10_machinist", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "10 · 기공사 (16비트 대기 모션)", "subtitle": "MACHINIST · 80px 6F Idle GIF", "desc": "은빛 단발에 고글을 올린 마도 기계 기술자. 붉고 검은 제복을 입고 장식 총을 들어 올린다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/10_machinist/Idle-Style3-6F/10_machinist_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 54178, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "기공사", "machinist"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-11_nebula_mage", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "11 · 성운술사 (16비트 대기 모션)", "subtitle": "NEBULA MAGE · 80px 6F Idle GIF", "desc": "짙은 보라색 긴 머리의 별 마법사. 금빛 천구의 안에 빛나는 구체를 띄우고 별의 궤도를 짚는다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/11_nebula_mage/Idle-Style3-6F/11_nebula_mage_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 68469, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "성운술사", "nebula mage"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "px16-char-12_causality_mage", "section": "pixel16-12", "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)", "title": "12 · 인과술사 (16비트 대기 모션)", "subtitle": "CAUSALITY MAGE · 80px 6F Idle GIF", "desc": "은보라색 긴 머리의 마법사. 마도 장갑으로 서로 다른 높이의 시간 고리를 다루며 등 뒤에 큰 금빛 고리가 떠 있다.", "branch": "Character-resource (현재)", "sourcePath": "Character-Production/Playable12-16Bit-Pixel/12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif", "src": "Character-Production/Playable12-16Bit-Pixel/12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif", "thumb": "Character-Production/Playable12-16Bit-Pixel/12_causality_mage/Idle-Style3-6F/12_causality_mage_Idle_Style3_2x.gif", "width": 640, "height": 176, "bytes": 74962, "isPixel": true, "isGif": true, "badge": "16비트 GIF", "tags": ["16비트", "도트", "12캐릭터", "GIF", "인과술사", "causality mage"], "viewerHref": "Character-Production/Playable12-16Bit-Pixel/index.html"}, {"id": "iris-ref", "section": "iris-styles", "subgroup": "기준 원화 & 종합 컬렉션", "title": "아이리스(Iris) 기준 원화 레퍼런스", "subtitle": "IRIS CONCEPT USER REFERENCE", "desc": "아이리스 2D 스타일·픽셀·턴어라운드 작업의 기준이 된 공식 레퍼런스 원화.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Reference/Iris_Concept_UserReference.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/00_reference.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-ref.webp", "width": 1024, "height": 1536, "bytes": 2036896, "isPixel": false, "isGif": false, "badge": "기준 원화", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "기준 원화 & 종합 컬렉션", "기준 원화"], "viewerHref": ""}, {"id": "iris-all-master", "section": "iris-styles", "subgroup": "기준 원화 & 종합 컬렉션", "title": "아이리스 전체 컨셉 마스터 컬렉션", "subtitle": "IRIS ALL CONCEPTS MASTER", "desc": "아이리스로 실험한 주요 화풍·등신·픽셀 컨셉들을 한 장에 모아 비교한 마스터 보드.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/All-Concepts-Collection/Preview-All-Concepts-Master.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/01_all_concepts_master.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-all-master.jpg", "width": 1600, "height": 2126, "bytes": 408594, "isPixel": false, "isGif": false, "badge": "마스터 보드", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "기준 원화 & 종합 컬렉션", "마스터 보드"], "viewerHref": ""}, {"id": "iris-f0-sheet", "section": "iris-styles", "subgroup": "0° 정면 5컨셉 (캐릭터-컨셉아트)", "title": "아이리스 0° 정면 5화풍 시트", "subtitle": "FRONT-VIEW 0° · 5 CONCEPTS SHEET", "desc": "0° 완전 정면 시점의 하이비트 픽셀·바닐라웨어 회화·볼드 잉크·클래식 SD·스파인 모던 셀 5종 비교.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/FrontView-0deg-5Concepts/Preview-Front0deg-5Concepts-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/02_front0deg_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-f0-sheet.jpg", "width": 1684, "height": 514, "bytes": 205600, "isPixel": false, "isGif": false, "badge": "0° 5종 시트", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "0° 정면 5컨셉 (캐릭터-컨셉아트)", "0° 5종 시트"], "viewerHref": ""}, {"id": "iris-f0-arena", "section": "iris-styles", "subgroup": "0° 정면 5컨셉 (캐릭터-컨셉아트)", "title": "아이리스 0° 정면 5화풍 아레나 인게임 테스트", "subtitle": "FRONT-VIEW 0° · ARENA TEST", "desc": "실제 레이드 아레나 배경 위에서 0° 정면 5화풍의 시인성과 스케일을 비교한 테스트 컷.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/FrontView-0deg-5Concepts/Preview-Front0deg-5Concepts-Arena.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/03_front0deg_arena.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-f0-arena.jpg", "width": 1672, "height": 941, "bytes": 491519, "isPixel": false, "isGif": false, "badge": "아레나 테스트", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "0° 정면 5컨셉 (캐릭터-컨셉아트)", "아레나 테스트"], "viewerHref": ""}, {"id": "iris-45-sheet", "section": "iris-styles", "subgroup": "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "title": "아이리스 45° 탑다운 5컨셉 시트", "subtitle": "TRUE 45° TOP-DOWN · 5 CONCEPTS", "desc": "45° 하이앵글 탑다운 시점 기준 HD픽셀·아이소메트릭 ARPG·구아슈 회화·애니메 셀·택티컬 픽셀 5종.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/True-45deg-View-5Concepts/Preview-45deg-5Concepts-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/04_true45_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-45-sheet.jpg", "width": 1734, "height": 522, "bytes": 207763, "isPixel": false, "isGif": false, "badge": "45° 5종", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "45° 5종"], "viewerHref": ""}, {"id": "iris-ing5-sheet", "section": "iris-styles", "subgroup": "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "title": "아이리스 인게임 5스타일 비교 시트", "subtitle": "INGAME CONCEPTS · 5 STYLES", "desc": "핸드페인팅 판타지·크리스프 액션 셀·HD 픽셀·스토리북 구아슈·스파인 모듈러 플랫 5화풍 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/Ingame-Concepts-5Styles/Preview-5Styles-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/05_ingame5_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-ing5-sheet.jpg", "width": 2560, "height": 660, "bytes": 327714, "isPixel": false, "isGif": false, "badge": "인게임 5종", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "인게임 5종"], "viewerHref": ""}, {"id": "iris-softcel-sheet", "section": "iris-styles", "subgroup": "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "title": "아이리스 스타라이트 소프트 셀 5컨셉", "subtitle": "STARLIGHT SOFT CEL · 5 CONCEPTS", "desc": "벨벳 파스텔 SD·치비 스타라이트 셀·아레나 팝 액션·클린 리그 모던·에어리 일러스트 파스텔 5종.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/StyleConcepts-StarlightSoftCel/Preview-StarlightSoftCel-5Concepts-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/06_starlight_softcel_sheet.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-softcel-sheet.jpg", "width": 2720, "height": 792, "bytes": 498124, "isPixel": false, "isGif": false, "badge": "소프트셀 5종", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)", "소프트셀 5종"], "viewerHref": ""}, {"id": "iris-q45-render", "section": "iris-styles", "subgroup": "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)", "title": "아이리스 45° 쿼터뷰 렌더 스타일 5종 시트", "subtitle": "QUARTER-45 RENDER 5 STYLES", "desc": "3D 리그 기반으로 추출한 애니메 셀·16비트 픽셀·수채화·망가 스크린톤·플랫 벡터 5종 비교.", "branch": "캐릭터-애니메이션-시트-제작", "sourcePath": "Character-Production/Eris/2D-Styles/2026-11-23-quarter45-render-styles/contact-sheet.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/07_quarter45_render_sheet.png", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-q45-render.webp", "width": 2825, "height": 700, "bytes": 789349, "isPixel": false, "isGif": false, "badge": "렌더 5종", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)", "렌더 5종"], "viewerHref": ""}, {"id": "iris-q45-pixel", "section": "iris-styles", "subgroup": "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)", "title": "아이리스 45° 쿼터뷰 수작업 픽셀 5종 시트", "subtitle": "QUARTER-45 HAND-BUILT PIXEL 5 STYLES", "desc": "클래식 MMO·HD 디테일·타이니 SD·파스텔 라인리스·레트로 디더 5종 쿼터뷰 도트 시트.", "branch": "캐릭터-애니메이션-시트-제작", "sourcePath": "Character-Production/Eris/2D-Styles/2026-11-23-pixel-quarter45/sheet.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/08_quarter45_pixel_sheet.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-styles/08_quarter45_pixel_sheet.png", "width": 1546, "height": 498, "bytes": 22899, "isPixel": true, "isGif": false, "badge": "쿼터 픽셀 5종", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)", "쿼터 픽셀 5종"], "viewerHref": ""}, {"id": "iris-8dir-eye", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 아이레벨(0°) 8방향 시트", "subtitle": "EYE-LEVEL 8-DIRECTION SHEET", "desc": "수평 0° 카메라 시점의 8방향(S/SW/W/NW/N/NE/E/SE) 턴어라운드 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/EyeLevel-8Dir-FrontView/Preview-EyeLevel-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/10_eyelevel_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-eye.jpg", "width": 1430, "height": 914, "bytes": 247984, "isPixel": false, "isGif": false, "badge": "8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "8방향"], "viewerHref": ""}, {"id": "iris-8dir-hdpx", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 HD 픽셀아트 45° 8방향 시트", "subtitle": "HD PIXEL ART 45° · 8-DIR", "desc": "45° 하이앵글 HD 픽셀아트 화풍의 8방향 전체 턴어라운드 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/HD-Pixel-Art-8Dir-45deg/Preview-HDPixel-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/11_hdpixel_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-hdpx.jpg", "width": 1590, "height": 922, "bytes": 248804, "isPixel": false, "isGif": false, "badge": "HD픽셀 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "HD픽셀 8방향"], "viewerHref": ""}, {"id": "iris-8dir-iso", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 아이소메트릭 ARPG 45° 8방향 시트", "subtitle": "ISOMETRIC ARPG 45° · 8-DIR", "desc": "4등신 아이소메트릭 ARPG 스타일 8방향 턴어라운드 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/Isometric-ARPG-8Dir-45deg/Preview-IsoARPG-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/12_isoarpg_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-iso.jpg", "width": 1430, "height": 914, "bytes": 278086, "isPixel": false, "isGif": false, "badge": "ARPG 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "ARPG 8방향"], "viewerHref": ""}, {"id": "iris-8dir-hp", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 핸드페인팅 판타지 45° 8방향 시트", "subtitle": "HANDPAINTED FANTASY 45° · 8-DIR", "desc": "회화풍 핸드페인팅 판타지 스타일의 8방향 턴어라운드 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/Handpainted-Fantasy-8Dir-45deg/Preview-Handpainted-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/13_handpainted_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-hp.jpg", "width": 1590, "height": 922, "bytes": 178066, "isPixel": false, "isGif": false, "badge": "회화 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "회화 8방향"], "viewerHref": ""}, {"id": "iris-8dir-gouache", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 스토리북 구아슈 45° 8방향 시트", "subtitle": "STORYBOOK GOUACHE 45° · 8-DIR", "desc": "따뜻한 동화책 구아슈 질감으로 제작한 8방향 턴어라운드 시트.", "branch": "캐릭터-컨셉아트", "sourcePath": "Character-Production/Eris/2D-Styles/Storybook-Gouache-8Dir-45deg/Preview-Gouache-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/14_gouache_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-gouache.jpg", "width": 2048, "height": 1272, "bytes": 507234, "isPixel": false, "isGif": false, "badge": "구아슈 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "구아슈 8방향"], "viewerHref": ""}, {"id": "iris-8dir-arenapop", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 아레나 팝 액션 8방향 시트", "subtitle": "CONCEPT 03 ARENA POP · 8-DIR", "desc": "전장 팝 컬러와 명쾌한 실루엣 중심의 아레나 팝 8방향 턴어라운드.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Concept03-ArenaPop-8Dir/Preview-Concept03-ArenaPop-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/15_arenapop_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-arenapop.jpg", "width": 2164, "height": 1430, "bytes": 611062, "isPixel": false, "isGif": false, "badge": "팝액션 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "팝액션 8방향"], "viewerHref": ""}, {"id": "iris-8dir-cleanrig", "section": "iris-styles", "subgroup": "아이리스 8방향 턴어라운드 시트 (7화풍)", "title": "아이리스 클린 리그 모던 8방향 시트", "subtitle": "CONCEPT 04 CLEAN RIG · 8-DIR", "desc": "2D 리깅/스파인 분할에 최적화된 깔끔한 클린 리그 8방향 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Concept04-CleanRig-8Dir/Preview-Concept04-CleanRig-8Dir-Sheet.jpg", "src": "Character-Production/ConceptArt-Archive/assets/iris-styles/16_cleanrig_8dir.jpg", "thumb": "Character-Production/ConceptArt-Archive/thumbs/iris-styles/iris-8dir-cleanrig.jpg", "width": 2164, "height": 1430, "bytes": 522466, "isPixel": false, "isGif": false, "badge": "클린리그 8방향", "tags": ["아이리스", "Eris", "Iris", "2D컨셉", "아이리스 8방향 턴어라운드 시트 (7화풍)", "클린리그 8방향"], "viewerHref": ""}, {"id": "iris-px-front5", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 정면 픽셀 5컨셉 v2", "subtitle": "PIXEL FRONT 5 CONCEPTS V2", "desc": "정면 시점 기준 다양한 도트 비율과 셰이딩을 비교한 5컨셉 v2 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Front-5Concepts-v2/Preview-Front-5-Concepts-v2.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/01_front5_v2.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/01_front5_v2.png", "width": 1272, "height": 690, "bytes": 89390, "isPixel": true, "isGif": false, "badge": "정면 5종", "tags": ["아이리스", "도트", "픽셀", "세피리아", "정면 5종"], "viewerHref": ""}, {"id": "iris-px-gtcq", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 가테/크퀘 계열 픽셀 5컨셉", "subtitle": "PIXEL GT / CQ 5 CONCEPTS", "desc": "가디언 테일즈·크루세이더 퀘스트 감성의 컴팩트 도트 5컨셉 비교.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-GT-CQ-5Concepts/Preview-GT-CQ-5Concepts.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/02_gt_cq_5.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/02_gt_cq_5.png", "width": 1272, "height": 690, "bytes": 80176, "isPixel": true, "isGif": false, "badge": "GT/CQ 5종", "tags": ["아이리스", "도트", "픽셀", "세피리아", "GT/CQ 5종"], "viewerHref": ""}, {"id": "iris-px-mini5", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 미니 픽셀 5컨셉", "subtitle": "PIXEL MINI 5 CONCEPTS", "desc": "초소형 미니 도트 비율 5종의 얼굴·실루엣 가독성 비교 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Mini-Concepts/Preview-Mini-5-Concepts.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/03_mini5.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/03_mini5.png", "width": 1272, "height": 714, "bytes": 90617, "isPixel": true, "isGif": false, "badge": "미니 5종", "tags": ["아이리스", "도트", "픽셀", "세피리아", "미니 5종"], "viewerHref": ""}, {"id": "iris-px-seph5", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 세피리아풍 픽셀 5컨셉", "subtitle": "PIXEL SEPHIRIA 5 CONCEPTS", "desc": "클래식 닷아이·바운시 미니·마이크로 세피리아·동화 웜·크리스프 로그라이크 5종.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Sephiria-5Concepts/Preview-Sephiria-5Concepts.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/04_sephiria5.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/04_sephiria5.png", "width": 1372, "height": 752, "bytes": 74979, "isPixel": true, "isGif": false, "badge": "세피리아 5종", "tags": ["아이리스", "도트", "픽셀", "세피리아", "세피리아 5종"], "viewerHref": ""}, {"id": "iris-px-seph2f", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 세피리아 2번 계열 심화 5종 (2-A ~ 2-E)", "subtitle": "SEPHIRIA 2 FAMILY 5", "desc": "세피리아 2번 방향을 5가지 세밀한 스타일(2-A~2-E 아케이드 액션)로 발전시킨 비교.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Sephiria-2-Family5/Preview-Sephiria2-Family5.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/05_sephiria2_family5.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/05_sephiria2_family5.png", "width": 1422, "height": 814, "bytes": 97450, "isPixel": true, "isGif": false, "badge": "2계열 5종", "tags": ["아이리스", "도트", "픽셀", "세피리아", "2계열 5종"], "viewerHref": ""}, {"id": "iris-px-seph2e4", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 세피리아 2-E 4방향 턴어라운드", "subtitle": "SEPHIRIA 2-E · 4-DIR TURNAROUND", "desc": "최종 선정된 세피리아 2-E 롱헤어 버전의 남·서·동·북 4방향 턴어라운드 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Sephiria-2E-Turnaround4/Preview-Sephiria2E-Turnaround4.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/06_sephiria2e_4dir.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/06_sephiria2e_4dir.png", "width": 1152, "height": 820, "bytes": 69213, "isPixel": true, "isGif": false, "badge": "2-E 4방향", "tags": ["아이리스", "도트", "픽셀", "세피리아", "2-E 4방향"], "viewerHref": ""}, {"id": "iris-px-seph2espin", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 세피리아 2-E 4방향 회전 (GIF)", "subtitle": "SEPHIRIA 2-E · TURNAROUND SPIN GIF", "desc": "세피리아 2-E 4방향 스프라이트의 실루엣 일관성을 확인하는 회전 애니메이션.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Sephiria-2E-Turnaround4/Iris-Sephiria2E-Turnaround-Spin.gif", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/07_sephiria2e_spin.gif", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/07_sephiria2e_spin.gif", "width": 340, "height": 410, "bytes": 34846, "isPixel": true, "isGif": true, "badge": "회전 GIF", "tags": ["아이리스", "도트", "픽셀", "세피리아", "회전 GIF"], "viewerHref": ""}, {"id": "iris-px-sephsheet", "section": "iris-pixel", "subgroup": "아이리스 픽셀 · 세피리아 진화 히스토리", "title": "아이리스 세피리아 픽셀 모션 시트", "subtitle": "SEPHIRIA PIXEL MOTION SHEET", "desc": "세피리아 스타일 아이리스의 대기/달리기 스프라이트 종합 시트.", "branch": "캐릭터-스프라이트-리소스-메이커", "sourcePath": "Character-Production/Iris/Pixel-Sephiria/Preview-Sephiria-Pixel-Sheet.png", "src": "Character-Production/ConceptArt-Archive/assets/iris-pixel/08_sephiria_sheet.png", "thumb": "Character-Production/ConceptArt-Archive/assets/iris-pixel/08_sephiria_sheet.png", "width": 1428, "height": 1062, "bytes": 113785, "isPixel": true, "isGif": false, "badge": "모션 시트", "tags": ["아이리스", "도트", "픽셀", "세피리아", "모션 시트"], "viewerHref": ""}]};
+
+    const state = {
+      section: "all",
+      query: "",
+      type: "all",
+      branch: "all",
+      stage: "checker",
+      size: "md",
+      filtered: [],
+      lbIndex: -1,
+      lbZoom: "fit",
+      lbPixel: false,
+      lbStage: "checker",
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtBytes(b) {
+      if (b >= 1048576) return (b / 1048576).toFixed(2) + " MB";
+      return Math.max(1, Math.round(b / 1024)) + " KB";
+    }
+
+    function initControls() {
+      // Interactive viewers hub
+      $("#hubGrid").innerHTML = CATALOG.interactiveViewers.map(v => `
+        <a class="hub-card" href="${esc(v.href)}" target="_blank" rel="noopener">
+          <div class="hub-card-top">
+            <strong>${esc(v.title)}</strong>
+            <span class="hub-badge">${esc(v.badge)}</span>
+          </div>
+          <p>${esc(v.desc)}</p>
+        </a>
+      `).join("");
+
+      $("#hubToggle").addEventListener("click", () => {
+        const p = $("#hubPanel");
+        p.classList.toggle("collapsed");
+        $("#hubArrow").textContent = p.classList.contains("collapsed") ? "펼치기 ▼" : "접기 ▲";
+      });
+
+      // Branch dropdown
+      const branches = Array.from(new Set(CATALOG.items.map(i => i.branch)));
+      const bf = $("#branchFilter");
+      branches.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        bf.appendChild(opt);
+      });
+
+      // Section tabs
+      const tabsEl = $("#sectionTabs");
+      const allCounts = CATALOG.items.length;
+      const tabData = [{ id: "all", title: "전체 보기", count: allCounts }].concat(
+        CATALOG.sections.map(s => ({
+          id: s.id,
+          title: s.title,
+          count: CATALOG.items.filter(i => i.section === s.id).length,
+        }))
+      );
+      tabsEl.innerHTML = tabData.map(t => `
+        <button class="tab-btn ${t.id === state.section ? "active" : ""}" data-sec="${esc(t.id)}">
+          <span>${esc(t.title)}</span>
+          <span class="cnt">${t.count}</span>
+        </button>
+      `).join("");
+      tabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        state.section = btn.dataset.sec;
+        $$(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === state.section));
+        renderGallery();
+      });
+
+      // Search
+      const si = $("#searchInput");
+      const sc = $("#searchClear");
+      si.addEventListener("input", () => {
+        state.query = si.value.trim().toLowerCase();
+        sc.style.display = state.query ? "block" : "none";
+        renderGallery();
+      });
+      sc.addEventListener("click", () => {
+        si.value = "";
+        state.query = "";
+        sc.style.display = "none";
+        renderGallery();
+      });
+
+      // Type & Branch filters
+      $("#typeFilter").addEventListener("change", (e) => {
+        state.type = e.target.value;
+        renderGallery();
+      });
+      bf.addEventListener("change", (e) => {
+        state.branch = e.target.value;
+        renderGallery();
+      });
+
+      // Stage buttons
+      $$("[data-stage-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.stage = btn.dataset.stageBtn;
+          document.body.dataset.stage = state.stage;
+          $$("[data-stage-btn]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Card size buttons
+      $$("[data-size-btn]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.size = btn.dataset.sizeBtn;
+          document.body.dataset.size = state.size;
+          $$("[data-size-btn]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Theme toggle
+      $("#themeToggle").addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.dataset.theme === "dark" ? "light" : "dark";
+        html.dataset.theme = next;
+        $("#themeToggle").textContent = next === "dark" ? "라이트 모드" : "다크 모드";
+      });
+    }
+
+    function filterItems() {
+      return CATALOG.items.filter(item => {
+        if (state.section !== "all" && item.section !== state.section) return false;
+        if (state.branch !== "all" && item.branch !== state.branch) return false;
+        if (state.type === "pixel" && !item.isPixel) return false;
+        if (state.type === "gif" && !item.isGif) return false;
+        if (state.type === "illust" && item.isPixel) return false;
+        if (state.query) {
+          const hay = [item.title, item.subtitle, item.desc, item.branch, item.subgroup, ...(item.tags || [])]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(state.query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderGallery() {
+      const list = filterItems();
+      state.filtered = list;
+      $("#resultCount").textContent = `표시 중: ${list.length}점 / 전체 ${CATALOG.items.length}점`;
+
+      const root = $("#galleryRoot");
+      if (!list.length) {
+        root.innerHTML = `<div class="empty">조건에 맞는 컨셉아트가 없습니다. 검색어나 필터를 초기화해 보세요.</div>`;
+        return;
+      }
+
+      const idxMap = new Map();
+      list.forEach((it, idx) => idxMap.set(it.id, idx));
+
+      const sectionsToShow = CATALOG.sections.filter(s => list.some(i => i.section === s.id));
+      let html = "";
+      for (const sec of sectionsToShow) {
+        const secItems = list.filter(i => i.section === sec.id);
+        const subgroups = [];
+        for (const it of secItems) {
+          if (!subgroups.includes(it.subgroup)) subgroups.push(it.subgroup);
+        }
+        html += `<section class="section-block" id="sec-${esc(sec.id)}">
+          <div class="section-header">
+            <h2>${esc(sec.title)} <span class="en">${esc(sec.en)}</span></h2>
+            <p>${esc(sec.desc)} (${secItems.length}점)</p>
+          </div>`;
+
+        for (const sg of subgroups) {
+          const sgItems = secItems.filter(i => i.subgroup === sg);
+          if (subgroups.length > 1 || state.section !== "all") {
+            html += `<div class="subgroup-title">${esc(sg)} <span>(${sgItems.length})</span></div>`;
+          }
+          html += `<div class="grid">`;
+          for (const it of sgItems) {
+            const gIdx = idxMap.get(it.id);
+            const isTall = it.section === "official-12" && it.id !== "off-00-overview" && it.height > it.width;
+            const isWide = it.id === "off-00-overview";
+            html += `
+              <article class="card ${isTall ? "tall" : ""} ${isWide ? "wide" : ""}" data-idx="${gIdx}">
+                <div class="card-stage" data-open="${gIdx}">
+                  <img
+                    src="${esc(it.thumb)}"
+                    data-fallback="${esc(it.src)}"
+                    alt="${esc(it.title)}"
+                    class="${it.isPixel ? "pixel" : ""}"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.outerHTML='<div class=img-fallback>이미지를 불러올 수 없습니다<br>'+this.alt+'</div>';}"
+                  >
+                  ${it.badge ? `<span class="card-badge">${esc(it.badge)}</span>` : ""}
+                  <span class="card-zoom-hint">크게 보기 ⤢</span>
+                </div>
+                <div class="card-body">
+                  <h3 class="card-title">${esc(it.title)}</h3>
+                  <div class="card-sub">${esc(it.subtitle)}</div>
+                  <p class="card-desc">${esc(it.desc)}</p>
+                  <div class="card-foot">
+                    <span class="branch-chip" title="${esc(it.branch)}">${esc(it.branch)}</span>
+                    <span class="card-actions">
+                      <span>${it.width}×${it.height}</span>
+                      ${it.viewerHref ? `<a class="mini-link" href="${esc(it.viewerHref)}" target="_blank" rel="noopener">뷰어↗</a>` : ""}
+                    </span>
+                  </div>
+                </div>
+              </article>`;
+          }
+          html += `</div>`;
+        }
+        html += `</section>`;
+      }
+      root.innerHTML = html;
+    }
+
+    // Lightbox logic
+    function openLightbox(idx) {
+      if (idx < 0 || idx >= state.filtered.length) return;
+      state.lbIndex = idx;
+      const it = state.filtered[idx];
+      state.lbPixel = !!it.isPixel;
+      state.lbStage = state.stage;
+      state.lbZoom = it.isPixel && Math.max(it.width, it.height) <= 220 ? "4" : "fit";
+
+      $("#lbTitle").textContent = it.title;
+      $("#lbSub").textContent = `${it.subtitle} · ${it.subgroup}`;
+      $("#lbDesc").textContent = it.desc;
+      $("#lbMeta").textContent = `출처: ${it.branch} | ${it.width}×${it.height}px | ${fmtBytes(it.bytes)} | ${it.sourcePath} (${idx + 1}/${state.filtered.length})`;
+      $("#lbOpenRaw").href = it.src;
+      const ov = $("#lbOpenViewer");
+      if (it.viewerHref) {
+        ov.href = it.viewerHref;
+        ov.style.display = "inline-block";
+      } else {
+        ov.style.display = "none";
+      }
+
+      const img = $("#lbImg");
+      img.src = it.src;
+      img.alt = it.title;
+      applyLightboxView(it);
+
+      $("#lightbox").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function applyLightboxView(it) {
+      const img = $("#lbImg");
+      const main = $("#lbMain");
+      main.dataset.stage = state.lbStage;
+      img.classList.toggle("pixel", state.lbPixel);
+      $("#lbPixelToggle").classList.toggle("active", state.lbPixel);
+
+      $$("[data-lb-stage]").forEach(b => b.classList.toggle("active", b.dataset.lbStage === state.lbStage));
+      $$("[data-lb-zoom]").forEach(b => b.classList.toggle("active", b.dataset.lbZoom === state.lbZoom));
+
+      if (state.lbZoom === "fit") {
+        img.classList.remove("zoomed");
+        img.style.width = "";
+        img.style.height = "";
+      } else {
+        const scale = Number(state.lbZoom);
+        img.classList.add("zoomed");
+        img.style.width = Math.round(it.width * scale) + "px";
+        img.style.height = Math.round(it.height * scale) + "px";
+      }
+    }
+
+    function closeLightbox() {
+      $("#lightbox").classList.remove("open");
+      document.body.style.overflow = "";
+      state.lbIndex = -1;
+    }
+
+    function initLightbox() {
+      $("#galleryRoot").addEventListener("click", (e) => {
+        const st = e.target.closest("[data-open]");
+        if (!st) return;
+        openLightbox(Number(st.dataset.open));
+      });
+      $("#lbClose").addEventListener("click", closeLightbox);
+      $("#lbPrev").addEventListener("click", () => {
+        if (state.lbIndex < 0) return;
+        openLightbox((state.lbIndex - 1 + state.filtered.length) % state.filtered.length);
+      });
+      $("#lbNext").addEventListener("click", () => {
+        if (state.lbIndex < 0) return;
+        openLightbox((state.lbIndex + 1) % state.filtered.length);
+      });
+      $("#lbMain").addEventListener("click", (e) => {
+        if (e.target === $("#lbMain")) closeLightbox();
+      });
+      $("#lbPixelToggle").addEventListener("click", () => {
+        if (state.lbIndex < 0) return;
+        state.lbPixel = !state.lbPixel;
+        applyLightboxView(state.filtered[state.lbIndex]);
+      });
+      $$("[data-lb-zoom]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.lbIndex < 0) return;
+          state.lbZoom = btn.dataset.lbZoom;
+          applyLightboxView(state.filtered[state.lbIndex]);
+        });
+      });
+      $$("[data-lb-stage]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.lbIndex < 0) return;
+          state.lbStage = btn.dataset.lbStage;
+          applyLightboxView(state.filtered[state.lbIndex]);
+        });
+      });
+      document.addEventListener("keydown", (e) => {
+        if (state.lbIndex < 0) return;
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowLeft") openLightbox((state.lbIndex - 1 + state.filtered.length) % state.filtered.length);
+        else if (e.key === "ArrowRight") openLightbox((state.lbIndex + 1) % state.filtered.length);
+      });
+    }
+
+    initControls();
+    initLightbox();
+    renderGallery();
+  </script>
+</body>
+</html>
