@@ -31,6 +31,7 @@ import shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from guardian_vfx_tier2_glass import TIER2_GLASS_VFX_SPECS, VFX_RES
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SEPH_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
@@ -69,12 +70,18 @@ GOLD_M = (232, 162, 42, 255)
 GOLD_S = (184, 130, 40, 255)
 GOLD_D = (118, 76, 28, 255)
 
-# Mirror / Counter sapphire-cyan ramp
+# Mirror / Counter sapphire-cyan & Tier-2 Stained-Glass prism ramp
 CYAN_W = (232, 254, 255, 255)
 CYAN_L = (166, 238, 255, 255)
 BLUE_L = (124, 206, 255, 255)
 BLUE   = (66, 152, 248, 255)
 BLUE_D = (36, 86, 178, 255)
+LAV_L  = (212, 180, 255, 255)
+VIO_S  = (156, 98, 238, 255)
+GLASS_SAPPH = (72, 162, 252, 88)
+GLASS_NAVY  = (42, 68, 142, 98)
+GLASS_GOLD  = (252, 202, 68, 86)
+GLASS_LAV   = (186, 142, 248, 82)
 
 # Dust / ground crack ramp
 DUST_L = (232, 218, 194, 230)
@@ -605,6 +612,16 @@ def get_sword_world_geom(
     }
 
 
+def draw_mini_glass_shard(buf: np.ndarray, cx: float, cy: float, col_hi=SHINE, col_mid=CYAN_L, col_sh=BLUE):
+    """Crisp 3x3 pixel-art stained-glass diamond shard accent for Tier-2 motion effects."""
+    ix, iy = int(round(cx)), int(round(cy))
+    put(buf, ix, iy, col_hi)
+    put(buf, ix + 1, iy, col_mid)
+    put(buf, ix - 1, iy, col_mid)
+    put(buf, ix, iy - 1, col_hi)
+    put(buf, ix, iy + 1, col_sh)
+
+
 def draw_sword_smear(
     buf: np.ndarray,
     geom: dict,
@@ -618,26 +635,22 @@ def draw_sword_smear(
     fade_mode: bool = False,
 ):
     """
-    Draw a blade-anchored crescent smear fan centered on the sword's exact hand pivot (hx, hy)
+    Tier-2 Clean Stained-Glass blade-anchored crescent smear fan centered on the sword's exact hand pivot (hx, hy)
     whose leading edge and outer rim connect PIXEL-EXACTLY to the sword blade & tip (tx, ty)!
-    - `tail_ang_deg`: starting angle where the swing came from (sharp tapered tail)
-    - leading angle is automatically `geom['ang_deg']` (exact current blade angle!)
-    - never overshoots past the sword blade or cuts through the middle of the sword.
+    Features crisp translucent sapphire/gold/lavender stained-glass facets separated by 1px golden bevels
+    and subtle trailing pixel crystal glints (100% pure pixel art, 40% clean density!).
     """
     hx, hy = geom["hx"], geom["hy"]
     tip_r = geom["tip_r"] + extra_reach
     guard_r = geom["guard_r"]
     lead_ang = geom["ang_deg"]
-    # Pick shortest directed sweep from tail_ang_deg -> lead_ang (caller can pass >180 diff intentionally via raw deg)
     span = lead_ang - tail_ang_deg
     steps = max(48, int(abs(span) * 1.15))
 
     for i in range(steps + 1):
         t = i / steps  # 0.0 = trailing tail, 1.0 = exact sword blade leading edge!
         ang = math.radians(tail_ang_deg + span * t)
-        # Outer rim curves gently up to EXACT sword tip radius at t=1.0
         r_out = tip_r * (0.86 + 0.14 * math.sin(t * math.pi * 0.5))
-        # Crescent opens smoothly from needle-sharp tail (r_in == r_out) to full blade width at t=1.0
         max_w = max(3.0, (tip_r - guard_r) * width_ratio)
         local_w = max_w * (t ** 0.72)
         r_in = max(guard_r + 0.5, r_out - local_w)
@@ -647,29 +660,52 @@ def draw_sword_smear(
             put(buf, px, py, outer)
             continue
 
+        # Clean 4-facet stained-glass divider lines along the sweep!
+        facet_idx = int(t * 4.0)
+        is_mullion = (abs((t * 4.0) - round(t * 4.0)) < 0.055) and (0.20 < t < 0.88)
+
         r_samples = max(4, int((r_out - r_in) * 2.2))
         for r in np.linspace(r_in, r_out, r_samples):
             px = int(round(hx + r * math.cos(ang)))
             py = int(round(hy + r * math.sin(ang)))
-            # Normalized radial position (0=inner edge near guard, 1=outer tip arc)
             rn = (r - r_in) / max(0.01, r_out - r_in)
             if fade_mode:
-                if rn > 0.78 and t > 0.45:
-                    col = mid
-                elif t > 0.25:
-                    col = tail
+                if rn > 0.80 and t > 0.42:
+                    col = CYAN_L if facet_idx % 2 == 0 else mid
+                elif t > 0.24:
+                    col = (146, 232, 255, 130) if facet_idx % 2 == 0 else (204, 168, 255, 115)
                 else:
                     col = outer
             else:
-                if (rn > 0.80 and t > 0.35) or (t > 0.84 and rn > 0.25):
+                if (rn > 0.84 and t > 0.32) or (t > 0.86 and rn > 0.24):
                     col = core
-                elif (rn > 0.42 and t > 0.28) or t > 0.62:
+                elif rn > 0.68 and t > 0.24:
                     col = mid
-                elif t > 0.16:
-                    col = tail
+                elif is_mullion and rn > 0.18:
+                    col = GOLD_L if rn > 0.45 else GOLD
+                elif rn < 0.18 and t > 0.28:
+                    # Crisp dashed cyan/lavender inner prism rim (Tier-2 signature!)
+                    col = (166, 238, 255, 195) if (i // 5) % 2 == 0 else (212, 180, 255, 175)
+                elif t > 0.22:
+                    # Clean translucent stained-glass facets alternating gold / sapphire-cyan / lavender!
+                    if facet_idx == 3:
+                        col = (255, 240, 146, 200) if rn > 0.42 else (146, 232, 255, 175)
+                    elif facet_idx == 2:
+                        col = (124, 212, 255, 175) if rn > 0.38 else (72, 162, 252, 155)
+                    elif facet_idx == 1:
+                        col = (204, 168, 255, 155) if rn > 0.42 else (96, 152, 242, 145)
+                    else:
+                        col = tail
                 else:
                     col = outer
             put(buf, px, py, col)
+
+    # 2 crisp trailing stained-glass diamond shards along the outer arc on active peaks!
+    if not fade_mode and abs(span) >= 55:
+        for st_t, sh_c in [(0.36, CYAN_L), (0.64, LAV_L)]:
+            a_sh = math.radians(tail_ang_deg + span * st_t)
+            r_sh = tip_r * 0.96 + 1.5
+            draw_mini_glass_shard(buf, hx + r_sh * math.cos(a_sh), hy + r_sh * math.sin(a_sh), SHINE, sh_c, BLUE)
 
 
 def draw_slash_arc(
@@ -681,22 +717,25 @@ def draw_slash_arc(
     core=SHINE, mid=GOLD_L, tail=GOLD, outer=(232, 162, 42, 160),
     steps: int = 44,
 ):
-    """Crisp tapered pixel-art sword smear arc (tapers cleanly at tail, blazing bright at leading tip!)."""
+    """Tier-2 Clean Stained-Glass tapered pixel arc (gold-white core + cyan/lavender prism bevel edge!)."""
     for i in range(steps + 1):
         t = i / steps
         ang = math.radians(a0_deg + (a1_deg - a0_deg) * t)
-        # Taper thick at leading 75%, thin at trailing tail
         local_w = thickness * math.sin(min(1.0, t * 1.15) * math.pi * 0.85)
         if local_w < 0.45:
             continue
+        facet = int(t * 4.0) % 2
         for dr in np.linspace(-local_w * 0.55, local_w * 0.55, max(3, int(local_w * 2.2))):
             px = int(round(cx + (rx + dr) * math.cos(ang)))
             py = int(round(cy + (ry + dr * 0.85) * math.sin(ang)))
             if t > 0.62 and abs(dr) < local_w * 0.28:
                 col = core
-            elif t > 0.30 and abs(dr) < local_w * 0.42:
+            elif dr > local_w * 0.24 and t > 0.24:
                 col = mid
-            elif t > 0.12:
+            elif dr < -local_w * 0.22 and t > 0.22:
+                # Translucent sapphire-cyan / lavender stained-glass bevel on inner edge!
+                col = (146, 232, 255, 195) if facet == 0 else (208, 174, 255, 175)
+            elif t > 0.16:
                 col = tail
             else:
                 col = outer
@@ -709,28 +748,50 @@ def draw_ground_ellipse_ring(
     rx: float, ry: float,
     col=GOLD, hi=GOLD_L, fill_rgba=None, cross: bool = False,
 ):
-    """45-deg top-down foreshortened ground magic ring / sanctuary circle / shockwave."""
-    if fill_rgba is not None:
+    """Tier-2 Clean Translucent 4-Petal Stained-Glass Ground Seal + dashed cyan/lavender counter-ring!"""
+    if fill_rgba is not None or cross:
+        # Clean translucent 4-petal sapphire/navy/gold stained-glass panes (Tier-2 40% density!)
+        base_a = fill_rgba[3] if fill_rgba is not None else 72
         for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
             for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-                d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
-                if d <= 0.92:
-                    put(buf, x, y, fill_rgba)
-    steps = max(32, int(rx * 6))
+                nx = (x - cx) / max(rx, 0.5)
+                ny = (y - cy) / max(ry, 0.5)
+                d = math.hypot(nx, ny)
+                if d <= 0.94:
+                    if d < 0.36:
+                        put(buf, x, y, (255, 240, 146, min(115, base_a + 18)))
+                    elif d < 0.72:
+                        quad = ((nx >= 0) == (ny >= 0))
+                        put(buf, x, y, (72, 162, 252, min(105, base_a + 10)) if quad else (42, 68, 142, min(110, base_a + 14)))
+                    else:
+                        put(buf, x, y, (28, 42, 92, min(95, base_a)))
+    # Crisp outer gold ring
+    steps = max(36, int(rx * 6))
     for i in range(steps):
         ang = 2 * math.pi * i / steps
         px = int(round(cx + rx * math.cos(ang)))
         py = int(round(cy + ry * math.sin(ang)))
         put(buf, px, py, hi if math.sin(ang) > 0.15 else col)
+    # Tier-2 signature: dashed cyan/lavender counter-ring inside!
+    if rx >= 8:
+        irx, iry = rx * 0.58, ry * 0.58
+        isteps = max(24, int(irx * 5))
+        for i in range(isteps):
+            ang = 2 * math.pi * i / isteps
+            if math.sin(ang * 4.0) < -0.15:
+                continue
+            px = int(round(cx + irx * math.cos(ang)))
+            py = int(round(cy + iry * math.sin(ang)))
+            put(buf, px, py, CYAN_L if (i % 4 < 2) else LAV_L)
     if cross:
+        # 4 clean cardinal golden mullions + inner cyan diamond
         line_px(buf, int(cx - rx + 2), cy, int(cx + rx - 2), cy, hi, 1)
         line_px(buf, cx, int(cy - ry + 1), cx, int(cy + ry - 1), hi, 1)
-        # Inner diamond rune
-        drx, dry = max(2, int(rx * 0.45)), max(1, int(ry * 0.48))
-        line_px(buf, cx, cy - dry, cx + drx, cy, col, 1)
-        line_px(buf, cx + drx, cy, cx, cy + dry, col, 1)
-        line_px(buf, cx, cy + dry, cx - drx, cy, col, 1)
-        line_px(buf, cx - drx, cy, cx, cy - dry, col, 1)
+        drx, dry = max(2, int(rx * 0.42)), max(1, int(ry * 0.45))
+        line_px(buf, cx, cy - dry, cx + drx, cy, CYAN_L, 1)
+        line_px(buf, cx + drx, cy, cx, cy + dry, CYAN_L, 1)
+        line_px(buf, cx, cy + dry, cx - drx, cy, LAV_L, 1)
+        line_px(buf, cx - drx, cy, cx, cy - dry, LAV_L, 1)
 
 
 def draw_dome_barrier(
@@ -739,32 +800,46 @@ def draw_dome_barrier(
     rx: float, ry: float,
     rim_hi=SHINE, rim=GOLD_L, fill=(248, 196, 68, 56), hex_marks: bool = True,
 ):
-    """Translucent holy protection dome / Faith aura / Mirror barrier with crisp pixel rim."""
+    """Tier-2 Clean Faceted Stained-Glass Prism Dome with crisp gilded rim & translucent sapphire/gold panes."""
     for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
         for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-            d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
-            if 0.78 <= d <= 1.05:
+            nx = (x - cx) / max(rx, 0.5)
+            ny = (y - cy) / max(ry, 0.5)
+            d = nx * nx + ny * ny
+            if 0.80 <= d <= 1.05:
                 is_top = (y < cy - ry * 0.2) or (abs(x - cx) > rx * 0.75)
                 put(buf, x, y, rim_hi if is_top else rim)
-            elif d < 0.78:
-                if hex_marks and ((x + y) % 5 == 0 and (x - y) % 5 == 0):
-                    put(buf, x, y, (rim[0], rim[1], rim[2], 145))
+            elif d < 0.80:
+                # Subtle translucent stained-glass vertical rib & alternating sapphire/gold/lavender tint
+                is_rib = hex_marks and (abs(nx) < 0.08 or abs(abs(nx) - 0.52) < 0.07 or abs(ny + 0.05) < 0.08)
+                if is_rib and (x + y) % 2 == 0:
+                    put(buf, x, y, (rim[0], rim[1], rim[2], min(150, fill[3] + 85)))
+                elif hex_marks and ((x + y) % 6 == 0 and (x - y) % 6 == 0):
+                    put(buf, x, y, (CYAN_W[0], CYAN_W[1], CYAN_W[2], min(165, fill[3] + 95)))
                 else:
-                    put(buf, x, y, fill)
+                    # Clean alternating stained-glass panes (Tier-2 light translucency!)
+                    quad = ((nx >= 0) == (ny >= 0))
+                    if quad:
+                        put(buf, x, y, (124, 212, 255, max(20, int(fill[3] * 0.85))))
+                    else:
+                        put(buf, x, y, (fill[0], fill[1], fill[2], max(18, int(fill[3] * 0.78))))
 
 
 def draw_holy_wings(buf: np.ndarray, cx: int, cy: int, span: int = 12, spread: float = 1.0, col_hi=SHINE, col_m=GOLD_L, col_s=GOLD):
-    """Radiant pixel-art guardian angel wings unfurling behind/beside Paladin."""
+    """Tier-2 Stained-Glass Cathedral Angel Wings (gilded frame + luminous sapphire/lavender glass feathers)."""
+    glass_cols = [CYAN_W, CYAN_L, LAV_L]
     for side in (-1, 1):
         for feather in range(3):
             length = int(round((span - feather * 2.5) * spread))
             for k in range(2, max(3, length)):
                 fx = cx + side * k
                 fy = cy - int(round(math.sin(k / max(length, 1) * 1.45) * (5 - feather))) + feather * 2
-                c = col_hi if (feather == 0 and k > length * 0.45) else (col_m if feather < 2 else col_s)
+                # Gilded top leading edge + translucent stained-glass feather pane below!
+                c = col_hi if (feather == 0 and k > length * 0.45) else (col_m if feather == 0 else col_s)
                 put(buf, fx, fy, c)
-                if feather == 0 and k < length - 1:
-                    put(buf, fx, fy + 1, col_m)
+                if k < length - 1:
+                    gc = glass_cols[feather]
+                    put(buf, fx, fy + 1, (gc[0], gc[1], gc[2], 195 if feather < 2 else 165))
 
 
 def draw_dust_puff(buf: np.ndarray, cx: int, cy: int, r: int = 2, fade: float = 1.0):
@@ -777,60 +852,66 @@ def draw_dust_puff(buf: np.ndarray, cx: int, cy: int, r: int = 2, fade: float = 
 
 
 def draw_ground_cracks(buf: np.ndarray, cx: int, cy: int, radius: int = 12, glow: bool = True):
-    """Crisp pixel fissures radiating from heavy impact point (Shield Slam / Judgment / Dawn Blade)."""
+    """Crisp pixel fissures radiating from heavy impact point with cyan/gold stained-glass gleam."""
     rays = [(-1.0, 0.2), (-0.7, -0.5), (0.85, -0.45), (1.0, 0.25), (0.4, 0.65), (-0.5, 0.6)]
-    for vx, vy in rays:
+    for idx, (vx, vy) in enumerate(rays):
         x1 = int(round(cx + vx * radius))
         y1 = int(round(cy + vy * radius * 0.55))
         line_px(buf, cx, cy, x1, y1, CRACK, 1)
         if glow:
             mx = int(round(cx + vx * radius * 0.55))
             my = int(round(cy + vy * radius * 0.30))
-            put(buf, mx, my, GOLD_L)
+            put(buf, mx, my, CYAN_L if idx % 2 == 0 else GOLD_L)
             put(buf, cx, cy, DAWN_W)
 
 
 def draw_dawn_pillar(buf: np.ndarray, cx: int, y_bot: int, half_w: int = 8, intensity: float = 1.0):
-    """Heavenly vertical Dawn Pillar descending from top of canvas to ground sanctuary."""
+    """Tier-2 Clean Stained-Glass Sky Pillar (white core + cyan prism inner band + lemon-gold edge)."""
     if half_w <= 0 or intensity <= 0:
         return
     for y in range(0, min(CANVAS, y_bot + 1)):
         for dx in range(-half_w, half_w + 1):
             ad = abs(dx)
-            if ad <= max(1, int(half_w * 0.32)):
-                c = (255, 255, 245, int(245 * intensity))
-            elif ad <= max(2, int(half_w * 0.65)):
-                c = (255, 240, 146, int(215 * intensity))
+            if ad <= max(1, int(half_w * 0.28)):
+                c = (255, 255, 248, int(235 * intensity))
+            elif ad <= max(2, int(half_w * 0.58)):
+                c = (206, 246, 255, int(205 * intensity))
             elif ad < half_w:
-                c = (248, 196, 68, int(155 * intensity))
+                c = (255, 240, 146, int(175 * intensity))
             else:
-                c = (232, 162, 42, int(90 * intensity))
+                c = (248, 196, 68, int(115 * intensity))
             put(buf, cx + dx, y, c)
 
 
 def draw_cross_flash(buf: np.ndarray, cx: int, cy: int, arm: int = 9, diag: int = 6, core=SHINE, edge=GOLD_L, outer=GOLD):
-    """Punchy sacred 8-point / X-cross impact burst."""
+    """Tier-2 Clean Stained-Glass 4+4 star burst (gold cardinal rays + cyan/lavender diagonal prism rays!)."""
     for k in range(-arm, arm + 1):
         c = core if abs(k) <= arm // 3 else (edge if abs(k) <= arm * 2 // 3 else outer)
         put(buf, cx + k, cy, c)
         put(buf, cx, cy + k, c)
     for k in range(-diag, diag + 1):
-        c = core if abs(k) <= diag // 3 else edge
+        c = core if abs(k) <= diag // 3 else (CYAN_L if abs(k) <= diag * 2 // 3 else LAV_L)
         put(buf, cx + k, cy + k, c)
         put(buf, cx + k, cy - k, c)
     rect(buf, cx - 1, cy - 1, cx + 2, cy + 2, core)
 
 
 def draw_crescent_wave(buf: np.ndarray, cx: int, cy: int, h: int = 16, thick: int = 4, core=SHINE, mid=GOLD_L, tail=GOLD):
-    """Ranged golden sword-energy wave projectile (for 성검 파동 2-A)."""
+    """Tier-2 Clean Stained-Glass sword-energy wave (white edge + sapphire/gold/lavender facet bands)."""
     for dy in range(-h // 2, h // 2 + 1):
         ny = dy / max(1, h / 2)
         curve = int(round((1.0 - ny * ny) * (thick + 2.2)))
         local_t = max(1, int(round((1.0 - ny * ny * 0.75) * thick)))
+        band = (dy + h) // 4 % 3
         for k in range(local_t):
             px = cx + curve - k
             py = cy + dy
-            c = core if k == 0 else (mid if k <= 1 else tail)
+            if k == 0:
+                c = core
+            elif k == 1:
+                c = mid
+            else:
+                c = [CYAN_L, tail, LAV_L][band]
             put(buf, px, py, c)
 
 
@@ -1463,22 +1544,24 @@ def anim_Space_shield_backstep(assets: dict, is_back: bool) -> list[Image.Image]
             im = compose_skill_frame(assets, is_back, body_dx=2, squash_y=1, lean_x=1,
                 sword_key="sword_idle", sword_off=(7, -1),
                 shield_key="shield_guard", shield_off=(8, 2), bg_vfx=bg)
-        elif f == 1:  # Fast backward glide (-4px) with golden afterimage + speed streaks!
+        elif f == 1:  # Fast backward glide (-4px) with stained-glass prism afterimage + streaks!
             draw_dust_puff(bg, 39, 47, 3, 0.95)
-            line_px(fg, 35, 36, 47, 36, DAWN_W, 1)
+            line_px(fg, 35, 36, 47, 36, CYAN_L, 1)
             line_px(fg, 37, 42, 49, 42, GOLD_L, 1)
+            draw_mini_glass_shard(fg, 44, 39, SHINE, CYAN_L, BLUE)
             im = compose_skill_frame(assets, is_back, body_dx=-3, body_dy=-2, lean_x=1, cape_flare=2,
                 walk_pose="walk2", sword_key="sword_windup", sword_off=(-4, -4), sword_front=False,
                 shield_key="shield_guard", shield_off=(9, 2),
-                ghost_list=[(3, 0, (255, 236, 150), 115)], bg_vfx=bg, fg_vfx=fg)
-        elif f == 2:  # Peak backward displacement (-8px) with 2 layered afterimages!
+                ghost_list=[(3, 0, (166, 238, 255), 115)], bg_vfx=bg, fg_vfx=fg)
+        elif f == 2:  # Peak backward displacement (-8px) with 2 layered stained-glass afterimages!
             draw_dust_puff(bg, 34, 47, 2, 0.8); draw_dust_puff(bg, 42, 46, 2, 0.55)
             line_px(fg, 30, 34, 45, 34, GOLD_L, 1)
-            line_px(fg, 32, 41, 46, 41, SHINE, 1)
+            line_px(fg, 32, 41, 46, 41, CYAN_W, 1)
+            draw_mini_glass_shard(fg, 41, 37, SHINE, LAV_L, VIO_S)
             im = compose_skill_frame(assets, is_back, body_dx=-8, body_dy=-2, lean_x=1, cape_flare=2,
                 walk_pose="walk2", sword_key="sword_windup", sword_off=(-4, -4), sword_front=False,
                 shield_key="shield_guard", shield_off=(9, 2),
-                ghost_list=[(-2, -1, (255, 236, 150), 120), (3, 0, (180, 224, 255), 75)], bg_vfx=bg, fg_vfx=fg)
+                ghost_list=[(-2, -1, (166, 238, 255), 120), (3, 0, (204, 168, 255), 85)], bg_vfx=bg, fg_vfx=fg)
         elif f == 3:  # Skid-brake landing at retreated spot (-9px), kicking up front dust!
             draw_dust_puff(bg, 28, 47, 3, 0.9); draw_dust_puff(bg, 36, 47, 2, 0.5)
             draw_sparkle(fg, 31, 40, 1, SHINE, GOLD_L)
@@ -2356,7 +2439,7 @@ def build_4dir_audit_sheet(built: list[dict]):
 
 
 def build_vfx_overview_sheet(built_vfx: list[dict]):
-    """Build crisp contact sheet showing all 8 standalone target/world VFX sprite strips (2x uncropped)."""
+    """Build crisp contact sheet showing all 8 Tier-2 Clean Stained-Glass 24F VFX (8 sampled cuts each, pure pixel art!)."""
     f_title = load_font(22, bold=True)
     f_sub = load_font(13, bold=False)
     f_name = load_font(14, bold=True)
@@ -2367,8 +2450,8 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
     H = 78 + len(built_vfx) * (ch + 10) + 16
     img = Image.new("RGBA", (W, H), (18, 22, 32, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 01 수호기사 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰 규격)", fill=(252, 224, 134, 255), font=f_title)
-    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 독립 VFX 스프라이트 시트 — Unity Collider.ClosestPoint(캐릭터 위치) 기준 스폰!", fill=(168, 206, 236, 255), font=f_sub)
+    dr.text((16, 14), "ASTELLA · 01 수호기사 분리 VFX 8종 — 2단계 클린 스테인드글라스 (96×96 순수 도트 · 24F)", fill=(252, 224, 134, 255), font=f_title)
+    dr.text((16, 44), "캐릭터 본체(64×64)와 1:1 정수 도트 스케일 · 블러 0% · Unity Collider.ClosestPoint 기준 스폰!", fill=(168, 206, 236, 255), font=f_sub)
 
     for idx, item in enumerate(built_vfx):
         x0 = 14
@@ -2382,12 +2465,15 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
         dr.text((x0 + 12, y0 + 34), item["desc"], fill=(176, 198, 222, 255), font=f_tag)
 
         frames = item["_frames"]
-        for fi, im in enumerate(frames[:8]):
-            bx = x0 + 12 + fi * 134
+        res = item.get("res", VFX_RES)
+        picks = [0, 3, 6, 8, 10, 13, 16, 20] if item.get("impactStartFrame") else [0, 3, 6, 9, 12, 15, 18, 21]
+        for ci, fi in enumerate(picks):
+            im = frames[min(fi, len(frames) - 1)]
+            bx = x0 + 12 + ci * 134
             by = y0 + 54
-            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(74, 92, 120, 255))
-            # Draw subtle crosshair showing exact spawn pivot!
-            px, py = item["pivot"][0] * 2, item["pivot"][1] * 2
+            is_pk = (fi == item.get("peakFrame")) or (ci == 1 and item.get("peakFrame", 4) <= 5 and fi == 3)
+            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(146, 224, 255, 220) if is_pk else (74, 92, 120, 255))
+            px, py = int(round(item["pivot"][0] * 128.0 / res)), int(round(item["pivot"][1] * 128.0 / res))
             dr.line([(bx + px - 6, by + py), (bx + px + 6, by + py)], fill=(242, 108, 108, 180), width=1)
             dr.line([(bx + px, by + py - 6), (bx + px, by + py + 6)], fill=(242, 108, 108, 180), width=1)
             img.alpha_composite(im.resize((128, 128), Image.Resampling.NEAREST), (bx, by + 2))
@@ -2395,7 +2481,7 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
 
     out_p = OUT_ROOT / "Preview-Guardian-VFX-All8.png"
     img.convert("RGB").save(out_p)
-    print("Saved 8 standalone VFX overview sheet:", out_p)
+    print("Saved 8 standalone Tier-2 pure-pixel VFX overview sheet:", out_p)
 
 
 def build_interactive_viewer(
@@ -2425,10 +2511,12 @@ def build_interactive_viewer(
     for v in built_vfx:
         vfx_payload.append({
             "slug": v["slug"], "ko": v["ko"], "en": v["en"], "skills": v["skills"],
-            "fps": v["fps"], "frameCount": v["frameCount"], "pivot": v["pivot"],
-            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"], "desc": v["desc"],
-            "frames": [to_data_uri(im) for im in v["_frames"]],
-            "framesFlip": [to_data_uri(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)) for im in v["_frames"]],
+            "fps": v["fps"], "frameCount": v["frameCount"], "res": v["res"], "pivot": v["pivot"],
+            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"],
+            "seamlessLoop": v.get("seamlessLoop", False),
+            "impactStartFrame": v.get("impactStartFrame", 0),
+            "desc": v["desc"],
+            "sheet": to_data_uri(v["_sheet"]),
         })
     idle_uri = {
         "front_right": [to_data_uri(im) for im in idle_fr],
@@ -2607,7 +2695,7 @@ def build_interactive_viewer(
     </div>
   </div>
 
-  <h2>1. 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰용 독립 시트)</h2>
+  <h2>1. 분리형 타겟·필드 VFX 8종 — 2단계 클린 투과 스테인드글라스 (96×96 순수 도트 · 24F @ 24fps)</h2>
   <div class="grid" id="vfxGrid"></div>
 
   <h2>2. 캐릭터 본체 스킬 애니메이션 17종 (클릭 시 샌드박스 즉시 재생 · 프레임 클릭 시 정지)</h2>
@@ -2654,8 +2742,7 @@ for (const s of SKILLS) {{
   }}
 }}
 for (const v of VFXS) {{
-  cache.vfx[v.slug] = v.frames.map(u => {{ const i = new Image(); i.src = u; return i; }});
-  cache.vfxFlip[v.slug] = v.framesFlip.map(u => {{ const i = new Image(); i.src = u; return i; }});
+  const s1 = new Image(); s1.src = v.sheet; cache.vfx[v.slug] = s1;
 }}
 
 // Sandbox state
@@ -2769,7 +2856,7 @@ function pressSlot(slot) {{
   else if (slot === "Space") triggerSkill("12_keySpace_shield_backstep");
 }}
 
-// Build 8 VFX cards
+// Build 8 Tier-2 pure-pixel 24F VFX cards (sheet-sliced crisp pixelated canvas player + 8 keyframe thumbs!)
 const vfxGrid = document.getElementById("vfxGrid");
 const vfxCardStates = [];
 for (const v of VFXS) {{
@@ -2780,37 +2867,54 @@ for (const v of VFXS) {{
     <div class="card-hd">
       <span class="vbadge">${{atxt}}</span>
       <span class="cname">${{v.ko}}</span>
-      <span class="csub">${{v.skills}} · ${{v.frameCount}}F</span>
+      <span class="csub">${{v.skills}} · ${{v.frameCount}}F · ${{v.fps}}fps</span>
     </div>
     <div class="cdesc">${{v.desc}}</div>
     <div class="card-body">
-      <div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
+      <div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;image-rendering:pixelated;"></canvas><span class="fbadge">F0</span></div>
       <div class="strip-col"><div class="strip"></div></div>
     </div>`;
-  const mainImg = card.querySelector(".prev-box img");
+  const mainCv = card.querySelector(".prev-box canvas");
+  const mainCtx = mainCv.getContext("2d");
   const fbadge = card.querySelector(".fbadge");
   const prevBox = card.querySelector(".prev-box");
   const strip = card.querySelector(".strip");
-  const st = {{ v, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
-  for (let i = 0; i < v.frameCount; i++) {{
+  const picks = v.impactStartFrame ? [0, 3, 6, 8, 10, 13, 16, 20] : [0, 3, 6, 9, 12, 15, 18, 21];
+  const st = {{ v, fi: 0, acc: 0, mainCtx, fbadge, prevBox, picks, thumbs: [] }};
+  for (const pfi of picks) {{
     const th = document.createElement("div");
     th.className = "thumb";
     th.style.background = cardBg;
-    const ti = document.createElement("img");
-    ti.src = v.frames[i];
-    th.appendChild(ti);
-    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderVfxCard(st); }};
+    const tcv = document.createElement("canvas"); tcv.width = 44; tcv.height = 44; tcv.style.width = "44px"; tcv.style.height = "44px"; tcv.style.imageRendering = "pixelated";
+    th.appendChild(tcv);
+    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = pfi; renderVfxCard(st); }};
     strip.appendChild(th);
-    st.thumbs.push({{ el: th, img: ti }});
+    st.thumbs.push({{ el: th, cv: tcv, ctx: tcv.getContext("2d"), fi: pfi }});
   }}
   vfxGrid.appendChild(card);
   vfxCardStates.push(st);
-  renderVfxCard(st);
+  const shImg = cache.vfx[v.slug];
+  const drawThumbs = () => {{
+    if (!shImg.complete || !shImg.naturalWidth) return;
+    for (const t of st.thumbs) {{
+      t.ctx.clearRect(0, 0, 44, 44);
+      t.ctx.imageSmoothingEnabled = false;
+      t.ctx.drawImage(shImg, t.fi * v.res, 0, v.res, v.res, 0, 0, 44, 44);
+    }}
+    renderVfxCard(st);
+  }};
+  shImg.addEventListener("load", drawThumbs);
+  drawThumbs();
 }}
 function renderVfxCard(st) {{
-  st.mainImg.src = st.v.frames[st.fi];
-  st.fbadge.textContent = `F${{st.fi}}`;
-  st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi));
+  const shImg = cache.vfx[st.v.slug];
+  st.mainCtx.clearRect(0, 0, 128, 128);
+  if (shImg && shImg.complete && shImg.naturalWidth) {{
+    st.mainCtx.imageSmoothingEnabled = false;
+    st.mainCtx.drawImage(shImg, st.fi * st.v.res, 0, st.v.res, st.v.res, 0, 0, 128, 128);
+  }}
+  st.fbadge.textContent = `F${{st.fi}} / ${{st.v.frameCount}}`;
+  st.thumbs.forEach(t => t.el.classList.toggle("cur", Math.abs(t.fi - st.fi) <= 1));
 }}
 
 // Build 17 skill cards
@@ -2871,13 +2975,24 @@ const cv = document.getElementById("arena");
 const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-function drawVfxSprite(vfxObj, scale = 3) {{
-  const arr = vfxObj.flip ? cache.vfxFlip[vfxObj.spec.slug] : cache.vfx[vfxObj.spec.slug];
-  const im = arr[Math.min(vfxObj.fi, arr.length - 1)];
-  if (!im || !im.complete) return;
-  const pvX = vfxObj.flip ? (64 - vfxObj.spec.pivot[0]) : vfxObj.spec.pivot[0];
+function drawVfxSprite(vfxObj, dispSize = 288) {{
+  const sh = cache.vfx[vfxObj.spec.slug];
+  if (!sh || !sh.complete || !sh.naturalWidth) return;
+  const fIdx = Math.max(0, Math.min(vfxObj.fi, vfxObj.spec.frameCount - 1));
+  const res = vfxObj.spec.res;
+  const sc = dispSize / res;
+  const pvX = vfxObj.spec.pivot[0];
   const pvY = vfxObj.spec.pivot[1];
-  ctx.drawImage(im, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - pvY * scale), 64 * scale, 64 * scale);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (vfxObj.flip) {{
+    ctx.translate(Math.round(vfxObj.x), Math.round(vfxObj.y));
+    ctx.scale(-1, 1);
+    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(-pvX * sc), Math.round(-pvY * sc), dispSize, dispSize);
+  }} else {{
+    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(vfxObj.x - pvX * sc), Math.round(vfxObj.y - pvY * sc), dispSize, dispSize);
+  }}
+  ctx.restore();
 }}
 
 function drawArena() {{
@@ -2908,9 +3023,9 @@ function drawArena() {{
     ctx.restore();
   }}
 
-  // 2. Persistent ground-layer VFX (R1 여명의 성채!)
-  for (const g of persistentGlyphs) drawVfxSprite(g, 2.5);
-  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 2.5);
+  // 2. Persistent ground-layer VFX (R1 여명의 성채 2단계 24F 무이음 순수 도트 · 1:1 3x = 288px!)
+  for (const g of persistentGlyphs) drawVfxSprite(g, 288);
+  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 288);
 
   // 3. Y-sorted entities (Paladin vs Target Boss/Dummy)
   const drawTarget = () => {{
@@ -2953,8 +3068,8 @@ function drawArena() {{
   if (targetY < PALADIN_Y) {{ drawTarget(); drawPaladin(); }}
   else {{ drawPaladin(); drawTarget(); }}
 
-  // 4. Over-layer Target/World VFX (십자 여명 폭발, 천상 심판검, 빛창, 방패 충격파, 여명 빛기둥!)
-  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 3);
+  // 4. Over-layer Target/World VFX (2단계 클린 스테인드글라스 96x96 @ 3x = 288px 1:1 정수 도트!)
+  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 288);
 
   // 5. Closest-point marker ★ right on hitbox edge!
   if (showHitbox) {{
@@ -2999,37 +3114,38 @@ function tick(ts) {{
     }}
   }}
 
-  // Advance live world/target VFX
+  // Advance live world/target VFX (24fps continuous + projectile flight/impact split!)
   for (let i = liveVfx.length - 1; i >= 0; i--) {{
     const v = liveVfx[i];
     if (!v.hit) {{
       v.progress += (dt * speed) / v.travelDur;
+      const impStart = v.spec.impactStartFrame || 8;
       if (v.progress >= 1.0) {{
-        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = 2; v.acc = 0;
+        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = impStart; v.acc = 0;
         dummyShake = 0.24;
       }} else {{
         v.x = v.sx + (v.tx - v.sx) * v.progress;
         v.y = v.sy + (v.ty - v.sy) * v.progress;
-        v.fi = (Math.floor(v.progress * 6) % 2);
+        v.fi = Math.floor(v.progress * impStart * 1.5) % impStart;
       }}
     }} else {{
       v.acc += dt * speed;
-      if (v.acc >= 1.0 / v.spec.fps) {{
-        v.acc -= 1.0 / v.spec.fps;
+      const stepV = 1.0 / v.spec.fps;
+      while (v.acc >= stepV) {{
+        v.acc -= stepV;
         v.fi += 1;
-        if (v.fi >= v.spec.frameCount) liveVfx.splice(i, 1);
+        if (v.fi >= v.spec.frameCount) {{ liveVfx.splice(i, 1); break; }}
       }}
     }}
   }}
 
-  // Advance persistent Dawn Citadel glyphs (bloom 0..5 then gentle pulse 3..6)
+  // Advance persistent Dawn Citadel glyphs (mathematically seamless 24F @ 24fps infinite loop!)
   for (const g of persistentGlyphs) {{
     g.acc += dt * speed;
-    if (g.acc >= 1.0 / g.spec.fps) {{
-      g.acc -= 1.0 / g.spec.fps;
-      g.fi += 1;
-      if (!g.loopMode && g.fi >= 6) {{ g.loopMode = true; g.fi = 3; }}
-      else if (g.loopMode && g.fi >= 7) {{ g.fi = 3; }}
+    const stepG = 1.0 / g.spec.fps;
+    while (g.acc >= stepG) {{
+      g.acc -= stepG;
+      g.fi = (g.fi + 1) % g.spec.frameCount;
     }}
   }}
 
@@ -3253,39 +3369,45 @@ def main():
         built.append({**entry, "_frames": dir_frames})
         print(f"  [{spec['key']:5s}] {spec['ko']} ({slug}) -> {n_frames}F x 4dir ({sheet.width}x{sheet.height})")
 
-    # Build 8 standalone World/Target-Hitbox-Closest VFX sprite sheets!
+    # Build 8 standalone Tier-2 Clean Stained-Glass (96x96 pure pixel art · 24F @ 24fps) Target-Hitbox VFX!
     vfx_root = OUT_ROOT / "VFX"
     vfx_root.mkdir(parents=True, exist_ok=True)
     built_vfx = []
     vfx_manifest = {
         "character": "01_guardian",
-        "frameSize": [CANVAS, CANVAS],
+        "style": "tier2_clean_stained_glass",
+        "pixelArt": True,
+        "frameSize": [VFX_RES, VFX_RES],
         "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
         "vfx": [],
     }
-    for vspec in VFX_SPECS:
+    for vspec in TIER2_GLASS_VFX_SPECS:
         vslug = vspec["slug"]
         vdir = vfx_root / vslug
-        vfdir = vdir / "Frames-64px"
+        vfdir = vdir / f"Frames-{VFX_RES}px"
         vfdir.mkdir(parents=True, exist_ok=True)
-        vframes = vspec["fn"](assets)
+        vframes = vspec["fn"]()
         vn = len(vframes)
-        vsheet = Image.new("RGBA", (CANVAS * vn, CANVAS), (0, 0, 0, 0))
+        vsheet = Image.new("RGBA", (VFX_RES * vn, VFX_RES), (0, 0, 0, 0))
         for fi, vim in enumerate(vframes):
             vim.save(vfdir / f"{vslug}_f{fi:02d}.png", format="PNG")
-            vsheet.alpha_composite(vim, (fi * CANVAS, 0))
+            vsheet.alpha_composite(vim, (fi * VFX_RES, 0))
         vsheet.save(vdir / f"{vslug}_Sheet.png", format="PNG")
         ventry = {
             "slug": vslug, "ko": vspec["ko"], "en": vspec["en"], "skills": vspec["skills"],
             "desc": vspec["desc"], "frameCount": vn, "fps": vspec["fps"],
+            "res": VFX_RES,
             "pivotPx": vspec["pivot"],
-            "unityPivot": [round(vspec["pivot"][0] / CANVAS, 6), round((CANVAS - vspec["pivot"][1]) / CANVAS, 6)],
+            "peakFrame": vspec["peakFrame"],
+            "unityPivot": [round(vspec["pivot"][0] / VFX_RES, 6), round((VFX_RES - vspec["pivot"][1]) / VFX_RES, 6)],
             "layer": vspec["layer"], "anchor": vspec["anchor"], "persist": vspec["persist"],
+            "seamlessLoop": vspec.get("seamlessLoop", False),
+            "impactStartFrame": vspec.get("impactStartFrame", 0),
             "sheet": f"VFX/{vslug}/{vslug}_Sheet.png",
         }
         vfx_manifest["vfx"].append(ventry)
-        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes})
-        print(f"  [VFX  ] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, anchor={vspec['anchor']})")
+        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes, "_sheet": vsheet})
+        print(f"  [VFX-T2] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, 24fps, anchor={vspec['anchor']})")
 
     manifest["vfxManifest"] = "VFX/vfx_manifest.json"
     (vfx_root / "vfx_manifest.json").write_text(json.dumps(vfx_manifest, ensure_ascii=False, indent=2), encoding="utf-8")

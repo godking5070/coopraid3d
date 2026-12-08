@@ -57,7 +57,9 @@ def main():
         vv = vmap[sigVfx]
         im1 = Image.open(sroot / sig1 / "Frames-64px" / f"{sig1}_front_right_f{s1['peakFrame']:02d}.png").convert("RGBA")
         imv = Image.open(sroot / sigV / "Frames-64px" / f"{sigV}_front_right_f{sv['peakFrame']:02d}.png").convert("RGBA")
-        ivx = Image.open(sroot / "VFX" / sigVfx / "Frames-64px" / f"{sigVfx}_f{min(2, vv['frameCount'] - 1):02d}.png").convert("RGBA")
+        v_res = vv.get("res") or (vm.get("frameSize", [64, 64])[0])
+        v_peak = vv.get("peakFrame", min(2, vv["frameCount"] - 1))
+        ivx = Image.open(sroot / "VFX" / sigVfx / f"Frames-{v_res}px" / f"{sigVfx}_f{v_peak:02d}.png").convert("RGBA")
 
         c, r = idx % cols, idx // cols
         x0, y0 = 14 + c * (cw + 14), 76 + r * (ch + 12)

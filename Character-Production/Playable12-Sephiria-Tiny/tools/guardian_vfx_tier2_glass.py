@@ -1,0 +1,488 @@
+"""
+Approved Tier-2 Clean Translucent Stained-Glass (시안 2-5 · 2단계 · 밀도 40%)
+Complete 8-VFX Suite for 01_guardian (수호기사 · 이지스 팔라딘)!
+
+100% Pure Pixel Art:
+  - Resolution: 96 x 96 RGBA (1:1 exact integer texel scale with 24px Sephiria Guardian, ZERO blur!)
+  - Motion: 24 frames @ 24.0 fps (silky-smooth continuous eased parametric physics)
+  - Visual density: Clean Tier-2 (40% density — translucent 4-petal sapphire/navy/gold glass,
+    crisp gold outer rim, counter-rotating dashed cyan/lavender inner ring, 6 faceted shards)
+  - Mathematically seamless 24F infinite loop on `vfx_07_dawn_citadel_glyph` (여명의 성채)
+  - Seamless 8F flight loop (F0..F7) + 16F impact shatter (F8..F23) on projectiles (`vfx_03`, `vfx_05`)
+"""
+from __future__ import annotations
+
+import math
+import numpy as np
+from PIL import Image
+
+from build_guardian_vfx_stained5 import (
+    N_FRAMES, FPS_DEFAULT, S96,
+    INK, PLUM_D, VIOLET, LAVENDER, GOLD, LEMON, CREAM, WHITE,
+    NAVY_D, NAVY, SAPPH, CYAN, CYAN_W,
+    clamp01, remap, ease_out_cubic, ease_out_quad, ease_in_quad, lerp, with_alpha,
+    new_buf, put, draw_disc, draw_pixel_sparkle, draw_tapered_flare,
+    draw_ring_px, draw_pixel_shard, draw_stained_rose_px,
+)
+from build_guardian_vfx_2_5_tiers5 import (
+    make_tier_impact, make_tier_glyph, make_tier_pillar,
+)
+
+VFX_RES = S96
+VFX_FPS = FPS_DEFAULT
+PANE_A = 0.46
+
+
+def _line_px96(buf: np.ndarray, x0: int, y0: int, x1: int, y1: int, col):
+    dx, dy = x1 - x0, y1 - y0
+    steps = max(abs(dx), abs(dy), 1)
+    for i in range(steps + 1):
+        put(buf, int(round(x0 + dx * i / steps)), int(round(y0 + dy * i / steps)), col)
+
+
+def _draw_t2_rose(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, rot: float, filled: bool, alpha_mul: float, inner_phase: float, cyan_mode: bool = False):
+    """Exact Tier-2 Clean Translucent 4-Petal Stained-Glass Rose + counter-rotating dashed prism ring."""
+    if rx < 2.0 or ry < 1.0 or alpha_mul <= 0.03:
+        return
+    if cyan_mode:
+        core_c = (232, 254, 255, int(175 * PANE_A))
+        mids = ((146, 232, 255, int(175 * PANE_A)), (72, 162, 252, int(185 * PANE_A)))
+        out_c = (30, 56, 128, int(170 * PANE_A))
+        r_out = [WHITE, CYAN_W, CYAN]
+        r_mid = [CYAN, SAPPH]
+        r_in  = [WHITE, LEMON]
+        mul_c = CYAN_W
+    else:
+        core_c = (255, 240, 146, int(170 * PANE_A))
+        mids = ((72, 162, 252, int(160 * PANE_A)), (42, 68, 142, int(175 * PANE_A)))
+        out_c = (20, 30, 68, int(165 * PANE_A))
+        r_out = [LEMON, GOLD]
+        r_mid = [GOLD]
+        r_in  = [CYAN_W, CYAN]
+        mul_c = GOLD
+    draw_stained_rose_px(
+        buf, cx, cy, rx, ry, rot=rot, filled=filled, alpha_mul=alpha_mul * 0.88,
+        core_col=core_c, mid_cols=mids, outer_col=out_c,
+        ring_out_ramp=r_out, ring_mid_ramp=r_mid, ring_in_ramp=r_in,
+        mullion_col=mul_c, lead_outer=None, n_sectors=4, jewel_cols=(CYAN_W, LEMON),
+    )
+    draw_ring_px(buf, cx, cy, rx * 0.56, ry * 0.56, 1.3, [WHITE, CYAN_W, LAVENDER] if not cyan_mode else [WHITE, LEMON, GOLD], phase=inner_phase, gaps=4, alpha_mul=alpha_mul)
+
+
+def _draw_px_shield_crest(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, alpha_mul: float = 1.0):
+    """Crisp Tier-2 Clean Translucent Sapphire/Gold Stained-Glass Kite-Shield Crest (96x96 pixel art!)."""
+    if rx < 4.0 or ry < 4.0 or alpha_mul <= 0.04:
+        return
+    x0, x1 = max(0, int(cx - rx - 1)), min(S96, int(cx + rx + 2))
+    y0, y1 = max(0, int(cy - ry - 1)), min(S96, int(cy + ry + 2))
+    for y in range(y0, y1):
+        ny = (y - cy) / max(ry, 1.0)
+        if ny < -0.95 or ny > 1.02:
+            continue
+        hw = (0.96 - 0.06 * (ny + 0.5) ** 2) if ny < 0.0 else max(0.02, 0.96 * (1.0 - (max(0.0, ny) / 1.05) ** 1.4))
+        for x in range(x0, x1):
+            nx = (x - cx) / max(rx, 1.0)
+            if ny < -0.92 + 0.16 * (nx * nx):
+                continue
+            adx = abs(nx) / max(hw, 0.02)
+            if adx > 1.0:
+                continue
+            is_rim = (adx > 0.82) or (ny < -0.78 + 0.16 * (nx * nx)) or (ny > 0.88)
+            is_cross = (abs(nx) < 0.12) or (abs(ny + 0.15) < 0.12)
+            if is_rim:
+                col = WHITE if (ny < -0.2 or abs(nx) > 0.85) else GOLD
+                put(buf, x, y, with_alpha(col, alpha_mul))
+            elif is_cross:
+                put(buf, x, y, with_alpha(CYAN_W if abs(nx) < 0.06 else LEMON, alpha_mul * 0.95))
+            else:
+                # Clean translucent sapphire/navy stained-glass quadrants (Tier-2 46% opacity!)
+                quad = (nx * (ny + 0.15)) >= 0
+                c = (124, 214, 255, int(140 * alpha_mul)) if quad else (42, 74, 152, int(145 * alpha_mul))
+                put(buf, x, y, c)
+
+
+def _draw_px_heaven_sword(buf: np.ndarray, cx: int, tip_y: float, alpha_mul: float = 1.0):
+    """Crisp Tier-2 Clean Pixel-Art Stained-Glass Cathedral Greatsword pointing down (96x96)."""
+    if alpha_mul <= 0.04:
+        return
+    # Blade from y = tip_y - 42 to tip_y
+    y_top = int(round(tip_y - 44))
+    y_tip = int(round(tip_y))
+    for y in range(max(0, y_top), min(S96, y_tip + 1)):
+        dy = y_tip - y  # 0 at tip, 44 at guard
+        bw = max(1, int(round(6.2 * (dy / 12.0)))) if dy < 12 else 6
+        for dx in range(-bw, bw + 1):
+            ad = abs(dx)
+            if ad == bw:
+                c = GOLD if dy > 6 else WHITE
+            elif ad <= 1:
+                c = WHITE
+            elif dx < 0:
+                c = (146, 232, 255, int(215 * alpha_mul)) if (dy // 4) % 2 == 0 else (232, 254, 255, int(215 * alpha_mul))
+            else:
+                c = (72, 162, 252, int(195 * alpha_mul)) if (dy // 4) % 2 == 0 else (156, 98, 238, int(180 * alpha_mul))
+            put(buf, cx + dx, y, with_alpha(c, alpha_mul) if len(c) == 4 and c[3] == 255 else c)
+    # Ornate winged golden crossguard at y = y_top - 1
+    gy = y_top
+    for dx in range(-15, 16):
+        lift = int(round((abs(dx) / 15.0) ** 1.5 * 3.0))
+        put(buf, cx + dx, gy - lift, with_alpha(LEMON if abs(dx) < 6 else GOLD, alpha_mul))
+        if abs(dx) < 12:
+            put(buf, cx + dx, gy - lift + 1, with_alpha(GOLD, alpha_mul))
+    # Grip + Pommel diamond
+    for y in range(max(0, gy - 11), max(0, gy)):
+        put(buf, cx, y, with_alpha(GOLD, alpha_mul))
+        put(buf, cx - 1, y, with_alpha(NAVY, alpha_mul))
+        put(buf, cx + 1, y, with_alpha(NAVY, alpha_mul))
+    draw_disc(buf, cx, gy - 12, 2.2, with_alpha(LEMON, alpha_mul))
+    put(buf, cx, gy - 12, with_alpha(WHITE, alpha_mul))
+    # Center cyan gem in crossguard
+    draw_disc(buf, cx, gy, 1.8, with_alpha(CYAN_W, alpha_mul))
+
+
+# ==============================================================================
+# 8 Guardian VFX Functions (Tier-2 Clean Stained-Glass · 96x96 · 24F @ 24fps)
+# ==============================================================================
+
+vfx_01_dawn_cross_burst = make_tier_impact(2)
+vfx_07_dawn_citadel_glyph = make_tier_glyph(2)
+vfx_08_first_dawn_pillar = make_tier_pillar(2)
+
+
+def vfx_02_shield_slam_impact() -> list[Image.Image]:
+    """2-1 방패 연격 · 3-3 심판 강타: Tier-2 Clean Ground Stained-Glass Slam + Golden Fissures + 6 Shards."""
+    cx, cy = 48.0, 70.0
+    fissures = [(-1.0, 0.16), (-0.75, -0.46), (0.78, -0.42), (1.0, 0.20), (0.50, 0.65), (-0.48, 0.62)]
+    fs = []
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
+        u = ease_out_cubic(t)
+        b = new_buf()
+        # 1. Ground translucent 4-petal bastion seal + counter-rotating cyan shock ring
+        if t < 0.84:
+            gu = ease_out_cubic(remap(t, 0.0, 0.78))
+            ga = 1.0 - ease_in_quad(remap(t, 0.42, 0.84))
+            _draw_t2_rose(b, int(cx), int(cy), lerp(14.0, 35.0, gu), lerp(5.0, 13.0, gu), rot=0.2 + t * 0.7, filled=(t < 0.36), alpha_mul=ga, inner_phase=-t * 4.5)
+        # 2. Glowing golden pixel ground fissures radiating cleanly
+        if t < 0.70:
+            fa = 1.0 - ease_in_quad(remap(t, 0.30, 0.70))
+            fl = lerp(11.0, 30.0, ease_out_cubic(remap(t, 0.0, 0.34)))
+            for vx, vy in fissures:
+                x1, y1 = int(round(cx + vx * fl)), int(round(cy + vy * fl * 0.42))
+                _line_px96(b, int(cx), int(cy), x1, y1, with_alpha(GOLD, fa))
+                _line_px96(b, int(cx), int(cy), int(round(cx + vx * fl * 0.55)), int(round(cy + vy * fl * 0.24)), with_alpha(WHITE, fa))
+        # 3. Clean horizontal slam flash
+        if t < 0.44:
+            su = ease_out_quad(remap(t, 0.0, 0.16))
+            sa = 1.0 - ease_in_quad(remap(t, 0.18, 0.44))
+            draw_tapered_flare(b, cx, cy - 2, 0, 32.0 * su, 3.2 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            draw_tapered_flare(b, cx, cy - 2, 180, 32.0 * su, 3.2 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            draw_tapered_flare(b, cx, cy - 2, -90, 20.0 * su, 2.8 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa * 0.9)
+            draw_disc(b, cx, cy - 2, 4.4 * sa, with_alpha(WHITE, sa))
+        # 4. 6 upward-erupting stained-glass shards + subtle sparkles
+        if t >= 0.04:
+            su = ease_out_cubic(remap(t, 0.04, 0.96))
+            fa = 1.0 - ease_in_quad(remap(t, 0.62, 0.96))
+            for idx in range(6):
+                side = -1.0 if idx % 2 == 0 else 1.0
+                sx = cx + side * (7.0 + (idx // 2) * 8.5) * (0.35 + 0.75 * su)
+                sy = cy - (24.0 + (idx % 3) * 8.0) * math.sin(min(1.0, su * 1.15) * math.pi * 0.72) + 6.0 * (su ** 2.1)
+                spin = side * (45.0 + 160.0 * su) + idx * 28.0
+                sz = lerp(4.0, 1.8, su)
+                if idx % 3 == 0:
+                    draw_pixel_shard(b, sx, sy, spin, sz, sz * 0.55, WHITE, CYAN_W, SAPPH, None, alpha_mul=fa)
+                elif idx % 3 == 1:
+                    draw_pixel_shard(b, sx, sy, spin, sz, sz * 0.55, WHITE, LEMON, GOLD, None, alpha_mul=fa)
+                else:
+                    draw_pixel_shard(b, sx, sy, spin, sz, sz * 0.55, WHITE, LAVENDER, VIOLET, None, alpha_mul=fa)
+                if idx % 3 == 0:
+                    draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+        fs.append(Image.fromarray(b, "RGBA"))
+    return fs
+
+
+def vfx_03_sword_wave_proj() -> list[Image.Image]:
+    """2-2 성검 파동 검기 (pivot (48, 48)): F0..F7 clean stained-glass crescent flight -> F8..F23 shatter burst!"""
+    cx, cy = 48.0, 48.0
+    fs = []
+    # Part 1: Seamless 8F flight loop (facing right!)
+    for fi in range(8):
+        p = fi / 8.0
+        tau = 2.0 * math.pi * p
+        b = new_buf()
+        # Main clean golden-sapphire stained-glass crescent wave
+        for dy in range(-22, 23):
+            ny = dy / 22.0
+            if abs(ny) > 1.0:
+                continue
+            arch = (1.0 - ny * ny) * 14.0
+            thick = max(1, int(round((1.0 - ny * ny * 0.75) * 6.5)))
+            for k in range(thick):
+                px = int(round(cx + 8.0 + arch - k))
+                py = int(round(cy + dy))
+                if k == 0:
+                    col = WHITE
+                elif k == 1:
+                    col = LEMON
+                elif k <= 3:
+                    # Clean alternating stained-glass facet bands along blade!
+                    band = int((dy + 24 + fi * 2) // 6) % 3
+                    col = [(146, 232, 255, 190), (252, 202, 68, 195), (204, 168, 255, 175)][band]
+                else:
+                    col = (72, 162, 252, 135)
+                put(b, px, py, col)
+        # Trailing dashed cyan/lavender counter-arc
+        draw_ring_px(b, cx - 2, cy, 18.0, 21.0, 1.2, [WHITE, CYAN_W, LAVENDER], phase=-tau, gaps=6, alpha_mul=0.75)
+        # 3 trailing pixel crystal glints
+        for idx in range(3):
+            u = (p + idx / 3.0) % 1.0
+            env = math.sin(u * math.pi)
+            sx = cx + 10.0 - 38.0 * u
+            sy = cy + (-14.0 + idx * 14.0)
+            draw_pixel_shard(b, sx, sy, 0.0, 2.8, 1.5, WHITE, CYAN_W if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, None, alpha_mul=env)
+        fs.append(Image.fromarray(b, "RGBA"))
+
+    # Part 2: 16F impact cleave shatter (F8..F23)
+    for j in range(16):
+        t = j / 15.0
+        u = ease_out_cubic(t)
+        b = new_buf()
+        if t < 0.62:
+            ru = ease_out_cubic(remap(t, 0.0, 0.45))
+            ra = 1.0 - ease_in_quad(remap(t, 0.22, 0.62))
+            _draw_t2_rose(b, int(cx), int(cy), lerp(9.0, 24.0, ru), lerp(11.0, 27.0, ru), rot=t * 2.2, filled=(t < 0.34), alpha_mul=ra, inner_phase=-t * 5.0)
+        if t < 0.52:
+            sa = 1.0 - ease_in_quad(remap(t, 0.14, 0.52))
+            draw_tapered_flare(b, cx, cy, -90, lerp(18.0, 34.0, u), 3.6 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            draw_tapered_flare(b, cx, cy, 90,  lerp(18.0, 34.0, u), 3.6 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            draw_tapered_flare(b, cx, cy, 0,   lerp(14.0, 26.0, u), 2.6 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
+            draw_tapered_flare(b, cx, cy, 180, lerp(14.0, 26.0, u), 2.6 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
+            draw_disc(b, cx, cy, 4.6 * sa, with_alpha(WHITE, sa))
+        fa = 1.0 - ease_in_quad(remap(t, 0.56, 0.98))
+        for idx in range(6):
+            a = -100.0 + idx * 40.0
+            rad = 9.0 + (22.0 + (idx % 2) * 6.0) * u
+            sx, sy = cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a))
+            sz = lerp(4.0, 1.8, u)
+            draw_pixel_shard(b, sx, sy, a + 90 * u, sz, sz * 0.54, WHITE, CYAN_W if idx % 3 == 0 else (LEMON if idx % 3 == 1 else LAVENDER), SAPPH if idx % 3 == 0 else (GOLD if idx % 3 == 1 else VIOLET), None, alpha_mul=fa)
+            if idx % 2 == 0:
+                draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+        fs.append(Image.fromarray(b, "RGBA"))
+    return fs
+
+
+def vfx_04_judgment_heaven_sword() -> list[Image.Image]:
+    """2-3 심판 연격: Clean Overhead Stained-Glass Portal -> Pixel Crystal Cathedral Greatsword Plunge!"""
+    cx, cy = 48.0, 70.0
+    fs = []
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
+        b = new_buf()
+        tip_y = lerp(24.0, cy + 1.0, ease_in_quad(remap(t, 0.0, 0.21)))
+        imp_u = ease_out_cubic(remap(t, 0.18, 0.96))
+
+        # Overhead portal ring
+        p_s = lerp(0.45, 1.0, ease_out_quad(remap(t, 0.0, 0.14))) * (1.0 - ease_in_quad(remap(t, 0.56, 0.88)))
+        if p_s > 0.05:
+            _draw_t2_rose(b, int(cx), 14, 20.0 * p_s, 7.0 * p_s, rot=t * 2.2, filled=(t < 0.45), alpha_mul=p_s, inner_phase=-t * 4.0)
+
+        # Ground stained-glass judgment seal on sword impact
+        if t >= 0.16:
+            ga = 1.0 - ease_in_quad(remap(t, 0.62, 0.98))
+            _draw_t2_rose(b, int(cx), int(cy), lerp(12.0, 34.0, imp_u), lerp(4.5, 12.5, imp_u), rot=-t * 1.6, filled=(t < 0.54), alpha_mul=ga, inner_phase=t * 4.5)
+
+        # Crisp Pixel-Art Stained-Glass Cathedral Greatsword!
+        sw_a = lerp(0.65, 1.0, ease_out_quad(remap(t, 0.0, 0.12))) * (1.0 - ease_in_quad(remap(t, 0.60, 0.92)))
+        if sw_a > 0.04:
+            recoil = 1.8 * math.sin(remap(t, 0.21, 0.36) * math.pi) if 0.21 <= t <= 0.36 else 0.0
+            _draw_px_heaven_sword(b, int(cx), tip_y - recoil, alpha_mul=sw_a)
+
+        # Impact horizontal flare + 6 rising crystal shards!
+        if t >= 0.18:
+            fl = clamp01(remap(t, 0.18, 0.24)) * (1.0 - ease_in_quad(remap(t, 0.26, 0.56)))
+            if fl > 0.04:
+                draw_tapered_flare(b, cx, cy - 2, 0, 34.0 * fl, 3.0 * fl, [WHITE, LEMON, GOLD], alpha_mul=fl)
+                draw_tapered_flare(b, cx, cy - 2, 180, 34.0 * fl, 3.0 * fl, [WHITE, LEMON, GOLD], alpha_mul=fl)
+                draw_disc(b, cx, cy - 2, 4.2 * fl, with_alpha(WHITE, fl))
+            fa = 1.0 - ease_in_quad(remap(t, 0.64, 0.98))
+            for idx in range(6):
+                a = idx * 60.0 + 25.0
+                rad = 8.0 + (22.0 + (idx % 2) * 6.0) * imp_u
+                sx = cx + rad * math.cos(math.radians(a))
+                sy = cy + rad * 0.38 * math.sin(math.radians(a)) - (16.0 + (idx % 3) * 8.0) * imp_u + 6.0 * (imp_u ** 2.1)
+                sz = lerp(3.8, 1.8, imp_u)
+                draw_pixel_shard(b, sx, sy, a + 140 * imp_u, sz, sz * 0.55, WHITE, CYAN_W if idx % 3 == 0 else (LEMON if idx % 3 == 1 else LAVENDER), SAPPH if idx % 3 == 0 else (GOLD if idx % 3 == 1 else VIOLET), None, alpha_mul=fa)
+                if idx % 3 == 0:
+                    draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+        fs.append(Image.fromarray(b, "RGBA"))
+    return fs
+
+
+def vfx_05_light_spear_proj() -> list[Image.Image]:
+    """3-1 빛창 투사체 & 관통 (pivot (48, 48)): F0..F7 crisp crystal javelin flight -> F8..F23 pierce burst!"""
+    cx, cy = 48.0, 48.0
+    fs = []
+    # Part 1: Seamless 8F flight loop (facing right!)
+    for fi in range(8):
+        p = fi / 8.0
+        b = new_buf()
+        # Crisp golden-white shaft (x: 12..72)
+        for x in range(12, 74):
+            put(b, x, int(cy), WHITE if x > 28 else LEMON)
+            put(b, x, int(cy) - 1, LEMON if x > 22 else (252, 202, 68, 160))
+            put(b, x, int(cy) + 1, GOLD if x > 22 else (252, 202, 68, 140))
+        # Faceted crystal spearhead at right (x: 60..84)
+        draw_pixel_shard(b, cx + 22, cy, 0.0, 14.0, 5.0, WHITE, CYAN_W, SAPPH, None, alpha_mul=1.0)
+        draw_pixel_shard(b, cx + 22, cy, 0.0, 9.0, 2.2, WHITE, WHITE, LEMON, None, alpha_mul=1.0)
+        # Gilded winged collar behind spearhead
+        _line_px96(b, int(cx + 10), int(cy), int(cx + 3), int(cy - 10), LEMON)
+        _line_px96(b, int(cx + 10), int(cy), int(cx + 3), int(cy + 10), LEMON)
+        _line_px96(b, int(cx + 9), int(cy), int(cx + 2), int(cy - 9), GOLD)
+        _line_px96(b, int(cx + 9), int(cy), int(cx + 2), int(cy + 9), GOLD)
+        # 2 crisp sliding cyan/lavender sonic prism rings (seamless 8F!)
+        for ridx in range(2):
+            u = (p + ridx * 0.5) % 1.0
+            rx_c = (cx + 18.0) - 44.0 * u
+            draw_ring_px(b, rx_c, cy, 3.0 + 1.5 * u, 7.0 + 7.0 * u, 1.3, [WHITE, CYAN_W, LAVENDER] if ridx == 0 else [WHITE, LEMON, GOLD], gaps=0, alpha_mul=math.sin(u * math.pi) * 0.9)
+        fs.append(Image.fromarray(b, "RGBA"))
+
+    # Part 2: 16F piercing impact (F8..F23)
+    for j in range(16):
+        t = j / 15.0
+        u = ease_out_cubic(t)
+        b = new_buf()
+        if t < 0.64:
+            ru = ease_out_cubic(remap(t, 0.0, 0.48))
+            ra = 1.0 - ease_in_quad(remap(t, 0.24, 0.64))
+            _draw_t2_rose(b, int(cx - 4), int(cy), lerp(5.0, 12.0, ru), lerp(12.0, 29.0, ru), rot=t * 2.4, filled=(t < 0.36), alpha_mul=ra, inner_phase=-t * 5.0)
+        if t < 0.52:
+            sa = 1.0 - ease_in_quad(remap(t, 0.14, 0.52))
+            draw_tapered_flare(b, cx - 2, cy, 0, lerp(20.0, 38.0, u), 3.4 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            draw_tapered_flare(b, cx - 2, cy, 180, lerp(12.0, 22.0, u), 2.4 * sa, [WHITE, CYAN_W, CYAN], alpha_mul=sa)
+            draw_tapered_flare(b, cx - 4, cy, -90, lerp(12.0, 24.0, u), 2.2 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
+            draw_tapered_flare(b, cx - 4, cy, 90,  lerp(12.0, 24.0, u), 2.2 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
+            draw_disc(b, cx - 2, cy, 4.4 * sa, with_alpha(WHITE, sa))
+        fa = 1.0 - ease_in_quad(remap(t, 0.56, 0.98))
+        for idx in range(6):
+            a = -70.0 + idx * 28.0
+            rad = 8.0 + (26.0 + (idx % 2) * 6.0) * u
+            sx, sy = cx - 4.0 + rad * math.cos(math.radians(a)), cy + rad * 0.78 * math.sin(math.radians(a))
+            sz = lerp(4.0, 1.8, u)
+            draw_pixel_shard(b, sx, sy, a, sz * 1.15, sz * 0.45, WHITE, CYAN_W if idx % 3 == 0 else (LEMON if idx % 3 == 1 else LAVENDER), SAPPH if idx % 3 == 0 else (GOLD if idx % 3 == 1 else VIOLET), None, alpha_mul=fa)
+            if idx % 2 == 0:
+                draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+        fs.append(Image.fromarray(b, "RGBA"))
+    return fs
+
+
+def vfx_06_counter_impact() -> list[Image.Image]:
+    """4 심판의 방패치기: Clean Sapphire Stained-Glass Aegis Kite-Shield Crest Flash + Double Counter Rings!"""
+    cx, cy = 48.0, 54.0
+    fs = []
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
+        u = ease_out_cubic(t)
+        b = new_buf()
+        # Double concentric counter-stagger rings (sapphire outer + gold inner dashed!)
+        if t < 0.78:
+            ru = ease_out_cubic(remap(t, 0.0, 0.74))
+            ra = 1.0 - ease_in_quad(remap(t, 0.36, 0.78))
+            draw_ring_px(b, cx, cy, lerp(10.0, 34.0, ru), lerp(10.0, 34.0, ru), 1.8, [WHITE, CYAN_W, SAPPH], gaps=0, alpha_mul=ra)
+            draw_ring_px(b, cx, cy, lerp(7.0, 25.0, ru), lerp(7.0, 25.0, ru), 1.4, [WHITE, LEMON, GOLD], phase=-t * 5.0, gaps=4, alpha_mul=ra)
+        # Clean translucent pixel stained-glass Aegis Kite-Shield Crest!
+        if t < 0.56:
+            su = ease_out_cubic(remap(t, 0.0, 0.24))
+            sa = 1.0 - ease_in_quad(remap(t, 0.24, 0.56))
+            _draw_px_shield_crest(b, int(cx), int(cy), lerp(9.0, 17.5, su), lerp(11.0, 21.0, su), alpha_mul=sa)
+        # Crisp cyan-gold diamond parry cross flare!
+        if t < 0.46:
+            su = ease_out_quad(remap(t, 0.0, 0.16))
+            sa = 1.0 - ease_in_quad(remap(t, 0.18, 0.46))
+            for a, L, ramp in [
+                (0, 34.0, [WHITE, CYAN_W, CYAN]), (180, 34.0, [WHITE, CYAN_W, CYAN]),
+                (-90, 34.0, [WHITE, LEMON, GOLD]), (90, 30.0, [WHITE, LEMON, GOLD]),
+            ]:
+                draw_tapered_flare(b, cx, cy, a, L * su, 3.2 * sa, ramp, alpha_mul=sa)
+            draw_disc(b, cx, cy, 4.6 * sa, with_alpha(WHITE, sa))
+        # 6 sapphire/gold mirror-glass shards
+        if t >= 0.10:
+            su = ease_out_cubic(remap(t, 0.10, 0.96))
+            fa = 1.0 - ease_in_quad(remap(t, 0.62, 0.96))
+            for idx in range(6):
+                a = idx * 60.0 + 30.0 + 36.0 * su
+                rad = 9.0 + 25.0 * su
+                sx, sy = cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a))
+                sz = lerp(4.0, 1.8, su)
+                draw_pixel_shard(b, sx, sy, a + 120 * su, sz, sz * 0.54, WHITE, CYAN_W if idx % 3 != 2 else LEMON, SAPPH if idx % 3 != 2 else GOLD, None, alpha_mul=fa)
+                if idx % 2 == 0:
+                    draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+        fs.append(Image.fromarray(b, "RGBA"))
+    return fs
+
+
+TIER2_GLASS_VFX_SPECS = [
+    {
+        "slug": "vfx_01_dawn_cross_burst",
+        "ko": "십자 여명 폭발", "en": "Dawn Cross Burst",
+        "skills": "1-3 여명의 검격",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 4엽 투과 장미창 + 반시계 시안 링 + 성광 + 유리 파편 6개",
+        "fn": vfx_01_dawn_cross_burst, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 4,
+        "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
+    },
+    {
+        "slug": "vfx_02_shield_slam_impact",
+        "ko": "방패·심판 지면 충격파", "en": "Shield Slam Impact",
+        "skills": "2-1 방패 연격 · 3-3 심판 강타",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 4엽 성채 낙인 + 성광 균열 + 유리 파편 6개 분출",
+        "fn": vfx_02_shield_slam_impact, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 4,
+        "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
+    },
+    {
+        "slug": "vfx_03_sword_wave_proj",
+        "ko": "성검 파동 검기", "en": "Holy Sword Wave Projectile",
+        "skills": "2-2 성검 파동",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 투과 초승달 검기 비행 → F8~F23 4엽 장미창 파쇄",
+        "fn": vfx_03_sword_wave_proj, "fps": VFX_FPS, "pivot": [48, 48], "peakFrame": 10,
+        "layer": "over", "anchor": "projectile_to_target", "persist": False, "seamlessLoop": False, "impactStartFrame": 8,
+    },
+    {
+        "slug": "vfx_04_judgment_heaven_sword",
+        "ko": "천상 심판검 강타", "en": "Heavenly Judgment Sword",
+        "skills": "2-3 심판 연격",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 상단 포털 → 도트 크리스탈 심판 대검 강하·낙인 폭발",
+        "fn": vfx_04_judgment_heaven_sword, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 6,
+        "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
+    },
+    {
+        "slug": "vfx_05_light_spear_proj",
+        "ko": "빛창 투사체 & 관통", "en": "Light Spear Projectile",
+        "skills": "3-1 빛창 투척",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 도트 크리스탈 투창 비행 → F8~F23 관통 파쇄",
+        "fn": vfx_05_light_spear_proj, "fps": VFX_FPS, "pivot": [48, 48], "peakFrame": 10,
+        "layer": "over", "anchor": "projectile_to_target", "persist": False, "seamlessLoop": False, "impactStartFrame": 8,
+    },
+    {
+        "slug": "vfx_06_counter_impact",
+        "ko": "카운터 방패 충격", "en": "Counter Bash Impact",
+        "skills": "4 심판의 방패치기",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 사파이어 방패 문장 플래시 + 이중 역회전 그로기 링",
+        "fn": vfx_06_counter_impact, "fps": VFX_FPS, "pivot": [48, 54], "peakFrame": 4,
+        "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
+    },
+    {
+        "slug": "vfx_07_dawn_citadel_glyph",
+        "ko": "여명의 성채 수호 문양", "en": "Dawn Citadel Glyph",
+        "skills": "R1 여명의 성채",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 24F 무이음 투과 4엽 성채 + 반시계 시안 점선 링 + 파편",
+        "fn": vfx_07_dawn_citadel_glyph, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 8,
+        "layer": "ground", "anchor": "target_hitbox_closest", "persist": True, "seamlessLoop": True,
+    },
+    {
+        "slug": "vfx_08_first_dawn_pillar",
+        "ko": "첫 번째 아침 천상 빛기둥", "en": "First Dawn Sky Pillar",
+        "skills": "V 첫 번째 아침의 성역",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 슬림 성광·시안 빛기둥 + 4엽 상하 포털 + 상승 링 1개",
+        "fn": vfx_08_first_dawn_pillar, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 6,
+        "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
+    },
+]

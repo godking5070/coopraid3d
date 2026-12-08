@@ -1,8 +1,10 @@
 {
   "character": "01_guardian",
+  "style": "tier2_clean_stained_glass",
+  "pixelArt": true,
   "frameSize": [
-    64,
-    64
+    96,
+    96
   ],
   "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
   "vfx": [
@@ -11,20 +13,24 @@
       "ko": "십자 여명 폭발",
       "en": "Dawn Cross Burst",
       "skills": "1-3 여명의 검격",
-      "desc": "대상 히트박스 최단점에 터지는 여명 빛기둥 + 십자 성광 폭발 + 지면 균열",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 4엽 투과 장미창 + 반시계 시안 링 + 성광 + 유리 파편 6개",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_01_dawn_cross_burst/vfx_01_dawn_cross_burst_Sheet.png"
     },
     {
@@ -32,20 +38,24 @@
       "ko": "방패·심판 지면 충격파",
       "en": "Shield Slam Impact",
       "skills": "2-1 방패 연격 · 3-3 심판 강타",
-      "desc": "대상 히트박스 최단점 바닥에 터지는 고무력화 황금 균열 + 충격파",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 4엽 성채 낙인 + 성광 균열 + 유리 파편 6개 분출",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_02_shield_slam_impact/vfx_02_shield_slam_impact_Sheet.png"
     },
     {
@@ -53,13 +63,15 @@
       "ko": "성검 파동 검기",
       "en": "Holy Sword Wave Projectile",
       "skills": "2-2 성검 파동",
-      "desc": "검 끝에서 사출되어 대상 히트박스 최단점에 적중·폭발하는 쌍초승달 검기",
-      "frameCount": 5,
-      "fps": 14.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 투과 초승달 검기 비행 → F8~F23 4엽 장미창 파쇄",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        32
+        48,
+        48
       ],
+      "peakFrame": 10,
       "unityPivot": [
         0.5,
         0.5
@@ -67,6 +79,8 @@
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_03_sword_wave_proj/vfx_03_sword_wave_proj_Sheet.png"
     },
     {
@@ -74,20 +88,24 @@
       "ko": "천상 심판검 강타",
       "en": "Heavenly Judgment Sword",
       "skills": "2-3 심판 연격",
-      "desc": "대상 히트박스 최단점에 천상 황금 심판검이 내리꽂히는 고무력화 폭발",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 상단 포털 → 도트 크리스탈 심판 대검 강하·낙인 폭발",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 6,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_04_judgment_heaven_sword/vfx_04_judgment_heaven_sword_Sheet.png"
     },
     {
@@ -95,13 +113,15 @@
       "ko": "빛창 투사체 & 관통",
       "en": "Light Spear Projectile",
       "skills": "3-1 빛창 투척",
-      "desc": "팔라딘 손에서 고속 비행해 대상 히트박스 최단점을 관통하는 황금 빛창",
-      "frameCount": 5,
-      "fps": 14.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 도트 크리스탈 투창 비행 → F8~F23 관통 파쇄",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        32
+        48,
+        48
       ],
+      "peakFrame": 10,
       "unityPivot": [
         0.5,
         0.5
@@ -109,6 +129,8 @@
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_05_light_spear_proj/vfx_05_light_spear_proj_Sheet.png"
     },
     {
@@ -116,13 +138,15 @@
       "ko": "카운터 방패 충격",
       "en": "Counter Bash Impact",
       "skills": "4 심판의 방패치기",
-      "desc": "대상 히트박스 최단점에 터지는 청백·황금 정면 카운터 그로기 충격파",
-      "frameCount": 5,
-      "fps": 14.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 사파이어 방패 문장 플래시 + 이중 역회전 그로기 링",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        36
+        48,
+        54
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
         0.4375
@@ -130,6 +154,8 @@
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_06_counter_impact/vfx_06_counter_impact_Sheet.png"
     },
     {
@@ -137,20 +163,24 @@
       "ko": "여명의 성채 수호 문양",
       "en": "Dawn Citadel Glyph",
       "skills": "R1 여명의 성채",
-      "desc": "대상 히트박스 최단점 지면에 설치·유지되는 황금 십자 성채 수호 진 (최대 2개)",
-      "frameCount": 8,
-      "fps": 10.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 24F 무이음 투과 4엽 성채 + 반시계 시안 점선 링 + 파편",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 8,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "ground",
       "anchor": "target_hitbox_closest",
       "persist": true,
+      "seamlessLoop": true,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_07_dawn_citadel_glyph/vfx_07_dawn_citadel_glyph_Sheet.png"
     },
     {
@@ -158,20 +188,24 @@
       "ko": "첫 번째 아침 천상 빛기둥",
       "en": "First Dawn Sky Pillar",
       "skills": "V 첫 번째 아침의 성역",
-      "desc": "대상 히트박스 최단점에 강림하는 필살기 거대 여명 빛기둥 + 성역 폭발",
-      "frameCount": 8,
-      "fps": 11.0,
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 슬림 성광·시안 빛기둥 + 4엽 상하 포털 + 상승 링 1개",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 6,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_08_first_dawn_pillar/vfx_08_first_dawn_pillar_Sheet.png"
     }
   ]
