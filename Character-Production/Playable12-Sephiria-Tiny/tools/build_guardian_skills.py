@@ -31,7 +31,6 @@ import shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from guardian_vfx_style_b import STYLE_B_VFX_SPECS, VFX_RES
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SEPH_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
@@ -2357,7 +2356,7 @@ def build_4dir_audit_sheet(built: list[dict]):
 
 
 def build_vfx_overview_sheet(built_vfx: list[dict]):
-    """Build crisp contact sheet showing all 8 Style-B 24F @ 24fps target/world VFX (8 sampled cuts each)."""
+    """Build crisp contact sheet showing all 8 standalone target/world VFX sprite strips (2x uncropped)."""
     f_title = load_font(22, bold=True)
     f_sub = load_font(13, bold=False)
     f_name = load_font(14, bold=True)
@@ -2368,8 +2367,8 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
     H = 78 + len(built_vfx) * (ch + 10) + 16
     img = Image.new("RGBA", (W, H), (18, 22, 32, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 01 수호기사 분리형 타겟·필드 VFX 8종 — 시안 B (HD-2D 성당 프리즘 · 192×192 · 24F @ 24fps)", fill=(252, 224, 134, 255), font=f_title)
-    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 24fps 성당 스테인드글라스 + 볼류메트릭 프리즘 VFX — Unity Collider.ClosestPoint 기준 스폰!", fill=(168, 206, 236, 255), font=f_sub)
+    dr.text((16, 14), "ASTELLA · 01 수호기사 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰 규격)", fill=(252, 224, 134, 255), font=f_title)
+    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 독립 VFX 스프라이트 시트 — Unity Collider.ClosestPoint(캐릭터 위치) 기준 스폰!", fill=(168, 206, 236, 255), font=f_sub)
 
     for idx, item in enumerate(built_vfx):
         x0 = 14
@@ -2383,23 +2382,20 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
         dr.text((x0 + 12, y0 + 34), item["desc"], fill=(176, 198, 222, 255), font=f_tag)
 
         frames = item["_frames"]
-        res = item.get("res", VFX_RES)
-        picks = [0, 3, 6, 8, 10, 13, 16, 20] if item.get("impactStartFrame") else [0, 3, 6, 9, 12, 15, 18, 21]
-        for ci, fi in enumerate(picks):
-            im = frames[min(fi, len(frames) - 1)]
-            bx = x0 + 12 + ci * 134
+        for fi, im in enumerate(frames[:8]):
+            bx = x0 + 12 + fi * 134
             by = y0 + 54
-            is_pk = (fi == item.get("peakFrame")) or (ci == 1 and item.get("peakFrame", 4) <= 5 and fi == 3)
-            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(146, 224, 255, 220) if is_pk else (74, 92, 120, 255))
-            px, py = int(round(item["pivot"][0] * 128.0 / res)), int(round(item["pivot"][1] * 128.0 / res))
+            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(74, 92, 120, 255))
+            # Draw subtle crosshair showing exact spawn pivot!
+            px, py = item["pivot"][0] * 2, item["pivot"][1] * 2
             dr.line([(bx + px - 6, by + py), (bx + px + 6, by + py)], fill=(242, 108, 108, 180), width=1)
             dr.line([(bx + px, by + py - 6), (bx + px, by + py + 6)], fill=(242, 108, 108, 180), width=1)
-            img.alpha_composite(im.resize((128, 128), Image.Resampling.LANCZOS), (bx, by + 2))
+            img.alpha_composite(im.resize((128, 128), Image.Resampling.NEAREST), (bx, by + 2))
             dr.text((bx + 5, by + 116), f"F{fi}", fill=(208, 220, 238, 255), font=f_tag)
 
     out_p = OUT_ROOT / "Preview-Guardian-VFX-All8.png"
     img.convert("RGB").save(out_p)
-    print("Saved 8 standalone Style-B 24F VFX overview sheet:", out_p)
+    print("Saved 8 standalone VFX overview sheet:", out_p)
 
 
 def build_interactive_viewer(
@@ -2429,12 +2425,10 @@ def build_interactive_viewer(
     for v in built_vfx:
         vfx_payload.append({
             "slug": v["slug"], "ko": v["ko"], "en": v["en"], "skills": v["skills"],
-            "fps": v["fps"], "frameCount": v["frameCount"], "res": v["res"], "pivot": v["pivot"],
-            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"],
-            "seamlessLoop": v.get("seamlessLoop", False),
-            "impactStartFrame": v.get("impactStartFrame", 0),
-            "desc": v["desc"],
-            "sheet": to_data_uri(v["_sheet"]),
+            "fps": v["fps"], "frameCount": v["frameCount"], "pivot": v["pivot"],
+            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"], "desc": v["desc"],
+            "frames": [to_data_uri(im) for im in v["_frames"]],
+            "framesFlip": [to_data_uri(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)) for im in v["_frames"]],
         })
     idle_uri = {
         "front_right": [to_data_uri(im) for im in idle_fr],
@@ -2613,7 +2607,7 @@ def build_interactive_viewer(
     </div>
   </div>
 
-  <h2>1. 분리형 타겟·필드 VFX 8종 — 시안 B (HD-2D 성당 프리즘 · 192×192 · 24F @ 24fps)</h2>
+  <h2>1. 분리형 타겟·필드 VFX 8종 (대상 히트박스 최단점 스폰용 독립 시트)</h2>
   <div class="grid" id="vfxGrid"></div>
 
   <h2>2. 캐릭터 본체 스킬 애니메이션 17종 (클릭 시 샌드박스 즉시 재생 · 프레임 클릭 시 정지)</h2>
@@ -2660,7 +2654,8 @@ for (const s of SKILLS) {{
   }}
 }}
 for (const v of VFXS) {{
-  const s1 = new Image(); s1.src = v.sheet; cache.vfx[v.slug] = s1;
+  cache.vfx[v.slug] = v.frames.map(u => {{ const i = new Image(); i.src = u; return i; }});
+  cache.vfxFlip[v.slug] = v.framesFlip.map(u => {{ const i = new Image(); i.src = u; return i; }});
 }}
 
 // Sandbox state
@@ -2774,7 +2769,7 @@ function pressSlot(slot) {{
   else if (slot === "Space") triggerSkill("12_keySpace_shield_backstep");
 }}
 
-// Build 8 Style-B 24F VFX cards (sheet-sliced canvas player + 8 keyframe thumbs!)
+// Build 8 VFX cards
 const vfxGrid = document.getElementById("vfxGrid");
 const vfxCardStates = [];
 for (const v of VFXS) {{
@@ -2785,54 +2780,37 @@ for (const v of VFXS) {{
     <div class="card-hd">
       <span class="vbadge">${{atxt}}</span>
       <span class="cname">${{v.ko}}</span>
-      <span class="csub">${{v.skills}} · ${{v.frameCount}}F · ${{v.fps}}fps</span>
+      <span class="csub">${{v.skills}} · ${{v.frameCount}}F</span>
     </div>
     <div class="cdesc">${{v.desc}}</div>
     <div class="card-body">
-      <div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;"></canvas><span class="fbadge">F0</span></div>
+      <div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
       <div class="strip-col"><div class="strip"></div></div>
     </div>`;
-  const mainCv = card.querySelector(".prev-box canvas");
-  const mainCtx = mainCv.getContext("2d");
+  const mainImg = card.querySelector(".prev-box img");
   const fbadge = card.querySelector(".fbadge");
   const prevBox = card.querySelector(".prev-box");
   const strip = card.querySelector(".strip");
-  const picks = v.impactStartFrame ? [0, 3, 6, 8, 10, 13, 16, 20] : [0, 3, 6, 9, 12, 15, 18, 21];
-  const st = {{ v, fi: 0, acc: 0, mainCtx, fbadge, prevBox, picks, thumbs: [] }};
-  for (const pfi of picks) {{
+  const st = {{ v, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
+  for (let i = 0; i < v.frameCount; i++) {{
     const th = document.createElement("div");
     th.className = "thumb";
     th.style.background = cardBg;
-    const tcv = document.createElement("canvas"); tcv.width = 44; tcv.height = 44; tcv.style.width = "44px"; tcv.style.height = "44px";
-    th.appendChild(tcv);
-    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = pfi; renderVfxCard(st); }};
+    const ti = document.createElement("img");
+    ti.src = v.frames[i];
+    th.appendChild(ti);
+    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderVfxCard(st); }};
     strip.appendChild(th);
-    st.thumbs.push({{ el: th, cv: tcv, ctx: tcv.getContext("2d"), fi: pfi }});
+    st.thumbs.push({{ el: th, img: ti }});
   }}
   vfxGrid.appendChild(card);
   vfxCardStates.push(st);
-  const shImg = cache.vfx[v.slug];
-  const drawThumbs = () => {{
-    if (!shImg.complete || !shImg.naturalWidth) return;
-    for (const t of st.thumbs) {{
-      t.ctx.clearRect(0, 0, 44, 44);
-      t.ctx.imageSmoothingEnabled = true;
-      t.ctx.drawImage(shImg, t.fi * v.res, 0, v.res, v.res, 0, 0, 44, 44);
-    }}
-    renderVfxCard(st);
-  }};
-  shImg.addEventListener("load", drawThumbs);
-  drawThumbs();
+  renderVfxCard(st);
 }}
 function renderVfxCard(st) {{
-  const shImg = cache.vfx[st.v.slug];
-  st.mainCtx.clearRect(0, 0, 128, 128);
-  if (shImg && shImg.complete && shImg.naturalWidth) {{
-    st.mainCtx.imageSmoothingEnabled = true;
-    st.mainCtx.drawImage(shImg, st.fi * st.v.res, 0, st.v.res, st.v.res, 0, 0, 128, 128);
-  }}
-  st.fbadge.textContent = `F${{st.fi}} / ${{st.v.frameCount}}`;
-  st.thumbs.forEach(t => t.el.classList.toggle("cur", Math.abs(t.fi - st.fi) <= 1));
+  st.mainImg.src = st.v.frames[st.fi];
+  st.fbadge.textContent = `F${{st.fi}}`;
+  st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi));
 }}
 
 // Build 17 skill cards
@@ -2893,25 +2871,13 @@ const cv = document.getElementById("arena");
 const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-function drawVfxSprite(vfxObj, dispSize = 256) {{
-  const sh = cache.vfx[vfxObj.spec.slug];
-  if (!sh || !sh.complete || !sh.naturalWidth) return;
-  const fIdx = Math.max(0, Math.min(vfxObj.fi, vfxObj.spec.frameCount - 1));
-  const res = vfxObj.spec.res;
-  const sc = dispSize / res;
-  const pvX = vfxObj.spec.pivot[0];
+function drawVfxSprite(vfxObj, scale = 3) {{
+  const arr = vfxObj.flip ? cache.vfxFlip[vfxObj.spec.slug] : cache.vfx[vfxObj.spec.slug];
+  const im = arr[Math.min(vfxObj.fi, arr.length - 1)];
+  if (!im || !im.complete) return;
+  const pvX = vfxObj.flip ? (64 - vfxObj.spec.pivot[0]) : vfxObj.spec.pivot[0];
   const pvY = vfxObj.spec.pivot[1];
-  ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  if (vfxObj.flip) {{
-    ctx.translate(Math.round(vfxObj.x), Math.round(vfxObj.y));
-    ctx.scale(-1, 1);
-    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(-pvX * sc), Math.round(-pvY * sc), dispSize, dispSize);
-  }} else {{
-    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(vfxObj.x - pvX * sc), Math.round(vfxObj.y - pvY * sc), dispSize, dispSize);
-  }}
-  ctx.restore();
-  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(im, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - pvY * scale), 64 * scale, 64 * scale);
 }}
 
 function drawArena() {{
@@ -2942,9 +2908,9 @@ function drawArena() {{
     ctx.restore();
   }}
 
-  // 2. Persistent ground-layer VFX (R1 여명의 성채 Style-B 24F 무이음 루프!)
-  for (const g of persistentGlyphs) drawVfxSprite(g, 224);
-  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 224);
+  // 2. Persistent ground-layer VFX (R1 여명의 성채!)
+  for (const g of persistentGlyphs) drawVfxSprite(g, 2.5);
+  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 2.5);
 
   // 3. Y-sorted entities (Paladin vs Target Boss/Dummy)
   const drawTarget = () => {{
@@ -2987,8 +2953,8 @@ function drawArena() {{
   if (targetY < PALADIN_Y) {{ drawTarget(); drawPaladin(); }}
   else {{ drawPaladin(); drawTarget(); }}
 
-  // 4. Over-layer Target/World VFX (시안 B 성당 프리즘 24F @ 24fps!)
-  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, v.spec.anchor === "projectile_to_target" ? 210 : 256);
+  // 4. Over-layer Target/World VFX (십자 여명 폭발, 천상 심판검, 빛창, 방패 충격파, 여명 빛기둥!)
+  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 3);
 
   // 5. Closest-point marker ★ right on hitbox edge!
   if (showHitbox) {{
@@ -3033,38 +2999,37 @@ function tick(ts) {{
     }}
   }}
 
-  // Advance live world/target VFX (24fps continuous + projectile flight/impact split!)
+  // Advance live world/target VFX
   for (let i = liveVfx.length - 1; i >= 0; i--) {{
     const v = liveVfx[i];
     if (!v.hit) {{
       v.progress += (dt * speed) / v.travelDur;
-      const impStart = v.spec.impactStartFrame || 8;
       if (v.progress >= 1.0) {{
-        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = impStart; v.acc = 0;
+        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = 2; v.acc = 0;
         dummyShake = 0.24;
       }} else {{
         v.x = v.sx + (v.tx - v.sx) * v.progress;
         v.y = v.sy + (v.ty - v.sy) * v.progress;
-        v.fi = Math.floor(v.progress * impStart * 1.5) % impStart;
+        v.fi = (Math.floor(v.progress * 6) % 2);
       }}
     }} else {{
       v.acc += dt * speed;
-      const stepV = 1.0 / v.spec.fps;
-      while (v.acc >= stepV) {{
-        v.acc -= stepV;
+      if (v.acc >= 1.0 / v.spec.fps) {{
+        v.acc -= 1.0 / v.spec.fps;
         v.fi += 1;
-        if (v.fi >= v.spec.frameCount) {{ liveVfx.splice(i, 1); break; }}
+        if (v.fi >= v.spec.frameCount) liveVfx.splice(i, 1);
       }}
     }}
   }}
 
-  // Advance persistent Dawn Citadel glyphs (mathematically seamless 24F @ 24fps infinite loop!)
+  // Advance persistent Dawn Citadel glyphs (bloom 0..5 then gentle pulse 3..6)
   for (const g of persistentGlyphs) {{
     g.acc += dt * speed;
-    const stepG = 1.0 / g.spec.fps;
-    while (g.acc >= stepG) {{
-      g.acc -= stepG;
-      g.fi = (g.fi + 1) % g.spec.frameCount;
+    if (g.acc >= 1.0 / g.spec.fps) {{
+      g.acc -= 1.0 / g.spec.fps;
+      g.fi += 1;
+      if (!g.loopMode && g.fi >= 6) {{ g.loopMode = true; g.fi = 3; }}
+      else if (g.loopMode && g.fi >= 7) {{ g.fi = 3; }}
     }}
   }}
 
@@ -3288,44 +3253,39 @@ def main():
         built.append({**entry, "_frames": dir_frames})
         print(f"  [{spec['key']:5s}] {spec['ko']} ({slug}) -> {n_frames}F x 4dir ({sheet.width}x{sheet.height})")
 
-    # Build 8 standalone Style-B (HD-2D Cathedral Prism · 192x192 · 24F @ 24fps) Target-Hitbox VFX!
+    # Build 8 standalone World/Target-Hitbox-Closest VFX sprite sheets!
     vfx_root = OUT_ROOT / "VFX"
     vfx_root.mkdir(parents=True, exist_ok=True)
     built_vfx = []
     vfx_manifest = {
         "character": "01_guardian",
-        "style": "B_cathedral_prism_hd2d",
-        "frameSize": [VFX_RES, VFX_RES],
+        "frameSize": [CANVAS, CANVAS],
         "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
         "vfx": [],
     }
-    for vspec in STYLE_B_VFX_SPECS:
+    for vspec in VFX_SPECS:
         vslug = vspec["slug"]
         vdir = vfx_root / vslug
-        vfdir = vdir / f"Frames-{VFX_RES}px"
+        vfdir = vdir / "Frames-64px"
         vfdir.mkdir(parents=True, exist_ok=True)
-        vframes = vspec["fn"]()
+        vframes = vspec["fn"](assets)
         vn = len(vframes)
-        vsheet = Image.new("RGBA", (VFX_RES * vn, VFX_RES), (0, 0, 0, 0))
+        vsheet = Image.new("RGBA", (CANVAS * vn, CANVAS), (0, 0, 0, 0))
         for fi, vim in enumerate(vframes):
             vim.save(vfdir / f"{vslug}_f{fi:02d}.png", format="PNG")
-            vsheet.alpha_composite(vim, (fi * VFX_RES, 0))
+            vsheet.alpha_composite(vim, (fi * CANVAS, 0))
         vsheet.save(vdir / f"{vslug}_Sheet.png", format="PNG")
         ventry = {
             "slug": vslug, "ko": vspec["ko"], "en": vspec["en"], "skills": vspec["skills"],
             "desc": vspec["desc"], "frameCount": vn, "fps": vspec["fps"],
-            "res": VFX_RES,
             "pivotPx": vspec["pivot"],
-            "peakFrame": vspec["peakFrame"],
-            "unityPivot": [round(vspec["pivot"][0] / VFX_RES, 6), round((VFX_RES - vspec["pivot"][1]) / VFX_RES, 6)],
+            "unityPivot": [round(vspec["pivot"][0] / CANVAS, 6), round((CANVAS - vspec["pivot"][1]) / CANVAS, 6)],
             "layer": vspec["layer"], "anchor": vspec["anchor"], "persist": vspec["persist"],
-            "seamlessLoop": vspec.get("seamlessLoop", False),
-            "impactStartFrame": vspec.get("impactStartFrame", 0),
             "sheet": f"VFX/{vslug}/{vslug}_Sheet.png",
         }
         vfx_manifest["vfx"].append(ventry)
-        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes, "_sheet": vsheet})
-        print(f"  [VFX-B] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, 24fps, anchor={vspec['anchor']})")
+        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes})
+        print(f"  [VFX  ] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, anchor={vspec['anchor']})")
 
     manifest["vfxManifest"] = "VFX/vfx_manifest.json"
     (vfx_root / "vfx_manifest.json").write_text(json.dumps(vfx_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
