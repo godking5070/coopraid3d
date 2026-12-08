@@ -18,10 +18,10 @@ from PIL import Image
 
 from build_guardian_vfx_stained5 import (
     N_FRAMES, FPS_DEFAULT, S96,
-    INK, PLUM_D, VIOLET, LAVENDER, GOLD, LEMON, CREAM, WHITE,
+    INK, PLUM_D, VIOLET, LAVENDER, AMBER, GOLD, LEMON, CREAM, WHITE,
     NAVY_D, NAVY, SAPPH, CYAN, CYAN_W,
     clamp01, remap, ease_out_cubic, ease_out_quad, ease_in_quad, lerp, with_alpha,
-    new_buf, put, draw_disc, draw_pixel_sparkle, draw_tapered_flare,
+    new_buf, put, add_outline, draw_disc, draw_pixel_sparkle, draw_tapered_flare,
     draw_ring_px, draw_pixel_shard, draw_stained_rose_px,
 )
 from build_guardian_vfx_2_5_tiers5 import (
@@ -319,31 +319,59 @@ def vfx_04_judgment_heaven_sword() -> list[Image.Image]:
 
 
 def vfx_05_light_spear_proj() -> list[Image.Image]:
-    """3-1 빛창 투사체 & 관통 (pivot (48, 48)): F0..F7 crisp crystal javelin flight -> F8..F23 pierce burst!"""
+    """3-1 빛창 투사체 & 관통 (pivot (48, 48)): F0..F7 1px dark-outlined stained-glass javelin -> F8..F23 pierce burst!"""
     cx, cy = 48.0, 48.0
+    iy = int(cy)
     fs = []
-    # Part 1: Seamless 8F flight loop (facing right!)
+    # Part 1: Seamless 8F flight loop (facing right!) with crisp 1px dark weapon outline!
     for fi in range(8):
         p = fi / 8.0
         b = new_buf()
-        # Crisp golden-white shaft (x: 12..72)
-        for x in range(12, 74):
-            put(b, x, int(cy), WHITE if x > 28 else LEMON)
-            put(b, x, int(cy) - 1, LEMON if x > 22 else (252, 202, 68, 160))
-            put(b, x, int(cy) + 1, GOLD if x > 22 else (252, 202, 68, 140))
-        # Faceted crystal spearhead at right (x: 60..84)
-        draw_pixel_shard(b, cx + 22, cy, 0.0, 14.0, 5.0, WHITE, CYAN_W, SAPPH, None, alpha_mul=1.0)
-        draw_pixel_shard(b, cx + 22, cy, 0.0, 9.0, 2.2, WHITE, WHITE, LEMON, None, alpha_mul=1.0)
-        # Gilded winged collar behind spearhead
-        _line_px96(b, int(cx + 10), int(cy), int(cx + 3), int(cy - 10), LEMON)
-        _line_px96(b, int(cx + 10), int(cy), int(cx + 3), int(cy + 10), LEMON)
-        _line_px96(b, int(cx + 9), int(cy), int(cx + 2), int(cy - 9), GOLD)
-        _line_px96(b, int(cx + 9), int(cy), int(cx + 2), int(cy + 9), GOLD)
-        # 2 crisp sliding cyan/lavender sonic prism rings (seamless 8F!)
+        # 1. Back half of sliding cyan/lavender sonic prism rings (drawn behind spear)
         for ridx in range(2):
             u = (p + ridx * 0.5) % 1.0
             rx_c = (cx + 18.0) - 44.0 * u
-            draw_ring_px(b, rx_c, cy, 3.0 + 1.5 * u, 7.0 + 7.0 * u, 1.3, [WHITE, CYAN_W, LAVENDER] if ridx == 0 else [WHITE, LEMON, GOLD], gaps=0, alpha_mul=math.sin(u * math.pi) * 0.9)
+            draw_ring_px(b, rx_c, cy, 3.0 + 1.5 * u, 7.5 + 7.5 * u, 1.3, [WHITE, CYAN_W, LAVENDER] if ridx == 0 else [WHITE, LEMON, GOLD], gaps=0, alpha_mul=math.sin(u * math.pi) * 0.85)
+
+        # 2. Solid Light Spear body on isolated buffer so it gets a clean 1px INK weapon outline!
+        sp = new_buf()
+        # Tail diamond finial (x: 13..21)
+        draw_pixel_shard(sp, 17, iy, 0.0, 4.5, 2.6, WHITE, LEMON, GOLD, None, alpha_mul=1.0)
+        # Crisp tapered golden-white spear shaft (x: 19..64)
+        for x in range(19, 65):
+            put(sp, x, iy - 1, CREAM if x > 34 else LEMON)
+            put(sp, x, iy, WHITE if x > 30 else LEMON)
+            put(sp, x, iy + 1, GOLD if x > 26 else AMBER)
+        # Solid ornate gilded winged cathedral cross-collar (zero internal gaps before outlining!)
+        for dy_s in (-1, 1):
+            for k in range(1, 10):
+                wx = 59 - int(round(k * 0.85))
+                wy = iy + dy_s * k
+                put(sp, wx, wy, LEMON if k <= 4 else GOLD)
+                put(sp, wx - 1, wy, GOLD if k <= 6 else AMBER)
+                if k <= 7:
+                    put(sp, wx - 2, wy, AMBER)
+        # Razor-sharp faceted stained-glass crystal spearhead (x: 58..85)
+        draw_pixel_shard(sp, 71, iy, 0.0, 14.0, 5.2, WHITE, CYAN_W, SAPPH, None, alpha_mul=1.0)
+        # Upper/lower stained-glass facet shading + brilliant white ridge
+        for x in range(60, 84):
+            put(sp, x, iy, WHITE)
+            if 62 <= x <= 78:
+                put(sp, x, iy - 1, CYAN_W if x % 3 != 0 else WHITE)
+                put(sp, x, iy + 1, SAPPH if x % 4 != 0 else LAVENDER)
+        # Center sapphire/gold collar jewel
+        draw_disc(sp, 58, iy, 2.0, CYAN_W)
+        put(sp, 58, iy, WHITE)
+        # Apply crisp 1px pitch-dark weapon outline matching Guardian's sword & shield!
+        sp = add_outline(sp, INK, alpha_thresh=40, thick=1)
+
+        # Composite outlined spear over the rings
+        fg_mask = sp[:, :, 3] > 0
+        b[fg_mask] = sp[fg_mask]
+
+        # Subtle trailing speed glint behind tail finial
+        for k in range(1, 5):
+            put(b, 12 - k * 2, iy, with_alpha(CYAN_W if (fi + k) % 2 == 0 else LEMON, 0.85 - k * 0.16))
         fs.append(Image.fromarray(b, "RGBA"))
 
     # Part 2: 16F piercing impact (F8..F23)
