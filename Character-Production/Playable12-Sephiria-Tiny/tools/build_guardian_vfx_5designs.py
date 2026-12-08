@@ -1,23 +1,24 @@
 """
-Build 5 High-Craft Studio-Grade VFX Art Direction Proposals for 01_guardian (수호기사 · 이지스 팔라딘)!
+Build 5 High-Craft, Silky-Smooth 24-Frame @ 24fps VFX Art Direction Proposals
+for 01_guardian (수호기사 · 이지스 팔라딘)!
 
-Each of the 5 proposals demonstrates 3 core Guardian VFX types side-by-side:
-  1. impact  — 십자 여명 폭발 (1-3 여명의 검격, Target Hitbox Closest Burst, 8F)
-  2. glyph   — 여명의 성채 수호 문양 (R1 여명의 성채, Persistent Ground Magic Zone, 8F)
-  3. pillar  — 첫 번째 아침의 성역 빛기둥 (V 필살기, Grand Ultimate Sky Pillar, 8F)
+Upgraded from 8F discrete steps -> 24F @ 24fps continuous eased parametric physics:
+  - Continuous cubic ease-out burst & slow-out billowing dissipation (zero abrupt jumps!)
+  - Continuous ballistic particle trajectories (shards, feathers, sparks, bokeh with drag + sway)
+  - Continuous pixel-by-pixel core erosion & smoke drift
+  - Mathematically seamless 24F infinite periodic loop on `glyph` (여명의 성채, 0px wrap seam!)
+  - Smooth descending beam head -> roaring sustained column -> gradual upward evaporation on `pillar`
 
-The 5 Distinct Proposals:
-  01_sephiria_cluster    — 시안 1: 세피리아·스컬 정통 클러스터 도트 (96x96 정수 픽셀 + 다크림·연기 침식·황금 깃털)
-  02_gothic_stained_glass — 시안 2: 성당 스테인드글라스·고딕 성유물 (96x96 장미창·네이비/사파이어 유리 파편·성창 문장)
-  03_astral_luminous     — 시안 3: 아스트랄 어센트 루미너스 픽셀 (96x96 크리스프 픽셀 코어 + 가산 발광 블룸 + 나선 리본)
-  04_hd2d_ethereal       — 시안 4: HD-2D 옥토패스 시네마틱 파티클 (192x192 볼류메트릭 빛기둥·보케 불씨·렌즈플레어)
-  05_arcade_impact       — 시안 5: 던파·메이플 하이임팩트 액션 (96x96 먹선 임팩트 프레임·다중 충격파 링·스파크 폭포)
+Each of the 5 proposals covers 3 core Guardian VFX types (24F each = 360 frames total):
+  1. impact — 십자 여명 폭발 (1-3 여명의 검격, Target Hitbox Closest Burst, 24F @ 24fps)
+  2. glyph  — 여명의 성채 수호 문양 (R1 여명의 성채, Seamless 24F @ 24fps Loop)
+  3. pillar — 첫 번째 아침의 성역 빛기둥 (V 필살기, 24F @ 24fps)
 
 Outputs to:
   Character-Production/Playable12-Sephiria-Tiny/01_guardian/VFX-5Designs/
     - Preview-Guardian-VFX-5Designs-Compare.png (Master comparison board across all 5 x 3 skills)
-    - Preview-Guardian-VFX-5Designs-Strips.png  (Frame-by-frame motion strips for all 5 proposals)
-    - index.html (Interactive Live Arena Comparator with 01_guardian + Boss Hitbox!)
+    - Preview-Guardian-VFX-5Designs-Strips.png  (12-step smooth motion strips for all 5 proposals)
+    - index.html (Interactive Live 24fps/30fps Arena Comparator with 01_guardian + Boss Hitbox!)
 """
 from __future__ import annotations
 
@@ -35,10 +36,12 @@ SEPH_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
 GUARD_ROOT = SEPH_ROOT / "01_guardian"
 OUT_ROOT = GUARD_ROOT / "VFX-5Designs"
 
+N_FRAMES = 24
+FPS_DEFAULT = 24.0
 S96 = 96
 S192 = 192
-PIVOT_96 = (48, 70)   # Ground contact pivot inside 96x96 (32,47 in 64px scaled cleanly with generous headroom!)
-PIVOT_192 = (96, 140) # Exact 2x matching pivot for HD-2D 192x192!
+PIVOT_96 = (48, 70)
+PIVOT_192 = (96, 140)
 
 # Rich hue-shifted 7-step Dawnlight + Cathedral + Ink palettes
 INK     = (22, 14, 38, 255)
@@ -61,6 +64,51 @@ SMOKE_M = (138, 118, 152, 230)
 SMOKE_L = (212, 196, 214, 225)
 SMOKE_H = (252, 238, 210, 235)
 
+# Precomputed grids for fast vectorized NumPy rendering
+YY96, XX96 = np.mgrid[0:S96, 0:S96].astype(np.float32)
+YY192, XX192 = np.mgrid[0:S192, 0:S192].astype(np.float32)
+
+
+def clamp01(x: float) -> float:
+    return 0.0 if x <= 0.0 else (1.0 if x >= 1.0 else x)
+
+
+def remap(t: float, a: float, b: float) -> float:
+    return clamp01((t - a) / max(b - a, 1e-6))
+
+
+def ease_out_cubic(x: float) -> float:
+    x = clamp01(x)
+    return 1.0 - (1.0 - x) ** 3
+
+
+def ease_out_quad(x: float) -> float:
+    x = clamp01(x)
+    return 1.0 - (1.0 - x) ** 2
+
+
+def ease_in_quad(x: float) -> float:
+    x = clamp01(x)
+    return x * x
+
+
+def ease_in_out(x: float) -> float:
+    x = clamp01(x)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def lerp(a: float, b: float, t: float) -> float:
+    return a + (b - a) * clamp01(t)
+
+
+def lerp_col(c0, c1, t: float):
+    t = clamp01(t)
+    return tuple(int(round(c0[i] + (c1[i] - c0[i]) * t)) for i in range(4))
+
+
+def with_alpha(col, mul: float):
+    return (col[0], col[1], col[2], int(round(col[3] * clamp01(mul))))
+
 
 def load_font(size: int, bold: bool = False):
     for p in (
@@ -75,7 +123,7 @@ def load_font(size: int, bold: bool = False):
 
 def to_data_uri(im: Image.Image) -> str:
     bio = io.BytesIO()
-    im.save(bio, format="PNG", optimize=True)
+    im.save(bio, format="PNG", compress_level=6)
     return "data:image/png;base64," + base64.b64encode(bio.getvalue()).decode("ascii")
 
 
@@ -87,31 +135,24 @@ def put(buf: np.ndarray, x: int, y: int, col: tuple[int, int, int, int]):
     h, w = buf.shape[:2]
     if 0 <= x < w and 0 <= y < h:
         a = col[3]
+        if a <= 0:
+            return
         if a == 255 or buf[y, x, 3] == 0:
             buf[y, x] = col
-        elif a > 0:
+        else:
             af = a / 255.0
             daf = buf[y, x, 3] / 255.0
             oa = af + daf * (1.0 - af)
             if oa > 0:
-                for c in range(3):
-                    buf[y, x, c] = int(round((col[c] * af + buf[y, x, c] * daf * (1.0 - af)) / oa))
-                buf[y, x, 3] = int(round(oa * 255))
+                inv = 1.0 - af
+                buf[y, x, 0] = int((col[0] * af + buf[y, x, 0] * daf * inv) / oa + 0.5)
+                buf[y, x, 1] = int((col[1] * af + buf[y, x, 1] * daf * inv) / oa + 0.5)
+                buf[y, x, 2] = int((col[2] * af + buf[y, x, 2] * daf * inv) / oa + 0.5)
+                buf[y, x, 3] = int(oa * 255.0 + 0.5)
 
 
-def blend_add(dst: np.ndarray, src: np.ndarray, gain: float = 1.0):
-    """Additive blend of RGBA uint8 src onto dst in-place."""
-    a = (src[:, :, 3:4].astype(np.float32) / 255.0) * gain
-    dst_rgb = dst[:, :, :3].astype(np.float32)
-    src_rgb = src[:, :, :3].astype(np.float32)
-    out_rgb = np.clip(dst_rgb + src_rgb * a, 0, 255)
-    out_a = np.clip(dst[:, :, 3:4].astype(np.float32) + src[:, :, 3:4].astype(np.float32) * gain, 0, 255)
-    dst[:, :, :3] = out_rgb.astype(np.uint8)
-    dst[:, :, 3:4] = out_a.astype(np.uint8)
-
-
-def add_outline(buf: np.ndarray, col=INK) -> np.ndarray:
-    fg = buf[:, :, 3] > 28
+def add_outline(buf: np.ndarray, col=INK, alpha_thresh: int = 36) -> np.ndarray:
+    fg = buf[:, :, 3] > alpha_thresh
     out = buf.copy()
     nbr = np.zeros_like(fg)
     nbr[1:, :] |= fg[:-1, :]
@@ -123,7 +164,7 @@ def add_outline(buf: np.ndarray, col=INK) -> np.ndarray:
 
 
 def draw_disc(buf: np.ndarray, cx: float, cy: float, r: float, col):
-    if r <= 0:
+    if r <= 0.25 or col[3] <= 0:
         return
     h, w = buf.shape[:2]
     x0, x1 = max(0, int(cx - r - 1)), min(w, int(cx + r + 2))
@@ -139,136 +180,153 @@ def draw_disc(buf: np.ndarray, cx: float, cy: float, r: float, col):
             put(buf, int(x), int(y), col)
 
 
-def draw_tapered_flare(buf: np.ndarray, cx: float, cy: float, ang_deg: float, length: float, base_w: float, ramp: list, curve: float = 0.0):
-    """Hand-sculpted tapered pixel energy spike/blade (thick sculpted base tapering to razor 1px tip!)."""
+def draw_tapered_flare(buf: np.ndarray, cx: float, cy: float, ang_deg: float, length: float, base_w: float, ramp: list, curve: float = 0.0, alpha_mul: float = 1.0):
+    if length < 1.0 or base_w < 0.2 or alpha_mul <= 0.02:
+        return
     ang = math.radians(ang_deg)
-    steps = max(14, int(length * 2.2))
+    steps = max(12, int(length * 2.0))
+    n_r = len(ramp)
     for i in range(steps + 1):
         t = i / steps
-        cur_a = ang + curve * (t ** 1.6)
+        cur_a = ang + curve * (t ** 1.55)
         r = length * t
         px = cx + r * math.cos(cur_a)
         py = cy + r * math.sin(cur_a)
         nx, ny = -math.sin(cur_a), math.cos(cur_a)
-        w = base_w * ((1.0 - t) ** 1.15)
+        w = base_w * ((1.0 - t) ** 1.12)
         if w < 0.35:
-            put(buf, int(round(px)), int(round(py)), ramp[min(len(ramp) - 1, int(t * len(ramp)))])
+            c = with_alpha(ramp[min(n_r - 1, int(t * n_r))], alpha_mul)
+            put(buf, int(round(px)), int(round(py)), c)
             continue
-        samples = max(3, int(w * 2.4))
+        samples = max(3, int(w * 2.2))
         for dv in np.linspace(-w, w, samples):
             ad = abs(dv) / max(w, 0.01)
-            # Core near center & base is brightest; edges & tip hue-shift smoothly down the ramp!
-            idx = min(len(ramp) - 1, int((t * 0.62 + ad * 0.58) * len(ramp)))
-            put(buf, int(round(px + nx * dv)), int(round(py + ny * dv)), ramp[idx])
+            idx = min(n_r - 1, int((t * 0.62 + ad * 0.58) * n_r))
+            put(buf, int(round(px + nx * dv)), int(round(py + ny * dv)), with_alpha(ramp[idx], alpha_mul))
 
 
-def draw_pixel_feather(buf: np.ndarray, cx: int, cy: int, ang_deg: float, size: int = 6, hi=WHITE, mid=LEMON, edge=GOLD):
-    """Crisp pixel-art angelic dawn feather drifting through the air."""
+def draw_pixel_feather(buf: np.ndarray, cx: float, cy: float, ang_deg: float, size: float = 6.0, hi=WHITE, mid=LEMON, edge=GOLD, alpha_mul: float = 1.0):
+    if size < 1.5 or alpha_mul <= 0.04:
+        return
     a = math.radians(ang_deg)
     ux, uy = math.cos(a), math.sin(a)
     nx, ny = -uy, ux
-    for k in range(-size // 2, size // 2 + 1):
-        t = (k + size / 2) / max(size, 1)
-        w = int(round(math.sin(t * math.pi) * 1.8))
+    hs = max(1, int(round(size / 2)))
+    for k in range(-hs, hs + 1):
+        t = (k + hs) / max(2 * hs, 1)
+        w = int(round(math.sin(t * math.pi) * min(2.0, size * 0.32)))
         px, py = int(round(cx + ux * k)), int(round(cy + uy * k))
-        put(buf, px, py, hi if t > 0.3 else mid)
+        put(buf, px, py, with_alpha(hi if t > 0.3 else mid, alpha_mul))
         for dv in range(1, w + 1):
-            put(buf, int(round(px + nx * dv)), int(round(py + ny * dv)), mid if dv == 1 else edge)
-            put(buf, int(round(px - nx * dv)), int(round(py - ny * dv)), edge)
+            put(buf, int(round(px + nx * dv)), int(round(py + ny * dv)), with_alpha(mid if dv == 1 else edge, alpha_mul))
+            put(buf, int(round(px - nx * dv)), int(round(py - ny * dv)), with_alpha(edge, alpha_mul))
 
 
-def draw_pixel_shard(buf: np.ndarray, cx: float, cy: float, ang_deg: float, rx: float, ry: float, c_hi, c_mid, c_sh, outline_col=INK):
-    """Crisp faceted diamond/stained-glass shard with directional lighting & dark rim."""
+def draw_pixel_shard(buf: np.ndarray, cx: float, cy: float, ang_deg: float, rx: float, ry: float, c_hi, c_mid, c_sh, outline_col=INK, alpha_mul: float = 1.0):
+    if rx < 0.7 or ry < 0.7 or alpha_mul <= 0.04:
+        return
     a = math.radians(ang_deg)
     ca, sa = math.cos(a), math.sin(a)
-    tmp = new_buf(buf.shape[0])
     rad = int(max(rx, ry)) + 2
-    for dy in range(-rad, rad + 1):
-        for dx in range(-rad, rad + 1):
+    x0, x1 = max(0, int(cx) - rad), min(buf.shape[1] - 1, int(cx) + rad)
+    y0, y1 = max(0, int(cy) - rad), min(buf.shape[0] - 1, int(cy) + rad)
+    if x0 >= x1 or y0 >= y1:
+        return
+    # Local compact temp buffer for ultra-fast outlining
+    w_loc, h_loc = x1 - x0 + 3, y1 - y0 + 3
+    tmp = np.zeros((h_loc, w_loc, 4), dtype=np.uint8)
+    for y in range(y0, y1 + 1):
+        dy = y - cy
+        for x in range(x0, x1 + 1):
+            dx = x - cx
             lx = dx * ca + dy * sa
             ly = -dx * sa + dy * ca
-            d = abs(lx) / max(rx, 0.5) + abs(ly) / max(ry, 0.5)
-            if d <= 1.0:
+            if abs(lx) / max(rx, 0.5) + abs(ly) / max(ry, 0.5) <= 1.0:
                 col = c_hi if (lx < 0 and ly < 0) else (c_mid if ly <= 0.2 else c_sh)
-                put(tmp, int(round(cx + dx)), int(round(cy + dy)), col)
-    if outline_col is not None:
-        tmp = add_outline(tmp, outline_col)
-    fg = tmp[:, :, 3] > 0
-    buf[fg] = tmp[fg]
+                tmp[y - y0 + 1, x - x0 + 1] = with_alpha(col, alpha_mul)
+    if outline_col is not None and alpha_mul > 0.25:
+        tmp = add_outline(tmp, with_alpha(outline_col, alpha_mul), alpha_thresh=24)
+    for ly in range(h_loc):
+        gy = y0 - 1 + ly
+        if 0 <= gy < buf.shape[0]:
+            for lx in range(w_loc):
+                if tmp[ly, lx, 3] > 0:
+                    gx = x0 - 1 + lx
+                    if 0 <= gx < buf.shape[1]:
+                        put(buf, gx, gy, tuple(int(v) for v in tmp[ly, lx]))
 
 
-def draw_broken_shock_ring(buf: np.ndarray, cx: float, cy: float, rx: float, ry: float, thick: float, ramp: list, phase: float = 0.0, gaps: int = 4):
-    """Organic fractured energy shockwave ring (varying thickness + gaps + specular peaks — NEVER a plain 1px ellipse!)."""
-    steps = max(72, int(rx * 5))
+def draw_broken_shock_ring(buf: np.ndarray, cx: float, cy: float, rx: float, ry: float, thick: float, ramp: list, phase: float = 0.0, gaps: int = 4, alpha_mul: float = 1.0):
+    if rx < 1.0 or thick < 0.35 or alpha_mul <= 0.03:
+        return
+    steps = max(72, int(rx * 5.2))
+    n_r = len(ramp)
+    ratio = ry / max(rx, 1.0)
     for i in range(steps):
-        t = i / steps
-        ang = 2 * math.pi * t
-        # Modulate thickness smoothly with dynamic gaps
-        mod = math.sin(ang * gaps + phase) * 0.5 + 0.5
+        ang = 2 * math.pi * (i / steps)
+        mod = math.sin(ang * gaps + phase) * 0.5 + 0.5 if gaps > 0 else 1.0
         if gaps > 0 and mod < 0.22:
             continue
-        local_t = thick * (0.45 + 0.85 * mod)
+        local_t = thick * (0.45 + 0.85 * mod) if gaps > 0 else thick
         for dr in np.linspace(-local_t * 0.5, local_t * 0.5, max(3, int(local_t * 2.2))):
             px = int(round(cx + (rx + dr) * math.cos(ang)))
-            py = int(round(cy + (ry + dr * (ry / max(rx, 1.0))) * math.sin(ang)))
+            py = int(round(cy + (ry + dr * ratio) * math.sin(ang)))
             ad = abs(dr) / max(local_t * 0.55, 0.01)
-            front_boost = 0.25 if math.sin(ang) > 0.1 else 0.0
-            idx = min(len(ramp) - 1, max(0, int((ad * 0.85 - front_boost) * len(ramp))))
-            put(buf, px, py, ramp[idx])
+            front_boost = 0.24 if math.sin(ang) > 0.1 else 0.0
+            idx = min(n_r - 1, max(0, int((ad * 0.85 - front_boost) * n_r)))
+            put(buf, px, py, with_alpha(ramp[idx], alpha_mul))
 
 
-def draw_cloud_cluster(buf: np.ndarray, lobes: list[tuple[float, float, float]], c_hi, c_mid, c_sh, c_dark, erode_holes: list[tuple[float, float, float]] | None = None, outline_col=INK):
-    """
-    Studio-grade pixel-art volumetric cloud / fire / explosion cluster (Skul / Metal Slug / Sephiria technique):
-    Evaluates union of metaball lobes -> computes directional light from top-left -> quantizes to crisp 4-step cluster shading -> punches optional erosion holes -> adds 1px dark rim!
-    """
-    h, w = buf.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    field = np.zeros((h, w), dtype=np.float32)
-    light = np.zeros((h, w), dtype=np.float32)
+def draw_cloud_cluster(buf: np.ndarray, lobes: list[tuple[float, float, float]], c_hi, c_mid, c_sh, c_dark, erode_holes: list[tuple[float, float, float]] | None = None, outline_col=INK, alpha_mul: float = 1.0):
+    if alpha_mul <= 0.04 or not lobes:
+        return
+    field = np.zeros((S96, S96), dtype=np.float32)
+    light = np.zeros((S96, S96), dtype=np.float32)
     for lx, ly, lr in lobes:
-        if lr <= 0:
+        if lr <= 0.4:
             continue
-        d2 = (xx - lx) ** 2 + (yy - ly) ** 2
+        d2 = (XX96 - lx) ** 2 + (YY96 - ly) ** 2
         inside = np.clip(1.0 - d2 / (lr * lr), 0.0, 1.0)
         field = np.maximum(field, inside)
-        # Top-left directional rim highlight inside each lobe!
-        dl2 = (xx - (lx - lr * 0.28)) ** 2 + (yy - (ly - lr * 0.30)) ** 2
+        dl2 = (XX96 - (lx - lr * 0.28)) ** 2 + (YY96 - (ly - lr * 0.30)) ** 2
         l_val = np.clip(1.0 - dl2 / ((lr * 0.92) ** 2), 0.0, 1.0)
         light = np.maximum(light, l_val * (inside > 0))
     if erode_holes:
         for hx, hy, hr in erode_holes:
-            if hr <= 0:
+            if hr <= 0.3:
                 continue
-            d2 = (xx - hx) ** 2 + (yy - hy) ** 2
+            d2 = (XX96 - hx) ** 2 + (YY96 - hy) ** 2
             field[d2 < hr * hr] = 0.0
-    tmp = new_buf(w)
+    tmp = new_buf(S96)
     m_all = field > 0.04
-    tmp[m_all] = c_dark
-    tmp[m_all & ((light > 0.22) | (field > 0.36))] = c_sh
-    tmp[m_all & ((light > 0.48) | (field > 0.62))] = c_mid
-    tmp[m_all & ((light > 0.72) | (field > 0.84))] = c_hi
-    if outline_col is not None:
-        tmp = add_outline(tmp, outline_col)
-    fg = tmp[:, :, 3] > 0
-    buf[fg] = tmp[fg]
+    if not np.any(m_all):
+        return
+    tmp[m_all] = with_alpha(c_dark, alpha_mul)
+    tmp[m_all & ((light > 0.22) | (field > 0.36))] = with_alpha(c_sh, alpha_mul)
+    tmp[m_all & ((light > 0.48) | (field > 0.62))] = with_alpha(c_mid, alpha_mul)
+    tmp[m_all & ((light > 0.72) | (field > 0.84))] = with_alpha(c_hi, alpha_mul)
+    if outline_col is not None and alpha_mul > 0.2:
+        tmp = add_outline(tmp, with_alpha(outline_col, alpha_mul), alpha_thresh=24)
+    # Alpha composite tmp onto buf vectorized
+    sa = tmp[:, :, 3:4].astype(np.float32) / 255.0
+    da = buf[:, :, 3:4].astype(np.float32) / 255.0
+    oa = sa + da * (1.0 - sa)
+    safe_oa = np.where(oa > 1e-5, oa, 1.0)
+    buf[:, :, :3] = np.clip((tmp[:, :, :3].astype(np.float32) * sa + buf[:, :, :3].astype(np.float32) * da * (1.0 - sa)) / safe_oa, 0, 255).astype(np.uint8)
+    buf[:, :, 3:4] = np.clip(oa * 255.0, 0, 255).astype(np.uint8)
 
 
 def apply_bloom(buf: np.ndarray, radius: float = 3.2, strength: float = 0.75, tint_rgb=None) -> np.ndarray:
-    """Clean luminous bloom halo around high-luminance pixels (Astral Ascent / Dead Cells style)."""
     arr = buf.copy()
-    lum = (arr[:, :, 0].astype(np.float32) * 0.3 + arr[:, :, 1].astype(np.float32) * 0.59 + arr[:, :, 2].astype(np.float32) * 0.11)
+    lum = arr[:, :, 0].astype(np.float32) * 0.3 + arr[:, :, 1].astype(np.float32) * 0.59 + arr[:, :, 2].astype(np.float32) * 0.11
     bright = np.zeros_like(arr)
-    mask = (arr[:, :, 3] > 80) & (lum > 155)
+    mask = (arr[:, :, 3] > 60) & (lum > 145)
     bright[mask] = arr[mask]
     if tint_rgb is not None:
-        bright[mask, 0] = np.clip(bright[mask, 0] * 0.65 + tint_rgb[0] * 0.35, 0, 255).astype(np.uint8)
-        bright[mask, 1] = np.clip(bright[mask, 1] * 0.65 + tint_rgb[1] * 0.35, 0, 255).astype(np.uint8)
-        bright[mask, 2] = np.clip(bright[mask, 2] * 0.65 + tint_rgb[2] * 0.35, 0, 255).astype(np.uint8)
+        for c in range(3):
+            bright[mask, c] = np.clip(bright[mask, c] * 0.65 + tint_rgb[c] * 0.35, 0, 255).astype(np.uint8)
     blurred = np.asarray(Image.fromarray(bright, "RGBA").filter(ImageFilter.GaussianBlur(radius=radius)))
-    out = arr.copy()
-    # Place bloom softly behind & additively onto edges while keeping crisp pixel core intact!
-    out_f = out.astype(np.float32)
+    out_f = arr.astype(np.float32)
     bl_f = blurred.astype(np.float32)
     bl_a = (bl_f[:, :, 3:4] / 255.0) * strength
     out_f[:, :, :3] = np.clip(out_f[:, :, :3] + bl_f[:, :, :3] * bl_a, 0, 255)
@@ -277,757 +335,848 @@ def apply_bloom(buf: np.ndarray, radius: float = 3.2, strength: float = 0.75, ti
 
 
 # ==============================================================================
-# PROPOSAL 1: 01_sephiria_cluster (세피리아·스컬 정통 다크림 클러스터 도트 · 96x96)
+# PROPOSAL 1: 01_sephiria_cluster (24F @ 24fps 정통 클러스터 도트 · 연속 연기 침식)
 # ==============================================================================
 
+P1_CLUSTER_SEEDS = [
+    # (angle_deg, base_dist, speed, r_peak, drift_y)
+    (-145, 7.0, 26.0, 12.0, -9.0),
+    (-120, 5.5, 22.0,  9.5, -12.0),
+    (-165, 8.0, 25.0,  8.5, -5.0),
+    (-35,  7.0, 26.5, 11.8, -8.5),
+    (-60,  5.5, 22.5,  9.2, -11.5),
+    (-15,  8.0, 24.5,  8.2, -5.0),
+    (-90,  6.5, 24.0, 10.5, -14.0),
+    (-76,  5.0, 20.5,  8.0, -12.5),
+    (145,  6.5, 20.0,  9.5,  3.5),
+    (35,   6.5, 20.5,  9.5,  3.5),
+    (90,   5.5, 15.0,  8.0,  5.5),
+]
+
+
 def p1_impact() -> list[Image.Image]:
-    """십자 여명 폭발 — 다크림 클러스터 화구 + 비대칭 테이퍼 성광 갈퀴 + 연기 침식 + 황금 깃털!"""
-    cx, cy = 48, 52
+    cx, cy = 48.0, 52.0
     ramp_holy = [WHITE, CREAM, LEMON, GOLD, AMBER, CRIMSON]
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        if fi == 0:
-            # F0: Crisp dark-rimmed compression spark + converging cross glints
-            draw_broken_shock_ring(b, cx, 70, 14, 5, 2.2, [CREAM, GOLD, AMBER, PLUM], phase=0.4, gaps=3)
-            draw_cloud_cluster(b, [(cx, cy, 8), (cx - 4, cy + 2, 5), (cx + 4, cy - 2, 5)], WHITE, LEMON, GOLD, AMBER, outline_col=INK)
-            for a in (0, 90, 180, 270):
-                draw_tapered_flare(b, cx, cy, a, 16, 2.2, [WHITE, LEMON, GOLD, AMBER])
-        elif fi == 1:
-            # F1: IMPACT HIT-FLASH! Huge asymmetric dawn starburst + fractured ground shockwave + thick tapered cross!
-            draw_broken_shock_ring(b, cx, 70, 26, 9, 4.0, [WHITE, LEMON, GOLD, AMBER, PLUM], phase=0.2, gaps=3)
-            lobes = [(cx, cy, 17), (cx - 11, cy - 5, 11), (cx + 12, cy - 4, 10), (cx - 8, cy + 9, 10), (cx + 9, cy + 8, 11), (cx, cy - 13, 10)]
-            draw_cloud_cluster(b, lobes, WHITE, CREAM, LEMON, GOLD, outline_col=INK)
-            for a, L, bw in [(0, 38, 5.2), (180, 36, 5.0), (-90, 40, 5.4), (90, 24, 4.2), (-42, 26, 3.2), (42, 24, 3.0), (138, 25, 3.0), (-138, 26, 3.2)]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, ramp_holy, curve=0.06 if abs(a) == 42 else 0.0)
-        elif fi == 2:
-            # F2: Expanding fiery-gold cluster + dark-rimmed smoke clouds bursting outward + golden feathers!
-            draw_broken_shock_ring(b, cx, 70, 33, 11, 3.8, [CREAM, GOLD, AMBER, CRIMSON, PLUM], phase=0.9, gaps=4)
-            lobes = [(cx, cy - 2, 20), (cx - 14, cy - 7, 13), (cx + 15, cy - 6, 12), (cx - 11, cy + 10, 11), (cx + 12, cy + 9, 12), (cx + 2, cy - 16, 11)]
-            holes = [(cx, cy, 6)]
-            draw_cloud_cluster(b, lobes, WHITE, LEMON, GOLD, AMBER, erode_holes=holes, outline_col=INK)
-            for a, L, bw in [(0, 34, 4.0), (180, 32, 3.8), (-90, 36, 4.2), (90, 21, 3.2)]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, ramp_holy)
-            draw_pixel_feather(b, cx - 22, cy - 16, -35, 6); draw_pixel_feather(b, cx + 24, cy - 14, 30, 6)
-        elif fi == 3:
-            # F3: Dramatic core erosion! Explosion splits into rim-lit cloud ring + soaring ember chunks!
-            draw_broken_shock_ring(b, cx, 70, 38, 13, 3.0, [GOLD, AMBER, CRIMSON, PLUM], phase=1.6, gaps=5)
-            lobes = [(cx - 17, cy - 9, 13), (cx + 18, cy - 8, 12), (cx - 14, cy + 11, 11), (cx + 15, cy + 10, 12), (cx, cy - 19, 11), (cx, cy + 14, 9)]
-            holes = [(cx, cy, 13), (cx - 10, cy - 3, 6), (cx + 10, cy + 2, 6)]
-            draw_cloud_cluster(b, lobes, CREAM, GOLD, AMBER, CRIMSON, erode_holes=holes, outline_col=INK)
-            for a in (-35, 35, 145, -145):
-                draw_tapered_flare(b, cx + 18 * math.cos(math.radians(a)), cy + 14 * math.sin(math.radians(a)), a, 14, 2.2, [LEMON, GOLD, AMBER])
-            draw_pixel_feather(b, cx - 28, cy - 22, -25, 6); draw_pixel_feather(b, cx + 28, cy - 20, 40, 6)
-        elif fi == 4:
-            # F4: Organic multi-lobe billowing pixel smoke puffs (each puff = 3 overlapping irregular sub-lobes!) + drifting feathers!
-            draw_broken_shock_ring(b, cx, 70, 41, 14, 2.0, [AMBER, CRIMSON, PLUM], phase=2.2, gaps=6)
-            lobes = [
-                # Upper-left billowing cloud cluster
-                (cx - 21, cy - 11, 9), (cx - 15, cy - 15, 7), (cx - 25, cy - 7, 6),
-                # Upper-right billowing cloud cluster
-                (cx + 21, cy - 10, 9), (cx + 16, cy - 14, 7), (cx + 26, cy - 6, 5.5),
-                # Top rising plume
-                (cx - 2, cy - 22, 8), (cx + 4, cy - 20, 6.5), (cx - 7, cy - 19, 5.5),
-                # Lower flanking wisps
-                (cx - 17, cy + 11, 7), (cx - 12, cy + 13, 5.5),
-                (cx + 18, cy + 10, 7.5), (cx + 13, cy + 13, 5.5),
-            ]
-            holes = [(cx - 19, cy - 9, 4.5), (cx + 20, cy - 8, 4.5), (cx, cy - 19, 4.0)]
-            draw_cloud_cluster(b, lobes, SMOKE_H, SMOKE_L, SMOKE_M, SMOKE_D, erode_holes=holes, outline_col=INK)
-            for sx, sy in [(cx - 28, cy - 22), (cx + 28, cy - 20), (cx - 14, cy - 30), (cx + 16, cy + 16)]:
-                draw_pixel_shard(b, sx, sy, 25, 2.6, 2.6, WHITE, LEMON, GOLD, INK)
-            draw_pixel_feather(b, cx - 32, cy - 25, -18, 6); draw_pixel_feather(b, cx + 31, cy - 23, 48, 6)
-        elif fi == 5:
-            lobes = [
-                (cx - 24, cy - 14, 7.5), (cx - 18, cy - 18, 5.5), (cx - 28, cy - 10, 4.5),
-                (cx + 24, cy - 13, 7.5), (cx + 19, cy - 17, 5.5), (cx + 28, cy - 9, 4.5),
-                (cx - 1, cy - 26, 6.5), (cx + 4, cy - 24, 5.0),
-                (cx - 19, cy + 13, 5.0), (cx + 20, cy + 12, 5.0),
-            ]
-            holes = [(cx - 23, cy - 13, 4.2), (cx + 23, cy - 12, 4.2), (cx, cy - 24, 3.8)]
-            draw_cloud_cluster(b, lobes, SMOKE_L, SMOKE_M, SMOKE_D, PLUM, erode_holes=holes, outline_col=INK)
-            draw_pixel_feather(b, cx - 34, cy - 28, -5, 5); draw_pixel_feather(b, cx + 34, cy - 26, 65, 5)
-        elif fi == 6:
-            lobes = [
-                (cx - 27, cy - 18, 5.5), (cx - 22, cy - 21, 4.0),
-                (cx + 27, cy - 17, 5.5), (cx + 22, cy - 20, 4.0),
-                (cx + 2, cy - 29, 4.8), (cx - 3, cy - 27, 3.5),
-            ]
-            holes = [(cx - 26, cy - 18, 3.0), (cx + 26, cy - 17, 3.0)]
-            draw_cloud_cluster(b, lobes, SMOKE_M, SMOKE_D, PLUM, INK, erode_holes=holes, outline_col=INK)
-            draw_pixel_feather(b, cx - 35, cy - 31, 10, 5); draw_pixel_feather(b, cx + 35, cy - 29, 75, 5)
-        else:
-            for fx, fy, fa in [(cx - 33, cy - 33, 20), (cx + 33, cy - 31, 82), (cx + 4, cy - 32, -30)]:
-                draw_pixel_feather(b, fx, fy, fa, 4, hi=CREAM, mid=GOLD, edge=AMBER)
+
+        # 1. Ground shockwave ring (continuous ease-out expansion & smooth fade!)
+        if t < 0.78:
+            u = ease_out_cubic(remap(t, 0.04, 0.78))
+            rx = lerp(10.0, 44.0, u)
+            ry = rx * 0.34
+            th = lerp(4.4, 1.0, u) * clamp01(remap(t, 0.0, 0.14))
+            al = 1.0 - ease_in_quad(remap(t, 0.45, 0.78))
+            ramp = [WHITE, LEMON, GOLD, AMBER, PLUM] if t < 0.35 else [GOLD, AMBER, CRIMSON, PLUM]
+            draw_broken_shock_ring(b, cx, 70, rx, ry, th, ramp, phase=0.2 + t * 3.8, gaps=3 if t < 0.42 else 5, alpha_mul=al)
+
+        # 2. Continuous volumetric fire -> billowing rim-lit pixel smoke transition with smooth core erosion!
+        if t < 0.14:
+            # Anticipation inward spark compression
+            u = ease_in_quad(remap(t, 0.0, 0.14))
+            r0 = lerp(4.0, 11.0, u)
+            draw_cloud_cluster(b, [(cx, cy, r0), (cx - 4 * u, cy + 2 * u, r0 * 0.6), (cx + 4 * u, cy - 2 * u, r0 * 0.6)], WHITE, CREAM, LEMON, GOLD, outline_col=INK)
+        elif t < 0.92:
+            u = ease_out_cubic(remap(t, 0.14, 0.90))
+            smoke_blend = ease_in_out(remap(t, 0.36, 0.62))
+            fade = 1.0 - ease_in_quad(remap(t, 0.70, 0.92))
+            # Smoothly interpolate fire palette -> rim-lit dawn smoke palette!
+            c_hi   = lerp_col(WHITE, SMOKE_H, smoke_blend)
+            c_mid  = lerp_col(LEMON, SMOKE_L, smoke_blend)
+            c_sh   = lerp_col(GOLD,  SMOKE_M, smoke_blend)
+            c_dark = lerp_col(AMBER, SMOKE_D, smoke_blend)
+            if t > 0.62:
+                c_hi   = lerp_col(SMOKE_H, SMOKE_M, remap(t, 0.62, 0.88))
+                c_mid  = lerp_col(SMOKE_L, SMOKE_D, remap(t, 0.62, 0.88))
+                c_sh   = lerp_col(SMOKE_M, PLUM,    remap(t, 0.62, 0.88))
+                c_dark = lerp_col(SMOKE_D, INK,     remap(t, 0.62, 0.88))
+
+            lobes = []
+            # Central fireball core present during early burst, shrinks smoothly as erosion opens!
+            core_r = lerp(17.5, 0.0, ease_in_quad(remap(t, 0.16, 0.44)))
+            if core_r > 0.6:
+                lobes.append((cx, cy - u * 3.0, core_r))
+            for ang_d, bd, spd, rp, dy in P1_CLUSTER_SEEDS:
+                a = math.radians(ang_d)
+                dist = bd + spd * u
+                # Radius swells quickly on burst, then smoothly thins as smoke dissipates!
+                grow = ease_out_quad(remap(t, 0.14, 0.32))
+                shrink = 1.0 - 0.72 * ease_in_quad(remap(t, 0.42, 0.92))
+                r_cur = rp * grow * shrink
+                lx = cx + dist * math.cos(a)
+                ly = cy + dist * 0.86 * math.sin(a) + dy * (u ** 1.3)
+                lobes.append((lx, ly, r_cur))
+
+            # Smooth continuous core erosion holes (zero snap!)
+            holes = []
+            er_main = lerp(0.0, 21.0, ease_out_quad(remap(t, 0.24, 0.68)))
+            if er_main > 0.6:
+                holes.append((cx, cy + 1.0, er_main))
+            er_sub = lerp(0.0, 6.2, ease_out_quad(remap(t, 0.48, 0.86)))
+            if er_sub > 0.5:
+                for ang_d in (-142, -38, -90):
+                    a = math.radians(ang_d)
+                    d_h = 12.0 + 18.0 * u
+                    holes.append((cx + d_h * math.cos(a), cy + d_h * 0.85 * math.sin(a) - 6.0 * u, er_sub))
+            draw_cloud_cluster(b, lobes, c_hi, c_mid, c_sh, c_dark, erode_holes=holes, outline_col=INK, alpha_mul=fade)
+
+        # 3. Continuous tapered holy-cross energy flares (build sharply -> snap peak -> smoothly retract!)
+        if t < 0.54:
+            if t < 0.16:
+                fl_s = ease_out_quad(remap(t, 0.0, 0.16))
+                fl_a = 1.0
+            else:
+                fl_s = 1.0 - 0.35 * ease_in_quad(remap(t, 0.16, 0.54))
+                fl_a = 1.0 - ease_in_quad(remap(t, 0.28, 0.54))
+            for a, L, bw in [(0, 40, 5.2), (180, 38, 5.0), (-90, 42, 5.4), (90, 24, 4.2), (-42, 26, 3.0), (42, 24, 2.8), (138, 25, 2.8), (-138, 26, 3.0)]:
+                draw_tapered_flare(b, cx, cy, a, L * fl_s, bw * (0.4 + 0.6 * fl_s), ramp_holy, curve=0.05 if abs(a) == 42 else 0.0, alpha_mul=fl_a)
+
+        # 4. Smoothly fluttering angelic golden feathers drifting outward on sinusoidal arcs!
+        if t >= 0.18:
+            fu = ease_out_cubic(remap(t, 0.18, 1.0))
+            fa = 1.0 - ease_in_quad(remap(t, 0.72, 1.0))
+            for side, sy0, spd_x, ph in [(-1, -10, 31, 0.0), (1, -8, 30, 1.7), (-0.4, -18, 22, 3.1), (0.6, -16, 24, 4.4)]:
+                fx = cx + side * (8 + spd_x * fu) + math.sin(t * 10.0 + ph) * 2.5
+                fy = cy + sy0 - 22.0 * fu + math.cos(t * 7.0 + ph) * 2.0
+                ang = side * (-30 + 65 * fu) + math.sin(t * 12.0 + ph) * 18.0
+                draw_pixel_feather(b, fx, fy, ang, size=lerp(6.5, 4.0, fu), alpha_mul=fa)
+
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p1_glyph() -> list[Image.Image]:
-    """여명의 성채 — 정통 클러스터 픽셀 수호 성소(이중 금장 룬 + 상승 황금 깃털 & 성광 불씨!)."""
+    """Mathematically seamless 24F @ 24fps infinite loop (0px seam between F23 and F0!)."""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        p = fi / N_FRAMES  # exact periodic [0, 1)
+        tau = 2.0 * math.pi * p
         b = new_buf(S96)
-        grow = min(1.0, (fi + 1) / 3.0)
-        rx, ry = 34 * grow, 13 * grow
-        # Dark rimmed ground sanctum base
+        pulse = 1.0 + 0.035 * math.sin(tau)
+        rx, ry = 34.0 * pulse, 13.0 * pulse
         draw_broken_shock_ring(b, cx, cy, rx + 2, ry + 1, 2.2, [INK, PLUM], gaps=0)
-        draw_broken_shock_ring(b, cx, cy, rx, ry, 3.2, [WHITE, LEMON, GOLD, AMBER], phase=fi * 0.5, gaps=0)
-        draw_broken_shock_ring(b, cx, cy, rx * 0.62, ry * 0.62, 2.0, [CREAM, GOLD, AMBER], phase=-fi * 0.6, gaps=4)
-        # Sculpted inner cross & diamond bastion emblem
-        if grow > 0.6:
-            draw_tapered_flare(b, cx, cy, 0, rx * 0.82, 2.2, [WHITE, LEMON, GOLD])
-            draw_tapered_flare(b, cx, cy, 180, rx * 0.82, 2.2, [WHITE, LEMON, GOLD])
-            draw_tapered_flare(b, cx, cy, -90, ry * 0.85, 2.0, [WHITE, LEMON, GOLD])
-            draw_tapered_flare(b, cx, cy, 90, ry * 0.85, 2.0, [WHITE, LEMON, GOLD])
-        # Corner bastion pillars & rising curling dawn wisps + golden feathers!
-        if fi >= 2:
-            for idx, ang_d in enumerate([30, 150, 210, 330]):
-                a = math.radians(ang_d + fi * 10)
-                px, py = int(cx + (rx - 4) * math.cos(a)), int(cy + (ry - 2) * math.sin(a))
-                lift = ((fi * 4 + idx * 7) % 24)
-                draw_cloud_cluster(b, [(px, py - lift, 3.2)], WHITE, LEMON, GOLD, AMBER, outline_col=INK)
-            draw_pixel_feather(b, cx - 16 + (fi % 4) * 2, cy - 10 - (fi * 3) % 26, -20 + fi * 12, 5)
-            draw_pixel_feather(b, cx + 18 - (fi % 4) * 2, cy - 18 - ((fi + 3) * 3) % 26, 25 - fi * 10, 5)
+        draw_broken_shock_ring(b, cx, cy, rx, ry, 3.2, [WHITE, LEMON, GOLD, AMBER], phase=tau, gaps=0)
+        draw_broken_shock_ring(b, cx, cy, rx * 0.62, ry * 0.62, 2.0, [CREAM, GOLD, AMBER], phase=-tau, gaps=4)
+        # Breathing inner cross
+        cross_s = 0.78 + 0.08 * math.sin(tau)
+        for a, L in [(0, rx * cross_s), (180, rx * cross_s), (-90, ry * cross_s), (90, ry * cross_s)]:
+            draw_tapered_flare(b, cx, cy, a, L, 2.2, [WHITE, LEMON, GOLD])
+        # Seamless orbiting rising wisps & swaying feathers (u wraps cleanly with smooth fade-in & fade-out!)
+        for idx in range(6):
+            u = (p + idx / 6.0) % 1.0
+            a = tau * 0.5 + idx * (math.pi / 3.0)
+            px = cx + (rx - 4) * math.cos(a)
+            py = cy + (ry - 2) * math.sin(a) - 30.0 * u
+            env = math.sin(u * math.pi)
+            draw_cloud_cluster(b, [(px, py, 3.2 * (0.4 + 0.6 * env))], WHITE, LEMON, GOLD, AMBER, outline_col=INK, alpha_mul=env)
+        for idx in range(3):
+            u = (p + idx / 3.0) % 1.0
+            env = math.sin(u * math.pi)
+            fx = cx + math.sin(u * 2.0 * math.pi + idx * 2.1) * 20.0
+            fy = cy - 4.0 - 34.0 * u
+            draw_pixel_feather(b, fx, fy, math.cos(u * 2.0 * math.pi + idx) * 35.0, size=5.5, alpha_mul=env)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p1_pillar() -> list[Image.Image]:
-    """첫 번째 아침의 성역 — 스컬/세피리아풍 다크림 거대 성광 기둥 + 바닥 화구 구름 + 천사 깃털 폭풍!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        hw = [5, 16, 21, 18, 13, 9, 5, 2][fi]
-        # Sculpted jagged energy pillar with dark plum-navy outer silhouette!
-        if hw >= 2:
+        # Smooth descending beam head (F0..F3) -> roaring wide pillar (F4..F14) -> graceful narrowing (F15..F23)
+        y_bot = int(round(lerp(8.0, cy + 2.0, ease_out_cubic(remap(t, 0.0, 0.16)))))
+        if t < 0.24:
+            hw = lerp(3.5, 21.0, ease_out_cubic(remap(t, 0.04, 0.24)))
+        elif t < 0.64:
+            hw = 21.0 + math.sin(t * 28.0) * 1.4 - 3.0 * remap(t, 0.24, 0.64)
+        else:
+            hw = lerp(18.0, 0.0, ease_in_quad(remap(t, 0.64, 0.96)))
+
+        if hw >= 1.2:
             pil = new_buf(S96)
-            for y in range(0, cy + 2):
-                wob = math.sin(y * 0.22 + fi * 1.4) * (1.8 if hw > 8 else 0.8)
-                flare_bot = int(max(0, (y - (cy - 16)) * 0.45)) if fi in (1, 2, 3) else 0
-                cur_hw = hw + flare_bot
+            wob_amp = min(2.0, hw * 0.1)
+            fade_p = 1.0 - ease_in_quad(remap(t, 0.78, 0.98))
+            for y in range(0, min(S96, y_bot + 1)):
+                wob = math.sin(y * 0.20 - t * 18.0) * wob_amp
+                flare_bot = max(0.0, (y - (cy - 18)) * 0.42) * clamp01(remap(t, 0.14, 0.26)) * (1.0 - remap(t, 0.62, 0.88))
+                cur_hw = int(round(hw + flare_bot))
                 for dx in range(-cur_hw, cur_hw + 1):
                     ad = abs(dx) / max(cur_hw, 1)
                     col = WHITE if ad < 0.28 else (CREAM if ad < 0.52 else (LEMON if ad < 0.72 else (GOLD if ad < 0.88 else AMBER)))
-                    put(pil, int(round(cx + dx + wob)), y, col)
-            # Carve swirling energy ribbons / negative space cutouts in dissipation frames!
-            if fi >= 4:
-                for y in range(0, cy, 2):
-                    gap_x = int(cx + math.sin(y * 0.18 + fi) * (hw * 0.5))
-                    pil[y:y + 2, max(0, gap_x - 2):min(S96, gap_x + 2), 3] = 0
-            pil = add_outline(pil, INK if fi <= 4 else PLUM)
+                    put(pil, int(round(cx + dx + wob)), y, with_alpha(col, fade_p))
+            # Smooth upward-traveling dissolution cutouts during tail
+            if t > 0.58:
+                cut_w = int(round(lerp(1.0, 5.0, remap(t, 0.58, 0.92))))
+                for y in range(0, min(S96, y_bot), 2):
+                    gx = int(cx + math.sin(y * 0.16 - t * 16.0) * (hw * 0.55))
+                    pil[y:y + 2, max(0, gx - cut_w):min(S96, gx + cut_w), 3] = 0
+            pil = add_outline(pil, with_alpha(INK if t < 0.65 else PLUM, fade_p), alpha_thresh=24)
             fg = pil[:, :, 3] > 0
             b[fg] = pil[fg]
-        # Base impact cloud ring & billowing ground smoke!
-        draw_broken_shock_ring(b, cx, cy, 18 + min(fi, 4) * 6, 7 + min(fi, 4) * 2, 3.8 if fi <= 3 else 2.2, [WHITE, LEMON, GOLD, AMBER, PLUM], phase=fi * 0.7, gaps=3 if fi <= 3 else 5)
-        if fi in (1, 2, 3, 4):
-            s = max(4.5, 9.5 - fi * 1.1)
+
+        # Ground shockwave + billowing continuous cloud base!
+        if t >= 0.10:
+            gu = ease_out_cubic(remap(t, 0.10, 0.92))
+            ga = 1.0 - ease_in_quad(remap(t, 0.68, 0.96))
+            draw_broken_shock_ring(b, cx, cy, lerp(14.0, 44.0, gu), lerp(5.0, 15.0, gu), lerp(4.2, 1.2, gu), [WHITE, LEMON, GOLD, AMBER, PLUM], phase=t * 5.0, gaps=3 if t < 0.55 else 5, alpha_mul=ga)
+            # Continuous billowing base clouds smoothly transitioning fire -> rim-lit smoke!
+            sb = ease_in_out(remap(t, 0.45, 0.72))
+            c_hi = lerp_col(WHITE, SMOKE_H, sb); c_mid = lerp_col(LEMON, SMOKE_L, sb)
+            c_sh = lerp_col(GOLD, SMOKE_M, sb);  c_dk = lerp_col(AMBER, SMOKE_D, sb)
+            s = lerp(9.5, 4.0, ease_in_quad(remap(t, 0.22, 0.92))) * clamp01(remap(t, 0.12, 0.24))
+            spread = 14.0 + 16.0 * gu
             lobes = [
-                (cx - 16 - fi * 2, cy - 2, s), (cx - 22 - fi * 2, cy + 1, s * 0.72), (cx - 10 - fi, cy + 3, s * 0.85),
-                (cx + 16 + fi * 2, cy - 2, s), (cx + 22 + fi * 2, cy + 1, s * 0.72), (cx + 10 + fi, cy + 3, s * 0.85),
-                (cx, cy + 4, s * 0.85), (cx - 5, cy - 1, s * 0.65), (cx + 5, cy - 1, s * 0.65),
+                (cx - spread, cy - 2 - 4 * gu, s), (cx - spread - 6, cy + 1 - 2 * gu, s * 0.75), (cx - spread * 0.55, cy + 3, s * 0.85),
+                (cx + spread, cy - 2 - 4 * gu, s), (cx + spread + 6, cy + 1 - 2 * gu, s * 0.75), (cx + spread * 0.55, cy + 3, s * 0.85),
+                (cx, cy + 4 - 2 * gu, s * 0.82),
             ]
-            holes = [(cx - 16 - fi * 2, cy - 1, 3.5), (cx + 16 + fi * 2, cy - 1, 3.5)] if fi >= 3 else None
-            draw_cloud_cluster(b, lobes, WHITE if fi <= 2 else SMOKE_H, LEMON if fi <= 2 else SMOKE_L, GOLD if fi <= 2 else SMOKE_M, AMBER if fi <= 2 else SMOKE_D, erode_holes=holes, outline_col=INK)
-        for idx in range(4):
-            ang = math.radians(idx * 90 + fi * 25)
-            fx = int(cx + (20 + fi * 3) * math.cos(ang))
-            fy = int(42 - fi * 3 + 12 * math.sin(ang))
-            draw_pixel_feather(b, fx, fy, idx * 40 + fi * 15, 6 if fi <= 4 else 4)
+            holes = [(cx - spread, cy - 1 - 3 * gu, lerp(0.0, 4.5, remap(t, 0.48, 0.85))), (cx + spread, cy - 1 - 3 * gu, lerp(0.0, 4.5, remap(t, 0.48, 0.85)))]
+            draw_cloud_cluster(b, lobes, c_hi, c_mid, c_sh, c_dk, erode_holes=holes, outline_col=INK, alpha_mul=ga)
+
+        # Spiraling angelic feathers rising continuously around the pillar!
+        for idx in range(6):
+            u = remap(t, 0.08 + idx * 0.03, 0.98)
+            if 0.0 < u < 1.0:
+                ang = idx * 1.05 + u * 5.2
+                fx = cx + (16.0 + 18.0 * u) * math.cos(ang)
+                fy = cy - 6.0 - 52.0 * u
+                draw_pixel_feather(b, fx, fy, math.degrees(ang), size=lerp(6.0, 3.8, u), alpha_mul=math.sin(u * math.pi))
+
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 # ==============================================================================
-# PROPOSAL 2: 02_gothic_stained_glass (성당 스테인드글라스·고딕 성유물 · 96x96)
+# PROPOSAL 2: 02_gothic_stained_glass (24F @ 24fps 성당 스테인드글라스 · 회전 유리 파편)
 # ==============================================================================
 
-def draw_gothic_rose(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, rot: float = 0.0, filled: bool = True):
-    """Intricate Gothic Cathedral Rose-Window Magic Circle (navy glass + sapphire panes + golden arches + spear crest!)."""
+def draw_gothic_rose(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, rot: float = 0.0, filled: bool = True, alpha_mul: float = 1.0):
+    if rx < 2.0 or ry < 1.0 or alpha_mul <= 0.03:
+        return
     if filled:
-        h, w = buf.shape[:2]
-        x0, x1 = max(0, int(cx - rx - 1)), min(w, int(cx + rx + 2))
-        y0, y1 = max(0, int(cy - ry - 1)), min(h, int(cy + ry + 2))
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                nx = (x - cx) / max(rx, 0.5)
-                ny = (y - cy) / max(ry, 0.5)
-                d = math.hypot(nx, ny)
-                if d <= 0.96:
-                    ang = math.atan2(ny, nx) + rot
-                    sector = int(((ang + math.pi) / (2 * math.pi)) * 8) % 8
-                    if d < 0.36:
-                        col = (255, 240, 146, 175)
-                    elif d < 0.72:
-                        col = (72, 162, 252, 165) if sector % 2 == 0 else (42, 68, 142, 195)
-                    else:
-                        col = (20, 30, 68, 210)
-                    put(buf, x, y, col)
-    # Double ornate golden tracery rims + 8 rose-window petals!
-    draw_broken_shock_ring(buf, cx, cy, rx, ry, 2.4, [WHITE, LEMON, GOLD], gaps=0)
-    draw_broken_shock_ring(buf, cx, cy, rx * 0.70, ry * 0.70, 1.6, [LEMON, GOLD], gaps=0)
-    draw_broken_shock_ring(buf, cx, cy, rx * 0.36, ry * 0.36, 1.5, [WHITE, CYAN], gaps=0)
+        x0, x1 = max(0, int(cx - rx - 1)), min(S96, int(cx + rx + 2))
+        y0, y1 = max(0, int(cy - ry - 1)), min(S96, int(cy + ry + 2))
+        nx = (XX96[y0:y1, x0:x1] - cx) / max(rx, 0.5)
+        ny = (YY96[y0:y1, x0:x1] - cy) / max(ry, 0.5)
+        d = np.hypot(nx, ny)
+        inside = d <= 0.96
+        if np.any(inside):
+            ang = np.arctan2(ny, nx) + rot
+            sector = (((ang + math.pi) / (2.0 * math.pi)) * 8.0).astype(np.int32) % 8
+            tmp = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+            m1 = inside & (d < 0.36)
+            m2 = inside & (d >= 0.36) & (d < 0.72) & (sector % 2 == 0)
+            m3 = inside & (d >= 0.36) & (d < 0.72) & (sector % 2 == 1)
+            m4 = inside & (d >= 0.72)
+            tmp[m1] = (255, 240, 146, int(175 * alpha_mul))
+            tmp[m2] = (72, 162, 252, int(165 * alpha_mul))
+            tmp[m3] = (42, 68, 142, int(195 * alpha_mul))
+            tmp[m4] = (20, 30, 68, int(210 * alpha_mul))
+            sub = buf[y0:y1, x0:x1]
+            sa = tmp[:, :, 3:4].astype(np.float32) / 255.0
+            da = sub[:, :, 3:4].astype(np.float32) / 255.0
+            oa = sa + da * (1.0 - sa)
+            safe_oa = np.where(oa > 1e-5, oa, 1.0)
+            sub[:, :, :3] = np.clip((tmp[:, :, :3].astype(np.float32) * sa + sub[:, :, :3].astype(np.float32) * da * (1.0 - sa)) / safe_oa, 0, 255).astype(np.uint8)
+            sub[:, :, 3:4] = np.clip(oa * 255.0, 0, 255).astype(np.uint8)
+    draw_broken_shock_ring(buf, cx, cy, rx, ry, 2.3, [WHITE, LEMON, GOLD], gaps=0, alpha_mul=alpha_mul)
+    draw_broken_shock_ring(buf, cx, cy, rx * 0.70, ry * 0.70, 1.5, [LEMON, GOLD], gaps=0, alpha_mul=alpha_mul)
+    draw_broken_shock_ring(buf, cx, cy, rx * 0.36, ry * 0.36, 1.4, [WHITE, CYAN], gaps=0, alpha_mul=alpha_mul)
     for i in range(8):
-        a = rot + i * (math.pi / 4)
-        x1 = int(round(cx + rx * 0.96 * math.cos(a)))
-        y1 = int(round(cy + ry * 0.96 * math.sin(a)))
+        a = rot + i * (math.pi / 4.0)
+        x1 = cx + rx * 0.96 * math.cos(a)
+        y1 = cy + ry * 0.96 * math.sin(a)
         steps = max(8, int(rx))
         for k in range(steps + 1):
-            t = k / steps
-            put(buf, int(round(cx + (x1 - cx) * t)), int(round(cy + (y1 - cy) * t)), WHITE if t < 0.35 else GOLD)
-        # Gothic cusp trefoil jewel on outer rim
-        jx, jy = int(round(cx + rx * 0.84 * math.cos(a + math.pi / 8))), int(round(cy + ry * 0.84 * math.sin(a + math.pi / 8)))
-        draw_disc(buf, jx, jy, 1.6, CYAN_W if i % 2 == 0 else LEMON)
+            tk = k / steps
+            put(buf, int(round(cx + (x1 - cx) * tk)), int(round(cy + (y1 - cy) * tk)), with_alpha(WHITE if tk < 0.35 else GOLD, alpha_mul))
+        jx, jy = cx + rx * 0.84 * math.cos(a + math.pi / 8.0), cy + ry * 0.84 * math.sin(a + math.pi / 8.0)
+        draw_disc(buf, jx, jy, 1.5, with_alpha(CYAN_W if i % 2 == 0 else LEMON, alpha_mul))
 
 
 def p2_impact() -> list[Image.Image]:
-    """십자 여명 폭발 — 스테인드글라스 장미창 점화 후 사파이어·황금 유리 파편 & 성창 십자 파열!"""
-    cx, cy = 48, 50
+    cx, cy = 48.0, 50.0
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        if fi == 0:
-            draw_gothic_rose(b, cx, cy, 14, 14, rot=0.1, filled=True)
-            draw_tapered_flare(b, cx, cy, -90, 22, 2.8, [WHITE, CYAN_W, SAPPH])
-            draw_tapered_flare(b, cx, cy, 90, 18, 2.4, [WHITE, LEMON, GOLD])
-        elif fi == 1:
-            # PEAK Cathedral Shatter Flash! Rose-window + blazing golden-sapphire winged spear cross!
-            draw_gothic_rose(b, cx, 70, 28, 10, rot=0.3, filled=True)
-            draw_gothic_rose(b, cx, cy, 22, 22, rot=0.25, filled=True)
+        # 1. Ground rose-window blooming & dissolving smoothly
+        if t < 0.88:
+            gu = ease_out_cubic(remap(t, 0.04, 0.86))
+            ga = 1.0 - ease_in_quad(remap(t, 0.44, 0.88))
+            draw_gothic_rose(b, int(cx), 70, lerp(12.0, 39.0, gu), lerp(4.5, 14.0, gu), rot=t * 1.4, filled=(t < 0.34), alpha_mul=ga)
+        # 2. Central vertical stained-glass rose window locking & shattering at t=0.22!
+        if t < 0.36:
+            ru = ease_out_quad(remap(t, 0.0, 0.22))
+            ra = 1.0 - ease_in_quad(remap(t, 0.22, 0.36))
+            draw_gothic_rose(b, int(cx), int(cy), lerp(9.0, 25.0, ru), lerp(9.0, 25.0, ru), rot=t * 1.8, filled=(t < 0.28), alpha_mul=ra)
+        # 3. Blazing sapphire & gold cathedral cross spear-burst!
+        if t < 0.56:
+            su = ease_out_quad(remap(t, 0.02, 0.18))
+            sa = 1.0 - ease_in_quad(remap(t, 0.26, 0.56))
             for a, L, bw, ramp in [
                 (-90, 42, 5.2, [WHITE, CREAM, LEMON, GOLD, NAVY]),
-                (90, 26, 4.4, [WHITE, CREAM, LEMON, GOLD, NAVY]),
-                (0, 38, 4.6, [WHITE, CYAN_W, CYAN, SAPPH, NAVY]),
+                (90,  26, 4.4, [WHITE, CREAM, LEMON, GOLD, NAVY]),
+                (0,   38, 4.6, [WHITE, CYAN_W, CYAN, SAPPH, NAVY]),
                 (180, 38, 4.6, [WHITE, CYAN_W, CYAN, SAPPH, NAVY]),
             ]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, ramp)
-            draw_disc(b, cx, cy, 6.5, WHITE)
-        elif fi == 2:
-            # Stained-glass explodes into crisp rotating sapphire/gold/ivory shards!
-            draw_gothic_rose(b, cx, 70, 33, 12, rot=0.5, filled=False)
-            draw_broken_shock_ring(b, cx, cy, 24, 24, 2.6, [WHITE, CYAN, SAPPH, NAVY], phase=0.5, gaps=4)
-            for a, L in [(-90, 34), (90, 20), (0, 30), (180, 30)]:
-                draw_tapered_flare(b, cx, cy, a, L, 3.0, [WHITE, LEMON, GOLD, SAPPH])
-            for idx in range(10):
-                a = idx * 36 + 18
-                rad = 18 + (idx % 3) * 6
-                sx = cx + rad * math.cos(math.radians(a))
-                sy = cy + rad * math.sin(math.radians(a))
+                draw_tapered_flare(b, cx, cy, a, L * su, bw * (0.4 + 0.6 * su), ramp, alpha_mul=sa)
+            draw_disc(b, cx, cy, 6.8 * sa, with_alpha(WHITE, sa))
+        # 4. Continuous ballistic shattering stained-glass shards (smooth spin + drag + gravity/sparkle!)
+        if t >= 0.16:
+            su = ease_out_cubic(remap(t, 0.16, 0.98))
+            fa = 1.0 - ease_in_quad(remap(t, 0.66, 0.98))
+            for idx in range(12):
+                base_a = idx * 30.0 + 15.0
+                rad = 10.0 + (26.0 + (idx % 3) * 8.0) * su
+                sx = cx + rad * math.cos(math.radians(base_a))
+                sy = cy + rad * 0.85 * math.sin(math.radians(base_a)) - 7.0 * su + 9.0 * (su ** 2.2)
+                spin = base_a + (1 if idx % 2 == 0 else -1) * (160.0 * su)
+                sz = lerp(5.4, 2.0, su)
                 if idx % 3 == 0:
-                    draw_pixel_shard(b, sx, sy, a, 5.5, 3.0, WHITE, CYAN, SAPPH, NAVY_D)
+                    draw_pixel_shard(b, sx, sy, spin, sz, sz * 0.56, WHITE, CYAN, SAPPH, NAVY_D, alpha_mul=fa)
                 elif idx % 3 == 1:
-                    draw_pixel_shard(b, sx, sy, a, 5.0, 2.8, WHITE, LEMON, GOLD, INK)
+                    draw_pixel_shard(b, sx, sy, spin, sz * 0.95, sz * 0.56, WHITE, LEMON, GOLD, INK, alpha_mul=fa)
                 else:
-                    draw_pixel_shard(b, sx, sy, a, 4.5, 2.5, WHITE, CREAM, NAVY, INK)
-        elif fi in (3, 4, 5):
-            k = fi - 2
-            draw_broken_shock_ring(b, cx, 70, 34 + k * 3, 12 + k, max(1.2, 2.6 - k * 0.5), [LEMON, GOLD, SAPPH, NAVY], phase=k * 0.8, gaps=5)
-            for idx in range(10):
-                a = idx * 36 + 18 + k * 14
-                rad = 22 + k * 7 + (idx % 3) * 4
-                sx = cx + rad * math.cos(math.radians(a))
-                sy = cy + rad * math.sin(math.radians(a)) - k * 2
-                sz = max(2.2, 5.2 - k * 0.9)
-                if idx % 2 == 0:
-                    draw_pixel_shard(b, sx, sy, a + k * 25, sz, sz * 0.58, WHITE, CYAN, SAPPH, NAVY_D)
-                else:
-                    draw_pixel_shard(b, sx, sy, a - k * 20, sz, sz * 0.58, WHITE, LEMON, GOLD, INK)
-        else:
-            k = fi - 5
-            for idx in range(6):
-                a = idx * 60 + 25 + k * 20
-                sx = cx + (34 + k * 4) * math.cos(math.radians(a))
-                sy = cy + (26 + k * 3) * math.sin(math.radians(a)) - 6
-                draw_pixel_shard(b, sx, sy, a, 2.4 - k * 0.5, 1.6, WHITE, CYAN if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, NAVY_D)
+                    draw_pixel_shard(b, sx, sy, spin, sz * 0.88, sz * 0.55, WHITE, CREAM, NAVY, INK, alpha_mul=fa)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p2_glyph() -> list[Image.Image]:
-    """여명의 성채 — 지면에 펼쳐지는 대형 고딕 스테인드글라스 장미창 성소 + 부유 유리 조각!"""
+    """Mathematically seamless 24F @ 24fps Gothic Rose-Window Sanctum Loop (exact 1/8th rotation = 0px seam!)."""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        p = fi / N_FRAMES
+        tau = 2.0 * math.pi * p
         b = new_buf(S96)
-        grow = min(1.0, (fi + 1) / 3.0)
-        rx, ry = 36 * grow, 14 * grow
-        draw_gothic_rose(b, cx, cy, rx, ry, rot=fi * 0.14, filled=True)
-        # Rising stained-glass sapphire & gold prism shards hovering around the rose window!
-        if fi >= 2:
-            for idx in range(6):
-                a = math.radians(idx * 60 + fi * 16)
-                sx = cx + (rx - 4) * math.cos(a)
-                sy = cy + (ry - 2) * math.sin(a) - 6 - ((fi * 3 + idx * 5) % 20)
-                draw_pixel_shard(b, sx, sy, 90, 2.2, 3.8, WHITE, CYAN if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, NAVY_D)
-            # Subtle vertical cathedral light veil inside perimeter
-            for x in range(int(cx - rx * 0.7), int(cx + rx * 0.7), 6):
-                for y in range(cy - 22, cy - 2):
-                    put(b, x, y, (146, 232, 255, int(45 * (1.0 - (cy - y) / 24.0))))
+        # Rotate by exact 2pi/8 = pi/4 over 24 frames -> 8-fold symmetry makes F23->F0 100% seamless!
+        rot = p * (math.pi / 4.0)
+        pulse = 1.0 + 0.03 * math.sin(tau)
+        rx, ry = 36.0 * pulse, 14.0 * pulse
+        draw_gothic_rose(b, cx, cy, rx, ry, rot=rot, filled=True)
+        # Soft shimmering cathedral light curtain
+        for idx in range(7):
+            x = int(cx - 24 + idx * 8)
+            shimmer = 0.65 + 0.35 * math.sin(tau + idx * 1.1)
+            for y in range(cy - 24, cy - 2):
+                al = int(42 * shimmer * (1.0 - (cy - y) / 26.0))
+                put(b, x, y, (146, 232, 255, al))
+        # Seamless orbiting rising stained-glass crystal shards!
+        for idx in range(8):
+            u = (p + idx / 8.0) % 1.0
+            env = math.sin(u * math.pi)
+            a = tau * 0.5 + idx * (math.pi / 4.0)
+            sx = cx + (rx - 4) * math.cos(a)
+            sy = cy + (ry - 2) * math.sin(a) - 28.0 * u
+            draw_pixel_shard(b, sx, sy, 90 + math.sin(tau + idx) * 20, 2.2, 3.8, WHITE, CYAN if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, NAVY_D, alpha_mul=env)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p2_pillar() -> list[Image.Image]:
-    """첫 번째 아침의 성역 — 고딕 장미창에서 쏟아지는 성당 빛줄기(crepuscular shafts) + 유리 파편 기둥!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        inten = [0.7, 1.0, 1.0, 0.92, 0.78, 0.58, 0.40, 0.25][fi]
-        # Top floating cathedral rose-window portal!
-        if fi <= 5:
-            draw_gothic_rose(b, cx, 14, 24 if fi in (1, 2, 3) else 16, 9 if fi in (1, 2, 3) else 6, rot=fi * 0.22, filled=True)
-        # Layered cathedral shafts: central blazing gold spear beam + twin angled sapphire rays!
-        hw = [5, 13, 16, 13, 9, 6, 4, 2][fi]
-        for y in range(12, cy + 1):
-            for dx in range(-hw, hw + 1):
-                ad = abs(dx) / max(hw, 1)
-                col = WHITE if ad < 0.28 else (CREAM if ad < 0.55 else (LEMON if ad < 0.78 else GOLD))
-                put(b, cx + dx, y, (col[0], col[1], col[2], int(235 * inten)))
-        if fi in (1, 2, 3, 4):
-            for side in (-1, 1):
-                for y in range(14, cy):
-                    t = (y - 14) / max(cy - 14, 1)
-                    rx_c = cx + side * (8 + t * 14)
-                    for dx in range(-3, 4):
-                        put(b, int(rx_c + dx), y, (146, 232, 255, int((155 if abs(dx) <= 1 else 80) * inten)))
-        # Ground stained-glass rose window + shattering shards!
-        draw_gothic_rose(b, cx, cy, 18 + min(fi, 3) * 6, 7 + min(fi, 3) * 2, rot=-fi * 0.18, filled=(fi <= 4))
-        for idx in range(8):
-            a = idx * 45 + fi * 18
-            sx = cx + (14 + fi * 3.5) * math.cos(math.radians(a))
-            sy = cy - 8 - ((fi * 6 + idx * 9) % 42)
-            draw_pixel_shard(b, sx, sy, a, 3.2, 2.0, WHITE, CYAN if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, NAVY_D)
+        inten = lerp(0.32, 1.0, ease_out_quad(remap(t, 0.0, 0.14))) * (1.0 - ease_in_quad(remap(t, 0.68, 0.98)))
+        y_bot = int(round(lerp(18.0, cy + 1.0, ease_out_cubic(remap(t, 0.0, 0.18)))))
+        # Floating top Gothic Rose-Window portal blooming & closing smoothly
+        portal_s = lerp(0.38, 1.0, ease_out_quad(remap(t, 0.0, 0.16))) * (1.0 - ease_in_quad(remap(t, 0.72, 0.96)))
+        if portal_s > 0.05:
+            draw_gothic_rose(b, cx, 14, 24.0 * portal_s, 9.0 * portal_s, rot=t * 2.4, filled=True, alpha_mul=portal_s)
+        # Central golden cathedral light shaft + flanking sapphire crepuscular rays
+        hw = int(round(lerp(3.0, 16.0, ease_out_cubic(remap(t, 0.04, 0.24))) * (1.0 - ease_in_quad(remap(t, 0.66, 0.96)))))
+        if hw >= 1 and inten > 0.04:
+            for y in range(13, min(S96, y_bot + 1)):
+                for dx in range(-hw, hw + 1):
+                    ad = abs(dx) / max(hw, 1)
+                    col = WHITE if ad < 0.28 else (CREAM if ad < 0.55 else (LEMON if ad < 0.78 else GOLD))
+                    put(b, cx + dx, y, (col[0], col[1], col[2], int(235 * inten)))
+            ray_a = clamp01(remap(t, 0.14, 0.28)) * (1.0 - ease_in_quad(remap(t, 0.58, 0.88)))
+            if ray_a > 0.05:
+                for side in (-1, 1):
+                    for y in range(15, min(S96, y_bot)):
+                        tk = (y - 15) / max(cy - 15, 1)
+                        rx_c = cx + side * (8.0 + tk * 14.0)
+                        for dx in range(-3, 4):
+                            put(b, int(rx_c + dx), y, (146, 232, 255, int((155 if abs(dx) <= 1 else 78) * ray_a)))
+        # Ground rose window + smoothly rising rotating glass shards
+        if t >= 0.08:
+            gu = ease_out_cubic(remap(t, 0.08, 0.88))
+            ga = 1.0 - ease_in_quad(remap(t, 0.72, 0.98))
+            draw_gothic_rose(b, cx, cy, lerp(14.0, 38.0, gu), lerp(5.0, 14.0, gu), rot=-t * 2.0, filled=(t < 0.62), alpha_mul=ga)
+            for idx in range(10):
+                u = remap(t, 0.10 + idx * 0.025, 0.98)
+                if 0.0 < u < 1.0:
+                    a = idx * 0.63 + u * 5.0
+                    sx = cx + (12.0 + 22.0 * u) * math.cos(a)
+                    sy = cy - 4.0 - 52.0 * u
+                    draw_pixel_shard(b, sx, sy, math.degrees(a), 3.2, 2.0, WHITE, CYAN if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, NAVY_D, alpha_mul=math.sin(u * math.pi))
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 # ==============================================================================
-# PROPOSAL 3: 03_astral_luminous (아스트랄 어센트 루미너스 픽셀 + 가산 블룸 · 96x96)
+# PROPOSAL 3: 03_astral_luminous (24F @ 24fps 아스트랄 어센트 루미너스 + 연속 나선 리본)
 # ==============================================================================
 
-def draw_helical_ribbon(buf: np.ndarray, cx: float, y_top: int, y_bot: int, amp: float, phase: float, ramp: list, thick: int = 2):
+def draw_helical_ribbon(buf: np.ndarray, cx: float, y_top: int, y_bot: int, amp: float, phase: float, ramp: list, thick: int = 2, alpha_mul: float = 1.0):
+    if y_bot <= y_top or alpha_mul <= 0.03:
+        return
     for y in range(y_top, y_bot + 1):
         t = (y - y_top) / max(y_bot - y_top, 1)
-        x = cx + math.sin(t * math.pi * 3.2 + phase) * amp * (0.55 + 0.45 * math.sin(t * math.pi))
+        x = cx + math.sin(t * math.pi * 3.2 - phase) * amp * (0.55 + 0.45 * math.sin(t * math.pi))
+        env = math.sin(t * math.pi) * alpha_mul
         for dx in range(-thick // 2, thick // 2 + 1):
             col = ramp[0] if dx == 0 else ramp[min(len(ramp) - 1, abs(dx))]
-            put(buf, int(round(x + dx)), y, col)
+            put(buf, int(round(x + dx)), y, with_alpha(col, env))
 
 
 def p3_impact() -> list[Image.Image]:
-    """십자 여명 폭발 — 1프레임 시안-화이트 히트플래시 + 곡선 에너지 리본 + 가산 발광 블룸!"""
-    cx, cy = 48, 50
+    cx, cy = 48.0, 50.0
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        if fi == 0:
-            draw_broken_shock_ring(b, cx, cy, 18, 18, 2.0, [CYAN_W, CYAN, SAPPH], phase=0.2, gaps=2)
-            draw_disc(b, cx, cy, 7, WHITE)
+        if t < 0.14:
+            # Smooth cyan-white inward charge ring!
+            u = ease_in_quad(remap(t, 0.0, 0.14))
+            draw_broken_shock_ring(b, cx, cy, lerp(22.0, 8.0, u), lerp(22.0, 8.0, u), 2.2, [WHITE, CYAN_W, CYAN], phase=t * 8.0, gaps=2)
+            draw_disc(b, cx, cy, lerp(4.0, 10.0, u), WHITE)
             for a in (0, 90, 180, 270):
-                draw_tapered_flare(b, cx, cy, a, 18, 2.2, [WHITE, CYAN_W, CYAN])
+                draw_tapered_flare(b, cx, cy, a + t * 80.0, lerp(12.0, 22.0, u), 2.4, [WHITE, CYAN_W, CYAN])
             b = apply_bloom(b, radius=3.5, strength=0.85, tint_rgb=(150, 235, 255))
-        elif fi == 1:
-            # CHROMATIC IMPACT POP! Blinding white-cyan-gold curved star + high-energy electric arcs!
-            draw_broken_shock_ring(b, cx, 70, 30, 10, 3.8, [WHITE, CYAN_W, LEMON, GOLD], phase=0.0, gaps=2)
-            draw_disc(b, cx, cy, 13, WHITE)
-            for a, L, bw, curv in [
-                (0, 42, 4.8, 0.14), (180, 42, 4.8, 0.14), (-90, 44, 5.0, -0.10), (90, 26, 4.2, -0.10),
-                (-45, 30, 3.2, 0.28), (45, 30, 3.2, 0.28), (135, 30, 3.2, 0.28), (-135, 30, 3.2, 0.28),
-            ]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, [WHITE, CREAM, LEMON, GOLD, AMBER], curve=curv)
-            b = apply_bloom(b, radius=4.8, strength=1.0, tint_rgb=(255, 224, 128))
-        elif fi in (2, 3, 4):
-            k = fi - 1
-            draw_broken_shock_ring(b, cx, 70, 30 + k * 4, 10 + k * 1.4, max(1.5, 3.6 - k * 0.7), [WHITE, LEMON, GOLD, AMBER], phase=k * 0.9, gaps=3)
-            draw_broken_shock_ring(b, cx, cy, 14 + k * 8, 14 + k * 8, max(1.4, 3.4 - k * 0.6), [WHITE, CYAN_W, GOLD, AMBER], phase=-k * 1.1, gaps=3)
-            for idx in range(6):
-                a = idx * 60 + k * 28
-                sx = cx + (12 + k * 8) * math.cos(math.radians(a))
-                sy = cy + (12 + k * 8) * math.sin(math.radians(a))
-                draw_tapered_flare(b, sx, sy, a + 25, max(8, 22 - k * 4), max(1.5, 3.2 - k * 0.6), [WHITE, LEMON, GOLD, AMBER], curve=0.35)
-            b = apply_bloom(b, radius=4.0, strength=0.85 - k * 0.12, tint_rgb=(255, 210, 100))
         else:
-            k = fi - 4
-            draw_broken_shock_ring(b, cx, 70, 42, 14, 1.4, [GOLD, AMBER, PLUM], phase=k * 1.2, gaps=6)
-            for idx in range(8):
-                a = math.radians(idx * 45 + k * 24)
-                sx = int(cx + (26 + k * 6) * math.cos(a))
-                sy = int(cy + (22 + k * 4) * math.sin(a) - k * 3)
-                draw_tapered_flare(b, sx, sy, math.degrees(a) + 65, max(4, 10 - k * 2), 1.4, [WHITE, CYAN_W if idx % 2 == 0 else LEMON, GOLD])
-            b = apply_bloom(b, radius=2.8, strength=0.65 - k * 0.12, tint_rgb=(160, 235, 255))
+            u = ease_out_cubic(remap(t, 0.14, 0.96))
+            fade = 1.0 - ease_in_quad(remap(t, 0.62, 0.98))
+            # Ground shock ring + spherical curved shock ring expanding continuously!
+            draw_broken_shock_ring(b, cx, 70, lerp(24.0, 44.0, u), lerp(8.0, 15.0, u), lerp(4.0, 1.0, u), [WHITE, CYAN_W if t < 0.24 else LEMON, GOLD, AMBER], phase=t * 6.0, gaps=2 if t < 0.45 else 4, alpha_mul=fade)
+            if t < 0.72:
+                ru = ease_out_cubic(remap(t, 0.14, 0.72))
+                ra = 1.0 - ease_in_quad(remap(t, 0.42, 0.72))
+                draw_broken_shock_ring(b, cx, cy, lerp(10.0, 38.0, ru), lerp(10.0, 38.0, ru), lerp(3.8, 1.0, ru), [WHITE, CYAN_W, LEMON, GOLD], phase=-t * 7.0, gaps=3, alpha_mul=ra)
+            # Peak curved solar-star burst retracting smoothly
+            if t < 0.46:
+                su = 1.0 - 0.35 * remap(t, 0.14, 0.46)
+                sa = 1.0 - ease_in_quad(remap(t, 0.22, 0.46))
+                draw_disc(b, cx, cy, 13.0 * sa, with_alpha(WHITE, sa))
+                for a, L, bw, curv in [
+                    (0, 42, 4.8, 0.14), (180, 42, 4.8, 0.14), (-90, 44, 5.0, -0.10), (90, 26, 4.2, -0.10),
+                    (-45, 30, 3.2, 0.28), (45, 30, 3.2, 0.28), (135, 30, 3.2, 0.28), (-135, 30, 3.2, 0.28),
+                ]:
+                    draw_tapered_flare(b, cx, cy, a + (t - 0.14) * 38.0, L * su, bw * sa, [WHITE, CREAM, LEMON, GOLD, AMBER], curve=curv, alpha_mul=sa)
+            # Orbiting curved crescent ribbon arcs flying smoothly outward!
+            for idx in range(6):
+                a = idx * 60.0 + u * 115.0
+                rad = 10.0 + 28.0 * u
+                sx = cx + rad * math.cos(math.radians(a))
+                sy = cy + rad * 0.88 * math.sin(math.radians(a)) - 6.0 * u
+                draw_tapered_flare(b, sx, sy, a + 40.0, lerp(20.0, 6.0, u), lerp(3.2, 1.1, u), [WHITE, CYAN_W if idx % 2 == 0 else LEMON, GOLD, AMBER], curve=0.38, alpha_mul=fade)
+            b = apply_bloom(b, radius=lerp(4.6, 2.5, u), strength=lerp(0.95, 0.45, u), tint_rgb=(255, 224, 128) if t < 0.65 else (160, 235, 255))
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p3_glyph() -> list[Image.Image]:
-    """여명의 성채 — 가산 발광 룬 링 + 쌍나선 에너지 리본이 피어오르는 루미너스 성채!"""
+    """Seamless 24F @ 24fps Astral Luminous Sanctum with continuously rising twin helix ribbons!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        p = fi / N_FRAMES
+        tau = 2.0 * math.pi * p
         b = new_buf(S96)
-        grow = min(1.0, (fi + 1) / 3.0)
-        rx, ry = 35 * grow, 13 * grow
-        draw_broken_shock_ring(b, cx, cy, rx, ry, 2.8, [WHITE, LEMON, GOLD, AMBER], phase=fi * 0.5, gaps=2)
-        draw_broken_shock_ring(b, cx, cy, rx * 0.64, ry * 0.64, 2.0, [WHITE, CYAN_W, CYAN], phase=-fi * 0.7, gaps=3)
-        if fi >= 2:
-            draw_helical_ribbon(b, cx, cy - 34, cy - 2, rx * 0.52, fi * 0.85, [WHITE, LEMON, GOLD], thick=2)
-            draw_helical_ribbon(b, cx, cy - 30, cy - 2, rx * 0.48, fi * 0.85 + math.pi, [WHITE, CYAN_W, CYAN], thick=2)
-            for idx in range(5):
-                a = math.radians(idx * 72 + fi * 18)
-                px, py = int(cx + rx * 0.78 * math.cos(a)), int(cy + ry * 0.78 * math.sin(a) - ((fi * 4 + idx * 6) % 24))
-                draw_disc(b, px, py, 1.5, WHITE)
-        b = apply_bloom(b, radius=3.6, strength=0.85, tint_rgb=(255, 224, 130))
+        pulse = 1.0 + 0.03 * math.sin(tau)
+        rx, ry = 35.0 * pulse, 13.0 * pulse
+        draw_broken_shock_ring(b, cx, cy, rx, ry, 2.8, [WHITE, LEMON, GOLD, AMBER], phase=tau, gaps=2)
+        draw_broken_shock_ring(b, cx, cy, rx * 0.64, ry * 0.64, 2.0, [WHITE, CYAN_W, CYAN], phase=-tau, gaps=3)
+        draw_helical_ribbon(b, cx, cy - 36, cy - 2, rx * 0.52, tau, [WHITE, LEMON, GOLD], thick=2)
+        draw_helical_ribbon(b, cx, cy - 34, cy - 2, rx * 0.48, tau + math.pi, [WHITE, CYAN_W, CYAN], thick=2)
+        for idx in range(6):
+            u = (p + idx / 6.0) % 1.0
+            env = math.sin(u * math.pi)
+            a = tau + idx * (math.pi / 3.0)
+            px = cx + rx * 0.78 * math.cos(a)
+            py = cy + ry * 0.78 * math.sin(a) - 30.0 * u
+            draw_disc(b, px, py, 1.6, with_alpha(WHITE if idx % 2 == 0 else CYAN_W, env))
+        b = apply_bloom(b, radius=3.5, strength=0.85, tint_rgb=(255, 224, 130))
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p3_pillar() -> list[Image.Image]:
-    """첫 번째 아침의 성역 — 루미너스 성광 빔 + 이중 나선 에너지 리본 + 충격 링!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        hw = [4, 15, 19, 15, 11, 7, 4, 2][fi]
-        for y in range(0, cy + 1):
-            for dx in range(-hw, hw + 1):
-                ad = abs(dx) / max(hw, 1)
-                col = WHITE if ad < 0.35 else (CYAN_W if (fi == 1 and ad < 0.65) else (LEMON if ad < 0.68 else (GOLD if ad < 0.88 else AMBER)))
-                put(b, cx + dx, y, col)
-        if fi in (1, 2, 3, 4, 5):
-            draw_helical_ribbon(b, cx, 4, cy, hw + 9, fi * 0.9, [WHITE, LEMON, GOLD], thick=3 if fi <= 3 else 2)
-            draw_helical_ribbon(b, cx, 6, cy, hw + 7, fi * 0.9 + math.pi, [WHITE, CYAN_W, SAPPH], thick=2)
-        draw_broken_shock_ring(b, cx, cy, 18 + min(fi, 4) * 6, 7 + min(fi, 4) * 2, 3.6 if fi <= 3 else 2.0, [WHITE, CYAN_W, LEMON, GOLD], phase=fi * 0.8, gaps=2)
-        if fi in (1, 2, 3):
-            draw_broken_shock_ring(b, cx, cy - 16 - fi * 8, hw + 11, 5, 2.4, [WHITE, LEMON, GOLD], phase=fi, gaps=0)
-        b = apply_bloom(b, radius=4.6, strength=0.95, tint_rgb=(255, 226, 140))
+        y_bot = int(round(lerp(8.0, cy + 1.0, ease_out_cubic(remap(t, 0.0, 0.16)))))
+        if t < 0.22:
+            hw = lerp(3.0, 19.0, ease_out_cubic(remap(t, 0.02, 0.22)))
+        elif t < 0.64:
+            hw = 19.0 + math.sin(t * 26.0) * 1.2 - 3.0 * remap(t, 0.22, 0.64)
+        else:
+            hw = lerp(16.0, 0.0, ease_in_quad(remap(t, 0.64, 0.96)))
+        fade = 1.0 - ease_in_quad(remap(t, 0.72, 0.98))
+        ihw = int(round(hw))
+        if ihw >= 1:
+            for y in range(0, min(S96, y_bot + 1)):
+                for dx in range(-ihw, ihw + 1):
+                    ad = abs(dx) / max(ihw, 1)
+                    col = WHITE if ad < 0.35 else (CYAN_W if (t < 0.24 and ad < 0.65) else (LEMON if ad < 0.68 else (GOLD if ad < 0.88 else AMBER)))
+                    put(b, cx + dx, y, with_alpha(col, fade))
+        if t >= 0.12 and fade > 0.05:
+            draw_helical_ribbon(b, cx, 4, min(cy, y_bot), hw + 9.0, t * 14.0, [WHITE, LEMON, GOLD], thick=3 if t < 0.5 else 2, alpha_mul=fade)
+            draw_helical_ribbon(b, cx, 6, min(cy, y_bot), hw + 7.0, t * 14.0 + math.pi, [WHITE, CYAN_W, SAPPH], thick=2, alpha_mul=fade)
+        if t >= 0.10:
+            gu = ease_out_cubic(remap(t, 0.10, 0.94))
+            draw_broken_shock_ring(b, cx, cy, lerp(14.0, 44.0, gu), lerp(5.0, 15.0, gu), lerp(3.8, 1.0, gu), [WHITE, CYAN_W, LEMON, GOLD], phase=t * 7.0, gaps=2 if t < 0.55 else 4, alpha_mul=fade)
+            # Continuous rising horizontal shock rings climbing smoothly up the pillar!
+            for ridx in range(2):
+                ru = (t * 2.2 + ridx * 0.5) % 1.0
+                if t < 0.78:
+                    ry_p = cy - 4.0 - 58.0 * ru
+                    draw_broken_shock_ring(b, cx, ry_p, hw + 10.0 + 4.0 * ru, 5.0, 2.2, [WHITE, LEMON, GOLD], gaps=0, alpha_mul=math.sin(ru * math.pi) * fade)
+        b = apply_bloom(b, radius=4.4, strength=0.92 * max(0.35, fade), tint_rgb=(255, 226, 140))
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 # ==============================================================================
-# PROPOSAL 4: 04_hd2d_ethereal (HD-2D 옥토패스 시네마틱 광원 파티클 · 192x192)
+# PROPOSAL 4: 04_hd2d_ethereal (24F @ 24fps HD-2D 옥토패스 볼류메트릭 광원 · 192x192)
 # ==============================================================================
 
-def _hd_radial(yy, xx, cx, cy, rx, ry, power=2.0):
-    d = np.sqrt(((xx - cx) / max(rx, 1.0)) ** 2 + ((yy - cy) / max(ry, 1.0)) ** 2)
+def _hd_radial(cx, cy, rx, ry, power=2.0):
+    d = np.sqrt(((XX192 - cx) / max(rx, 1.0)) ** 2 + ((YY192 - cy) / max(ry, 1.0)) ** 2)
     return np.clip(1.0 - d, 0.0, 1.0) ** power
 
 
-def _hd_ring(yy, xx, cx, cy, rx, ry, width=4.0):
-    d = np.sqrt(((xx - cx) / max(rx, 1.0)) ** 2 + ((yy - cy) / max(ry, 1.0)) ** 2)
+def _hd_ring(cx, cy, rx, ry, width=4.0):
+    d = np.sqrt(((XX192 - cx) / max(rx, 1.0)) ** 2 + ((YY192 - cy) / max(ry, 1.0)) ** 2)
     return np.exp(-((d - 1.0) ** 2) / (2.0 * (width / max(rx, 1.0)) ** 2))
 
 
-def _hd_accum(rgb_acc, a_acc, mask, col_rgb, weight=1.0):
+def _hd_accum(rgb, aa, mask, col_rgb, weight=1.0):
+    if weight <= 0.004:
+        return
     m = mask * weight
-    rgb_acc[:, :, 0] += m * col_rgb[0]
-    rgb_acc[:, :, 1] += m * col_rgb[1]
-    rgb_acc[:, :, 2] += m * col_rgb[2]
-    a_acc += m * 255.0
+    rgb[:, :, 0] += m * col_rgb[0]
+    rgb[:, :, 1] += m * col_rgb[1]
+    rgb[:, :, 2] += m * col_rgb[2]
+    aa += m * 255.0
 
 
-def _hd_finalize(rgb_acc, a_acc) -> Image.Image:
+def _hd_finalize(rgb, aa) -> Image.Image:
     out = np.zeros((S192, S192, 4), dtype=np.uint8)
-    # Soft tone-mapping so overlapping additive lights bloom cleanly to pure white without harsh banding!
-    out[:, :, :3] = np.clip(rgb_acc, 0, 255).astype(np.uint8)
-    out[:, :, 3] = np.clip(a_acc, 0, 255).astype(np.uint8)
+    out[:, :, :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+    out[:, :, 3] = np.clip(aa, 0, 255).astype(np.uint8)
     return Image.fromarray(out, "RGBA")
 
 
 def p4_impact() -> list[Image.Image]:
-    """십자 여명 폭발 — HD-2D 옥토패스풍 아나모픽 렌즈플레어 + 부드러운 보케 불씨 + 천사 깃털!"""
-    yy, xx = np.mgrid[0:S192, 0:S192].astype(np.float32)
     cx, cy = 96.0, 102.0
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         rgb = np.zeros((S192, S192, 3), dtype=np.float32)
         aa = np.zeros((S192, S192), dtype=np.float32)
-        # Soft radiant bloom envelope
-        e_scale = [0.45, 1.0, 0.92, 0.72, 0.52, 0.36, 0.22, 0.12][fi]
-        r_core = [22, 48, 56, 52, 44, 34, 24, 16][fi]
-        _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, r_core * 1.4, r_core * 1.4, 2.4), (255, 198, 78), 0.85 * e_scale)
-        _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, r_core * 0.65, r_core * 0.65, 2.0), (255, 252, 232), 1.15 * e_scale)
-        # Smooth anamorphic holy cross lens flare!
-        if fi <= 4:
-            hx = [42, 88, 76, 56, 36][fi]
-            vy = [46, 86, 72, 50, 30][fi]
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, hx, 9.0, 2.2), (255, 244, 198), 1.1 * e_scale)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, 10.0, vy, 2.2), (255, 244, 198), 1.1 * e_scale)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, hx * 0.8, 3.5, 1.8), (255, 255, 255), 1.2 * e_scale)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, 3.5, vy * 0.8, 1.8), (255, 255, 255), 1.2 * e_scale)
-            # Subtle sapphire halo ring around core
-            _hd_accum(rgb, aa, _hd_ring(yy, xx, cx, cy, 18 + fi * 14, 18 + fi * 14, 5.5), (132, 224, 255), 0.72 * e_scale)
-        # Soft ground light pool & shockwave
-        _hd_accum(rgb, aa, _hd_ring(yy, xx, cx, 140, 24 + fi * 9, 9 + fi * 3, 4.5), (255, 218, 114), 0.85 * e_scale)
-        _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, 140, 48 + fi * 5, 18 + fi * 2, 2.2), (252, 184, 68), 0.45 * e_scale)
-        # Shimmering bokeh embers & bright floating golden motes (stay crisp & visible through F7!)
+        u = ease_out_cubic(t)
+        # Smooth anticipation -> explosive lens flare -> long silky golden bokeh fade!
+        e_in = lerp(0.38, 1.0, ease_out_quad(remap(t, 0.0, 0.14)))
+        e_out = 1.0 - ease_in_quad(remap(t, 0.22, 0.96))
+        env = e_in * e_out
+
+        r_core = lerp(20.0, 62.0, ease_out_quad(remap(t, 0.0, 0.35))) * lerp(1.0, 0.35, remap(t, 0.35, 1.0))
+        _hd_accum(rgb, aa, _hd_radial(cx, cy, r_core * 1.45, r_core * 1.45, 2.3), (255, 198, 78), 0.88 * env)
+        _hd_accum(rgb, aa, _hd_radial(cx, cy, r_core * 0.62, r_core * 0.62, 1.9), (255, 252, 232), 1.20 * env)
+
+        # Smooth anamorphic cross lens flare
+        fl_env = e_in * (1.0 - ease_in_quad(remap(t, 0.18, 0.62)))
+        if fl_env > 0.02:
+            hx = lerp(34.0, 90.0, ease_out_cubic(remap(t, 0.0, 0.20))) * (0.4 + 0.6 * fl_env)
+            vy = lerp(38.0, 88.0, ease_out_cubic(remap(t, 0.0, 0.20))) * (0.4 + 0.6 * fl_env)
+            _hd_accum(rgb, aa, _hd_radial(cx, cy, hx, 9.0, 2.2), (255, 244, 198), 1.1 * fl_env)
+            _hd_accum(rgb, aa, _hd_radial(cx, cy, 10.0, vy, 2.2), (255, 244, 198), 1.1 * fl_env)
+            _hd_accum(rgb, aa, _hd_radial(cx, cy, hx * 0.8, 3.4, 1.8), (255, 255, 255), 1.2 * fl_env)
+            _hd_accum(rgb, aa, _hd_radial(cx, cy, 3.4, vy * 0.8, 1.8), (255, 255, 255), 1.2 * fl_env)
+            # Expanding sapphire halo ring
+            hr = lerp(14.0, 74.0, ease_out_cubic(remap(t, 0.04, 0.62)))
+            _hd_accum(rgb, aa, _hd_ring(cx, cy, hr, hr, 5.2), (132, 224, 255), 0.78 * fl_env)
+
+        # Smooth ground light pool & shockwave
+        _hd_accum(rgb, aa, _hd_ring(cx, 140.0, lerp(20.0, 86.0, u), lerp(8.0, 31.0, u), 4.5), (255, 218, 114), 0.90 * env)
+        _hd_accum(rgb, aa, _hd_radial(cx, 140.0, lerp(36.0, 76.0, u), lerp(14.0, 28.0, u), 2.2), (252, 184, 68), 0.45 * env)
+
+        # Continuous drifting bokeh embers & glinting stars with smooth buoyancy & fade!
+        bokeh_fade = clamp01(remap(t, 0.04, 0.16)) * (1.0 - ease_in_quad(remap(t, 0.68, 1.0)))
         for idx in range(20):
-            a = idx * (2 * math.pi / 20.0) + 0.22 * fi
-            dist = (14 + (idx % 4) * 11) + fi * (8 + (idx % 3) * 3)
-            px = cx + dist * math.cos(a)
-            py = cy + dist * 0.78 * math.sin(a) - fi * 4.5
-            br = max(2.8, (6.2 - fi * 0.35) if idx % 3 == 0 else 3.6)
+            a = idx * (2.0 * math.pi / 20.0) + 0.55 * u
+            dist = (12.0 + (idx % 4) * 10.0) + (56.0 + (idx % 3) * 18.0) * u
+            px = cx + dist * math.cos(a) + math.sin(t * 7.0 + idx) * 3.0
+            py = cy + dist * 0.76 * math.sin(a) - 34.0 * u
+            br = lerp(6.2, 2.8, u) if idx % 3 == 0 else lerp(4.0, 2.2, u)
             col = (166, 238, 255) if idx % 4 == 0 else (255, 238, 152)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, br, br, 1.6), col, max(0.45, 1.05 - fi * 0.08))
+            twinkle = 0.72 + 0.28 * math.sin(t * 14.0 + idx * 1.7)
+            _hd_accum(rgb, aa, _hd_radial(px, py, br, br, 1.6), col, 0.95 * bokeh_fade * twinkle)
             if idx % 3 == 0:
-                _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, br * 2.6, 1.7, 1.5), (255, 255, 255), max(0.35, 0.85 - fi * 0.07))
-                _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, 1.7, br * 2.6, 1.5), (255, 255, 255), max(0.35, 0.85 - fi * 0.07))
+                _hd_accum(rgb, aa, _hd_radial(px, py, br * 2.5, 1.6, 1.5), (255, 255, 255), 0.75 * bokeh_fade * twinkle)
+                _hd_accum(rgb, aa, _hd_radial(px, py, 1.6, br * 2.5, 1.5), (255, 255, 255), 0.75 * bokeh_fade * twinkle)
         fs.append(_hd_finalize(rgb, aa))
     return fs
 
 
 def p4_glyph() -> list[Image.Image]:
-    """여명의 성채 — HD-2D 바닥 투영 신성 성소 룬 + 부드러운 상승 보케 광입자!"""
-    yy, xx = np.mgrid[0:S192, 0:S192].astype(np.float32)
-    cx, cy = PIVOT_192
+    """Seamless 24F @ 24fps HD-2D Floor Projection & Rising Bokeh Sanctum Loop!"""
+    cx, cy = float(PIVOT_192[0]), float(PIVOT_192[1])
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        p = fi / N_FRAMES
+        tau = 2.0 * math.pi * p
         rgb = np.zeros((S192, S192, 3), dtype=np.float32)
         aa = np.zeros((S192, S192), dtype=np.float32)
-        grow = min(1.0, (fi + 1) / 3.0)
-        pulse = 1.0 + 0.06 * math.sin(fi * 1.4)
-        rx, ry = 70.0 * grow * pulse, 26.0 * grow * pulse
-        _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, rx * 1.1, ry * 1.1, 2.0), (248, 186, 66), 0.46)
-        _hd_accum(rgb, aa, _hd_ring(yy, xx, cx, cy, rx, ry, 4.5), (255, 240, 156), 1.05)
-        _hd_accum(rgb, aa, _hd_ring(yy, xx, cx, cy, rx * 0.65, ry * 0.65, 3.0), (146, 232, 255), 0.85)
-        # Soft translucent vertical sanctuary mist curtain
-        in_x = np.clip(1.0 - ((xx - cx) / max(rx * 0.9, 1.0)) ** 2, 0.0, 1.0)
-        in_y = np.clip(1.0 - (cy - yy) / 72.0, 0.0, 1.0) * (yy <= cy)
-        _hd_accum(rgb, aa, (in_x ** 0.7) * (in_y ** 2.2), (255, 232, 146), 0.38)
-        # Floating golden & cyan bokeh sparkles rising smoothly!
-        for idx in range(14):
-            a = idx * (2 * math.pi / 14.0) + fi * 0.22
+        pulse = 1.0 + 0.045 * math.sin(tau)
+        rx, ry = 70.0 * pulse, 26.0 * pulse
+        _hd_accum(rgb, aa, _hd_radial(cx, cy, rx * 1.1, ry * 1.1, 2.0), (248, 186, 66), 0.48)
+        _hd_accum(rgb, aa, _hd_ring(cx, cy, rx, ry, 4.5), (255, 240, 156), 1.05)
+        _hd_accum(rgb, aa, _hd_ring(cx, cy, rx * 0.65, ry * 0.65, 3.0), (146, 232, 255), 0.85)
+        in_x = np.clip(1.0 - ((XX192 - cx) / max(rx * 0.9, 1.0)) ** 2, 0.0, 1.0)
+        in_y = np.clip(1.0 - (cy - YY192) / 76.0, 0.0, 1.0) * (YY192 <= cy)
+        _hd_accum(rgb, aa, (in_x ** 0.7) * (in_y ** 2.2), (255, 232, 146), 0.36 + 0.06 * math.sin(tau))
+        # Seamless orbiting rising golden & cyan bokeh!
+        for idx in range(16):
+            u = (p + idx / 16.0) % 1.0
+            env = math.sin(u * math.pi)
+            a = tau + idx * (2.0 * math.pi / 16.0)
             px = cx + rx * 0.82 * math.cos(a)
-            py = cy + ry * 0.75 * math.sin(a) - ((fi * 8 + idx * 13) % 58)
+            py = cy + ry * 0.75 * math.sin(a) - 66.0 * u
             col = (158, 238, 255) if idx % 3 == 0 else (255, 244, 178)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, 4.2, 4.2, 1.8), col, 0.9)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, 2.0, 2.0, 1.5), (255, 255, 255), 0.9)
+            _hd_accum(rgb, aa, _hd_radial(px, py, 4.4, 4.4, 1.7), col, 0.95 * env)
+            _hd_accum(rgb, aa, _hd_radial(px, py, 2.0, 2.0, 1.5), (255, 255, 255), 0.95 * env)
         fs.append(_hd_finalize(rgb, aa))
     return fs
 
 
 def p4_pillar() -> list[Image.Image]:
-    """첫 번째 아침의 성역 — HD-2D 시네마틱 천상 볼류메트릭 빛기둥 + 보케 빛가루 폭포!"""
-    yy, xx = np.mgrid[0:S192, 0:S192].astype(np.float32)
-    cx, cy = PIVOT_192
+    cx, cy = float(PIVOT_192[0]), float(PIVOT_192[1])
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         rgb = np.zeros((S192, S192, 3), dtype=np.float32)
         aa = np.zeros((S192, S192), dtype=np.float32)
-        inten = [0.55, 1.0, 1.0, 0.92, 0.76, 0.56, 0.36, 0.20][fi]
-        bw = [14.0, 38.0, 46.0, 38.0, 28.0, 20.0, 13.0, 8.0][fi]
-        # Volumetric vertical beam with smooth Gaussian falloff & bright core shaft
-        y_mask = np.clip((cy + 6 - yy) / 14.0, 0.0, 1.0)
-        outer_beam = np.exp(-((xx - cx) ** 2) / (2.0 * (bw * 0.82) ** 2)) * y_mask
-        core_beam = np.exp(-((xx - cx) ** 2) / (2.0 * (bw * 0.30) ** 2)) * y_mask
+        inten = lerp(0.35, 1.0, ease_out_quad(remap(t, 0.0, 0.14))) * (1.0 - ease_in_quad(remap(t, 0.66, 0.98)))
+        y_head = lerp(24.0, cy + 8.0, ease_out_cubic(remap(t, 0.0, 0.16)))
+        if t < 0.24:
+            bw = lerp(12.0, 46.0, ease_out_cubic(remap(t, 0.02, 0.24)))
+        elif t < 0.64:
+            bw = 46.0 + math.sin(t * 22.0) * 2.5 - 8.0 * remap(t, 0.24, 0.64)
+        else:
+            bw = lerp(38.0, 4.0, ease_in_quad(remap(t, 0.64, 0.98)))
+
+        y_mask = np.clip((y_head - YY192) / 18.0, 0.0, 1.0)
+        outer_beam = np.exp(-((XX192 - cx) ** 2) / (2.0 * (bw * 0.82) ** 2)) * y_mask
+        core_beam = np.exp(-((XX192 - cx) ** 2) / (2.0 * (bw * 0.30) ** 2)) * y_mask
         _hd_accum(rgb, aa, outer_beam, (252, 194, 72), 0.95 * inten)
         _hd_accum(rgb, aa, core_beam, (255, 254, 240), 1.25 * inten)
-        # Flanking soft sapphire celestial shafts
-        if fi in (1, 2, 3, 4):
-            for side in (-1, 1):
-                s_beam = np.exp(-((xx - (cx + side * (bw * 0.78))) ** 2) / (2.0 * 7.5 ** 2)) * y_mask
-                _hd_accum(rgb, aa, s_beam, (132, 224, 255), 0.55 * inten)
-        # Radiant ground sanctuary bloom + concentric light ripples
-        _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy, 62 + fi * 5, 24 + fi * 2, 2.0), (255, 224, 124), 0.85 * inten)
-        _hd_accum(rgb, aa, _hd_ring(yy, xx, cx, cy, 32 + fi * 10, 12 + fi * 3.5, 5.0), (255, 248, 200), 1.0 * inten)
-        # Anamorphic flare at impact point
-        if fi in (1, 2, 3):
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, cx, cy - 8, 86, 8, 2.2), (255, 252, 220), 1.15 * inten)
-        # Rising bokeh dust motes
-        for idx in range(20):
-            px = cx + math.sin(idx * 2.1 + fi * 0.5) * (bw + 24)
-            py = (cy - 10) - ((fi * 14 + idx * 17) % 126)
-            col = (168, 240, 255) if idx % 3 == 0 else (255, 244, 168)
-            _hd_accum(rgb, aa, _hd_radial(yy, xx, px, py, 4.0, 4.0, 1.8), col, 0.9 * max(0.35, inten))
+        # Flanking sapphire celestial shafts
+        ray_env = clamp01(remap(t, 0.12, 0.26)) * (1.0 - ease_in_quad(remap(t, 0.56, 0.86)))
+        for side in (-1, 1):
+            s_beam = np.exp(-((XX192 - (cx + side * (bw * 0.78))) ** 2) / (2.0 * 7.5 ** 2)) * y_mask
+            _hd_accum(rgb, aa, s_beam, (132, 224, 255), 0.58 * ray_env)
+        # Ground bloom + continuous expanding light ripples
+        if t >= 0.08:
+            gu = ease_out_cubic(remap(t, 0.08, 0.94))
+            _hd_accum(rgb, aa, _hd_radial(cx, cy, lerp(44.0, 86.0, gu), lerp(18.0, 32.0, gu), 2.0), (255, 224, 124), 0.85 * inten)
+            for ridx in range(2):
+                ru = (remap(t, 0.10, 0.96) * 1.8 + ridx * 0.5) % 1.0
+                _hd_accum(rgb, aa, _hd_ring(cx, cy, lerp(24.0, 88.0, ru), lerp(9.0, 32.0, ru), 4.8), (255, 248, 200), math.sin(ru * math.pi) * inten)
+            fl = clamp01(remap(t, 0.12, 0.20)) * (1.0 - ease_in_quad(remap(t, 0.32, 0.65)))
+            _hd_accum(rgb, aa, _hd_radial(cx, cy - 8.0, 88.0, 8.0, 2.2), (255, 252, 220), 1.15 * fl)
+        # Smooth rising bokeh motes
+        for idx in range(22):
+            u = remap(t, 0.06 + idx * 0.015, 0.98)
+            if 0.0 < u < 1.0:
+                px = cx + math.sin(idx * 2.1 + u * 5.0) * (bw + 24.0)
+                py = (cy - 6.0) - 132.0 * u
+                col = (168, 240, 255) if idx % 3 == 0 else (255, 244, 168)
+                _hd_accum(rgb, aa, _hd_radial(px, py, 4.2, 4.2, 1.7), col, 0.95 * math.sin(u * math.pi))
         fs.append(_hd_finalize(rgb, aa))
     return fs
 
 
 # ==============================================================================
-# PROPOSAL 5: 05_arcade_impact (던파·메이플 하이임팩트 아케이드 액션 · 96x96)
+# PROPOSAL 5: 05_arcade_impact (24F @ 24fps 던파·메이플 하이임팩트 액션)
 # ==============================================================================
 
 def p5_impact() -> list[Image.Image]:
-    """십자 여명 폭발 — 먹선 임팩트 프레임 + 굵은 캘리그래피 초승달 충격파 + 스파크 폭포!"""
-    cx, cy = 48, 52
+    cx, cy = 48.0, 52.0
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        if fi == 0:
-            # F0: Razor black-gold anticipation X-lock!
+        if t < 0.13:
+            u = ease_in_quad(remap(t, 0.0, 0.13))
             for a in (-45, 45, 135, -135):
-                draw_tapered_flare(b, cx, cy, a, 20, 2.6, [WHITE, LEMON, GOLD, INK])
-            draw_disc(b, cx, cy, 6, WHITE)
-            b = add_outline(b, INK)
-        elif fi == 1:
-            # F1: VISCERAL DNF IMPACT FRAME! High-contrast black-gold-white explosion silhouette!
-            draw_broken_shock_ring(b, cx, 70, 32, 11, 5.2, [WHITE, LEMON, GOLD, AMBER, INK], phase=0.2, gaps=2)
-            # Bold black comic-action silhouette star behind pure white-gold flash
-            for a, L, bw in [(-90, 44, 7.2), (90, 25, 5.8), (0, 42, 6.8), (180, 42, 6.8), (-40, 30, 4.4), (40, 28, 4.2), (140, 28, 4.2), (-140, 30, 4.4)]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, [WHITE, WHITE, CREAM, LEMON, GOLD, AMBER])
-            draw_disc(b, cx, cy, 13, WHITE)
-            b = add_outline(b, INK)
-        elif fi == 2:
-            # F2: Twin tilted thick crescent shockwaves + directional spark shower!
-            draw_broken_shock_ring(b, cx, 70, 38, 13, 5.0, [WHITE, LEMON, GOLD, AMBER, CRIMSON], phase=0.8, gaps=3)
-            draw_broken_shock_ring(b, cx, cy, 26, 17, 4.4, [WHITE, CREAM, GOLD, AMBER], phase=-0.4, gaps=2)
-            for a, L, bw in [(-90, 38, 5.2), (0, 35, 4.6), (180, 35, 4.6), (90, 20, 3.8)]:
-                draw_tapered_flare(b, cx, cy, a, L, bw, [WHITE, LEMON, GOLD, AMBER, CRIMSON])
-            # Dense directional speed-sparks!
-            for idx in range(12):
-                a = idx * 30 + 15
-                rad = 20 + (idx % 3) * 6
-                draw_tapered_flare(b, cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a)), a, 12, 2.0, [WHITE, LEMON, GOLD])
-            b = add_outline(b, INK)
-        elif fi in (3, 4):
-            k = fi - 2
-            draw_broken_shock_ring(b, cx, 70, 38 + k * 4, 13 + k * 1.2, max(2.2, 4.2 - k), [LEMON, GOLD, AMBER, CRIMSON], phase=k * 1.1, gaps=4)
-            draw_broken_shock_ring(b, cx, cy, 26 + k * 7, 17 + k * 5, max(1.8, 3.6 - k), [CREAM, GOLD, AMBER, PLUM], phase=k * 0.7, gaps=4)
-            # Ground impact cracks + rising flame-gold sparks
-            for vx, vy in [(-1.0, 0.2), (-0.7, -0.5), (0.85, -0.45), (1.0, 0.25), (0.4, 0.65), (-0.5, 0.6)]:
-                draw_tapered_flare(b, cx, 70, math.degrees(math.atan2(vy * 0.55, vx)), 22 + k * 4, 2.0, [LEMON, GOLD, INK])
-            for idx in range(10):
-                a = idx * 36 + k * 18
-                rad = 24 + k * 7 + (idx % 2) * 5
-                draw_tapered_flare(b, cx + rad * math.cos(math.radians(a)), cy + rad * 0.8 * math.sin(math.radians(a)) - k * 3, a, max(6, 12 - k * 2), 1.8, [WHITE, LEMON, GOLD])
+                draw_tapered_flare(b, cx, cy, a, lerp(10.0, 22.0, u), 2.6, [WHITE, LEMON, GOLD])
+            draw_disc(b, cx, cy, lerp(4.0, 9.0, u), WHITE)
             b = add_outline(b, INK)
         else:
-            k = fi - 4
-            for idx in range(8):
-                a = idx * 45 + 15 + k * 10
-                rad = 32 + k * 4
+            u = ease_out_cubic(remap(t, 0.13, 0.96))
+            fade = 1.0 - ease_in_quad(remap(t, 0.66, 0.98))
+            # Ground shockwave + tilted air shockwave expanding smoothly!
+            if t < 0.88:
+                su = ease_out_cubic(remap(t, 0.13, 0.88))
+                sa = 1.0 - ease_in_quad(remap(t, 0.44, 0.88))
+                draw_broken_shock_ring(b, cx, 70, lerp(24.0, 44.0, su), lerp(8.0, 15.0, su), lerp(5.2, 1.4, su), [WHITE, LEMON, GOLD, AMBER, CRIMSON], phase=t * 4.5, gaps=2 if t < 0.4 else 4, alpha_mul=sa)
+                draw_broken_shock_ring(b, cx, cy, lerp(16.0, 40.0, su), lerp(10.0, 27.0, su), lerp(4.6, 1.2, su), [WHITE, CREAM, GOLD, AMBER], phase=-t * 3.8, gaps=2 if t < 0.4 else 4, alpha_mul=sa)
+            # Bold starburst impact frame smoothly retracting!
+            if t < 0.44:
+                bu = 1.0 - 0.35 * remap(t, 0.13, 0.44)
+                ba = 1.0 - ease_in_quad(remap(t, 0.24, 0.44))
+                for a, L, bw in [(-90, 44, 7.2), (90, 25, 5.8), (0, 42, 6.8), (180, 42, 6.8), (-40, 30, 4.4), (40, 28, 4.2), (140, 28, 4.2), (-140, 30, 4.4)]:
+                    draw_tapered_flare(b, cx, cy, a, L * bu, bw * ba, [WHITE, WHITE, CREAM, LEMON, GOLD, AMBER], alpha_mul=ba)
+                draw_disc(b, cx, cy, 13.0 * ba, with_alpha(WHITE, ba))
+            # Glowing ground fissure rays during mid-impact
+            if 0.24 < t < 0.82:
+                cr_a = math.sin(remap(t, 0.24, 0.82) * math.pi)
+                for vx, vy in [(-1.0, 0.2), (-0.7, -0.5), (0.85, -0.45), (1.0, 0.25), (0.4, 0.65), (-0.5, 0.6)]:
+                    draw_tapered_flare(b, cx, 70, math.degrees(math.atan2(vy * 0.55, vx)), lerp(14.0, 28.0, u), 2.0, [LEMON, GOLD, AMBER], alpha_mul=cr_a)
+            # Continuous ballistic diamond spark shower!
+            for idx in range(12):
+                a = idx * 30.0 + 15.0
+                rad = 14.0 + (26.0 + (idx % 3) * 6.0) * u
                 sx = cx + rad * math.cos(math.radians(a))
-                sy = cy + rad * 0.7 * math.sin(math.radians(a)) - k * 4
-                draw_pixel_shard(b, sx, sy, a, max(1.8, 3.6 - k * 0.6), max(1.2, 2.0 - k * 0.3), WHITE, LEMON, GOLD, INK)
+                sy = cy + rad * 0.80 * math.sin(math.radians(a)) - 10.0 * u
+                draw_tapered_flare(b, sx, sy, a, lerp(13.0, 3.5, u), lerp(2.2, 0.9, u), [WHITE, LEMON, GOLD], alpha_mul=fade)
+            b = add_outline(b, with_alpha(INK, fade), alpha_thresh=30)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p5_glyph() -> list[Image.Image]:
-    """여명의 성채 — 선명한 먹선+황금 아케이드 방어 결계 링 + 다중 상승 스파크!"""
+    """Seamless 24F @ 24fps High-Contrast Arcade Bastion Loop!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        p = fi / N_FRAMES
+        tau = 2.0 * math.pi * p
         b = new_buf(S96)
-        grow = min(1.0, (fi + 1) / 3.0)
-        rx, ry = 36 * grow, 13 * grow
-        draw_broken_shock_ring(b, cx, cy, rx, ry, 4.2, [WHITE, LEMON, GOLD, AMBER], phase=fi * 0.6, gaps=0)
-        draw_broken_shock_ring(b, cx, cy, rx * 0.65, ry * 0.65, 2.4, [WHITE, CYAN_W, SAPPH], phase=-fi * 0.7, gaps=4)
-        # Bold directional bastion arrows on the 4 compass points!
-        if grow > 0.6:
-            for a, L in [(0, rx * 0.85), (180, rx * 0.85), (-90, ry * 0.9), (90, ry * 0.9)]:
-                draw_tapered_flare(b, cx, cy, a, L, 2.6, [WHITE, LEMON, GOLD])
-        if fi >= 2:
-            for idx in range(6):
-                a = math.radians(idx * 60 + fi * 20)
-                px = cx + (rx - 3) * math.cos(a)
-                py = cy + (ry - 2) * math.sin(a) - ((fi * 5 + idx * 7) % 24)
-                draw_tapered_flare(b, px, py, -90, 9, 1.8, [WHITE, LEMON, GOLD])
-        b = add_outline(b, INK)
+        pulse = 1.0 + 0.03 * math.sin(tau)
+        rx, ry = 36.0 * pulse, 13.0 * pulse
+        draw_broken_shock_ring(b, cx, cy, rx, ry, 4.2, [WHITE, LEMON, GOLD, AMBER], phase=tau, gaps=0)
+        draw_broken_shock_ring(b, cx, cy, rx * 0.65, ry * 0.65, 2.4, [WHITE, CYAN_W, SAPPH], phase=-tau, gaps=4)
+        for a, L in [(0, rx * 0.85), (180, rx * 0.85), (-90, ry * 0.9), (90, ry * 0.9)]:
+            draw_tapered_flare(b, cx, cy, a, L, 2.5, [WHITE, LEMON, GOLD])
+        for idx in range(6):
+            u = (p + idx / 6.0) % 1.0
+            env = math.sin(u * math.pi)
+            a = tau * 0.5 + idx * (math.pi / 3.0)
+            px = cx + (rx - 3) * math.cos(a)
+            py = cy + (ry - 2) * math.sin(a) - 30.0 * u
+            draw_tapered_flare(b, px, py, -90, 9.5 * (0.4 + 0.6 * env), 1.9, [WHITE, LEMON, GOLD], alpha_mul=env)
+        b = add_outline(b, INK, alpha_thresh=32)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 def p5_pillar() -> list[Image.Image]:
-    """첫 번째 아침의 성역 — 던파 각성기급 굵은 황금 빛기둥 + 3단 수평 충격파 링 + 수직 상승 스파크 폭포!"""
     cx, cy = PIVOT_96
     fs = []
-    for fi in range(8):
+    for fi in range(N_FRAMES):
+        t = fi / (N_FRAMES - 1)
         b = new_buf(S96)
-        hw = [6, 18, 22, 18, 13, 9, 5, 2][fi]
-        # Solid bold core beam with vertical speed-lines
-        for y in range(0, cy + 2):
-            for dx in range(-hw, hw + 1):
-                ad = abs(dx) / max(hw, 1)
-                stripe = (abs(dx + fi * 2) % 5 == 0)
-                col = WHITE if (ad < 0.34 or (stripe and ad < 0.7)) else (CREAM if ad < 0.56 else (LEMON if ad < 0.78 else (GOLD if ad < 0.92 else AMBER)))
-                put(b, cx + dx, y, col)
-        # 3 stacked bold horizontal shock-rings slamming downward / expanding along the pillar!
-        if fi in (1, 2, 3, 4):
-            for ri, ry_pos in enumerate([cy, cy - 18 - fi * 3, cy - 38 - fi * 2]):
-                rrx = (24 + fi * 6) if ri == 0 else (hw + 12 + ri * 2)
-                rry = (10 + fi * 2) if ri == 0 else 5
-                draw_broken_shock_ring(b, cx, ry_pos, rrx, rry, 4.2 if ri == 0 else 2.8, [WHITE, LEMON, GOLD, AMBER], phase=fi * 0.9 + ri, gaps=0 if ri > 0 else 2)
+        y_bot = int(round(lerp(10.0, cy + 2.0, ease_out_cubic(remap(t, 0.0, 0.16)))))
+        if t < 0.22:
+            hw = lerp(4.0, 22.0, ease_out_cubic(remap(t, 0.02, 0.22)))
+        elif t < 0.64:
+            hw = 22.0 + math.sin(t * 30.0) * 1.4 - 3.5 * remap(t, 0.22, 0.64)
         else:
-            draw_broken_shock_ring(b, cx, cy, 18 + min(fi, 5) * 5, 7 + min(fi, 5) * 1.6, 2.4, [GOLD, AMBER, CRIMSON], phase=fi, gaps=4)
-        # Rising vertical diamond speed-sparks blasting skyward!
-        for idx in range(8):
-            sx = cx + (-26 + idx * 7.5) + math.sin(fi + idx) * 2
-            sy = cy - ((fi * 9 + idx * 13) % 56)
-            draw_tapered_flare(b, sx, sy, -90, 12 if fi <= 4 else 7, 2.0 if fi <= 4 else 1.2, [WHITE, LEMON, GOLD, AMBER])
-        b = add_outline(b, INK)
+            hw = lerp(18.5, 0.0, ease_in_quad(remap(t, 0.64, 0.96)))
+        fade = 1.0 - ease_in_quad(remap(t, 0.72, 0.98))
+        ihw = int(round(hw))
+        if ihw >= 1:
+            for y in range(0, min(S96, y_bot + 1)):
+                for dx in range(-ihw, ihw + 1):
+                    ad = abs(dx) / max(ihw, 1)
+                    stripe = (abs(dx + int(t * 24.0)) % 5 == 0)
+                    col = WHITE if (ad < 0.34 or (stripe and ad < 0.7)) else (CREAM if ad < 0.56 else (LEMON if ad < 0.78 else (GOLD if ad < 0.92 else AMBER)))
+                    put(b, cx + dx, y, with_alpha(col, fade))
+        # Continuous 3-tier shockwave rings climbing/expanding smoothly along the pillar!
+        if t >= 0.10:
+            gu = ease_out_cubic(remap(t, 0.10, 0.94))
+            draw_broken_shock_ring(b, cx, cy, lerp(18.0, 44.0, gu), lerp(7.0, 15.0, gu), lerp(4.4, 1.4, gu), [WHITE, LEMON, GOLD, AMBER], phase=t * 6.0, gaps=2 if t < 0.55 else 4, alpha_mul=fade)
+            for ri in range(3):
+                ru = (t * 2.4 + ri / 3.0) % 1.0
+                if t < 0.80:
+                    ry_p = cy - 4.0 - 60.0 * ru
+                    draw_broken_shock_ring(b, cx, ry_p, hw + 11.0 + 5.0 * ru, 5.0, 2.8, [WHITE, LEMON, GOLD, AMBER], gaps=0, alpha_mul=math.sin(ru * math.pi) * fade)
+        # Continuous upward fountain of diamond speed-sparks!
+        for idx in range(10):
+            u = (t * 1.8 + idx / 10.0) % 1.0
+            if t < 0.94:
+                sx = cx + (-26.0 + idx * 5.8) + math.sin(t * 10.0 + idx) * 2.0
+                sy = cy - 64.0 * u
+                draw_tapered_flare(b, sx, sy, -90, 12.0 * (0.4 + 0.6 * fade), 2.0, [WHITE, LEMON, GOLD, AMBER], alpha_mul=math.sin(u * math.pi) * fade)
+        b = add_outline(b, with_alpha(INK, fade), alpha_thresh=30)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
 
 PROPOSALS = [
     {
-        "id": "01_sephiria_cluster",
-        "num": "시안 1",
-        "ko": "세피리아·스컬 정통 클러스터 도트",
-        "en": "Sephiria / Skul Dark-Rim Cluster Pixel",
-        "res": S96, "pivot": PIVOT_96, "fps": 12.0,
-        "accent": (252, 206, 84),
-        "tag": "96×96 정수 도트 · 본체와 1:1 픽셀 밀도 일치",
-        "desc": "다크 플럼 외곽선(#160e26) + 7단계 색조 시프트 화구/성광 클러스터 + 연기 침식(Erosion) + 흩날리는 황금 깃털. 세피리아·스컬 본연의 도트 감성 극대화!",
+        "id": "01_sephiria_cluster", "num": "시안 1",
+        "ko": "세피리아·스컬 정통 클러스터 도트", "en": "Sephiria / Skul Dark-Rim Cluster Pixel",
+        "res": S96, "pivot": PIVOT_96, "fps": FPS_DEFAULT, "accent": (252, 206, 84),
+        "tag": "96×96 · 24F @ 24fps · 1:1 정수 도트 + 연속 연기 침식",
+        "desc": "다크 플럼 외곽선 + 7단계 성광 화구가 24프레임 연속 이징으로 팽창·침식되며 뭉게구름 연기와 황금 깃털로 흩어집니다.",
         "impact": p1_impact, "glyph": p1_glyph, "pillar": p1_pillar,
     },
     {
-        "id": "02_gothic_stained_glass",
-        "num": "시안 2",
-        "ko": "성당 스테인드글라스·고딕 성유물",
-        "en": "Gothic Cathedral Stained-Glass Reliquary",
-        "res": S96, "pivot": PIVOT_96, "fps": 11.0,
-        "accent": (118, 206, 255),
-        "tag": "96×96 컨셉아트 네이비·사파이어·골드 직계",
-        "desc": "수호기사 공식 원화의 고딕 아치·네이비·황금 팔레트를 이펙트화! 8분할 장미창 마법진, 깨지며 회전하는 사파이어/황금 유리 파편, 성당 빛줄기 연출.",
+        "id": "02_gothic_stained_glass", "num": "시안 2",
+        "ko": "성당 스테인드글라스·고딕 성유물", "en": "Gothic Cathedral Stained-Glass Reliquary",
+        "res": S96, "pivot": PIVOT_96, "fps": FPS_DEFAULT, "accent": (118, 206, 255),
+        "tag": "96×96 · 24F @ 24fps · 무한 회전 장미창 + 유리 파편",
+        "desc": "수호기사 원화 네이비·사파이어·골드 직계. 장미창이 끊김 없이 회전하고 사파이어/황금 유리 파편이 포물선으로 회전 비산합니다.",
         "impact": p2_impact, "glyph": p2_glyph, "pillar": p2_pillar,
     },
     {
-        "id": "03_astral_luminous",
-        "num": "시안 3",
-        "ko": "아스트랄 어센트 루미너스 픽셀",
-        "en": "Astral Ascent Luminous Bloom Pixel",
-        "res": S96, "pivot": PIVOT_96, "fps": 13.0,
-        "accent": (166, 238, 255),
-        "tag": "96×96 크리스프 픽셀 코어 + 가산 발광 블룸",
-        "desc": "예리한 픽셀 코어 위에 가산 발광(Additive Bloom) 후광, 1프레임 청백 임팩트 플래시, 꼬이며 치솟는 쌍나선 에너지 리본을 결합한 최신 액션 로그라이트 스타일.",
+        "id": "03_astral_luminous", "num": "시안 3",
+        "ko": "아스트랄 어센트 루미너스 픽셀", "en": "Astral Ascent Luminous Bloom Pixel",
+        "res": S96, "pivot": PIVOT_96, "fps": FPS_DEFAULT, "accent": (166, 238, 255),
+        "tag": "96×96 · 24F @ 24fps · 가산 블룸 + 연속 쌍나선 리본",
+        "desc": "청백 응축 → 크로마틱 임팩트 플래시 → 곡선 리본과 쌍나선 광류가 24fps로 매끄럽게 솟구치는 최신 액션 로그라이트 스타일.",
         "impact": p3_impact, "glyph": p3_glyph, "pillar": p3_pillar,
     },
     {
-        "id": "04_hd2d_ethereal",
-        "num": "시안 4",
-        "ko": "HD-2D 옥토패스 시네마틱 파티클",
-        "en": "HD-2D Octopath Volumetric & Bokeh Particles",
-        "res": S192, "pivot": PIVOT_192, "fps": 12.0,
-        "accent": (255, 224, 152),
-        "tag": "192×192 고해상도 광원 · 도트 본체와 극적 대비",
-        "desc": "도트 캐릭터는 그대로 유지하면서 이펙트만 옥토패스 트래블러식 볼류메트릭 빛기둥, 아나모픽 렌즈플레어, 부드러운 보케 불씨와 성소 투영광으로 업그레이드!",
+        "id": "04_hd2d_ethereal", "num": "시안 4",
+        "ko": "HD-2D 옥토패스 시네마틱 파티클", "en": "HD-2D Octopath Volumetric & Bokeh Particles",
+        "res": S192, "pivot": PIVOT_192, "fps": FPS_DEFAULT, "accent": (255, 224, 152),
+        "tag": "192×192 · 24F @ 24fps · 고해상도 볼류메트릭 광원",
+        "desc": "도트 본체 위에 24fps 고해상도 볼류메트릭 빛기둥, 아나모픽 렌즈플레어, 반짝이며 상승하는 부드러운 보케 불씨를 합성합니다.",
         "impact": p4_impact, "glyph": p4_glyph, "pillar": p4_pillar,
     },
     {
-        "id": "05_arcade_impact",
-        "num": "시안 5",
-        "ko": "던파·메이플 하이임팩트 아케이드 액션",
-        "en": "DNF / MapleStory High-Impact Action",
-        "res": S96, "pivot": PIVOT_96, "fps": 13.0,
-        "accent": (255, 168, 76),
-        "tag": "96×96 먹선 임팩트 프레임 · 4~8인 레이드 최강 시인성",
-        "desc": "굵은 먹선 실루엣 + 강렬한 화이트-골드 임팩트 프레임 + 3단 수평 충격파 링 + 방향성 스파크 폭포로 8인 보스 레이드에서도 타격감이 즉시 읽히는 액션 스타일.",
+        "id": "05_arcade_impact", "num": "시안 5",
+        "ko": "던파·메이플 하이임팩트 아케이드 액션", "en": "DNF / MapleStory High-Impact Action",
+        "res": S96, "pivot": PIVOT_96, "fps": FPS_DEFAULT, "accent": (255, 168, 76),
+        "tag": "96×96 · 24F @ 24fps · 먹선 임팩트 + 3단 연속 충격파",
+        "desc": "굵은 먹선 임팩트 프레임, 연속 상승하는 3단 수평 충격파 링, 방향성 다이아몬드 스파크 폭포로 24fps 쾌속 타격감을 극대화.",
         "impact": p5_impact, "glyph": p5_glyph, "pillar": p5_pillar,
     },
 ]
 
 
 def build_compare_png(built: list[dict], guard_cast: dict[str, Image.Image]):
-    """Build crisp master comparison PNG showing all 5 proposals x 3 skills at peak impact + motion previews!"""
     f_title = load_font(22, bold=True)
     f_sub = load_font(13, bold=False)
     f_name = load_font(15, bold=True)
-    f_tag = load_font(11.5 if False else 12, bold=False)
+    f_tag = load_font(12, bold=False)
     f_sm = load_font(11, bold=False)
 
     W = 1140
@@ -1035,13 +1184,13 @@ def build_compare_png(built: list[dict], guard_cast: dict[str, Image.Image]):
     H = 82 + len(built) * (row_h + 12) + 16
     img = Image.new("RGBA", (W, H), (14, 18, 28, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((18, 14), "ASTELLA · 01 수호기사(이지스 팔라딘) 고퀄리티 파티클 VFX 5가지 시안 비교판", fill=(255, 224, 128, 255), font=f_title)
-    dr.text((18, 45), "동일한 3개 핵심 스킬(십자 여명 폭발 · 여명의 성채 · 첫 번째 아침 빛기둥)을 실제 수호기사 & 보스 히트박스 스케일(2×)로 비교", fill=(176, 198, 224, 255), font=f_sub)
+    dr.text((18, 14), "ASTELLA · 01 수호기사 고퀄리티 VFX 5가지 시안 비교판 (24프레임 · 24fps 부드러운 모션판)", fill=(255, 224, 128, 255), font=f_title)
+    dr.text((18, 45), "기존 8F → 24F @ 24fps (3배 프레임 밀도 · 연속 이징/탄도 물리/무이음 루프) · 수호기사 & 보스 히트박스 2× 스케일 비교", fill=(176, 198, 224, 255), font=f_sub)
 
     skill_cols = [
-        ("impact", "① 십자 여명 폭발 (1-3 타격)", 1, "cast_impact"),
-        ("glyph",  "② 여명의 성채 (R1 수호 문양)", 4, "cast_glyph"),
-        ("pillar", "③ 첫 번째 아침 빛기둥 (V 필살기)", 2, "cast_pillar"),
+        ("impact", "① 십자 여명 폭발 (24F · 24fps)", 4, "cast_impact"),
+        ("glyph",  "② 여명의 성채 (24F 무이음 루프)", 8, "cast_glyph"),
+        ("pillar", "③ 첫 번째 아침 빛기둥 (24F · 24fps)", 6, "cast_pillar"),
     ]
 
     for idx, p in enumerate(built):
@@ -1051,39 +1200,25 @@ def build_compare_png(built: list[dict], guard_cast: dict[str, Image.Image]):
         dr.rounded_rectangle([x0 + 12, y0 + 10, x0 + 78, y0 + 32], radius=6, fill=(*acc, 255))
         dr.text((x0 + 22, y0 + 12), p["num"], fill=(16, 14, 26, 255), font=f_name)
         dr.text((x0 + 88, y0 + 10), f"{p['ko']}  ({p['en']})", fill=(250, 246, 238, 255), font=f_name)
-        dr.rounded_rectangle([W - 315, y0 + 11, W - 26, y0 + 31], radius=5, fill=(36, 46, 68, 255))
-        dr.text((W - 306, y0 + 13), p["tag"], fill=(*acc, 255), font=f_sm)
+        dr.rounded_rectangle([W - 350, y0 + 11, W - 26, y0 + 31], radius=5, fill=(36, 46, 68, 255))
+        dr.text((W - 342, y0 + 13), p["tag"], fill=(*acc, 255), font=f_sm)
         dr.text((x0 + 14, y0 + 36), p["desc"], fill=(186, 204, 226, 255), font=f_tag)
 
         for ci, (skey, slbl, peak_i, cast_k) in enumerate(skill_cols):
-            bx = x0 + 14 + ci * 366
-            by = y0 + 58
-            bw, bh = 354, 184
+            bx, by, bw, bh = x0 + 14 + ci * 366, y0 + 58, 354, 184
             dr.rounded_rectangle([bx, by, bx + bw, by + bh], radius=8, fill=(34, 42, 58, 255), outline=(68, 82, 108, 255))
             dr.text((bx + 8, by + 5), slbl, fill=(236, 230, 212, 255), font=f_sm)
-
-            # Left half of sub-card: Live composition (Guardian + VFX at exact 2x scale = 192px VFX!)
-            # Ground ellipse & subtle arena floor
             dr.ellipse([bx + 18, by + 132, bx + 110, by + 150], fill=(24, 30, 44, 255))
             dr.ellipse([bx + 122, by + 128, bx + 230, by + 154], fill=(46, 34, 52, 255), outline=(224, 96, 118, 170))
-            # Guardian sprite (64x64 scaled 2x = 128x128, feet at (64, 94) -> aligned to y=141!)
-            gim = guard_cast[cast_k].resize((128, 128), Image.Resampling.NEAREST)
-            img.alpha_composite(gim, (bx + 2, by + 48))
-            # VFX Peak frame (scaled to 192x192 display box; 96px -> 2x NEAREST, 192px -> 1x!)
+            img.alpha_composite(guard_cast[cast_k].resize((128, 128), Image.Resampling.NEAREST), (bx + 2, by + 48))
             vim = p["_frames"][skey][peak_i]
             vdisp = vim.resize((192, 192), Image.Resampling.NEAREST) if vim.width == S96 else vim
-            # Center VFX pivot (96, 140 in 192px) at (bx + 176, by + 141) -> top-left = (bx + 80, by + 1)
-            crop_top = max(0, (by + 1) - (by + 20))
-            v_y = by + 1
-            # Clip cleanly inside sub-card!
-            sub_y0 = by + 20
+            v_y, sub_y0 = by + 1, by + 20
             sy0 = max(0, sub_y0 - v_y)
             sh = min(192 - sy0, (by + bh - 2) - max(v_y, sub_y0))
             if sh > 0:
                 img.alpha_composite(vdisp.crop((0, sy0, 192, sy0 + sh)), (bx + 78, max(v_y, sub_y0)))
-
-            # Right column inside sub-card: 3 mini motion progression frames (F0 / Peak / Dissipation)
-            picks = [0, peak_i, min(7, peak_i + 3)]
+            picks = [1, peak_i, min(23, peak_i + 9)]
             for mi, mfi in enumerate(picks):
                 mx, my = bx + 276, by + 22 + mi * 53
                 dr.rounded_rectangle([mx, my, mx + 70, my + 49], radius=4, fill=(24, 30, 44, 255), outline=(*acc, 180) if mfi == peak_i else (62, 74, 98, 255))
@@ -1094,43 +1229,44 @@ def build_compare_png(built: list[dict], guard_cast: dict[str, Image.Image]):
 
     out_p = OUT_ROOT / "Preview-Guardian-VFX-5Designs-Compare.png"
     img.convert("RGB").save(out_p)
-    print("Saved 5-design comparison board:", out_p)
+    print("Saved 24fps comparison board:", out_p)
 
 
 def build_strips_png(built: list[dict]):
-    """Build 8-frame impact-explosion motion strip sheet comparing all 5 proposals frame-by-frame!"""
+    """Show 12 evenly sampled frames (F0, F2, F4, ..., F22) out of 24F so smooth progression is crystal-clear!"""
     f_hdr = load_font(20, bold=True)
     f_name = load_font(14, bold=True)
-    f_sm = load_font(11, bold=False)
+    f_sm = load_font(10, bold=False)
 
-    W = 1160
-    rh = 176
+    picks = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]
+    W = 1236
+    rh = 140
     H = 66 + len(built) * (rh + 10) + 14
     img = Image.new("RGBA", (W, H), (14, 18, 28, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 01 수호기사 [십자 여명 폭발] 5가지 시안 8프레임 전개 비교 (F0→F7)", fill=(255, 224, 128, 255), font=f_hdr)
+    dr.text((16, 14), "ASTELLA · 01 수호기사 [십자 여명 폭발] 24F @ 24fps 부드러운 전개 스트립 (2프레임 간격 12컷: F0→F22)", fill=(255, 224, 128, 255), font=f_hdr)
 
     for idx, p in enumerate(built):
         x0, y0 = 14, 58 + idx * (rh + 10)
         acc = p["accent"]
         dr.rounded_rectangle([x0, y0, W - 14, y0 + rh], radius=10, fill=(24, 30, 44, 255), outline=(74, 88, 118, 255))
-        dr.text((x0 + 12, y0 + 8), f"{p['num']} · {p['ko']}  ({p['tag']})", fill=(*acc, 255), font=f_name)
-        for fi, im in enumerate(p["_frames"]["impact"]):
-            bx, by = x0 + 12 + fi * 139, y0 + 34
-            dr.rounded_rectangle([bx, by, bx + 132, by + 132], radius=6, fill=(36, 44, 60, 255), outline=(*acc, 210) if fi == 1 else (66, 78, 102, 255))
-            disp = im.resize((128, 128), Image.Resampling.NEAREST if im.width == S96 else Image.Resampling.LANCZOS)
+        dr.text((x0 + 12, y0 + 7), f"{p['num']} · {p['ko']}  ({p['tag']})", fill=(*acc, 255), font=f_name)
+        for pi, fi in enumerate(picks):
+            im = p["_frames"]["impact"][fi]
+            bx, by = x0 + 10 + pi * 99, y0 + 32
+            dr.rounded_rectangle([bx, by, bx + 94, by + 98], radius=5, fill=(36, 44, 60, 255), outline=(*acc, 210) if fi == 4 else (66, 78, 102, 255))
+            disp = im.resize((90, 90), Image.Resampling.NEAREST if im.width == S96 else Image.Resampling.LANCZOS)
             img.alpha_composite(disp, (bx + 2, by + 2))
-            dr.text((bx + 5, by + 116), f"F{fi} ★" if fi == 1 else f"F{fi}", fill=(*acc, 255) if fi == 1 else (182, 198, 220, 255), font=f_sm)
+            dr.text((bx + 4, by + 84), f"F{fi} ★" if fi == 4 else f"F{fi}", fill=(*acc, 255) if fi == 4 else (182, 198, 220, 255), font=f_sm)
 
     out_p = OUT_ROOT / "Preview-Guardian-VFX-5Designs-Strips.png"
     img.convert("RGB").save(out_p)
-    print("Saved 8-frame strip sheet:", out_p)
+    print("Saved 12-cut smooth strip sheet:", out_p)
 
 
 def build_interactive_html(built: list[dict]):
-    """Build interactive Live Comparator HTML with real 01_guardian casting animations + draggable Boss Hitbox!"""
     sroot = GUARD_ROOT / "Skills"
-    idle_fr = [to_data_uri(Image.open(GUARD_ROOT / "Skills" / "01_key1_combo1_flash_slash" / "Frames-64px" / "01_key1_combo1_flash_slash_front_right_f05.png").convert("RGBA"))]
+    idle_fr = [to_data_uri(Image.open(sroot / "01_key1_combo1_flash_slash/Frames-64px/01_key1_combo1_flash_slash_front_right_f05.png").convert("RGBA"))]
     g_casts = {
         "impact": [to_data_uri(Image.open(sroot / "03_key1_combo3_dawn_blade/Frames-64px" / f"03_key1_combo3_dawn_blade_front_right_f{i:02d}.png").convert("RGBA")) for i in range(8)],
         "glyph":  [to_data_uri(Image.open(sroot / "13_keyR1_dawn_citadel/Frames-64px" / f"13_keyR1_dawn_citadel_front_right_f{i:02d}.png").convert("RGBA")) for i in range(8)],
@@ -1140,12 +1276,10 @@ def build_interactive_html(built: list[dict]):
         {
             "id": p["id"], "num": p["num"], "ko": p["ko"], "en": p["en"],
             "tag": p["tag"], "desc": p["desc"], "res": p["res"], "pivot": list(p["pivot"]), "fps": p["fps"],
+            "frameCount": N_FRAMES,
             "accent": "#{:02x}{:02x}{:02x}".format(*p["accent"]),
             "pixelated": p["res"] == S96,
-            "frames": {
-                k: [to_data_uri(im) for im in p["_frames"][k]]
-                for k in ("impact", "glyph", "pillar")
-            },
+            "frames": {k: [to_data_uri(im) for im in p["_frames"][k]] for k in ("impact", "glyph", "pillar")},
         }
         for p in built
     ]
@@ -1155,7 +1289,7 @@ def build_interactive_html(built: list[dict]):
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=920"/>
-<title>ASTELLA · 01 수호기사 고퀄리티 VFX 5가지 시안 비교 뷰어</title>
+<title>ASTELLA · 01 수호기사 고퀄리티 VFX 5가지 시안 비교 (24F @ 24fps 부드러운 모션)</title>
 <style>
   * {{ box-sizing: border-box; }}
   body {{ margin:0; padding:18px 20px 42px; width:920px; margin-left:auto; margin-right:auto;
@@ -1165,16 +1299,16 @@ def build_interactive_html(built: list[dict]):
   .panel {{ background:#192030; border:1px solid #323f5c; border-radius:12px; padding:14px; margin-bottom:14px; }}
   .top-wrap {{ display:flex; gap:14px; }}
   canvas#stage {{ border-radius:10px; border:1px solid #44557a; background:#232b3e; cursor:crosshair; flex:0 0 460px; }}
-  .ctrl {{ flex:1; display:flex; flex-direction:column; gap:8px; }}
+  .ctrl {{ flex:1; display:flex; flex-direction:column; gap:7px; }}
   .pbtn {{ text-align:left; background:#212b42; color:#eef2f9; border:1px solid #3c4d72; border-radius:8px;
     padding:7px 10px; cursor:pointer; font-family:inherit; }}
   .pbtn:hover {{ background:#2c3957; }}
   .pbtn.active {{ border-width:2px; background:#2d3650; }}
   .pbtn .pt {{ font-size:13px; font-weight:700; }}
   .pbtn .ps {{ font-size:10.5px; color:#9eb4d2; margin-top:2px; }}
-  .row {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }}
+  .row {{ display:flex; flex-wrap:wrap; gap:5px; align-items:center; }}
   button.sm {{ background:#25314b; color:#e6eef8; border:1px solid #41547c; border-radius:6px;
-    padding:5px 9px; font-size:11.5px; cursor:pointer; font-family:inherit; }}
+    padding:5px 8px; font-size:11px; cursor:pointer; font-family:inherit; }}
   button.sm:hover {{ background:#324264; }}
   button.sm.active {{ background:#f2c456; color:#151220; border-color:#fff2b8; font-weight:700; }}
   h2 {{ margin:18px 0 10px; font-size:15.5px; color:#ffd778; border-bottom:1px solid #2d3852; padding-bottom:5px; }}
@@ -1193,10 +1327,10 @@ def build_interactive_html(built: list[dict]):
 </style>
 </head>
 <body>
-  <h1>ASTELLA · 01 수호기사 고퀄리티 파티클 VFX 5가지 시안 비교</h1>
+  <h1>ASTELLA · 01 수호기사 고퀄리티 VFX 5가지 시안 (24F @ 24fps 부드러운 모션)</h1>
   <div class="sub">
-    위 라이브 아레나에서 <b>시안 1~5</b>를 전환하며 실제 수호기사 모션 + 보스 히트박스 최단점 스폰을 즉시 비교하세요.<br/>
-    키보드 <b>1~5</b> 시안 전환 · <b>A</b> 십자 여명 폭발 · <b>S</b> 여명의 성채 · <b>D</b> 첫 번째 아침 빛기둥 · 아레나 드래그로 보스 이동!
+    <b>기존 8프레임 → 24프레임(3배 밀도 · 24fps/30fps)</b> 연속 물리 이징·탄도 회전·무이음(Seamless) 루프로 전면 업그레이드!<br/>
+    키보드 <b>1~5</b> 시안 전환 · <b>A</b> 십자 여명 폭발 · <b>S</b> 여명의 성채(무이음 무한루프) · <b>D</b> 천상 빛기둥 · 아레나 드래그로 보스 이동!
   </div>
 
   <div class="panel">
@@ -1204,24 +1338,28 @@ def build_interactive_html(built: list[dict]):
       <canvas id="stage" width="460" height="290" style="width:460px;height:290px;"></canvas>
       <div class="ctrl">
         <div id="pList" style="display:flex;flex-direction:column;gap:5px;"></div>
-        <div class="row" style="margin-top:4px;">
+        <div class="row" style="margin-top:3px;">
           <button class="sm active" id="btnImpact">A · 십자 여명 폭발</button>
           <button class="sm" id="btnGlyph">S · 여명의 성채</button>
           <button class="sm" id="btnPillar">D · 천상 빛기둥</button>
         </div>
         <div class="row">
           <button class="sm active" id="btnAuto">🔁 자동 반복</button>
-          <button class="sm" data-sp="0.5">0.5× 슬로우</button>
-          <button class="sm active" data-sp="1">1×</button>
-          <button class="sm" data-bg="#232b3e">성소</button>
+          <button class="sm" data-fps="12">12fps (0.5×)</button>
+          <button class="sm active" data-fps="24">24fps (표준)</button>
+          <button class="sm" data-fps="30">30fps (쾌속)</button>
+        </div>
+        <div class="row">
+          <button class="sm active" data-bg="#232b3e">성소</button>
           <button class="sm" data-bg="#4a6c42">잔디</button>
+          <button class="sm" data-bg="#6f5235">흙길</button>
           <button class="sm" data-bg="#121520">다크</button>
         </div>
       </div>
     </div>
   </div>
 
-  <h2>5가지 시안 동시 라이브 애니메이션 비교 (클릭 시 상단 아레나에서 확대 시전)</h2>
+  <h2>5가지 시안 동시 24fps 라이브 비교 (클릭 시 상단 아레나에서 확대 시전)</h2>
   <div class="all5" id="all5"></div>
 
 <script>
@@ -1237,7 +1375,7 @@ for (const p of PROPOSALS) {{
   for (const k of ["impact","glyph","pillar"]) imgCache.vfx[p.id][k] = p.frames[k].map(u => {{ const i = new Image(); i.src = u; return i; }});
 }}
 
-let curP = 0, curSkill = "impact", autoLoop = true, speed = 1.0, arenaBg = "#232b3e";
+let curP = 0, curSkill = "impact", autoLoop = true, playFps = 24.0, arenaBg = "#232b3e";
 let targetX = 305, targetY = 196, dragging = false;
 const HERO_X = 148, HERO_Y = 204;
 let gFi = 0, gAcc = 0, vFi = -1, vAcc = 0, loopPause = 0, shake = 0;
@@ -1265,12 +1403,11 @@ function selectProposal(idx, skillKey) {{
   document.getElementById("btnPillar").classList.toggle("active", curSkill === "pillar");
   restartCast();
 }}
-function restartCast() {{ gFi = 0; gAcc = 0; vFi = -1; vAcc = 0; loopPause = 0; }}
+function restartCast() {{ gFi = 0; gAcc = 0; vFi = curSkill === "glyph" ? 0 : -1; vAcc = 0; loopPause = 0; }}
 
-// Build 5 simultaneous animated cards
 const all5 = document.getElementById("all5");
 const miniCtxs = [];
-const SK_LABELS = [["impact","① 십자 여명 폭발"],["glyph","② 여명의 성채"],["pillar","③ 천상 빛기둥"]];
+const SK_LABELS = [["impact","① 십자 여명 폭발 (24F)"],["glyph","② 여명의 성채 (24F 무이음)"],["pillar","③ 천상 빛기둥 (24F)"]];
 PROPOSALS.forEach((p, idx) => {{
   const card = document.createElement("div"); card.className = "card";
   card.innerHTML = `<div class="chd"><span class="badge" style="background:${{p.accent}}">${{p.num}}</span><span class="ct">${{p.ko}}</span><span class="ctag">${{p.tag}}</span></div>
@@ -1294,7 +1431,6 @@ function closestPt() {{
   const n = Math.hypot(dx / rx, dy / ry);
   return n <= 1 ? {{ x: HERO_X, y: HERO_Y }} : {{ x: Math.round(targetX + dx / n), y: Math.round(targetY + dy / n) }};
 }}
-
 function drawVfxCentered(ctx, p, sk, fi, x, y, dispSize) {{
   const arr = imgCache.vfx[p.id][sk];
   const im = arr[Math.max(0, Math.min(fi, arr.length - 1))];
@@ -1303,7 +1439,6 @@ function drawVfxCentered(ctx, p, sk, fi, x, y, dispSize) {{
   const sc = dispSize / p.res;
   ctx.drawImage(im, Math.round(x - p.pivot[0] * sc), Math.round(y - p.pivot[1] * sc), dispSize, dispSize);
 }}
-
 function drawStage() {{
   stCtx.fillStyle = arenaBg; stCtx.fillRect(0, 0, 460, 290);
   stCtx.strokeStyle = "rgba(255,255,255,0.06)"; stCtx.lineWidth = 2;
@@ -1312,17 +1447,14 @@ function drawStage() {{
   const cp = closestPt(), p = PROPOSALS[curP];
   const shX = shake > 0 ? ((Math.floor(shake * 50) % 2 === 0) ? 4 : -4) : 0;
 
-  // Hitbox
   stCtx.save();
   stCtx.fillStyle = "rgba(232,82,104,0.16)"; stCtx.strokeStyle = "rgba(255,118,134,0.8)";
   stCtx.lineWidth = 2; stCtx.setLineDash([5, 4]);
   stCtx.beginPath(); stCtx.ellipse(targetX, targetY, 56, 24, 0, 0, Math.PI * 2); stCtx.fill(); stCtx.stroke();
   stCtx.restore();
 
-  // Ground VFX (glyph)
   if (vFi >= 0 && curSkill === "glyph") drawVfxCentered(stCtx, p, curSkill, vFi, cp.x, cp.y, 240);
 
-  // Boss silhouette
   stCtx.fillStyle = "rgba(10,14,24,0.5)";
   stCtx.beginPath(); stCtx.ellipse(targetX + shX, targetY, 44, 16, 0, 0, Math.PI * 2); stCtx.fill();
   stCtx.fillStyle = shake > 0 ? "#ffeaa8" : "#493352";
@@ -1331,7 +1463,6 @@ function drawStage() {{
   stCtx.fillStyle = shake > 0 ? "#ffffff" : "#e36b84";
   stCtx.fillRect(targetX - 16 + shX, targetY - 44, 10, 9); stCtx.fillRect(targetX + 6 + shX, targetY - 44, 10, 9);
 
-  // Guardian Knight (64x64 scaled 3x = 192px)
   stCtx.fillStyle = "rgba(10,14,24,0.5)";
   stCtx.beginPath(); stCtx.ellipse(HERO_X, HERO_Y, 21, 7, 0, 0, Math.PI * 2); stCtx.fill();
   stCtx.imageSmoothingEnabled = false;
@@ -1339,53 +1470,58 @@ function drawStage() {{
   const gim = gFi < gArr.length ? gArr[gFi] : imgCache.gIdle[0];
   if (gim && gim.complete) stCtx.drawImage(gim, HERO_X - 96, HERO_Y - 141, 192, 192);
 
-  // Over VFX (impact / pillar) — exact 1:1 texel scale with 3x Guardian (96*3 = 288px)!
   if (vFi >= 0 && curSkill !== "glyph") drawVfxCentered(stCtx, p, curSkill, vFi, cp.x, cp.y, 288);
 
-  // Closest point marker
   stCtx.fillStyle = p.accent; stCtx.strokeStyle = "#140f1e"; stCtx.lineWidth = 2;
   stCtx.beginPath(); stCtx.arc(cp.x, cp.y, 4, 0, Math.PI * 2); stCtx.fill(); stCtx.stroke();
   stCtx.fillStyle = p.accent; stCtx.font = "bold 11px Malgun Gothic"; stCtx.textAlign = "left";
-  stCtx.fillText(`${{p.num}} · ${{p.ko}}`, 12, 20);
+  stCtx.fillText(`${{p.num}} · ${{p.ko}} (${{playFps}}fps)`, 12, 20);
 }}
 
 let lastTs = performance.now();
 function tick(ts) {{
-  const dt = Math.min(0.08, (ts - lastTs) / 1000.0); lastTs = ts;
+  const dt = Math.min(0.06, (ts - lastTs) / 1000.0); lastTs = ts;
   if (shake > 0) shake = Math.max(0, shake - dt);
   const p = PROPOSALS[curP], gArr = imgCache.gCast[curSkill];
-  if (loopPause > 0) {{
-    loopPause -= dt * speed;
+  const stepV = 1.0 / playFps;
+
+  if (curSkill === "glyph") {{
+    gAcc += dt * (playFps / 24.0);
+    if (gAcc >= 1.0 / 12.0) {{ gAcc -= 1.0 / 12.0; if (gFi < gArr.length) gFi++; }}
+    vAcc += dt;
+    while (vAcc >= stepV) {{ vAcc -= stepV; vFi = (vFi + 1) % p.frameCount; }}
+  }} else if (loopPause > 0) {{
+    loopPause -= dt * (playFps / 24.0);
     if (loopPause <= 0 && autoLoop) restartCast();
   }} else {{
-    gAcc += dt * speed;
-    if (gAcc >= 1.0 / 11.0) {{
-      gAcc -= 1.0 / 11.0;
+    gAcc += dt * (playFps / 24.0);
+    if (gAcc >= 1.0 / 12.0) {{
+      gAcc -= 1.0 / 12.0;
       if (gFi < gArr.length) gFi++;
-      if (vFi < 0 && gFi >= TRIGGER[curSkill]) {{ vFi = 0; vAcc = 0; if (curSkill !== "glyph") shake = 0.25; }}
+      if (vFi < 0 && gFi >= TRIGGER[curSkill]) {{ vFi = 0; vAcc = 0; shake = 0.22; }}
     }}
     if (vFi >= 0) {{
-      vAcc += dt * speed;
-      if (vAcc >= 1.0 / p.fps) {{
-        vAcc -= 1.0 / p.fps; vFi++;
-        if (vFi >= 8) {{ vFi = -1; loopPause = 0.55; }}
+      vAcc += dt;
+      while (vAcc >= stepV) {{
+        vAcc -= stepV; vFi++;
+        if (vFi >= p.frameCount) {{ vFi = -1; loopPause = 0.38; break; }}
       }}
     }}
   }}
   drawStage();
 
-  // Animate all 15 mini comparison canvases simultaneously!
   for (const m of miniCtxs) {{
-    m.acc += dt * speed;
-    const hold = (m.fi === 7) ? (1.0 / m.p.fps) * 2.5 : (1.0 / m.p.fps);
-    if (m.acc >= hold) {{ m.acc = 0; m.fi = (m.fi + 1) % 8; }}
+    m.acc += dt;
+    const isLoop = (m.sk === "glyph");
+    const hold = (!isLoop && m.fi === m.p.frameCount - 1) ? stepV * 4.0 : stepV;
+    if (m.acc >= hold) {{ m.acc -= hold; m.fi = (m.fi + 1) % m.p.frameCount; }}
     const c = m.ctx;
     c.fillStyle = arenaBg; c.fillRect(0, 0, 216, 180);
     c.fillStyle = "rgba(10,14,24,0.45)";
     c.beginPath(); c.ellipse(108, 138, 42, 13, 0, 0, Math.PI * 2); c.fill();
     drawVfxCentered(c, m.p, m.sk, m.fi, 108, 138, 192);
     c.fillStyle = "rgba(255,255,255,0.65)"; c.font = "10px Malgun Gothic";
-    c.fillText(`F${{m.fi}}`, 6, 14);
+    c.fillText(`F${{m.fi}} / 24`, 6, 14);
   }}
   requestAnimationFrame(tick);
 }}
@@ -1404,8 +1540,8 @@ document.getElementById("btnImpact").onclick = () => selectProposal(curP, "impac
 document.getElementById("btnGlyph").onclick = () => selectProposal(curP, "glyph");
 document.getElementById("btnPillar").onclick = () => selectProposal(curP, "pillar");
 document.getElementById("btnAuto").onclick = function() {{ autoLoop = !autoLoop; this.classList.toggle("active", autoLoop); if (autoLoop) restartCast(); }};
-document.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => {{ speed = parseFloat(b.dataset.sp); document.querySelectorAll("[data-sp]").forEach(x => x.classList.toggle("active", x === b)); }});
-document.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => {{ arenaBg = b.dataset.bg; }});
+document.querySelectorAll("[data-fps]").forEach(b => b.onclick = () => {{ playFps = parseFloat(b.dataset.fps); document.querySelectorAll("[data-fps]").forEach(x => x.classList.toggle("active", x === b)); }});
+document.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => {{ arenaBg = b.dataset.bg; document.querySelectorAll("[data-bg]").forEach(x => x.classList.toggle("active", x === b)); }});
 window.addEventListener("keydown", e => {{
   const k = e.key.toLowerCase();
   if (["1","2","3","4","5"].includes(k)) selectProposal(parseInt(k) - 1);
@@ -1417,7 +1553,7 @@ window.addEventListener("keydown", e => {{
 </body>
 </html>"""
     (OUT_ROOT / "index.html").write_text(html, encoding="utf-8")
-    print("Saved interactive 5-design VFX comparator:", OUT_ROOT / "index.html")
+    print("Saved silky-smooth 24fps interactive comparator:", OUT_ROOT / "index.html")
 
 
 def main():
@@ -1433,7 +1569,7 @@ def main():
     }
 
     built = []
-    manifest = {"character": "01_guardian", "proposals": []}
+    manifest = {"character": "01_guardian", "frameCount": N_FRAMES, "fps": FPS_DEFAULT, "proposals": []}
     for p in PROPOSALS:
         pdir = OUT_ROOT / p["id"]
         pdir.mkdir(parents=True, exist_ok=True)
@@ -1449,15 +1585,16 @@ def main():
         built.append({**p, "_frames": frames})
         manifest["proposals"].append({
             "id": p["id"], "num": p["num"], "ko": p["ko"], "en": p["en"],
-            "res": p["res"], "pivot": list(p["pivot"]), "fps": p["fps"], "tag": p["tag"], "desc": p["desc"],
+            "res": p["res"], "pivot": list(p["pivot"]), "frameCount": N_FRAMES, "fps": p["fps"],
+            "seamlessLoopSkills": ["glyph"], "tag": p["tag"], "desc": p["desc"],
         })
-        print(f"  Built {p['num']} ({p['id']}, {p['res']}x{p['res']} x 3 skills x 8F)")
+        print(f"  Built {p['num']} ({p['id']}, {p['res']}x{p['res']} x 3 skills x {N_FRAMES}F @ {int(p['fps'])}fps)")
 
     (OUT_ROOT / "proposals_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     build_compare_png(built, guard_cast)
     build_strips_png(built)
     build_interactive_html(built)
-    print("ALL 5 GUARDIAN VFX PROPOSALS BUILT SUCCESSFULLY!")
+    print(f"ALL 5 SMOOTH {N_FRAMES}F @ {int(FPS_DEFAULT)}fps GUARDIAN VFX PROPOSALS BUILT SUCCESSFULLY!")
 
 
 if __name__ == "__main__":
