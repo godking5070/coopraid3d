@@ -1,0 +1,87 @@
+{
+  "character": "01_guardian",
+  "hybridSource": [
+    "02_gothic_stained_glass",
+    "04_hd2d_ethereal"
+  ],
+  "frameCount": 24,
+  "fps": 24.0,
+  "proposals": [
+    {
+      "id": "01_pixel_stained_aura",
+      "num": "시안 A",
+      "ko": "픽셀 성유물 + HD-2D 은은한 후광",
+      "en": "Pixel Stained-Glass + Soft HD-2D Halo",
+      "ratio": "시안2 70% : 시안4 30%",
+      "res": 192,
+      "pivot": [
+        96,
+        140
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "2× 도트 성유물 + 은은한 볼류메트릭 후광·보케",
+      "desc": "도트 캐릭터와 가장 자연스럽게 어우러지는 2× 정수 도트 장미창·유리 파편을 전면에 세우고, HD-2D 후광과 아나모픽 섬광·보케로 고급스러움을 더했습니다."
+    },
+    {
+      "id": "02_cathedral_prism_hd2d",
+      "num": "시안 B",
+      "ko": "HD-2D 시네마틱 성당 프리즘",
+      "en": "HD-2D Cathedral Prism & God-Rays",
+      "ratio": "시안2 50% : 시안4 50%",
+      "res": 192,
+      "pivot": [
+        96,
+        140
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "고해상도 스테인드글라스 + 사파이어 빛줄기",
+      "desc": "장미창과 유리 파편 자체를 고해상도 반투명 스테인드글라스로 승격하고, 창문 사이로 볼류메트릭 성광과 프리즘 보케가 쏟아지는 정통 50:50 융합."
+    },
+    {
+      "id": "03_celestial_filigree",
+      "num": "시안 C",
+      "ko": "천상 볼류메트릭 + 고딕 황금 각인",
+      "en": "Celestial Volumetric + Gothic Filigree",
+      "ratio": "시안2 30% : 시안4 70%",
+      "res": 192,
+      "pivot": [
+        96,
+        140
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "몽환적 HD-2D 광원 + 빛으로 새긴 장미창 각인",
+      "desc": "시안 4의 부드러운 볼류메트릭 광원·렌즈플레어·보케를 메인으로 살리되, 시안 2의 고딕 장미창을 섬세한 황금·사파이어 필리그리 빛 각인으로 녹여냈습니다."
+    },
+    {
+      "id": "04_aegis_radiant_shatter",
+      "num": "시안 D",
+      "ko": "이지스 유리 파쇄 + 발광 트레일",
+      "en": "Aegis Radiant Shatter & Luminous Trails",
+      "ratio": "시안2 55% : 시안4 45%",
+      "res": 192,
+      "pivot": [
+        96,
+        140
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "타격감 특화 · 고대비 파쇄 + 발광 꼬리·이중 충격파",
+      "desc": "보스전 시인성과 타격감에 집중! 고대비 스테인드글라스가 아나모픽 플래시와 함께 산산조각 나고, 픽셀 유리 파편마다 발광 꼬리와 이중 충격파가 퍼집니다."
+    }
+  ]
+}
