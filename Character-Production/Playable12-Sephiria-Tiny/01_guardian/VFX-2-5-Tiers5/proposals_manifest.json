@@ -1,0 +1,104 @@
+{
+  "character": "01_guardian",
+  "baseStyle": "05_celestial_kaleidoscope",
+  "pixelArt": true,
+  "frameCount": 24,
+  "fps": 24.0,
+  "proposals": [
+    {
+      "id": "01_tier1_minimal",
+      "num": "1단계",
+      "density": "밀도 20%",
+      "ko": "미니멀 성좌 라인 (초간결 레이드 최적화)",
+      "en": "Tier 1 · Minimal Celestial Wireframe",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 유리 채움 없음 · 파편 4개",
+      "desc": "유리 채움과 무거운 외곽을 완전히 덜어내고 얇은 골드·시안 역회전 성좌 링과 소수 파편만 남긴 초경량 도트. 4인 보스전 시인성 최우선!"
+    },
+    {
+      "id": "02_tier2_clean",
+      "num": "2단계",
+      "density": "밀도 40%",
+      "ko": "클린 투과 스테인드글라스 (실전 쾌적형)",
+      "en": "Tier 2 · Clean Translucent Glass",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 4엽 반투명 유리 · 파편 6개",
+      "desc": "은은한 반투명 4엽 스테인드글라스 + 내부 시안 점선 역회전 링 + 파편 6개. 스테인드글라스 개성을 깔끔하게 챙기면서 눈 피로도를 최소화했습니다."
+    },
+    {
+      "id": "03_tier3_balanced",
+      "num": "3단계",
+      "density": "밀도 60%",
+      "ko": "밸런스 만화경 (추천 스윗스팟)",
+      "en": "Tier 3 · Balanced Kaleidoscope",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 이중 역회전(8엽+4엽) · 파편 10개",
+      "desc": "2-5의 핵심 매력인 외곽 골드·사파이어 + 내부 시안·바이올렛 이중 역회전을 유지하면서, 내부 4엽 단순화와 적정 투명도로 과밀감만 걷어낸 균형점!"
+    },
+    {
+      "id": "04_tier4_rich",
+      "num": "4단계",
+      "density": "밀도 80%",
+      "ko": "리치 프리즘 만화경 (하이디테일 액션)",
+      "en": "Tier 4 · Rich Prism Kaleidoscope",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 이중 8엽 역회전 · 격자 빛기둥",
+      "desc": "외곽·내부 모두 8엽 이중 역회전 + 다이아몬드 격자 빛기둥 + 2단 상승 링 + 파편 12개. 2-5의 화려함을 거의 유지하되 외곽 팽창만 살짝 절제했습니다."
+    },
+    {
+      "id": "05_tier5_full",
+      "num": "5단계",
+      "density": "밀도 100%",
+      "ko": "풀 만화경 맥스 (기존 2-5 원형 기준선)",
+      "en": "Tier 5 · Full 2-5 Maximum Spec",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 기존 2-5 풀 스펙 · 파편 16개",
+      "desc": "기존 시안 2-5 원형 100% 그대로(풀 채움 이중 8엽 만화경 + 파편 16개 + 풀 8방향 성광 + 이중 포털 빛기둥). 1~4단계 절제 수준을 비교하는 기준선입니다."
+    }
+  ]
+}
