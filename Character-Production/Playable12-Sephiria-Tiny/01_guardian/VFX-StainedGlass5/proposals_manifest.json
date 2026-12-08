@@ -1,0 +1,99 @@
+{
+  "character": "01_guardian",
+  "baseStyle": "02_gothic_stained_glass",
+  "pixelArt": true,
+  "frameCount": 24,
+  "fps": 24.0,
+  "proposals": [
+    {
+      "id": "01_royal_sapphire_dawn",
+      "num": "시안 2-1",
+      "ko": "왕립 사파이어·여명 정통판",
+      "en": "Royal Sapphire & Dawn Gold",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 수호기사 원화 직계 팔레트",
+      "desc": "시안 2 원형 강화판. 네이비 납선 + 사파이어·골드 8엽 장미창에 1px 대각 유리 반사광과 픽셀 반짝임을 더해 수호기사 갑주와 가장 자연스럽게 어우러집니다."
+    },
+    {
+      "id": "02_cathedral_tricolor",
+      "num": "시안 2-2",
+      "ko": "대성당 루비·사파이어·황금 3색 모자이크",
+      "en": "Cathedral Tri-Color Mosaic",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 3원색 성당 유리 + 굵은 납선",
+      "desc": "실제 대성당 장미창의 루비·사파이어·골드 3원색 유리 조각과 잉크 납선 격자! 빛기둥에서는 좌측 루비·우측 사파이어·중앙 골드 3색 채광이 쏟아집니다."
+    },
+    {
+      "id": "03_prismatic_dither",
+      "num": "시안 2-3",
+      "ko": "프리스매틱 베이어 디더 성광",
+      "en": "Prismatic Bayer-Dither Stained Glass",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 2×2 체크 디더링 투과광",
+      "desc": "블러 0%! 16비트 정통 2×2 베이어 픽셀 디더링과 발광 청백·황금 납선, 십자 픽셀 스파클만으로 영롱한 성당 빛투과를 구현한 도트 프리즘 스타일."
+    },
+    {
+      "id": "04_obsidian_gothic",
+      "num": "시안 2-4",
+      "ko": "흑요석·고딕 성유물 다크 판타지",
+      "en": "Obsidian Leadwork Heavy Gothic",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 흑요석 납선 + 첨두 아치 + 고대비",
+      "desc": "블라스퍼머스·스컬풍의 묵직한 흑요석 외곽선 + 딥 플럼·앰버 골드 유리 + 첨두 고딕 아치 장미창! 보스전 난전에서도 시인성과 타격감이 칼같이 읽힙니다."
+    },
+    {
+      "id": "05_celestial_kaleidoscope",
+      "num": "시안 2-5",
+      "ko": "천상 만화경 · 이중 역회전 장미창",
+      "en": "Dual Counter-Rotating Kaleidoscope",
+      "res": 96,
+      "pivot": [
+        48,
+        70
+      ],
+      "frameCount": 24,
+      "fps": 24.0,
+      "seamlessLoopSkills": [
+        "glyph"
+      ],
+      "tag": "96×96 순수 도트 · 외곽/내부 역회전 만화경 프리즘",
+      "desc": "외곽 골드·사파이어 장미창(시계 회전)과 내부 시안·바이올렛 만화경(반시계 회전)이 24fps로 맞물려 돌며 다이아몬드 유리 파편과 격자 빛기둥이 펼쳐집니다."
+    }
+  ]
+}
