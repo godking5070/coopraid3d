@@ -57,7 +57,9 @@ def main():
         vv = vmap[sigVfx]
         im1 = Image.open(sroot / sig1 / "Frames-64px" / f"{sig1}_front_right_f{s1['peakFrame']:02d}.png").convert("RGBA")
         imv = Image.open(sroot / sigV / "Frames-64px" / f"{sigV}_front_right_f{sv['peakFrame']:02d}.png").convert("RGBA")
-        ivx = Image.open(sroot / "VFX" / sigVfx / "Frames-64px" / f"{sigVfx}_f{min(2, vv['frameCount'] - 1):02d}.png").convert("RGBA")
+        v_res = vv.get("res") or (vm.get("frameSize", [64, 64])[0])
+        v_peak = vv.get("peakFrame", min(2, vv["frameCount"] - 1))
+        ivx = Image.open(sroot / "VFX" / sigVfx / f"Frames-{v_res}px" / f"{sigVfx}_f{v_peak:02d}.png").convert("RGBA")
 
         c, r = idx % cols, idx // cols
         x0, y0 = 14 + c * (cw + 14), 76 + r * (ch + 12)
@@ -69,7 +71,8 @@ def main():
         for bi, (bim, blbl) in enumerate([(im1, s1["ko"]), (imv, sv["ko"]), (ivx, vv["ko"])]):
             bx, by = x0 + 14 + bi * 178, y0 + 44
             dr.rounded_rectangle([bx, by, bx + 168, by + 142], radius=8, fill=(42, 50, 66, 255), outline=(74, 88, 114, 255))
-            img.alpha_composite(bim.resize((128, 128), Image.Resampling.NEAREST), (bx + 20, by + 2))
+            resamp = Image.Resampling.LANCZOS if bim.width > 64 else Image.Resampling.NEAREST
+            img.alpha_composite(bim.resize((128, 128), resamp), (bx + 20, by + 2))
             dr.text((bx + 8, by + 124), blbl, fill=(232, 238, 248, 255), font=f_tag)
 
         acc_hex = "#{:02x}{:02x}{:02x}".format(*acc)
