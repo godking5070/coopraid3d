@@ -70,35 +70,98 @@ def _draw_t2_rose(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, rot: 
 
 
 def _draw_px_shield_crest(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, alpha_mul: float = 1.0):
-    """Crisp Tier-2 Clean Translucent Sapphire/Gold Stained-Glass Kite-Shield Crest (96x96 pixel art!)."""
-    if rx < 4.0 or ry < 4.0 or alpha_mul <= 0.04:
+    """
+    Faithful pixel-art Stained-Glass crest of 01_guardian's official concept-art shield (`01_guardian.png`):
+      - Peaked gothic ogee-arch top crown + crisp shoulder corners + tapered pointed kite bottom
+      - Gold outer trim + Ivory-White inner border + top/bottom miniature gold 4-petal crosslets
+      - Translucent Tier-2 sapphire-navy stained-glass inner field
+      - Golden central Winged Star-Spear emblem (tall 4-point star spear + symmetrical upward angel wings)!
+    """
+    if rx < 5.0 or ry < 6.0 or alpha_mul <= 0.04:
         return
-    x0, x1 = max(0, int(cx - rx - 1)), min(S96, int(cx + rx + 2))
-    y0, y1 = max(0, int(cy - ry - 1)), min(S96, int(cy + ry + 2))
+    x0, x1 = max(0, int(cx - rx - 2)), min(S96, int(cx + rx + 3))
+    y0, y1 = max(0, int(cy - ry - 2)), min(S96, int(cy + ry + 3))
+
+    def _shield_hw(ny: float) -> float:
+        # Exact peaked-crown concave-ogee gothic kite profile from 01_guardian.png!
+        if ny < -1.0 or ny > 1.0:
+            return 0.0
+        if ny < -0.42:
+            # Tall sharp top peak -> graceful INWARD concave ogee scallop -> sharp flared shoulder corners!
+            u = (ny + 1.0) / 0.58  # 0 at apex -> 1 at shoulder corner
+            return max(0.08, 0.98 * (u ** 0.95) - 0.14 * math.sin(u * math.pi))
+        else:
+            # Long elegant gothic kite taper from flared shoulder (-0.42) to sharp pointed bottom (+1.0)
+            u = (ny + 0.42) / 1.42
+            return max(0.0, 0.98 * (1.0 - (u ** 1.38)))
+
     for y in range(y0, y1):
         ny = (y - cy) / max(ry, 1.0)
-        if ny < -0.95 or ny > 1.02:
+        hw = _shield_hw(ny)
+        if hw <= 0.01:
             continue
-        hw = (0.96 - 0.06 * (ny + 0.5) ** 2) if ny < 0.0 else max(0.02, 0.96 * (1.0 - (max(0.0, ny) / 1.05) ** 1.4))
         for x in range(x0, x1):
             nx = (x - cx) / max(rx, 1.0)
-            if ny < -0.92 + 0.16 * (nx * nx):
+            ax = abs(nx)
+            if ax > hw:
                 continue
-            adx = abs(nx) / max(hw, 0.02)
-            if adx > 1.0:
-                continue
-            is_rim = (adx > 0.82) or (ny < -0.78 + 0.16 * (nx * nx)) or (ny > 0.88)
-            is_cross = (abs(nx) < 0.12) or (abs(ny + 0.15) < 0.12)
-            if is_rim:
-                col = WHITE if (ny < -0.2 or abs(nx) > 0.85) else GOLD
+            # Normalized interior ratio (0 at center, 1 at outer edge)
+            edge_r = ax / max(hw, 0.01)
+            # Also account for vertical apex/tip distance so top & bottom borders stay even!
+            v_edge = max(0.0, (-ny - 0.78) / 0.22, (ny - 0.80) / 0.20)
+            d_rim = max(edge_r, v_edge)
+
+            if d_rim >= 0.88:
+                # Crisp gilded outer rim (bright lemon-gold on upper-left catchlight)
+                col = LEMON if (ny < -0.15 or nx < -0.3) else GOLD
                 put(buf, x, y, with_alpha(col, alpha_mul))
-            elif is_cross:
-                put(buf, x, y, with_alpha(CYAN_W if abs(nx) < 0.06 else LEMON, alpha_mul * 0.95))
+            elif d_rim >= 0.69:
+                # Signature Ivory-White inner border with subtle gold inner pinstripe!
+                if d_rim <= 0.74:
+                    put(buf, x, y, with_alpha(GOLD, alpha_mul * 0.92))
+                else:
+                    put(buf, x, y, with_alpha(CREAM if ny < 0.2 else (228, 236, 248, 255), alpha_mul * 0.96))
             else:
-                # Clean translucent sapphire/navy stained-glass quadrants (Tier-2 46% opacity!)
-                quad = (nx * (ny + 0.15)) >= 0
-                c = (124, 214, 255, int(140 * alpha_mul)) if quad else (42, 74, 152, int(145 * alpha_mul))
+                # Translucent Tier-2 sapphire-navy stained-glass interior field (46% density!)
+                sheen = (nx - ny) > -0.15
+                c = (72, 162, 252, int(148 * alpha_mul)) if (sheen and (ax < 0.45)) else (36, 62, 138, int(162 * alpha_mul))
                 put(buf, x, y, c)
+
+    # Top & Bottom miniature golden 4-petal crosslets on the ivory border!
+    for py_n in (-0.82, 0.82):
+        py_c = int(round(cy + ry * py_n))
+        draw_pixel_sparkle(buf, cx, py_c, 1, LEMON, GOLD, alpha_mul=alpha_mul)
+
+    # Center Emblem: Golden Winged Star-Spear (exact 01_guardian.png motif!)
+    # 1) Central vertical golden spear shaft + top 4-point star + bottom diamond star
+    y_s0 = int(round(cy - ry * 0.48))
+    y_s1 = int(round(cy + ry * 0.46))
+    for y in range(y_s0, y_s1 + 1):
+        put(buf, cx, y, with_alpha(WHITE if y < cy - ry * 0.15 else LEMON, alpha_mul))
+        if abs(y - (cy - ry * 0.24)) <= max(1, int(ry * 0.08)):
+            # Upper 4-point star flare
+            w_st = max(2, int(round(rx * 0.24 * (1.0 - abs(y - (cy - ry * 0.24)) / max(1.0, ry * 0.14)))))
+            for dx in range(-w_st, w_st + 1):
+                put(buf, cx + dx, y, with_alpha(WHITE if abs(dx) <= 1 else LEMON, alpha_mul))
+        elif abs(y - (cy + ry * 0.28)) <= max(1, int(ry * 0.06)):
+            # Lower small diamond star
+            put(buf, cx - 1, y, with_alpha(GOLD, alpha_mul))
+            put(buf, cx + 1, y, with_alpha(GOLD, alpha_mul))
+        elif cy - ry * 0.22 <= y <= cy + ry * 0.26:
+            put(buf, cx - 1, y, with_alpha(GOLD, alpha_mul * 0.85))
+            put(buf, cx + 1, y, with_alpha(GOLD, alpha_mul * 0.85))
+
+    # 2) Symmetrical sweeping upward-curved golden angel wings flanking the star-spear!
+    for side in (-1, 1):
+        for feather, f_off, f_len in [(0, -0.02, 0.44), (1, 0.12, 0.36), (2, 0.24, 0.26)]:
+            steps = max(4, int(round(rx * f_len)))
+            for k in range(2, steps + 1):
+                u = k / max(steps, 1)
+                fx = cx + side * int(round(rx * (0.14 + f_len * u)))
+                fy = cy + int(round(ry * (f_off - 0.24 * (u ** 1.25) + 0.06 * feather)))
+                put(buf, fx, fy, with_alpha(LEMON if (feather == 0 or u > 0.6) else GOLD, alpha_mul))
+                if feather < 2:
+                    put(buf, fx, fy + 1, with_alpha(GOLD, alpha_mul * 0.9))
 
 
 def _draw_px_heaven_sword(buf: np.ndarray, cx: int, tip_y: float, alpha_mul: float = 1.0):
@@ -319,86 +382,109 @@ def vfx_04_judgment_heaven_sword() -> list[Image.Image]:
 
 
 def vfx_05_light_spear_proj() -> list[Image.Image]:
-    """3-1 빛창 투사체 & 관통 (pivot (48, 48)): F0..F7 1px dark-outlined stained-glass javelin -> F8..F23 pierce burst!"""
+    """
+    3-1 빛창 투사체 & 관통 (pivot (48, 48)):
+      - F0..F7  (8F seamless flight loop): Compact (~38px), high-detail 1px dark-outlined stained-glass javelin!
+      - F8..F23 (16F pierce impact): Compact Tier-2 Clean Stained-Glass burst matching `vfx_01_dawn_cross_burst` DNA!
+    """
     cx, cy = 48.0, 48.0
     iy = int(cy)
     fs = []
-    # Part 1: Seamless 8F flight loop (facing right!) with crisp 1px dark weapon outline!
+    # Part 1: Compact (~38px, x: 29..68) high-detail outlined Light Spear flight loop!
     for fi in range(8):
         p = fi / 8.0
         b = new_buf()
-        # 1. Back half of sliding cyan/lavender sonic prism rings (drawn behind spear)
+        # 1. Delicate compact sliding sonic prism rings behind spear (scaled cleanly to the compact spear!)
         for ridx in range(2):
             u = (p + ridx * 0.5) % 1.0
-            rx_c = (cx + 18.0) - 44.0 * u
-            draw_ring_px(b, rx_c, cy, 3.0 + 1.5 * u, 7.5 + 7.5 * u, 1.3, [WHITE, CYAN_W, LAVENDER] if ridx == 0 else [WHITE, LEMON, GOLD], gaps=0, alpha_mul=math.sin(u * math.pi) * 0.85)
+            rx_c = 58.0 - 28.0 * u
+            draw_ring_px(b, rx_c, cy, 2.0 + 1.0 * u, 4.5 + 4.5 * u, 1.1,
+                         [WHITE, CYAN_W, LAVENDER] if ridx == 0 else [WHITE, LEMON, GOLD],
+                         gaps=0, alpha_mul=math.sin(u * math.pi) * 0.82)
 
-        # 2. Solid Light Spear body on isolated buffer so it gets a clean 1px INK weapon outline!
+        # 2. Compact, richly detailed Light Spear body on isolated buffer for crisp 1px INK outline!
         sp = new_buf()
-        # Tail diamond finial (x: 13..21)
-        draw_pixel_shard(sp, 17, iy, 0.0, 4.5, 2.6, WHITE, LEMON, GOLD, None, alpha_mul=1.0)
-        # Crisp tapered golden-white spear shaft (x: 19..64)
-        for x in range(19, 65):
-            put(sp, x, iy - 1, CREAM if x > 34 else LEMON)
-            put(sp, x, iy, WHITE if x > 30 else LEMON)
-            put(sp, x, iy + 1, GOLD if x > 26 else AMBER)
-        # Solid ornate gilded winged cathedral cross-collar (zero internal gaps before outlining!)
+        # Refined tail diamond pommel (x: 29..33)
+        put(sp, 29, iy, LEMON)
+        for dx, col in [(30, WHITE), (31, LEMON), (32, GOLD)]:
+            put(sp, dx, iy, col)
+            put(sp, dx, iy - 1, LEMON if dx == 31 else GOLD)
+            put(sp, dx, iy + 1, GOLD if dx == 31 else AMBER)
+        # Sleek gilded spear shaft (x: 33..54) with 2 ornate dark-navy/gold grip rings!
+        for x in range(33, 55):
+            if x in (39, 46):
+                put(sp, x, iy - 1, GOLD)
+                put(sp, x, iy, NAVY)
+                put(sp, x, iy + 1, GOLD)
+            else:
+                put(sp, x, iy - 1, CREAM if x > 42 else LEMON)
+                put(sp, x, iy, WHITE if x > 40 else LEMON)
+                put(sp, x, iy + 1, GOLD if x > 38 else AMBER)
+        # Compact curved cathedral winged guard (x: 49..55, ±6px — mirrors Guardian's sword guard!)
         for dy_s in (-1, 1):
-            for k in range(1, 10):
-                wx = 59 - int(round(k * 0.85))
+            for k in range(1, 7):
+                wx = 55 - int(round(k * 0.85))
                 wy = iy + dy_s * k
-                put(sp, wx, wy, LEMON if k <= 4 else GOLD)
-                put(sp, wx - 1, wy, GOLD if k <= 6 else AMBER)
-                if k <= 7:
-                    put(sp, wx - 2, wy, AMBER)
-        # Razor-sharp faceted stained-glass crystal spearhead (x: 58..85)
-        draw_pixel_shard(sp, 71, iy, 0.0, 14.0, 5.2, WHITE, CYAN_W, SAPPH, None, alpha_mul=1.0)
-        # Upper/lower stained-glass facet shading + brilliant white ridge
-        for x in range(60, 84):
-            put(sp, x, iy, WHITE)
-            if 62 <= x <= 78:
-                put(sp, x, iy - 1, CYAN_W if x % 3 != 0 else WHITE)
-                put(sp, x, iy + 1, SAPPH if x % 4 != 0 else LAVENDER)
-        # Center sapphire/gold collar jewel
-        draw_disc(sp, 58, iy, 2.0, CYAN_W)
-        put(sp, 58, iy, WHITE)
-        # Apply crisp 1px pitch-dark weapon outline matching Guardian's sword & shield!
-        sp = add_outline(sp, INK, alpha_thresh=40, thick=1)
+                put(sp, wx, wy, LEMON if k <= 3 else GOLD)
+                if k <= 5:
+                    put(sp, wx - 1, wy, GOLD if k <= 3 else AMBER)
+        # Leaf-shaped faceted stained-glass crystal spearhead (x: 55..68, 14px long x ±3.5px wide!)
+        head_profile = [
+            (55, 1), (56, 2), (57, 3), (58, 3), (59, 3), (60, 3),
+            (61, 2), (62, 2), (63, 2), (64, 1), (65, 1), (66, 1), (67, 0), (68, 0),
+        ]
+        for hx, hh in head_profile:
+            put(sp, hx, iy, WHITE)
+            for d in range(1, hh + 1):
+                # Upper facet: luminous cyan-white catchlight; Lower facet: deep sapphire + lavender glint
+                put(sp, hx, iy - d, WHITE if (d == 1 and hx >= 60) else (CYAN_W if d <= 2 else CYAN))
+                put(sp, hx, iy + d, CYAN if (d == 1 and hx >= 62) else (LAVENDER if (d == 1 and hx in (58, 59)) else (SAPPH if d <= 2 else NAVY)))
+        # Tiny gilded root collar & central cyan jewel at (54, iy)
+        put(sp, 54, iy - 1, LEMON); put(sp, 54, iy + 1, GOLD)
+        put(sp, 54, iy, CYAN_W); put(sp, 55, iy, WHITE)
 
-        # Composite outlined spear over the rings
+        # Apply crisp 1px dark weapon outline matching Guardian's sword & shield!
+        sp = add_outline(sp, INK, alpha_thresh=40, thick=1)
         fg_mask = sp[:, :, 3] > 0
         b[fg_mask] = sp[fg_mask]
 
-        # Subtle trailing speed glint behind tail finial
-        for k in range(1, 5):
-            put(b, 12 - k * 2, iy, with_alpha(CYAN_W if (fi + k) % 2 == 0 else LEMON, 0.85 - k * 0.16))
+        # Subtle trailing speed sparks behind tail pommel
+        for k in range(1, 4):
+            put(b, 27 - k * 2, iy, with_alpha(CYAN_W if (fi + k) % 2 == 0 else LEMON, 0.80 - k * 0.20))
         fs.append(Image.fromarray(b, "RGBA"))
 
-    # Part 2: 16F piercing impact (F8..F23)
+    # Part 2: 16F Compact Tier-2 Pierce Burst (F8..F23) — unified with vfx_01_dawn_cross_burst style!
     for j in range(16):
         t = j / 15.0
         u = ease_out_cubic(t)
         b = new_buf()
-        if t < 0.64:
-            ru = ease_out_cubic(remap(t, 0.0, 0.48))
-            ra = 1.0 - ease_in_quad(remap(t, 0.24, 0.64))
-            _draw_t2_rose(b, int(cx - 4), int(cy), lerp(5.0, 12.0, ru), lerp(12.0, 29.0, ru), rot=t * 2.4, filled=(t < 0.36), alpha_mul=ra, inner_phase=-t * 5.0)
-        if t < 0.52:
-            sa = 1.0 - ease_in_quad(remap(t, 0.14, 0.52))
-            draw_tapered_flare(b, cx - 2, cy, 0, lerp(20.0, 38.0, u), 3.4 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
-            draw_tapered_flare(b, cx - 2, cy, 180, lerp(12.0, 22.0, u), 2.4 * sa, [WHITE, CYAN_W, CYAN], alpha_mul=sa)
-            draw_tapered_flare(b, cx - 4, cy, -90, lerp(12.0, 24.0, u), 2.2 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
-            draw_tapered_flare(b, cx - 4, cy, 90,  lerp(12.0, 24.0, u), 2.2 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa)
-            draw_disc(b, cx - 2, cy, 4.4 * sa, with_alpha(WHITE, sa))
-        fa = 1.0 - ease_in_quad(remap(t, 0.56, 0.98))
-        for idx in range(6):
-            a = -70.0 + idx * 28.0
-            rad = 8.0 + (26.0 + (idx % 2) * 6.0) * u
-            sx, sy = cx - 4.0 + rad * math.cos(math.radians(a)), cy + rad * 0.78 * math.sin(math.radians(a))
-            sz = lerp(4.0, 1.8, u)
-            draw_pixel_shard(b, sx, sy, a, sz * 1.15, sz * 0.45, WHITE, CYAN_W if idx % 3 == 0 else (LEMON if idx % 3 == 1 else LAVENDER), SAPPH if idx % 3 == 0 else (GOLD if idx % 3 == 1 else VIOLET), None, alpha_mul=fa)
+        # 1. Compact circular Tier-2 4-petal stained-glass ring (exact same grammar as vfx_01, ~55% scale!)
+        if t < 0.62:
+            ru = ease_out_quad(remap(t, 0.0, 0.42))
+            ra = 1.0 - ease_in_quad(remap(t, 0.24, 0.62))
+            r_c = lerp(6.0, 15.0, ru)
+            _draw_t2_rose(b, int(cx), int(cy), r_c, r_c, rot=t * 1.8, filled=(t < 0.30), alpha_mul=ra * 0.90, inner_phase=-t * 4.2)
+        # 2. Clean compact 4+4 star flare (gold cardinal + cyan/lavender diagonal — exact vfx_01 sibling!)
+        if t < 0.50:
+            su = ease_out_quad(remap(t, 0.0, 0.18))
+            sa = 1.0 - ease_in_quad(remap(t, 0.16, 0.50))
+            for a, L in [(0, 20.0), (180, 14.0), (-90, 15.0), (90, 15.0)]:
+                draw_tapered_flare(b, cx, cy, a, L * su, 2.4 * sa, [WHITE, LEMON, GOLD], alpha_mul=sa)
+            for a in (45, 135, 225, 315):
+                draw_tapered_flare(b, cx, cy, a, 9.5 * su, 1.3 * sa, [WHITE, CYAN_W, LAVENDER], alpha_mul=sa * 0.85)
+            draw_disc(b, cx, cy, 3.2 * sa, with_alpha(WHITE, sa))
+        # 3. Only 4 small crisp flying stained-glass shards + subtle 1px sparkles (clean, never excessive!)
+        fa = 1.0 - ease_in_quad(remap(t, 0.54, 0.96))
+        for idx in range(4):
+            a = 35.0 + idx * 90.0 + 28.0 * u
+            rad = 6.0 + 16.0 * u
+            sx, sy = cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a))
+            sz = lerp(3.1, 1.5, u)
+            draw_pixel_shard(b, sx, sy, a + 80 * u, sz, sz * 0.55, WHITE,
+                             CYAN_W if idx % 3 == 0 else (LEMON if idx % 3 == 1 else LAVENDER),
+                             SAPPH if idx % 3 == 0 else (GOLD if idx % 3 == 1 else VIOLET), None, alpha_mul=fa)
             if idx % 2 == 0:
-                draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa)
+                draw_pixel_sparkle(b, sx, sy, 1, WHITE, CYAN_W, alpha_mul=fa * 0.9)
         fs.append(Image.fromarray(b, "RGBA"))
     return fs
 
@@ -485,7 +571,7 @@ TIER2_GLASS_VFX_SPECS = [
         "slug": "vfx_05_light_spear_proj",
         "ko": "빛창 투사체 & 관통", "en": "Light Spear Projectile",
         "skills": "3-1 빛창 투척",
-        "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 도트 크리스탈 투창 비행 → F8~F23 관통 파쇄",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 콤팩트 1px 아웃라인 빛창 → F8~F23 십자 여명 통일 콤팩트 관통",
         "fn": vfx_05_light_spear_proj, "fps": VFX_FPS, "pivot": [48, 48], "peakFrame": 10,
         "layer": "over", "anchor": "projectile_to_target", "persist": False, "seamlessLoop": False, "impactStartFrame": 8,
     },
@@ -493,7 +579,7 @@ TIER2_GLASS_VFX_SPECS = [
         "slug": "vfx_06_counter_impact",
         "ko": "카운터 방패 충격", "en": "Counter Bash Impact",
         "skills": "4 심판의 방패치기",
-        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 사파이어 방패 문장 플래시 + 이중 역회전 그로기 링",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 원화 고딕 날개 방패 문장 플래시 + 이중 역회전 그로기 링",
         "fn": vfx_06_counter_impact, "fps": VFX_FPS, "pivot": [48, 54], "peakFrame": 4,
         "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "seamlessLoop": False,
     },
@@ -501,9 +587,9 @@ TIER2_GLASS_VFX_SPECS = [
         "slug": "vfx_07_dawn_citadel_glyph",
         "ko": "여명의 성채 수호 문양", "en": "Dawn Citadel Glyph",
         "skills": "R1 여명의 성채",
-        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 24F 무이음 투과 4엽 성채 + 반시계 시안 점선 링 + 파편",
+        "desc": "2단계 클린 스테인드글라스(96×96·24fps): 아군(본인) 발밑 지면에 즉시 설치되는 24F 무이음 투과 4엽 성채",
         "fn": vfx_07_dawn_citadel_glyph, "fps": VFX_FPS, "pivot": [48, 70], "peakFrame": 8,
-        "layer": "ground", "anchor": "target_hitbox_closest", "persist": True, "seamlessLoop": True,
+        "layer": "ground", "anchor": "ally_feet", "persist": True, "seamlessLoop": True,
     },
     {
         "slug": "vfx_08_first_dawn_pillar",

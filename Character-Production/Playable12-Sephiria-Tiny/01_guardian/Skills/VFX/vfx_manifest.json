@@ -6,7 +6,7 @@
     96,
     96
   ],
-  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
+  "spawnRule": "enemy: target_hitbox_closest -> targetCollider.ClosestPoint(paladin.position) | ally: ally_feet -> allyTransform.position",
   "vfx": [
     {
       "slug": "vfx_01_dawn_cross_burst",
@@ -113,7 +113,7 @@
       "ko": "빛창 투사체 & 관통",
       "en": "Light Spear Projectile",
       "skills": "3-1 빛창 투척",
-      "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 도트 크리스탈 투창 비행 → F8~F23 관통 파쇄",
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): F0~F7 콤팩트 1px 아웃라인 빛창 → F8~F23 십자 여명 통일 콤팩트 관통",
       "frameCount": 24,
       "fps": 24.0,
       "res": 96,
@@ -138,7 +138,7 @@
       "ko": "카운터 방패 충격",
       "en": "Counter Bash Impact",
       "skills": "4 심판의 방패치기",
-      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 투과 사파이어 방패 문장 플래시 + 이중 역회전 그로기 링",
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 원화 고딕 날개 방패 문장 플래시 + 이중 역회전 그로기 링",
       "frameCount": 24,
       "fps": 24.0,
       "res": 96,
@@ -163,7 +163,7 @@
       "ko": "여명의 성채 수호 문양",
       "en": "Dawn Citadel Glyph",
       "skills": "R1 여명의 성채",
-      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 24F 무이음 투과 4엽 성채 + 반시계 시안 점선 링 + 파편",
+      "desc": "2단계 클린 스테인드글라스(96×96·24fps): 아군(본인) 발밑 지면에 즉시 설치되는 24F 무이음 투과 4엽 성채",
       "frameCount": 24,
       "fps": 24.0,
       "res": 96,
@@ -177,7 +177,7 @@
         0.270833
       ],
       "layer": "ground",
-      "anchor": "target_hitbox_closest",
+      "anchor": "ally_feet",
       "persist": true,
       "seamlessLoop": true,
       "impactStartFrame": 0,

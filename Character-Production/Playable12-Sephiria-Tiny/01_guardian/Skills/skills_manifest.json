@@ -268,14 +268,14 @@
       "skillId": "aegis.origin.bulwark.identity",
       "ko": "여명의 성채",
       "en": "Dawn Citadel",
-      "desc": "불멸의 성벽 기원. 대상 히트박스 최단점 지면에 성채 수호 문양 설치 (최대 2개 · 보호막 10%)",
+      "desc": "불멸의 성벽 기원. 아군(본인) 발밑 지면에 성채 수호 문양 즉시 설치 (최대 2개 · 보호막 10%)",
       "frameCount": 8,
       "fps": 10.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_07_dawn_citadel_glyph",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },

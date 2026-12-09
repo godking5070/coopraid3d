@@ -2268,9 +2268,9 @@ SKILLS = [
         "skillId": "aegis.origin.bulwark.identity",
         "ko": "여명의 성채", "en": "Dawn Citadel",
         "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
-        "desc": "불멸의 성벽 기원. 대상 히트박스 최단점 지면에 성채 수호 문양 설치 (최대 2개 · 보호막 10%)",
+        "desc": "불멸의 성벽 기원. 아군(본인) 발밑 지면에 성채 수호 문양 즉시 설치 (최대 2개 · 보호막 10%)",
         "fn": anim_R1_dawn_citadel,
-        "vfx": {"slug": "vfx_07_dawn_citadel_glyph", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"},
+        "vfx": {"slug": "vfx_07_dawn_citadel_glyph", "anchor": "ally_feet", "triggerFrame": 2, "layer": "ground"},
     },
     {
         "slug": "14_keyR2_dawn_oath",
@@ -2457,8 +2457,8 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
         x0 = 14
         y0 = 76 + idx * (ch + 10)
         dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=10, fill=(28, 34, 48, 255), outline=(82, 108, 146, 255))
-        acol = (246, 200, 86, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255)
-        atxt = "히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점"
+        acol = (132, 236, 174, 255) if item["anchor"] == "ally_feet" else ((246, 200, 86, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255))
+        atxt = "아군 발밑" if item["anchor"] == "ally_feet" else ("히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점")
         dr.rounded_rectangle([x0 + 12, y0 + 10, x0 + 114, y0 + 30], radius=5, fill=acol)
         dr.text((x0 + 18, y0 + 12), atxt, fill=(18, 16, 28, 255), font=f_tag)
         dr.text((x0 + 124, y0 + 10), f"{item['ko']}  ({item['skills']} · {item['frameCount']}F · {int(item['fps'])}fps · 피벗 {item['pivot']})", fill=(248, 244, 236, 255), font=f_name)
@@ -2631,7 +2631,7 @@ def build_interactive_viewer(
 <body>
   <h1>ASTELLA · 01 수호기사(이지스 팔라딘) 9키 스킬 &amp; 히트박스 최단점 VFX</h1>
   <div class="sub">
-    메인라인 <b>Playable12-Sephiria-Tiny</b> · <b>십자 여명 폭발 · 여명의 성채 · 천상 심판검 · 방패 충격파 · 빛창/파동 · 여명 빛기둥</b>을 캐릭터 스프라이트에서 분리해 <b>대상 히트박스에서 캐릭터와 가장 가까운 지점(ClosestPoint)</b>에 스폰합니다.<br/>
+    메인라인 <b>Playable12-Sephiria-Tiny</b> · 적 대상 폭발/투사체는 <b>대상 히트박스 최단점(ClosestPoint)</b>에, <b>여명의 성채</b> 같은 아군 대상 장판은 <b>아군 발밑(ally_feet)</b>에 바로 스폰합니다.<br/>
     키보드 <b>1 2 3 4 Q R F V Space</b> 시전 · <b>아레나 클릭/드래그</b>로 타겟 히트박스 이동 테스트!
   </div>
 
@@ -2813,8 +2813,15 @@ function spawnSkillVfx(skill) {{
       progress: 0, travelDur: 0.16, hit: false,
       fi: 0, acc: 0,
     }});
+  }} else if (spec.anchor === "ally_feet") {{
+    // Ally-targeted sanctuary (e.g., R1 여명의 성채): spawn immediately under ally/Paladin's feet!
+    if (spec.persist) {{
+      if (persistentGlyphs.length >= 2) persistentGlyphs.shift();
+      persistentGlyphs.push({{ spec, x: PALADIN_X, y: PALADIN_Y, fi: 0, acc: 0, loopMode: false }});
+    }} else {{
+      liveVfx.push({{ spec, flip: false, x: PALADIN_X, y: PALADIN_Y, hit: true, fi: 0, acc: 0 }});
+    }}
   }} else if (spec.persist) {{
-    // Dawn Citadel (R1): install persistent floor glyph at target hitbox closest point (max 2!)
     if (persistentGlyphs.length >= 2) persistentGlyphs.shift();
     persistentGlyphs.push({{ spec, x: cp.x, y: cp.y, fi: 0, acc: 0, loopMode: false }});
   }} else {{
@@ -2833,7 +2840,8 @@ function triggerSkill(slug) {{
   activeFrame = 0;
   activeTimer = 0;
   vfxFiredThisCast = false;
-  const vtxt = s.vfx ? ` · 🎯 분리 VFX(${{VFX_BY_SLUG[s.vfx.slug].ko}}) → 히트박스 최단점` : " · 본체 자체 연출";
+  const vspec = s.vfx ? VFX_BY_SLUG[s.vfx.slug] : null;
+  const vtxt = !vspec ? " · 본체 자체 연출" : (vspec.anchor === "ally_feet" ? ` · 🛡 분리 VFX(${{vspec.ko}}) → 아군 발밑 즉시 설치` : ` · 🎯 분리 VFX(${{vspec.ko}}) → 히트박스 최단점`);
   document.getElementById("sbTitle").textContent = `[${{s.key}}] ${{s.ko}} (${{s.en}})`;
   document.getElementById("sbMeta").textContent = `${{s.sub}} · ${{s.frameCount}}F · ${{s.fps}}fps${{vtxt}}`;
   document.getElementById("sbDesc").textContent = s.desc;
@@ -2862,7 +2870,7 @@ const vfxCardStates = [];
 for (const v of VFXS) {{
   const card = document.createElement("div");
   card.className = "card";
-  const atxt = v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🏹 투사체→최단점";
+  const atxt = v.anchor === "ally_feet" ? "🛡 아군 발밑" : (v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🏹 투사체→최단점");
   card.innerHTML = `
     <div class="card-hd">
       <span class="vbadge">${{atxt}}</span>
@@ -2923,7 +2931,7 @@ const cardStates = [];
 for (const s of SKILLS) {{
   const card = document.createElement("div");
   card.className = "card";
-  const vtag = s.vfx ? `<span class="vbadge">🎯 최단점 VFX</span>` : "";
+  const vtag = !s.vfx ? "" : (s.vfx.anchor === "ally_feet" ? `<span class="vbadge" style="background:#1e4a3d;color:#84ecae;border-color:#3a8a6a;">🛡 아군 발밑 VFX</span>` : `<span class="vbadge">🎯 최단점 VFX</span>`);
   card.innerHTML = `
     <div class="card-hd">
       <span class="badge">${{s.key}}</span>
@@ -3378,7 +3386,7 @@ def main():
         "style": "tier2_clean_stained_glass",
         "pixelArt": True,
         "frameSize": [VFX_RES, VFX_RES],
-        "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(paladin.position)",
+        "spawnRule": "enemy: target_hitbox_closest -> targetCollider.ClosestPoint(paladin.position) | ally: ally_feet -> allyTransform.position",
         "vfx": [],
     }
     for vspec in TIER2_GLASS_VFX_SPECS:
