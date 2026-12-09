@@ -268,18 +268,21 @@ def vfx_03_sword_wave_proj() -> list[Image.Image]:
     """2-2 성검 파동 검기 (pivot (48, 48)): F0..F7 clean stained-glass crescent flight -> F8..F23 shatter burst!"""
     cx, cy = 48.0, 48.0
     fs = []
-    # Part 1: Seamless 8F flight loop (facing right!)
+    # Part 1: Seamless 8F flight loop (facing right!) with crisp 1px dark INK outline!
     for fi in range(8):
         p = fi / 8.0
         tau = 2.0 * math.pi * p
         b = new_buf()
-        # Main clean golden-sapphire stained-glass crescent wave
-        for dy in range(-22, 23):
-            ny = dy / 22.0
+        # Trailing dashed cyan/lavender counter-arc behind outlined blade
+        draw_ring_px(b, cx - 2, cy, 18.0, 21.0, 1.1, [CYAN_W, LAVENDER], phase=-tau, gaps=6, alpha_mul=0.55)
+        # Main clean golden-sapphire stained-glass crescent wave wrapped in crisp 1px INK outline
+        sp = new_buf()
+        for dy in range(-21, 22):
+            ny = dy / 21.0
             if abs(ny) > 1.0:
                 continue
             arch = (1.0 - ny * ny) * 14.0
-            thick = max(1, int(round((1.0 - ny * ny * 0.75) * 6.5)))
+            thick = max(2, int(round((1.0 - ny * ny * 0.72) * 6.5)))
             for k in range(thick):
                 px = int(round(cx + 8.0 + arch - k))
                 py = int(round(cy + dy))
@@ -288,21 +291,22 @@ def vfx_03_sword_wave_proj() -> list[Image.Image]:
                 elif k == 1:
                     col = LEMON
                 elif k <= 3:
-                    # Clean alternating stained-glass facet bands along blade!
                     band = int((dy + 24 + fi * 2) // 6) % 3
-                    col = [(146, 232, 255, 190), (252, 202, 68, 195), (204, 168, 255, 175)][band]
+                    col = [(146, 232, 255, 255), (252, 202, 68, 255), (204, 168, 255, 255)][band]
                 else:
-                    col = (72, 162, 252, 135)
-                put(b, px, py, col)
-        # Trailing dashed cyan/lavender counter-arc
-        draw_ring_px(b, cx - 2, cy, 18.0, 21.0, 1.2, [WHITE, CYAN_W, LAVENDER], phase=-tau, gaps=6, alpha_mul=0.75)
-        # 3 trailing pixel crystal glints
+                    col = SAPPH
+                put(sp, px, py, col)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        yy, xx = np.nonzero(sp[:, :, 3] > 0)
+        for y, x in zip(yy, xx):
+            put(b, int(x), int(y), tuple(int(v) for v in sp[y, x]))
+        # 3 trailing outlined pixel crystal glints
         for idx in range(3):
             u = (p + idx / 3.0) % 1.0
             env = math.sin(u * math.pi)
-            sx = cx + 10.0 - 38.0 * u
-            sy = cy + (-14.0 + idx * 14.0)
-            draw_pixel_shard(b, sx, sy, 0.0, 2.8, 1.5, WHITE, CYAN_W if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, None, alpha_mul=env)
+            sx = cx + 8.0 - 36.0 * u
+            sy = cy + (-13.0 + idx * 13.0)
+            draw_pixel_shard(b, sx, sy, 0.0, 2.8, 1.5, WHITE, CYAN_W if idx % 2 == 0 else LEMON, SAPPH if idx % 2 == 0 else GOLD, INK, alpha_mul=env)
         fs.append(Image.fromarray(b, "RGBA"))
 
     # Part 2: 16F impact cleave shatter (F8..F23)

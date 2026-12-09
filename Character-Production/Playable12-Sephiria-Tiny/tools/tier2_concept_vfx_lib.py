@@ -471,11 +471,16 @@ def v02_03_pierce_lance_bolt(_=None) -> list[Image.Image]:
     def flight(b, fi, t):
         bob = int(round(math.sin(t * 2 * math.pi) * 1.0))
         cy = CY_MID + bob
-        # Exhaust flame trail behind shell
-        draw_tapered_flare(b, 30, cy, 180, 22 + 4 * math.sin(t * 4 * math.pi), 3.4, [LK_W, LK_Y, LK_O, LK_R], alpha_mul=0.90)
-        # Sonic pressure ring around shell nose
+        # 1px-outlined fiery exhaust plume + sonic ring behind shell
+        ex = new_buf()
+        draw_tapered_flare(ex, 32, cy, 180, 18 + 3 * math.sin(t * 4 * math.pi), 3.2, [LK_W, LK_Y, LK_O, LK_R], alpha_mul=1.0)
+        ex = add_outline(ex, INK, alpha_thresh=40)
+        _blit_buf(b, ex, 0.92)
         ring_x = 58 - int(round((fi % 4) * 4.5))
-        draw_ring_px(b, ring_x, cy, 3.2, 9.5, 1.3, [LK_W, LK_Y, LK_O], alpha_mul=0.78)
+        rg = new_buf()
+        draw_ring_px(rg, ring_x, cy, 3.0, 9.2, 1.3, [LK_W, LK_Y, LK_O], alpha_mul=1.0)
+        rg = add_outline(rg, INK, alpha_thresh=40)
+        _blit_buf(b, rg, 0.85)
         _draw_outlined_gunlance_shell(b, 68, cy, length=38, is_wyrmstake=False)
         draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, LK_W, LK_Y)
 
@@ -525,11 +530,16 @@ def v02_05_wyrmstake_spike(_=None) -> list[Image.Image]:
     """3 교체 용격포 말뚝 폭발 (24F): 40px 1px-outlined spiraling Wyrmstake spike (F0..F7) + 2-stage molten detonation (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.0))
-        draw_tapered_flare(b, 28, cy, 180, 24, 3.8, [LK_W, LK_Y, LK_O, LK_R], alpha_mul=0.92)
-        # Rotating drill-heat spiral rings
+        ex = new_buf()
+        draw_tapered_flare(ex, 30, cy, 180, 19, 3.4, [LK_W, LK_Y, LK_O, LK_R], alpha_mul=1.0)
+        ex = add_outline(ex, INK, alpha_thresh=40)
+        _blit_buf(b, ex, 0.92)
         for off in (0, 1):
             rx_pos = 56 - ((fi * 4 + off * 14) % 26)
-            draw_ring_px(b, rx_pos, cy, 3.0, 8.5, 1.2, [LK_W, LK_Y, LK_R], alpha_mul=0.72)
+            rg = new_buf()
+            draw_ring_px(rg, rx_pos, cy, 2.8, 8.2, 1.2, [LK_W, LK_Y, LK_R], alpha_mul=1.0)
+            rg = add_outline(rg, INK, alpha_thresh=40)
+            _blit_buf(b, rg, 0.80)
         _draw_outlined_gunlance_shell(b, 69, cy, length=40, is_wyrmstake=True)
 
     def impact(b, fi, u):
@@ -789,21 +799,19 @@ def v04_04_morning_dew(_=None) -> list[Image.Image]:
     """2 교체 아침 이슬 투사체 (24F): 1px-outlined crystal teal dewdrop flight (F0..F7) + purifying splash (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 2.0))
-        # Shimmering aqua ribbon trail
-        draw_tapered_flare(b, 38, cy, 180, 22, 3.2, [CH_TW, CH_TL, CH_T], alpha_mul=0.82)
-        # 1px-outlined glistening teardrop orb (compact 24px)
+        # Cohesive 1px-outlined glistening teardrop + small outlined trailing water beads!
         sp = new_buf()
-        draw_disc(sp, 54, cy, 6.2, CH_T)
-        draw_disc(sp, 53, cy - 1, 4.4, CH_TL)
-        draw_disc(sp, 52, cy - 2, 2.2, CH_TW)
-        put(sp, 51, cy - 3, WHITE)
-        # Pointed droplet tail on left
-        _draw_poly_fill(sp, [(37, cy), (51, cy - 5), (51, cy + 5)], CH_TL)
-        _line_px(sp, 40, cy, 51, cy - 2, CH_TW, 1)
+        draw_tapered_flare(sp, 48, cy, 180, 22, 3.4, [CH_TW, CH_TL, CH_T], alpha_mul=1.0)
+        draw_disc(sp, 55, cy, 6.4, CH_T)
+        draw_disc(sp, 54, cy - 1, 4.6, CH_TL)
+        draw_disc(sp, 53, cy - 2, 2.4, CH_TW)
+        put(sp, 52, cy - 3, WHITE)
+        # Two small trailing dewdrop beads
+        draw_disc(sp, 30 + (fi % 4) * 2, cy - 4, 1.8, CH_TL)
+        draw_disc(sp, 36 - (fi % 3) * 2, cy + 4, 1.6, CH_L)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, 1.0)
-        draw_pixel_sparkle(b, 34 + (fi % 4) * 3, cy - 5, 1, WHITE, CH_TL)
-        draw_pixel_sparkle(b, 42 - (fi % 3) * 3, cy + 5, 1, CH_TW, CH_L)
+        draw_pixel_sparkle(b, 64, cy - 2, 1, WHITE, CH_TW)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.55, 1.0)))
@@ -983,17 +991,17 @@ def _draw_curved_staff_rings(buf: np.ndarray, cx: float, cy: float, rx: float, r
 def v05_01_staccato_note(_=None) -> list[Image.Image]:
     """1-1 스타카토 음표탄 (24F): 1px-outlined golden eighth-note flight (F0..F7) + harmonic chime pop (F8..F23)!"""
     def flight(b, fi, t):
-        cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 3.0))
-        # Wavy 3-line mini staff trail behind note
-        for oy in (-4, 0, 4):
-            pts = []
-            for x in range(20, 52, 2):
-                y = cy + oy + math.sin((x * 0.16) - t * 2 * math.pi) * 2.2
-                pts.append((x, y))
+        cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 2.5))
+        # Crisp 1px-outlined wavy musical ribbon behind bold eighth note
+        rb = new_buf()
+        for oy, col in [(-3, BD_PL), (0, BD_L), (3, BD_G)]:
+            pts = [(x, cy + oy + math.sin((x * 0.18) - t * 2 * math.pi) * 2.0) for x in range(26, 52, 2)]
             for i in range(len(pts) - 1):
-                _line_px(b, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], with_alpha(BD_L if oy == 0 else BD_PL, 0.72))
-        _draw_music_note_px(b, 56, cy + 3, 1.05, WHITE, BD_G, c_out=INK, double=False)
-        draw_pixel_sparkle(b, 64, cy - 4, 2 if fi % 2 == 0 else 1, WHITE, BD_L)
+                _line_px(rb, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], col)
+        rb = add_outline(rb, INK, alpha_thresh=40)
+        _blit_buf(b, rb, 0.85)
+        _draw_music_note_px(b, 56, cy + 4, 1.35, WHITE, BD_G, c_out=INK, double=False)
+        draw_pixel_sparkle(b, 67, cy - 5, 2 if fi % 2 == 0 else 1, WHITE, BD_L)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.54, 1.0)))
@@ -1009,16 +1017,28 @@ def v05_01_staccato_note(_=None) -> list[Image.Image]:
 
 
 def v05_02_piercing_treble(_=None) -> list[Image.Image]:
-    """1-3 천상의 관통음 (24F): Outlined beamed double-note wave (F0..F7) + golden-rose harmonic burst (F8..F23)!"""
+    """1-3 천상의 관통음 (24F): 1px-outlined golden-rose harmonic spear + beamed double-note (F0..F7) + chime burst (F8..F23)!"""
     def flight(b, fi, t):
-        cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.5))
-        draw_tapered_flare(b, 66, cy, 180, 44, 4.2, [WHITE, BD_W, BD_L, BD_P], alpha_mul=0.88)
-        for oy in (-5, 5):
-            for x in range(22, 64, 2):
-                y = cy + oy + math.sin(x * 0.22 - t * 4 * math.pi) * 2.0
-                put(b, x, int(round(y)), with_alpha(BD_PL, 0.78))
-        _draw_music_note_px(b, 52, cy + 3, 1.0, WHITE, BD_L, c_out=INK, double=True)
-        draw_pixel_sparkle(b, 68, cy, 2, WHITE, BD_PL)
+        cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.2))
+        # Sleek 1px-outlined golden-rose sonic spear-wave body
+        sp = new_buf()
+        tip_x, tail_x = 69, 27
+        for x in range(tail_x, tip_x + 1):
+            u = (x - tail_x) / max(tip_x - tail_x, 1)
+            if u > 0.72:
+                hw = max(0, int(round(4.4 * ((1.0 - u) / 0.28))))
+            elif u < 0.28:
+                hw = max(0, int(round(3.6 * (u / 0.28))))
+            else:
+                hw = 3 if u < 0.52 else 4
+            for dy in range(-hw, hw + 1):
+                col = WHITE if abs(dy) <= 1 and u > 0.45 else (BD_L if dy <= 0 else BD_P)
+                put(sp, x, cy + dy, col)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, 1.0)
+        # Bold 1px-outlined beamed double note riding the sonic spear!
+        _draw_music_note_px(b, 47, cy + 3, 1.10, WHITE, BD_G, c_out=INK, double=True)
+        draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, WHITE, BD_PL)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.56, 1.0)))
@@ -1274,7 +1294,10 @@ def v07_02_kunai_throw(_=None) -> list[Image.Image]:
     """2 비수 투척술 (24F): Compact 36px 1px-outlined amethyst kunai (F0..F7) + compact X-cut pop (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.0))
-        draw_tapered_flare(b, 32, cy, 180, 22, 2.8, [DB_W, DB_L, DB_M, DB_D], alpha_mul=0.86)
+        tl = new_buf()
+        draw_tapered_flare(tl, 33, cy, 180, 16, 2.2, [DB_W, DB_L, DB_M, DB_D], alpha_mul=1.0)
+        tl = add_outline(tl, INK, alpha_thresh=40)
+        _blit_buf(b, tl, 0.88)
         _draw_outlined_kunai(b, 67, cy, length=36, poison=False)
         draw_pixel_sparkle(b, 70, cy, 2 if fi % 2 == 0 else 1, WHITE, DB_L)
 
@@ -1349,7 +1372,10 @@ def v07_06_poison_needle(_=None) -> list[Image.Image]:
     """F 유도 독침 투사체 (24F): Compact 36px 1px-outlined venom needle (F0..F7) + compact toxic pop (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.5))
-        draw_tapered_flare(b, 32, cy, 180, 20, 2.4, [DB_PL, DB_P, DB_M], alpha_mul=0.84)
+        tl = new_buf()
+        draw_tapered_flare(tl, 33, cy, 180, 15, 2.0, [DB_PL, DB_P, DB_M], alpha_mul=1.0)
+        tl = add_outline(tl, INK, alpha_thresh=40)
+        _blit_buf(b, tl, 0.88)
         _draw_outlined_kunai(b, 67, cy, length=36, poison=True)
         draw_pixel_sparkle(b, 42 + (fi % 4) * 4, cy - 4, 1, DB_PL, DB_P)
 
@@ -1557,9 +1583,15 @@ def v09_02_hawkeye_pierce(_=None) -> list[Image.Image]:
     """1-3 매의 눈 직선 관통 (24F): 40px 1px-outlined golden pierce arrow (F0..F7) + sonic wind ring burst (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        draw_tapered_flare(b, 64, cy, 180, 44, 3.6, [WHITE, LEMON, GOLD, AR_L], alpha_mul=0.88)
+        rg = new_buf()
         ring_x = 58 - (fi % 4) * 5
-        draw_ring_px(b, ring_x, cy, 3.0, 10.0, 1.3, [WHITE, LEMON, AR_WL], alpha_mul=0.80)
+        draw_ring_px(rg, ring_x, cy, 3.0, 9.5, 1.3, [WHITE, LEMON, AR_WL], alpha_mul=1.0)
+        rg = add_outline(rg, INK, alpha_thresh=40)
+        _blit_buf(b, rg, 0.85)
+        tl = new_buf()
+        draw_tapered_flare(tl, 34, cy, 180, 16, 2.4, [WHITE, LEMON, GOLD, AR_L], alpha_mul=1.0)
+        tl = add_outline(tl, INK, alpha_thresh=40)
+        _blit_buf(b, tl, 0.86)
         _draw_outlined_arrow(b, 70, cy, length=40, style="gold")
 
     def impact(b, fi, u):
@@ -1618,7 +1650,10 @@ def v09_05_homing_spirit(_=None) -> list[Image.Image]:
     def flight(b, fi, t):
         for idx, (ox, oy) in enumerate([(-6, -11), (0, 0), (-5, 11)]):
             wy = CY_MID + oy + int(round(math.sin(t * 2 * math.pi + idx * 2.1) * 2.5))
-            draw_tapered_flare(b, 38 + ox, wy, 180, 18, 2.0, [AR_WW, AR_WL, AR_L], alpha_mul=0.78)
+            tl = new_buf()
+            draw_tapered_flare(tl, 38 + ox, wy, 180, 13, 1.8, [AR_WW, AR_WL, AR_L], alpha_mul=1.0)
+            tl = add_outline(tl, INK, alpha_thresh=40)
+            _blit_buf(b, tl, 0.80)
             _draw_outlined_arrow(b, 66 + ox, wy, length=32, style="spirit")
 
     def impact(b, fi, u):
@@ -1720,16 +1755,22 @@ def v09_09_four_seasons_end(_=None) -> list[Image.Image]:
         rx = lerp(12.0, 38.0, ease_out_cubic(min(1.0, u * 1.8)))
         draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.7, [WHITE, AR_L, GOLD], phase=u * 3.2, alpha_mul=alpha * 0.90)
         _draw_pillar_t2(b, CX96, CY_GROUND, lerp(5.0, 18.0, env), 64.0, WHITE, AR_WW, AR_L, GOLD, alpha_mul=alpha * (0.42 + 0.58 * env), rib_phase=fi * 2.5)
-        # 6 diagonal raining seasonal arrows!
+        # 6 diagonal 1px-outlined raining seasonal arrows!
+        sp = new_buf()
         for k in range(6):
             p = (u * 1.9 + k / 6.0) % 1.0
             ax = CX96 - 24 + k * 9.5 + p * 8.0
             ay = 8.0 + p * 56.0
             col = seasons[k % 4]
-            _line_px(b, ax - 5, ay - 12, ax, ay, with_alpha(col, alpha), thick=2)
-            _line_px(b, ax - 4, ay - 10, ax, ay, with_alpha(WHITE, alpha), thick=1)
+            _line_px(sp, ax - 5, ay - 12, ax, ay, col, thick=2)
+            _line_px(sp, ax - 4, ay - 10, ax, ay, WHITE, thick=1)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, alpha)
+        for k in range(6):
+            p = (u * 1.9 + k / 6.0) % 1.0
             if p > 0.78:
-                draw_pixel_sparkle(b, ax, CY_GROUND - 2, 2, WHITE, col, alpha_mul=alpha)
+                ax = CX96 - 24 + k * 9.5 + p * 8.0
+                draw_pixel_sparkle(b, ax, CY_GROUND - 2, 2, WHITE, seasons[k % 4], alpha_mul=alpha)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
@@ -1783,15 +1824,19 @@ def v11_01_stardust_orb(_=None) -> list[Image.Image]:
     """1-1 별가루·혜성 마탄 (24F): 1px-outlined golden comet orb + orbit ring (F0..F7) + constellation pop (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.5))
-        draw_tapered_flare(b, 50, cy, 180, 34, 4.0, [WHITE, NB_GL, NB_L, NB_M], alpha_mul=0.88)
-        _draw_tilted_orbit(b, 55, cy, 11.0, 4.5, -28 + fi * 12, [WHITE, NB_GL, NB_L], phase=t * 2 * math.pi, alpha_mul=0.82)
+        # Cohesive 1px-outlined comet orb + tapered starlight tail + tilted orbit!
+        orb = new_buf()
+        _draw_tilted_orbit(orb, 56, cy, 11.0, 4.5, -26 + fi * 10, [WHITE, NB_GL, NB_L], phase=t * 2 * math.pi, alpha_mul=1.0)
+        orb = add_outline(orb, INK, alpha_thresh=40)
+        _blit_buf(b, orb, 0.85)
         sp = new_buf()
-        draw_disc(sp, 55, cy, 5.2, NB_M)
-        draw_disc(sp, 55, cy, 3.6, NB_GL)
-        draw_disc(sp, 54, cy - 1, 2.0, WHITE)
+        draw_tapered_flare(sp, 54, cy, 180, 29, 4.2, [WHITE, NB_GL, NB_L, NB_M], alpha_mul=1.0)
+        draw_disc(sp, 56, cy, 6.0, NB_M)
+        draw_disc(sp, 56, cy, 4.2, NB_GL)
+        draw_disc(sp, 55, cy - 1, 2.2, WHITE)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, 1.0)
-        draw_pixel_sparkle(b, 30 + (fi % 4) * 5, cy - 4, 1, WHITE, NB_GL)
+        draw_pixel_sparkle(b, 30 + (fi % 4) * 5, cy - 5, 1, WHITE, NB_GL)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.54, 1.0)))
@@ -1824,14 +1869,33 @@ def v11_02_pulsar_burst(_=None) -> list[Image.Image]:
 
 
 def v11_03_stellar_pierce(_=None) -> list[Image.Image]:
-    """2 기본 항성 관통 광선 (24F): Golden-indigo star-spear beam with brass rings (F0..F7) + supernova pop (F8..F23)!"""
+    """2 기본 항성 관통 광선 (24F): 1px-outlined golden-indigo Starlight Lance + armillary rings (F0..F7) + supernova pop (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        draw_tapered_flare(b, 68, cy, 180, 48, 4.4, [WHITE, NB_W, NB_GL, NB_M], alpha_mul=0.92)
+        # Outlined golden armillary orbital hoops sliding along the starlight lance
         for off in (0, 1):
             rx = 58 - ((fi * 4 + off * 14) % 28)
-            draw_ring_px(b, rx, cy, 3.2, 10.0, 1.3, [WHITE, NB_GL, NB_G], alpha_mul=0.82)
-        draw_pixel_sparkle(b, 68, cy, 3, WHITE, NB_GL)
+            rg = new_buf()
+            draw_ring_px(rg, rx, cy, 3.2, 9.6, 1.4, [WHITE, NB_GL, NB_G], alpha_mul=1.0)
+            rg = add_outline(rg, INK, alpha_thresh=40)
+            _blit_buf(b, rg, 0.90)
+        # Sleek 42px 1px-outlined star-tipped celestial lance beam!
+        sp = new_buf()
+        tip_x, tail_x = 69, 27
+        for x in range(tail_x, tip_x + 1):
+            u = (x - tail_x) / max(tip_x - tail_x, 1)
+            if u > 0.72:
+                hw = max(0, int(round(4.5 * ((1.0 - u) / 0.28))))
+            elif u > 0.62:
+                hw = 5  # Star crossguard flare
+            else:
+                hw = max(1, int(round(1.4 + 2.2 * (u / 0.62))))
+            for dy in range(-hw, hw + 1):
+                col = WHITE if (abs(dy) <= 1 and u > 0.35) else (NB_GL if dy <= 0 else (NB_L if u > 0.45 else NB_M))
+                put(sp, x, cy + dy, col)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, 1.0)
+        draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, WHITE, NB_GL)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.56, 1.0)))
@@ -2053,7 +2117,10 @@ def v12_01_glass_shard(_=None) -> list[Image.Image]:
     """1-1 수정 유리 파편 (24F): Compact 34px 1px-outlined prism shard (F0..F7) + glass splinter burst (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.0))
-        draw_tapered_flare(b, 38, cy, 180, 22, 2.8, [WHITE, CM_L, CM_P, CM_M], alpha_mul=0.84)
+        tl = new_buf()
+        draw_tapered_flare(tl, 38, cy, 180, 16, 2.2, [WHITE, CM_L, CM_P, CM_M], alpha_mul=1.0)
+        tl = add_outline(tl, INK, alpha_thresh=40)
+        _blit_buf(b, tl, 0.86)
         _draw_outlined_glass_shard(b, 67, cy, length=34)
         draw_pixel_sparkle(b, 70, cy, 2 if fi % 2 == 0 else 1, WHITE, CM_L)
 
@@ -2071,13 +2138,33 @@ def v12_01_glass_shard(_=None) -> list[Image.Image]:
 
 
 def v12_02_prism_beam(_=None) -> list[Image.Image]:
-    """1-2 프리즘 수정 광선 (24F): Tri-color cyan/gold/lavender refracted ray (F0..F7) + diamond refraction (F8..F23)!"""
+    """1-2 프리즘 수정 광선 (24F): 1px-outlined 3-color cyan/gold/lavender Prism Crystal Lance (F0..F7) + diamond refraction (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        draw_tapered_flare(b, 68, cy - 3, 180, 46, 1.8, [WHITE, CM_L, CM_M], alpha_mul=0.82)
-        draw_tapered_flare(b, 68, cy,     180, 48, 2.4, [WHITE, LEMON, GOLD], alpha_mul=0.92)
-        draw_tapered_flare(b, 68, cy + 3, 180, 46, 1.8, [WHITE, CM_P, CM_D], alpha_mul=0.82)
-        draw_pixel_shard(b, 62, cy, fi * 15, 5.2, 5.2, WHITE, CM_L, CM_M, outline_col=INK, alpha_mul=0.95)
+        # Cohesive 42px 1px-outlined tri-band refracted prism crystal lance + diamond tip!
+        sp = new_buf()
+        tip_x, tail_x = 69, 27
+        for x in range(tail_x, tip_x + 1):
+            u = (x - tail_x) / max(tip_x - tail_x, 1)
+            if u > 0.72:
+                hw = max(0, int(round(5.4 * ((1.0 - u) / 0.28))))
+            elif u > 0.56:
+                hw = max(2, int(round(2.8 + 2.6 * ((u - 0.56) / 0.16))))
+            elif u < 0.26:
+                hw = max(0, int(round(2.8 * (u / 0.26))))
+            else:
+                hw = 3
+            for dy in range(-hw, hw + 1):
+                if dy <= -2:
+                    col = WHITE if (u > 0.62 and dy == -2) else CM_L
+                elif abs(dy) <= 1:
+                    col = WHITE if u > 0.60 else LEMON
+                else:
+                    col = CM_P if dy == 2 else CM_M
+                put(sp, x, cy + dy, col)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, 1.0)
+        draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, WHITE, CM_L)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.55, 1.0)))
