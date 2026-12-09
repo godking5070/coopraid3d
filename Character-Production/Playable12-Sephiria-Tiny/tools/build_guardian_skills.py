@@ -866,20 +866,31 @@ def draw_ground_cracks(buf: np.ndarray, cx: int, cy: int, radius: int = 12, glow
 
 
 def draw_dawn_pillar(buf: np.ndarray, cx: int, y_bot: int, half_w: int = 8, intensity: float = 1.0):
-    """Tier-2 Clean Stained-Glass Sky Pillar (white core + cyan prism inner band + lemon-gold edge)."""
+    """Tier-2 Clean Stained-Glass Sky Pillar with rounded 2.5D elliptical base skirt & luminous collar!"""
     if half_w <= 0 or intensity <= 0:
         return
-    for y in range(0, min(CANVAS, y_bot + 1)):
-        for dx in range(-half_w, half_w + 1):
-            ad = abs(dx)
-            if ad <= max(1, int(half_w * 0.28)):
+    ry_b = max(2.0, half_w * 0.38)
+    for y in range(0, min(CANVAS, int(round(y_bot + ry_b + 1)))):
+        skirt = max(0.0, 1.0 - max(0, y_bot - y) / 10.0)
+        w_loc = half_w * (1.0 + 0.26 * skirt * skirt)
+        hw_i = int(math.ceil(w_loc))
+        for dx in range(-hw_i, hw_i + 1):
+            ad = abs(dx) / max(w_loc, 0.5)
+            if ad > 1.0:
+                continue
+            y_curve = y_bot + ry_b * math.sqrt(max(0.0, 1.0 - ad * ad))
+            if y > y_curve:
+                continue
+            if y_curve - y <= 1.15:
+                c = (255, 255, 248, int(235 * intensity)) if ad < 0.60 else (255, 240, 146, int(215 * intensity))
+            elif ad <= 0.28:
                 c = (255, 255, 248, int(235 * intensity))
-            elif ad <= max(2, int(half_w * 0.58)):
+            elif ad <= 0.58:
                 c = (206, 246, 255, int(205 * intensity))
-            elif ad < half_w:
+            elif ad < 0.90:
                 c = (255, 240, 146, int(175 * intensity))
             else:
-                c = (248, 196, 68, int(115 * intensity))
+                c = (248, 196, 68, int(125 * intensity))
             put(buf, cx + dx, y, c)
 
 

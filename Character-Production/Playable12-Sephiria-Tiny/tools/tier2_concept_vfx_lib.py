@@ -153,34 +153,76 @@ def _draw_pillar_t2(
     c_core, c_hi, c_mid, c_outer, alpha_mul: float = 1.0,
     rib_phase: float = 0.0,
 ):
-    """Clean Tier-2 translucent pixel sky pillar with crisp vertical highlight ribs (ZERO blur!)."""
+    """
+    Clean Tier-2 translucent 2.5D rounded cylinder sky pillar (ZERO flat rectangle bottom!):
+      - Graceful flared bell skirt near the ground + curved elliptical bottom contour matching floor perspective
+      - Bright elliptical ground contact splash pool + twin curved front-collar arcs
+      - Symmetrical upward-curling splash tongues & pixel glints hugging the cylinder base!
+    """
     if half_w < 1.2 or height < 4.0 or alpha_mul <= 0.04:
         return
+    ry_base = max(2.8, half_w * 0.40)
+    w_base = half_w * 1.32
     y0 = max(1, int(round(y_bot - height)))
-    y1 = min(S96 - 1, int(round(y_bot)))
-    x0 = max(0, int(round(cx - half_w - 1)))
-    x1 = min(S96 - 1, int(round(cx + half_w + 1)))
+    y1 = min(S96 - 1, int(round(y_bot + ry_base + 1)))
+    x0 = max(0, int(round(cx - w_base - 2)))
+    x1 = min(S96 - 1, int(round(cx + w_base + 2)))
+
+    # 1. Ground impact splash pool under cylinder base
+    _ellipse_fill(buf, cx, y_bot + 0.5, w_base * 1.08, ry_base * 1.15, with_alpha(c_mid, alpha_mul * 0.34))
+    _ellipse_fill(buf, cx, y_bot + 0.5, w_base * 0.68, ry_base * 0.72, with_alpha(c_hi, alpha_mul * 0.46))
+
+    # 2. Rounded cylinder column with flared bell skirt & true elliptical bottom edge!
     for y in range(y0, y1 + 1):
-        vh = (y1 - y) / max(height, 1.0)  # 0 at base -> 1 at top
+        vh = clamp01((y_bot - y) / max(height, 1.0))  # 0 at/below y_bot -> 1 at top
         top_fade = clamp01((1.0 - vh) * 3.8)
-        w_loc = half_w * (1.0 - 0.18 * vh)
+        # Flared impact bell skirt in bottom 22% of pillar
+        skirt = clamp01(1.0 - vh / 0.24)
+        w_loc = half_w * (1.0 - 0.16 * vh + 0.32 * (skirt * skirt))
         if w_loc < 0.8:
             continue
         for x in range(x0, x1 + 1):
-            ad = abs(x - cx) / max(w_loc, 0.5)
+            dx = x - cx
+            ad = abs(dx) / max(w_loc, 0.5)
             if ad > 1.0:
                 continue
-            if ad < 0.24:
+            # Curved elliptical bottom boundary of cylinder (NEVER a flat horizontal cutoff!)
+            y_curve = y_bot + ry_base * math.sqrt(max(0.0, 1.0 - ad * ad))
+            if y > y_curve:
+                continue
+            # Distance from the curved bottom rim (0 at rim -> >0 higher up)
+            d_from_rim = y_curve - y
+            if d_from_rim <= 1.35:
+                # Bright luminous curved base collar lip where cylinder hits the floor!
+                col = with_alpha(c_core if ad < 0.58 else c_hi, alpha_mul * 0.92)
+            elif ad < 0.24:
                 col = with_alpha(c_core, alpha_mul * top_fade * 0.92)
             elif ad < 0.52:
-                col = with_alpha(c_hi, alpha_mul * top_fade * 0.72)
+                col = with_alpha(c_hi, alpha_mul * top_fade * 0.74)
             elif ad < 0.82:
-                # Subtle ascending chevron rib
-                rib = ((int(y + rib_phase) + abs(int(x - cx))) % 7) == 0
+                rib = ((int(y + rib_phase) + abs(int(dx))) % 7) == 0
                 col = with_alpha(c_hi if rib else c_mid, alpha_mul * top_fade * (0.62 if rib else 0.44))
             else:
-                col = with_alpha(c_outer, alpha_mul * top_fade * 0.68)
+                col = with_alpha(c_outer, alpha_mul * top_fade * 0.70)
             put(buf, x, y, col)
+
+    # 3. Ornate front elliptical splash collar rings & upward-curling ground light petals!
+    draw_ring_px(buf, cx, y_bot, w_base * 0.98, ry_base * 0.98, 1.4, [c_core, c_hi, c_outer], phase=rib_phase * 0.18, gaps=0, alpha_mul=alpha_mul * 0.86)
+    draw_ring_px(buf, cx, y_bot - 2.0, w_base * 1.18, ry_base * 1.12, 1.1, [c_core, c_hi], phase=-rib_phase * 0.25, gaps=4, alpha_mul=alpha_mul * 0.72)
+    _ellipse_fill(buf, cx, y_bot, half_w * 0.48, ry_base * 0.44, with_alpha(c_core, alpha_mul * 0.78))
+
+    # 4. Symmetrical upward-curling splash crown flames around the base rim!
+    if half_w >= 4.5:
+        n_petals = 6 if half_w >= 10.0 else 4
+        for k in range(n_petals):
+            a = math.pi * (0.08 + 0.84 * k / max(n_petals - 1, 1))  # front semicircle around base!
+            px = cx + math.cos(a) * w_base * 0.96
+            py = y_bot + math.sin(a) * ry_base * 0.88
+            tilt_ang = -90.0 + math.cos(a) * 34.0
+            p_len = (7.5 + 4.5 * math.sin(a)) * clamp01(half_w / 14.0)
+            draw_tapered_flare(buf, px, py, tilt_ang, p_len, 2.2 * clamp01(half_w / 12.0), [c_core, c_hi, c_outer], alpha_mul=alpha_mul * 0.85)
+        draw_pixel_sparkle(buf, cx - w_base * 0.92, y_bot - 1, 1, c_core, c_hi, alpha_mul=alpha_mul * 0.85)
+        draw_pixel_sparkle(buf, cx + w_base * 0.92, y_bot - 1, 1, c_core, c_hi, alpha_mul=alpha_mul * 0.85)
 
 
 def _draw_forge_gear_ring(
@@ -1755,15 +1797,23 @@ def v09_09_four_seasons_end(_=None) -> list[Image.Image]:
         rx = lerp(12.0, 38.0, ease_out_cubic(min(1.0, u * 1.8)))
         draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.7, [WHITE, AR_L, GOLD], phase=u * 3.2, alpha_mul=alpha * 0.90)
         _draw_pillar_t2(b, CX96, CY_GROUND, lerp(5.0, 18.0, env), 64.0, WHITE, AR_WW, AR_L, GOLD, alpha_mul=alpha * (0.42 + 0.58 * env), rib_phase=fi * 2.5)
-        # 6 diagonal 1px-outlined raining seasonal arrows!
+        # 6 sharp diagonal 1px-outlined raining seasonal arrows (pointed tip + slender shaft + V-fletching)!
         sp = new_buf()
         for k in range(6):
             p = (u * 1.9 + k / 6.0) % 1.0
             ax = CX96 - 24 + k * 9.5 + p * 8.0
-            ay = 8.0 + p * 56.0
+            ay = 12.0 + p * 54.0
             col = seasons[k % 4]
-            _line_px(sp, ax - 5, ay - 12, ax, ay, col, thick=2)
-            _line_px(sp, ax - 4, ay - 10, ax, ay, WHITE, thick=1)
+            # Slender diagonal shaft
+            _line_px(sp, ax - 5, ay - 11, ax, ay, col, thick=1)
+            # Crisp sharp arrowhead tip (3px arrow point)
+            put(sp, int(round(ax)), int(round(ay)), WHITE)
+            put(sp, int(round(ax - 1)), int(round(ay - 1)), WHITE)
+            put(sp, int(round(ax - 2)), int(round(ay - 1)), col)
+            put(sp, int(round(ax)), int(round(ay - 2)), col)
+            # Tiny feathered V-fletching at tail
+            put(sp, int(round(ax - 6)), int(round(ay - 10)), col)
+            put(sp, int(round(ax - 4)), int(round(ay - 12)), WHITE)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, alpha)
         for k in range(6):

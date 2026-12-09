@@ -285,15 +285,30 @@ def make_tier_pillar(tier: int):
                         draw_stained_rose_px(b, cx, 14, 14.0 * portal_s, 5.2 * portal_s, rot=-t * 3.0, filled=True, alpha_mul=portal_s * 0.92,
                                              core_col=CYAN_W, mid_cols=KALEI_IN, outer_col=PLUM_D, ring_out_ramp=[WHITE, CYAN_W, LAVENDER], mullion_col=WHITE)
 
-            # 2. Central beam column (clean solid at Tier 1-2 -> subtle diamond lattice at Tier 3-4!)
+            # 2. Central beam column with rounded 2.5D elliptical base skirt & luminous ground splash collar!
             hw = int(round(lerp(2.5, max_hw, ease_out_cubic(remap(t, 0.04, 0.24))) * (1.0 - ease_in_quad(remap(t, 0.66, 0.96)))))
             if hw >= 1 and inten > 0.04:
                 al = int((205 if tier == 1 else (218 if tier == 2 else (228 if tier == 3 else 235))) * inten)
-                for y in range(14, min(S96, y_bot + 1)):
-                    for dx in range(-hw, hw + 1):
-                        ad = abs(dx) / max(hw, 1)
+                ry_base = max(2.8, hw * 0.42)
+                w_base = hw * 1.30
+                y_max_b = min(S96 - 1, int(round(y_bot + ry_base + 1)))
+                for y in range(14, y_max_b + 1):
+                    vh = clamp01((y_bot - y) / max(float(y_bot - 14), 1.0))
+                    skirt = clamp01(1.0 - vh / 0.24)
+                    w_loc = hw * (1.0 + 0.30 * (skirt * skirt))
+                    hw_i = int(math.ceil(w_loc))
+                    for dx in range(-hw_i, hw_i + 1):
+                        ad = abs(dx) / max(w_loc, 0.5)
+                        if ad > 1.0:
+                            continue
+                        y_curve = y_bot + ry_base * math.sqrt(max(0.0, 1.0 - ad * ad))
+                        if y > y_curve:
+                            continue
+                        d_rim = y_curve - y
                         lat = (tier >= 3) and ((abs(dx) + (y - int(t * 32))) % (10 if tier == 3 else 8) == 0) and (ad < 0.72)
-                        if ad < 0.28 or lat:
+                        if d_rim <= 1.35:
+                            col = WHITE if ad < 0.58 else LEMON
+                        elif ad < 0.28 or lat:
                             col = WHITE
                         elif ad < 0.56:
                             col = CYAN_W if tier >= 2 else CREAM
@@ -302,6 +317,16 @@ def make_tier_pillar(tier: int):
                         else:
                             col = LAVENDER if (tier >= 3 and (y // 5) % 2 == 0) else GOLD
                         put(b, cx + dx, y, (col[0], col[1], col[2], al))
+                # Ornate curved cathedral splash collar & upward crystal light tongues at cylinder foot!
+                draw_ring_px(b, cx, y_bot, w_base * 0.98, ry_base * 0.98, 1.4, [WHITE, LEMON, GOLD], phase=t * 4.0, gaps=0, alpha_mul=inten * 0.92)
+                draw_ring_px(b, cx, y_bot - 2.0, w_base * 1.18, ry_base * 1.12, 1.1, [WHITE, CYAN_W, LAVENDER], phase=-t * 5.0, gaps=4, alpha_mul=inten * 0.78)
+                if hw >= 4:
+                    for k in range(6):
+                        a = math.pi * (0.08 + 0.84 * k / 5.0)
+                        px = cx + math.cos(a) * w_base * 0.96
+                        py = y_bot + math.sin(a) * ry_base * 0.88
+                        draw_tapered_flare(b, px, py, -90.0 + math.cos(a) * 32.0, (7.0 + 4.0 * math.sin(a)) * clamp01(hw / 12.0),
+                                           2.1 * clamp01(hw / 10.0), [WHITE, CYAN_W if k % 2 == 0 else LEMON, GOLD], alpha_mul=inten * 0.88)
 
             # 3. Ground emblem + climbing rings + rising motes
             if t >= 0.08:

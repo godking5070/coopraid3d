@@ -371,19 +371,31 @@ def draw_star_burst(buf: np.ndarray, cx: int, cy: int, r: int = 12, spikes: int 
 
 
 def draw_sky_pillar(buf: np.ndarray, cx: int, y_bot: int, half_w: int = 10, intensity: float = 1.0, c0=(255, 255, 242), c1=(255, 232, 146), c2=(248, 186, 68), c3=(196, 118, 42)):
+    """Rounded 2.5D cylindrical sky pillar with flared elliptical ground-contact skirt (zero flat bottom!)."""
     if half_w <= 0 or intensity <= 0:
         return
-    for y in range(0, min(CANVAS, y_bot + 1)):
-        for dx in range(-half_w, half_w + 1):
-            ad = abs(dx)
-            if ad <= max(1, int(half_w * 0.28)):
+    ry_b = max(2.2, half_w * 0.38)
+    for y in range(0, min(CANVAS, int(round(y_bot + ry_b + 1)))):
+        skirt = max(0.0, 1.0 - max(0, y_bot - y) / 10.0)
+        w_loc = half_w * (1.0 + 0.26 * skirt * skirt)
+        hw_i = int(math.ceil(w_loc))
+        for dx in range(-hw_i, hw_i + 1):
+            ad = abs(dx) / max(w_loc, 0.5)
+            if ad > 1.0:
+                continue
+            y_curve = y_bot + ry_b * math.sqrt(max(0.0, 1.0 - ad * ad))
+            if y > y_curve:
+                continue
+            if y_curve - y <= 1.15:
+                c = (c0[0], c0[1], c0[2], int(242 * intensity)) if ad < 0.60 else (c1[0], c1[1], c1[2], int(220 * intensity))
+            elif ad <= 0.28:
                 c = (c0[0], c0[1], c0[2], int(245 * intensity))
-            elif ad <= max(2, int(half_w * 0.58)):
+            elif ad <= 0.58:
                 c = (c1[0], c1[1], c1[2], int(220 * intensity))
-            elif ad < half_w:
-                c = (c2[0], c2[1], c2[2], int(170 * intensity))
+            elif ad < 0.90:
+                c = (c2[0], c2[1], c2[2], int(175 * intensity))
             else:
-                c = (c3[0], c3[1], c3[2], int(110 * intensity))
+                c = (c3[0], c3[1], c3[2], int(120 * intensity))
             put(buf, cx + dx, y, c)
 
 

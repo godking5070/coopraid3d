@@ -860,21 +860,32 @@ def draw_flame_burst(buf: np.ndarray, cx: int, cy: int, r: int = 12, core=FLAME_
 
 
 def draw_flame_pillar(buf: np.ndarray, cx: int, y_bot: int, half_w: int = 10, intensity: float = 1.0):
-    """Monumental Twilight Dragonflame cataclysm beam descending from sky onto target hitbox."""
+    """Monumental Twilight Dragonflame cataclysm beam with rounded 2.5D elliptical base skirt & flame collar!"""
     if half_w <= 0 or intensity <= 0:
         return
-    for y in range(0, min(CANVAS, y_bot + 1)):
-        wobble = int(round(math.sin(y * 0.32) * 1.1))
-        for dx in range(-half_w, half_w + 1):
-            ad = abs(dx)
-            if ad <= max(1, int(half_w * 0.28)):
+    ry_b = max(2.2, half_w * 0.38)
+    for y in range(0, min(CANVAS, int(round(y_bot + ry_b + 1)))):
+        wobble = int(round(math.sin(y * 0.32) * 0.9)) if y < y_bot - 4 else 0
+        skirt = max(0.0, 1.0 - max(0, y_bot - y) / 10.0)
+        w_loc = half_w * (1.0 + 0.26 * skirt * skirt)
+        hw_i = int(math.ceil(w_loc))
+        for dx in range(-hw_i, hw_i + 1):
+            ad = abs(dx) / max(w_loc, 0.5)
+            if ad > 1.0:
+                continue
+            y_curve = y_bot + ry_b * math.sqrt(max(0.0, 1.0 - ad * ad))
+            if y > y_curve:
+                continue
+            if y_curve - y <= 1.15:
+                c = (255, 252, 232, int(245 * intensity)) if ad < 0.58 else (255, 224, 108, int(225 * intensity))
+            elif ad <= 0.28:
                 c = (255, 252, 232, int(248 * intensity))
-            elif ad <= max(2, int(half_w * 0.56)):
+            elif ad <= 0.56:
                 c = (255, 224, 108, int(224 * intensity))
-            elif ad <= max(3, int(half_w * 0.82)):
+            elif ad <= 0.84:
                 c = (248, 132, 44, int(185 * intensity))
             else:
-                c = (212, 48, 44, int(125 * intensity))
+                c = (212, 48, 44, int(135 * intensity))
             put(buf, cx + dx + wobble, y, c)
 
 
