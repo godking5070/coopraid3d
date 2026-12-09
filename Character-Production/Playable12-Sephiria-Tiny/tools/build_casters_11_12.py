@@ -337,28 +337,97 @@ PRSM_D = (38, 92, 184, 255)
 MIRR_P = (232, 172, 255, 255)
 
 
-def draw_crystal_scythe(glow=False) -> Image.Image:
-    """Hand-crafted crisp 1px #100c18 Phantom Crystal Scythe (24x24) for Mirror Phantom melee/reaper skills!"""
-    b = new_buf(24, 24)
-    # Long gold-ivory staff from (4, 20) up-right to (16, 6)
-    for k in range(15):
-        x, y = 4 + int(round(k * 0.85)), 20 - k
-        put(b, x, y, GOLD if k % 3 != 0 else GOLD_L)
-        put(b, x + 1, y, GOLD_S)
-    # Sweeping crystal-prism crescent scythe blade curving right & downward from (15, 5) -> (22, 13)!
-    for k in range(11):
-        t = k / 10.0
-        bx = int(round(13 + 9 * math.sin(t * math.pi * 0.65)))
-        by = int(round(5 + 9 * (t ** 1.25)))
-        put(b, bx, by, SHINE if glow or k > 4 else PRSM_W)
-        put(b, bx - 1, by, PRSM_L if k < 8 else SHINE)
-        put(b, bx - 2, by + 1, PRSM if k < 7 else PRSM_L)
-    put(b, 15, 6, GOLD_L); put(b, 16, 6, SHINE)
+def _make_scythe_pose(staff_p0, staff_p1, blade_pts, glow=False, size=26) -> Image.Image:
+    """Hand-crafted crisp 1px #100c18 outlined Phantom Crystal Scythe pose (zero blurry rotation!)."""
+    b = new_buf(size, size)
+    x0, y0 = staff_p0
+    x1, y1 = staff_p1
+    steps = max(abs(int(x1 - x0)), abs(int(y1 - y0)), 1)
+    # Gilded causality staff shaft (2px thick solid core)
+    for k in range(steps + 1):
+        t = k / steps
+        px = int(round(x0 + (x1 - x0) * t))
+        py = int(round(y0 + (y1 - y0) * t))
+        put(b, px, py, GOLD_L if k % 3 == 0 else GOLD)
+        put(b, px + (0 if abs(x1 - x0) < abs(y1 - y0) else 0), py + (1 if abs(x1 - x0) >= abs(y1 - y0) else 0), GOLD_S)
+        if abs(x1 - x0) < abs(y1 - y0):
+            put(b, px + 1, py, GOLD_S)
+    # Ornate golden collar / causality jewel at blade junction (x1, y1)
+    for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        put(b, int(x1) + ox, int(y1) + oy, GOLD_L)
+    put(b, int(x1), int(y1), SHINE)
+    # Sweeping curved crystal crescent scythe blade along quadratic/polyline control points
+    n_seg = len(blade_pts) - 1
+    for si in range(n_seg):
+        bx0, by0, w0 = blade_pts[si]
+        bx1, by1, w1 = blade_pts[si + 1]
+        sub = max(abs(int(bx1 - bx0)), abs(int(by1 - by0)), 1) * 2
+        dx, dy = bx1 - bx0, by1 - by0
+        ln = max(math.hypot(dx, dy), 0.01)
+        nx, ny = -dy / ln, dx / ln
+        for k in range(sub + 1):
+            t = k / sub
+            cx = bx0 + dx * t
+            cy = by0 + dy * t
+            w = w0 + (w1 - w0) * t
+            # Outer razor cutting edge (brightest white/cyan) -> inner spine (prism cyan/lavender)
+            put(b, int(round(cx)), int(round(cy)), SHINE if (glow or si >= 1) else PRSM_W)
+            if w >= 1.2:
+                put(b, int(round(cx - nx)), int(round(cy - ny)), PRSM_W if glow else PRSM_L)
+            if w >= 2.0:
+                put(b, int(round(cx - nx * 1.8)), int(round(cy - ny * 1.8)), PRSM_L if glow else PRSM)
+            if w >= 2.8:
+                put(b, int(round(cx - nx * 2.5)), int(round(cy - ny * 2.5)), MIRR_P if glow else PRSM_D)
     im = outline_im(b, PRSM if glow else OUT)
     return outline_im(np.asarray(im), OUT) if glow else im
 
 
-SCYTHE_ANCHOR = (5.0, 19.0, 21.0, 13.0, 5.0)
+def draw_crystal_scythe_windup(glow=False) -> Image.Image:
+    """F0 Windup: Scythe cocked high & backward over shoulder, crescent blade poised overhead!"""
+    return _make_scythe_pose(
+        (17, 21), (8, 6),
+        [(8, 6, 3.0), (14, 3, 2.8), (20, 4, 2.0), (23, 8, 1.0)],
+        glow=glow,
+    )
+
+
+def draw_crystal_scythe_mid(glow=False) -> Image.Image:
+    """F1 Mid-Swing: Scythe whipping horizontally forward, crescent blade hooking down-forward!"""
+    return _make_scythe_pose(
+        (3, 11), (19, 9),
+        [(19, 9, 3.0), (23, 14, 2.8), (21, 20, 2.0), (15, 23, 1.0)],
+        glow=glow,
+    )
+
+
+def draw_crystal_scythe_follow(glow=False) -> Image.Image:
+    """F2 Full Follow-Through: Scythe cleaved all the way down-forward near ground!"""
+    return _make_scythe_pose(
+        (4, 6), (17, 19),
+        [(17, 19, 3.0), (13, 23, 2.6), (7, 23, 1.8), (3, 20, 1.0)],
+        glow=glow,
+    )
+
+
+def draw_crystal_scythe(glow=False) -> Image.Image:
+    """Balanced diagonal-ready scythe pose (used for recovery & grand poses)."""
+    return _make_scythe_pose(
+        (4, 21), (16, 6),
+        [(16, 6, 3.0), (21, 9, 2.8), (23, 14, 2.0), (21, 19, 1.0)],
+        glow=glow,
+    )
+
+
+SCYTHE_ANCHORS = {
+    "scythe":             (4.0, 21.0, 22.0, 17.0, 5.0),
+    "scythe_glow":        (4.0, 21.0, 22.0, 17.0, 5.0),
+    "scythe_windup":      (17.0, 21.0, 22.0, 7.0, 5.0),
+    "scythe_windup_glow": (17.0, 21.0, 22.0, 7.0, 5.0),
+    "scythe_mid":         (3.0, 11.0, 22.0, 18.0, 5.0),
+    "scythe_mid_glow":    (3.0, 11.0, 22.0, 18.0, 5.0),
+    "scythe_follow":      (4.0, 6.0, 17.0, 22.0, 5.0),
+    "scythe_follow_glow": (4.0, 6.0, 17.0, 22.0, 5.0),
+}
 
 
 def load_12_assets() -> dict:
@@ -366,8 +435,14 @@ def load_12_assets() -> dict:
     a["main_prism"] = tint_sprite(a["main_idle"], (170, 248, 255), 0.50)
     a["main_gold"]  = tint_sprite(a["main_idle"], (255, 244, 172), 0.50)
     a["off_prism"]  = tint_sprite(a["off_idle"],  (170, 248, 255), 0.50)
-    a["scythe"] = draw_crystal_scythe(False)
-    a["scythe_glow"] = draw_crystal_scythe(True)
+    a["scythe"]             = draw_crystal_scythe(False)
+    a["scythe_glow"]        = draw_crystal_scythe(True)
+    a["scythe_windup"]      = draw_crystal_scythe_windup(False)
+    a["scythe_windup_glow"] = draw_crystal_scythe_windup(True)
+    a["scythe_mid"]         = draw_crystal_scythe_mid(False)
+    a["scythe_mid_glow"]    = draw_crystal_scythe_mid(True)
+    a["scythe_follow"]      = draw_crystal_scythe_follow(False)
+    a["scythe_follow_glow"] = draw_crystal_scythe_follow(True)
     return a
 
 
@@ -409,35 +484,58 @@ def c12_prism_cast(a, is_back, col_m=PRSM, col_hi=PRSM_L, main_k="main_prism", d
 
 
 def c12_scythe_slash(a, is_back, heavy=False):
-    """Phantom Crystal Scythe cleave with exact scythe-tip crescent smear! (6F)."""
+    """Dynamic Phantom Crystal Scythe full reaping swing: high back-coil -> horizontal whip -> low ground follow-through! (6F)."""
     out = []
-    out.append(_c12(a, is_back, body_dx=-2, squash_y=1, lean_x=-1, main_key="scythe", main_off=(8, -6), off_key="off_prism"))
-    sm1, bg1 = new_buf(), new_buf()
-    draw_ground_ring(bg1, 32, 47, 15, 5, col=PRSM, hi=PRSM_W)
-    g1 = get_weapon_world_geom(a["scythe_glow"], SCYTHE_ANCHOR, 2, 0, (10, -2), is_back)
-    draw_weapon_smear(sm1, g1, tail_ang_deg=-135, width_ratio=0.64, core=SHINE, mid=PRSM_L, tail=PRSM, outer=MIRR_P, extra_reach=2.5)
-    out.append(_c12(a, is_back, body_dx=2, lean_x=2, cape_flare=2, walk_pose="walk0", tint_rgb=(176, 248, 255), tint_amt=0.22,
-                    main_key="scythe_glow", main_off=(10, -2), off_key="off_prism", bg_vfx=bg1, smear_vfx=sm1,
+    # F0: High-rear backswing coil — scythe raised backward overhead, crystal blade gleaming!
+    fg0 = new_buf()
+    draw_sparkle(fg0, 35, 22, r=2, core=SHINE, edge=PRSM_L)
+    out.append(_c12(a, is_back, body_dx=-2, body_dy=1, squash_y=1, lean_x=-1,
+                    main_key="scythe_windup_glow" if heavy else "scythe_windup",
+                    main_off=(-2, -9), off_key="off_prism", off_off=(-11, -1), fg_vfx=fg0))
+
+    # F1: Fast horizontal mid-reap whip! Huge sweeping crescent arc trailing from overhead!
+    sm1, bg1, fg1 = new_buf(), new_buf(), new_buf()
+    draw_dust_puff(bg1, 21, 46, r=2, fade=0.85)
+    draw_ground_ring(bg1, 32, 47, 16, 5, col=PRSM, hi=PRSM_W)
+    g1 = get_weapon_world_geom(a["scythe_mid_glow"], SCYTHE_ANCHORS["scythe_mid_glow"], 2, 0, (11, -2), is_back)
+    draw_weapon_smear(sm1, g1, tail_ang_deg=-148, width_ratio=0.70, core=SHINE, mid=PRSM_W, tail=PRSM_L, outer=MIRR_P, extra_reach=4.0)
+    draw_sparkle(fg1, int(g1["tx"]) + 1, int(g1["ty"]), r=3, core=SHINE, edge=PRSM_L)
+    out.append(_c12(a, is_back, body_dx=2, body_dy=-1, lean_x=2, cape_flare=2, walk_pose="walk0",
+                    tint_rgb=(176, 248, 255), tint_amt=0.22,
+                    main_key="scythe_mid_glow", main_off=(11, -2), off_key="off_prism", off_off=(-11, 0),
+                    bg_vfx=bg1, smear_vfx=sm1, fg_vfx=fg1,
                     ghost_list=[(-5, 0, (158, 244, 255), 95)]))
+
+    # F2: Peak low-forward follow-through cleave! Full 195-degree reaping arc down across the floor!
     sm2, fg2, bg2 = new_buf(), new_buf(), new_buf()
-    draw_ground_ring(bg2, 34, 47, 19 if heavy else 16, 6, col=GOLD if heavy else PRSM, hi=SHINE)
-    g2 = get_weapon_world_geom(a["scythe_glow"], SCYTHE_ANCHOR, 3, 0, (11, 0), is_back)
-    draw_weapon_smear(sm2, g2, tail_ang_deg=-110, width_ratio=0.68, core=SHINE, mid=PRSM_W, tail=GOLD_L if heavy else PRSM, outer=PRSM_D, extra_reach=3.5)
-    draw_slash_x(fg2, int(g2["tx"]), int(g2["ty"]) - 2, arm=10 if heavy else 7, core=SHINE, mid=PRSM_L, edge=GOLD_L if heavy else PRSM)
-    out.append(_c12(a, is_back, body_dx=3, lean_x=2, squash_y=1, cape_flare=2, walk_pose="walk2", tint_rgb=(210, 252, 255), tint_amt=0.30,
-                    main_key="scythe_glow", main_off=(11, 0), off_key="off_prism", bg_vfx=bg2, smear_vfx=sm2, fg_vfx=fg2,
+    draw_ground_ring(bg2, 34, 47, 20 if heavy else 17, 6, col=GOLD if heavy else PRSM, hi=SHINE)
+    g2 = get_weapon_world_geom(a["scythe_follow_glow"], SCYTHE_ANCHORS["scythe_follow_glow"], 3, 0, (10, 3), is_back)
+    draw_weapon_smear(sm2, g2, tail_ang_deg=-138 if heavy else -122, width_ratio=0.74 if heavy else 0.68,
+                      core=SHINE, mid=PRSM_W, tail=GOLD_L if heavy else PRSM, outer=PRSM_D, extra_reach=4.5 if heavy else 3.5)
+    draw_slash_x(fg2, int(g2["tx"]) + 2, int(g2["ty"]) - 4, arm=10 if heavy else 7, core=SHINE, mid=PRSM_L, edge=GOLD_L if heavy else PRSM)
+    out.append(_c12(a, is_back, body_dx=3, body_dy=0, lean_x=2, squash_y=1, cape_flare=2, walk_pose="walk2",
+                    tint_rgb=(210, 252, 255), tint_amt=0.30,
+                    main_key="scythe_follow_glow", main_off=(10, 3), off_key="off_prism", off_off=(-12, 0),
+                    bg_vfx=bg2, smear_vfx=sm2, fg_vfx=fg2,
                     ghost_list=[(-3, 0, (232, 172, 255), 85)]))
-    out.append(_c12(a, is_back, body_dx=1, main_key="scythe", main_off=(10, -1)))
-    out.append(_c12(a, is_back))
+
+    # F3: Follow-through fading ribbon release with low-held scythe
+    sm3 = new_buf()
+    g3 = get_weapon_world_geom(a["scythe_follow"], SCYTHE_ANCHORS["scythe_follow"], 2, 0, (9, 3), is_back)
+    draw_weapon_smear(sm3, g3, tail_ang_deg=-42, width_ratio=0.42, core=PRSM_L, mid=PRSM, tail=MIRR_P, outer=PRSM_D, fade_mode=True)
+    out.append(_c12(a, is_back, body_dx=2, lean_x=1, main_key="scythe_follow", main_off=(9, 3), off_key="off_prism", smear_vfx=sm3))
+
+    # F4-F5: Crisp recovery lifting scythe back & dissolving into clock ring
+    out.append(_c12(a, is_back, body_dx=1, main_key="scythe", main_off=(10, -2)))
     out.append(_c12(a, is_back))
     return out
 
 
 def c12_V_kaleidoscope(a, is_back):
-    """[V] 만화경 종막 (8F): 쌍시계 고리 + 수정 거울 분신 만화경 개방!"""
+    """[V] 만화경 종막 (8F): 쌍시계 고리 + 수정 거울 분신 만화경 대낫 휘두름 개방!"""
     out = []
     for fi in range(8):
-        bg, fg = new_buf(), new_buf()
+        bg, fg, sm = new_buf(), new_buf(), new_buf()
         if fi == 0:
             out.append(_c12(a, is_back, body_dy=1, squash_y=1, main_key="main_prism", off_key="off_prism"))
         elif fi in (1, 2, 3, 4):
@@ -446,13 +544,26 @@ def c12_V_kaleidoscope(a, is_back):
             draw_clock_gear(bg, 32, 20, r=11 if peak else 8, col=GOLD, hi=SHINE, hand_deg=fi * 40)
             draw_prism_diamond(fg, 14, 30, rx=4, ry=8, core=SHINE, mid=PRSM_L, edge=MIRR_P)
             draw_prism_diamond(fg, 50, 30, rx=4, ry=8, core=SHINE, mid=GOLD_L, edge=PRSM)
-            out.append(_c12(a, is_back, body_dy=-2 if peak else -1, cape_flare=2, tint_rgb=(210, 252, 255), tint_amt=0.36 if peak else 0.22,
-                            main_key="scythe_glow" if peak else "main_prism", main_off=(12, -5 if peak else -6),
-                            off_key="off_prism", off_off=(-11, -6), bg_vfx=bg, fg_vfx=fg,
+            if fi == 2:
+                mk, moff = "scythe_windup_glow", (-2, -9)
+            elif fi == 3:
+                mk, moff = "scythe_mid_glow", (11, -3)
+                g3 = get_weapon_world_geom(a[mk], SCYTHE_ANCHORS[mk], 1, -2, moff, is_back)
+                draw_weapon_smear(sm, g3, tail_ang_deg=-152, width_ratio=0.72, core=SHINE, mid=PRSM_W, tail=GOLD_L, outer=MIRR_P, extra_reach=4.0)
+            elif fi == 4:
+                mk, moff = "scythe_follow_glow", (10, 2)
+                g4 = get_weapon_world_geom(a[mk], SCYTHE_ANCHORS[mk], 2, -1, moff, is_back)
+                draw_weapon_smear(sm, g4, tail_ang_deg=-130, width_ratio=0.68, core=SHINE, mid=PRSM_L, tail=MIRR_P, outer=PRSM_D, extra_reach=4.0)
+            else:
+                mk, moff = "main_prism", (12, -6)
+            out.append(_c12(a, is_back, body_dx=2 if fi == 4 else (1 if fi == 3 else 0), body_dy=-2 if peak else -1,
+                            cape_flare=2, tint_rgb=(210, 252, 255), tint_amt=0.36 if peak else 0.22,
+                            main_key=mk, main_off=moff, off_key="off_prism", off_off=(-11, -5),
+                            bg_vfx=bg, smear_vfx=sm if fi in (3, 4) else None, fg_vfx=fg,
                             ghost_list=[(-9, -1, (158, 244, 255), 100), (9, -1, (232, 172, 255), 95)]))
         elif fi == 5:
             draw_ground_ring(bg, 32, 47, 17, 5, col=GOLD, hi=PRSM_W)
-            out.append(_c12(a, is_back, main_key="main_prism", bg_vfx=bg))
+            out.append(_c12(a, is_back, main_key="scythe", main_off=(10, -2), bg_vfx=bg))
         else:
             out.append(_c12(a, is_back))
     return out

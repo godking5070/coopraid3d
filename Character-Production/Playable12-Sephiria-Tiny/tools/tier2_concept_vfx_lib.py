@@ -2225,20 +2225,68 @@ def v12_02_prism_beam(_=None) -> list[Image.Image]:
     return _draw_projectile_wrapper(flight, impact)
 
 
+def _draw_sweeping_scythe_arc(
+    buf: np.ndarray, cx: float, cy: float, rx: float, ry: float,
+    start_deg: float, end_deg: float, prog: float, width: float,
+    c_core, c_mid, c_edge, alpha_mul: float = 1.0, draw_tip_blade: bool = True,
+):
+    """True high-speed sweeping crescent scythe reap with leading razor tip & chasing tapered tail!"""
+    if prog <= 0.0 or prog >= 1.0 or alpha_mul <= 0.04:
+        return
+    lead_t = ease_out_cubic(min(1.0, prog * 1.65))
+    tail_t = ease_in_quad(remap(prog, 0.20, 1.0))
+    if lead_t - tail_t <= 0.03:
+        return
+    a0 = lerp(start_deg, end_deg, tail_t)
+    a1 = lerp(start_deg, end_deg, lead_t)
+    fade = clamp01(1.0 - ease_in_quad(remap(prog, 0.58, 1.0)))
+    # Tapered crescent wake: thickest right behind the leading scythe tip!
+    steps = max(36, int(abs(a1 - a0) * 0.8))
+    ratio = ry / max(rx, 1.0)
+    for i in range(steps + 1):
+        s = i / steps  # 0 at trailing tail -> 1 at leading blade tip!
+        ang = math.radians(lerp(a0, a1, s))
+        lw = width * (s ** 0.72) * (1.0 - 0.25 * max(0.0, s - 0.85) / 0.15) * fade
+        if lw < 0.35:
+            put(buf, int(round(cx + rx * math.cos(ang))), int(round(cy + ry * math.sin(ang))), with_alpha(c_edge, alpha_mul * fade))
+            continue
+        for dv in np.linspace(-lw * 0.55, lw * 0.55, max(3, int(lw * 2.2))):
+            px = int(round(cx + (rx + dv) * math.cos(ang)))
+            py = int(round(cy + (ry + dv * ratio) * math.sin(ang)))
+            ad = abs(dv) / max(lw * 0.55, 0.01)
+            col = c_core if (ad < 0.35 and s > 0.38) else (c_mid if ad < 0.72 else c_edge)
+            put(buf, px, py, with_alpha(col, alpha_mul * fade))
+    # Glinting leading crystal scythe blade tip whipping across the front of the arc!
+    if draw_tip_blade and prog < 0.65:
+        la = math.radians(a1)
+        tx = cx + rx * math.cos(la)
+        ty = cy + ry * math.sin(la)
+        # Tangent direction of swing
+        sgn = 1.0 if end_deg >= start_deg else -1.0
+        tang = math.degrees(math.atan2(sgn * ry * math.cos(la), -sgn * rx * math.sin(la)))
+        draw_pixel_shard(buf, tx, ty, tang, 5.2, 2.2, WHITE, c_mid, c_edge, outline_col=INK, alpha_mul=alpha_mul * (1.0 - prog / 0.65))
+        draw_pixel_sparkle(buf, tx, ty, 2, WHITE, c_core, alpha_mul=alpha_mul * (1.0 - prog / 0.65))
+
+
 def v12_03_phantom_scythe_x(_=None) -> list[Image.Image]:
-    """2 환영 대낫·유리꽃 절단 (24F): Sleek cyan-silver crescent crystal scythe arcs intersecting in a razor cut!"""
+    """2 환영 대낫·유리꽃 절단 (24F): Fast twin sequential reaping scythe sweeps carving a razor X-cut!"""
     frames = []
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
-        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.56, 1.0)))
-        env = math.sin(min(1.0, u * 1.5) * math.pi)
-        rx = lerp(9.0, 30.0, ease_out_cubic(min(1.0, u * 1.8)))
-        draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.5, [WHITE, CM_L, GOLD], phase=u * 3.0, gaps=6, alpha_mul=alpha * 0.85)
-        if env > 0.08:
-            _draw_arc_slash(b, CX96, CY_GROUND - 16, 25 * env + 5, 16 * env + 3, -155, -15, 3.8 * env, WHITE, CM_L, CM_M, alpha_mul=alpha)
-            _draw_arc_slash(b, CX96, CY_GROUND - 16, 23 * env + 4, 15 * env + 3, 15, 165, 3.2 * env, WHITE, CM_P, CM_D, alpha_mul=alpha)
-        _draw_diagonal_x_cut(b, CX96, CY_GROUND - 16, lerp(10.0, 26.0, ease_out_cubic(u)), 2.6 * max(0.3, env), WHITE, CM_L, GOLD, alpha_mul=alpha)
+        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.62, 1.0)))
+        rx = lerp(9.0, 31.0, ease_out_cubic(min(1.0, u * 1.8)))
+        draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.5, [WHITE, CM_L, GOLD], phase=u * 3.2, gaps=6, alpha_mul=alpha * 0.85)
+        # Sweep 1 (u=0.0..0.72): Overhead-left -> lower-right wide reaping swing!
+        if u < 0.74:
+            _draw_sweeping_scythe_arc(b, CX96, CY_GROUND - 16, 28.0, 19.0, -185.0, 20.0, remap(u, 0.0, 0.74), 4.6, WHITE, CM_L, CM_M, alpha_mul=alpha)
+        # Sweep 2 (u=0.20..0.98): Reverse overhead-right -> lower-left cross reap!
+        if u > 0.18:
+            _draw_sweeping_scythe_arc(b, CX96, CY_GROUND - 14, 26.0, 17.0, 5.0, -195.0, remap(u, 0.18, 0.98), 4.0, WHITE, CM_P, CM_D, alpha_mul=alpha)
+        # Crisp crystal X-spark at intersection peak
+        if 0.18 < u < 0.72:
+            xa = math.sin(remap(u, 0.18, 0.72) * math.pi)
+            _draw_diagonal_x_cut(b, CX96, CY_GROUND - 16, 18.0 * xa + 4, 2.2 * xa, WHITE, CM_L, GOLD, alpha_mul=alpha * xa)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
@@ -2302,20 +2350,27 @@ def v12_06_mirror_shield(_=None) -> list[Image.Image]:
 
 
 def v12_07_reaper_behead(_=None) -> list[Image.Image]:
-    """R1 거울 재연 · R2 사신 참수 (24F): Colossal crescent crystal reaper scythe sweep + causality golden ring!"""
+    """R1 거울 재연 · R2 사신 참수 (24F): Colossal 230-deg reaping crystal scythe sweep + shattering mirror shards!"""
     frames = []
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
-        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.58, 1.0)))
-        env = math.sin(min(1.0, u * 1.45) * math.pi)
-        rx = lerp(10.0, 35.0, ease_out_cubic(min(1.0, u * 1.8)))
-        draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.6, [WHITE, GOLD, CM_L], phase=u * 3.0, alpha_mul=alpha * 0.88)
-        # Colossal crescent reaper scythe sweep
-        if env > 0.08:
-            _draw_arc_slash(b, CX96, CY_GROUND - 20, 32 * env + 5, 22 * env + 4, -175 + u * 35, 10 + u * 35, 5.2 * env, WHITE, CM_L, CM_M, alpha_mul=alpha)
-            _draw_arc_slash(b, CX96, CY_GROUND - 20, 24 * env + 3, 17 * env + 2, -160 + u * 35, 0 + u * 35, 2.4 * env, WHITE, LEMON, CM_P, alpha_mul=alpha)
-        _draw_diagonal_x_cut(b, CX96, CY_GROUND - 18, lerp(10.0, 28.0, ease_out_cubic(u)), 2.8 * max(0.3, env), WHITE, CM_L, CM_P, alpha_mul=alpha)
+        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.62, 1.0)))
+        rx = lerp(10.0, 36.0, ease_out_cubic(min(1.0, u * 1.8)))
+        draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.6, [WHITE, GOLD, CM_L], phase=u * 3.2, alpha_mul=alpha * 0.88)
+        # Colossal horizontal-diagonal 230-deg reaping decapitation sweep!
+        _draw_sweeping_scythe_arc(b, CX96, CY_GROUND - 20, 34.0, 22.0, -195.0, 35.0, u, 6.2, WHITE, CM_L, CM_M, alpha_mul=alpha, draw_tip_blade=True)
+        # Secondary golden-lavender inner refraction wake chasing closely behind!
+        if u > 0.06:
+            _draw_sweeping_scythe_arc(b, CX96, CY_GROUND - 20, 25.0, 16.0, -185.0, 25.0, remap(u, 0.06, 0.96), 3.0, WHITE, LEMON, CM_P, alpha_mul=alpha * 0.9, draw_tip_blade=False)
+        # Scattering prism mirror shards kicked off along the reaping arc!
+        for k in range(5):
+            su = remap(u, 0.14 + k * 0.04, 1.0)
+            if su > 0.0:
+                a = math.radians(-145.0 + k * 42.0)
+                dist = lerp(16.0, 35.0, ease_out_quad(su))
+                draw_pixel_shard(b, CX96 + math.cos(a) * dist, CY_GROUND - 20 + math.sin(a) * dist * 0.65,
+                                 k * 55 + su * 240, 3.2, 1.6, WHITE, CM_L if k % 2 == 0 else CM_P, GOLD, outline_col=INK, alpha_mul=alpha * (1.0 - su * 0.7))
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
