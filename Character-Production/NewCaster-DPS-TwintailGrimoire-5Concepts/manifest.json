@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-12-10 00:32:09",
+  "project": "ASTELLA",
+  "concept": "DPS Twintail Grimoire Caster (5 Proposals)",
+  "styleReferences": [
+    "Character-Production/ConceptArt-Archive/assets/official-12/07_dual_blade.png",
+    "Character-Production/ConceptArt-Archive/assets/official-12/10_machinist.png",
+    "Character-Production/ConceptArt-Archive/assets/official-12/12_causality_mage.png"
+  ],
+  "contactSheet": "Preview-DPS-TwintailGrimoire-5Concepts-Sheet.jpg",
+  "proposals": [
+    {
+      "num": "D1",
+      "id": "D1_inferno_pyromancer",
+      "titleKo": "홍염 폭격 마도사",
+      "titleEn": "Inferno Pyromancer",
+      "tag": "화염 누커 · 스칼렛→앰버 하이 양갈래",
+      "hair": "역동적으로 휘날리는 크림슨 스칼렛→앰버 오렌지 하이 롱 양갈래 + 불꽃 날개 리본",
+      "palette": "차콜 블랙 · 스칼렛 레드 · 앰버 골드",
+      "grimoire": "검붉은 금장 화염 마도서 위로 타오르는 화염구와 회전 화염 마법진을 조준",
+      "summary": "정통 화염 폭딜러. 날렵한 스칼렛 스왈로우테일 전투 코트와 자신감 넘치는 전투 미소로 압도적인 화력 이미지를 전달.",
+      "file": "D1_inferno_pyromancer.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1727804,
+      "sha256": "d61e8aed4dffe64af4683047efaf2a2cc40483f6260b7c1bbcd3dcbb6f727b0f"
+    },
+    {
+      "num": "D2",
+      "id": "D2_tempest_lightning_arcanist",
+      "titleKo": "창뢰 전격 마도사",
+      "titleEn": "Tempest Lightning Arcanist",
+      "tag": "뇌전 폭딜 · 플래티넘→시안·골드 양갈래",
+      "hair": "날렵한 플래티넘 화이트→일렉트릭 시안·골드 팁 하이 양갈래 + 번개 날개 헤어핀",
+      "palette": "다크 네이비 · 차콜 블랙 · 일렉트릭 골드 & 시안",
+      "grimoire": "왼손 위에 번개를 뿜으며 떠 있는 뇌전 마도서 + 오른손에 소환한 황금·시안 번개 창",
+      "summary": "고서와 번개 창을 동시에 다루는 전격 딜러. 다크 네이비 전투 코트와 역동적인 투창 스탠스로 고속 연쇄 폭딜 이미지 구축.",
+      "file": "D2_tempest_lightning_arcanist.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1882277,
+      "sha256": "1b8ebe113061d4e39a472e4fbf1828e353d4b2675eb4f1dd9ef318a32fd12375"
+    },
+    {
+      "num": "D3",
+      "id": "D3_glacial_frostblade_mage",
+      "titleKo": "영하 빙검 마도사",
+      "titleEn": "Glacial Frostblade Mage",
+      "tag": "빙결 소환 딜러 · 아이스 블루 롱 양갈래",
+      "hair": "차가운 아이스 실버 블루→사파이어 롱 양갈래 + 눈꽃 수정 핀 & 네이비 리본",
+      "palette": "미드나잇 네이비 · 프로스트 화이트 · 아이스 시안 · 골드",
+      "grimoire": "은빛·남색 빙결 고서를 펼치고 오른손 지휘로 빙결 수정 검 3자루를 전방 조준",
+      "summary": "쿨하고 도도한 카리스마의 빙결 딜러. 공중에 떠서 적을 겨누는 얼음 검 3자루 실루엣이 인게임 스킬 연출로 확장하기 매우 좋음.",
+      "file": "D3_glacial_frostblade_mage.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1768349,
+      "sha256": "7af8ecd9fbfa0d7f625e378dfee6e5d1b08e1f3fa54920d7c6cffd3881968b6a"
+    },
+    {
+      "num": "D4",
+      "id": "D4_abyssal_hex_warlock",
+      "titleKo": "심연 저주 마도사",
+      "titleEn": "Abyssal Hex Warlock",
+      "tag": "흑마법 딜러 · 칠흑→네온 바이올렛 양갈래",
+      "hair": "칠흑 옵시디언 블랙→네온 바이올렛·마젠타 롱 양갈래 + 고딕 날개 리본 & 보석",
+      "palette": "옵시디언 블랙 · 로열 퍼플 · 마젠타 · 골드",
+      "grimoire": "금사슬과 빛나는 눈 문양의 심연 고서 + 보라 흑염 공허 구체 & 각진 저주 마법진",
+      "summary": "짓궂고 대담한 흑마도사 딜러. 고딕 배틀 코르셋·작은 박쥐 날개·금사슬 디테일로 07 쌍검 암살자와 뛰어난 다크 시너지를 냄.",
+      "file": "D4_abyssal_hex_warlock.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1827504,
+      "sha256": "d4fe364094057d471dc49f8d21090e40c5031dcf07ba591ac6197551d1e3300f"
+    },
+    {
+      "num": "D5",
+      "id": "D5_astral_judgement_blaster",
+      "titleKo": "성광 심판 포격사",
+      "titleEn": "Astral Judgement Blaster",
+      "tag": "성광 포격 딜러 · 로즈 골드 하이 양갈래",
+      "hair": "볼륨감 있는 로즈 골드 코랄 핑크→금빛 팁 하이 양갈래 + 버건디·골드 날개 리본",
+      "palette": "크림 화이트 · 차콜 블랙 · 버건디 · 로열 골드",
+      "grimoire": "버건디·금장 성광 포격 고서를 들고 정면으로 다중 황금 심판 캐논 마법진을 조준",
+      "summary": "호탕하고 에너지 넘치는 성광 레이저 포격 딜러. 전투 지휘관형 크롭 재킷·금장 견장·정면 발사 포즈로 시원한 타격감 강조.",
+      "file": "D5_astral_judgement_blaster.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1816120,
+      "sha256": "b143d87b63abee623097a53afb17e2bd751b9ad78a793f2bd56ad21d0932b9f6"
+    }
+  ]
+}
