@@ -2323,39 +2323,114 @@ def v12_04_crystal_shatter(_=None) -> list[Image.Image]:
     return frames
 
 
+def _draw_iso_mirror_cube(
+    buf: np.ndarray, cx: float, cy: float, r: float,
+    c_rim_hi, c_rim, c_top, c_left, c_right, alpha_mul: float = 1.0,
+    show_back_edges: bool = True,
+):
+    """True 3D Isometric Regular Cube (정육면체) Translucent Mirror Barrier for 12_causality_mage!"""
+    if r < 4.0 or alpha_mul <= 0.04:
+        return
+    dx = r * 0.8660254
+    dy = r * 0.5
+    p_top = (cx, cy - r)
+    p_tr  = (cx + dx, cy - dy)
+    p_br  = (cx + dx, cy + dy)
+    p_bot = (cx, cy + r)
+    p_bl  = (cx - dx, cy + dy)
+    p_tl  = (cx - dx, cy - dy)
+    p_mid = (cx, cy)
+
+    # 1. Translucent 3 isometric faces (clean Tier-2 transparency so character inside stays clear!)
+    _draw_poly_fill(buf, [p_top, p_tr, p_mid, p_tl], with_alpha(c_top, alpha_mul))
+    _draw_poly_fill(buf, [p_tl, p_mid, p_bot, p_bl], with_alpha(c_left, alpha_mul))
+    _draw_poly_fill(buf, [p_mid, p_tr, p_br, p_bot], with_alpha(c_right, alpha_mul))
+
+    # 2. Subtle back-interior cube wireframe edges (hollow 3D crystal cube depth!)
+    if show_back_edges:
+        p_back = (cx, cy)  # Isometric back vertex projects cleanly near center; offset slightly up for clear depth
+        p_b_in = (cx, cy - r * 0.08)
+        for p_dst in (p_top, p_bl, p_br):
+            steps = max(8, int(r * 0.6))
+            for k in range(0, steps, 2):
+                t = k / max(steps, 1)
+                put(buf, int(round(lerp(p_b_in[0], p_dst[0], t))), int(round(lerp(p_b_in[1], p_dst[1], t))), with_alpha(CM_L, alpha_mul * 0.36))
+
+    # 3. Crisp specular glass reflection diagonal streaks across top & left faces
+    _line_px(buf, cx - dx * 0.42, cy - r * 0.56, cx + dx * 0.22, cy - r * 0.24, with_alpha(WHITE, alpha_mul * 0.68), 1)
+    _line_px(buf, cx - dx * 0.68, cy - dy * 0.15, cx - dx * 0.24, cy + dy * 0.62, with_alpha(WHITE, alpha_mul * 0.52), 1)
+
+    # 4. Crisp golden-white outer 6 perimeter cube edges
+    perim = [p_top, p_tr, p_br, p_bot, p_bl, p_tl]
+    for k in range(6):
+        col = c_rim_hi if k in (0, 4, 5) else c_rim
+        _line_px(buf, perim[k][0], perim[k][1], perim[(k + 1) % 6][0], perim[(k + 1) % 6][1], with_alpha(col, alpha_mul), 1)
+
+    # 5. Crisp front Y-ridge edges meeting at front center vertex (defines the 3D cube unmistakably!)
+    _line_px(buf, p_tl[0], p_tl[1], p_mid[0], p_mid[1], with_alpha(c_rim_hi, alpha_mul * 0.96), 1)
+    _line_px(buf, p_tr[0], p_tr[1], p_mid[0], p_mid[1], with_alpha(c_rim_hi, alpha_mul * 0.96), 1)
+    _line_px(buf, p_bot[0], p_bot[1], p_mid[0], p_mid[1], with_alpha(c_rim, alpha_mul * 0.92), 1)
+    # Corner vertex specular glints
+    for vp in (p_top, p_tl, p_tr, p_mid):
+        put(buf, int(round(vp[0])), int(round(vp[1])), with_alpha(WHITE, alpha_mul))
+
+
 def v12_05_mirror_counter(_=None) -> list[Image.Image]:
-    """4 반사의 거울벽 (24F): Upright 1px-outlined hexagonal mirror pane flashing with golden-cyan counter reflection!"""
+    """4 반사의 거울벽 (24F, ally_feet): 3D Isometric Crystal Mirror Cube (정육면체) enclosing the caster with counter flash!"""
     frames = []
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
-        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.60, 1.0)))
-        r = lerp(10.0, 22.0, ease_out_cubic(min(1.0, u * 2.2)))
-        _draw_hex_mirror_pane(b, CX96, CY_GROUND - 20, r * 0.78, r * 1.15, WHITE, GOLD, (240, 255, 255, 130), (68, 184, 252, 92), alpha_mul=alpha)
-        # Sharp reflection counter-flare
-        env = math.sin(min(1.0, u * 1.7) * math.pi)
+        alpha = clamp01(min(1.0, (fi + 1) / 2.0) * (1.0 - ease_in_quad(remap(u, 0.64, 1.0))))
+        r = lerp(12.0, 26.0, ease_out_cubic(min(1.0, u * 2.4)))
+        cy_cube = 49
+        # Ground reflection seal right under caster's feet
+        draw_ring_px(b, CX96, CY_GROUND, r * 1.08, r * 0.38, 1.5, [WHITE, CM_L, GOLD], phase=u * 3.2, gaps=0, alpha_mul=alpha * 0.85)
+        draw_ring_px(b, CX96, CY_GROUND, r * 0.68, r * 0.25, 1.1, [WHITE, CM_P], phase=-u * 4.0, gaps=4, alpha_mul=alpha * 0.75)
+        # 3D Isometric Regular Cube Mirror Wall enclosing the caster!
+        _draw_iso_mirror_cube(
+            b, CX96, cy_cube, r,
+            c_rim_hi=WHITE, c_rim=GOLD,
+            c_top=(230, 254, 255, 112),
+            c_left=(116, 224, 255, 86),
+            c_right=(172, 144, 248, 92),
+            alpha_mul=alpha, show_back_edges=True,
+        )
+        # Sharp counter-reflection star flare bursting from the front cube vertex!
+        env = math.sin(min(1.0, u * 1.75) * math.pi)
         if env > 0.08:
             for ang in (0, 90, 180, 270):
-                draw_tapered_flare(b, CX96, CY_GROUND - 20, ang, 24 * env + 4, 2.8 * env, [WHITE, CM_L, GOLD], alpha_mul=alpha)
-        draw_ring_px(b, CX96, CY_GROUND, lerp(8.0, 26.0, ease_out_cubic(u)), lerp(3.5, 10.5, ease_out_cubic(u)), 1.4, [WHITE, CM_L, GOLD], alpha_mul=alpha * 0.80)
+                draw_tapered_flare(b, CX96, cy_cube, ang, 23 * env + 4, 2.6 * env, [WHITE, CM_L, GOLD], alpha_mul=alpha)
+            draw_pixel_sparkle(b, CX96, cy_cube, 3, WHITE, LEMON, alpha_mul=alpha)
+        # 4 tiny reflecting prism glints at cube corners
+        for k in range(4):
+            a = u * 3.0 + k * math.pi * 0.5
+            draw_pixel_sparkle(b, CX96 + math.cos(a) * (r * 0.92), cy_cube + math.sin(a) * (r * 0.52), 1, WHITE, CM_L if k % 2 == 0 else CM_P, alpha_mul=alpha)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
 
 def v12_06_mirror_shield(_=None) -> list[Image.Image]:
-    """3 반사 보호 · 4 방패 투영 (24F, ally_feet): Translucent faceted hexagonal prism mirror shield dome!"""
+    """3 반사 보호 · 4 방패 투영 (24F, ally_feet): Translucent 3D Isometric Prism Mirror Cube shield + orbiting shards!"""
     frames = []
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
         alpha = clamp01(min(1.0, (fi + 1) / 2.5) * (1.0 - ease_in_quad(remap(u, 0.68, 1.0))))
         r_grow = ease_out_cubic(min(1.0, u * 2.0))
-        rx, ry = lerp(11.0, 25.0, r_grow), lerp(13.0, 27.0, r_grow)
-        draw_ring_px(b, CX96, CY_GROUND, rx * 1.05, rx * 0.38, 1.4, [WHITE, CM_L, GOLD], phase=u * 2.4, gaps=6, alpha_mul=alpha * 0.85)
-        _draw_hex_mirror_pane(b, CX96, 48, rx, ry, WHITE, GOLD, (156, 244, 255, 76), (68, 184, 252, 54), alpha_mul=alpha, rot_deg=u * 20)
+        r = lerp(11.0, 25.0, r_grow)
+        draw_ring_px(b, CX96, CY_GROUND, r * 1.06, r * 0.38, 1.4, [WHITE, CM_L, GOLD], phase=u * 2.4, gaps=6, alpha_mul=alpha * 0.85)
+        _draw_iso_mirror_cube(
+            b, CX96, 48, r,
+            c_rim_hi=WHITE, c_rim=GOLD,
+            c_top=(216, 252, 255, 86),
+            c_left=(116, 224, 255, 64),
+            c_right=(188, 152, 252, 68),
+            alpha_mul=alpha, show_back_edges=True,
+        )
         for k in range(3):
             a = u * math.pi * 2.0 + k * 2.094
-            draw_pixel_shard(b, CX96 + math.cos(a) * (rx + 4), 48 + math.sin(a) * 10, math.degrees(a), 3.4, 2.0, WHITE, CM_L, CM_P, outline_col=INK, alpha_mul=alpha)
+            draw_pixel_shard(b, CX96 + math.cos(a) * (r + 4), 48 + math.sin(a) * 10, math.degrees(a), 3.4, 2.0, WHITE, CM_L, CM_P, outline_col=INK, alpha_mul=alpha)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
@@ -2528,11 +2603,11 @@ CAUSALITY_VFX_SPECS = [
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "pixelArt": True,
      "desc": "육각 거울 결정이 산산이 깨지며 8조각 수정 파편이 튀는 무력화 폭발 (96px 24fps)", "fn": v12_04_crystal_shatter},
     {"slug": "vfx_05_mirror_counter", "ko": "반사의 거울벽", "en": "Reflective Mirror Wall", "skills": "4 반사의 거울벽",
-     "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "pixelArt": True,
-     "desc": "정면 공격을 되받아치는 육각 프리즘 거울벽 반사 카운터 섬광 (96px 24fps)", "fn": v12_05_mirror_counter},
+     "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "ally_feet", "persist": False, "pixelArt": True,
+     "desc": "시전자 본인을 감싸며 정면 공격을 되받아치는 3D 정육면체 프리즘 거울벽 카운터 (96px 24fps)", "fn": v12_05_mirror_counter},
     {"slug": "vfx_06_mirror_shield", "ko": "반사·방패 투영막", "en": "Mirror Shield Projection", "skills": "3 반사 보호 · 4 방패 투영",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "ally_feet", "persist": False, "pixelArt": True,
-     "desc": "아군 발밑 위로 투영되는 황금 테두리 육각 프리즘 수정 거울 보호막 (96px 24fps)", "fn": v12_06_mirror_shield},
+     "desc": "아군 발밑 위로 투영되는 황금 테두리 3D 정육면체 프리즘 거울 보호막 (96px 24fps)", "fn": v12_06_mirror_shield},
     {"slug": "vfx_07_reaper_behead", "ko": "거울 재연·사신 참수", "en": "Reaper Mirror Behead", "skills": "R1 거울의 재연 · R2 사신 투영",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "pixelArt": True,
      "desc": "거대한 청백 수정 사신 대낫이 대상 최단점을 참수하는 기원 폭발 (96px 24fps)", "fn": v12_07_reaper_behead},

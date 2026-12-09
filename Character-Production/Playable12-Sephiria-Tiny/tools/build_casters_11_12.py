@@ -708,7 +708,7 @@ def build_12_causality_mage():
     v_b = {"slug": "vfx_02_prism_beam", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_x = {"slug": "vfx_03_phantom_scythe_x", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_sh = {"slug": "vfx_04_crystal_shatter", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
-    v_c = {"slug": "vfx_05_mirror_counter", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
+    v_c = {"slug": "vfx_05_mirror_counter", "anchor": "ally_feet", "triggerFrame": 1, "layer": "over"}
     v_w = {"slug": "vfx_06_mirror_shield", "anchor": "ally_feet", "triggerFrame": 2, "layer": "over"}
     v_r = {"slug": "vfx_07_reaper_behead", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_m = {"slug": "vfx_08_prism_mirror_node", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
@@ -741,17 +741,17 @@ def build_12_causality_mage():
          "ko": "결정 파쇄", "en": "Crystal Shatter", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상 최단점의 수정 결정을 폭발 파쇄합니다.",
          "fn": lambda a, b: c12_prism_cast(a, b, GOLD, PRSM_W, "main_gold"), "vfx": v_sh},
         {"slug": "09_key3_reflect_ward", "key": "3", "sub": "3 교체 (아군보호)", "category": "3번 보조 기술 (3선택)", "skillId": "job.mirror-phantom.nine.a2",
-         "ko": "반사 보호", "en": "Reflective Ward", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "지정 동료에게 프리즘 반사 보호막 부여.",
-         "fn": lambda a, b: c12_prism_cast(a, b, PRSM, PRSM_W, "main_prism", dome=True), "vfx": v_w},
+         "ko": "반사 보호", "en": "Reflective Ward", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "지정 동료 발밑에 3D 정육면체 프리즘 반사 보호막 부여.",
+         "fn": lambda a, b: c12_prism_cast(a, b, PRSM, PRSM_W, "main_prism", dome=False), "vfx": v_w},
         {"slug": "10_key4_mirror_wall", "key": "4", "sub": "4 카운터", "category": "4번 역할 선택 (3선택)", "skillId": "job.mirror-phantom.nine.c0",
-         "ko": "반사의 거울벽", "en": "Mirror Wall Counter", "fps": 13.0, "hitFrame": 2, "peakFrame": 2, "desc": "신호 중 정면 적중 마법 거울 카운터 (15m).",
-         "fn": lambda a, b: c12_prism_cast(a, b, PRSM, SHINE, "main_prism", dome=True), "vfx": v_c},
+         "ko": "반사의 거울벽", "en": "Mirror Wall Counter", "fps": 13.0, "hitFrame": 2, "peakFrame": 2, "desc": "신호 중 시전자 본인을 감싸는 3D 정육면체 거울벽 카운터 (15m 반사).",
+         "fn": lambda a, b: c12_prism_cast(a, b, PRSM, SHINE, "main_prism", dome=False), "vfx": v_c},
         {"slug": "11_key4_crystal_crush", "key": "4", "sub": "4 교체 (무력화)", "category": "4번 역할 선택 (3선택)", "skillId": "job.mirror-phantom.nine.c1",
          "ko": "결정 붕쇄", "en": "Crystal Crush", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "고무력화 수정 붕쇄 (카운터 대체 아님).",
          "fn": lambda a, b: c12_scythe_slash(a, b, heavy=True), "vfx": v_sh},
         {"slug": "12_key4_shield_project", "key": "4", "sub": "4 교체 (보호)", "category": "4번 역할 선택 (3선택)", "skillId": "job.mirror-phantom.nine.c2",
-         "ko": "방패 투영", "en": "Shield Projection", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "자신·지정 동료에게 거울 방패 투영 보호막.",
-         "fn": lambda a, b: c12_prism_cast(a, b, GOLD, PRSM_W, "main_gold", dome=True), "vfx": v_w},
+         "ko": "방패 투영", "en": "Shield Projection", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "자신·지정 동료 발밑에 3D 정육면체 거울 방패 투영 보호막.",
+         "fn": lambda a, b: c12_prism_cast(a, b, GOLD, PRSM_W, "main_gold", dome=False), "vfx": v_w},
         {"slug": "13_keyQ_glass_veil", "key": "Q", "sub": "개인 방어", "category": "방어 · 이동", "skillId": "job.mirror-phantom.nine.q",
          "ko": "유리 장막", "en": "Glass Veil", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "개인 피해 감소 프리즘 유리 장막 (시전 중 발동 가능).",
          "fn": lambda a, b: c12_prism_cast(a, b, PRSM, PRSM_W, "main_prism", dome=True), "vfx": None},
