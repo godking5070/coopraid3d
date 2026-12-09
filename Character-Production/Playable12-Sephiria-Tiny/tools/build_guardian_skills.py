@@ -2329,8 +2329,18 @@ SKILLS = [
 
 def to_data_uri(im: Image.Image) -> str:
     bio = io.BytesIO()
-    im.save(bio, format="PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(bio.getvalue()).decode("ascii")
+    im.save(bio, format="WEBP", lossless=True, quality=80, method=4)
+    return "data:image/webp;base64," + base64.b64encode(bio.getvalue()).decode("ascii")
+
+
+def pack_2row_sheet(fr_frames: list[Image.Image], br_frames: list[Image.Image]) -> Image.Image:
+    n = len(fr_frames)
+    sh = Image.new("RGBA", (CANVAS * n, CANVAS * 2), (0, 0, 0, 0))
+    for i, im in enumerate(fr_frames):
+        sh.alpha_composite(im, (i * CANVAS, 0))
+    for i, im in enumerate(br_frames):
+        sh.alpha_composite(im, (i * CANVAS, CANVAS))
+    return sh
 
 
 def save_skill_gif(frames: list[Image.Image], out_path: Path, fps: float, scale: int = 3):
@@ -2506,9 +2516,6 @@ def build_interactive_viewer(
     """Build interactive 9-Key Combat Sandbox with exact Target-Hitbox Closest-Point VFX Spawning!"""
     payload = []
     for item in built:
-        frames_uri = {}
-        for dk, _, _ in DIRS:
-            frames_uri[dk] = [to_data_uri(im) for im in item["_frames"][dk]]
         payload.append({
             "slug": item["slug"], "key": item["key"], "sub": item["sub"],
             "category": item["category"], "skillId": item["skillId"],
@@ -2516,7 +2523,7 @@ def build_interactive_viewer(
             "fps": item["fps"], "frameCount": item["frameCount"],
             "hitFrame": item["hitFrame"], "peakFrame": item["peakFrame"],
             "vfx": item.get("vfx"),
-            "frames": frames_uri,
+            "sheet": to_data_uri(pack_2row_sheet(item["_frames"]["front_right"], item["_frames"]["back_right"])),
         })
     vfx_payload = []
     for v in built_vfx:
@@ -2529,16 +2536,11 @@ def build_interactive_viewer(
             "desc": v["desc"],
             "sheet": to_data_uri(v["_sheet"]),
         })
-    idle_uri = {
-        "front_right": [to_data_uri(im) for im in idle_fr],
-        "front_left":  [to_data_uri(im) for im in idle_fl],
-        "back_left":   [to_data_uri(im) for im in idle_bl],
-        "back_right":  [to_data_uri(im) for im in idle_br],
-    }
+    idle_sheet_uri = to_data_uri(pack_2row_sheet(idle_fr, idle_br))
 
     skills_json = json.dumps(payload, ensure_ascii=False)
     vfx_json = json.dumps(vfx_payload, ensure_ascii=False)
-    idle_json = json.dumps(idle_uri, ensure_ascii=False)
+    idle_json = json.dumps(idle_sheet_uri, ensure_ascii=False)
     dirs_json = json.dumps([{"key": dk, "ko": dko, "short": ds} for dk, dko, ds in DIRS], ensure_ascii=False)
 
     html = f"""<!DOCTYPE html>
@@ -2736,24 +2738,34 @@ def build_interactive_viewer(
 <script>
 const SKILLS = {skills_json};
 const VFXS = {vfx_json};
-const IDLE = {idle_json};
+const IDLE_SHEET = {idle_json};
 const DIRS = {dirs_json};
 const BY_SLUG = Object.fromEntries(SKILLS.map(s => [s.slug, s]));
 const VFX_BY_SLUG = Object.fromEntries(VFXS.map(v => [v.slug, v]));
 
-// Preload Image objects
-const cache = {{ idle: {{}}, skills: {{}}, vfx: {{}}, vfxFlip: {{}} }};
-for (const d of DIRS) {{
-  cache.idle[d.key] = IDLE[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
-}}
+// Preload Image objects (lossless 2-row FR+BR sprite sheets + Canvas mirror flip)
+const cache = {{ idle: new Image(), skills: {{}}, vfx: {{}} }};
+cache.idle.src = IDLE_SHEET;
 for (const s of SKILLS) {{
-  cache.skills[s.slug] = {{}};
-  for (const d of DIRS) {{
-    cache.skills[s.slug][d.key] = s.frames[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
-  }}
+  const im = new Image(); im.src = s.sheet; cache.skills[s.slug] = im;
 }}
 for (const v of VFXS) {{
   const s1 = new Image(); s1.src = v.sheet; cache.vfx[v.slug] = s1;
+}}
+function drawCharFrame(tctx, sh, dirKey, fi, dx, dy, size) {{
+  if (!sh || !sh.complete || !sh.naturalWidth) return;
+  const row = dirKey.startsWith("back") ? 1 : 0;
+  const flip = dirKey.endsWith("left");
+  tctx.save();
+  tctx.imageSmoothingEnabled = false;
+  if (flip) {{
+    tctx.translate(dx + size, dy);
+    tctx.scale(-1, 1);
+    tctx.drawImage(sh, fi * 64, row * 64, 64, 64, 0, 0, size, size);
+  }} else {{
+    tctx.drawImage(sh, fi * 64, row * 64, 64, 64, dx, dy, size, size);
+  }}
+  tctx.restore();
 }}
 
 // Sandbox state
@@ -2952,40 +2964,51 @@ for (const s of SKILLS) {{
     </div>
     <div class="cdesc">${{s.desc}}</div>
     <div class="card-body">
-      <div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
+      <div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;image-rendering:pixelated;"></canvas><span class="fbadge">F0</span></div>
       <div class="strip-col">
         <div class="strip"></div>
         <div class="row"><button class="trybtn">▶ 샌드박스에서 시전</button></div>
       </div>
     </div>`;
-  const mainImg = card.querySelector(".prev-box img");
+  const mainCtx = card.querySelector(".prev-box canvas").getContext("2d");
   const fbadge = card.querySelector(".fbadge");
   const prevBox = card.querySelector(".prev-box");
   const strip = card.querySelector(".strip");
-  const st = {{ s, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
+  const st = {{ s, fi: 0, acc: 0, mainCtx, fbadge, prevBox, thumbs: [] }};
   for (let i = 0; i < s.frameCount; i++) {{
     const th = document.createElement("div");
     th.className = "thumb";
     th.style.background = cardBg;
-    const ti = document.createElement("img");
-    ti.src = s.frames[cardDir][i];
-    th.appendChild(ti);
+    const tcv = document.createElement("canvas");
+    tcv.width = 44; tcv.height = 44; tcv.style.cssText = "width:44px;height:44px;image-rendering:pixelated;";
+    th.appendChild(tcv);
     th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderCard(st); }};
     strip.appendChild(th);
-    st.thumbs.push({{ el: th, img: ti }});
+    st.thumbs.push({{ el: th, ctx: tcv.getContext("2d"), fi: i }});
   }}
   card.querySelector(".trybtn").onclick = () => {{ triggerSkill(s.slug); window.scrollTo({{ top: 0, behavior: "smooth" }}); }};
   grid.appendChild(card);
   cardStates.push(st);
-  renderCard(st);
+  const shImg = cache.skills[s.slug];
+  const onLoad = () => {{ renderCardThumbs(st); renderCard(st); }};
+  shImg.addEventListener("load", onLoad);
+  onLoad();
+}}
+
+function renderCardThumbs(st) {{
+  const sh = cache.skills[st.s.slug];
+  for (const t of st.thumbs) {{
+    t.ctx.clearRect(0, 0, 44, 44);
+    drawCharFrame(t.ctx, sh, cardDir, t.fi, 0, 0, 44);
+  }}
 }}
 
 function renderCard(st) {{
-  st.mainImg.src = st.s.frames[cardDir][st.fi];
+  st.mainCtx.clearRect(0, 0, 128, 128);
+  drawCharFrame(st.mainCtx, cache.skills[st.s.slug], cardDir, st.fi, 0, 0, 128);
   st.fbadge.textContent = `F${{st.fi}}${{st.fi === st.s.peakFrame ? " ★" : ""}}`;
   st.thumbs.forEach((t, idx) => {{
     t.el.classList.toggle("cur", idx === st.fi);
-    t.img.src = st.s.frames[cardDir][idx];
   }});
 }}
 
@@ -3078,10 +3101,8 @@ function drawArena() {{
   const drawPaladin = () => {{
     ctx.fillStyle = "rgba(10,14,24,0.52)";
     ctx.beginPath(); ctx.ellipse(PALADIN_X, PALADIN_Y, 21, 7, 0, 0, Math.PI * 2); ctx.fill();
-    const im = activeSkill ? cache.skills[activeSkill.slug][sbDir][activeFrame] : cache.idle[sbDir][idleFrame];
-    if (im && im.complete) {{
-      ctx.drawImage(im, PALADIN_X - 96, PALADIN_Y - 141, 192, 192);
-    }}
+    const sh = activeSkill ? cache.skills[activeSkill.slug] : cache.idle;
+    drawCharFrame(ctx, sh, sbDir, activeSkill ? activeFrame : idleFrame, PALADIN_X - 96, PALADIN_Y - 141, 192);
   }};
 
   if (targetY < PALADIN_Y) {{ drawTarget(); drawPaladin(); }}
@@ -3145,7 +3166,7 @@ function tick(ts) {{
       }} else {{
         v.x = v.sx + (v.tx - v.sx) * v.progress;
         v.y = v.sy + (v.ty - v.sy) * v.progress;
-        v.fi = Math.floor(v.progress * impStart * 1.5) % impStart;
+        v.fi = Math.min(impStart - 1, Math.floor(v.progress * impStart));
       }}
     }} else {{
       v.acc += dt * speed;
@@ -3247,7 +3268,7 @@ document.getElementById("btnPlayAll").onclick = function() {{
 document.querySelectorAll(".cdbtn").forEach(btn => btn.onclick = () => {{
   cardDir = btn.dataset.d;
   document.querySelectorAll(".cdbtn").forEach(b => b.classList.toggle("active", b === btn));
-  cardStates.forEach(renderCard);
+  cardStates.forEach(st => {{ renderCardThumbs(st); renderCard(st); }});
 }});
 document.querySelectorAll(".spbtn").forEach(btn => btn.onclick = () => {{
   speed = parseFloat(btn.dataset.sp);

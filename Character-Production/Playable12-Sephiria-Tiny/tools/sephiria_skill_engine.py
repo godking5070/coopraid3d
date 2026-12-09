@@ -640,8 +640,18 @@ def build_equipped_idle_64(
 
 def to_data_uri(im: Image.Image) -> str:
     bio = io.BytesIO()
-    im.save(bio, format="PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(bio.getvalue()).decode("ascii")
+    im.save(bio, format="WEBP", lossless=True, quality=80, method=4)
+    return "data:image/webp;base64," + base64.b64encode(bio.getvalue()).decode("ascii")
+
+
+def pack_2row_sheet(fr_frames: list[Image.Image], br_frames: list[Image.Image]) -> Image.Image:
+    n = len(fr_frames)
+    sh = Image.new("RGBA", (CANVAS * n, CANVAS * 2), (0, 0, 0, 0))
+    for i, im in enumerate(fr_frames):
+        sh.alpha_composite(im, (i * CANVAS, 0))
+    for i, im in enumerate(br_frames):
+        sh.alpha_composite(im, (i * CANVAS, CANVAS))
+    return sh
 
 
 def save_skill_gif(frames: list[Image.Image], out_path: Path, fps: float, scale: int = 3):
@@ -899,7 +909,7 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
             "skillId": s["skillId"], "ko": s["ko"], "en": s["en"], "desc": s["desc"],
             "fps": s["fps"], "frameCount": s["frameCount"], "hitFrame": s["hitFrame"],
             "peakFrame": s["peakFrame"], "vfx": s.get("vfx"),
-            "frames": {dk: [to_data_uri(im) for im in s["_frames"][dk]] for dk, _, _ in DIRS},
+            "sheet": to_data_uri(pack_2row_sheet(s["_frames"]["front_right"], s["_frames"]["back_right"])),
         }
         for s in built
     ]
@@ -915,7 +925,7 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
         }
         for v in built_vfx
     ]
-    idle_uri = {dk: [to_data_uri(im) for im in idle_64[dk]] for dk, _, _ in DIRS}
+    idle_sheet_uri = to_data_uri(pack_2row_sheet(idle_64["front_right"], idle_64["back_right"]))
 
     # Auto-derive slot mappings cleanly from built skill list!
     by_key = {}
@@ -1116,19 +1126,33 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
 <script>
 const SKILLS = {json.dumps(payload, ensure_ascii=False)};
 const VFXS = {json.dumps(vfx_payload, ensure_ascii=False)};
-const IDLE = {json.dumps(idle_uri, ensure_ascii=False)};
+const IDLE_SHEET = {json.dumps(idle_sheet_uri, ensure_ascii=False)};
 const DIRS = {json.dumps([{"key": dk, "ko": dko, "short": ds} for dk, dko, ds in DIRS], ensure_ascii=False)};
 const BY_SLUG = Object.fromEntries(SKILLS.map(s => [s.slug, s]));
 const VFX_BY_SLUG = Object.fromEntries(VFXS.map(v => [v.slug, v]));
 
-const cache = {{ idle: {{}}, skills: {{}}, vfx: {{}}, vfxFlip: {{}} }};
-for (const d of DIRS) cache.idle[d.key] = IDLE[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
+const cache = {{ idle: new Image(), skills: {{}}, vfx: {{}} }};
+cache.idle.src = IDLE_SHEET;
 for (const s of SKILLS) {{
-  cache.skills[s.slug] = {{}};
-  for (const d of DIRS) cache.skills[s.slug][d.key] = s.frames[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
+  const im = new Image(); im.src = s.sheet; cache.skills[s.slug] = im;
 }}
 for (const v of VFXS) {{
   const s1 = new Image(); s1.src = v.sheet; cache.vfx[v.slug] = s1;
+}}
+function drawCharFrame(tctx, sh, dirKey, fi, dx, dy, size) {{
+  if (!sh || !sh.complete || !sh.naturalWidth) return;
+  const row = dirKey.startsWith("back") ? 1 : 0;
+  const flip = dirKey.endsWith("left");
+  tctx.save();
+  tctx.imageSmoothingEnabled = false;
+  if (flip) {{
+    tctx.translate(dx + size, dy);
+    tctx.scale(-1, 1);
+    tctx.drawImage(sh, fi * 64, row * 64, 64, 64, 0, 0, size, size);
+  }} else {{
+    tctx.drawImage(sh, fi * 64, row * 64, 64, 64, dx, dy, size, size);
+  }}
+  tctx.restore();
 }}
 
 const HERO_X = 165, HERO_Y = 174;
@@ -1169,10 +1193,10 @@ function spawnSkillVfx(skill) {{
     const flip = cp.x < HERO_X;
     liveVfx.push({{
       spec, flip,
-      x: HERO_X + (flip ? -26 : 26), y: HERO_Y - 22,
-      sx: HERO_X + (flip ? -26 : 26), sy: HERO_Y - 22,
+      x: HERO_X + (flip ? -38 : 38), y: HERO_Y - 22,
+      sx: HERO_X + (flip ? -38 : 38), sy: HERO_Y - 22,
       tx: cp.x, ty: cp.y - 18,
-      progress: 0, travelDur: 0.16, hit: false, fi: 0, acc: 0,
+      progress: 0, travelDur: 0.22, hit: false, fi: 0, acc: 0,
     }});
   }} else if (spec.anchor === "ally_feet") {{
     if (spec.persist) {{
@@ -1254,23 +1278,32 @@ for (const s of SKILLS) {{
   const card = document.createElement("div"); card.className = "card";
   const vtag = !s.vfx ? "" : ((VFX_BY_SLUG[s.vfx.slug]?.anchor === "ally_feet" || s.vfx.anchor === "ally_feet") ? `<span class="vbadge" style="background:#1e4a3d;color:#84ecae;border-color:#3a8a6a;">🛡 아군 발밑 VFX</span>` : `<span class="vbadge">🎯 최단점 VFX</span>`);
   card.innerHTML = `<div class="card-hd"><span class="badge">${{s.key}}</span><span class="cname">${{s.ko}}</span>${{vtag}}<span class="csub">${{s.sub}} · ${{s.frameCount}}F</span></div>
-    <div class="cdesc">${{s.desc}}</div><div class="card-body"><div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
+    <div class="cdesc">${{s.desc}}</div><div class="card-body"><div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;image-rendering:pixelated;"></canvas><span class="fbadge">F0</span></div>
     <div class="strip-col"><div class="strip"></div><div class="row"><button class="trybtn">▶ 샌드박스에서 시전</button></div></div></div>`;
-  const mainImg = card.querySelector(".prev-box img"), fbadge = card.querySelector(".fbadge"), prevBox = card.querySelector(".prev-box"), strip = card.querySelector(".strip");
-  const st = {{ s, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
+  const mainCtx = card.querySelector(".prev-box canvas").getContext("2d"), fbadge = card.querySelector(".fbadge"), prevBox = card.querySelector(".prev-box"), strip = card.querySelector(".strip");
+  const st = {{ s, fi: 0, acc: 0, mainCtx, fbadge, prevBox, thumbs: [] }};
   for (let i = 0; i < s.frameCount; i++) {{
     const th = document.createElement("div"); th.className = "thumb"; th.style.background = cardBg;
-    const ti = document.createElement("img"); ti.src = s.frames[cardDir][i]; th.appendChild(ti);
+    const tcv = document.createElement("canvas"); tcv.width = 44; tcv.height = 44; tcv.style.cssText = "width:44px;height:44px;image-rendering:pixelated;";
+    th.appendChild(tcv);
     th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderCard(st); }};
-    strip.appendChild(th); st.thumbs.push({{ el: th, img: ti }});
+    strip.appendChild(th); st.thumbs.push({{ el: th, ctx: tcv.getContext("2d"), fi: i }});
   }}
   card.querySelector(".trybtn").onclick = () => {{ triggerSkill(s.slug); window.scrollTo({{ top: 0, behavior: "smooth" }}); }};
-  grid.appendChild(card); cardStates.push(st); renderCard(st);
+  grid.appendChild(card); cardStates.push(st);
+  const shImg = cache.skills[s.slug];
+  const onLoad = () => {{ renderCardThumbs(st); renderCard(st); }};
+  shImg.addEventListener("load", onLoad); onLoad();
+}}
+function renderCardThumbs(st) {{
+  const sh = cache.skills[st.s.slug];
+  for (const t of st.thumbs) {{ t.ctx.clearRect(0, 0, 44, 44); drawCharFrame(t.ctx, sh, cardDir, t.fi, 0, 0, 44); }}
 }}
 function renderCard(st) {{
-  st.mainImg.src = st.s.frames[cardDir][st.fi];
+  st.mainCtx.clearRect(0, 0, 128, 128);
+  drawCharFrame(st.mainCtx, cache.skills[st.s.slug], cardDir, st.fi, 0, 0, 128);
   st.fbadge.textContent = `F${{st.fi}}${{st.fi === st.s.peakFrame ? " ★" : ""}}`;
-  st.thumbs.forEach((t, idx) => {{ t.el.classList.toggle("cur", idx === st.fi); t.img.src = st.s.frames[cardDir][idx]; }});
+  st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi));
 }}
 
 const cv = document.getElementById("arena"), ctx = cv.getContext("2d");
@@ -1338,8 +1371,8 @@ function drawArena() {{
   const drawHero = () => {{
     ctx.fillStyle = "rgba(10,14,24,0.52)";
     ctx.beginPath(); ctx.ellipse(HERO_X, HERO_Y, 21, 7, 0, 0, Math.PI * 2); ctx.fill();
-    const im = activeSkill ? cache.skills[activeSkill.slug][sbDir][activeFrame] : cache.idle[sbDir][idleFrame];
-    if (im && im.complete) ctx.drawImage(im, HERO_X - 96, HERO_Y - 141, 192, 192);
+    const sh = activeSkill ? cache.skills[activeSkill.slug] : cache.idle;
+    drawCharFrame(ctx, sh, sbDir, activeSkill ? activeFrame : idleFrame, HERO_X - 96, HERO_Y - 141, 192);
   }};
   if (targetY < HERO_Y) {{ drawTarget(); drawHero(); }} else {{ drawHero(); drawTarget(); }}
   for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 288);
@@ -1376,7 +1409,7 @@ function tick(ts) {{
       v.progress += (dt * speed) / v.travelDur;
       const impStart = v.spec.impactStartFrame || 8;
       if (v.progress >= 1.0) {{ v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = impStart; v.acc = 0; dummyShake = 0.24; }}
-      else {{ v.x = v.sx + (v.tx - v.sx) * v.progress; v.y = v.sy + (v.ty - v.sy) * v.progress; v.fi = Math.floor(v.progress * impStart * 1.5) % impStart; }}
+      else {{ v.x = v.sx + (v.tx - v.sx) * v.progress; v.y = v.sy + (v.ty - v.sy) * v.progress; v.fi = Math.min(impStart - 1, Math.floor(v.progress * impStart)); }}
     }} else {{
       v.acc += dt * speed;
       const stepV = 1.0 / v.spec.fps;
@@ -1424,7 +1457,7 @@ document.querySelectorAll(".v4btn").forEach(btn => btn.onclick = () => {{ sel4 =
 document.querySelectorAll(".vfbtn").forEach(btn => btn.onclick = () => {{ selF = btn.dataset.s; document.getElementById("hkF").textContent = BY_SLUG[selF].ko; document.querySelectorAll(".vfbtn").forEach(b => b.classList.toggle("active", b === btn)); pressSlot("F"); }});
 document.querySelectorAll(".vrbtn").forEach(btn => btn.onclick = () => {{ selR = btn.dataset.s; document.getElementById("hkR").textContent = BY_SLUG[selR].ko; document.querySelectorAll(".vrbtn").forEach(b => b.classList.toggle("active", b === btn)); pressSlot("R"); }});
 document.getElementById("btnPlayAll").onclick = function() {{ playAll = !playAll; this.classList.toggle("active", playAll); this.textContent = playAll ? "▶ 전체 재생" : "⏸ 일시정지"; }};
-document.querySelectorAll(".cdbtn").forEach(btn => btn.onclick = () => {{ cardDir = btn.dataset.d; document.querySelectorAll(".cdbtn").forEach(b => b.classList.toggle("active", b === btn)); cardStates.forEach(renderCard); }});
+document.querySelectorAll(".cdbtn").forEach(btn => btn.onclick = () => {{ cardDir = btn.dataset.d; document.querySelectorAll(".cdbtn").forEach(b => b.classList.toggle("active", b === btn)); cardStates.forEach(st => {{ renderCardThumbs(st); renderCard(st); }}); }});
 document.querySelectorAll(".spbtn").forEach(btn => btn.onclick = () => {{ speed = parseFloat(btn.dataset.sp); document.querySelectorAll(".spbtn").forEach(b => b.classList.toggle("active", b === btn)); }});
 document.querySelectorAll(".bgbtn").forEach(btn => btn.onclick = () => {{
   cardBg = btn.dataset.bg;

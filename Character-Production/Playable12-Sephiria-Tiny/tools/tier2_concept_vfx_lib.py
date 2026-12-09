@@ -1858,15 +1858,29 @@ def v09_04_wind_knot(_=None) -> list[Image.Image]:
 
 
 def v09_05_homing_spirit(_=None) -> list[Image.Image]:
-    """3 유도 정령시 3연발 (24F): 3 staggered outlined spirit arrows weaving in flight (F0..F7) + triple wind pop (F8..F23)!"""
+    """3 유도 정령시 3연발 (24F): Compact tiny launch (F0) smoothly growing & fanning out into 3 spirit arrows (F1..F7) + triple wind pop (F8..F23)!"""
     def flight(b, fi, t):
-        for idx, (ox, oy) in enumerate([(-6, -11), (0, 0), (-5, 11)]):
-            wy = CY_MID + oy + int(round(math.sin(t * 2 * math.pi + idx * 2.1) * 2.5))
-            tl = new_buf()
-            draw_tapered_flare(tl, 38 + ox, wy, 180, 13, 1.8, [AR_WW, AR_WL, AR_L], alpha_mul=1.0)
-            tl = add_outline(tl, INK, alpha_thresh=40)
-            _blit_buf(b, tl, 0.80)
-            _draw_outlined_arrow(b, 66 + ox, wy, length=32, style="spirit")
+        grow = ease_out_cubic(min(1.0, fi / 4.5))  # 0.0 at F0 -> 1.0 by F5 (smooth scale-in!)
+        cur_len = int(round(lerp(11.0, 26.0, grow)))
+        spread_y = lerp(3.0, 8.2, grow)
+        spread_x = lerp(2.0, 6.0, grow)
+        # Keep tail forward near launch (F0..F2) so arrows emerge cleanly from bow tip without covering the archer!
+        base_tip = int(round(lerp(56.0, 66.0, grow)))
+        for idx, (sx_m, sy_m) in enumerate([(-1.0, -1.0), (0.0, 0.0), (-0.85, 1.0)]):
+            ox = int(round(sx_m * spread_x))
+            oy = int(round(sy_m * spread_y))
+            weave = int(round(math.sin(t * 2.0 * math.pi + idx * 2.1) * lerp(0.5, 2.0, grow)))
+            wy = CY_MID + oy + weave
+            tip_x = base_tip + ox
+            if cur_len >= 16:
+                tl = new_buf()
+                tl_len = int(round(lerp(5.0, 11.0, grow)))
+                draw_tapered_flare(tl, tip_x - cur_len + 3, wy, 180, tl_len, lerp(1.1, 1.6, grow), [AR_WW, AR_WL, AR_L], alpha_mul=1.0)
+                tl = add_outline(tl, INK, alpha_thresh=40)
+                _blit_buf(b, tl, 0.78)
+            _draw_outlined_arrow(b, tip_x, wy, length=cur_len, style="spirit")
+        if fi <= 2:
+            draw_pixel_sparkle(b, base_tip + 2, CY_MID, 2, WHITE, AR_WW, alpha_mul=1.0 - fi * 0.25)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.55, 1.0)))
