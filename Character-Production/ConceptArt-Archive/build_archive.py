@@ -10,6 +10,8 @@ ASTELLA 캐릭터 컨셉아트 통합 아카이브 빌더
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import subprocess
@@ -87,6 +89,43 @@ def make_thumb(src_path: Path, thumb_rel: str, is_pixel: bool, max_dim: int = 72
             im_rgb.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
             im_rgb.save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
     return rel_posix(out_path)
+
+
+def make_embed_data_uri(src_path: Path, is_pixel: bool, max_dim: int = 920) -> str:
+    ext = src_path.suffix.lower()
+    raw = src_path.read_bytes()
+    if ext == ".gif":
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f"data:image/gif;base64,{b64}"
+
+    if is_pixel:
+        if len(raw) <= 120_000 and ext == ".png":
+            b64 = base64.b64encode(raw).decode("ascii")
+            return f"data:image/png;base64,{b64}"
+        with Image.open(src_path) as im:
+            buf = io.BytesIO()
+            im.convert("RGBA").save(buf, "WEBP", lossless=True, method=4)
+            webp_bytes = buf.getvalue()
+            if len(webp_bytes) < len(raw):
+                b64 = base64.b64encode(webp_bytes).decode("ascii")
+                return f"data:image/webp;base64,{b64}"
+        mime = "image/png" if ext == ".png" else "image/jpeg"
+        b64 = base64.b64encode(raw).decode("ascii")
+        return f"data:{mime};base64,{b64}"
+
+    with Image.open(src_path) as im:
+        has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        buf = io.BytesIO()
+        im2 = im.convert("RGBA" if has_alpha else "RGB")
+        im2.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+        if has_alpha:
+            im2.save(buf, "WEBP", quality=82, method=4)
+            mime = "image/webp"
+        else:
+            im2.save(buf, "JPEG", quality=82, optimize=True, progressive=True)
+            mime = "image/jpeg"
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:{mime};base64,{b64}"
 
 
 def make_item(
@@ -864,7 +903,16 @@ def build_catalog() -> dict[str, Any]:
 
 
 def render_html(catalog: dict[str, Any]) -> str:
-    data_json = json.dumps(catalog, ensure_ascii=False).replace("</", "<\\/")
+    # Build an inline-embedded copy of catalog so the HTML is 100% self-contained
+    # even when opened inside preview panes, copied standalone, or moved out of repo.
+    embedded_items = []
+    for it in catalog["items"]:
+        it_copy = dict(it)
+        it_copy["embed"] = make_embed_data_uri(REPO / it["src"], is_pixel=bool(it["isPixel"]))
+        embedded_items.append(it_copy)
+    embedded_catalog = dict(catalog)
+    embedded_catalog["items"] = embedded_items
+    data_json = json.dumps(embedded_catalog, ensure_ascii=False).replace("</", "<\\/")
     total_items = len(catalog["items"])
     total_sections = len(catalog["sections"])
     total_branches = len(catalog["branches"])
@@ -1844,7 +1892,7 @@ def render_html(catalog: dict[str, Any]) -> str:
               <article class="card ${{isTall ? "tall" : ""}} ${{isWide ? "wide" : ""}}" data-idx="${{gIdx}}">
                 <div class="card-stage" data-open="${{gIdx}}">
                   <img
-                    src="${{esc(it.thumb)}}"
+                    src="${{it.embed || esc(it.thumb)}}"
                     data-fallback="${{esc(it.src)}}"
                     alt="${{esc(it.title)}}"
                     class="${{it.isPixel ? "pixel" : ""}}"
@@ -1899,7 +1947,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       }}
 
       const img = $("#lbImg");
-      img.src = it.src;
+      img.src = it.embed || it.src;
       img.alt = it.title;
       applyLightboxView(it);
 
@@ -1924,8 +1972,10 @@ def render_html(catalog: dict[str, Any]) -> str:
       }} else {{
         const scale = Number(state.lbZoom);
         img.classList.add("zoomed");
-        img.style.width = Math.round(it.width * scale) + "px";
-        img.style.height = Math.round(it.height * scale) + "px";
+        const baseW = it.isPixel ? it.width : (img.naturalWidth || it.width);
+        const baseH = it.isPixel ? it.height : (img.naturalHeight || it.height);
+        img.style.width = Math.round(baseW * scale) + "px";
+        img.style.height = Math.round(baseH * scale) + "px";
       }}
     }}
 
