@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-12-10 00:21:59",
+  "project": "ASTELLA",
+  "concept": "Twintail Grimoire Caster (5 Proposals)",
+  "styleReferences": [
+    "Character-Production/ConceptArt-Archive/assets/official-12/04_chronomancer.png",
+    "Character-Production/ConceptArt-Archive/assets/official-12/11_nebula_mage.png",
+    "Character-Production/ConceptArt-Archive/assets/official-12/12_causality_mage.png"
+  ],
+  "contactSheet": "Preview-TwintailGrimoire-5Concepts-Sheet.jpg",
+  "proposals": [
+    {
+      "num": "01",
+      "id": "01_astral_archivist",
+      "titleKo": "성도서관 수석 사서 · 룬 서기관",
+      "titleEn": "Astral Scriptorium Archivist",
+      "tag": "정석 아카데미 · 허니 블론드",
+      "hair": "허니 크림 블론드 로우·미들 웨이브 양갈래 + 작은 아이보리 베레모",
+      "palette": "크림 화이트 · 딥 사파이어/틸 · 샴페인 골드",
+      "grimoire": "남색+금장 성좌 고서를 한 팔에 안고 금빛 깃펜으로 떠오르는 룬 페이지 지휘",
+      "summary": "기존 공식 12인 라인업에 가장 자연스럽게 녹아드는 정통 성도서관 서기관 시안. 부츠 커프스의 미니 책 버클과 깃펜 연출이 포인트.",
+      "file": "01_astral_archivist.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1774295,
+      "sha256": "19ac6296326877d1d3caee43accdf66a82f05bcfd15cb7c94203131b322009d5"
+    },
+    {
+      "num": "02",
+      "id": "02_crimson_seal_keeper",
+      "titleKo": "주홍 봉인 마도서 · 금서 관리인",
+      "titleEn": "Crimson Seal Grimoire Keeper",
+      "tag": "고딕 마도학자 · 버건디 하이 트윈테일",
+      "hair": "딥 버건디→로즈 핑크 하이 롱 드릴 양갈래 + 검은 리본 & 금열쇠 장식",
+      "palette": "아이보리 · 차콜 네이비 · 버건디 크림슨 · 골드",
+      "grimoire": "금빛 사슬과 붉은 밀랍 봉인 인장이 감긴 고서가 공중에 펼쳐져 주홍 룬 방출",
+      "summary": "기존 12인에 없는 붉은 머리 계열과 도도하고 귀여운 고딕 아카데미 매력. 봉인 사슬과 밀랍 인장 디테일로 개성이 뚜렷함.",
+      "file": "02_crimson_seal_keeper.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1750758,
+      "sha256": "5ff995dcaf72beb651f35b36dd9c075eef9e80a93a412af11e9fa290d35cafb4"
+    },
+    {
+      "num": "03",
+      "id": "03_teal_celestial_arcanist",
+      "titleKo": "심해·별빛 서고 · 청록 비술사",
+      "titleEn": "Teal Celestial Arcanist",
+      "tag": "청량 별자리 · 민트 아쿠아",
+      "hair": "파스텔 민트→에메랄드 틸 미디엄 양갈래 + 옆머리 땋기 & 초승달 헤어핀",
+      "palette": "크림 화이트 · 딥 에메랄드 틸 · 아쿠아 민트 · 골드",
+      "grimoire": "에메랄드 보석이 박힌 대형 고서 위에서 아쿠아·골드 별자리 마법진을 그려냄",
+      "summary": "기존 12인 로스터에 전혀 없는 청량한 민트/청록 팔레트로 파티 내 시인성이 탁월하며, 별자리·천문 의상 문양이 아스텔라 세계관과 직결됨.",
+      "file": "03_teal_celestial_arcanist.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1893443,
+      "sha256": "3f466832015b3e6b8f87522cd0ac6eb8827a82cad2cae6f2e405b6a5e16b29ab"
+    },
+    {
+      "num": "04",
+      "id": "04_sunlit_parchment_oracle",
+      "titleKo": "태양빛 양피지 · 고대 신전 예언자",
+      "titleEn": "Sunlit Parchment Oracle",
+      "tag": "따뜻한 발랄함 · 선셋 피치 숏 양갈래",
+      "hair": "따뜻한 살구 피치 오렌지 푹신한 숏~미디엄 양갈래 + 금빛 술 리본",
+      "palette": "웜 아이보리 · 테라코타 코랄 · 앰버 골드",
+      "grimoire": "태양 문양이 새겨진 고대 양피지 대서적에서 빛의 깃털과 따뜻한 태양빛이 피어오름",
+      "summary": "발랄하고 따뜻한 에너지를 주는 숏 양갈래 실루엣. 허리 양피지 두루마리 주머니와 태양 버클 부츠로 친근하고 밝은 캐스터 이미지 구축.",
+      "file": "04_sunlit_parchment_oracle.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1667759,
+      "sha256": "06fdb543aa1aec491c31616644746e2e0f88b0c50047c59f012cd9fbdaf68e35"
+    },
+    {
+      "num": "05",
+      "id": "05_midnight_storybook_enchanter",
+      "titleKo": "밤하늘 몽환 동화 · 야행 서술사",
+      "titleEn": "Midnight Storybook Enchanter",
+      "tag": "몽환 동화 · 울트라 롱 양갈래 & 작은 마녀모자",
+      "hair": "문실버 스카이 블루→연보라 울트라 롱 웨이브 양갈래 + 기울어진 작은 마녀모자",
+      "palette": "미드나잇 네이비 · 크림 화이트 · 스타 골드 · 스카이 라벤더",
+      "grimoire": "옆 공중에 스스로 떠서 펼쳐진 동화 고서에서 금빛 종이별과 빛의 나비가 솟아오름",
+      "summary": "작은 마녀모자 + 발목까지 흐르는 초장발 양갈래 + 허리 미니 랜턴 조합. 판타지 동화 감성과 마법사 정체성이 가장 몽환적으로 표현된 시안.",
+      "file": "05_midnight_storybook_enchanter.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1890115,
+      "sha256": "3a5926a908bc8779dc01d70012ac0831cf282545dc0d34899b6ce6a9ab985685"
+    }
+  ]
+}
