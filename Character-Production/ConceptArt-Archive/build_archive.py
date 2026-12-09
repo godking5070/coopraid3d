@@ -14,6 +14,7 @@ import base64
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -28,6 +29,14 @@ ASSETS_DIR = ARCHIVE_DIR / "assets"
 THUMBS_DIR = ARCHIVE_DIR / "thumbs"
 CATALOG_PATH = ARCHIVE_DIR / "catalog.json"
 HTML_PATH = REPO / "캐릭터_컨셉아트_통합갤러리.html"
+
+BOX_DIR = ARCHIVE_DIR / "기록상자"
+BOX_ASSETS_DIR = BOX_DIR / "assets"
+BOX_THUMBS_DIR = BOX_DIR / "thumbs"
+BOX_CATALOG_PATH = BOX_DIR / "catalog.json"
+BOX_HTML_PATH = BOX_DIR / "기록상자_갤러리.html"
+
+MAIN_SECTION_IDS = {"official-12", "sephiria-12"}
 
 BR_CONCEPT = "origin/godking5070/캐릭터-컨셉아트"
 BR_RES2 = "origin/godking5070/캐릭터-리소스-제작-2"
@@ -46,8 +55,9 @@ def git_show_json(branch: str, rel_path: str) -> Any:
     return json.loads(git_show_bytes(branch, rel_path).decode("utf-8"))
 
 
-def extract_git_file(branch: str, git_path: str, dest_rel: str) -> Path:
-    dest = ASSETS_DIR / dest_rel
+def extract_git_file(branch: str, git_path: str, dest_rel: str, to_box: bool = False) -> Path:
+    base_dir = BOX_ASSETS_DIR if to_box else ASSETS_DIR
+    dest = base_dir / dest_rel
     dest.parent.mkdir(parents=True, exist_ok=True)
     data = git_show_bytes(branch, git_path)
     if not dest.exists() or dest.stat().st_size != len(data):
@@ -66,7 +76,7 @@ def image_meta(path: Path) -> tuple[int, int, int]:
     return w, h, size_bytes
 
 
-def make_thumb(src_path: Path, thumb_rel: str, is_pixel: bool, max_dim: int = 720) -> str:
+def make_thumb(src_path: Path, thumb_rel: str, is_pixel: bool, max_dim: int = 720, to_box: bool = False) -> str:
     ext = src_path.suffix.lower()
     if is_pixel or ext == ".gif":
         return rel_posix(src_path)
@@ -74,16 +84,17 @@ def make_thumb(src_path: Path, thumb_rel: str, is_pixel: bool, max_dim: int = 72
     if max(w, h) <= max_dim and sz <= 260_000:
         return rel_posix(src_path)
 
+    base_thumbs = BOX_THUMBS_DIR if to_box else THUMBS_DIR
     with Image.open(src_path) as im:
         has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
         if has_alpha:
-            out_path = THUMBS_DIR / (thumb_rel + ".webp")
+            out_path = base_thumbs / (thumb_rel + ".webp")
             out_path.parent.mkdir(parents=True, exist_ok=True)
             im_rgba = im.convert("RGBA")
             im_rgba.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
             im_rgba.save(out_path, "WEBP", quality=86, method=4)
         else:
-            out_path = THUMBS_DIR / (thumb_rel + ".jpg")
+            out_path = base_thumbs / (thumb_rel + ".jpg")
             out_path.parent.mkdir(parents=True, exist_ok=True)
             im_rgb = im.convert("RGB")
             im_rgb.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
@@ -146,7 +157,8 @@ def make_item(
     viewer_href: str = "",
 ) -> dict[str, Any]:
     w, h, sz = image_meta(local_file)
-    thumb = make_thumb(local_file, f"{section}/{item_id}", is_pixel=is_pixel)
+    to_box = section not in MAIN_SECTION_IDS
+    thumb = make_thumb(local_file, f"{section}/{item_id}", is_pixel=is_pixel, to_box=to_box)
     return {
         "id": item_id,
         "section": section,
@@ -259,6 +271,7 @@ def build_catalog() -> dict[str, Any]:
         BR_MAKER,
         f"Character-Production/ArtStyle-10Concepts/{m_art10['board']}",
         "art-styles/artstyle10/00_board.png",
+        to_box=True,
     )
     items.append(make_item(
         item_id="style10-board",
@@ -275,7 +288,7 @@ def build_catalog() -> dict[str, Any]:
     ))
     for st in m_art10["styles"]:
         gp = f"Character-Production/ArtStyle-10Concepts/{st['file']}"
-        fp = extract_git_file(BR_MAKER, gp, f"art-styles/artstyle10/{st['file']}")
+        fp = extract_git_file(BR_MAKER, gp, f"art-styles/artstyle10/{st['file']}", to_box=True)
         items.append(make_item(
             item_id=f"style10-{st['id'].lower()}",
             section="art-styles",
@@ -340,7 +353,7 @@ def build_catalog() -> dict[str, Any]:
     ]
     for cid, fname, title, sub, desc, is_px, badge in skill_concepts:
         gp = f"SkillAnimationOutput/aegis-paladin/character-concepts/{fname}"
-        fp = extract_git_file(BR_SKILL, gp, f"art-styles/aegis-skill/{fname}")
+        fp = extract_git_file(BR_SKILL, gp, f"art-styles/aegis-skill/{fname}", to_box=True)
         items.append(make_item(
             item_id=cid,
             section="art-styles",
@@ -362,6 +375,7 @@ def build_catalog() -> dict[str, Any]:
         BR_MAKER,
         f"Character-Production/Roster-5Style-Concepts/{m_r5s['board']}",
         "art-styles/roster-5styles/00_board.png",
+        to_box=True,
     )
     items.append(make_item(
         item_id="roster5s-board",
@@ -378,7 +392,7 @@ def build_catalog() -> dict[str, Any]:
     ))
     for st in m_r5s["styles"]:
         gp = f"Character-Production/Roster-5Style-Concepts/{st['file']}"
-        fp = extract_git_file(BR_MAKER, gp, f"art-styles/roster-5styles/{st['file']}")
+        fp = extract_git_file(BR_MAKER, gp, f"art-styles/roster-5styles/{st['file']}", to_box=True)
         items.append(make_item(
             item_id=f"roster5s-{st['id']}",
             section="art-styles",
@@ -402,6 +416,7 @@ def build_catalog() -> dict[str, Any]:
         BR_RES2,
         "Character-Production/Playable5-2D-Concepts/Preview-Playable5-2D-Concepts-Sheet.jpg",
         "playable5-2d/00_concepts_sheet.jpg",
+        to_box=True,
     )
     items.append(make_item(
         item_id="p5-concepts-sheet",
@@ -419,7 +434,7 @@ def build_catalog() -> dict[str, Any]:
     for c in m_p5["concepts"]:
         gp = f"Character-Production/Playable5-2D-Concepts/{c['file']}"
         fname = Path(c["file"]).name
-        fp = extract_git_file(BR_RES2, gp, f"playable5-2d/{fname}")
+        fp = extract_git_file(BR_RES2, gp, f"playable5-2d/{fname}", to_box=True)
         items.append(make_item(
             item_id=f"p5-c-{c['id']}",
             section="playable5-2d",
@@ -438,6 +453,7 @@ def build_catalog() -> dict[str, Any]:
         BR_RES2,
         "Character-Production/Playable5-2D-Concepts/SD-Variations/Preview-SD-5Variations-Sheet.jpg",
         "playable5-2d/05_sd_variations_sheet.jpg",
+        to_box=True,
     )
     items.append(make_item(
         item_id="p5-sd-sheet",
@@ -455,7 +471,7 @@ def build_catalog() -> dict[str, Any]:
     for v in m_p5["sdVariations"]:
         gp = f"Character-Production/Playable5-2D-Concepts/{v['file']}"
         fname = Path(v["file"]).name
-        fp = extract_git_file(BR_RES2, gp, f"playable5-2d/{fname}")
+        fp = extract_git_file(BR_RES2, gp, f"playable5-2d/{fname}", to_box=True)
         items.append(make_item(
             item_id=f"p5-sd-{v['id']}",
             section="playable5-2d",
@@ -478,6 +494,7 @@ def build_catalog() -> dict[str, Any]:
         BR_MAKER,
         "Character-Production/Roster-Style1-SD-Front5/Preview-Style1-Front-5Heroes.png",
         "roster-heroes/sd-front5/00_preview.png",
+        to_box=True,
     )
     items.append(make_item(
         item_id="sd5-preview",
@@ -494,7 +511,7 @@ def build_catalog() -> dict[str, Any]:
     ))
     for h in m_sd5["heroes"]:
         gp = f"Character-Production/Roster-Style1-SD-Front5/{h['file']}"
-        fp = extract_git_file(BR_MAKER, gp, f"roster-heroes/sd-front5/{h['file']}")
+        fp = extract_git_file(BR_MAKER, gp, f"roster-heroes/sd-front5/{h['file']}", to_box=True)
         items.append(make_item(
             item_id=f"sd5-{h['slug'].lower()}",
             section="roster-heroes",
@@ -514,6 +531,7 @@ def build_catalog() -> dict[str, Any]:
         BR_MAKER,
         "Character-Production/Roster-Concepts-5Heroes/Preview-Astella-Roster-5Heroes.png",
         "roster-heroes/pixel-5heroes/00_preview.png",
+        to_box=True,
     )
     items.append(make_item(
         item_id="px5-preview",
@@ -521,7 +539,7 @@ def build_catalog() -> dict[str, Any]:
         subgroup="세피리아 2-E 스타일 도트 영웅 5인 (1× Pixel)",
         title="세피리아풍 도트 영웅 5인 프리뷰 보드",
         subtitle="SEPHIRIA 2-E STYLE PIXEL · 5 HEROES",
-        desc="아이리스 세피리아 2-E 도트 규격에 맞춘 버서커·나이트블레이드·건슬링거·아스트로맨서·실반오라클 5인 도트 시트.",
+        desc="이리스 세피리아 2-E 도트 규격에 맞춘 버서커·나이트블레이드·건슬링거·아스트로맨서·실반오라클 5인 도트 시트.",
         branch_label="캐릭터-스프라이트-리소스-메이커",
         source_path="Character-Production/Roster-Concepts-5Heroes/Preview-Astella-Roster-5Heroes.png",
         local_file=fp,
@@ -532,7 +550,7 @@ def build_catalog() -> dict[str, Any]:
     for h in m_px5["heroes"]:
         fname = h.get("file") or h["file_1x"]
         gp = f"Character-Production/Roster-Concepts-5Heroes/{fname}"
-        fp = extract_git_file(BR_MAKER, gp, f"roster-heroes/pixel-5heroes/{fname}")
+        fp = extract_git_file(BR_MAKER, gp, f"roster-heroes/pixel-5heroes/{fname}", to_box=True)
         items.append(make_item(
             item_id=f"px5-{h['slug'].lower()}",
             section="roster-heroes",
@@ -705,81 +723,81 @@ def build_catalog() -> dict[str, Any]:
             ))
 
     # ------------------------------------------------------------------
-    # 7. 아이리스(Iris / Eris) 2D·쿼터뷰·턴어라운드 컨셉
+    # 7. 이리스(Eris / Iris) 2D·쿼터뷰·턴어라운드 컨셉
     # ------------------------------------------------------------------
     iris_style_entries = [
         # Reference & Master collection
         (BR_MAKER, "Character-Production/Iris/Reference/Iris_Concept_UserReference.png",
          "iris-styles/00_reference.png", "iris-ref", "기준 원화 & 종합 컬렉션",
-         "아이리스(Iris) 기준 원화 레퍼런스", "IRIS CONCEPT USER REFERENCE",
-         "아이리스 2D 스타일·픽셀·턴어라운드 작업의 기준이 된 공식 레퍼런스 원화.", False, "기준 원화"),
+         "이리스(Eris) 기준 원화 레퍼런스", "ERIS CONCEPT USER REFERENCE",
+         "이리스 2D 스타일·픽셀·턴어라운드 작업의 기준이 된 공식 레퍼런스 원화.", False, "기준 원화"),
         (BR_MAKER, "Character-Production/Iris/All-Concepts-Collection/Preview-All-Concepts-Master.png",
          "iris-styles/01_all_concepts_master.png", "iris-all-master", "기준 원화 & 종합 컬렉션",
-         "아이리스 전체 컨셉 마스터 컬렉션", "IRIS ALL CONCEPTS MASTER",
-         "아이리스로 실험한 주요 화풍·등신·픽셀 컨셉들을 한 장에 모아 비교한 마스터 보드.", False, "마스터 보드"),
+         "이리스 전체 컨셉 마스터 컬렉션", "ERIS ALL CONCEPTS MASTER",
+         "이리스로 실험한 주요 화풍·등신·픽셀 컨셉들을 한 장에 모아 비교한 마스터 보드.", False, "마스터 보드"),
 
         # FrontView 0deg 5Concepts
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/FrontView-0deg-5Concepts/Preview-Front0deg-5Concepts-Sheet.jpg",
          "iris-styles/02_front0deg_sheet.jpg", "iris-f0-sheet", "0° 정면 5컨셉 (캐릭터-컨셉아트)",
-         "아이리스 0° 정면 5화풍 시트", "FRONT-VIEW 0° · 5 CONCEPTS SHEET",
+         "이리스 0° 정면 5화풍 시트", "FRONT-VIEW 0° · 5 CONCEPTS SHEET",
          "0° 완전 정면 시점의 하이비트 픽셀·바닐라웨어 회화·볼드 잉크·클래식 SD·스파인 모던 셀 5종 비교.", False, "0° 5종 시트"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/FrontView-0deg-5Concepts/Preview-Front0deg-5Concepts-Arena.jpg",
          "iris-styles/03_front0deg_arena.jpg", "iris-f0-arena", "0° 정면 5컨셉 (캐릭터-컨셉아트)",
-         "아이리스 0° 정면 5화풍 아레나 인게임 테스트", "FRONT-VIEW 0° · ARENA TEST",
+         "이리스 0° 정면 5화풍 아레나 인게임 테스트", "FRONT-VIEW 0° · ARENA TEST",
          "실제 레이드 아레나 배경 위에서 0° 정면 5화풍의 시인성과 스케일을 비교한 테스트 컷.", False, "아레나 테스트"),
 
         # True 45deg 5Concepts
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/True-45deg-View-5Concepts/Preview-45deg-5Concepts-Sheet.jpg",
          "iris-styles/04_true45_sheet.jpg", "iris-45-sheet", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)",
-         "아이리스 45° 탑다운 5컨셉 시트", "TRUE 45° TOP-DOWN · 5 CONCEPTS",
+         "이리스 45° 탑다운 5컨셉 시트", "TRUE 45° TOP-DOWN · 5 CONCEPTS",
          "45° 하이앵글 탑다운 시점 기준 HD픽셀·아이소메트릭 ARPG·구아슈 회화·애니메 셀·택티컬 픽셀 5종.", False, "45° 5종"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/Ingame-Concepts-5Styles/Preview-5Styles-Sheet.jpg",
          "iris-styles/05_ingame5_sheet.jpg", "iris-ing5-sheet", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)",
-         "아이리스 인게임 5스타일 비교 시트", "INGAME CONCEPTS · 5 STYLES",
+         "이리스 인게임 5스타일 비교 시트", "INGAME CONCEPTS · 5 STYLES",
          "핸드페인팅 판타지·크리스프 액션 셀·HD 픽셀·스토리북 구아슈·스파인 모듈러 플랫 5화풍 시트.", False, "인게임 5종"),
         (BR_MAKER, "Character-Production/Iris/StyleConcepts-StarlightSoftCel/Preview-StarlightSoftCel-5Concepts-Sheet.jpg",
          "iris-styles/06_starlight_softcel_sheet.jpg", "iris-softcel-sheet", "45° 탑다운 & 인게임 5스타일 (캐릭터-컨셉아트)",
-         "아이리스 스타라이트 소프트 셀 5컨셉", "STARLIGHT SOFT CEL · 5 CONCEPTS",
+         "이리스 스타라이트 소프트 셀 5컨셉", "STARLIGHT SOFT CEL · 5 CONCEPTS",
          "벨벳 파스텔 SD·치비 스타라이트 셀·아레나 팝 액션·클린 리그 모던·에어리 일러스트 파스텔 5종.", False, "소프트셀 5종"),
 
         # Quarter45 render & pixel (캐릭터-애니메이션-시트-제작)
         (BR_ANIM, "Character-Production/Eris/2D-Styles/2026-11-23-quarter45-render-styles/contact-sheet.png",
          "iris-styles/07_quarter45_render_sheet.png", "iris-q45-render", "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)",
-         "아이리스 45° 쿼터뷰 렌더 스타일 5종 시트", "QUARTER-45 RENDER 5 STYLES",
+         "이리스 45° 쿼터뷰 렌더 스타일 5종 시트", "QUARTER-45 RENDER 5 STYLES",
          "3D 리그 기반으로 추출한 애니메 셀·16비트 픽셀·수채화·망가 스크린톤·플랫 벡터 5종 비교.", False, "렌더 5종"),
         (BR_ANIM, "Character-Production/Eris/2D-Styles/2026-11-23-pixel-quarter45/sheet.png",
          "iris-styles/08_quarter45_pixel_sheet.png", "iris-q45-pixel", "45° 쿼터뷰 렌더 & 픽셀 5종 (캐릭터-애니메이션-시트-제작)",
-         "아이리스 45° 쿼터뷰 수작업 픽셀 5종 시트", "QUARTER-45 HAND-BUILT PIXEL 5 STYLES",
+         "이리스 45° 쿼터뷰 수작업 픽셀 5종 시트", "QUARTER-45 HAND-BUILT PIXEL 5 STYLES",
          "클래식 MMO·HD 디테일·타이니 SD·파스텔 라인리스·레트로 디더 5종 쿼터뷰 도트 시트.", True, "쿼터 픽셀 5종"),
 
         # 8-Direction turnaround sheets
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/EyeLevel-8Dir-FrontView/Preview-EyeLevel-8Dir-Sheet.jpg",
-         "iris-styles/10_eyelevel_8dir.jpg", "iris-8dir-eye", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 아이레벨(0°) 8방향 시트", "EYE-LEVEL 8-DIRECTION SHEET",
+         "iris-styles/10_eyelevel_8dir.jpg", "iris-8dir-eye", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 아이레벨(0°) 8방향 시트", "EYE-LEVEL 8-DIRECTION SHEET",
          "수평 0° 카메라 시점의 8방향(S/SW/W/NW/N/NE/E/SE) 턴어라운드 시트.", False, "8방향"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/HD-Pixel-Art-8Dir-45deg/Preview-HDPixel-8Dir-Sheet.jpg",
-         "iris-styles/11_hdpixel_8dir.jpg", "iris-8dir-hdpx", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 HD 픽셀아트 45° 8방향 시트", "HD PIXEL ART 45° · 8-DIR",
+         "iris-styles/11_hdpixel_8dir.jpg", "iris-8dir-hdpx", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 HD 픽셀아트 45° 8방향 시트", "HD PIXEL ART 45° · 8-DIR",
          "45° 하이앵글 HD 픽셀아트 화풍의 8방향 전체 턴어라운드 시트.", False, "HD픽셀 8방향"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/Isometric-ARPG-8Dir-45deg/Preview-IsoARPG-8Dir-Sheet.jpg",
-         "iris-styles/12_isoarpg_8dir.jpg", "iris-8dir-iso", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 아이소메트릭 ARPG 45° 8방향 시트", "ISOMETRIC ARPG 45° · 8-DIR",
+         "iris-styles/12_isoarpg_8dir.jpg", "iris-8dir-iso", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 아이소메트릭 ARPG 45° 8방향 시트", "ISOMETRIC ARPG 45° · 8-DIR",
          "4등신 아이소메트릭 ARPG 스타일 8방향 턴어라운드 시트.", False, "ARPG 8방향"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/Handpainted-Fantasy-8Dir-45deg/Preview-Handpainted-8Dir-Sheet.jpg",
-         "iris-styles/13_handpainted_8dir.jpg", "iris-8dir-hp", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 핸드페인팅 판타지 45° 8방향 시트", "HANDPAINTED FANTASY 45° · 8-DIR",
+         "iris-styles/13_handpainted_8dir.jpg", "iris-8dir-hp", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 핸드페인팅 판타지 45° 8방향 시트", "HANDPAINTED FANTASY 45° · 8-DIR",
          "회화풍 핸드페인팅 판타지 스타일의 8방향 턴어라운드 시트.", False, "회화 8방향"),
         (BR_CONCEPT, "Character-Production/Eris/2D-Styles/Storybook-Gouache-8Dir-45deg/Preview-Gouache-8Dir-Sheet.jpg",
-         "iris-styles/14_gouache_8dir.jpg", "iris-8dir-gouache", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 스토리북 구아슈 45° 8방향 시트", "STORYBOOK GOUACHE 45° · 8-DIR",
+         "iris-styles/14_gouache_8dir.jpg", "iris-8dir-gouache", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 스토리북 구아슈 45° 8방향 시트", "STORYBOOK GOUACHE 45° · 8-DIR",
          "따뜻한 동화책 구아슈 질감으로 제작한 8방향 턴어라운드 시트.", False, "구아슈 8방향"),
         (BR_MAKER, "Character-Production/Iris/Concept03-ArenaPop-8Dir/Preview-Concept03-ArenaPop-8Dir-Sheet.jpg",
-         "iris-styles/15_arenapop_8dir.jpg", "iris-8dir-arenapop", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 아레나 팝 액션 8방향 시트", "CONCEPT 03 ARENA POP · 8-DIR",
+         "iris-styles/15_arenapop_8dir.jpg", "iris-8dir-arenapop", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 아레나 팝 액션 8방향 시트", "CONCEPT 03 ARENA POP · 8-DIR",
          "전장 팝 컬러와 명쾌한 실루엣 중심의 아레나 팝 8방향 턴어라운드.", False, "팝액션 8방향"),
         (BR_MAKER, "Character-Production/Iris/Concept04-CleanRig-8Dir/Preview-Concept04-CleanRig-8Dir-Sheet.jpg",
-         "iris-styles/16_cleanrig_8dir.jpg", "iris-8dir-cleanrig", "아이리스 8방향 턴어라운드 시트 (7화풍)",
-         "아이리스 클린 리그 모던 8방향 시트", "CONCEPT 04 CLEAN RIG · 8-DIR",
+         "iris-styles/16_cleanrig_8dir.jpg", "iris-8dir-cleanrig", "이리스 8방향 턴어라운드 시트 (7화풍)",
+         "이리스 클린 리그 모던 8방향 시트", "CONCEPT 04 CLEAN RIG · 8-DIR",
          "2D 리깅/스파인 분할에 최적화된 깔끔한 클린 리그 8방향 시트.", False, "클린리그 8방향"),
     ]
     branch_name_map = {
@@ -788,7 +806,7 @@ def build_catalog() -> dict[str, Any]:
         BR_ANIM: "캐릭터-애니메이션-시트-제작",
     }
     for br, gp, dest, iid, sg, title, sub, desc, is_px, badge in iris_style_entries:
-        fp = extract_git_file(br, gp, dest)
+        fp = extract_git_file(br, gp, dest, to_box=True)
         items.append(make_item(
             item_id=iid,
             section="iris-styles",
@@ -799,131 +817,181 @@ def build_catalog() -> dict[str, Any]:
             branch_label=branch_name_map[br],
             source_path=gp,
             local_file=fp,
-            tags=["아이리스", "Eris", "Iris", "2D컨셉", sg, badge],
+            tags=["이리스", "Eris", "2D컨셉", sg, badge],
             is_pixel=is_px,
             badge=badge,
         ))
 
     # ------------------------------------------------------------------
-    # 8. 아이리스 픽셀·세피리아 진화 아카이브 (캐릭터-스프라이트-리소스-메이커)
+    # 8. 이리스 픽셀·세피리아 진화 아카이브 (캐릭터-스프라이트-리소스-메이커)
     # ------------------------------------------------------------------
     iris_pixel_entries = [
         ("Character-Production/Iris/Pixel-Front-5Concepts-v2/Preview-Front-5-Concepts-v2.png",
          "iris-pixel/01_front5_v2.png", "iris-px-front5",
-         "아이리스 정면 픽셀 5컨셉 v2", "PIXEL FRONT 5 CONCEPTS V2",
+         "이리스 정면 픽셀 5컨셉 v2", "PIXEL FRONT 5 CONCEPTS V2",
          "정면 시점 기준 다양한 도트 비율과 셰이딩을 비교한 5컨셉 v2 시트.", True, False, "정면 5종"),
         ("Character-Production/Iris/Pixel-GT-CQ-5Concepts/Preview-GT-CQ-5Concepts.png",
          "iris-pixel/02_gt_cq_5.png", "iris-px-gtcq",
-         "아이리스 가테/크퀘 계열 픽셀 5컨셉", "PIXEL GT / CQ 5 CONCEPTS",
+         "이리스 가테/크퀘 계열 픽셀 5컨셉", "PIXEL GT / CQ 5 CONCEPTS",
          "가디언 테일즈·크루세이더 퀘스트 감성의 컴팩트 도트 5컨셉 비교.", True, False, "GT/CQ 5종"),
         ("Character-Production/Iris/Pixel-Mini-Concepts/Preview-Mini-5-Concepts.png",
          "iris-pixel/03_mini5.png", "iris-px-mini5",
-         "아이리스 미니 픽셀 5컨셉", "PIXEL MINI 5 CONCEPTS",
+         "이리스 미니 픽셀 5컨셉", "PIXEL MINI 5 CONCEPTS",
          "초소형 미니 도트 비율 5종의 얼굴·실루엣 가독성 비교 시트.", True, False, "미니 5종"),
         ("Character-Production/Iris/Pixel-Sephiria-5Concepts/Preview-Sephiria-5Concepts.png",
          "iris-pixel/04_sephiria5.png", "iris-px-seph5",
-         "아이리스 세피리아풍 픽셀 5컨셉", "PIXEL SEPHIRIA 5 CONCEPTS",
+         "이리스 세피리아풍 픽셀 5컨셉", "PIXEL SEPHIRIA 5 CONCEPTS",
          "클래식 닷아이·바운시 미니·마이크로 세피리아·동화 웜·크리스프 로그라이크 5종.", True, False, "세피리아 5종"),
         ("Character-Production/Iris/Pixel-Sephiria-2-Family5/Preview-Sephiria2-Family5.png",
          "iris-pixel/05_sephiria2_family5.png", "iris-px-seph2f",
-         "아이리스 세피리아 2번 계열 심화 5종 (2-A ~ 2-E)", "SEPHIRIA 2 FAMILY 5",
+         "이리스 세피리아 2번 계열 심화 5종 (2-A ~ 2-E)", "SEPHIRIA 2 FAMILY 5",
          "세피리아 2번 방향을 5가지 세밀한 스타일(2-A~2-E 아케이드 액션)로 발전시킨 비교.", True, False, "2계열 5종"),
         ("Character-Production/Iris/Pixel-Sephiria-2E-Turnaround4/Preview-Sephiria2E-Turnaround4.png",
          "iris-pixel/06_sephiria2e_4dir.png", "iris-px-seph2e4",
-         "아이리스 세피리아 2-E 4방향 턴어라운드", "SEPHIRIA 2-E · 4-DIR TURNAROUND",
+         "이리스 세피리아 2-E 4방향 턴어라운드", "SEPHIRIA 2-E · 4-DIR TURNAROUND",
          "최종 선정된 세피리아 2-E 롱헤어 버전의 남·서·동·북 4방향 턴어라운드 시트.", True, False, "2-E 4방향"),
         ("Character-Production/Iris/Pixel-Sephiria-2E-Turnaround4/Iris-Sephiria2E-Turnaround-Spin.gif",
          "iris-pixel/07_sephiria2e_spin.gif", "iris-px-seph2espin",
-         "아이리스 세피리아 2-E 4방향 회전 (GIF)", "SEPHIRIA 2-E · TURNAROUND SPIN GIF",
+         "이리스 세피리아 2-E 4방향 회전 (GIF)", "SEPHIRIA 2-E · TURNAROUND SPIN GIF",
          "세피리아 2-E 4방향 스프라이트의 실루엣 일관성을 확인하는 회전 애니메이션.", True, True, "회전 GIF"),
         ("Character-Production/Iris/Pixel-Sephiria/Preview-Sephiria-Pixel-Sheet.png",
          "iris-pixel/08_sephiria_sheet.png", "iris-px-sephsheet",
-         "아이리스 세피리아 픽셀 모션 시트", "SEPHIRIA PIXEL MOTION SHEET",
-         "세피리아 스타일 아이리스의 대기/달리기 스프라이트 종합 시트.", True, False, "모션 시트"),
+         "이리스 세피리아 픽셀 모션 시트", "SEPHIRIA PIXEL MOTION SHEET",
+         "세피리아 스타일 이리스의 대기/달리기 스프라이트 종합 시트.", True, False, "모션 시트"),
     ]
     for gp, dest, iid, title, sub, desc, is_px, is_g, badge in iris_pixel_entries:
-        fp = extract_git_file(BR_MAKER, gp, dest)
+        fp = extract_git_file(BR_MAKER, gp, dest, to_box=True)
         items.append(make_item(
             item_id=iid,
             section="iris-pixel",
-            subgroup="아이리스 픽셀 · 세피리아 진화 히스토리",
+            subgroup="이리스 픽셀 · 세피리아 진화 히스토리",
             title=title,
             subtitle=sub,
             desc=desc,
             branch_label="캐릭터-스프라이트-리소스-메이커",
             source_path=gp,
             local_file=fp,
-            tags=["아이리스", "도트", "픽셀", "세피리아", badge],
+            tags=["이리스", "Eris", "도트", "픽셀", "세피리아", badge],
             is_pixel=is_px,
             is_gif=is_g,
             badge=badge,
         ))
 
-    sections = [
+    all_sections = [
         {"id": "official-12", "title": "공식 12인 원화", "en": "Official 12 Roster", "desc": "플레이어블 12캐릭터의 기준이 되는 최종 수정 고해상도 원화 일러스트 (1024×1536)"},
+        {"id": "sephiria-12", "title": "세피리아 12인 도트", "en": "Sephiria Tiny 12 (Latest)", "desc": "현재 최신 메인 작업물: 12인 본체+별도 무기 12세트, 퀄리티 5단계 진화, 수호기사 9키 스킬 17종"},
         {"id": "art-styles", "title": "화풍 방향성 비교", "en": "Art Style Exploration", "desc": "화풍 10종(S01~S10), 이지스 45° 순수 2D 6종, 이지스 A~D 4종, 신규 영웅 5인 × 5화풍"},
         {"id": "playable5-2d", "title": "플레이어블 5인 2D/SD", "en": "Playable 5 × 2D & SD", "desc": "역할군 대표 5인의 0° 수평 1차 5화풍 및 하이엔드 SD 스파인 베리에이션 5-1~5-5"},
         {"id": "roster-heroes", "title": "영웅 5인 로스터 컨셉", "en": "5 Heroes Roster Concepts", "desc": "서브컬처 말랑 SD 정면 5인 및 세피리아 2-E 스타일 1× 도트 영웅 5인"},
-        {"id": "sephiria-12", "title": "세피리아 12인 도트", "en": "Sephiria Tiny 12 (Latest)", "desc": "현재 최신 메인 작업물: 12인 본체+별도 무기 12세트, 퀄리티 5단계 진화, 수호기사 9키 스킬 17종"},
         {"id": "pixel16-12", "title": "16비트 12인 도트", "en": "Classic 16-Bit 80px", "desc": "80×80px 클래식 16비트 도트 12캐릭터 4방향, 대기/걷기 6프레임 애니메이션, 이지스 QA"},
-        {"id": "iris-styles", "title": "아이리스 2D·8방향", "en": "Iris 2D & 8-Dir", "desc": "아이리스 기준 원화, 0°/45°/인게임/소프트셀/쿼터뷰 화풍 컨셉 및 8방향 턴어라운드 7화풍"},
-        {"id": "iris-pixel", "title": "아이리스 픽셀 진화", "en": "Iris Pixel Evolution", "desc": "정면·GT/CQ·미니·세피리아 5종에서 세피리아 2-E 4방향까지 이어진 픽셀 화풍 진화 기록"},
+        {"id": "iris-styles", "title": "이리스 2D·8방향", "en": "Eris 2D & 8-Dir", "desc": "이리스 기준 원화, 0°/45°/인게임/소프트셀/쿼터뷰 화풍 컨셉 및 8방향 턴어라운드 7화풍"},
+        {"id": "iris-pixel", "title": "이리스 픽셀 진화", "en": "Eris Pixel Evolution", "desc": "정면·GT/CQ·미니·세피리아 5종에서 세피리아 2-E 4방향까지 이어진 픽셀 화풍 진화 기록"},
     ]
 
-    interactive_viewers = [
+    main_viewers = [
         {"title": "세피리아 12인 본체 + 별도 무기 뷰어", "badge": "최신 메인", "desc": "12캐릭터 대각 4방향 무기 장착 ON/OFF, 애니메이션 재생 및 확대 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/index.html"},
         {"title": "01 수호기사 9키 스킬 17종 샌드박스", "badge": "인터랙티브", "desc": "키보드로 직접 17개 스킬 애니메이션과 VFX를 재생해 보는 인터랙티브 샌드박스", "href": "Character-Production/Playable12-Sephiria-Tiny/01_guardian/Skills/index.html"},
         {"title": "세피리아 5스타일 컨셉 비교 뷰어", "badge": "비교 뷰어", "desc": "헤어·표정·의상·스탠스·종합 5개 제안 실시간 전환 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Concept-5Styles/index.html"},
         {"title": "세피리아 앞머리 / 뒷머리 / 의상 5퀄리티", "badge": "3종 링크", "desc": "앞머리 5단계 퀄리티 비교 뷰어 (뒷머리/의상도 바로 이동 가능)", "href": "Character-Production/Playable12-Sephiria-Tiny/Hair-5Qualities/index.html"},
         {"title": "세피리아 뒷머리 5퀄리티 뷰어", "badge": "비교 뷰어", "desc": "실루엣 고정 뒷머리 렌더링 5단계 밀도 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Hair-Back-5Qualities/index.html"},
         {"title": "세피리아 의상 5퀄리티 뷰어", "badge": "비교 뷰어", "desc": "앞/뒤 의상 원단·주름·금속 문장·프릴 5단계 퀄리티 비교", "href": "Character-Production/Playable12-Sephiria-Tiny/Outfit-5Qualities/index.html"},
+    ]
+
+    box_viewers = [
         {"title": "플레이어블 12인 16비트 도트 뷰어", "badge": "16비트", "desc": "80px 12캐릭터 4방향 + 대기/걷기 6F 라이브 뷰어", "href": "Character-Production/Playable12-16Bit-Pixel/index.html"},
         {"title": "이지스 45° 탑다운 순수 2D 6종 뷰어", "badge": "화풍 비교", "desc": "배경 4종·크기 슬라이더·인게임 128px·바닥 그림자 토글 뷰어", "href": "Character-Production/Aegis-TopDown45-Concepts/index.html"},
         {"title": "이지스 16비트 4방향 & 대기 5스타일", "badge": "이지스 QA", "desc": "이지스 16비트 확정 4방향 및 대기 모션 5스타일 비교 뷰어", "href": "Character-Production/Aegis-16Bit-Pixel/index.html"},
     ]
 
-    catalog = {
-        "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    main_items = [it for it in items if it["section"] in MAIN_SECTION_IDS]
+    box_items = [it for it in items if it["section"] not in MAIN_SECTION_IDS]
+    main_sections = [s for s in all_sections if s["id"] in MAIN_SECTION_IDS]
+    box_sections = [s for s in all_sections if s["id"] not in MAIN_SECTION_IDS]
+
+    main_catalog = {
+        "generatedAt": now,
         "project": "ASTELLA",
-        "branches": [
-            "godking5070/Character-resource (현재)",
-            "origin/godking5070/캐릭터-컨셉아트",
-            "origin/godking5070/캐릭터-리소스-제작-2",
-            "origin/godking5070/캐릭터-스프라이트-리소스-메이커",
-            "origin/godking5070/캐릭터-스킬-제작",
-            "origin/godking5070/캐릭터-애니메이션-시트-제작",
-        ],
-        "sections": sections,
-        "interactiveViewers": interactive_viewers,
-        "items": items,
+        "kind": "main",
+        "branches": sorted({it["branch"] for it in main_items}),
+        "sections": main_sections,
+        "interactiveViewers": main_viewers,
+        "items": main_items,
+        "archiveBoxCount": len(box_items),
     }
+    box_catalog = {
+        "generatedAt": now,
+        "project": "ASTELLA",
+        "kind": "archive-box",
+        "branches": sorted({it["branch"] for it in box_items}),
+        "sections": box_sections,
+        "interactiveViewers": box_viewers,
+        "items": box_items,
+        "mainCount": len(main_items),
+    }
+
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
-    CATALOG_PATH.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
-    return catalog
+    BOX_DIR.mkdir(parents=True, exist_ok=True)
+    CATALOG_PATH.write_text(json.dumps(main_catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    BOX_CATALOG_PATH.write_text(json.dumps(box_catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    return main_catalog, box_catalog
 
 
-def render_html(catalog: dict[str, Any]) -> str:
+def render_html(
+    catalog: dict[str, Any],
+    *,
+    page_title: str,
+    eyebrow: str,
+    hero_h1_html: str,
+    hero_desc: str,
+    search_placeholder: str,
+    hub_title: str,
+    rel_prefix: str = "",
+    companion_link_href: str = "",
+    companion_link_label: str = "",
+    companion_link_count: str = "",
+) -> str:
     # Build an inline-embedded copy of catalog so the HTML is 100% self-contained
     # even when opened inside preview panes, copied standalone, or moved out of repo.
     embedded_items = []
     for it in catalog["items"]:
         it_copy = dict(it)
         it_copy["embed"] = make_embed_data_uri(REPO / it["src"], is_pixel=bool(it["isPixel"]))
+        if rel_prefix:
+            it_copy["src"] = rel_prefix + it_copy["src"]
+            it_copy["thumb"] = rel_prefix + it_copy["thumb"]
+            if it_copy.get("viewerHref"):
+                it_copy["viewerHref"] = rel_prefix + it_copy["viewerHref"]
         embedded_items.append(it_copy)
+
+    embedded_viewers = []
+    for v in catalog["interactiveViewers"]:
+        v_copy = dict(v)
+        if rel_prefix and v_copy.get("href"):
+            v_copy["href"] = rel_prefix + v_copy["href"]
+        embedded_viewers.append(v_copy)
+
     embedded_catalog = dict(catalog)
     embedded_catalog["items"] = embedded_items
+    embedded_catalog["interactiveViewers"] = embedded_viewers
     data_json = json.dumps(embedded_catalog, ensure_ascii=False).replace("</", "<\\/")
     total_items = len(catalog["items"])
     total_sections = len(catalog["sections"])
-    total_branches = len(catalog["branches"])
     generated_at = catalog["generatedAt"]
+
+    companion_pill = ""
+    if companion_link_href:
+        companion_pill = (
+            f'<a class="stat-pill stat-link" href="{companion_link_href}" title="{companion_link_label}">'
+            f'<strong>{companion_link_count}</strong><span>{companion_link_label} ↗</span></a>'
+        )
 
     return f"""<!doctype html>
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ASTELLA — 캐릭터 컨셉아트 통합 아카이브</title>
+  <title>{page_title}</title>
   <style>
     :root {{
       --bg: #0c1220;
@@ -1052,6 +1120,14 @@ def render_html(catalog: dict[str, Any]) -> str:
     .stat-pill span {{
       font-size: 11px;
       color: #b7c4da;
+    }}
+    .stat-link {{
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }}
+    .stat-link:hover {{
+      transform: translateY(-2px);
+      border-color: #eedab0;
+      background: rgba(214, 188, 132, 0.18);
     }}
 
     /* Sticky Toolbar */
@@ -1587,17 +1663,14 @@ def render_html(catalog: dict[str, Any]) -> str:
   <header class="hero">
     <div class="wrap hero-inner">
       <div>
-        <div class="eyebrow">ASTELLA · CHARACTER CONCEPT ART ARCHIVE</div>
-        <h1>아스텔라 <span>캐릭터 컨셉아트</span> 통합 갤러리</h1>
-        <p class="hero-desc">
-          6개 Git 브랜치에 흩어져 있던 공식 12인 원화 일러스트, 화풍 방향성 비교(S01~S10·이지스 6종·플레이어블 5인 10종),
-          세피리아/16비트 12인 도트, 아이리스 2D·8방향·픽셀 진화 컨셉을 한곳에서 검색·비교·확대할 수 있는 오프라인 아트북입니다.
-        </p>
+        <div class="eyebrow">{eyebrow}</div>
+        <h1>{hero_h1_html}</h1>
+        <p class="hero-desc">{hero_desc}</p>
       </div>
       <div class="hero-stats">
         <div class="stat-pill"><strong>{total_items}</strong><span>수록 컨셉</span></div>
         <div class="stat-pill"><strong>{total_sections}</strong><span>카테고리</span></div>
-        <div class="stat-pill"><strong>{total_branches}</strong><span>통합 브랜치</span></div>
+        {companion_pill}
       </div>
     </div>
   </header>
@@ -1607,7 +1680,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       <nav class="tabs" id="sectionTabs" aria-label="카테고리 필터"></nav>
       <div class="controls">
         <div class="search-box">
-          <input id="searchInput" type="search" placeholder="캐릭터명, 화풍, 브랜치, 키워드 검색 (예: 수호기사, 세피리아, 수채화, S03, 아이리스, GIF)">
+          <input id="searchInput" type="search" placeholder="{search_placeholder}">
           <button class="search-clear" id="searchClear" title="검색어 지우기">×</button>
         </div>
 
@@ -1645,7 +1718,7 @@ def render_html(catalog: dict[str, Any]) -> str:
   <main class="wrap">
     <section class="hub-panel collapsed" id="hubPanel">
       <div class="hub-head" id="hubToggle">
-        <h2><span class="dot"></span>현재 워크트리 전문 인터랙티브 뷰어 바로가기 9종 (애니메이션 · 무기 장착 · 9키 스킬 샌드박스)</h2>
+        <h2><span class="dot"></span>{hub_title}</h2>
         <span id="hubArrow" style="font-size:12px;color:var(--muted);">펼치기 ▼</span>
       </div>
       <div class="hub-grid" id="hubGrid"></div>
@@ -2039,26 +2112,68 @@ def render_html(catalog: dict[str, Any]) -> str:
 """
 
 
-def main() -> int:
-    print("[1/3] Extracting external branch concept art & generating catalog...")
-    catalog = build_catalog()
-    print(f"      -> {len(catalog['items'])} items across {len(catalog['sections'])} sections.")
+def cleanup_moved_dirs() -> None:
+    """Remove legacy non-main asset/thumb subfolders from main archive root now that they live in 기록상자/."""
+    for base in (ASSETS_DIR, THUMBS_DIR):
+        if not base.exists():
+            continue
+        for child in list(base.iterdir()):
+            if child.is_dir() and child.name not in MAIN_SECTION_IDS:
+                shutil.rmtree(child)
 
-    print("[2/3] Rendering unified HTML gallery...")
-    html = render_html(catalog)
-    HTML_PATH.write_text(html, encoding="utf-8")
+
+def main() -> int:
+    print("[1/4] Extracting concept art & splitting main gallery vs 기록상자...")
+    main_catalog, box_catalog = build_catalog()
+    cleanup_moved_dirs()
+    print(f"      -> Main: {len(main_catalog['items'])} items ({len(main_catalog['sections'])} sections)")
+    print(f"      -> 기록상자: {len(box_catalog['items'])} items ({len(box_catalog['sections'])} sections)")
+
+    print("[2/4] Rendering main HTML gallery (공식 12인 원화 + 세피리아 12인 도트)...")
+    main_html = render_html(
+        main_catalog,
+        page_title="ASTELLA — 캐릭터 컨셉아트 갤러리 (공식 12인 · 세피리아 도트)",
+        eyebrow="ASTELLA · CHARACTER CONCEPT ART GALLERY",
+        hero_h1_html="아스텔라 <span>캐릭터 컨셉아트</span> 갤러리",
+        hero_desc="플레이어블 공식 12인 원화 일러스트와 현재 메인 작업물인 세피리아(Sephiria) 12인 도트·무기·스킬만 깔끔하게 모아 보는 오프라인 아트북입니다. 이전 화풍·16비트·이리스 컨셉은 기록상자에 보관되어 있습니다.",
+        search_placeholder="캐릭터명, 직업, 키워드 검색 (예: 수호기사, 음유시인, 무기, 스킬, 디오라마, GIF)",
+        hub_title=f"세피리아 전문 인터랙티브 뷰어 바로가기 {len(main_catalog['interactiveViewers'])}종 (무기 장착 · 9키 스킬 샌드박스 · 5퀄리티)",
+        rel_prefix="",
+        companion_link_href="Character-Production/ConceptArt-Archive/기록상자/기록상자_갤러리.html",
+        companion_link_label="기록상자 보관",
+        companion_link_count=str(len(box_catalog["items"])),
+    )
+    HTML_PATH.write_text(main_html, encoding="utf-8")
     print(f"      -> Written: {HTML_PATH} ({HTML_PATH.stat().st_size / 1024:.1f} KB)")
 
-    print("[3/3] Verifying all referenced asset and thumbnail paths exist...")
+    print("[3/4] Rendering 기록상자 HTML gallery (나머지 6개 카테고리 93점)...")
+    box_html = render_html(
+        box_catalog,
+        page_title="ASTELLA — 캐릭터 컨셉아트 기록상자",
+        eyebrow="ASTELLA · ARCHIVE BOX (HISTORICAL CONCEPTS)",
+        hero_h1_html="아스텔라 캐릭터 컨셉 <span>기록상자</span>",
+        hero_desc="화풍 방향성 비교(S01~S10·이지스 6종/4종), 플레이어블 5인 2D/SD, 영웅 5인 로스터, 16비트 12인 도트, 이리스 2D·8방향·픽셀 진화 기록을 보관한 아카이브입니다.",
+        search_placeholder="기록상자 검색 (예: 이리스, 수채화, S03, 하이엔드SD, 16비트, 8방향, GIF)",
+        hub_title=f"기록상자 관련 인터랙티브 뷰어 바로가기 {len(box_catalog['interactiveViewers'])}종 (16비트 · 이지스 6화풍)",
+        rel_prefix="../../../",
+        companion_link_href="../../../캐릭터_컨셉아트_통합갤러리.html",
+        companion_link_label="메인 갤러리",
+        companion_link_count=str(len(main_catalog["items"])),
+    )
+    BOX_HTML_PATH.write_text(box_html, encoding="utf-8")
+    print(f"      -> Written: {BOX_HTML_PATH} ({BOX_HTML_PATH.stat().st_size / 1024:.1f} KB)")
+
+    print("[4/4] Verifying all referenced asset and thumbnail paths exist...")
     missing = []
-    for it in catalog["items"]:
-        for key in ("src", "thumb", "viewerHref"):
-            val = it.get(key)
-            if val and not (REPO / val).exists():
-                missing.append((it["id"], key, val))
-    for v in catalog["interactiveViewers"]:
-        if not (REPO / v["href"]).exists():
-            missing.append(("viewer", v["title"], v["href"]))
+    for cat in (main_catalog, box_catalog):
+        for it in cat["items"]:
+            for key in ("src", "thumb", "viewerHref"):
+                val = it.get(key)
+                if val and not (REPO / val).exists():
+                    missing.append((it["id"], key, val))
+        for v in cat["interactiveViewers"]:
+            if not (REPO / v["href"]).exists():
+                missing.append(("viewer", v["title"], v["href"]))
 
     if missing:
         print("ERROR: Missing referenced files:", missing)
