@@ -374,7 +374,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_08_season_field",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -413,7 +413,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_08_season_field",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },

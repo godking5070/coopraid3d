@@ -242,12 +242,17 @@ def draw_weapon_smear(
     extra_reach: float = 0.0,
     fade_mode: bool = False,
 ):
+    """Tier-2 Clean Pure-Pixel Weapon Smear (preserves each character's own palette with crisp faceted ribs & inner prism rim!)."""
     hx, hy = geom["hx"], geom["hy"]
     tip_r = geom["tip_r"] + extra_reach
     guard_r = geom["guard_r"]
     lead_ang = geom["ang_deg"]
     span = lead_ang - tail_ang_deg
     steps = max(44, int(abs(span) * 1.1))
+    # Derive subtle translucent pane & bright accent directly from character's own mid/tail colors!
+    pane_mid = (mid[0], mid[1], mid[2], 185)
+    pane_tail = (tail[0], tail[1], tail[2], 165)
+    inner_dash = (min(255, (core[0] + mid[0]) // 2), min(255, (core[1] + mid[1]) // 2), min(255, (core[2] + mid[2]) // 2), 205)
     for i in range(steps + 1):
         t = i / steps
         ang = math.radians(tail_ang_deg + span * t)
@@ -258,22 +263,38 @@ def draw_weapon_smear(
         if r_out - r_in < 0.45:
             put(buf, int(round(hx + r_out * math.cos(ang))), int(round(hy + r_out * math.sin(ang))), outer)
             continue
+        is_rib = (abs((t * 4.0) - round(t * 4.0)) < 0.055) and (0.20 < t < 0.86)
         for r in np.linspace(r_in, r_out, max(4, int((r_out - r_in) * 2.2))):
             px = int(round(hx + r * math.cos(ang)))
             py = int(round(hy + r * math.sin(ang)))
             rn = (r - r_in) / max(0.01, r_out - r_in)
             if fade_mode:
-                col = mid if (rn > 0.78 and t > 0.45) else (tail if t > 0.25 else outer)
+                col = mid if (rn > 0.78 and t > 0.45) else (pane_tail if t > 0.25 else outer)
             else:
-                if (rn > 0.80 and t > 0.35) or (t > 0.84 and rn > 0.25):
+                if (rn > 0.82 and t > 0.34) or (t > 0.85 and rn > 0.24):
                     col = core
-                elif (rn > 0.42 and t > 0.28) or t > 0.62:
+                elif rn > 0.65 and t > 0.24:
                     col = mid
-                elif t > 0.16:
-                    col = tail
+                elif is_rib and rn > 0.20:
+                    col = mid
+                elif rn < 0.18 and t > 0.28 and (i // 5) % 2 == 0:
+                    col = inner_dash
+                elif t > 0.48:
+                    col = pane_mid if rn > 0.36 else pane_tail
+                elif t > 0.18:
+                    col = pane_tail
                 else:
                     col = outer
             put(buf, px, py, col)
+    # 2 tiny crisp pixel glints trailing off the outer arc on active peaks!
+    if not fade_mode and abs(span) >= 55:
+        for st_t in (0.36, 0.66):
+            a_g = math.radians(tail_ang_deg + span * st_t)
+            r_g = tip_r * 0.96 + 1.4
+            gx, gy = int(round(hx + r_g * math.cos(a_g))), int(round(hy + r_g * math.sin(a_g)))
+            put(buf, gx, gy, core)
+            put(buf, gx + 1, gy, mid); put(buf, gx - 1, gy, mid)
+            put(buf, gx, gy - 1, mid); put(buf, gx, gy + 1, tail)
 
 
 def draw_sparkle(buf: np.ndarray, cx: int, cy: int, r: int = 2, core=SHINE, edge=GOLD_L):
@@ -285,35 +306,56 @@ def draw_sparkle(buf: np.ndarray, cx: int, cy: int, r: int = 2, core=SHINE, edge
 
 
 def draw_ground_ring(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, col=GOLD, hi=GOLD_L, fill_rgba=None, cross: bool = False):
+    """Tier-2 Clean Pure-Pixel Ground Ring (character-palette translucent core + dashed inner counter-ring!)."""
     if fill_rgba is not None:
+        base_a = min(98, fill_rgba[3])
         for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
             for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-                d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
+                nx = (x - cx) / max(rx, 0.5)
+                ny = (y - cy) / max(ry, 0.5)
+                d = math.hypot(nx, ny)
                 if d <= 0.92:
-                    put(buf, x, y, fill_rgba)
+                    al = int(base_a * (0.95 if d < 0.50 else 0.68))
+                    put(buf, x, y, (fill_rgba[0], fill_rgba[1], fill_rgba[2], al))
     steps = max(32, int(rx * 6))
     for i in range(steps):
         ang = 2 * math.pi * i / steps
         px = int(round(cx + rx * math.cos(ang)))
         py = int(round(cy + ry * math.sin(ang)))
         put(buf, px, py, hi if math.sin(ang) > 0.15 else col)
+    # Clean dashed inner ring at 58% radius (Tier-2 signature using character's own colors!)
+    if rx >= 8:
+        irx, iry = rx * 0.58, ry * 0.58
+        isteps = max(24, int(irx * 5))
+        for i in range(isteps):
+            ang = 2 * math.pi * i / isteps
+            if math.sin(ang * 4.0) < -0.15:
+                continue
+            put(buf, int(round(cx + irx * math.cos(ang))), int(round(cy + iry * math.sin(ang))), hi if i % 4 < 2 else col)
     if cross:
         line_px(buf, int(cx - rx + 2), cy, int(cx + rx - 2), cy, hi, 1)
         line_px(buf, cx, int(cy - ry + 1), cx, int(cy + ry - 1), hi, 1)
 
 
 def draw_dome_barrier(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, rim_hi=SHINE, rim=GOLD_L, accent=GOLD, fill=(248, 196, 68, 48)):
+    """Tier-2 Clean Translucent Barrier Dome with subtle faceted ribs & sparkling lattice nodes."""
     for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
         for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-            d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
-            if 0.78 <= d <= 1.06:
+            nx = (x - cx) / max(rx, 0.5)
+            ny = (y - cy) / max(ry, 0.5)
+            d = nx * nx + ny * ny
+            if 0.80 <= d <= 1.06:
                 is_top = (y < cy - ry * 0.2) or (abs(x - cx) > rx * 0.75)
                 put(buf, x, y, rim_hi if is_top else rim)
-            elif d < 0.78:
-                if (x + y) % 5 == 0 and (x - y) % 5 == 0:
-                    put(buf, x, y, (accent[0], accent[1], accent[2], 155))
+            elif d < 0.80:
+                is_rib = (abs(nx) < 0.08 or abs(abs(nx) - 0.52) < 0.07) and ((x + y) % 2 == 0)
+                if is_rib:
+                    put(buf, x, y, (rim[0], rim[1], rim[2], min(140, fill[3] + 75)))
+                elif (x + y) % 6 == 0 and (x - y) % 6 == 0:
+                    put(buf, x, y, (accent[0], accent[1], accent[2], min(160, fill[3] + 95)))
                 else:
-                    put(buf, x, y, fill)
+                    al = max(18, int(fill[3] * (0.90 if ((nx >= 0) == (ny >= 0)) else 0.70)))
+                    put(buf, x, y, (fill[0], fill[1], fill[2], al))
 
 
 def draw_star_burst(buf: np.ndarray, cx: int, cy: int, r: int = 12, spikes: int = 4, core=SHINE, mid=GOLD_L, edge=GOLD, outer=GOLD_S):
@@ -678,34 +720,46 @@ def export_character_package(cfg: dict, assets: dict, skills: list[dict], vfx_sp
     vfx_root = out_root / "VFX"
     vfx_root.mkdir(parents=True, exist_ok=True)
     built_vfx = []
+    # Support both legacy 64px VFX and upgraded Tier-2 96px 24F @ 24fps pure pixel-art VFX!
+    vfx_res = vfx_specs[0].get("res", CANVAS) if vfx_specs else CANVAS
     vfx_manifest = {
         "character": slug,
-        "frameSize": [CANVAS, CANVAS],
-        "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+        "style": cfg.get("vfx_style", "tier2_concept_pixel_24fps"),
+        "pixelArt": True,
+        "frameSize": [vfx_res, vfx_res],
+        "spawnRule": "enemy: target_hitbox_closest -> targetCollider.ClosestPoint(hero.position) | ally: ally_feet -> allyTransform.position",
         "vfx": [],
     }
     for vspec in vfx_specs:
         vslug = vspec["slug"]
+        vres = vspec.get("res", vfx_res)
         vdir = vfx_root / vslug
-        vfdir = vdir / "Frames-64px"
+        vfdir = vdir / f"Frames-{vres}px"
         vfdir.mkdir(parents=True, exist_ok=True)
-        vframes = vspec["fn"](assets)
+        try:
+            vframes = vspec["fn"](assets)
+        except TypeError:
+            vframes = vspec["fn"]()
         vn = len(vframes)
-        vsheet = Image.new("RGBA", (CANVAS * vn, CANVAS), (0, 0, 0, 0))
+        vsheet = Image.new("RGBA", (vres * vn, vres), (0, 0, 0, 0))
         for fi, vim in enumerate(vframes):
             vim.save(vfdir / f"{vslug}_f{fi:02d}.png", format="PNG")
-            vsheet.alpha_composite(vim, (fi * CANVAS, 0))
+            vsheet.alpha_composite(vim, (fi * vres, 0))
         vsheet.save(vdir / f"{vslug}_Sheet.png", format="PNG")
         ventry = {
             "slug": vslug, "ko": vspec["ko"], "en": vspec["en"], "skills": vspec["skills"],
             "desc": vspec["desc"], "frameCount": vn, "fps": vspec["fps"],
+            "res": vres,
             "pivotPx": vspec["pivot"],
-            "unityPivot": [round(vspec["pivot"][0] / CANVAS, 6), round((CANVAS - vspec["pivot"][1]) / CANVAS, 6)],
+            "peakFrame": vspec.get("peakFrame", min(4, vn - 1)),
+            "unityPivot": [round(vspec["pivot"][0] / vres, 6), round((vres - vspec["pivot"][1]) / vres, 6)],
             "layer": vspec["layer"], "anchor": vspec["anchor"], "persist": vspec["persist"],
+            "seamlessLoop": vspec.get("seamlessLoop", False),
+            "impactStartFrame": vspec.get("impactStartFrame", 0),
             "sheet": f"VFX/{vslug}/{vslug}_Sheet.png",
         }
         vfx_manifest["vfx"].append(ventry)
-        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes})
+        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes, "_sheet": vsheet})
 
     manifest["vfxManifest"] = "VFX/vfx_manifest.json"
     (vfx_root / "vfx_manifest.json").write_text(json.dumps(vfx_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -789,7 +843,7 @@ def _build_4dir_sheet(out_root: Path, cfg: dict, built: list[dict], fname: str, 
 
 
 def _build_vfx_sheet(out_root: Path, cfg: dict, built_vfx: list[dict], fname: str, accent_rgb):
-    f_title = load_font(22, bold=True)
+    f_title = load_font(21, bold=True)
     f_sub = load_font(13, bold=False)
     f_name = load_font(14, bold=True)
     f_tag = load_font(11, bold=False)
@@ -797,21 +851,28 @@ def _build_vfx_sheet(out_root: Path, cfg: dict, built_vfx: list[dict], fname: st
     W, H = 28 + cw, 78 + len(built_vfx) * (ch + 10) + 16
     img = Image.new("RGBA", (W, H), (18, 22, 32, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), f"ASTELLA · {cfg['ko_title']} 분리형 타겟·필드 VFX {len(built_vfx)}종 (대상 히트박스 최단점 스폰 규격)", fill=(*accent_rgb, 255), font=f_title)
-    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 독립 VFX 스프라이트 시트 — Unity Collider.ClosestPoint(캐릭터 위치) 기준 스폰!", fill=(180, 206, 232, 255), font=f_sub)
+    res0 = built_vfx[0].get("res", CANVAS) if built_vfx else CANVAS
+    fc0 = built_vfx[0].get("frameCount", 6) if built_vfx else 6
+    dr.text((16, 14), f"ASTELLA · {cfg['ko_title']} 분리 VFX {len(built_vfx)}종 ({res0}×{res0} 순수 도트 · {fc0}F @ 24fps)", fill=(*accent_rgb, 255), font=f_title)
+    dr.text((16, 44), "캐릭터 본체(64×64)와 1:1 정수 도트 스케일 · 적 대상: 히트박스 최단점 / 아군 대상: 아군 발밑(ally_feet) 스폰!", fill=(180, 206, 232, 255), font=f_sub)
     for idx, item in enumerate(built_vfx):
         x0, y0 = 14, 76 + idx * (ch + 10)
         dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=10, fill=(28, 34, 48, 255), outline=(88, 96, 126, 255))
-        acol = (*accent_rgb, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255)
-        atxt = "히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점"
+        acol = (132, 236, 174, 255) if item["anchor"] == "ally_feet" else ((*accent_rgb, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255))
+        atxt = "아군 발밑" if item["anchor"] == "ally_feet" else ("히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점")
         dr.rounded_rectangle([x0 + 12, y0 + 10, x0 + 114, y0 + 30], radius=5, fill=acol)
         dr.text((x0 + 18, y0 + 12), atxt, fill=(18, 16, 28, 255), font=f_tag)
         dr.text((x0 + 124, y0 + 10), f"{item['ko']}  ({item['skills']} · {item['frameCount']}F · {int(item['fps'])}fps · 피벗 {item['pivot']})", fill=(248, 244, 236, 255), font=f_name)
         dr.text((x0 + 12, y0 + 34), item["desc"], fill=(176, 198, 222, 255), font=f_tag)
-        for fi, im in enumerate(item["_frames"][:8]):
-            bx, by = x0 + 12 + fi * 134, y0 + 54
-            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(74, 92, 120, 255))
-            px, py = item["pivot"][0] * 2, item["pivot"][1] * 2
+        frames = item["_frames"]
+        res = item.get("res", CANVAS)
+        picks = ([0, 3, 6, 8, 10, 13, 16, 20] if item.get("impactStartFrame") else [0, 3, 6, 9, 12, 15, 18, 21]) if len(frames) >= 16 else list(range(min(8, len(frames))))
+        for ci, fi in enumerate(picks):
+            im = frames[min(fi, len(frames) - 1)]
+            bx, by = x0 + 12 + ci * 134, y0 + 54
+            is_pk = (fi == item.get("peakFrame")) or (ci == 1 and item.get("peakFrame", 4) <= 5 and fi == 3)
+            dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(*accent_rgb, 210) if is_pk else (74, 92, 120, 255))
+            px, py = int(round(item["pivot"][0] * 128.0 / res)), int(round(item["pivot"][1] * 128.0 / res))
             dr.line([(bx + px - 6, by + py), (bx + px + 6, by + py)], fill=(242, 108, 108, 180), width=1)
             dr.line([(bx + px, by + py - 6), (bx + px, by + py + 6)], fill=(242, 108, 108, 180), width=1)
             img.alpha_composite(im.resize((128, 128), Image.Resampling.NEAREST), (bx, by + 2))
@@ -833,10 +894,12 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
     vfx_payload = [
         {
             "slug": v["slug"], "ko": v["ko"], "en": v["en"], "skills": v["skills"],
-            "fps": v["fps"], "frameCount": v["frameCount"], "pivot": v["pivot"],
-            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"], "desc": v["desc"],
-            "frames": [to_data_uri(im) for im in v["_frames"]],
-            "framesFlip": [to_data_uri(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)) for im in v["_frames"]],
+            "fps": v["fps"], "frameCount": v["frameCount"], "res": v.get("res", CANVAS), "pivot": v["pivot"],
+            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"],
+            "seamlessLoop": v.get("seamlessLoop", False),
+            "impactStartFrame": v.get("impactStartFrame", 0),
+            "desc": v["desc"],
+            "sheet": to_data_uri(v["_sheet"]),
         }
         for v in built_vfx
     ]
@@ -964,7 +1027,7 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
   <a class="hub-link" href="../../skills-hub.html">← 전체 캐릭터 허브</a>
   <h1>ASTELLA · {cfg['ko_title']} 9키 스킬 &amp; 히트박스 최단점 VFX</h1>
   <div class="sub">
-    메인라인 <b>Playable12-Sephiria-Tiny</b> · {cfg['role']} · {cfg['weapon_desc']} · 타겟 폭발/장판/투사체는 본체에서 분리되어 <b>대상 히트박스 최단점(ClosestPoint)</b>에 스폰됩니다.<br/>
+    메인라인 <b>Playable12-Sephiria-Tiny</b> · {cfg['role']} · {cfg['weapon_desc']} · 적 대상 폭발/투사체는 <b>히트박스 최단점</b>에, 아군 치유·보호·장판은 <b>아군 발밑(ally_feet)</b>에 바로 스폰됩니다.<br/>
     키보드 <b>1 2 3 4 Q R F V Space</b> 시전 · <b>아레나 클릭/드래그</b>로 타겟 히트박스 이동 테스트!
   </div>
 
@@ -1011,7 +1074,7 @@ def _build_sandbox_html(out_root: Path, cfg: dict, built: list[dict], built_vfx:
     </div>
   </div>
 
-  <h2>1. 분리형 타겟·필드 VFX {len(built_vfx)}종 (대상 히트박스 최단점 스폰용 독립 시트)</h2>
+  <h2>1. 분리형 타겟·필드 VFX {len(built_vfx)}종 (96×96 순수 도트 · 24F @ 24fps · 캐릭터 고유 컨셉)</h2>
   <div class="grid" id="vfxGrid"></div>
 
   <h2>2. 캐릭터 본체 스킬 애니메이션 {len(built)}종 (클릭 시 샌드박스 즉시 재생 · 프레임 클릭 시 정지)</h2>
@@ -1053,8 +1116,7 @@ for (const s of SKILLS) {{
   for (const d of DIRS) cache.skills[s.slug][d.key] = s.frames[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
 }}
 for (const v of VFXS) {{
-  cache.vfx[v.slug] = v.frames.map(u => {{ const i = new Image(); i.src = u; return i; }});
-  cache.vfxFlip[v.slug] = v.framesFlip.map(u => {{ const i = new Image(); i.src = u; return i; }});
+  const s1 = new Image(); s1.src = v.sheet; cache.vfx[v.slug] = s1;
 }}
 
 const HERO_X = 165, HERO_Y = 174;
@@ -1100,9 +1162,16 @@ function spawnSkillVfx(skill) {{
       tx: cp.x, ty: cp.y - 18,
       progress: 0, travelDur: 0.16, hit: false, fi: 0, acc: 0,
     }});
+  }} else if (spec.anchor === "ally_feet") {{
+    if (spec.persist) {{
+      if (persistentZones.length >= 2) persistentZones.shift();
+      persistentZones.push({{ spec, x: HERO_X, y: HERO_Y, fi: 0, acc: 0 }});
+    }} else {{
+      liveVfx.push({{ spec, flip: false, x: HERO_X, y: HERO_Y, hit: true, fi: 0, acc: 0 }});
+    }}
   }} else if (spec.persist) {{
     if (persistentZones.length >= 2) persistentZones.shift();
-    persistentZones.push({{ spec, x: cp.x, y: cp.y, fi: 0, acc: 0, loopMode: false }});
+    persistentZones.push({{ spec, x: cp.x, y: cp.y, fi: 0, acc: 0 }});
     dummyShake = 0.22;
   }} else {{
     liveVfx.push({{ spec, flip: cp.x < HERO_X, x: cp.x, y: cp.y, hit: true, fi: 0, acc: 0 }});
@@ -1112,7 +1181,8 @@ function spawnSkillVfx(skill) {{
 function triggerSkill(slug) {{
   const s = BY_SLUG[slug]; if (!s) return;
   activeSkill = s; activeFrame = 0; activeTimer = 0; vfxFiredThisCast = false;
-  const vtxt = s.vfx ? ` · 🎯 분리 VFX(${{VFX_BY_SLUG[s.vfx.slug].ko}}) → 최단점` : " · 본체 자체 연출";
+  const vspec = s.vfx ? VFX_BY_SLUG[s.vfx.slug] : null;
+  const vtxt = !vspec ? " · 본체 자체 연출" : (vspec.anchor === "ally_feet" ? ` · 🛡 분리 VFX(${{vspec.ko}}) → 아군 발밑` : ` · 🎯 분리 VFX(${{vspec.ko}}) → 히트박스 최단점`);
   document.getElementById("sbTitle").textContent = `[${{s.key}}] ${{s.ko}} (${{s.en}})`;
   document.getElementById("sbMeta").textContent = `${{s.sub}} · ${{s.frameCount}}F · ${{s.fps}}fps${{vtxt}}`;
   document.getElementById("sbDesc").textContent = s.desc;
@@ -1137,25 +1207,40 @@ function pressSlot(slot) {{
 const vfxGrid = document.getElementById("vfxGrid"), vfxCardStates = [];
 for (const v of VFXS) {{
   const card = document.createElement("div"); card.className = "card";
-  const atxt = v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🏹 투사체→최단점";
-  card.innerHTML = `<div class="card-hd"><span class="vbadge">${{atxt}}</span><span class="cname">${{v.ko}}</span><span class="csub">${{v.skills}} · ${{v.frameCount}}F</span></div>
-    <div class="cdesc">${{v.desc}}</div><div class="card-body"><div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div><div class="strip-col"><div class="strip"></div></div></div>`;
-  const mainImg = card.querySelector(".prev-box img"), fbadge = card.querySelector(".fbadge"), prevBox = card.querySelector(".prev-box"), strip = card.querySelector(".strip");
-  const st = {{ v, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
-  for (let i = 0; i < v.frameCount; i++) {{
+  const atxt = v.anchor === "ally_feet" ? "🛡 아군 발밑" : (v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🏹 투사체→최단점");
+  card.innerHTML = `<div class="card-hd"><span class="vbadge">${{atxt}}</span><span class="cname">${{v.ko}}</span><span class="csub">${{v.skills}} · ${{v.frameCount}}F · ${{v.fps}}fps</span></div>
+    <div class="cdesc">${{v.desc}}</div><div class="card-body"><div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;image-rendering:pixelated;"></canvas><span class="fbadge">F0</span></div><div class="strip-col"><div class="strip"></div></div></div>`;
+  const mainCv = card.querySelector(".prev-box canvas"), mainCtx = mainCv.getContext("2d"), fbadge = card.querySelector(".fbadge"), prevBox = card.querySelector(".prev-box"), strip = card.querySelector(".strip");
+  const picks = v.impactStartFrame ? [0, 3, 6, 8, 10, 13, 16, 20] : (v.frameCount >= 16 ? [0, 3, 6, 9, 12, 15, 18, 21] : Array.from({{length: v.frameCount}}, (_, i) => i));
+  const st = {{ v, fi: 0, acc: 0, mainCtx, fbadge, prevBox, picks, thumbs: [] }};
+  for (const pfi of picks) {{
     const th = document.createElement("div"); th.className = "thumb"; th.style.background = cardBg;
-    const ti = document.createElement("img"); ti.src = v.frames[i]; th.appendChild(ti);
-    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderVfxCard(st); }};
-    strip.appendChild(th); st.thumbs.push({{ el: th, img: ti }});
+    const tcv = document.createElement("canvas"); tcv.width = 44; tcv.height = 44; tcv.style.width = "44px"; tcv.style.height = "44px"; tcv.style.imageRendering = "pixelated";
+    th.appendChild(tcv);
+    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = pfi; renderVfxCard(st); }};
+    strip.appendChild(th); st.thumbs.push({{ el: th, ctx: tcv.getContext("2d"), fi: pfi }});
   }}
-  vfxGrid.appendChild(card); vfxCardStates.push(st); renderVfxCard(st);
+  vfxGrid.appendChild(card); vfxCardStates.push(st);
+  const shImg = cache.vfx[v.slug];
+  const drawThumbs = () => {{
+    if (!shImg.complete || !shImg.naturalWidth) return;
+    for (const t of st.thumbs) {{ t.ctx.clearRect(0, 0, 44, 44); t.ctx.imageSmoothingEnabled = false; t.ctx.drawImage(shImg, t.fi * v.res, 0, v.res, v.res, 0, 0, 44, 44); }}
+    renderVfxCard(st);
+  }};
+  shImg.addEventListener("load", drawThumbs); drawThumbs();
 }}
-function renderVfxCard(st) {{ st.mainImg.src = st.v.frames[st.fi]; st.fbadge.textContent = `F${{st.fi}}`; st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi)); }}
+function renderVfxCard(st) {{
+  const shImg = cache.vfx[st.v.slug];
+  st.mainCtx.clearRect(0, 0, 128, 128);
+  if (shImg && shImg.complete && shImg.naturalWidth) {{ st.mainCtx.imageSmoothingEnabled = false; st.mainCtx.drawImage(shImg, st.fi * st.v.res, 0, st.v.res, st.v.res, 0, 0, 128, 128); }}
+  st.fbadge.textContent = `F${{st.fi}} / ${{st.v.frameCount}}`;
+  st.thumbs.forEach(t => t.el.classList.toggle("cur", Math.abs(t.fi - st.fi) <= 1));
+}}
 
 const grid = document.getElementById("skillGrid"), cardStates = [];
 for (const s of SKILLS) {{
   const card = document.createElement("div"); card.className = "card";
-  const vtag = s.vfx ? `<span class="vbadge">🎯 최단점 VFX</span>` : "";
+  const vtag = !s.vfx ? "" : ((VFX_BY_SLUG[s.vfx.slug]?.anchor === "ally_feet" || s.vfx.anchor === "ally_feet") ? `<span class="vbadge" style="background:#1e4a3d;color:#84ecae;border-color:#3a8a6a;">🛡 아군 발밑 VFX</span>` : `<span class="vbadge">🎯 최단점 VFX</span>`);
   card.innerHTML = `<div class="card-hd"><span class="badge">${{s.key}}</span><span class="cname">${{s.ko}}</span>${{vtag}}<span class="csub">${{s.sub}} · ${{s.frameCount}}F</span></div>
     <div class="cdesc">${{s.desc}}</div><div class="card-body"><div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
     <div class="strip-col"><div class="strip"></div><div class="row"><button class="trybtn">▶ 샌드박스에서 시전</button></div></div></div>`;
@@ -1178,12 +1263,23 @@ function renderCard(st) {{
 
 const cv = document.getElementById("arena"), ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
-function drawVfxSprite(vfxObj, scale = 3) {{
-  const arr = vfxObj.flip ? cache.vfxFlip[vfxObj.spec.slug] : cache.vfx[vfxObj.spec.slug];
-  const im = arr[Math.min(vfxObj.fi, arr.length - 1)];
-  if (!im || !im.complete) return;
-  const pvX = vfxObj.flip ? (64 - vfxObj.spec.pivot[0]) : vfxObj.spec.pivot[0];
-  ctx.drawImage(im, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - vfxObj.spec.pivot[1] * scale), 64 * scale, 64 * scale);
+function drawVfxSprite(vfxObj, dispSize = 288) {{
+  const sh = cache.vfx[vfxObj.spec.slug];
+  if (!sh || !sh.complete || !sh.naturalWidth) return;
+  const fIdx = Math.max(0, Math.min(vfxObj.fi, vfxObj.spec.frameCount - 1));
+  const res = vfxObj.spec.res || 96;
+  const sc = dispSize / res;
+  const pvX = vfxObj.spec.pivot[0], pvY = vfxObj.spec.pivot[1];
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (vfxObj.flip) {{
+    ctx.translate(Math.round(vfxObj.x), Math.round(vfxObj.y));
+    ctx.scale(-1, 1);
+    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(-pvX * sc), Math.round(-pvY * sc), dispSize, dispSize);
+  }} else {{
+    ctx.drawImage(sh, fIdx * res, 0, res, res, Math.round(vfxObj.x - pvX * sc), Math.round(vfxObj.y - pvY * sc), dispSize, dispSize);
+  }}
+  ctx.restore();
 }}
 function drawArena() {{
   ctx.fillStyle = "#202738"; ctx.fillRect(0, 0, 440, 270);
@@ -1204,8 +1300,8 @@ function drawArena() {{
     ctx.beginPath(); ctx.moveTo(HERO_X, HERO_Y); ctx.lineTo(cp.x, cp.y); ctx.stroke();
     ctx.restore();
   }}
-  for (const z of persistentZones) drawVfxSprite(z, 2.5);
-  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 2.5);
+  for (const z of persistentZones) drawVfxSprite(z, 288);
+  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 288);
   const drawTarget = () => {{
     ctx.fillStyle = "rgba(12,16,26,0.52)";
     ctx.beginPath(); ctx.ellipse(targetX + shakeX, targetY, rx * 0.82, ry * 0.72, 0, 0, Math.PI * 2); ctx.fill();
@@ -1234,7 +1330,7 @@ function drawArena() {{
     if (im && im.complete) ctx.drawImage(im, HERO_X - 96, HERO_Y - 141, 192, 192);
   }};
   if (targetY < HERO_Y) {{ drawTarget(); drawHero(); }} else {{ drawHero(); drawTarget(); }}
-  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 3);
+  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 288);
   if (showHitbox) {{
     ctx.fillStyle = "{acc_hex}"; ctx.strokeStyle = "#181222"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cp.x, cp.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1266,20 +1362,19 @@ function tick(ts) {{
     const v = liveVfx[i];
     if (!v.hit) {{
       v.progress += (dt * speed) / v.travelDur;
-      if (v.progress >= 1.0) {{ v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = Math.min(2, v.spec.frameCount - 1); v.acc = 0; dummyShake = 0.24; }}
-      else {{ v.x = v.sx + (v.tx - v.sx) * v.progress; v.y = v.sy + (v.ty - v.sy) * v.progress; v.fi = Math.floor(v.progress * 6) % Math.min(2, v.spec.frameCount); }}
+      const impStart = v.spec.impactStartFrame || 8;
+      if (v.progress >= 1.0) {{ v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = impStart; v.acc = 0; dummyShake = 0.24; }}
+      else {{ v.x = v.sx + (v.tx - v.sx) * v.progress; v.y = v.sy + (v.ty - v.sy) * v.progress; v.fi = Math.floor(v.progress * impStart * 1.5) % impStart; }}
     }} else {{
       v.acc += dt * speed;
-      if (v.acc >= 1.0 / v.spec.fps) {{ v.acc -= 1.0 / v.spec.fps; v.fi += 1; if (v.fi >= v.spec.frameCount) liveVfx.splice(i, 1); }}
+      const stepV = 1.0 / v.spec.fps;
+      while (v.acc >= stepV) {{ v.acc -= stepV; v.fi += 1; if (v.fi >= v.spec.frameCount) {{ liveVfx.splice(i, 1); break; }} }}
     }}
   }}
   for (const z of persistentZones) {{
     z.acc += dt * speed;
-    if (z.acc >= 1.0 / z.spec.fps) {{
-      z.acc -= 1.0 / z.spec.fps; z.fi += 1;
-      const loopStart = Math.max(0, z.spec.frameCount - 4);
-      if (z.fi >= z.spec.frameCount) z.fi = loopStart;
-    }}
+    const stepZ = 1.0 / z.spec.fps;
+    while (z.acc >= stepZ) {{ z.acc -= stepZ; z.fi = (z.fi + 1) % z.spec.frameCount; }}
   }}
   drawArena();
   if (playAll) {{

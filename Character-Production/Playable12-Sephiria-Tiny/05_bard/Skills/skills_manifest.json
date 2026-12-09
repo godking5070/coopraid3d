@@ -98,7 +98,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_03_solo_melody",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -120,7 +120,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_04_choir_harmony",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -142,7 +142,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_03_solo_melody",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -237,7 +237,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_03_solo_melody",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -276,7 +276,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_06_ensemble_sigil",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -308,14 +308,14 @@
       "skillId": "job.seraphic-bard.nine.r3",
       "ko": "영웅의 진혼가",
       "en": "Heroic Requiem",
-      "desc": "이동 가능 토글 연주. 최대 3악절 진혼가 무대 전개 (장판 유지).",
+      "desc": "이동 가능 토글 연주. 최대 3악절 진혼가 무대 전개 (아군 발밑 장판 유지).",
       "frameCount": 6,
       "fps": 11.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_07_requiem_stage",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -337,7 +337,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_04_choir_harmony",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -359,7 +359,7 @@
       "peakFrame": 3,
       "vfx": {
         "slug": "vfx_08_heroic_march_pillars",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 3,
         "layer": "over"
       },

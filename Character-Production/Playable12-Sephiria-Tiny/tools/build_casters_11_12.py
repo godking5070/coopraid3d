@@ -18,6 +18,7 @@ from sephiria_skill_engine import (
     draw_slash_x, draw_clock_gear, draw_beam_ray, draw_vortex_swirl,
     draw_prism_diamond,
 )
+from tier2_concept_vfx_lib import NEBULA_VFX_SPECS, CAUSALITY_VFX_SPECS
 
 # ==============================================================================
 # CASTER 1: 11_nebula_mage (성운술사 · 아스트로맨서 9키)
@@ -238,41 +239,13 @@ def v11_09_constellation_end(_):
 
 def build_11_nebula_mage():
     assets = load_11_assets()
-    vfx_specs = [
-        {"slug": "vfx_01_stardust_orb", "ko": "별가루·혜성 마탄", "en": "Stardust Comet Orb", "skills": "1-1 별가루 · 1-2 혜성 꼬리",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "혼천의에서 발사되어 대상 최단점에 별빛 폭발을 일으키는 혜성 마탄", "fn": v11_01_stardust_orb},
-        {"slug": "vfx_02_pulsar_burst", "ko": "맥동성·유성 폭발", "en": "Pulsar Meteor Burst", "skills": "1-3 맥동성 방출 · 3 유성 파편",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 최단점에 청백·황금 성좌 맥동 폭발", "fn": v11_02_pulsar_burst},
-        {"slug": "vfx_03_stellar_pierce", "ko": "항성 관통 광선", "en": "Stellar Pierce Ray", "skills": "2 기본 항성 관통",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "대상 최단점을 꿰뚫는 황금·성운 항성 광선", "fn": v11_03_stellar_pierce},
-        {"slug": "vfx_04_gravity_wave", "ko": "중력 파동·압쇄", "en": "Gravity Crush Wave", "skills": "2 중력 파동 · 3 천체 충격 · 4 중력 반전/압쇄",
-         "fps": 12.0, "pivot": [32, 45], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "반경 3m 중력 소용돌이 & 무력화 압쇄 충격", "fn": v11_04_gravity_wave},
-        {"slug": "vfx_05_nebula_collapse", "ko": "성운 붕괴 소용돌이", "en": "Nebula Collapse", "skills": "2 교체 성운 붕괴 · R2 별의 가속",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "성운이 중심으로 수축한 뒤 별빛으로 대폭발하는 천체 마법", "fn": v11_05_nebula_collapse},
-        {"slug": "vfx_06_starlight_ward", "ko": "별빛 성진 보호막", "en": "Starlight Ward Dome", "skills": "3 성진 보호 · 4 별빛 보호 · F 별빛 호위",
-         "fps": 11.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "지정 아군을 감싸는 황금 성좌 보호 돔", "fn": v11_06_starlight_ward},
-        {"slug": "vfx_07_doom_meteor", "ko": "종말의 메테오", "en": "Doomsday Meteor", "skills": "R1 종말의 영창",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "3구간 영창 완료 시 대상 최단점에 낙하하는 종말의 별 메테오", "fn": v11_07_doom_meteor},
-        {"slug": "vfx_08_gravity_field", "ko": "중력 편향 장판", "en": "Gravity Deflection Field", "skills": "R3 중력 편향",
-         "fps": 10.0, "pivot": [32, 46], "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
-         "desc": "12초간 대상 최단점 지면에 유지되며 압축·확산하는 중력장 (유지)", "fn": v11_08_gravity_field},
-        {"slug": "vfx_09_constellation_end", "ko": "성좌의 종언 대충돌", "en": "Constellation Cataclysm", "skills": "V 성좌의 종언",
-         "fps": 11.0, "pivot": [32, 47], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "필살기 성좌의 종언. 행성 충돌과 성운 빛기둥이 대지를 덮는 초고위력 마법", "fn": v11_09_constellation_end},
-    ]
+    vfx_specs = NEBULA_VFX_SPECS
     v_o = {"slug": "vfx_01_stardust_orb", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_p = {"slug": "vfx_02_pulsar_burst", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_r = {"slug": "vfx_03_stellar_pierce", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_g = {"slug": "vfx_04_gravity_wave", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_n = {"slug": "vfx_05_nebula_collapse", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
-    v_w = {"slug": "vfx_06_starlight_ward", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
+    v_w = {"slug": "vfx_06_starlight_ward", "anchor": "ally_feet", "triggerFrame": 2, "layer": "over"}
     v_m = {"slug": "vfx_07_doom_meteor", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_f = {"slug": "vfx_08_gravity_field", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
     v_v = {"slug": "vfx_09_constellation_end", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"}
@@ -619,41 +592,13 @@ def v12_09_kaleidoscope_end(_):
 
 def build_12_causality_mage():
     assets = load_12_assets()
-    vfx_specs = [
-        {"slug": "vfx_01_glass_shard", "ko": "수정 유리 파편", "en": "Crystal Glass Shard", "skills": "1-1 유리 파편 · 3 파편 칼날",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "시계 고리에서 발사되어 대상 최단점에 박히는 수정 유리 파편", "fn": v12_01_glass_shard},
-        {"slug": "vfx_02_prism_beam", "ko": "프리즘 수정 광선", "en": "Prism Crystal Beam", "skills": "1-2 프리즘 광선 · 1-3 수정창 · F 굴절 표식",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "청백·황금·자수정으로 굴절되는 프리즘 수정 관통 광선", "fn": v12_02_prism_beam},
-        {"slug": "vfx_03_phantom_scythe_x", "ko": "환영 대낫·유리꽃 절단", "en": "Phantom Scythe Slash", "skills": "2 환영 대낫 · 2 유리꽃 절단",
-         "fps": 13.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 최단점을 베어 가르는 수정 환영 대낫 교차 참격", "fn": v12_03_phantom_scythe_x},
-        {"slug": "vfx_04_crystal_shatter", "ko": "결정 파쇄·붕쇄", "en": "Crystal Shatter", "skills": "2 파쇄 낫 · 3 결정 파쇄 · 4 결정 붕쇄",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "거울 결정이 산산이 부서지며 높은 무력화 충격을 주는 폭발", "fn": v12_04_crystal_shatter},
-        {"slug": "vfx_05_mirror_counter", "ko": "반사의 거울벽", "en": "Reflective Mirror Wall", "skills": "4 반사의 거울벽",
-         "fps": 13.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "정면 공격을 반사하는 프리즘 거울벽 카운터 섬광", "fn": v12_05_mirror_counter},
-        {"slug": "vfx_06_mirror_shield", "ko": "반사·방패 투영막", "en": "Mirror Shield Projection", "skills": "3 반사 보호 · 4 방패 투영",
-         "fps": 11.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "지정 아군에게 투영되는 프리즘 수정 거울 보호막", "fn": v12_06_mirror_shield},
-        {"slug": "vfx_07_reaper_behead", "ko": "거울 재연·사신 참수", "en": "Reaper Mirror Behead", "skills": "R1 거울의 재연 · R2 사신 투영",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "인과 시계륜과 환영 대낫이 대상 최단점을 참수하는 기원 폭발", "fn": v12_07_reaper_behead},
-        {"slug": "vfx_08_prism_mirror_node", "ko": "배치 프리즘 거울", "en": "Placed Prism Mirror", "skills": "R3 프리즘 배치",
-         "fps": 10.0, "pivot": [32, 46], "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
-         "desc": "최대 2면 설치되어 2번 완주를 반사시키는 공중 프리즘 거울 (유지)", "fn": v12_08_prism_mirror_node},
-        {"slug": "vfx_09_kaleidoscope_end", "ko": "만화경 종막 대굴절", "en": "Kaleidoscope Cataclysm", "skills": "V 만화경 종막",
-         "fps": 11.0, "pivot": [32, 47], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "필살기 만화경 종막. 분신 대낫과 프리즘 수정 빛기둥이 터지는 최종 폭발", "fn": v12_09_kaleidoscope_end},
-    ]
+    vfx_specs = CAUSALITY_VFX_SPECS
     v_s = {"slug": "vfx_01_glass_shard", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_b = {"slug": "vfx_02_prism_beam", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_x = {"slug": "vfx_03_phantom_scythe_x", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_sh = {"slug": "vfx_04_crystal_shatter", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_c = {"slug": "vfx_05_mirror_counter", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
-    v_w = {"slug": "vfx_06_mirror_shield", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
+    v_w = {"slug": "vfx_06_mirror_shield", "anchor": "ally_feet", "triggerFrame": 2, "layer": "over"}
     v_r = {"slug": "vfx_07_reaper_behead", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_m = {"slug": "vfx_08_prism_mirror_node", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
     v_v = {"slug": "vfx_09_kaleidoscope_end", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"}

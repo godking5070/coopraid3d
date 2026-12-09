@@ -93,7 +93,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_02_sprout_bloom",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -115,7 +115,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_03_forest_pulse",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -237,7 +237,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_02_sprout_bloom",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -269,14 +269,14 @@
       "skillId": "job.sylvan-oracle.nine.r1",
       "ko": "생명의 묘목",
       "en": "Life Sapling",
-      "desc": "꽃봉오리 1 소비. 성장형 HoT 묘목 설치 (대상 최단점 유지 장판).",
+      "desc": "꽃봉오리 1 소비. 성장형 HoT 묘목 설치 (아군 발밑 유지 장판).",
       "frameCount": 6,
       "fps": 11.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_06_life_sapling",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -291,14 +291,14 @@
       "skillId": "job.sylvan-oracle.nine.r2",
       "ko": "계절의 중계",
       "en": "Season Relay",
-      "desc": "꽃봉오리 1 소비. 2번 완주를 중계하는 계절꽃 최대 2곳 설치.",
+      "desc": "꽃봉오리 1 소비. 2번 완주를 중계하는 계절꽃 최대 2곳 설치 (아군 발밑).",
       "frameCount": 6,
       "fps": 11.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_07_season_flower",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -342,7 +342,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_03_forest_pulse",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "ground"
       },
@@ -364,7 +364,7 @@
       "peakFrame": 3,
       "vfx": {
         "slug": "vfx_08_worldtree_bloom",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 3,
         "layer": "over"
       },

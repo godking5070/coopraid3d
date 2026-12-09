@@ -17,6 +17,7 @@ from sephiria_skill_engine import (
     draw_dome_barrier, draw_star_burst, draw_sky_pillar, draw_dust_puff,
     draw_slash_x, draw_leaf_petal, draw_beam_ray, draw_vortex_swirl,
 )
+from tier2_concept_vfx_lib import DUAL_VFX_SPECS, ARCHER_VFX_SPECS
 
 # ==============================================================================
 # DEALER 1: 07_dual_blade (쌍검 암살자 · 나이트블레이드 9키)
@@ -342,40 +343,12 @@ def v07_09_eternal_demise(_):
 
 def build_07_dual_blade():
     assets = load_07_assets()
-    vfx_specs = [
-        {"slug": "vfx_01_blackmoon_x", "ko": "흑월 X자 절개", "en": "Blackmoon Cross Rip", "skills": "1-3 흑월 절개 · 2 절개 연격 · 3 순간 절개",
-         "fps": 13.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 히트박스 최단점에 새겨지는 자수정 X자 쌍검 교차 참격", "fn": v07_01_blackmoon_x},
-        {"slug": "vfx_02_kunai_throw", "ko": "자수정 비수 투사체", "en": "Amethyst Kunai Throw", "skills": "2 비수 투척술 · 3 급소 투척",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "중거리(15m) 자수정 비수가 대상 최단점에 꽂히며 X자 섬광 폭발", "fn": v07_02_kunai_throw},
-        {"slug": "vfx_03_shatter_rend", "ko": "파쇄 무력화 균열", "en": "Shatter Rend Burst", "skills": "2 파쇄 연격 · 4 힘줄 절단",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 최단점에 높은 무력화 충격을 주는 황금·자수정 파쇄 폭발", "fn": v07_03_shatter_rend},
-        {"slug": "vfx_04_shadow_counter", "ko": "그림자 반전 카운터", "en": "Shadow Reversal Counter", "skills": "4 그림자 반전",
-         "fps": 13.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "청백·자수정 정면 카운터 X섬광", "fn": v07_04_shadow_counter},
-        {"slug": "vfx_05_smoke_ward", "ko": "연막·밤의 장막", "en": "Shadow Veil Ward", "skills": "3 연막 수호 · 4 밤의 장막",
-         "fps": 11.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "지정 아군을 감싸는 자수정 그림자 수호 장막", "fn": v07_05_smoke_ward},
-        {"slug": "vfx_06_poison_needle", "ko": "유도 독침 투사체", "en": "Homing Poison Needle", "skills": "F 유도 독침",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "적에게 날아가 독성 표식을 새기는 유도 독침 투사체", "fn": v07_06_poison_needle},
-        {"slug": "vfx_07_execution_mark", "ko": "종언의 처형 십자", "en": "Execution Cross Burst", "skills": "R1 종언의 일격 · R2 흑월 종결",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "인장·박자를 소비해 대상 히트박스 최단점을 가르는 초대형 처형 참격", "fn": v07_07_execution_mark},
-        {"slug": "vfx_08_seal_rune", "ko": "기폭 봉인 인장", "en": "Detonation Seal Rune", "skills": "R3 기폭 봉인",
-         "fps": 10.0, "pivot": [32, 46], "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
-         "desc": "대상 최단점 지면에 부착되어 조건 기폭을 대기하는 그림자 봉인 장판", "fn": v07_08_seal_rune},
-        {"slug": "vfx_09_eternal_demise", "ko": "영겁의 절명 대참격", "en": "Eternal Demise Cataclysm", "skills": "V 영겁의 절명",
-         "fps": 12.0, "pivot": [32, 47], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "필살기 영겁의 절명. 자수정 그림자 난무와 수직 대참격 폭발", "fn": v07_09_eternal_demise},
-    ]
+    vfx_specs = DUAL_VFX_SPECS
     v_x = {"slug": "vfx_01_blackmoon_x", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_k = {"slug": "vfx_02_kunai_throw", "anchor": "projectile_to_target", "triggerFrame": 1, "layer": "over"}
     v_sh = {"slug": "vfx_03_shatter_rend", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_c = {"slug": "vfx_04_shadow_counter", "anchor": "target_hitbox_closest", "triggerFrame": 1, "layer": "over"}
-    v_w = {"slug": "vfx_05_smoke_ward", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
+    v_w = {"slug": "vfx_05_smoke_ward", "anchor": "ally_feet", "triggerFrame": 2, "layer": "over"}
     v_p = {"slug": "vfx_06_poison_needle", "anchor": "projectile_to_target", "triggerFrame": 1, "layer": "over"}
     v_e = {"slug": "vfx_07_execution_mark", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_s = {"slug": "vfx_08_seal_rune", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
@@ -774,35 +747,7 @@ def v09_09_four_seasons_end(_):
 
 def build_09_forest_archer():
     assets = load_09_assets()
-    vfx_specs = [
-        {"slug": "vfx_01_wind_arrow", "ko": "바람 화살 투사체", "en": "Wind Arrow Flight", "skills": "1-1 바람 화살 · 1-2 이중 시위",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "장궁에서 발사되어 대상 최단점에 적중하는 에메랄드 바람 화살", "fn": v09_01_wind_arrow},
-        {"slug": "vfx_02_hawkeye_pierce", "ko": "매의 눈 직선 관통", "en": "Hawkeye Pierce Beam", "skills": "1-3 매의 눈 · 2 관통시",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "폭 1.2m 직선 관통 황금 화살 광선 (투사체→최단점 관통)", "fn": v09_02_hawkeye_pierce},
-        {"slug": "vfx_03_split_fan", "ko": "갈래시 3갈래 확산", "en": "Split Arrow Fan", "skills": "2 갈래시 · R2 질풍노도",
-         "fps": 13.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "반경 3m 범위로 퍼지는 다중 갈래 화살 충격파", "fn": v09_03_split_fan},
-        {"slug": "vfx_04_wind_knot", "ko": "바람매듭 소용돌이", "en": "Wind Knot Vortex", "skills": "2 바람매듭시 · 4 돌풍 파쇄시",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 최단점을 감싸는 청록 돌풍 소용돌이 타격", "fn": v09_04_wind_knot},
-        {"slug": "vfx_05_homing_spirit", "ko": "유도 정령시 3연발", "en": "Homing Spirit Arrows", "skills": "3 유도 정령시 · 3 귀환시",
-         "fps": 14.0, "pivot": [32, 32], "layer": "over", "anchor": "projectile_to_target", "persist": False,
-         "desc": "3발의 정령 화살이 일제히 대상 최단점을 추적 타격", "fn": v09_05_homing_spirit},
-        {"slug": "vfx_06_root_stake", "ko": "뿌리 쐐기 말뚝", "en": "Root Stake Arrow", "skills": "3 쐐기시 · 4 뿌리 쐐기시",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "대상 최단점 지면에 깊게 박히는 고무력화 황금·뿌리 쐐기", "fn": v09_06_root_stake},
-        {"slug": "vfx_07_twin_star_arrow", "ko": "쌍성 합류 관통", "en": "Twin-Star Confluence", "skills": "R1 쌍성 관통시",
-         "fps": 12.0, "pivot": [32, 46], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "풍압 40 + 합류 소비. 쌍성 화살이 최단점에서 동시 작렬", "fn": v09_07_twin_star_arrow},
-        {"slug": "vfx_08_season_field", "ko": "사계 꽃바람 영역", "en": "Four Seasons Field", "skills": "R3 계절의 발도 · F 순풍 이정표",
-         "fps": 10.0, "pivot": [32, 46], "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
-         "desc": "봄·여름·가을·겨울 잎사귀가 순환하는 사계 영역 장판 (유지)", "fn": v09_08_season_field},
-        {"slug": "vfx_09_four_seasons_end", "ko": "사계의 종언 화살폭풍", "en": "Four Seasons Arrowstorm", "skills": "V 사계의 종언",
-         "fps": 11.0, "pivot": [32, 47], "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-         "desc": "필살기 사계의 종언. 대상 최단점에 쏟아지는 사계 관통 화살비와 폭풍 기둥", "fn": v09_09_four_seasons_end},
-    ]
+    vfx_specs = ARCHER_VFX_SPECS
     v_w = {"slug": "vfx_01_wind_arrow", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_h = {"slug": "vfx_02_hawkeye_pierce", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_sp = {"slug": "vfx_03_split_fan", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
@@ -810,7 +755,7 @@ def build_09_forest_archer():
     v_ho = {"slug": "vfx_05_homing_spirit", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
     v_st = {"slug": "vfx_06_root_stake", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_tw = {"slug": "vfx_07_twin_star_arrow", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
-    v_se = {"slug": "vfx_08_season_field", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
+    v_se = {"slug": "vfx_08_season_field", "anchor": "ally_feet", "triggerFrame": 2, "layer": "ground"}
     v_v = {"slug": "vfx_09_four_seasons_end", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"}
 
     skills = [

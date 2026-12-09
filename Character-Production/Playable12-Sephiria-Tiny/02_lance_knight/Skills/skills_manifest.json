@@ -190,14 +190,14 @@
       "skillId": "job.dragon-breaker.nine.a2",
       "ko": "비늘 방출",
       "en": "Scale Release",
-      "desc": "자신과 지정 동료에게 화룡 비늘 보호막 부여 (주 탄창 무소비 · 대상 위치 수호막 VFX)",
+      "desc": "자신과 지정 동료에게 화룡 비늘 보호막 부여 (주 탄창 무소비 · 아군 발밑 수호막 VFX)",
       "frameCount": 6,
       "fps": 10.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_06_scale_ward",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },

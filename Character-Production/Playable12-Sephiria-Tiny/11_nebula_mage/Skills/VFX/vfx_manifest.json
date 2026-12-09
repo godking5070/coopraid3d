@@ -1,23 +1,27 @@
 {
   "character": "11_nebula_mage",
+  "style": "tier2_concept_pixel_24fps",
+  "pixelArt": true,
   "frameSize": [
-    64,
-    64
+    96,
+    96
   ],
-  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "spawnRule": "enemy: target_hitbox_closest -> targetCollider.ClosestPoint(hero.position) | ally: ally_feet -> allyTransform.position",
   "vfx": [
     {
       "slug": "vfx_01_stardust_orb",
       "ko": "별가루·혜성 마탄",
       "en": "Stardust Comet Orb",
       "skills": "1-1 별가루 · 1-2 혜성 꼬리",
-      "desc": "혼천의에서 발사되어 대상 최단점에 별빛 폭발을 일으키는 혜성 마탄",
-      "frameCount": 5,
-      "fps": 14.0,
+      "desc": "1px 아웃라인 혼천의 혜성 마탄 비행(F0~F7) + 별자리 궤도 착탄(F8~F23)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        32
+        48,
+        48
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
         0.5
@@ -25,27 +29,33 @@
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_01_stardust_orb/vfx_01_stardust_orb_Sheet.png"
     },
     {
       "slug": "vfx_02_pulsar_burst",
-      "ko": "맥동성·유성 폭발",
-      "en": "Pulsar Meteor Burst",
-      "skills": "1-3 맥동성 방출 · 3 유성 파편",
-      "desc": "대상 최단점에 청백·황금 성좌 맥동 폭발",
-      "frameCount": 5,
-      "fps": 12.0,
+      "ko": "맥동성 폭발",
+      "en": "Pulsar Star Burst",
+      "skills": "1-3 맥동성 방출 · 3 유성 파편 · F 관측 표식",
+      "desc": "대상 최단점에 교차 혼천의 궤도링과 맥동성 별빛이 터지는 천체 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_02_pulsar_burst/vfx_02_pulsar_burst_Sheet.png"
     },
     {
@@ -53,13 +63,15 @@
       "ko": "항성 관통 광선",
       "en": "Stellar Pierce Ray",
       "skills": "2 기본 항성 관통",
-      "desc": "대상 최단점을 꿰뚫는 황금·성운 항성 광선",
-      "frameCount": 5,
-      "fps": 14.0,
+      "desc": "황금 궤도링을 뚫고 날아가는 항성 관통 광선(F0~F7) + 초신성 착탄(F8~F23)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        32
+        48,
+        48
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
         0.5
@@ -67,6 +79,8 @@
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_03_stellar_pierce/vfx_03_stellar_pierce_Sheet.png"
     },
     {
@@ -74,20 +88,24 @@
       "ko": "중력 파동·압쇄",
       "en": "Gravity Crush Wave",
       "skills": "2 중력 파동 · 3 천체 충격 · 4 중력 반전/압쇄",
-      "desc": "반경 3m 중력 소용돌이 & 무력화 압쇄 충격",
-      "frameCount": 5,
-      "fps": 12.0,
+      "desc": "특이점으로 수축했다가 반발하는 심우주 보라 중력 파동·압쇄 충격 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        45
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.296875
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_04_gravity_wave/vfx_04_gravity_wave_Sheet.png"
     },
     {
@@ -95,20 +113,24 @@
       "ko": "성운 붕괴 소용돌이",
       "en": "Nebula Collapse",
       "skills": "2 교체 성운 붕괴 · R2 별의 가속",
-      "desc": "성운이 중심으로 수축한 뒤 별빛으로 대폭발하는 천체 마법",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "3줄기 성운 은하가 수축 후 별빛으로 폭발하는 천체 소용돌이 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_05_nebula_collapse/vfx_05_nebula_collapse_Sheet.png"
     },
     {
@@ -116,20 +138,24 @@
       "ko": "별빛 성진 보호막",
       "en": "Starlight Ward Dome",
       "skills": "3 성진 보호 · 4 별빛 보호 · F 별빛 호위",
-      "desc": "지정 아군을 감싸는 황금 성좌 보호 돔",
-      "frameCount": 5,
-      "fps": 11.0,
+      "desc": "아군 발밑 위로 역회전 황금 혼천의 궤도고리가 펼쳐지는 별빛 보호막 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
-      "anchor": "target_hitbox_closest",
+      "anchor": "ally_feet",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_06_starlight_ward/vfx_06_starlight_ward_Sheet.png"
     },
     {
@@ -137,20 +163,24 @@
       "ko": "종말의 메테오",
       "en": "Doomsday Meteor",
       "skills": "R1 종말의 영창",
-      "desc": "3구간 영창 완료 시 대상 최단점에 낙하하는 종말의 별 메테오",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "1px 아웃라인 종말의 운석이 사선 낙하해 대상 최단점을 강타하는 메테오 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_07_doom_meteor/vfx_07_doom_meteor_Sheet.png"
     },
     {
@@ -158,20 +188,24 @@
       "ko": "중력 편향 장판",
       "en": "Gravity Deflection Field",
       "skills": "R3 중력 편향",
-      "desc": "12초간 대상 최단점 지면에 유지되며 압축·확산하는 중력장 (유지)",
-      "frameCount": 7,
-      "fps": 10.0,
+      "desc": "대상 최단점 지면에서 위성·혼천의 궤도가 24F 심리스 회전하는 중력장 (유지)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "ground",
       "anchor": "target_hitbox_closest",
       "persist": true,
+      "seamlessLoop": true,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_08_gravity_field/vfx_08_gravity_field_Sheet.png"
     },
     {
@@ -179,20 +213,24 @@
       "ko": "성좌의 종언 대충돌",
       "en": "Constellation Cataclysm",
       "skills": "V 성좌의 종언",
-      "desc": "필살기 성좌의 종언. 행성 충돌과 성운 빛기둥이 대지를 덮는 초고위력 마법",
-      "frameCount": 7,
-      "fps": 11.0,
+      "desc": "필살기 성좌의 종언. 교차 혼천의 고리와 은하 빛기둥이 강림하는 대충돌 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
       "pivotPx": [
-        32,
-        47
+        48,
+        70
       ],
+      "peakFrame": 4,
       "unityPivot": [
         0.5,
-        0.265625
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 0,
       "sheet": "VFX/vfx_09_constellation_end/vfx_09_constellation_end_Sheet.png"
     }
   ]

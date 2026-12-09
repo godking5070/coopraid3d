@@ -1,30 +1,39 @@
 {
   "character": "02_lance_knight",
   "frameSize": [
-    64,
-    64
+    96,
+    96
   ],
-  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+  "pixelArt": true,
+  "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position); ally_feet -> ally.transform.position",
   "vfx": [
     {
       "slug": "vfx_01_dragonvein_burst",
       "ko": "용맥 작렬 폭발",
       "en": "Dragonvein Burst",
       "skills": "1-3 용맥 장전",
-      "desc": "용맥 장전 피니시 타격 시 대상 히트박스 최단점에 작렬하는 용염 갈퀴·폭발",
-      "frameCount": 5,
-      "fps": 12.0,
+      "desc": "용맥 장전 피니시 타격 시 대상 히트박스 최단점에 작렬하는 용염 기어·갈퀴 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        46
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.28125
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_01_dragonvein_burst/vfx_01_dragonvein_burst_Sheet.png"
     },
     {
@@ -32,20 +41,28 @@
       "ko": "산탄 화염 폭발",
       "en": "Scatter Blast",
       "skills": "2 기본 산탄 연격",
-      "desc": "영거리 분사·산탄 폭발 시 대상 히트박스 최단점에 넓게 퍼지는 산탄 화염 폭발",
-      "frameCount": 5,
-      "fps": 12.0,
+      "desc": "영거리 분사·산탄 폭발 시 대상 히트박스 최단점에 부채꼴로 퍼지는 산탄 화염 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        47
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.265625
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_02_scatter_blast/vfx_02_scatter_blast_Sheet.png"
     },
     {
@@ -53,12 +70,18 @@
       "ko": "압축 관통탄",
       "en": "Compressed Pierce Bolt",
       "skills": "2 교체 관통 연격",
-      "desc": "랜스 창끝에서 발사되어 대상 히트박스 최단점을 꿰뚫고 작렬하는 중거리 관통탄",
-      "frameCount": 6,
-      "fps": 14.0,
+      "desc": "1px 아웃라인 소형 압축 관통탄(38px) 비행 루프(F0~F7) + 최단점 용염 관통 폭발(F8~F23)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        32
+        48,
+        48
       ],
       "unityPivot": [
         0.5,
@@ -67,6 +90,8 @@
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_03_pierce_lance_bolt/vfx_03_pierce_lance_bolt_Sheet.png"
     },
     {
@@ -74,20 +99,28 @@
       "ko": "지축 파쇄 균열",
       "en": "Shatter Magma Fissure",
       "skills": "2 교체 파쇄 연격",
-      "desc": "화룡 파쇄 강타 시 대상 히트박스 최단점 지면에 새겨지는 고무력화 용암 균열",
-      "frameCount": 5,
-      "fps": 11.0,
+      "desc": "화룡 파쇄 강타 시 대상 최단점 지면에 방사형으로 갈라지는 고무력화 용암 균열 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        45
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.296875
+        0.270833
       ],
       "layer": "ground",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_04_shatter_fissure/vfx_04_shatter_fissure_Sheet.png"
     },
     {
@@ -95,20 +128,28 @@
       "ko": "용격포 말뚝 폭발",
       "en": "Wyrmstake Spike",
       "skills": "3 교체 용격포 사출",
-      "desc": "용염 말뚝이 대상 히트박스 최단점에 꽂힌 뒤 2차 고열 폭발을 일으키는 시그니처 투사체",
-      "frameCount": 7,
-      "fps": 12.0,
+      "desc": "1px 아웃라인 용격포 드릴 말뚝(40px) 비행(F0~F7) → 최단점 관통·2차 고열 폭발(F8~F23)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        34,
-        32
+        48,
+        48
       ],
       "unityPivot": [
-        0.53125,
+        0.5,
         0.5
       ],
       "layer": "over",
       "anchor": "projectile_to_target",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
       "sheet": "VFX/vfx_05_wyrmstake_spike/vfx_05_wyrmstake_spike_Sheet.png"
     },
     {
@@ -116,20 +157,28 @@
       "ko": "화룡 비늘 수호막",
       "en": "Dragon Scale Ward",
       "skills": "3 교체 비늘 방출",
-      "desc": "지정 아군/대상 위치에 펼쳐지는 황금·용염 육각 비늘 보호막",
-      "frameCount": 5,
-      "fps": 10.0,
+      "desc": "아군 발밑에 즉시 전개되는 육각 화룡 비늘 보호막 & 회전 비늘 조각 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        47
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.265625
+        0.270833
       ],
       "layer": "over",
-      "anchor": "target_hitbox_closest",
+      "anchor": "ally_feet",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_06_scale_ward/vfx_06_scale_ward_Sheet.png"
     },
     {
@@ -137,20 +186,28 @@
       "ko": "연쇄 포격 2연발",
       "en": "Chain Shell Salvo",
       "skills": "R1 연쇄 포격",
-      "desc": "포격의 화신 기원. 대상 히트박스 최단점에 관통탄(황금)→파쇄탄(진홍) 순차 연쇄 폭발",
-      "frameCount": 6,
-      "fps": 12.0,
+      "desc": "포격의 화신 기원. 대상 최단점에 황금 관통탄→진홍 파쇄탄 순차 연쇄 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        34,
-        46
+        48,
+        70
       ],
       "unityPivot": [
-        0.53125,
-        0.28125
+        0.5,
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_07_chain_shell_salvo/vfx_07_chain_shell_salvo_Sheet.png"
     },
     {
@@ -158,20 +215,28 @@
       "ko": "노심 잔열 장판",
       "en": "Core Vent Furnace Zone",
       "skills": "R3 노심 배출",
-      "desc": "불 꺼지지 않는 가마 기원. 대상 히트박스 최단점 지면에 생성되는 고온 노심 배출 장판",
-      "frameCount": 7,
-      "fps": 10.0,
+      "desc": "불 꺼지지 않는 가마 기원. 24F 심리스 루프로 회전하는 고온 용광로 노심 장판 (유지)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        45
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.296875
+        0.270833
       ],
       "layer": "ground",
       "anchor": "target_hitbox_closest",
       "persist": true,
+      "seamlessLoop": true,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_08_core_vent_eruption/vfx_08_core_vent_eruption_Sheet.png"
     },
     {
@@ -179,20 +244,28 @@
       "ko": "황혼의 종말 대포격",
       "en": "Twilight End Cataclysm",
       "skills": "V 황혼의 종말",
-      "desc": "필살기 황혼의 종말. 대상 히트박스 최단점에 쏟아지는 초대형 용염 기둥 & 무력화 대폭발",
-      "frameCount": 7,
-      "fps": 11.0,
+      "desc": "필살기 황혼의 종말. 대상 최단점에 쏟아지는 초대형 용광로 화염 기둥 & 기어 폭발 (96px 24fps)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "frameSize": [
+        96,
+        96
+      ],
+      "res": 96,
+      "pixelArt": true,
       "pivotPx": [
-        32,
-        47
+        48,
+        70
       ],
       "unityPivot": [
         0.5,
-        0.265625
+        0.270833
       ],
       "layer": "over",
       "anchor": "target_hitbox_closest",
       "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 2,
       "sheet": "VFX/vfx_09_twilight_end_cataclysm/vfx_09_twilight_end_cataclysm_Sheet.png"
     }
   ]

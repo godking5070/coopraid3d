@@ -33,6 +33,7 @@ import shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from tier2_concept_vfx_lib import LANCE_VFX_SPECS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SEPH_ROOT = REPO_ROOT / "Character-Production" / "Playable12-Sephiria-Tiny"
@@ -636,15 +637,27 @@ def draw_lance_smear(
             if fade_mode:
                 col = mid if (rn > 0.78 and t > 0.45) else (tail if t > 0.25 else outer)
             else:
-                if (rn > 0.80 and t > 0.35) or (t > 0.84 and rn > 0.25):
+                is_rib = (abs(t - 0.34) < 0.032) or (abs(t - 0.66) < 0.032)
+                if (rn > 0.80 and t > 0.32) or (t > 0.86 and rn > 0.22):
                     col = core
-                elif (rn > 0.42 and t > 0.28) or t > 0.62:
+                elif is_rib and rn > 0.16:
+                    col = core if rn > 0.56 else mid
+                elif (rn > 0.42 and t > 0.26) or t > 0.62:
                     col = mid
                 elif t > 0.16:
                     col = tail
                 else:
                     col = outer
             put(buf, px, py, col)
+    # Tier-2 Forge ember trailing glints along crescent arc
+    if not fade_mode:
+        for t_gl, r_mul in ((0.24, 0.94), (0.56, 1.04)):
+            ag = math.radians(tail_ang_deg + span * t_gl)
+            gx = int(round(hx + tip_r * r_mul * math.cos(ag)))
+            gy = int(round(hy + tip_r * r_mul * math.sin(ag)))
+            put(buf, gx, gy, core)
+            put(buf, gx + 1, gy, mid)
+            put(buf, gx, gy - 1, mid)
 
 
 def draw_lance_thrust_cone(
@@ -754,18 +767,27 @@ def draw_sparkle(buf: np.ndarray, cx: int, cy: int, r: int = 2, core=SHINE, edge
 
 
 def draw_ground_ring(buf: np.ndarray, cx: int, cy: int, rx: float, ry: float, col=FLAME_O, hi=FLAME_Y, fill_rgba=None):
+    """Tier-2 Dragon-Forge ground ring with notched gear rim & inner dashed vent ticks!"""
     if fill_rgba is not None:
         for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
             for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
                 d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
-                if d <= 0.92:
+                if d <= 0.90:
                     put(buf, x, y, fill_rgba)
-    steps = max(32, int(rx * 6))
+    steps = max(36, int(rx * 6))
     for i in range(steps):
         ang = 2 * math.pi * i / steps
         px = int(round(cx + rx * math.cos(ang)))
         py = int(round(cy + ry * math.sin(ang)))
-        put(buf, px, py, hi if math.sin(ang) > 0.15 else col)
+        put(buf, px, py, hi if (math.sin(ang) > 0.10 or (i % 6 == 0)) else col)
+        if rx >= 10 and (i % 5) < 3:
+            ix = int(round(cx + rx * 0.62 * math.cos(ang)))
+            iy = int(round(cy + ry * 0.62 * math.sin(ang)))
+            put(buf, ix, iy, (hi[0], hi[1], hi[2], 185))
+    if rx >= 11:
+        for k in range(6):
+            a = k * math.pi / 3.0
+            put(buf, int(round(cx + (rx + 1.2) * math.cos(a))), int(round(cy + (ry + 0.6) * math.sin(a))), SHINE)
 
 
 def draw_scale_dome(
@@ -774,19 +796,24 @@ def draw_scale_dome(
     rx: float, ry: float,
     rim_hi=FLAME_W, rim=FLAME_Y, accent=FLAME_O, fill=(248, 132, 44, 54),
 ):
-    """Layered Dragon-Scale protective barrier dome (화룡의 비늘 갑주 / 비늘 방출)."""
+    """Tier-2 Dragon-Scale protective barrier dome with translucent chevron lattice & forge glints!"""
     for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
         for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
             d = ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2
-            if 0.78 <= d <= 1.06:
+            if 0.80 <= d <= 1.05:
                 is_top = (y < cy - ry * 0.2) or (abs(x - cx) > rx * 0.75)
                 put(buf, x, y, rim_hi if is_top else rim)
-            elif d < 0.78:
-                # Overlapping scale chevron pattern
+            elif d < 0.80:
                 if ((x + (y // 3) * 2) % 5 == 0 and y % 3 == 0) or ((x + (y // 3) * 2) % 5 == 2 and y % 3 == 1):
-                    put(buf, x, y, (accent[0], accent[1], accent[2], 165))
+                    put(buf, x, y, (accent[0], accent[1], accent[2], 145))
+                elif (x - cx) + (y - cy) < -rx * 0.18:
+                    put(buf, x, y, (rim_hi[0], rim_hi[1], rim_hi[2], 66))
                 else:
-                    put(buf, x, y, fill)
+                    put(buf, x, y, (fill[0], fill[1], fill[2], min(48, fill[3])))
+    for gx, gy in [(int(cx - rx * 0.85), int(cy - ry * 0.35)), (int(cx + rx * 0.85), int(cy + ry * 0.25))]:
+        put(buf, gx, gy, SHINE)
+        put(buf, gx + 1, gy, rim)
+        put(buf, gx - 1, gy, rim)
 
 
 def draw_dust_puff(buf: np.ndarray, cx: int, cy: int, r: int = 2, fade: float = 1.0, steam: bool = False):
@@ -2279,71 +2306,7 @@ def vfx_09_twilight_end_cataclysm(assets) -> list[Image.Image]:
     return frames
 
 
-VFX_SPECS = [
-    {
-        "slug": "vfx_01_dragonvein_burst", "ko": "용맥 작렬 폭발", "en": "Dragonvein Burst",
-        "skills": "1-3 용맥 장전", "fps": 12.0, "pivot": [32, 46],
-        "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "용맥 장전 피니시 타격 시 대상 히트박스 최단점에 작렬하는 용염 갈퀴·폭발",
-        "fn": vfx_01_dragonvein_burst,
-    },
-    {
-        "slug": "vfx_02_scatter_blast", "ko": "산탄 화염 폭발", "en": "Scatter Blast",
-        "skills": "2 기본 산탄 연격", "fps": 12.0, "pivot": [32, 47],
-        "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "영거리 분사·산탄 폭발 시 대상 히트박스 최단점에 넓게 퍼지는 산탄 화염 폭발",
-        "fn": vfx_02_scatter_blast,
-    },
-    {
-        "slug": "vfx_03_pierce_lance_bolt", "ko": "압축 관통탄", "en": "Compressed Pierce Bolt",
-        "skills": "2 교체 관통 연격", "fps": 14.0, "pivot": [32, 32],
-        "layer": "over", "anchor": "projectile_to_target", "persist": False,
-        "desc": "랜스 창끝에서 발사되어 대상 히트박스 최단점을 꿰뚫고 작렬하는 중거리 관통탄",
-        "fn": vfx_03_pierce_lance_bolt,
-    },
-    {
-        "slug": "vfx_04_shatter_fissure", "ko": "지축 파쇄 균열", "en": "Shatter Magma Fissure",
-        "skills": "2 교체 파쇄 연격", "fps": 11.0, "pivot": [32, 45],
-        "layer": "ground", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "화룡 파쇄 강타 시 대상 히트박스 최단점 지면에 새겨지는 고무력화 용암 균열",
-        "fn": vfx_04_shatter_fissure,
-    },
-    {
-        "slug": "vfx_05_wyrmstake_spike", "ko": "용격포 말뚝 폭발", "en": "Wyrmstake Spike",
-        "skills": "3 교체 용격포 사출", "fps": 12.0, "pivot": [34, 32],
-        "layer": "over", "anchor": "projectile_to_target", "persist": False,
-        "desc": "용염 말뚝이 대상 히트박스 최단점에 꽂힌 뒤 2차 고열 폭발을 일으키는 시그니처 투사체",
-        "fn": vfx_05_wyrmstake_spike,
-    },
-    {
-        "slug": "vfx_06_scale_ward", "ko": "화룡 비늘 수호막", "en": "Dragon Scale Ward",
-        "skills": "3 교체 비늘 방출", "fps": 10.0, "pivot": [32, 47],
-        "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "지정 아군/대상 위치에 펼쳐지는 황금·용염 육각 비늘 보호막",
-        "fn": vfx_06_scale_ward,
-    },
-    {
-        "slug": "vfx_07_chain_shell_salvo", "ko": "연쇄 포격 2연발", "en": "Chain Shell Salvo",
-        "skills": "R1 연쇄 포격", "fps": 12.0, "pivot": [34, 46],
-        "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "포격의 화신 기원. 대상 히트박스 최단점에 관통탄(황금)→파쇄탄(진홍) 순차 연쇄 폭발",
-        "fn": vfx_07_chain_shell_salvo,
-    },
-    {
-        "slug": "vfx_08_core_vent_eruption", "ko": "노심 잔열 장판", "en": "Core Vent Furnace Zone",
-        "skills": "R3 노심 배출", "fps": 10.0, "pivot": [32, 45],
-        "layer": "ground", "anchor": "target_hitbox_closest", "persist": True,
-        "desc": "불 꺼지지 않는 가마 기원. 대상 히트박스 최단점 지면에 생성되는 고온 노심 배출 장판",
-        "fn": vfx_08_core_vent_eruption,
-    },
-    {
-        "slug": "vfx_09_twilight_end_cataclysm", "ko": "황혼의 종말 대포격", "en": "Twilight End Cataclysm",
-        "skills": "V 황혼의 종말", "fps": 11.0, "pivot": [32, 47],
-        "layer": "over", "anchor": "target_hitbox_closest", "persist": False,
-        "desc": "필살기 황혼의 종말. 대상 히트박스 최단점에 쏟아지는 초대형 용염 기둥 & 무력화 대폭발",
-        "fn": vfx_09_twilight_end_cataclysm,
-    },
-]
+VFX_SPECS = LANCE_VFX_SPECS
 
 
 SKILLS = [
@@ -2430,9 +2393,9 @@ SKILLS = [
         "skillId": "job.dragon-breaker.nine.a2",
         "ko": "비늘 방출", "en": "Scale Release",
         "fps": 10.0, "hitFrame": 2, "peakFrame": 2,
-        "desc": "자신과 지정 동료에게 화룡 비늘 보호막 부여 (주 탄창 무소비 · 대상 위치 수호막 VFX)",
+        "desc": "자신과 지정 동료에게 화룡 비늘 보호막 부여 (주 탄창 무소비 · 아군 발밑 수호막 VFX)",
         "fn": anim_3_scale_release,
-        "vfx": {"slug": "vfx_06_scale_ward", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"},
+        "vfx": {"slug": "vfx_06_scale_ward", "anchor": "ally_feet", "triggerFrame": 2, "layer": "over"},
     },
     {
         "slug": "10_key4_dragons_reverse_scale",
@@ -2637,29 +2600,42 @@ def build_vfx_overview_sheet(built_vfx: list[dict]):
     H = 78 + len(built_vfx) * (ch + 10) + 16
     img = Image.new("RGBA", (W, H), (18, 22, 32, 255))
     dr = ImageDraw.Draw(img)
-    dr.text((16, 14), "ASTELLA · 02 랜스 창기사(드래곤 브레이커) 분리형 타겟·필드 VFX 9종 (대상 히트박스 최단점 스폰 규격)", fill=(255, 206, 114, 255), font=f_title)
-    dr.text((16, 44), "캐릭터 본체(64×64)와 분리된 독립 VFX 스프라이트 시트 — Unity Collider.ClosestPoint(캐릭터 위치) 기준 스폰!", fill=(182, 206, 232, 255), font=f_sub)
+    dr.text((16, 14), "ASTELLA · 02 랜스 창기사(드래곤 브레이커) 분리형 타겟·아군 VFX 9종 (순수 도트 96×96 · 24F @ 24fps)", fill=(255, 206, 114, 255), font=f_title)
+    dr.text((16, 44), "용광로 기어 · 1px 아웃라인 압축 관통탄/용격포 말뚝 · 용암 균열 · 아군 발밑 화룡 비늘 수호막 (24프레임 중 8키프레임 샘플)", fill=(182, 206, 232, 255), font=f_sub)
 
     for idx, item in enumerate(built_vfx):
         x0 = 14
         y0 = 76 + idx * (ch + 10)
         dr.rounded_rectangle([x0, y0, x0 + cw, y0 + ch], radius=10, fill=(28, 34, 48, 255), outline=(104, 88, 118, 255))
-        acol = (248, 152, 66, 255) if item["anchor"] == "target_hitbox_closest" else (114, 206, 252, 255)
-        atxt = "히트박스 최단점" if item["anchor"] == "target_hitbox_closest" else "투사체→최단점"
+        if item["anchor"] == "ally_feet":
+            acol, atxt = (118, 236, 174, 255), "아군 발밑"
+        elif item["anchor"] == "target_hitbox_closest":
+            acol, atxt = (248, 152, 66, 255), "히트박스 최단점"
+        else:
+            acol, atxt = (114, 206, 252, 255), "투사체→최단점"
         dr.rounded_rectangle([x0 + 12, y0 + 10, x0 + 114, y0 + 30], radius=5, fill=acol)
         dr.text((x0 + 18, y0 + 12), atxt, fill=(18, 16, 28, 255), font=f_tag)
-        dr.text((x0 + 124, y0 + 10), f"{item['ko']}  ({item['skills']} · {item['frameCount']}F · {int(item['fps'])}fps · 피벗 {item['pivot']})", fill=(248, 244, 236, 255), font=f_name)
+        vres = item.get("res", CANVAS)
+        dr.text((x0 + 124, y0 + 10), f"{item['ko']}  ({item['skills']} · {vres}px · {item['frameCount']}F · {int(item['fps'])}fps · 피벗 {item['pivot']})", fill=(248, 244, 236, 255), font=f_name)
         dr.text((x0 + 12, y0 + 34), item["desc"], fill=(176, 198, 222, 255), font=f_tag)
 
         frames = item["_frames"]
-        for fi, im in enumerate(frames[:8]):
-            bx = x0 + 12 + fi * 134
+        n = len(frames)
+        if n > 8:
+            picks = [0, 3, 6, 8, 10, 13, 16, 20] if item["anchor"] == "projectile_to_target" else [0, 3, 6, 9, 12, 15, 18, 21]
+        else:
+            picks = list(range(n))
+        for si, fi in enumerate(picks):
+            im = frames[fi]
+            bx = x0 + 12 + si * 134
             by = y0 + 54
             dr.rounded_rectangle([bx, by, bx + 128, by + 132], radius=6, fill=(40, 48, 64, 255), outline=(74, 92, 120, 255))
-            px, py = item["pivot"][0] * 2, item["pivot"][1] * 2
+            px = int(round(item["pivot"][0] * 128 / vres))
+            py = int(round(item["pivot"][1] * 128 / vres))
             dr.line([(bx + px - 6, by + py), (bx + px + 6, by + py)], fill=(242, 108, 108, 180), width=1)
             dr.line([(bx + px, by + py - 6), (bx + px, by + py + 6)], fill=(242, 108, 108, 180), width=1)
-            img.alpha_composite(im.resize((128, 128), Image.Resampling.NEAREST), (bx, by + 2))
+            thumb = im.resize((128, 128), Image.Resampling.NEAREST)
+            img.alpha_composite(thumb, (bx, by + 2))
             dr.text((bx + 5, by + 116), f"F{fi}", fill=(208, 220, 238, 255), font=f_tag)
 
     out_p = OUT_ROOT / "Preview-LanceKnight-VFX-All9.png"
@@ -2689,10 +2665,12 @@ def build_interactive_viewer(
     vfx_payload = [
         {
             "slug": v["slug"], "ko": v["ko"], "en": v["en"], "skills": v["skills"],
-            "fps": v["fps"], "frameCount": v["frameCount"], "pivot": v["pivot"],
-            "layer": v["layer"], "anchor": v["anchor"], "persist": v["persist"], "desc": v["desc"],
-            "frames": [to_data_uri(im) for im in v["_frames"]],
-            "framesFlip": [to_data_uri(im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)) for im in v["_frames"]],
+            "fps": v["fps"], "frameCount": v["frameCount"], "res": v.get("res", CANVAS),
+            "pivot": v["pivot"], "layer": v["layer"], "anchor": v["anchor"],
+            "persist": v["persist"], "seamlessLoop": bool(v.get("seamlessLoop", False)),
+            "impactStartFrame": int(v.get("impactStartFrame", 2)),
+            "pixelArt": bool(v.get("pixelArt", True)), "desc": v["desc"],
+            "sheet": to_data_uri(v["_sheet"]),
         }
         for v in built_vfx
     ]
@@ -2898,7 +2876,7 @@ const DIRS = {dirs_json};
 const BY_SLUG = Object.fromEntries(SKILLS.map(s => [s.slug, s]));
 const VFX_BY_SLUG = Object.fromEntries(VFXS.map(v => [v.slug, v]));
 
-const cache = {{ idle: {{}}, skills: {{}}, vfx: {{}}, vfxFlip: {{}} }};
+const cache = {{ idle: {{}}, skills: {{}}, vfxSheet: {{}} }};
 for (const d of DIRS) {{
   cache.idle[d.key] = IDLE[d.key].map(u => {{ const i = new Image(); i.src = u; return i; }});
 }}
@@ -2909,8 +2887,8 @@ for (const s of SKILLS) {{
   }}
 }}
 for (const v of VFXS) {{
-  cache.vfx[v.slug] = v.frames.map(u => {{ const i = new Image(); i.src = u; return i; }});
-  cache.vfxFlip[v.slug] = v.framesFlip.map(u => {{ const i = new Image(); i.src = u; return i; }});
+  const im = new Image(); im.src = v.sheet;
+  cache.vfxSheet[v.slug] = im;
 }}
 
 const HERO_X = 165, HERO_Y = 174;
@@ -2964,6 +2942,15 @@ function spawnSkillVfx(skill) {{
   if (!skill.vfx) return;
   const spec = VFX_BY_SLUG[skill.vfx.slug];
   if (!spec) return;
+  if (spec.anchor === "ally_feet") {{
+    if (spec.persist) {{
+      if (persistentZones.length >= 2) persistentZones.shift();
+      persistentZones.push({{ spec, x: HERO_X, y: HERO_Y, fi: 0, acc: 0, loopMode: false }});
+    }} else {{
+      liveVfx.push({{ spec, flip: false, x: HERO_X, y: HERO_Y, hit: true, fi: 0, acc: 0 }});
+    }}
+    return;
+  }}
   const cp = closestPointOnTargetHitbox();
   if (spec.anchor === "projectile_to_target") {{
     const flip = cp.x < HERO_X;
@@ -2972,7 +2959,7 @@ function spawnSkillVfx(skill) {{
       x: HERO_X + (flip ? -30 : 30), y: HERO_Y - 22,
       sx: HERO_X + (flip ? -30 : 30), sy: HERO_Y - 22,
       tx: cp.x, ty: cp.y - 18,
-      progress: 0, travelDur: 0.15, hit: false, fi: 0, acc: 0,
+      progress: 0, travelDur: 0.17, hit: false, fi: 0, acc: 0,
     }});
   }} else if (spec.persist) {{
     if (persistentZones.length >= 2) persistentZones.shift();
@@ -2989,7 +2976,8 @@ function triggerSkill(slug) {{
   const s = BY_SLUG[slug];
   if (!s) return;
   activeSkill = s; activeFrame = 0; activeTimer = 0; vfxFiredThisCast = false;
-  const vtxt = s.vfx ? ` · 🎯 분리 VFX(${{VFX_BY_SLUG[s.vfx.slug].ko}}) → 히트박스 최단점` : " · 본체 자체 연출";
+  const vspec = s.vfx ? VFX_BY_SLUG[s.vfx.slug] : null;
+  const vtxt = vspec ? (vspec.anchor === "ally_feet" ? ` · 💚 분리 VFX(${{vspec.ko}}) → 아군 발밑` : ` · 🎯 분리 VFX(${{vspec.ko}}) → 히트박스 최단점`) : " · 본체 자체 연출";
   document.getElementById("sbTitle").textContent = `[${{s.key}}] ${{s.ko}} (${{s.en}})`;
   document.getElementById("sbMeta").textContent = `${{s.sub}} · ${{s.frameCount}}F · ${{s.fps}}fps${{vtxt}}`;
   document.getElementById("sbDesc").textContent = s.desc;
@@ -3017,38 +3005,55 @@ const vfxCardStates = [];
 for (const v of VFXS) {{
   const card = document.createElement("div");
   card.className = "card";
-  const atxt = v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🚀 투사체→최단점";
+  const atxt = v.anchor === "ally_feet" ? "💚 아군 발밑" : (v.anchor === "target_hitbox_closest" ? "🎯 히트박스 최단점" : "🚀 투사체→최단점");
   card.innerHTML = `
     <div class="card-hd">
       <span class="vbadge">${{atxt}}</span>
       <span class="cname">${{v.ko}}</span>
-      <span class="csub">${{v.skills}} · ${{v.frameCount}}F</span>
+      <span class="csub">${{v.skills}} · ${{v.frameCount}}F · ${{v.fps}}fps</span>
     </div>
     <div class="cdesc">${{v.desc}}</div>
     <div class="card-body">
-      <div class="prev-box" style="background:${{cardBg}}"><img width="128" height="128" /><span class="fbadge">F0</span></div>
+      <div class="prev-box" style="background:${{cardBg}}"><canvas width="128" height="128" style="width:128px;height:128px;image-rendering:pixelated;"></canvas><span class="fbadge">F0</span></div>
       <div class="strip-col"><div class="strip"></div></div>
     </div>`;
-  const mainImg = card.querySelector(".prev-box img");
+  const mainCv = card.querySelector(".prev-box canvas");
+  const mainCtx = mainCv.getContext("2d"); mainCtx.imageSmoothingEnabled = false;
   const fbadge = card.querySelector(".fbadge");
   const prevBox = card.querySelector(".prev-box");
   const strip = card.querySelector(".strip");
-  const st = {{ v, fi: 0, acc: 0, mainImg, fbadge, prevBox, thumbs: [] }};
-  for (let i = 0; i < v.frameCount; i++) {{
+  const st = {{ v, fi: 0, acc: 0, mainCv, mainCtx, fbadge, prevBox, thumbs: [] }};
+  const nThumbs = Math.min(v.frameCount, 8);
+  for (let ti = 0; ti < nThumbs; ti++) {{
+    const fi = v.frameCount > 8 ? Math.round(ti * (v.frameCount - 1) / 7) : ti;
     const th = document.createElement("div");
     th.className = "thumb"; th.style.background = cardBg;
-    const ti = document.createElement("img"); ti.src = v.frames[i];
-    th.appendChild(ti);
-    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = i; renderVfxCard(st); }};
+    const tc = document.createElement("canvas");
+    tc.width = 44; tc.height = 44; tc.style.cssText = "width:44px;height:44px;image-rendering:pixelated;";
+    th.appendChild(tc);
+    th.onclick = () => {{ playAll = false; document.getElementById("btnPlayAll").classList.remove("active"); document.getElementById("btnPlayAll").textContent = "⏸ 일시정지"; st.fi = fi; renderVfxCard(st); }};
     strip.appendChild(th);
-    st.thumbs.push({{ el: th, img: ti }});
+    st.thumbs.push({{ el: th, cv: tc, fi }});
   }}
+  cache.vfxSheet[v.slug].addEventListener("load", () => {{
+    for (const t of st.thumbs) {{
+      const tctx = t.cv.getContext("2d"); tctx.imageSmoothingEnabled = false;
+      tctx.clearRect(0, 0, 44, 44);
+      tctx.drawImage(cache.vfxSheet[v.slug], t.fi * v.res, 0, v.res, v.res, 0, 0, 44, 44);
+    }}
+    renderVfxCard(st);
+  }});
   vfxGrid.appendChild(card); vfxCardStates.push(st); renderVfxCard(st);
 }}
 function renderVfxCard(st) {{
-  st.mainImg.src = st.v.frames[st.fi];
+  const sh = cache.vfxSheet[st.v.slug];
+  st.mainCtx.imageSmoothingEnabled = false;
+  st.mainCtx.clearRect(0, 0, 128, 128);
+  if (sh && sh.complete && sh.naturalWidth > 0) {{
+    st.mainCtx.drawImage(sh, st.fi * st.v.res, 0, st.v.res, st.v.res, 0, 0, 128, 128);
+  }}
   st.fbadge.textContent = `F${{st.fi}}`;
-  st.thumbs.forEach((t, idx) => t.el.classList.toggle("cur", idx === st.fi));
+  st.thumbs.forEach(t => t.el.classList.toggle("cur", Math.abs(t.fi - st.fi) <= (st.v.frameCount > 8 ? 1 : 0)));
 }}
 
 const grid = document.getElementById("skillGrid");
@@ -3102,13 +3107,24 @@ const cv = document.getElementById("arena");
 const ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-function drawVfxSprite(vfxObj, scale = 3) {{
-  const arr = vfxObj.flip ? cache.vfxFlip[vfxObj.spec.slug] : cache.vfx[vfxObj.spec.slug];
-  const im = arr[Math.min(vfxObj.fi, arr.length - 1)];
-  if (!im || !im.complete) return;
-  const pvX = vfxObj.flip ? (64 - vfxObj.spec.pivot[0]) : vfxObj.spec.pivot[0];
+function drawVfxSprite(vfxObj, worldPx = 288) {{
+  const sh = cache.vfxSheet[vfxObj.spec.slug];
+  if (!sh || !sh.complete || sh.naturalWidth === 0) return;
+  const res = vfxObj.spec.res || 64;
+  const fi = Math.min(vfxObj.fi, vfxObj.spec.frameCount - 1);
+  const scale = worldPx / res;
+  const pvX = vfxObj.spec.pivot[0];
   const pvY = vfxObj.spec.pivot[1];
-  ctx.drawImage(im, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - pvY * scale), 64 * scale, 64 * scale);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (vfxObj.flip) {{
+    ctx.translate(Math.round(vfxObj.x), Math.round(vfxObj.y));
+    ctx.scale(-1, 1);
+    ctx.drawImage(sh, fi * res, 0, res, res, Math.round(-pvX * scale), Math.round(-pvY * scale), worldPx, worldPx);
+  }} else {{
+    ctx.drawImage(sh, fi * res, 0, res, res, Math.round(vfxObj.x - pvX * scale), Math.round(vfxObj.y - pvY * scale), worldPx, worldPx);
+  }}
+  ctx.restore();
 }}
 
 function drawArena() {{
@@ -3135,8 +3151,8 @@ function drawArena() {{
     ctx.restore();
   }}
 
-  for (const z of persistentZones) drawVfxSprite(z, 2.5);
-  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 2.5);
+  for (const z of persistentZones) drawVfxSprite(z, 288);
+  for (const v of liveVfx) if (v.spec.layer === "ground") drawVfxSprite(v, 288);
 
   const drawTarget = () => {{
     ctx.fillStyle = "rgba(12,16,26,0.52)";
@@ -3174,7 +3190,7 @@ function drawArena() {{
 
   if (targetY < HERO_Y) {{ drawTarget(); drawHero(); }} else {{ drawHero(); drawTarget(); }}
 
-  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 3);
+  for (const v of liveVfx) if (v.spec.layer !== "ground") drawVfxSprite(v, 288);
 
   if (showHitbox) {{
     ctx.fillStyle = "#ffce72"; ctx.strokeStyle = "#181222"; ctx.lineWidth = 2;
@@ -3213,13 +3229,14 @@ function tick(ts) {{
   for (let i = liveVfx.length - 1; i >= 0; i--) {{
     const v = liveVfx[i];
     if (!v.hit) {{
+      const impStart = v.spec.impactStartFrame || 2;
       v.progress += (dt * speed) / v.travelDur;
       if (v.progress >= 1.0) {{
-        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = 2; v.acc = 0; dummyShake = 0.26;
+        v.progress = 1.0; v.hit = true; v.x = v.tx; v.y = v.ty; v.fi = impStart; v.acc = 0; dummyShake = 0.26;
       }} else {{
         v.x = v.sx + (v.tx - v.sx) * v.progress;
         v.y = v.sy + (v.ty - v.sy) * v.progress;
-        v.fi = (Math.floor(v.progress * 6) % 2);
+        v.fi = Math.floor(v.progress * impStart * 1.5) % impStart;
       }}
     }} else {{
       v.acc += dt * speed;
@@ -3235,9 +3252,13 @@ function tick(ts) {{
     z.acc += dt * speed;
     if (z.acc >= 1.0 / z.spec.fps) {{
       z.acc -= 1.0 / z.spec.fps;
-      z.fi += 1;
-      if (!z.loopMode && z.fi >= 6) {{ z.loopMode = true; z.fi = 3; }}
-      else if (z.loopMode && z.fi >= 7) {{ z.fi = 3; }}
+      if (z.spec.seamlessLoop) {{
+        z.fi = (z.fi + 1) % z.spec.frameCount;
+      }} else {{
+        z.fi += 1;
+        if (!z.loopMode && z.fi >= 6) {{ z.loopMode = true; z.fi = 3; }}
+        else if (z.loopMode && z.fi >= 7) {{ z.fi = 3; }}
+      }}
     }}
   }}
 
@@ -3427,32 +3448,37 @@ def main():
     built_vfx = []
     vfx_manifest = {
         "character": "02_lance_knight",
-        "frameSize": [CANVAS, CANVAS],
-        "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position)",
+        "frameSize": [96, 96],
+        "pixelArt": True,
+        "spawnRule": "target_hitbox_closest -> Unity targetCollider.ClosestPoint(hero.position); ally_feet -> ally.transform.position",
         "vfx": [],
     }
     for vspec in VFX_SPECS:
         vslug = vspec["slug"]
+        vres = int(vspec.get("res", CANVAS))
         vdir = vfx_root / vslug
-        vfdir = vdir / "Frames-64px"
+        vfdir = vdir / f"Frames-{vres}px"
         vfdir.mkdir(parents=True, exist_ok=True)
         vframes = vspec["fn"](assets)
         vn = len(vframes)
-        vsheet = Image.new("RGBA", (CANVAS * vn, CANVAS), (0, 0, 0, 0))
+        vsheet = Image.new("RGBA", (vres * vn, vres), (0, 0, 0, 0))
         for fi, vim in enumerate(vframes):
             vim.save(vfdir / f"{vslug}_f{fi:02d}.png", format="PNG")
-            vsheet.alpha_composite(vim, (fi * CANVAS, 0))
+            vsheet.alpha_composite(vim, (fi * vres, 0))
         vsheet.save(vdir / f"{vslug}_Sheet.png", format="PNG")
         ventry = {
             "slug": vslug, "ko": vspec["ko"], "en": vspec["en"], "skills": vspec["skills"],
             "desc": vspec["desc"], "frameCount": vn, "fps": vspec["fps"],
+            "frameSize": [vres, vres], "res": vres, "pixelArt": bool(vspec.get("pixelArt", True)),
             "pivotPx": vspec["pivot"],
-            "unityPivot": [round(vspec["pivot"][0] / CANVAS, 6), round((CANVAS - vspec["pivot"][1]) / CANVAS, 6)],
+            "unityPivot": [round(vspec["pivot"][0] / vres, 6), round((vres - vspec["pivot"][1]) / vres, 6)],
             "layer": vspec["layer"], "anchor": vspec["anchor"], "persist": vspec["persist"],
+            "seamlessLoop": bool(vspec.get("seamlessLoop", False)),
+            "impactStartFrame": int(vspec.get("impactStartFrame", 2)),
             "sheet": f"VFX/{vslug}/{vslug}_Sheet.png",
         }
         vfx_manifest["vfx"].append(ventry)
-        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes})
+        built_vfx.append({**ventry, "pivot": vspec["pivot"], "_frames": vframes, "_sheet": vsheet})
         print(f"  [VFX  ] {vspec['ko']} ({vslug}) -> {vn}F ({vsheet.width}x{vsheet.height}, anchor={vspec['anchor']})")
 
     manifest["vfxManifest"] = "VFX/vfx_manifest.json"

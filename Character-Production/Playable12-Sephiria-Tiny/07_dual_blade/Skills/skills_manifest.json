@@ -203,7 +203,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_05_smoke_ward",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
@@ -269,7 +269,7 @@
       "peakFrame": 2,
       "vfx": {
         "slug": "vfx_05_smoke_ward",
-        "anchor": "target_hitbox_closest",
+        "anchor": "ally_feet",
         "triggerFrame": 2,
         "layer": "over"
       },
