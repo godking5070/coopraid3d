@@ -2052,41 +2052,69 @@ def v11_02_pulsar_burst(_=None) -> list[Image.Image]:
 
 
 def v11_03_stellar_pierce(_=None) -> list[Image.Image]:
-    """2 기본 항성 관통 광선 (24F): 1px-outlined golden-indigo Starlight Lance + armillary rings (F0..F7) + supernova pop (F8..F23)!"""
+    """2 기본 항성 관통 광선 (24F): Razor-sleek 1px-outlined Shooting Starlight Ray (F0..F7) + supernova pierce (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        # Outlined golden armillary orbital hoops sliding along the starlight lance
-        for off in (0, 1):
-            rx = 58 - ((fi * 4 + off * 14) % 28)
-            rg = new_buf()
-            draw_ring_px(rg, rx, cy, 3.2, 9.6, 1.4, [WHITE, NB_GL, NB_G], alpha_mul=1.0)
-            rg = add_outline(rg, INK, alpha_thresh=40)
-            _blit_buf(b, rg, 0.90)
-        # Sleek 42px 1px-outlined star-tipped celestial lance beam!
+        pulse = 0.5 + 0.5 * math.sin(t * 2.0 * math.pi)
+        # Subtle cosmic stardust wake streaks & tiny orbiting star motes behind the shooting star!
+        for oy, col in [(-6, NB_PL), (6, NB_L)]:
+            sx = 44 - (fi % 4) * 3
+            _line_px(b, sx - 12, cy + oy, sx, cy + oy * 0.7, with_alpha(col, 0.72), 1)
+        # Sculpted 46px 1px-outlined Shooting Starlight Piercing Ray (needle tip + 4-point star core + razor-tapered beam tail!)
         sp = new_buf()
-        tip_x, tail_x = 69, 27
-        for x in range(tail_x, tip_x + 1):
-            u = (x - tail_x) / max(tip_x - tail_x, 1)
-            if u > 0.72:
-                hw = max(0, int(round(4.5 * ((1.0 - u) / 0.28))))
-            elif u > 0.62:
-                hw = 5  # Star crossguard flare
-            else:
-                hw = max(1, int(round(1.4 + 2.2 * (u / 0.62))))
+        star_x = 55
+        # 1) Razor-tapered starlight beam tail behind core (x: 24..55)
+        for x in range(24, star_x + 1):
+            u = (x - 24) / float(star_x - 24)  # 0 at sharp rear tail -> 1 at star core
+            hw = int(round(3.4 * (u ** 0.85)))
             for dy in range(-hw, hw + 1):
-                col = WHITE if (abs(dy) <= 1 and u > 0.35) else (NB_GL if dy <= 0 else (NB_L if u > 0.45 else NB_M))
+                if abs(dy) == 0 and u > 0.20:
+                    col = WHITE
+                elif abs(dy) <= 1 and u > 0.40:
+                    col = NB_W if dy <= 0 else NB_GL
+                elif dy < 0:
+                    col = NB_GL if u > 0.45 else NB_PL
+                else:
+                    col = NB_L if u > 0.45 else NB_M
                 put(sp, x, cy + dy, col)
+        # 2) Needle-sharp piercing starlight nose ahead of core (x: 55..70, 15px!)
+        for x in range(star_x, 71):
+            u = (x - star_x) / 15.0  # 0 at core -> 1 at razor tip
+            hw = max(0, int(round(3.8 * ((1.0 - u) ** 1.15))))
+            for dy in range(-hw, hw + 1):
+                col = WHITE if (abs(dy) <= 1 or u > 0.65) else (NB_GL if dy < 0 else NB_PL)
+                put(sp, x, cy + dy, col)
+        # 3) Crisp 4-point Stellar Core Star vertical flare spikes at star_x (±7..8px!)
+        v_arm = int(round(7.0 + 1.5 * pulse))
+        for k in range(-v_arm, v_arm + 1):
+            ak = abs(k)
+            hw_v = 2 if ak <= 2 else (1 if ak <= 4 else 0)
+            for dx in range(-hw_v, hw_v + 1):
+                col = WHITE if ak <= 3 else (NB_GL if ak <= 5 else NB_G)
+                put(sp, star_x + dx, cy + k, col)
+        # 4) Swept mini diagonal constellation prongs flanking the star core
+        for side in (-1, 1):
+            for k in range(1, 5):
+                put(sp, star_x - k - 1, cy + side * (k + 1), NB_GL if k <= 2 else NB_L)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, 1.0)
-        draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, WHITE, NB_GL)
+        # Sparkling trailing stardust glints
+        draw_pixel_sparkle(b, 22 + (fi % 3) * 3, cy - 4, 1, WHITE, NB_GL)
+        draw_pixel_sparkle(b, 32 + (fi % 4) * 3, cy + 5, 1, WHITE, NB_PL)
+        draw_pixel_sparkle(b, 72, cy, 2 if fi % 2 == 0 else 1, WHITE, NB_GL)
 
     def impact(b, fi, u):
         alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.56, 1.0)))
         r = lerp(7.0, 25.0, ease_out_cubic(u))
-        _draw_tilted_orbit(b, CX96, CY_MID + 2, r, r * 0.45, -18, [WHITE, NB_GL, NB_G], phase=u * 3.0, alpha_mul=alpha)
-        draw_tapered_flare(b, CX96 - 14, CY_MID + 2, 0, 32 * (0.4 + 0.6 * u), 3.0 * (1.0 - u * 0.55), [WHITE, NB_GL, NB_M], alpha_mul=alpha)
+        _draw_tilted_orbit(b, CX96, CY_MID + 2, r, r * 0.42, -20, [WHITE, NB_GL, NB_G], phase=u * 3.0, alpha_mul=alpha)
+        _draw_tilted_orbit(b, CX96, CY_MID + 2, r * 0.80, r * 0.34, 24, [WHITE, NB_PL, NB_M], phase=-u * 3.2, alpha_mul=alpha * 0.85)
+        draw_tapered_flare(b, CX96 - 14, CY_MID + 2, 0, 32 * (0.4 + 0.6 * u), 2.8 * (1.0 - u * 0.55), [WHITE, NB_GL, NB_M], alpha_mul=alpha)
+        env = math.sin(min(1.0, u * 1.6) * math.pi)
+        if env > 0.08:
+            for ang in (0, 90, 180, 270):
+                draw_tapered_flare(b, CX96, CY_MID + 2, ang, 16 * env + 3, 2.2 * env, [WHITE, NB_GL, NB_PL], alpha_mul=alpha)
         for k in range(4):
-            draw_pixel_sparkle(b, CX96 + math.cos(k * 1.57 + u * 2.0) * (10 + 10 * u), CY_MID + math.sin(k * 1.57) * 9, 2, WHITE, NB_GL, alpha_mul=alpha)
+            draw_pixel_sparkle(b, CX96 + math.cos(k * 1.57 + u * 2.0) * (10 + 10 * u), CY_MID + math.sin(k * 1.57) * 9, 2 if k % 2 == 0 else 1, WHITE, NB_GL, alpha_mul=alpha)
 
     return _draw_projectile_wrapper(flight, impact)
 
