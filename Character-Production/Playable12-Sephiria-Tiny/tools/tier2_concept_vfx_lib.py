@@ -872,36 +872,93 @@ def v04_04_morning_dew(_=None) -> list[Image.Image]:
 
 
 def v04_05_thorn_vine(_=None) -> list[Image.Image]:
-    """3 기본 가시덩굴 무력화 (24F): 1px-outlined emerald briar vines & rose thorns erupting from ground!"""
+    """3 기본 가시덩굴 무력화 (24F): Briar vines erupting out of a cracked earth-root nest, coiled ground collar & flying soil/petals!"""
     frames = []
+    soil_d = (44, 32, 34, 255)
+    soil_m = (84, 58, 48, 255)
+    root_d = (34, 78, 46, 255)
+    cracks = [(-26, -3), (-18, 8), (-4, 11), (14, 9), (26, -2), (16, -9), (-14, -9)]
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
-        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.62, 1.0)))
-        erupt = ease_out_cubic(min(1.0, u * 2.0))
-        draw_ring_px(b, CX96, CY_GROUND, lerp(8.0, 26.0, erupt), lerp(3.5, 11.0, erupt), 1.6, [CH_L, CH_M, CH_D], alpha_mul=alpha * 0.85)
-        # 3 intertwining 1px-outlined thorny briar vines
+        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.64, 1.0)))
+        erupt = ease_out_cubic(min(1.0, u * 2.1))
+        rx = lerp(10.0, 29.0, erupt)
+        ry = rx * 0.42
+
+        # 1. Dark cracked-earth impact crater & radial emerald-thorn ground fissures
+        _ellipse_fill(b, CX96, CY_GROUND, rx * 0.88, ry * 0.90, with_alpha((26, 46, 36, 138), alpha))
+        _ellipse_fill(b, CX96, CY_GROUND, rx * 0.56, ry * 0.56, with_alpha((18, 28, 26, 175), alpha))
+        for idx, (dx, dy) in enumerate(cracks):
+            ex = CX96 + dx * erupt
+            ey = CY_GROUND + dy * erupt
+            mx = CX96 + dx * 0.52 * erupt + (2.5 if idx % 2 == 0 else -2.5)
+            my = CY_GROUND + dy * 0.52 * erupt + (-1.5 if idx % 2 == 0 else 1.5)
+            _line_px(b, CX96, CY_GROUND, mx, my, with_alpha(root_d, alpha), thick=2)
+            _line_px(b, mx, my, ex, ey, with_alpha(CH_D, alpha), thick=1)
+            if idx % 2 == 0:
+                put(b, int(round(mx)), int(round(my)), with_alpha(CH_R, alpha))
+        draw_ring_px(b, CX96, CY_GROUND, rx, ry, 1.5, [CH_L, CH_M, CH_D], phase=u * 2.0, gaps=4, alpha_mul=alpha * 0.85)
+
+        # 2. 1px-outlined coiled horizontal base root-collar + 3 intertwining thorny briar vines!
         sp = new_buf()
-        for v_idx, (x_off, h_max, sway) in enumerate([(-11, 34, -1), (0, 44, 1), (11, 32, -1)]):
+        # Coiled briar base nest hugging the ground ellipse (anchors vines firmly to earth!)
+        for side_ang0, side_ang1, y_off, col_c in [
+            (math.pi * 0.08, math.pi * 0.92, 1.5, CH_D),
+            (math.pi * 0.14, math.pi * 0.86, -1.5, CH_M),
+        ]:
+            n_st = 26
+            prev = None
+            for k in range(n_st + 1):
+                a = lerp(side_ang0, side_ang1, k / n_st)
+                bx = CX96 + math.cos(a) * rx * 0.72
+                by = CY_GROUND + math.sin(a) * ry * 0.78 + y_off + math.sin(k * 1.1) * 1.1
+                if prev is not None:
+                    _line_px(sp, prev[0], prev[1], bx, by, col_c, thick=2)
+                    if k in (5, 13, 21):
+                        _line_px(sp, bx, by, bx + math.cos(a) * 4.0, by + 2.5, CH_R, thick=1)
+                prev = (bx, by)
+        # 4 base bramble leaves flaring left & right right along the ground edge
+        for lx, ly, lang in [
+            (CX96 - rx * 0.62, CY_GROUND + 1, 162),
+            (CX96 - rx * 0.34, CY_GROUND + 4, 145),
+            (CX96 + rx * 0.34, CY_GROUND + 4, 35),
+            (CX96 + rx * 0.62, CY_GROUND + 1, 18),
+        ]:
+            _draw_leaf_px(sp, lx, ly, lang, 5.2 * erupt + 1.2, 2.3 * erupt + 0.6, CH_W, CH_M, CH_D)
+
+        # 3 erupting vertical briar vines with flared root-bases buried inside the nest!
+        for v_idx, (x_off, y_off_b, h_max, sway) in enumerate([(-11, 2, 35, -1), (0, 3, 45, 1), (11, 2, 33, -1)]):
             cur_h = h_max * erupt
             steps = 22
             prev = None
             for k in range(steps + 1):
                 s = k / steps
-                vy = CY_GROUND - cur_h * s
-                vx = CX96 + x_off * (1.0 - 0.35 * s) + math.sin(s * 5.2 + v_idx * 1.4 + u * 2.0) * 5.0 * sway
+                vy = (CY_GROUND + y_off_b) - cur_h * s
+                vx = CX96 + x_off * (1.0 - 0.32 * s) + math.sin(s * 5.2 + v_idx * 1.4 + u * 2.0) * 4.8 * sway
                 if prev is not None:
-                    thick = 2 if s < 0.7 else 1
-                    _line_px(sp, prev[0], prev[1], vx, vy, CH_M if s < 0.6 else CH_L, thick=thick)
-                    # Sharp rose-crimson thorns along vine
+                    thick = 3 if s < 0.18 else (2 if s < 0.72 else 1)
+                    vcol = CH_D if s < 0.16 else (CH_M if s < 0.64 else CH_L)
+                    _line_px(sp, prev[0], prev[1], vx, vy, vcol, thick=thick)
                     if k in (6, 12, 17):
                         side = 1 if (k + v_idx) % 2 == 0 else -1
                         _line_px(sp, vx, vy, vx + side * 4.5, vy - 2.0, CH_RL if k == 17 else CH_R, thick=1)
                 prev = (vx, vy)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, alpha)
+
+        # 3. Kicked-up 1px-outlined soil clods & rose petals bursting out of the root crater!
+        for k in range(6):
+            a = math.radians(-165 + k * 33)
+            r_c = lerp(6.0, 26.0, ease_out_quad(u))
+            cx_p = CX96 + math.cos(a) * r_c
+            cy_p = CY_GROUND + 1.0 - math.sin(min(1.0, u * 1.35) * math.pi) * (14 + (k % 3) * 5) + math.sin(a) * 4.0
+            if k % 2 == 0:
+                draw_pixel_shard(b, cx_p, cy_p, k * 55 + u * 220, 2.6, 1.8, CH_RL, CH_R, CH_D, outline_col=INK, alpha_mul=alpha)
+            else:
+                draw_pixel_shard(b, cx_p, cy_p, k * 70 - u * 180, 2.4, 1.6, soil_m, soil_d, INK, outline_col=INK, alpha_mul=alpha)
         for k in range(4):
-            draw_pixel_sparkle(b, CX96 + (-14 + k * 9), CY_GROUND - 12 - u * 24 - (k % 2) * 6, 1, CH_W, CH_RL, alpha_mul=alpha)
+            draw_pixel_sparkle(b, CX96 + (-15 + k * 10), CY_GROUND - 10 - u * 24 - (k % 2) * 6, 1, CH_W, CH_RL, alpha_mul=alpha)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
