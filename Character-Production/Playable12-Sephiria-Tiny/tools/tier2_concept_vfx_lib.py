@@ -1755,28 +1755,65 @@ def v09_01_wind_arrow(_=None) -> list[Image.Image]:
 
 
 def v09_02_hawkeye_pierce(_=None) -> list[Image.Image]:
-    """1-3 매의 눈 직선 관통 (24F): 40px 1px-outlined golden pierce arrow (F0..F7) + sonic wind ring burst (F8..F23)!"""
+    """1-3 매의 눈 직선 관통 (24F): Sleek 1px-outlined Golden Falcon-Wing Hawkeye Arrow (F0..F7) + falcon pierce burst (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        rg = new_buf()
-        ring_x = 58 - (fi % 4) * 5
-        draw_ring_px(rg, ring_x, cy, 3.0, 9.5, 1.3, [WHITE, LEMON, AR_WL], alpha_mul=1.0)
-        rg = add_outline(rg, INK, alpha_thresh=40)
-        _blit_buf(b, rg, 0.85)
-        tl = new_buf()
-        draw_tapered_flare(tl, 34, cy, 180, 16, 2.4, [WHITE, LEMON, GOLD, AR_L], alpha_mul=1.0)
-        tl = add_outline(tl, INK, alpha_thresh=40)
-        _blit_buf(b, tl, 0.86)
-        _draw_outlined_arrow(b, 70, cy, length=40, style="gold")
+        # Sleek horizontal sonic wind-shear slipstreams flanking the falcon arrow (no bulky donut!)
+        for oy, col in [(-6, AR_WW), (6, AR_L)]:
+            sx = 50 - (fi % 4) * 3
+            _line_px(b, sx - 16, cy + oy, sx, cy + oy * 0.72, with_alpha(col, 0.78), 1)
+
+        # Sculpted 44px 1px-outlined Golden Falcon-Wing Hawkeye Arrow!
+        sp = new_buf()
+        # 1) Slender gleaming golden-white arrow shaft (x: 27..55)
+        for x in range(27, 56):
+            u = (x - 27) / 28.0
+            put(sp, x, cy, WHITE if u > 0.45 else LEMON)
+            put(sp, x, cy + 1, GOLD if u > 0.25 else AMBER)
+        # 2) Sweeping notched golden-emerald tail fletching (x: 25..34)
+        for k in range(10):
+            x = 25 + k
+            hw = int(round(4.0 - k * 0.30))
+            for dy in range(-hw, hw + 1):
+                if abs(dy) <= 1 and k < 2:
+                    continue
+                put(sp, x, cy + dy, WHITE if (abs(dy) == hw and k > 3) else (LEMON if dy <= 0 else AR_L))
+        # 3) Swept-back Falcon-Wing wind-crest collar behind broadhead (x: 47..56, ±6px — razor aerodynamic silhouette!)
+        for side in (-1, 1):
+            for k in range(1, 7):
+                wx = 56 - int(round(k * 1.45))
+                wy = cy + side * k
+                put(sp, wx, wy, WHITE if k <= 2 else (AR_WW if k <= 4 else AR_WL))
+                put(sp, wx - 1, wy, LEMON if k <= 3 else AR_L)
+                if k <= 4:
+                    put(sp, wx + 1, wy, GOLD)
+        # 4) Razor-sharp Golden Falcon-Beak Broadhead (x: 55..70, 16px long!)
+        head_prof = [(55, 2), (56, 3), (57, 3), (58, 3), (59, 3), (60, 2), (61, 2), (62, 2), (63, 2), (64, 1), (65, 1), (66, 1), (67, 1), (68, 0), (69, 0), (70, 0)]
+        for hx, hh in head_prof:
+            put(sp, hx, cy, WHITE)
+            for d in range(1, hh + 1):
+                put(sp, hx, cy - d, WHITE if (d == 1 and hx >= 61) else (LEMON if d <= 2 else GOLD))
+                put(sp, hx, cy + d, LEMON if (d == 1 and hx >= 62) else (GOLD if d <= 2 else AMBER))
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, 1.0)
+        # Sparkling golden-emerald tip & wing glints
+        draw_pixel_sparkle(b, 72, cy, 2 if fi % 2 == 0 else 1, WHITE, LEMON)
+        draw_pixel_sparkle(b, 42 - (fi % 3) * 3, cy - 5, 1, WHITE, AR_WW)
 
     def impact(b, fi, u):
-        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.55, 1.0)))
-        rx = lerp(7.0, 24.0, ease_out_cubic(u))
-        draw_ring_px(b, CX96, CY_MID + 5, rx, rx * 0.45, 1.6, [WHITE, LEMON, GOLD, AR_L], phase=-u * 3.0, alpha_mul=alpha)
-        draw_tapered_flare(b, CX96 - 14, CY_MID, 0, 32 * (0.4 + 0.6 * u), 3.0 * (1.0 - u * 0.55), [WHITE, LEMON, GOLD], alpha_mul=alpha)
+        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.56, 1.0)))
+        rx = lerp(7.0, 25.0, ease_out_cubic(u))
+        draw_ring_px(b, CX96, CY_MID + 4, rx, rx * 0.44, 1.5, [WHITE, LEMON, GOLD, AR_L], phase=-u * 3.2, alpha_mul=alpha)
+        draw_tapered_flare(b, CX96 - 14, CY_MID, 0, 34 * (0.4 + 0.6 * u), 3.0 * (1.0 - u * 0.55), [WHITE, LEMON, GOLD], alpha_mul=alpha)
+        # Crisp golden Hawkeye cross-reticle burst + scattering emerald wind feathers!
+        env = math.sin(min(1.0, u * 1.6) * math.pi)
+        if env > 0.08:
+            for ang in (45, 135, 225, 315):
+                draw_tapered_flare(b, CX96, CY_MID, ang, 15 * env + 3, 2.0 * env, [WHITE, AR_WW, AR_L], alpha_mul=alpha)
         for k in range(4):
-            draw_pixel_sparkle(b, CX96 + math.cos(k * 1.57 + 0.7) * (10 + 10 * u), CY_MID + math.sin(k * 1.57 + 0.7) * 8,
-                               2 if k % 2 == 0 else 1, WHITE, LEMON, alpha_mul=alpha)
+            a = k * 1.57 + u * 2.2
+            r_f = lerp(6.0, 20.0, ease_out_quad(u))
+            _draw_leaf_px(b, CX96 + math.cos(a) * r_f, CY_MID + math.sin(a) * r_f * 0.55, math.degrees(a), 3.4, 1.5, WHITE, LEMON if k % 2 == 0 else AR_L, GOLD, alpha_mul=alpha)
 
     return _draw_projectile_wrapper(flight, impact)
 
