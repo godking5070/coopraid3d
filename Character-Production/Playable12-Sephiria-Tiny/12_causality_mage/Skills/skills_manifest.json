@@ -411,13 +411,13 @@
       "skillId": "job.mirror-phantom.nine.f1",
       "ko": "굴절 표식",
       "en": "Refraction Mark",
-      "desc": "대상에게 프리즘 굴절 전술 표식을 새깁니다.",
+      "desc": "대상에게 날개 프리즘 렌즈 인장을 날려 황금 굴절 전술 표식을 각인합니다.",
       "frameCount": 6,
       "fps": 12.0,
       "hitFrame": 2,
       "peakFrame": 2,
       "vfx": {
-        "slug": "vfx_02_prism_beam",
+        "slug": "vfx_10_refract_mark",
         "anchor": "projectile_to_target",
         "triggerFrame": 2,
         "layer": "over"

@@ -2188,30 +2188,38 @@ def v12_01_glass_shard(_=None) -> list[Image.Image]:
 
 
 def v12_02_prism_beam(_=None) -> list[Image.Image]:
-    """1-2 프리즘 수정 광선 (24F): 1px-outlined 3-color cyan/gold/lavender Prism Crystal Lance (F0..F7) + diamond refraction (F8..F23)!"""
+    """1-2 프리즘 광선 · 1-3 수정창 (24F): Sleek 1px-outlined Winged Crystal Prism Spear (F0..F7) + refracted burst (F8..F23)!"""
     def flight(b, fi, t):
         cy = CY_MID
-        # Cohesive 42px 1px-outlined tri-band refracted prism crystal lance + diamond tip!
+        # Subtle outlined refraction halo sliding along the spear shaft
+        ring_x = 52 - (fi % 4) * 5
+        rg = new_buf()
+        draw_ring_px(rg, ring_x, cy, 2.8, 9.2, 1.3, [WHITE, CM_L, CM_P], alpha_mul=1.0)
+        rg = add_outline(rg, INK, alpha_thresh=40)
+        _blit_buf(b, rg, 0.85)
+        # Sculpted 42px 1px-outlined Winged Crystal Prism Spear (needle tip + swept golden crystal wings + tapered shaft!)
         sp = new_buf()
-        tip_x, tail_x = 69, 27
-        for x in range(tail_x, tip_x + 1):
-            u = (x - tail_x) / max(tip_x - tail_x, 1)
-            if u > 0.72:
-                hw = max(0, int(round(5.4 * ((1.0 - u) / 0.28))))
-            elif u > 0.56:
-                hw = max(2, int(round(2.8 + 2.6 * ((u - 0.56) / 0.16))))
-            elif u < 0.26:
-                hw = max(0, int(round(2.8 * (u / 0.26))))
-            else:
-                hw = 3
+        # Slender gilded-crystal shaft (x: 27..52)
+        for x in range(27, 53):
+            u = (x - 27) / 25.0
+            hw = 1 if u > 0.25 else 0
             for dy in range(-hw, hw + 1):
-                if dy <= -2:
-                    col = WHITE if (u > 0.62 and dy == -2) else CM_L
-                elif abs(dy) <= 1:
-                    col = WHITE if u > 0.60 else LEMON
-                else:
-                    col = CM_P if dy == 2 else CM_M
-                put(sp, x, cy + dy, col)
+                put(sp, x, cy + dy, WHITE if (dy == 0 and u > 0.5) else (LEMON if dy <= 0 else GOLD))
+        # Swept-back twin crystal-gold wing guards at x=47..54 (±6px)
+        for side in (-1, 1):
+            for k in range(1, 7):
+                wx = 54 - int(round(k * 0.9))
+                wy = cy + side * k
+                put(sp, wx, wy, WHITE if k <= 2 else (CM_L if side < 0 else CM_P))
+                put(sp, wx - 1, wy, GOLD if k <= 3 else (CM_M if side < 0 else CM_D))
+        # Razor-sharp faceted crystal spearhead (x: 53..69, 17px long!)
+        head_prof = [(53, 2), (54, 3), (55, 4), (56, 4), (57, 3), (58, 3), (59, 3), (60, 2), (61, 2), (62, 2), (63, 1), (64, 1), (65, 1), (66, 1), (67, 0), (68, 0), (69, 0)]
+        for hx, hh in head_prof:
+            put(sp, hx, cy, WHITE)
+            for d in range(1, hh + 1):
+                put(sp, hx, cy - d, WHITE if (d == 1 and hx >= 60) else (CM_L if d <= 2 else CM_M))
+                put(sp, hx, cy + d, CM_P if (d == 1 and hx <= 60) else (CM_L if d == 1 else CM_D))
+        put(sp, 53, cy, LEMON); put(sp, 54, cy, WHITE)
         sp = add_outline(sp, INK, alpha_thresh=40)
         _blit_buf(b, sp, 1.0)
         draw_pixel_sparkle(b, 71, cy, 2 if fi % 2 == 0 else 1, WHITE, CM_L)
@@ -2221,6 +2229,9 @@ def v12_02_prism_beam(_=None) -> list[Image.Image]:
         r = lerp(7.0, 23.0, ease_out_cubic(u))
         _draw_hex_mirror_pane(b, CX96, CY_MID, r * 0.65, r * 0.65, WHITE, GOLD, (156, 244, 255, 90), (232, 172, 255, 70), alpha_mul=alpha, rot_deg=u * 45)
         draw_tapered_flare(b, CX96 - 14, CY_MID, 0, 32 * (0.4 + 0.6 * u), 2.8 * (1.0 - u * 0.55), [WHITE, CM_L, CM_P], alpha_mul=alpha)
+        for k in range(4):
+            a = k * 1.57 + u * 2.2
+            draw_pixel_sparkle(b, CX96 + math.cos(a) * (9 + 10 * u), CY_MID + math.sin(a) * 8, 1, WHITE, CM_L if k % 2 == 0 else CM_P, alpha_mul=alpha)
 
     return _draw_projectile_wrapper(flight, impact)
 
@@ -2417,13 +2428,99 @@ def v12_09_kaleidoscope_end(_=None) -> list[Image.Image]:
     return frames
 
 
+def v12_10_refract_mark(_=None) -> list[Image.Image]:
+    """F 교체 굴절 표식 (24F): Spinning 1px-outlined Prism Eye / Causality Lens Seal (F0..F7) -> Target Lock-On Reticle Stamp (F8..F23)!"""
+    def flight(b, fi, t):
+        cy = CY_MID + int(round(math.sin(t * 2 * math.pi) * 1.2))
+        theta = 2.0 * math.pi * t
+        # Short iridescent prism trail behind the flying causality seal
+        tl = new_buf()
+        draw_tapered_flare(tl, 43, cy, 180, 17, 2.4, [WHITE, CM_L, CM_P, CM_M], alpha_mul=1.0)
+        tl = add_outline(tl, INK, alpha_thresh=40)
+        _blit_buf(b, tl, 0.85)
+        # Central 1px-outlined Winged Prism Eye / Causality Refraction Lens!
+        sp = new_buf()
+        cx_s = 53
+        # Swept golden causality wing brackets flanking top & bottom of the prism lens
+        for side in (-1, 1):
+            for k in range(9):
+                wx = cx_s + 4 - int(round(k * 1.35))
+                wy = cy + side * int(round(6.5 + 3.2 * math.sin(k / 8.0 * math.pi)))
+                put(sp, wx, wy, LEMON if k <= 3 else GOLD)
+                put(sp, wx, wy - side, WHITE if k <= 2 else (CM_L if side < 0 else CM_P))
+        # Faceted diamond-hex prism core (solid filled, zero internal gaps!)
+        for dy in range(-6, 7):
+            hw = 6 - abs(dy) if abs(dy) > 2 else 6 - abs(dy) // 2
+            for dx in range(-hw, hw + 1):
+                if abs(dx) <= 1 and abs(dy) <= 3:
+                    col = WHITE  # Vertical glowing refraction eye-slit!
+                elif abs(dx) <= 2 and abs(dy) <= 1:
+                    col = LEMON
+                elif dy < 0:
+                    col = CM_L if dx <= 0 else WHITE
+                else:
+                    col = CM_P if dx < 0 else CM_M
+                put(sp, cx_s + dx, cy + dy, col)
+        # Forward golden-white targeting needle nose
+        for k in range(1, 7):
+            put(sp, cx_s + 6 + k, cy, WHITE if k <= 3 else LEMON)
+            if k <= 3:
+                put(sp, cx_s + 6 + k, cy - 1, CM_L)
+                put(sp, cx_s + 6 + k, cy + 1, CM_P)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, 1.0)
+        # Two tiny orbiting outlined prism satellites spinning smoothly around the lens!
+        for k in range(2):
+            a = theta + k * math.pi
+            sx = cx_s + math.cos(a) * 10.5
+            sy = cy + math.sin(a) * 9.5
+            draw_pixel_shard(b, sx, sy, math.degrees(a), 2.6, 1.5, WHITE, CM_L if k == 0 else CM_P, GOLD, outline_col=INK, alpha_mul=0.95)
+        draw_pixel_sparkle(b, cx_s + 14, cy, 2 if fi % 2 == 0 else 1, WHITE, LEMON)
+
+    def impact(b, fi, u):
+        """Tactical Lock-On Stamp: 4 golden target reticle brackets snapping inward onto a pulsing Prism Eye!"""
+        alpha = clamp01(1.0 - ease_in_quad(remap(u, 0.66, 1.0)))
+        snap = ease_out_cubic(min(1.0, u * 2.6))
+        br_r = lerp(24.0, 12.5, snap)  # Snaps tight onto target hitbox!
+        # Subtle refracted circular lens ring
+        draw_ring_px(b, CX96, CY_MID, br_r * 1.15, br_r * 1.15, 1.3, [WHITE, CM_L, CM_P], phase=u * 4.0, gaps=4, alpha_mul=alpha * 0.82)
+        # 4 crisp 1px-outlined golden tactical reticle corner brackets (⌜ ⌝ ⌞ ⌟)
+        sp = new_buf()
+        arm = 6
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                bx = int(round(CX96 + sx * br_r))
+                by = int(round(CY_MID + sy * br_r))
+                for k in range(arm):
+                    put(sp, bx - sx * k, by, WHITE if k <= 1 else LEMON)
+                    put(sp, bx - sx * k, by - sy, GOLD)
+                    put(sp, bx, by - sy * k, WHITE if k <= 1 else LEMON)
+                    put(sp, bx - sx, by - sy * k, GOLD)
+        # Central faceted Prism Refraction Eye stamped in the crosshair!
+        eye_r = lerp(3.0, 6.5, ease_out_cubic(min(1.0, u * 2.2)))
+        for dy in range(-int(eye_r), int(eye_r) + 1):
+            hw = max(0, int(round(eye_r - abs(dy) * 0.9)))
+            for dx in range(-hw, hw + 1):
+                col = WHITE if (abs(dx) <= 1 and abs(dy) <= 2) else (CM_L if dy <= 0 else CM_P)
+                put(sp, CX96 + dx, CY_MID + dy, col)
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, alpha)
+        # Crisp cardinal refraction cross glints locking in!
+        fl_env = math.sin(min(1.0, u * 1.7) * math.pi)
+        if fl_env > 0.08:
+            for ang in (0, 90, 180, 270):
+                draw_tapered_flare(b, CX96, CY_MID, ang, 16.0 * fl_env + 4, 2.0 * fl_env, [WHITE, CM_L if ang % 180 == 0 else LEMON, CM_P], alpha_mul=alpha)
+
+    return _draw_projectile_wrapper(flight, impact)
+
+
 CAUSALITY_VFX_SPECS = [
     {"slug": "vfx_01_glass_shard", "ko": "수정 유리 파편", "en": "Crystal Glass Shard", "skills": "1-1 유리 파편 · 3 파편 칼날",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_MID], "layer": "over", "anchor": "projectile_to_target", "persist": False, "impactStartFrame": 8, "pixelArt": True,
      "desc": "1px 아웃라인 프리즘 유리 파편(34px) 비행(F0~F7) + 수정 비산 착탄(F8~F23)", "fn": v12_01_glass_shard},
-    {"slug": "vfx_02_prism_beam", "ko": "프리즘 수정 광선", "en": "Prism Crystal Beam", "skills": "1-2 프리즘 광선 · 1-3 수정창 · F 굴절 표식",
+    {"slug": "vfx_02_prism_beam", "ko": "프리즘 수정창", "en": "Prism Crystal Spear", "skills": "1-2 프리즘 광선 · 1-3 수정창",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_MID], "layer": "over", "anchor": "projectile_to_target", "persist": False, "impactStartFrame": 8, "pixelArt": True,
-     "desc": "청백·황금·라벤더 3색 굴절 프리즘 광선 비행(F0~F7) + 육각 굴절 착탄(F8~F23)", "fn": v12_02_prism_beam},
+     "desc": "1px 아웃라인 날개형 프리즘 수정창(42px) 비행(F0~F7) + 육각 굴절 착탄(F8~F23)", "fn": v12_02_prism_beam},
     {"slug": "vfx_03_phantom_scythe_x", "ko": "환영 대낫·유리꽃 절단", "en": "Phantom Scythe Slash", "skills": "2 환영 대낫 · 2 유리꽃 절단",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "pixelArt": True,
      "desc": "대상 최단점을 베어 가르는 청백·은빛 수정 환영 대낫 초승달 교차 참격 (96px 24fps)", "fn": v12_03_phantom_scythe_x},
@@ -2445,4 +2542,7 @@ CAUSALITY_VFX_SPECS = [
     {"slug": "vfx_09_kaleidoscope_end", "ko": "만화경 종막 대굴절", "en": "Kaleidoscope Cataclysm", "skills": "V 만화경 종막",
      "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_GROUND], "layer": "over", "anchor": "target_hitbox_closest", "persist": False, "pixelArt": True,
      "desc": "필살기 만화경 종막. 3색 굴절 빛기둥과 육각 만화경·사신 참격 대폭발 (96px 24fps)", "fn": v12_09_kaleidoscope_end},
+    {"slug": "vfx_10_refract_mark", "ko": "굴절 전술 표식", "en": "Refraction Tactical Mark", "skills": "F 교체 굴절 표식",
+     "fps": VFX_FPS, "res": VFX_RES, "pivot": [CX96, CY_MID], "layer": "over", "anchor": "projectile_to_target", "persist": False, "impactStartFrame": 8, "pixelArt": True,
+     "desc": "1px 아웃라인 날개 프리즘 렌즈 인장 비행(F0~F7) → 대상 최단점에 황금 조준괄호·굴절 표식 각인(F8~F23)", "fn": v12_10_refract_mark},
 ]

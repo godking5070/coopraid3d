@@ -35,10 +35,10 @@
     },
     {
       "slug": "vfx_02_prism_beam",
-      "ko": "프리즘 수정 광선",
-      "en": "Prism Crystal Beam",
-      "skills": "1-2 프리즘 광선 · 1-3 수정창 · F 굴절 표식",
-      "desc": "청백·황금·라벤더 3색 굴절 프리즘 광선 비행(F0~F7) + 육각 굴절 착탄(F8~F23)",
+      "ko": "프리즘 수정창",
+      "en": "Prism Crystal Spear",
+      "skills": "1-2 프리즘 광선 · 1-3 수정창",
+      "desc": "1px 아웃라인 날개형 프리즘 수정창(42px) 비행(F0~F7) + 육각 굴절 착탄(F8~F23)",
       "frameCount": 24,
       "fps": 24.0,
       "res": 96,
@@ -232,6 +232,31 @@
       "seamlessLoop": false,
       "impactStartFrame": 0,
       "sheet": "VFX/vfx_09_kaleidoscope_end/vfx_09_kaleidoscope_end_Sheet.png"
+    },
+    {
+      "slug": "vfx_10_refract_mark",
+      "ko": "굴절 전술 표식",
+      "en": "Refraction Tactical Mark",
+      "skills": "F 교체 굴절 표식",
+      "desc": "1px 아웃라인 날개 프리즘 렌즈 인장 비행(F0~F7) → 대상 최단점에 황금 조준괄호·굴절 표식 각인(F8~F23)",
+      "frameCount": 24,
+      "fps": 24.0,
+      "res": 96,
+      "pivotPx": [
+        48,
+        48
+      ],
+      "peakFrame": 4,
+      "unityPivot": [
+        0.5,
+        0.5
+      ],
+      "layer": "over",
+      "anchor": "projectile_to_target",
+      "persist": false,
+      "seamlessLoop": false,
+      "impactStartFrame": 8,
+      "sheet": "VFX/vfx_10_refract_mark/vfx_10_refract_mark_Sheet.png"
     }
   ]
 }

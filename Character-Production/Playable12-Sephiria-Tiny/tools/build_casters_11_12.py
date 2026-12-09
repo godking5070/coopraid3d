@@ -713,6 +713,7 @@ def build_12_causality_mage():
     v_r = {"slug": "vfx_07_reaper_behead", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "over"}
     v_m = {"slug": "vfx_08_prism_mirror_node", "anchor": "target_hitbox_closest", "triggerFrame": 2, "layer": "ground"}
     v_v = {"slug": "vfx_09_kaleidoscope_end", "anchor": "target_hitbox_closest", "triggerFrame": 3, "layer": "over"}
+    v_rm = {"slug": "vfx_10_refract_mark", "anchor": "projectile_to_target", "triggerFrame": 2, "layer": "over"}
 
     skills = [
         {"slug": "01_key1_1_glass_shard", "key": "1", "sub": "1-1 콤보", "category": "1번 콤보 (수정 마법)", "skillId": "job.mirror-phantom.nine.g1#1",
@@ -770,8 +771,8 @@ def build_12_causality_mage():
          "ko": "파편 응집", "en": "Shard Condense", "fps": 11.0, "hitFrame": 2, "peakFrame": 2, "desc": "직접 거울상 파편 보충.",
          "fn": lambda a, b: c12_prism_cast(a, b, GOLD, PRSM_W, "main_gold"), "vfx": None},
         {"slug": "19_keyF1_refract_mark", "key": "F", "sub": "F 교체 (표식)", "category": "F 전술 선택 (3선택)", "skillId": "job.mirror-phantom.nine.f1",
-         "ko": "굴절 표식", "en": "Refraction Mark", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상에게 프리즘 굴절 전술 표식을 새깁니다.",
-         "fn": lambda a, b: c12_prism_cast(a, b, MIRR_P, PRSM_W, "main_prism"), "vfx": v_b},
+         "ko": "굴절 표식", "en": "Refraction Mark", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상에게 날개 프리즘 렌즈 인장을 날려 황금 굴절 전술 표식을 각인합니다.",
+         "fn": lambda a, b: c12_prism_cast(a, b, MIRR_P, PRSM_W, "main_prism"), "vfx": v_rm},
         {"slug": "20_keyF2_afterimage_return", "key": "F", "sub": "F 교체 (귀환)", "category": "F 전술 선택 (3선택)", "skillId": "job.mirror-phantom.nine.f2",
          "ko": "잔상 귀환", "en": "Afterimage Return", "fps": 14.0, "hitFrame": 1, "peakFrame": 1, "desc": "저장한 거울 잔상 위치로 지상 경로 귀환.",
          "fn": lambda a, b: c12_prism_cast(a, b, PRSM, GOLD_W, "main_prism", dash=True), "vfx": None},
