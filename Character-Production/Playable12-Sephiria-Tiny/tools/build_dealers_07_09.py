@@ -445,37 +445,75 @@ WOOD   = (146, 96, 54, 255)
 WOOD_L = (196, 142, 86, 255)
 
 
-def draw_bow_drawn(glow=False, sky=False) -> Image.Image:
+def draw_bow_drawn(glow=False, sky=False, fan=False) -> Image.Image:
+    """Crisp 1px-outlined golden-leaf recurve longbow matching 09_forest_archer's official bow in all 3 modes:
+       - standard horizontal draw (bow_draw / bow_draw_glow)
+       - 3-arrow forward fan draw (bow_split — for 갈래시 / 유도 정령시 / 질풍노도!)
+       - 38-deg upward-aimed skyward recurve bow (bow_sky — for 사계의 종언 / 계절의 발도!)
+    """
     b = new_buf(24, 24)
     c_ar = LEAF_W if glow else GOLD_L
     c_tip = SHINE if glow else LEAF_L
     if not sky:
-        # Curved wooden-gold recurve limbs at x=12..17, y=3..20
+        # Curved wooden-gold recurve limbs at x=12..17, y=4..19 (matches main_idle bow!)
         for y in range(4, 20):
             curve = int(round(math.sin((y - 3) / 17.0 * math.pi) * 5.0))
             x = 12 + curve
             put(b, x, y, WOOD_L if y < 12 else WOOD)
             put(b, x - 1, y, GOLD_L if y in (4, 5, 18, 19) else (LEAF if y in (7, 16) else WOOD))
-        # Drawn bowstring pulled back to x=5, y=12!
+        # Drawn bowstring pulled back cleanly to nock (5, 12)
         line_px(b, 12, 4, 5, 12, IVORY, 1)
         line_px(b, 5, 12, 12, 19, IVORY, 1)
-        # Nocked gleaming arrow x=5..21, y=12
-        line_px(b, 5, 12, 20, 12, c_ar, 1)
-        put(b, 5, 11, LEAF_L); put(b, 5, 13, LEAF_L)
-        put(b, 19, 11, c_tip); put(b, 19, 13, c_tip); put(b, 20, 12, SHINE); put(b, 21, 12, SHINE)
+        if fan:
+            # 3 gleaming arrows nocked at (5, 12) fanning cleanly forward (-18 / 0 / +18 deg)!
+            for ty, col_s in [(6, LEAF_L), (12, SHINE), (18, LEAF_L)]:
+                line_px(b, 5, 12, 20, ty, col_s, 1)
+                put(b, 20, ty, SHINE)
+                put(b, 21, ty, c_tip)
+            put(b, 5, 11, LEAF_L); put(b, 5, 13, LEAF_L)
+        else:
+            # Single nocked gleaming arrow x=5..21, y=12
+            line_px(b, 5, 12, 20, 12, c_ar, 1)
+            put(b, 5, 11, LEAF_L); put(b, 5, 13, LEAF_L)
+            put(b, 19, 11, c_tip); put(b, 19, 13, c_tip); put(b, 20, 12, SHINE); put(b, 21, 12, SHINE)
     else:
-        # Skyward-tilted recurve bow aiming up-right (~45 deg) for Arrow Rain / Volley!
-        for k in range(15):
-            x = 6 + k
-            y = 18 - k
-            bow_off = int(round(math.sin(k / 14.0 * math.pi) * 4.5))
-            put(b, x + bow_off, y + bow_off, WOOD_L if k < 8 else GOLD_L)
-        line_px(b, 6, 18, 8, 10, IVORY, 1)
-        line_px(b, 8, 10, 20, 4, IVORY, 1)
-        line_px(b, 8, 10, 21, 3, c_ar, 1)
-        put(b, 20, 2, c_tip); put(b, 21, 3, SHINE); put(b, 21, 4, c_tip)
-    im = outline_im(b, LEAF if glow else OUT)
-    return outline_im(np.asarray(im), OUT) if glow else im
+        # True 38-deg upward-aimed recurve longbow: SAME proportions as horizontal bow, cleanly rotated!
+        ang = math.radians(-38.0)  # Aiming up-right!
+        ca, sa = math.cos(ang), math.sin(ang)
+        cx_b, cy_b = 11.5, 12.0
+
+        def _rot(lx, ly):
+            return int(round(cx_b + lx * ca - ly * sa)), int(round(cy_b + lx * sa + ly * ca))
+
+        # Bow limbs in local coords: ly in [-7.5 .. +7.5], lx = +0.5 + sin(t*pi)*4.8 (bulges UP-RIGHT!)
+        prev_p = None
+        for k in range(19):
+            t = k / 18.0
+            ly = -7.5 + 15.0 * t
+            lx = 0.5 + math.sin(t * math.pi) * 4.8
+            px, py = _rot(lx, ly)
+            px2, py2 = _rot(lx - 1.0, ly)
+            c_out = WOOD_L if t < 0.5 else WOOD
+            c_in  = GOLD_L if (k <= 2 or k >= 16) else (LEAF if k in (5, 13) else WOOD)
+            if prev_p is not None:
+                line_px(b, prev_p[0], prev_p[1], px, py, c_out, 1)
+            put(b, px, py, c_out)
+            put(b, px2, py2, c_in)
+            prev_p = (px, py)
+        # Drawn bowstring from upper tip -> pulled nock (-5.5, 0) -> lower tip!
+        utx, uty = _rot(0.5, -7.5)
+        ltx, lty = _rot(0.5, +7.5)
+        nkx, nky = _rot(-5.5, 0.0)
+        atx, aty = _rot(+9.5, 0.0)
+        line_px(b, utx, uty, nkx, nky, IVORY, 1)
+        line_px(b, nkx, nky, ltx, lty, IVORY, 1)
+        # Nocked skyward arrow pointing cleanly UP-RIGHT along aim axis!
+        line_px(b, nkx, nky, atx, aty, c_ar, 1)
+        put(b, atx, aty, SHINE)
+        h1x, h1y = _rot(+8.0, -1.2)
+        h2x, h2y = _rot(+8.0, +1.2)
+        put(b, h1x, h1y, c_tip); put(b, h2x, h2y, c_tip)
+    return outline_im(b, OUT)
 
 
 def draw_arrow_sprite(col_hi=SHINE, col_m=LEAF_L, col_e=LEAF) -> Image.Image:
@@ -491,9 +529,10 @@ def draw_arrow_sprite(col_hi=SHINE, col_m=LEAF_L, col_e=LEAF) -> Image.Image:
 def load_09_assets() -> dict:
     a = load_char_base("09_forest_archer")
     a["main_glow"] = tint_sprite(a["main_idle"], (170, 255, 170), 0.45)
-    a["bow_draw"] = draw_bow_drawn(False, False)
-    a["bow_draw_glow"] = draw_bow_drawn(True, False)
-    a["bow_sky"] = draw_bow_drawn(True, True)
+    a["bow_draw"] = draw_bow_drawn(False, False, False)
+    a["bow_draw_glow"] = draw_bow_drawn(True, False, False)
+    a["bow_split"] = draw_bow_drawn(True, False, True)
+    a["bow_sky"] = draw_bow_drawn(True, True, False)
     a["arrow_emerald"] = draw_arrow_sprite(SHINE, LEAF_L, LEAF)
     a["arrow_gold"] = draw_arrow_sprite(SHINE, GOLD_L, GOLD)
     return a
@@ -507,23 +546,24 @@ def _c09(a, is_back, **kw):
     return compose_frame(a, is_back, **kw)
 
 
-def c09_shoot(a, is_back, charged=False, sky=False, col_hi=LEAF_W, col_m=LEAF):
+def c09_shoot(a, is_back, charged=False, sky=False, col_hi=LEAF_W, col_m=LEAF, fan=False):
     """Crisp archer draw -> glowing release -> follow-through (6F)."""
     out = []
+    bow_k0 = "bow_sky" if sky else ("bow_split" if fan else ("bow_draw_glow" if charged else "bow_draw"))
+    bow_k1 = "bow_sky" if sky else ("bow_split" if fan else "bow_draw_glow")
     # F0: Lean back drawing recurve bowstring!
     fg0 = new_buf()
-    if charged:
+    if charged or fan:
         draw_sparkle(fg0, 48, 39, r=3, core=SHINE, edge=col_hi)
     out.append(_c09(a, is_back, body_dx=-2, squash_y=1, lean_x=-1,
-                    main_key="bow_sky" if sky else ("bow_draw_glow" if charged else "bow_draw"),
-                    main_off=(10, -4 if sky else -1), fg_vfx=fg0))
+                    main_key=bow_k0, main_off=(10, -4 if sky else -1), fg_vfx=fg0))
     # F1: Hold peak draw (extra charge ring if charged)
     fg1, bg1 = new_buf(), new_buf()
-    if charged or sky:
+    if charged or sky or fan:
         draw_ground_ring(bg1, 32, 47, 15, 5, col=col_m, hi=col_hi)
         draw_sparkle(fg1, 48 if not sky else 49, 39 if not sky else 29, r=4, core=SHINE, edge=col_hi)
-    out.append(_c09(a, is_back, body_dx=-1, squash_y=1 if not sky else 0, lean_x=0, tint_rgb=col_hi[:3], tint_amt=0.22 if charged else 0.12,
-                    main_key="bow_sky" if sky else "bow_draw_glow", main_off=(11, -5 if sky else -1), bg_vfx=bg1, fg_vfx=fg1))
+    out.append(_c09(a, is_back, body_dx=-1, squash_y=1 if not sky else 0, lean_x=0, tint_rgb=col_hi[:3], tint_amt=0.22 if (charged or fan) else 0.12,
+                    main_key=bow_k1, main_off=(11, -5 if sky else -1), bg_vfx=bg1, fg_vfx=fg1))
     # F2: RELEASE! Wind-flash bursts directly from arrow tip!
     fg2, bg2 = new_buf(), new_buf()
     draw_dust_puff(bg2, 22, 47, r=2, fade=0.8)
@@ -531,11 +571,18 @@ def c09_shoot(a, is_back, charged=False, sky=False, col_hi=LEAF_W, col_m=LEAF):
         line_px(fg2, 46, 30, 58, 16, SHINE, 2)
         draw_sparkle(fg2, 54, 20, r=3, core=SHINE, edge=col_hi)
         draw_leaf_petal(fg2, 48, 26, col=col_m, hi=col_hi)
+    elif fan:
+        # 3-way diverging forward fan release flash matching 갈래시 / 유도 정령시 / 질풍노도!
+        for oy in (-7, 0, 7):
+            line_px(fg2, 46, 39, 61, 39 + oy, SHINE if oy == 0 else col_hi, 2 if oy == 0 else 1)
+        draw_ground_ring(fg2, 48, 39, 3, 7, col=col_m, hi=SHINE)
+        draw_leaf_petal(fg2, 54, 32, col=col_m, hi=col_hi)
+        draw_leaf_petal(fg2, 54, 46, col=GOLD, hi=GOLD_W)
     else:
         draw_beam_ray(fg2, 46, 39, 61, 39, half_w=2 if charged else 1, core=SHINE, mid=col_hi, edge=col_m)
         draw_ground_ring(fg2, 49, 39, 3, 6 if charged else 4, col=col_m, hi=SHINE)
         draw_leaf_petal(fg2, 52, 34, col=col_m, hi=col_hi)
-    out.append(_c09(a, is_back, body_dx=1, lean_x=1, cape_flare=2, tint_rgb=col_hi[:3], tint_amt=0.25 if charged else 0.14,
+    out.append(_c09(a, is_back, body_dx=1, lean_x=1, cape_flare=2, tint_rgb=col_hi[:3], tint_amt=0.25 if (charged or fan) else 0.14,
                     main_key="main_glow", main_off=(12, -2 if not sky else -4), bg_vfx=bg2, fg_vfx=fg2))
     # F3: Recoil breeze
     fg3 = new_buf()
@@ -773,13 +820,13 @@ def build_09_forest_archer():
          "fn": lambda a, b: c09_shoot(a, b, True, False, GOLD_W, GOLD), "vfx": v_h},
         {"slug": "05_key2_split_arrow", "key": "2", "sub": "2 교체 (무력화/범위)", "category": "2번 교체 콤보 (3선택)", "skillId": "job.spirit-ranger.nine.g21",
          "ko": "갈래시", "en": "Split Arrow", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "반경 3m 범위 확산 & 무력화 강화 3갈래 화살.",
-         "fn": lambda a, b: c09_shoot(a, b, True, True, LEAF_W, LEAF), "vfx": v_sp},
+         "fn": lambda a, b: c09_shoot(a, b, True, False, LEAF_W, LEAF, fan=True), "vfx": v_sp},
         {"slug": "06_key2_wind_knot", "key": "2", "sub": "2 교체 선택", "category": "2번 교체 콤보 (3선택)", "skillId": "job.spirit-ranger.nine.g22",
          "ko": "바람매듭시", "en": "Wind-Knot Arrow", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상 최단점에 돌풍 소용돌이를 묶는 바람매듭 사격.",
          "fn": lambda a, b: c09_shoot(a, b, True, False, WIND_W, WIND), "vfx": v_kn},
         {"slug": "07_key3_homing_spirit", "key": "3", "sub": "3 기본 보조", "category": "3번 보조 기술 (3선택)", "skillId": "job.spirit-ranger.nine.a0",
          "ko": "유도 정령시", "en": "Homing Spirit Arrow", "fps": 13.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상을 추적하는 정령 화살 다발 발사.",
-         "fn": lambda a, b: c09_shoot(a, b, False, True, LEAF_W, LEAF), "vfx": v_ho},
+         "fn": lambda a, b: c09_shoot(a, b, False, False, LEAF_W, LEAF, fan=True), "vfx": v_ho},
         {"slug": "08_key3_stake_arrow", "key": "3", "sub": "3 교체 보조", "category": "3번 보조 기술 (3선택)", "skillId": "job.spirit-ranger.nine.a1",
          "ko": "쐐기시", "en": "Stake Arrow", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "대상 최단점 지면에 쐐기 화살을 박아 지속 타격.",
          "fn": lambda a, b: c09_shoot(a, b, True, False, GOLD_W, LEAF_D), "vfx": v_st},
@@ -806,7 +853,7 @@ def build_09_forest_archer():
          "fn": lambda a, b: c09_shoot(a, b, True, False, GOLD_W, GOLD), "vfx": v_tw},
         {"slug": "16_keyR2_gale_storm", "key": "R", "sub": "R · 질풍의 연사수", "category": "기원 핵심 (3루트)", "skillId": "job.spirit-ranger.nine.r2",
          "ko": "질풍노도", "en": "Gale Barrage", "fps": 14.0, "hitFrame": 2, "peakFrame": 2, "desc": "풍압 50 소비. 고속 연사 묶음과 후속 2회 강화 연사.",
-         "fn": lambda a, b: c09_shoot(a, b, True, True, WIND_W, LEAF), "vfx": v_sp},
+         "fn": lambda a, b: c09_shoot(a, b, True, False, WIND_W, LEAF, fan=True), "vfx": v_sp},
         {"slug": "17_keyR3_season_draw", "key": "R", "sub": "R · 사계의 마궁사", "category": "기원 핵심 (3루트)", "skillId": "job.spirit-ranger.nine.r3",
          "ko": "계절의 발도", "en": "Season Draw", "fps": 12.0, "hitFrame": 2, "peakFrame": 2, "desc": "봄→여름→가을→겨울 순환 발도 (대상 최단점 사계 꽃바람 영역 설치).",
          "fn": lambda a, b: c09_shoot(a, b, True, True, GOLD_W, LEAF), "vfx": v_se},
