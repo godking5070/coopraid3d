@@ -776,37 +776,113 @@ def v04_01_worldtree_echo(_=None) -> list[Image.Image]:
 
 
 def v04_02_sprout_bloom(_=None) -> list[Image.Image]:
-    """2 기본 생명의 새싹 개화 (24F, ally_feet): Sprouting curved stem, unfolding emerald leaves & golden flower bud!"""
+    """2 기본 생명의 새싹 개화 (24F, ally_feet): Grounded coiled emerald-gold sprout nest + 3 curving 1px-outlined blooming stems!"""
     frames = []
+    veins = [(-25, -2), (-17, 7), (-4, 10), (13, 8), (25, -2), (15, -8), (-13, -8)]
     for fi in range(N_FRAMES):
         u = fi / (N_FRAMES - 1)
         b = new_buf()
         alpha = clamp01(min(1.0, (fi + 1) / 2.0) * (1.0 - ease_in_quad(remap(u, 0.65, 1.0))))
-        grow = ease_out_cubic(min(1.0, u * 1.85))
-        rx = lerp(8.0, 25.0, grow)
-        draw_ring_px(b, CX96, CY_GROUND, rx, rx * 0.38, 1.5, [CH_W, CH_L, CH_M], phase=u * 2.2, gaps=4, alpha_mul=alpha * 0.85)
-        # Sprouting emerald stem
-        stem_h = lerp(6.0, 24.0, grow)
-        _line_px(b, CX96, CY_GROUND, CX96 + math.sin(u * 4.0) * 1.5, CY_GROUND - stem_h, with_alpha(CH_M, alpha), thick=2)
-        _line_px(b, CX96, CY_GROUND, CX96, CY_GROUND - stem_h, with_alpha(CH_W, alpha * 0.8), thick=1)
-        # Unfolding twin emerald leaves
-        lw = lerp(2.0, 7.5, grow)
-        _draw_leaf_px(b, CX96 - lw * 0.9, CY_GROUND - stem_h * 0.58, -145, lw, lw * 0.48, CH_W, CH_L, CH_D, alpha_mul=alpha)
-        _draw_leaf_px(b, CX96 + lw * 0.9, CY_GROUND - stem_h * 0.58, -35, lw, lw * 0.48, CH_W, CH_L, CH_D, alpha_mul=alpha)
-        # Opening golden-rose flower bud at top!
-        bud_y = CY_GROUND - stem_h - 2
-        if u > 0.16:
-            bloom = ease_out_cubic(remap(u, 0.16, 0.62))
-            for k in range(5):
-                a = -90 + k * 72 + u * 25
-                rad = math.radians(a)
-                _draw_leaf_px(b, CX96 + math.cos(rad) * 4.5 * bloom, bud_y + math.sin(rad) * 4.5 * bloom,
-                              a, 3.6 * bloom + 1.0, 2.0 * bloom + 0.6, WHITE, LEMON if k % 2 == 0 else CH_RL, GOLD, alpha_mul=alpha)
-            draw_disc(b, CX96, bud_y, 2.2, with_alpha(WHITE, alpha))
-        for k in range(4):
-            p = (u * 1.2 + k * 0.25) % 1.0
-            draw_pixel_sparkle(b, CX96 + math.cos(k * 1.57 + u * 3.0) * 14, CY_GROUND - 6 - p * 30,
-                               2 if k % 2 == 0 else 1, WHITE, CH_L if k % 2 == 0 else LEMON, alpha_mul=alpha * math.sin(p * math.pi))
+        erupt = ease_out_cubic(min(1.0, u * 2.05))
+        rx = lerp(10.0, 29.0, erupt)
+        ry = rx * 0.41
+
+        # 1. Warm luminous emerald-gold mossy healing pool & radiating golden root-veins on the ground!
+        _ellipse_fill(b, CX96, CY_GROUND, rx * 0.88, ry * 0.90, with_alpha((54, 178, 108, 96), alpha))
+        _ellipse_fill(b, CX96, CY_GROUND, rx * 0.56, ry * 0.56, with_alpha((156, 244, 184, 110), alpha))
+        for idx, (dx, dy) in enumerate(veins):
+            ex = CX96 + dx * erupt
+            ey = CY_GROUND + dy * erupt
+            mx = CX96 + dx * 0.52 * erupt + (2.0 if idx % 2 == 0 else -2.0)
+            my = CY_GROUND + dy * 0.52 * erupt + (-1.5 if idx % 2 == 0 else 1.5)
+            _line_px(b, CX96, CY_GROUND, mx, my, with_alpha(CH_L if idx % 2 == 0 else GOLD, alpha * 0.85), thick=2)
+            _line_px(b, mx, my, ex, ey, with_alpha(CH_M, alpha * 0.80), thick=1)
+        draw_ring_px(b, CX96, CY_GROUND, rx, ry, 1.5, [WHITE, CH_W, CH_L], phase=u * 2.2, gaps=4, alpha_mul=alpha * 0.90)
+        draw_ring_px(b, CX96, CY_GROUND, rx * 0.64, ry * 0.64, 1.1, [WHITE, LEMON, GOLD], phase=-u * 2.8, gaps=6, alpha_mul=alpha * 0.82)
+
+        # 2. 1px-outlined coiled spring-green sprout nest collar + 3 graceful blooming living stems!
+        sp = new_buf()
+        # Coiled living vine-collar hugging the ground ellipse (exact organic ground weight like Thorn Vine!)
+        for side_ang0, side_ang1, y_off, col_c in [
+            (math.pi * 0.08, math.pi * 0.92, 1.5, CH_M),
+            (math.pi * 0.14, math.pi * 0.86, -1.5, CH_L),
+        ]:
+            n_st = 26
+            prev = None
+            for k in range(n_st + 1):
+                a = lerp(side_ang0, side_ang1, k / n_st)
+                bx = CX96 + math.cos(a) * rx * 0.72
+                by = CY_GROUND + math.sin(a) * ry * 0.78 + y_off + math.sin(k * 1.1) * 1.1
+                if prev is not None:
+                    _line_px(sp, prev[0], prev[1], bx, by, col_c, thick=2)
+                    if k in (5, 13, 21):
+                        # Tiny golden flower-bud pips along the mossy base collar
+                        put(sp, int(round(bx)), int(round(by - 1)), WHITE)
+                        put(sp, int(round(bx + 1)), int(round(by)), LEMON)
+                prev = (bx, by)
+        # 4 lush spring-mint base leaves flaring gracefully outward along the ground rim
+        for lx, ly, lang in [
+            (CX96 - rx * 0.64, CY_GROUND + 1, 162),
+            (CX96 - rx * 0.34, CY_GROUND + 4, 145),
+            (CX96 + rx * 0.34, CY_GROUND + 4, 35),
+            (CX96 + rx * 0.64, CY_GROUND + 1, 18),
+        ]:
+            _draw_leaf_px(sp, lx, ly, lang, 5.4 * erupt + 1.2, 2.5 * erupt + 0.6, WHITE, CH_L, CH_M)
+
+        # 3 graceful intertwining living sprout stems framing the ally cleanly (zero face overlap!) & blooming overhead!
+        tip_positions = []
+        for v_idx, (x_off, y_off_b, h_max, sway) in enumerate([(-16, 2, 34, -1), (10, -5, 44, -0.8), (16, 2, 33, 1)]):
+            cur_h = h_max * erupt
+            steps = 22
+            prev = None
+            last_pt = (CX96 + x_off, CY_GROUND + y_off_b)
+            for k in range(steps + 1):
+                s = k / steps
+                vy = (CY_GROUND + y_off_b) - cur_h * s
+                if v_idx == 1:
+                    # Tall crown stem arches gracefully from behind right shoulder to center-top overhead!
+                    vx = CX96 + lerp(x_off, 0.0, ease_out_quad(s)) + math.sin(s * 3.8 + u * 1.6) * 2.5
+                else:
+                    vx = CX96 + x_off * (1.0 + 0.14 * math.sin(s * math.pi)) + math.sin(s * 4.4 + v_idx * 1.5 + u * 1.8) * 3.2 * sway
+                if prev is not None:
+                    thick = 3 if s < 0.16 else (2 if s < 0.72 else 1)
+                    vcol = CH_M if s < 0.22 else (CH_L if s < 0.72 else CH_W)
+                    _line_px(sp, prev[0], prev[1], vx, vy, vcol, thick=thick)
+                    # Fresh unfurling spring leaves sprouting along each stem!
+                    if k in (8, 15):
+                        side = -1 if (v_idx == 0 or (v_idx == 1 and k == 15)) else 1
+                        _draw_leaf_px(sp, vx + side * 3.8, vy - 1.0, -32 if side > 0 else -148, 4.4 * erupt + 0.8, 2.0, WHITE, CH_L, CH_M)
+                prev = (vx, vy)
+                last_pt = (vx, vy)
+            tip_positions.append((v_idx, last_pt[0], last_pt[1]))
+
+        # Blooming 5-petal golden-cream & cherry-rose flowers opening cleanly at all 3 stem tips!
+        if u > 0.10:
+            bloom = ease_out_cubic(remap(u, 0.10, 0.56))
+            for v_idx, tx, ty in tip_positions:
+                f_r = (4.8 if v_idx == 1 else 3.8) * bloom + 1.0
+                c_pet = LEMON if v_idx == 1 else (CH_RL if v_idx == 0 else CH_W)
+                c_pet2 = GOLD if v_idx == 1 else (CH_R if v_idx == 0 else LEMON)
+                for p_i in range(5):
+                    pa = -math.pi * 0.5 + p_i * (2 * math.pi / 5.0) + u * 0.8
+                    px = tx + math.cos(pa) * f_r
+                    py = ty + math.sin(pa) * f_r
+                    draw_disc(sp, px, py, max(1.4, f_r * 0.48), c_pet if p_i % 2 == 0 else c_pet2)
+                draw_disc(sp, tx, ty, max(1.5, f_r * 0.42), WHITE)
+
+        sp = add_outline(sp, INK, alpha_thresh=40)
+        _blit_buf(b, sp, alpha)
+
+        # 3. Drifting golden pollen petals & healing starlight sparkles rising out of the lush sprout bed!
+        for k in range(6):
+            a = math.radians(-165 + k * 33)
+            r_c = lerp(6.0, 26.0, ease_out_quad(u))
+            cx_p = CX96 + math.cos(a) * r_c
+            cy_p = CY_GROUND - 2.0 - math.sin(min(1.0, u * 1.25) * math.pi) * (16 + (k % 3) * 6) - u * 12.0
+            if k % 2 == 0:
+                draw_pixel_shard(b, cx_p, cy_p, k * 55 + u * 200, 2.6, 1.6, WHITE, LEMON if k != 2 else CH_RL, GOLD, outline_col=INK, alpha_mul=alpha)
+            else:
+                draw_pixel_sparkle(b, cx_p, cy_p, 2 if k == 3 else 1, WHITE, CH_L, alpha_mul=alpha)
         frames.append(Image.fromarray(b, "RGBA"))
     return frames
 
