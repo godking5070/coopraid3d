@@ -1,27 +1,28 @@
 {
   "bossId": "stage1_guardian_hard",
-  "approvedProposal": "04_royal_astral",
+  "approvedProposal": "4c_grand_sovereign",
   "stage": 1,
   "form": "hard",
-  "ko": "마을 수호 석상 · 하드 (거대 가고일)",
-  "en": "Village Guardian Statue (Hard Gargoyle)",
-  "subtitle": "시안 4 확정 · 40% 변신 로얄 성광 가고일",
-  "nativeSize": 96,
+  "ko": "마을 수호 석상 · 하드 (쌍날개 거대 타이탄)",
+  "en": "Village Guardian Statue (Hard Giant Titan)",
+  "subtitle": "시안 4-C 확정 · 40% 변신 대형화 (128×128)",
+  "nativeSize": 128,
+  "spriteHeightPx": 88,
   "footPivot": {
-    "x": 48,
-    "y": 86,
+    "x": 64,
+    "y": 118,
     "unityPivot": [
       0.5,
-      0.1042
+      0.0781
     ]
   },
-  "patternCanvasSize": 128,
+  "patternCanvasSize": 160,
   "patternFootPivot": {
-    "x": 64,
-    "y": 106,
+    "x": 80,
+    "y": 138,
     "unityPivot": [
       0.5,
-      0.1719
+      0.1375
     ]
   },
   "directions": [
@@ -30,7 +31,7 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 33,
+  "paletteColors": 35,
   "idleFps": 5.0,
   "idleFrames": 4,
   "walkFps": 6.0,

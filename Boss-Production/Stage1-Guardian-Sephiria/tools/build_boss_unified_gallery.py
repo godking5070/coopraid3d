@@ -54,17 +54,18 @@ def collect_all_candidates() -> list[dict]:
     """Collect Existing Approved P4 + 5 P4 Refinements (4-A..4-E) + 4 other Round-1 Proposals (#01,#02,#03,#05)."""
     cands = []
 
-    # 0. Existing Approved Proposal 4 (Preserved Baseline)
+    # 0. Final Approved Official Proposal 4-C (Normal 96px + Enlarged Hard 128px!)
     n0 = STAGE1_ROOT / "01_normal" / "Native-96px" / "01_normal_front_right.png"
-    h0 = STAGE1_ROOT / "02_hard_gargoyle" / "Native-96px" / "02_hard_gargoyle_front_right.png"
+    h0 = STAGE1_ROOT / "02_hard_gargoyle" / "Native-128px" / "02_hard_gargoyle_front_right.png"
     cands.append({
-        "id": "p4_official",
+        "id": "p4c_official",
         "group": "p4",
-        "code": "확정 시안4",
-        "title": "기존 확정 시안 4 · 로얄 성광 백자 석상",
-        "tag": "현재 확정본 · 보존",
-        "desc": "백자 아이보리·사파이어 남색·찬란한 금장 대비. 대각 4방향·Idle/Walk·12종 패턴 완비.",
-        "normH": 56, "hardH": 66,
+        "code": "최종 4-C",
+        "title": "최종 확정 시안 4-C · 대방패·쌍날개 타이탄 (하드 대형화)",
+        "tag": "최종 확정 · 하드 128px",
+        "desc": "노멀 96×96(키 ~61px) · 대형 하드 128×128(키 ~88px · 날개폭 ~114px, 1.44배 대형화) · 4방향 & 12패턴 완비.",
+        "normSize": 96, "normFy": 86, "hardSize": 128, "hardFy": 118,
+        "normH": 61, "hardH": 88,
         "normColors": p5.count_colors(Image.open(n0).convert("RGBA")),
         "hardColors": p5.count_colors(Image.open(h0).convert("RGBA")),
         "normalPath": n0, "hardPath": h0,
@@ -72,13 +73,34 @@ def collect_all_candidates() -> list[dict]:
         "isOfficial": True,
     })
 
-    # 1. P4-Direction Refinements (4-A ~ 4-E)
+    # 0B. Preserved Prior P4 Baseline (96x96)
+    p4_n = P5_ROOT / "Native-96px" / "04_royal_astral_normal_96px.png"
+    p4_h = P5_ROOT / "Native-96px" / "04_royal_astral_hard_96px.png"
+    cands.append({
+        "id": "p4_prev_baseline",
+        "group": "p4",
+        "code": "기존 시안4",
+        "title": "이전 시안 4 · 로얄 성광 백자 석상 (보존)",
+        "tag": "이전 시안 보존",
+        "desc": "시안 4 계열의 원형 기준선 (노멀 96×96 ~56px / 하드 96×96 ~66px).",
+        "normSize": 96, "normFy": 86, "hardSize": 96, "hardFy": 86,
+        "normH": 56, "hardH": 66,
+        "normColors": p5.count_colors(Image.open(p4_n).convert("RGBA")),
+        "hardColors": p5.count_colors(Image.open(p4_h).convert("RGBA")),
+        "normalPath": p4_n, "hardPath": p4_h,
+        "normal": png_b64_path(p4_n), "hard": png_b64_path(p4_h),
+        "isOfficial": False,
+    })
+
+    # 1. P4-Direction Refinements (4-A, 4-B, 4-D, 4-E — 4-C is promoted to Official above!)
     p4r_man = json.loads((P4R_ROOT / "proposals_manifest.json").read_text(encoding="utf-8"))
     for p in p4r_man["proposals"]:
+        if p["code"] == "4-C":
+            continue
         np_path = P4R_ROOT / p["normalNative"]
         hp_path = P4R_ROOT / p["hardNative"]
-        nh = 61 if p["code"] == "4-C" else (52 if p["code"] == "4-D" else 56)
-        hh = 70 if p["code"] == "4-C" else (62 if p["code"] == "4-D" else 66)
+        nh = 52 if p["code"] == "4-D" else 56
+        hh = 62 if p["code"] == "4-D" else 66
         cands.append({
             "id": p["slug"],
             "group": "p4",
@@ -86,6 +108,7 @@ def collect_all_candidates() -> list[dict]:
             "title": p["title"],
             "tag": p["tag"],
             "desc": p["desc"],
+            "normSize": 96, "normFy": 86, "hardSize": 96, "hardFy": 86,
             "normH": nh, "hardH": hh,
             "normColors": p["normColors"], "hardColors": p["hardColors"],
             "normalPath": np_path, "hardPath": hp_path,
@@ -93,7 +116,7 @@ def collect_all_candidates() -> list[dict]:
             "isOfficial": False,
         })
 
-    # 2. Round-1 Archive Proposals (#01, #02, #03, #05 — #04 is already Official above!)
+    # 2. Round-1 Archive Proposals (#01, #02, #03, #05)
     p5_man = json.loads((P5_ROOT / "proposals_manifest.json").read_text(encoding="utf-8"))
     h_map = {"01": (50, 62), "02": (60, 68), "03": (58, 68), "05": (44, 54)}
     for p in p5_man["proposals"]:
@@ -109,6 +132,7 @@ def collect_all_candidates() -> list[dict]:
             "title": p["title"],
             "tag": p["tag"],
             "desc": p["desc"],
+            "normSize": 96, "normFy": 86, "hardSize": 96, "hardFy": 86,
             "normH": nh, "hardH": hh,
             "normColors": p["normColors"], "hardColors": p["hardColors"],
             "normalPath": np_path, "hardPath": hp_path,
@@ -120,26 +144,32 @@ def collect_all_candidates() -> list[dict]:
 
 
 def collect_official_animations() -> dict:
-    """Collect approved Proposal 4 4-dir Idle, Walk, and 12 Patterns (FR/FL/BL/BR) inline."""
+    """Collect approved Proposal 4-C 4-dir Idle, Walk, and 12 Patterns dynamically supporting 96px/128px/160px."""
     out = {}
     for fk, folder in [("normal", "01_normal"), ("hard", "02_hard_gargoyle")]:
         fdir = STAGE1_ROOT / folder
         man = json.loads((fdir / "manifest.json").read_text(encoding="utf-8"))
-        base = {dk: png_b64_path(fdir / "Native-96px" / f"{folder}_{dk}.png") for dk, _, _ in sp.DIRS}
-        idle = {dk: [png_b64_path(fdir / "Idle-4F" / "Frames-96px" / f"{folder}_idle_{dk}_f0{i}.png") for i in range(4)] for dk, _, _ in sp.DIRS}
-        walk = {dk: [png_b64_path(fdir / "Walk-4F" / "Frames-96px" / f"{folder}_walk_{dk}_f0{i}.png") for i in range(4)] for dk, _, _ in sp.DIRS}
+        nsz = int(man["nativeSize"])
+        psz = int(man["patternCanvasSize"])
+        base = {dk: png_b64_path(fdir / f"Native-{nsz}px" / f"{folder}_{dk}.png") for dk, _, _ in sp.DIRS}
+        idle = {dk: [png_b64_path(fdir / "Idle-4F" / f"Frames-{nsz}px" / f"{folder}_idle_{dk}_f0{i}.png") for i in range(4)] for dk, _, _ in sp.DIRS}
+        walk = {dk: [png_b64_path(fdir / "Walk-4F" / f"Frames-{nsz}px" / f"{folder}_walk_{dk}_f0{i}.png") for i in range(4)] for dk, _, _ in sp.DIRS}
         pats = []
         for pm in man["patterns"]:
             pid = pm["id"]
             n_f = pm["frames"]
-            # Pack FR and BR (FL/BL can mirror in canvas for smaller mobile HTML size!)
-            fr = [png_b64_path(fdir / "Patterns" / pid / "Frames-128px" / f"{pid}_front_right_f0{i}.png") for i in range(n_f)]
-            br = [png_b64_path(fdir / "Patterns" / pid / "Frames-128px" / f"{pid}_back_right_f0{i}.png") for i in range(n_f)]
+            fr = [png_b64_path(fdir / "Patterns" / pid / f"Frames-{psz}px" / f"{pid}_front_right_f0{i}.png") for i in range(n_f)]
+            br = [png_b64_path(fdir / "Patterns" / pid / f"Frames-{psz}px" / f"{pid}_back_right_f0{i}.png") for i in range(n_f)]
             pats.append({
                 "id": pid, "ko": pm["ko"], "en": pm["en"], "fps": pm["fps"], "desc": pm["desc"],
                 "fr": fr, "br": br,
             })
-        out[fk] = {"ko": man["ko"], "subtitle": man["subtitle"], "base": base, "idle": idle, "walk": walk, "patterns": pats}
+        out[fk] = {
+            "ko": man["ko"], "subtitle": man["subtitle"],
+            "nativeSize": nsz, "footY": man["footPivot"]["y"],
+            "patSize": psz, "patFootY": man["patternFootPivot"]["y"],
+            "base": base, "idle": idle, "walk": walk, "patterns": pats,
+        }
     return out
 
 
@@ -165,27 +195,32 @@ def build_mobile_overview_png(cands: list[dict]):
         is_off = c["isOfficial"]
         draw.rounded_rectangle([18, y0, W - 18, y0 + card_h], radius=12, fill=(32, 37, 46, 255) if is_off else (26, 32, 38, 255), outline=(232, 190, 88, 255) if is_off else (76, 94, 114, 255), width=2 if is_off else 1)
         bcol = (242, 198, 92, 255) if is_off else (146, 200, 240, 255)
-        bw = 94 if is_off else 54
+        bw = 98 if len(c["code"]) > 4 else 54
         draw.rounded_rectangle([32, y0 + 12, 32 + bw, y0 + 36], radius=6, fill=bcol)
         draw.text((40, y0 + 14), c["code"], fill=(20, 18, 28, 255), font=f_name)
         draw.text((40 + bw, y0 + 13), c["title"], fill=(248, 244, 236, 255), font=f_name)
         draw.text((32, y0 + 42), f"{c['tag']} · 노멀 ~{c['normH']}px({c['normColors']}색) / 하드 ~{c['hardH']}px({c['hardColors']}색)", fill=(168, 198, 212, 255), font=f_sm)
 
-        # Normal tile (left) & Hard tile (right)
-        nim = Image.open(c["normalPath"]).convert("RGBA").resize((172, 172), Image.Resampling.NEAREST)
-        him = Image.open(c["hardPath"]).convert("RGBA").resize((172, 172), Image.Resampling.NEAREST)
+        # Normal tile (left) & Hard tile (right) — render at TRUE 1.8x relative scale for 96px vs 128px!
+        nim_raw = Image.open(c["normalPath"]).convert("RGBA")
+        him_raw = Image.open(c["hardPath"]).convert("RGBA")
+        n_sz = 144 if nim_raw.width == 96 else 172
+        h_sz = 192 if him_raw.width == 128 else 144
+        nim = nim_raw.resize((n_sz, n_sz), Image.Resampling.NEAREST)
+        him = him_raw.resize((h_sz, h_sz), Image.Resampling.NEAREST)
 
         nx, ny = 32, y0 + 66
         draw.rounded_rectangle([nx, ny, nx + 340, ny + 172], radius=8, fill=(84, 70, 54, 255), outline=(124, 104, 78, 255))
-        draw.text((nx + 10, ny + 6), "노멀 · 마을 수호 석상", fill=(244, 228, 194, 255), font=f_sm)
+        draw.text((nx + 10, ny + 6), f"노멀 ({nim_raw.width}px · ~{c['normH']}px)", fill=(244, 228, 194, 255), font=f_sm)
         draw.ellipse([nx + 116, ny + 146, nx + 224, ny + 162], fill=(58, 46, 36, 185))
-        img.alpha_composite(nim, (nx + 84, ny + 2))
+        img.alpha_composite(nim, (nx + (340 - n_sz) // 2, ny + 158 - int(n_sz * (86 / 96))))
 
         hx, hy = 388, y0 + 66
         draw.rounded_rectangle([hx, hy, hx + 340, hy + 172], radius=8, fill=(64, 56, 76, 255), outline=(112, 96, 138, 255))
-        draw.text((hx + 10, hy + 6), "하드 · 거대 가고일", fill=(232, 212, 252, 255), font=f_sm)
-        draw.ellipse([hx + 110, hy + 146, hx + 230, hy + 162], fill=(42, 36, 54, 185))
-        img.alpha_composite(him, (hx + 84, hy + 2))
+        draw.text((hx + 10, hy + 6), f"하드 ({him_raw.width}px · ~{c['hardH']}px)", fill=(232, 212, 252, 255), font=f_sm)
+        draw.ellipse([hx + 96, ny + 146, hx + 244, ny + 162], fill=(42, 36, 54, 185))
+        h_fy = 118 / 128 if him_raw.width == 128 else 86 / 96
+        img.alpha_composite(him, (hx + (340 - h_sz) // 2, hy + 158 - int(h_sz * h_fy)))
 
     out_p = STAGE1_ROOT / "Preview-Stage1-All-Overview-Mobile.png"
     img.convert("RGB").save(out_p, optimize=True)
@@ -492,16 +527,16 @@ def main():
     </div>
     <div class="stats">
       <div class="stat"><strong>10종</strong>전체 비교 시안 (노멀+하드)</div>
-      <div class="stat"><strong>96×96</strong>통합 보스 네이티브</div>
+      <div class="stat"><strong>96 / 128</strong>노멀 96px · 대형 하드 128px</div>
       <div class="stat"><strong>24×24</strong>플레이어 1:1 밀도</div>
-      <div class="stat"><strong>12종</strong>확정 시안4 패턴 애니</div>
+      <div class="stat"><strong>12종</strong>최종 4-C 패턴 애니</div>
     </div>
   </div>
 
   <div class="nav-wrap">
     <div class="tabs">
       <button class="tab-btn active" data-tab="compare">🏆 한눈에 비교 (10종)</button>
-      <button class="tab-btn" data-tab="anim">🎬 시안4 · 4방향 &amp; 패턴</button>
+      <button class="tab-btn" data-tab="anim">🎬 최종 4-C · 4방향 &amp; 패턴</button>
       <button class="tab-btn" data-tab="scale">⚔️ 1:1 플레이어 스케일</button>
       <button class="tab-btn" data-tab="refs">🎨 공식 원화 기준</button>
     </div>
@@ -524,8 +559,8 @@ def main():
 
     <div class="pick-bar">
       <span>내 선택 조합:</span>
-      <span class="pick-chip" id="pickNormal">노멀: 확정 시안4</span>
-      <span class="pick-chip" id="pickHard">하드: 확정 시안4</span>
+      <span class="pick-chip" id="pickNormal">노멀: 최종 4-C</span>
+      <span class="pick-chip" id="pickHard">하드: 최종 4-C</span>
       <button class="copy-btn" id="btnCopyPick">📋 선택 조합 복사</button>
     </div>
 
@@ -645,9 +680,9 @@ let ui = {{
   bg: '#7a736e',
   aoe: false,
   flip: false,
-  pickN: '확정 시안4',
-  pickH: '확정 시안4',
-  scaleId: 'p4_official',
+  pickN: '최종 4-C',
+  pickH: '최종 4-C',
+  scaleId: 'p4c_official',
   lbIdx: 0,
   lbMode: 'both',
 }};
@@ -809,25 +844,27 @@ lbArea.addEventListener('touchend', e => {{
   }}
 }}, {{ passive: true }});
 
-function drawBossVsParty(ctx, W, H, nIm, hIm, S) {{
+function drawBossVsParty(ctx, W, H, c, nIm, hIm, S) {{
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#4a6c42'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = ui.bg === '#4a6c42' ? '#6f5235' : ui.bg;
-  ctx.fillRect(14, 16, W - 28, H - 32);
+  ctx.fillRect(14, 14, W - 28, H - 28);
   ctx.strokeStyle = '#d8ae52'; ctx.lineWidth = 2;
-  ctx.strokeRect(14, 16, W - 28, H - 32);
+  ctx.strokeRect(14, 14, W - 28, H - 28);
 
-  const by = Math.floor(H * 0.80);
-  const nx = Math.floor(W * 0.34), hx = Math.floor(W * 0.68);
+  const nsz = c.normSize || 96, nfy = c.normFy || 86;
+  const hsz = c.hardSize || 96, hfy = c.hardFy || 86;
+  const by = Math.floor(H * 0.84);
+  const nx = Math.floor(W * 0.31), hx = Math.floor(W * 0.68);
   ctx.fillStyle = 'rgba(20,16,28,0.34)';
-  ctx.beginPath(); ctx.ellipse(nx, by, 22*S, 5*S, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(hx, by, 26*S, 6*S, 0, 0, Math.PI*2); ctx.fill();
-  if (nIm.complete) ctx.drawImage(nIm, nx - 48*S, by - 86*S, 96*S, 96*S);
+  ctx.beginPath(); ctx.ellipse(nx, by, (nsz*0.24)*S, 5*S, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(hx, by, (hsz*0.28)*S, 6*S, 0, 0, Math.PI*2); ctx.fill();
+  if (nIm.complete) ctx.drawImage(nIm, nx - (nsz/2)*S, by - nfy*S, nsz*S, nsz*S);
   if (hIm.complete) {{
-    ctx.save(); ctx.translate(hx + 48*S, by - 86*S); ctx.scale(-1, 1);
-    ctx.drawImage(hIm, 0, 0, 96*S, 96*S); ctx.restore();
+    ctx.save(); ctx.translate(hx + (hsz/2)*S, by - hfy*S); ctx.scale(-1, 1);
+    ctx.drawImage(hIm, 0, 0, hsz*S, hsz*S); ctx.restore();
   }}
-  const hxs = [W*0.11, W*0.19, W*0.50, W*0.89];
+  const hxs = [W*0.09, W*0.17, W*0.47, W*0.91];
   const hys = [by+2, by+10, by+8, by+2];
   DATA.heroes.forEach((h, i) => {{
     const hi = getImg(h.src);
@@ -848,24 +885,26 @@ function drawLightbox() {{
 
   ctx.imageSmoothingEnabled = false;
   if (ui.lbMode === 'scale') {{
-    cv.width = 480; cv.height = 240;
-    drawBossVsParty(ctx, 480, 240, nIm, hIm, 2);
+    cv.width = 560; cv.height = 280;
+    drawBossVsParty(ctx, 560, 280, c, nIm, hIm, 2);
   }} else if (ui.lbMode === 'both') {{
-    cv.width = 460; cv.height = 240;
-    ctx.fillStyle = ui.bg; ctx.fillRect(0, 0, 460, 240);
+    cv.width = 480; cv.height = 270;
+    ctx.fillStyle = ui.bg; ctx.fillRect(0, 0, 480, 270);
+    const nsz = (c.normSize || 96) * 1.8, hsz = (c.hardSize || 96) * 1.8;
+    const by = 240;
     ctx.fillStyle = 'rgba(20,16,28,0.32)';
-    ctx.beginPath(); ctx.ellipse(122, 200, 48, 12, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(338, 200, 56, 13, 0, 0, Math.PI*2); ctx.fill();
-    if (nIm.complete) ctx.drawImage(nIm, 26, 26, 192, 192);
-    if (hIm.complete) ctx.drawImage(hIm, 242, 26, 192, 192);
+    ctx.beginPath(); ctx.ellipse(120, by, 44, 11, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(340, by, 62, 14, 0, 0, Math.PI*2); ctx.fill();
+    if (nIm.complete) ctx.drawImage(nIm, Math.round(120 - nsz/2), Math.round(by - (c.normFy||86)*1.8), Math.round(nsz), Math.round(nsz));
+    if (hIm.complete) ctx.drawImage(hIm, Math.round(340 - hsz/2), Math.round(by - (c.hardFy||86)*1.8), Math.round(hsz), Math.round(hsz));
     ctx.fillStyle = '#f4e6c8'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('노멀 · 마을 수호 석상', 66, 22);
-    ctx.fillText('하드 · 거대 가고일', 288, 22);
+    ctx.fillText(`노멀 ~${{c.normH}}px`, 82, 22);
+    ctx.fillText(`하드 ~${{c.hardH}}px`, 306, 22);
   }} else {{
     cv.width = 320; cv.height = 320;
     ctx.fillStyle = ui.bg; ctx.fillRect(0, 0, 320, 320);
     ctx.fillStyle = 'rgba(20,16,28,0.32)';
-    ctx.beginPath(); ctx.ellipse(160, 274, 72, 18, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(160, 282, 76, 18, 0, 0, Math.PI*2); ctx.fill();
     const im = ui.lbMode === 'normal' ? nIm : hIm;
     if (im.complete) ctx.drawImage(im, 16, 16, 288, 288);
   }}
@@ -887,21 +926,22 @@ function drawScaleStage() {{
   const c = DATA.candidates.find(x => x.id === ui.scaleId) || DATA.candidates[0];
   document.getElementById('scaleMeta').textContent = `현재: ${{c.code}} (노멀 ~${{c.normH}}px / 하드 ~${{c.hardH}}px)`;
   const cv = document.getElementById('scaleCanvas');
+  cv.width = 620; cv.height = 290;
   const ctx = cv.getContext('2d');
   const nIm = getImg(c.normal), hIm = getImg(c.hard);
   if (!nIm.complete || !hIm.complete) {{ nIm.onload = drawScaleStage; hIm.onload = drawScaleStage; }}
-  drawBossVsParty(ctx, cv.width, cv.height, nIm, hIm, 2);
+  drawBossVsParty(ctx, cv.width, cv.height, c, nIm, hIm, 2);
 }}
 
-// Tab 2: Official P4 Animation Player
+// Tab 2: Official 4-C Animation Player
 function currentAnimSpec() {{
   const f = DATA.official[anim.form];
-  if (anim.mode === 'idle') return {{ list: f.idle[anim.dir], mirror: false, fps: 5, size: 96, title: `${{f.ko}} · 대기 4F` }};
-  if (anim.mode === 'walk') return {{ list: f.walk[anim.dir], mirror: false, fps: 6, size: 96, title: `${{f.ko}} · 이동 4F` }};
+  if (anim.mode === 'idle') return {{ list: f.idle[anim.dir], mirror: false, fps: 5, size: f.nativeSize, fy: f.footY, title: `${{f.ko}} · 대기 4F` }};
+  if (anim.mode === 'walk') return {{ list: f.walk[anim.dir], mirror: false, fps: 6, size: f.nativeSize, fy: f.footY, title: `${{f.ko}} · 이동 4F` }};
   const p = f.patterns[anim.patIdx];
   const isBack = (anim.dir === 'back_left' || anim.dir === 'back_right');
   const mirror = (anim.dir === 'front_left' || anim.dir === 'back_left');
-  return {{ list: isBack ? p.br : p.fr, mirror, fps: p.fps, size: 128, title: `${{f.ko}} · ${{p.ko}}` }};
+  return {{ list: isBack ? p.br : p.fr, mirror, fps: p.fps, size: f.patSize, fy: f.patFootY, title: `${{f.ko}} · ${{p.ko}}` }};
 }}
 
 function rebuildAnimUI() {{
@@ -979,10 +1019,10 @@ function tick(ts) {{
     animCtx.imageSmoothingEnabled = false;
     animCtx.fillStyle = ui.bg;
     animCtx.fillRect(0, 0, animCv.width, animCv.height);
-    const drawSz = cur.size === 96 ? 288 : 256;
+    const drawSz = cur.size <= 96 ? 288 : (cur.size <= 128 ? 256 : 288);
     const ox = Math.floor((animCv.width - drawSz) / 2);
     const oy = Math.floor((animCv.height - drawSz) / 2);
-    const footRatio = cur.size === 96 ? (86/96) : (106/128);
+    const footRatio = cur.fy / cur.size;
     if (anim.aoe) {{
       animCtx.fillStyle = 'rgba(225,58,62,0.34)'; animCtx.strokeStyle = 'rgba(255,118,112,0.9)'; animCtx.lineWidth = 2;
       animCtx.beginPath(); animCtx.ellipse(animCv.width/2, oy + drawSz*footRatio, drawSz*0.42, drawSz*0.13, 0, 0, Math.PI*2); animCtx.fill(); animCtx.stroke();

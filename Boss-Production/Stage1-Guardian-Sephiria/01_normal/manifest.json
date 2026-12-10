@@ -1,12 +1,13 @@
 {
   "bossId": "stage1_guardian_normal",
-  "approvedProposal": "04_royal_astral",
+  "approvedProposal": "4c_grand_sovereign",
   "stage": 1,
   "form": "normal",
   "ko": "마을 수호 석상 (노멀)",
   "en": "Village Guardian Statue (Normal)",
-  "subtitle": "시안 4 확정 · 로얄 성광 백자 석상",
+  "subtitle": "시안 4-C 확정 · 중장 거대 석상 (96×96)",
   "nativeSize": 96,
+  "spriteHeightPx": 61,
   "footPivot": {
     "x": 48,
     "y": 86,
@@ -30,7 +31,7 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 29,
+  "paletteColors": 31,
   "idleFps": 5.0,
   "idleFrames": 4,
   "walkFps": 6.0,

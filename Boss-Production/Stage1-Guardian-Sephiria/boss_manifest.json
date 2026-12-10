@@ -1,10 +1,17 @@
 {
   "project": "ASTELLA",
-  "style": "Sephiria Pixel Art — Approved Proposal 04 (Royal Astral-Gilded Sanctuary Statue)",
-  "approvedProposal": "04_royal_astral",
+  "style": "Sephiria Pixel Art — Final Approved Proposal 4-C (Grand Sovereign Colossus + Enlarged Hard Titan)",
+  "approvedProposal": "4c_grand_sovereign",
   "stage": 1,
   "bossKo": "마을 수호 석상",
   "bossEn": "Village Guardian Statue",
+  "scaleSummary": {
+    "playerHeroHeightPx": 18,
+    "normalHeightPx": 61,
+    "hardHeightPx": 88,
+    "hardWingspanPx": 114,
+    "hardVsNormalRatio": 1.44
+  },
   "conceptReferences": [
     "origin/godking5070/보스-컨셉아트-2:ConceptArt/BossOverview/originals/p1-s1-normal.png",
     "origin/godking5070/보스-컨셉아트-2:ConceptArt/BossOverview/originals/p1-s1-hard.png"
@@ -12,13 +19,14 @@
   "forms": [
     {
       "bossId": "stage1_guardian_normal",
-      "approvedProposal": "04_royal_astral",
+      "approvedProposal": "4c_grand_sovereign",
       "stage": 1,
       "form": "normal",
       "ko": "마을 수호 석상 (노멀)",
       "en": "Village Guardian Statue (Normal)",
-      "subtitle": "시안 4 확정 · 로얄 성광 백자 석상",
+      "subtitle": "시안 4-C 확정 · 중장 거대 석상 (96×96)",
       "nativeSize": 96,
+      "spriteHeightPx": 61,
       "footPivot": {
         "x": 48,
         "y": 86,
@@ -42,7 +50,7 @@
         "back_left",
         "back_right"
       ],
-      "paletteColors": 29,
+      "paletteColors": 31,
       "idleFps": 5.0,
       "idleFrames": 4,
       "walkFps": 6.0,
@@ -100,28 +108,29 @@
     },
     {
       "bossId": "stage1_guardian_hard",
-      "approvedProposal": "04_royal_astral",
+      "approvedProposal": "4c_grand_sovereign",
       "stage": 1,
       "form": "hard",
-      "ko": "마을 수호 석상 · 하드 (거대 가고일)",
-      "en": "Village Guardian Statue (Hard Gargoyle)",
-      "subtitle": "시안 4 확정 · 40% 변신 로얄 성광 가고일",
-      "nativeSize": 96,
+      "ko": "마을 수호 석상 · 하드 (쌍날개 거대 타이탄)",
+      "en": "Village Guardian Statue (Hard Giant Titan)",
+      "subtitle": "시안 4-C 확정 · 40% 변신 대형화 (128×128)",
+      "nativeSize": 128,
+      "spriteHeightPx": 88,
       "footPivot": {
-        "x": 48,
-        "y": 86,
+        "x": 64,
+        "y": 118,
         "unityPivot": [
           0.5,
-          0.1042
+          0.0781
         ]
       },
-      "patternCanvasSize": 128,
+      "patternCanvasSize": 160,
       "patternFootPivot": {
-        "x": 64,
-        "y": 106,
+        "x": 80,
+        "y": 138,
         "unityPivot": [
           0.5,
-          0.1719
+          0.1375
         ]
       },
       "directions": [
@@ -130,7 +139,7 @@
         "back_left",
         "back_right"
       ],
-      "paletteColors": 33,
+      "paletteColors": 35,
       "idleFps": 5.0,
       "idleFrames": 4,
       "walkFps": 6.0,
@@ -191,8 +200,13 @@
     "Preview-Stage1-All4Dir-Sheet.png",
     "Preview-Stage1-Patterns-Sheet.png",
     "Preview-Stage1-Boss-vs-Party-Diorama.gif",
-    "Preview-Stage1-Boss-vs-Party-Diorama.png"
+    "Preview-Stage1-Boss-vs-Party-Diorama.png",
+    "Preview-Stage1-All-Overview-Mobile.png"
   ],
   "viewer": "stage1-guardian-boss.html",
-  "proposalsComparison": "Proposals-5Styles/index.html"
+  "unifiedMobileGallery": "보스_리소스_통합갤러리.html",
+  "preservedProposals": [
+    "Proposals-5Styles/index.html",
+    "Proposals-P4-Refinements-5Styles/index.html"
+  ]
 }
