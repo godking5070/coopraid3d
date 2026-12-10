@@ -1,0 +1,137 @@
+{
+  "bossId": "stage1_guardian_hard",
+  "stage": 1,
+  "form": "hard",
+  "ko": "마을 수호 석상 · 하드 (거대 가고일)",
+  "en": "Village Guardian Statue (Hard Gargoyle)",
+  "subtitle": "40% HP 변신 · 상체 태엽 코어 & 가고일 석상 날개",
+  "nativeSize": 96,
+  "footPivot": {
+    "x": 48,
+    "y": 84,
+    "unityPivot": [
+      0.5,
+      0.125
+    ]
+  },
+  "patternCanvasSize": 128,
+  "patternFootPivot": {
+    "x": 64,
+    "y": 106,
+    "unityPivot": [
+      0.5,
+      0.1719
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 20,
+  "idleFps": 5.0,
+  "idleFrames": 4,
+  "walkFps": 6.0,
+  "walkFrames": 4,
+  "weaponSockets": {
+    "front_right": {
+      "wing_left": {
+        "x": 38,
+        "y": 42,
+        "layer": "back"
+      },
+      "wing_right": {
+        "x": 54,
+        "y": 43,
+        "layer": "back"
+      }
+    },
+    "front_left": {
+      "wing_left": {
+        "x": 42,
+        "y": 43,
+        "layer": "back"
+      },
+      "wing_right": {
+        "x": 58,
+        "y": 42,
+        "layer": "back"
+      }
+    },
+    "back_left": {
+      "wing_left": {
+        "x": 40,
+        "y": 42,
+        "layer": "front"
+      },
+      "wing_right": {
+        "x": 56,
+        "y": 43,
+        "layer": "front"
+      }
+    },
+    "back_right": {
+      "wing_left": {
+        "x": 40,
+        "y": 42,
+        "layer": "front"
+      },
+      "wing_right": {
+        "x": 56,
+        "y": 43,
+        "layer": "front"
+      }
+    }
+  },
+  "patterns": [
+    {
+      "id": "01_transform_awaken",
+      "ko": "40% 거대 가고일 변신",
+      "en": "Gargoyle Awakening",
+      "fps": 9.0,
+      "frames": 8,
+      "desc": "체력 40% 도달 시 태엽 에너지와 함께 도약해 날개를 펼치며 거대 가고일로 각성"
+    },
+    {
+      "id": "02_gargoyle_clash",
+      "ko": "탱커 힘겨루기",
+      "en": "Titan Clash Press",
+      "fps": 9.0,
+      "frames": 6,
+      "desc": "변신 직후 파란 원(🛡) 위에서 양 주먹으로 탱커를 내려누르는 협동 힘겨루기"
+    },
+    {
+      "id": "03_twisted_sweep",
+      "ko": "뒤틀린 집행 · 휩쓸기",
+      "en": "Twisted Sweep",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "가고일 날개칼날과 거대 주먹으로 좌·우 연속 교차 광역 휩쓸기"
+    },
+    {
+      "id": "04_core_slam_donut",
+      "ko": "광장 붕괴 · 중심→도넛",
+      "en": "Core Slam Donut",
+      "fps": 10.0,
+      "frames": 8,
+      "desc": "가슴 태엽 코어 과부하 후 양 주먹 중앙 강타 + 외곽 도넛 충격파"
+    },
+    {
+      "id": "05_aerial_dive",
+      "ko": "공중 도약 돌진",
+      "en": "Aerial Dive Charge",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "가고일 석상 날개를 펼쳐 공중 도약한 뒤 외곽에서 고속 급강하 돌진"
+    },
+    {
+      "id": "06_lockdown_shatter",
+      "ko": "완전 봉쇄 · 파쇄선",
+      "en": "Lockdown Shatter",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "70%·25% 봉쇄 석벽의 균열을 향해 태엽 코어에서 직선 파쇄 광선 발사"
+    }
+  ]
+}

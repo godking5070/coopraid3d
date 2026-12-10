@@ -1,0 +1,137 @@
+{
+  "bossId": "stage1_guardian_normal",
+  "stage": 1,
+  "form": "normal",
+  "ko": "마을 수호 석상 (노멀)",
+  "en": "Village Guardian Statue (Normal)",
+  "subtitle": "마을 광장 · 돌봉 & 마을 문장 방패",
+  "nativeSize": 96,
+  "footPivot": {
+    "x": 48,
+    "y": 84,
+    "unityPivot": [
+      0.5,
+      0.125
+    ]
+  },
+  "patternCanvasSize": 128,
+  "patternFootPivot": {
+    "x": 64,
+    "y": 106,
+    "unityPivot": [
+      0.5,
+      0.1719
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 17,
+  "idleFps": 5.0,
+  "idleFrames": 4,
+  "walkFps": 6.0,
+  "walkFrames": 4,
+  "weaponSockets": {
+    "front_right": {
+      "club": {
+        "x": 32,
+        "y": 66,
+        "layer": "front"
+      },
+      "shield": {
+        "x": 69,
+        "y": 64,
+        "layer": "front"
+      }
+    },
+    "front_left": {
+      "club": {
+        "x": 64,
+        "y": 66,
+        "layer": "front"
+      },
+      "shield": {
+        "x": 27,
+        "y": 64,
+        "layer": "front"
+      }
+    },
+    "back_left": {
+      "club": {
+        "x": 64,
+        "y": 66,
+        "layer": "front"
+      },
+      "shield": {
+        "x": 22,
+        "y": 65,
+        "layer": "back"
+      }
+    },
+    "back_right": {
+      "club": {
+        "x": 32,
+        "y": 66,
+        "layer": "front"
+      },
+      "shield": {
+        "x": 74,
+        "y": 65,
+        "layer": "back"
+      }
+    }
+  },
+  "patterns": [
+    {
+      "id": "01_punishment_smash",
+      "ko": "침입자 징벌",
+      "en": "Punishment Smash",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "돌봉을 머리 위로 치켜든 뒤 전방 탱커를 향해 직선으로 내려찍는 강타 (2연타)"
+    },
+    {
+      "id": "02_club_sweep",
+      "ko": "돌봉 휩쓸기",
+      "en": "Club Sweep",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "거대한 돌봉으로 전방 180° 광장을 넓게 휩쓰는 좌/우 광역 베기"
+    },
+    {
+      "id": "03_shield_shockwave",
+      "ko": "방패 충격파",
+      "en": "Shield Shockwave",
+      "fps": 10.0,
+      "frames": 6,
+      "desc": "마을 문장 방패를 들어 올려 지면에 내리찍으며 십자(+) 충격파 방출"
+    },
+    {
+      "id": "04_plaza_slam",
+      "ko": "광장 내려찍기",
+      "en": "Plaza Slam",
+      "fps": 10.0,
+      "frames": 8,
+      "desc": "도약 후 광장 중앙 강타 → 외곽으로 퍼지는 도넛 지진파 전개"
+    },
+    {
+      "id": "05_gate_charge",
+      "ko": "성문 쇄도 · 카운터",
+      "en": "Gate Charge",
+      "fps": 11.0,
+      "frames": 6,
+      "desc": "방패를 앞세워 금색 카운터 약점(⚔)을 드러낸 뒤 직선 쇄도 돌진"
+    },
+    {
+      "id": "06_groggy_stagger",
+      "ko": "무력화 그로기",
+      "en": "Groggy Stagger",
+      "fps": 6.0,
+      "frames": 4,
+      "desc": "보라 무력화/카운터 성공 시 석상이 무릎을 꿇고 경직되는 그로기 상태"
+    }
+  ]
+}
