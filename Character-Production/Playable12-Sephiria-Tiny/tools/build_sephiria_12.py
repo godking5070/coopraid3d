@@ -123,12 +123,12 @@ ROSTER = [
     },
     {
         "num": "08", "slug": "08_dragon_lancer", "ko": "용창사", "en": "Dragon Lancer", "role": "근접 딜러",
-        "hair": (84, 74, 134, 255), "hair_s": (56, 48, 102, 255),
-        "hair_hi": (132, 118, 188, 255), "hair_hi2": (166, 152, 222, 255),
-        "hair_deep": (38, 32, 74, 255), "hair_tip_l": (146, 122, 204, 255), "hair_tip": (174, 148, 220, 255),
-        "eye": (76, 98, 184, 255),
-        "body": (48, 54, 92, 255), "body_s": (214, 210, 208, 255), "trim": GOLD, "cape": (42, 46, 78, 255),
-        "headgear": "dragon_horns", "weapon": "dragon_spear", "hair_style": "long",
+        "hair": (80, 70, 132, 255), "hair_s": (52, 44, 98, 255),
+        "hair_hi": (134, 120, 194, 255), "hair_hi2": (172, 158, 228, 255),
+        "hair_deep": (36, 30, 72, 255), "hair_tip_l": (158, 134, 218, 255), "hair_tip": (194, 168, 240, 255),
+        "eye": (76, 108, 196, 255),
+        "body": (46, 54, 94, 255), "body_s": (214, 210, 216, 255), "trim": GOLD, "cape": WHITE,
+        "headgear": "dragon_horns", "weapon": "dragon_spear", "hair_style": "twintails",
     },
     {
         "num": "09", "slug": "09_forest_archer", "ko": "숲의 궁수", "en": "Forest Archer", "role": "원거리",
@@ -221,7 +221,9 @@ def draw_facing_right_34(
     hair = meta["hair"]
     hair_s = meta["hair_s"]
     hair_hi = meta["hair_hi"]
+    hair_hi2 = meta["hair_hi2"]
     hair_deep = meta["hair_deep"]
+    hair_tip_l = meta["hair_tip_l"]
     hair_tip = meta["hair_tip"]
     eye = meta["eye"]
     body = meta["body"]
@@ -267,7 +269,37 @@ def draw_facing_right_34(
         put(buf, 4 - hair_trail, by + 1, cape)
         put(buf, 4 - hair_trail, by + 3, GOLD_H)
 
-    if hs == "long":
+    if hs == "twintails":
+        # Official 08 Dragon Lancer: High Long Wavy Twintails (하이 롱 웨이브 양갈래)
+        # Springing high from gold dragon-wing clips with clear torso air gap & deep indigo -> pastel lavender wavy tips!
+        t = hair_trail
+        # 1) Near-side (Left) High Long Wavy Twintail (arches out high, S-waves down into pastel lavender curls)
+        put(buf, 6, hy + 1, hair_hi); put(buf, 7, hy + 1, hair)
+        put(buf, 5, hy + 2, hair_hi); put(buf, 6, hy + 2, hair); put(buf, 7, hy + 2, hair_s)
+        put(buf, 4, hy + 3, hair_hi); put(buf, 5, hy + 3, hair); put(buf, 6, hy + 3, hair_deep)
+        put(buf, 4 - t, hy + 4, hair); put(buf, 5 - t, hy + 4, hair_s); put(buf, 6 - t, hy + 4, hair_deep)
+        put(buf, 3 - t, hy + 5, hair_hi); put(buf, 4 - t, hy + 5, hair); put(buf, 5 - t, hy + 5, hair_s)
+        put(buf, 3 - t, hy + 6, hair); put(buf, 4 - t, hy + 6, hair_tip_l); put(buf, 5 - t, hy + 6, hair_s)
+        # Flowing lower S-wave cascading to lavender curl tips (y = by..by+4)
+        put(buf, 3 - t, by,     hair_tip_l); put(buf, 4 - t, by,     hair_tip_l); put(buf, 5 - t, by,     hair)
+        put(buf, 3 - t, by + 1, hair_tip);   put(buf, 4 - t, by + 1, hair_tip_l); put(buf, 5 - t, by + 1, hair_s)
+        put(buf, 2,     by + 2, hair_tip);   put(buf, 3 - t, by + 2, hair_tip);   put(buf, 4 - t, by + 2, hair_tip_l)
+        put(buf, 3 - t, by + 3, hair_tip);   put(buf, 4 - t, by + 3, hair_tip);   put(buf, 5 - t, by + 3, hair_tip_l)
+        put(buf, 4 - t, by + 4, hair_tip)
+
+        # 2) Far-side (Right) High Long Wavy Twintail (visible in BOTH FR and BR, swaying with walk!)
+        ft = 1 if (walk_step in (0, 2)) else 0
+        put(buf, 16, hy + 1, hair); put(buf, 17, hy + 1, hair_hi)
+        put(buf, 16, hy + 2, hair_s); put(buf, 17, hy + 2, hair); put(buf, 18, hy + 2, hair_hi)
+        put(buf, 17, hy + 3, hair_s); put(buf, 18, hy + 3, hair); put(buf, 19, hy + 3, hair_hi)
+        put(buf, 17 - ft, hy + 4, hair_deep); put(buf, 18 - ft, hy + 4, hair); put(buf, 19 - ft, hy + 4, hair_hi)
+        put(buf, 17 - ft, hy + 5, hair_s); put(buf, 18 - ft, hy + 5, hair_tip_l); put(buf, 19 - ft, hy + 5, hair)
+        put(buf, 18 - ft, hy + 6, hair_tip_l); put(buf, 19 - ft, hy + 6, hair_tip_l)
+        put(buf, 18 - ft, by,     hair_tip_l); put(buf, 19 - ft, by,     hair_tip); put(buf, 20 - ft, by, hair_tip)
+        put(buf, 18 - ft, by + 1, hair_tip_l); put(buf, 19 - ft, by + 1, hair_tip); put(buf, 20 - ft, by + 1, hair_tip)
+        put(buf, 18 - ft, by + 2, hair_tip);   put(buf, 19 - ft, by + 2, hair_tip)
+        put(buf, 18 - ft, by + 3, hair_tip)
+    elif hs == "long":
         # Quality-5 Master Hair: lush billowing wavy silhouette + two-tone pastel tip gradient!
         rect(buf, 7 - hair_trail, hy + 4, 9, by + 4, hair_s)
         put(buf, 7 - hair_trail, hy + 5, hair)
@@ -305,11 +337,15 @@ def draw_facing_right_34(
             put(buf, 16, hy + 5, hair)
             put(buf, 16, hy + 6, hair_tip)
 
-    if slug in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "08_dragon_lancer", "09_forest_archer", "10_machinist", "12_causality_mage"):
+    if slug in ("01_guardian", "02_lance_knight", "03_hammer_knight", "07_dual_blade", "09_forest_archer", "10_machinist", "12_causality_mage"):
         rect(buf, 7 - hair_trail, by + 1, 9, by + 5, cape)
         # Subtle 1px fluttering cape/coat corner tail!
         put(buf, 6 - hair_trail, by + 3, cape)
         put(buf, 6 - hair_trail, by + 4, LILAC_H if slug == "07_dual_blade" else GOLD)
+    elif slug == "08_dragon_lancer":
+        # Flared white-and-gold swallowtail coat panels low at skirt (preserves crisp gap under high twintails!)
+        put(buf, 8, by + 3, WHITE); put(buf, 8, by + 4, GOLD_H)
+        put(buf, 15, by + 3, WHITE); put(buf, 15, by + 4, GOLD_H)
 
     # ------------------------------------------------------------------
     # 2. UNIFIED FEET & LEGS (100% Consistent Grounded Baseline fy=19 Across ALL 12 Chars!)
@@ -393,10 +429,11 @@ def draw_facing_right_34(
             put(buf, 11, by + 2, LILAC_H); put(buf, 12, by + 2, GOLD_H); put(buf, 13, by + 2, LILAC_H)
             rect(buf, 9, by + 4, 15, by + 5, LILAC_H)
         elif slug == "08_dragon_lancer":
-            # Official high white armored collar + dark pauldrons + gold waist gem + white hem!
-            put(buf, 9, by, body_s); put(buf, 14, by, body_s)
-            rect(buf, 11, by, 14, by + 2, WHITE)
-            put(buf, 12, by + 2, GOLD_H); put(buf, 12, by + 4, WHITE)
+            # Official white fitted bodice + navy neck bow + asymmetric gold wing pauldron + navy corset & white-gold coat hem!
+            rect(buf, 10, by, 14, by + 2, WHITE)
+            put(buf, 12, by, NAVY_C); put(buf, 14, by, GOLD_H)
+            put(buf, 12, by + 2, GOLD_H); put(buf, 13, by + 2, CYAN)
+            put(buf, 10, by + 4, WHITE); put(buf, 12, by + 4, WHITE); put(buf, 14, by + 4, WHITE)
         elif slug == "09_forest_archer":
             # Official cream-collared green ranger tunic + brown leather belt & gold buckle!
             put(buf, 11, by, WHITE); put(buf, 12, by, WHITE); put(buf, 13, by, WHITE)
@@ -452,7 +489,7 @@ def draw_facing_right_34(
     # Lively curved top ahoge / fuller side volume
     if slug in ("01_guardian", "02_lance_knight", "05_bard"):
         put(buf, 11, hy - 1, hair_hi); put(buf, 12, hy - 1, hair)
-    elif slug in ("07_dual_blade", "08_dragon_lancer", "09_forest_archer", "11_nebula_mage", "12_causality_mage"):
+    elif slug in ("07_dual_blade", "09_forest_archer", "11_nebula_mage", "12_causality_mage"):
         put(buf, 7, hy + 3, hair); put(buf, 7, hy + 4, hair_s)
 
     if not is_back:
@@ -464,6 +501,11 @@ def draw_facing_right_34(
         put(buf, 9, hy + 3, hair); put(buf, 9, hy + 4, hair); put(buf, 9, hy + 5, hair_tip)
         if hs == "long":
             put(buf, 9, hy + 6, hair_tip)
+            put(buf, 9, hy + 7, hair_tip)
+        elif hs == "twintails":
+            # Signature thin cheek-framing twin front braids transitioning indigo -> lavender over white collar!
+            put(buf, 9, hy + 5, hair_s)
+            put(buf, 9, hy + 6, hair_tip_l)
             put(buf, 9, hy + 7, hair_tip)
 
         put(buf, 10, hy + 6, BLUSH)
@@ -494,6 +536,12 @@ def draw_facing_right_34(
                 put(buf, sx, by + 2, hair_tip if sx != 11 else hair_s)
             put(buf, 7, by + 2, hair_tip); put(buf, 8, by + 3, hair_tip); put(buf, 10, by + 3, hair_s)
             put(buf, 12, by + 3, hair_tip); put(buf, 14, by + 3, hair_s); put(buf, 15, by + 2, hair_tip)
+        elif hs == "twintails":
+            # High-tied twintails back-of-head: neatly gathered crown with subtle center parting & clean nape!
+            put(buf, 11, hy + 3, hair_s); put(buf, 11, hy + 4, hair_deep); put(buf, 11, hy + 5, hair_deep)
+            put(buf, 9, hy + 5, hair); put(buf, 10, hy + 5, hair_s); put(buf, 12, hy + 5, hair_s); put(buf, 13, hy + 5, hair)
+            put(buf, 9, hy + 6, hair_deep); put(buf, 10, hy + 6, hair_s); put(buf, 11, hy + 6, hair_deep)
+            put(buf, 12, hy + 6, hair_s); put(buf, 13, hy + 6, hair_s); put(buf, 14, hy + 6, hair_deep)
         else:
             put(buf, 10, hy + 5, hair); put(buf, 12, hy + 5, hair); put(buf, 9, hy + 6, hair_deep); put(buf, 14, hy + 6, hair_deep)
             put(buf, 7, hy + 5, hair); put(buf, 7, hy + 6, hair_s); put(buf, 15, hy + 6, hair_s)
@@ -549,9 +597,12 @@ def draw_facing_right_34(
         put(buf, 7, hy - 2, body_s); put(buf, 8, hy - 2, body); put(buf, 7, hy - 1, LILAC_H); put(buf, 8, hy - 1, GOLD_H); put(buf, 8, hy, LILAC_H)
         put(buf, 16, hy - 2, body_s); put(buf, 15, hy - 2, body); put(buf, 16, hy - 1, LILAC_H); put(buf, 15, hy - 1, GOLD_H); put(buf, 15, hy, LILAC_H)
     elif hg == "dragon_horns":
-        # Taller curved dark dragon horns + golden horn rings!
-        put(buf, 9, hy - 1, (54, 48, 64, 255)); put(buf, 8, hy - 2, (54, 48, 64, 255)); put(buf, 8, hy - 3, (78, 70, 96, 255)); put(buf, 9, hy, GOLD_H)
-        put(buf, 15, hy - 1, (54, 48, 64, 255)); put(buf, 16, hy - 2, (54, 48, 64, 255)); put(buf, 16, hy - 3, (78, 70, 96, 255)); put(buf, 15, hy, GOLD_H)
+        # Official smooth 4-connected curved obsidian dragon horns + ornate gold dragon-wing hairclips anchoring high twintails!
+        put(buf, 8, hy - 1, (54, 48, 68, 255)); put(buf, 8, hy - 2, (62, 56, 80, 255)); put(buf, 9, hy - 2, (48, 42, 62, 255)); put(buf, 9, hy - 3, (96, 86, 120, 255))
+        put(buf, 15, hy - 1, (54, 48, 68, 255)); put(buf, 15, hy - 2, (48, 42, 62, 255)); put(buf, 16, hy - 2, (62, 56, 80, 255)); put(buf, 15, hy - 3, (96, 86, 120, 255))
+        # Gold dragon-wing clips + dark ribbon knots right at both high twintail ties!
+        put(buf, 8, hy, GOLD_H); put(buf, 7, hy + 1, GOLD_H); put(buf, 8, hy + 1, GOLD)
+        put(buf, 15, hy, GOLD_H); put(buf, 16, hy + 1, GOLD_H); put(buf, 15, hy + 1, GOLD)
     elif hg == "ranger_hat":
         rect(buf, 7, hy, 17, hy + 1, (54, 104, 60, 255))
         rect(buf, 9, hy - 2, 15, hy, (64, 120, 70, 255))
@@ -613,6 +664,27 @@ def draw_facing_right_34(
         for y in range(NATIVE):
             for x in range(NATIVE):
                 if out[y, x, 3] != 255 or tuple(int(v) for v in out[y, x, :3]) not in orig_hair_cols:
+                    continue
+                if hs == "twintails":
+                    # Only apply silk crown polish to the gathered back-of-head (x=8..15, y<=hy+6);
+                    # preserve the hand-shaded indigo->lavender high long wavy twintails on left/right!
+                    if not (8 <= x <= 15 and y <= hy + 6):
+                        continue
+                    if y <= hy:
+                        col = hi if 10 <= x <= 14 else mid
+                    elif y == hy + 1:
+                        col = hi2 if x in (11, 12) else (hi if x in (10, 13) else (sh if x <= 8 else mid))
+                    elif y == hy + 2:
+                        col = hi2 if x in (10, 13) else (hi if x in (9, 11, 12, 14) else sh)
+                    elif y == hy + 3:
+                        col = deep if x in (8, 11) else (sh if x in (9, 14) else mid)
+                    elif y == hy + 4:
+                        col = deep if x == 11 else (sh if x in (8, 10, 12, 14) else mid)
+                    elif y == hy + 5:
+                        col = deep if x == 11 else (sh if x in (8, 10, 12, 14) else (hi if x in (9, 13) else mid))
+                    else:
+                        col = deep if x in (9, 11, 14) else sh
+                    out[y, x] = col
                     continue
                 if y <= hy:
                     col = hi if 10 <= x <= 14 else mid
@@ -746,11 +818,12 @@ def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: i
             oput(9, by + 3, PL_DP); oput(10, by + 3, G_MID); oput(11, by + 3, PL_DP); oput(12, by + 3, PL_HI); oput(13, by + 3, PL_DP); oput(14, by + 3, G_HI)
             oput(9, by + 4, LI_SH); oput(10, by + 4, LI_HI); oput(11, by + 4, LI_SH); oput(12, by + 4, LI_HI); oput(13, by + 4, LI_SH); oput(14, by + 4, LI_HI)
         elif slug == "08_dragon_lancer":
-            oput(9, by, NV_DP); oput(10, by, G_MID); oput(11, by, W_MID); oput(12, by, W_HI); oput(13, by, W_HI); oput(14, by, NV_SH)
-            oput(9, by + 1, NV_SH); oput(10, by + 1, NV_MID); oput(11, by + 1, W_SH); oput(12, by + 1, W_HI); oput(13, by + 1, W_HI); oput(14, by + 1, G_HI); oput(15, by + 1, W_HI)
-            oput(9, by + 2, NV_DP); oput(10, by + 2, NV_SH); oput(11, by + 2, G_MID); oput(12, by + 2, G_HI); oput(13, by + 2, G_MID); oput(14, by + 2, NV_MID)
-            oput(9, by + 3, NV_DP); oput(10, by + 3, W_SH); oput(11, by + 3, NV_HI); oput(12, by + 3, G_HI); oput(13, by + 3, NV_DP); oput(14, by + 3, W_HI)
-            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_SH); oput(12, by + 4, W_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
+            # Official concept art: white puff off-shoulder bodice + navy neck ribbon + asymmetric gold wing pauldron + navy corset w/ gold star & blue-gem hip wing + white-gold swallowtail coat!
+            oput(9, by, W_MID); oput(10, by, W_HI); oput(11, by, NV_SH); oput(12, by, G_HI); oput(13, by, W_HI); oput(14, by, G_HI)
+            oput(9, by + 1, W_SH); oput(10, by + 1, W_HI); oput(11, by + 1, W_HI); oput(12, by + 1, W_MID); oput(13, by + 1, G_MID); oput(14, by + 1, G_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_DP); oput(10, by + 2, NV_SH); oput(11, by + 2, NV_MID); oput(12, by + 2, G_HI); oput(13, by + 2, CYAN); oput(14, by + 2, G_HI)
+            oput(8, by + 3, W_HI); oput(9, by + 3, W_SH); oput(10, by + 3, W_HI); oput(11, by + 3, NV_MID); oput(12, by + 3, W_HI); oput(13, by + 3, NV_DP); oput(14, by + 3, W_HI); oput(15, by + 3, W_HI)
+            oput(8, by + 4, G_HI); oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_SH); oput(12, by + 4, W_HI); oput(13, by + 4, G_HI); oput(14, by + 4, W_HI); oput(15, by + 4, G_MID)
         elif slug == "09_forest_archer":
             oput(9, by, GR_DP); oput(10, by, GR_SH); oput(11, by, W_HI); oput(12, by, W_HI); oput(13, by, W_MID); oput(14, by, GR_HI)
             oput(9, by + 1, W_MID); oput(10, by + 1, GR_SH); oput(11, by + 1, GR_MID); oput(12, by + 1, G_HI); oput(13, by + 1, GR_HI); oput(14, by + 1, W_HI); oput(15, by + 1, WD_MID)
@@ -810,10 +883,12 @@ def apply_master_outfit_detail(out: np.ndarray, meta: dict, is_back: bool, by: i
             oput(9, by + 4, LI_SH); oput(10, by + 4, LI_HI); oput(11, by + 4, LI_SH); oput(12, by + 4, LI_HI); oput(13, by + 4, LI_SH); oput(14, by + 4, LI_HI)
             oput(15, by + 1, LI_MID)
         elif slug == "08_dragon_lancer":
-            oput(6, by + 3, NV_DP); oput(7, by + 3, NV_SH); oput(8, by + 3, NV_MID); oput(6, by + 4, G_HI); oput(7, by + 4, G_MID)
-            oput(9, by + 3, G_MID); oput(10, by + 3, G_HI); oput(11, by + 3, G_MID); oput(12, by + 3, G_HI); oput(13, by + 3, G_HI); oput(14, by + 3, G_MID)
-            oput(9, by + 4, W_SH); oput(10, by + 4, W_HI); oput(11, by + 4, NV_DP); oput(12, by + 4, G_HI); oput(13, by + 4, NV_HI); oput(14, by + 4, W_HI)
-            oput(15, by + 1, W_HI)
+            # Full visible back outfit between high twintails: white bodice + gold wing pauldron + navy waist + white-gold swallowtail coat!
+            oput(9, by, W_SH); oput(10, by, W_HI); oput(11, by, NV_SH); oput(12, by, G_HI); oput(13, by, W_HI); oput(14, by, G_HI)
+            oput(9, by + 1, W_SH); oput(10, by + 1, W_HI); oput(11, by + 1, W_MID); oput(12, by + 1, W_HI); oput(13, by + 1, G_MID); oput(14, by + 1, G_HI); oput(15, by + 1, W_HI)
+            oput(9, by + 2, NV_DP); oput(10, by + 2, NV_SH); oput(11, by + 2, G_MID); oput(12, by + 2, G_HI); oput(13, by + 2, NV_MID); oput(14, by + 2, NV_SH)
+            oput(8, by + 3, W_HI); oput(9, by + 3, W_SH); oput(10, by + 3, W_HI); oput(11, by + 3, NV_SH); oput(12, by + 3, G_HI); oput(13, by + 3, W_HI); oput(14, by + 3, W_HI); oput(15, by + 3, W_HI)
+            oput(8, by + 4, G_HI); oput(9, by + 4, W_SH); oput(10, by + 4, G_HI); oput(11, by + 4, NV_DP); oput(12, by + 4, W_HI); oput(13, by + 4, G_HI); oput(14, by + 4, W_HI); oput(15, by + 4, G_MID)
         elif slug == "09_forest_archer":
             oput(6, by + 3, GR_DP); oput(7, by + 3, GR_DP); oput(8, by + 3, GR_MID); oput(6, by + 4, G_HI); oput(8, by + 4, W_MID)
             oput(9, by + 3, WD_SH); oput(10, by + 3, WD_MID); oput(11, by + 3, WD_HI); oput(12, by + 3, G_HI); oput(13, by + 3, WD_HI); oput(14, by + 3, WD_HI)
@@ -1388,13 +1463,14 @@ def main():
     for meta in ROSTER:
         slug = meta["slug"]
         cdir = OUT_ROOT / slug
-        if cdir.exists():
-            shutil.rmtree(cdir)
         nat_dir = cdir / "Native-24px"
         idle_dir = cdir / "Idle-4F"
         f_dir = idle_dir / "Frames-24px"
         walk_dir = cdir / "Walk-4F"
         wf_dir = walk_dir / "Frames-24px"
+        for d in (nat_dir, idle_dir, walk_dir):
+            if d.exists():
+                shutil.rmtree(d)
         for d in (nat_dir, idle_dir, f_dir, walk_dir, wf_dir):
             d.mkdir(parents=True, exist_ok=True)
 
