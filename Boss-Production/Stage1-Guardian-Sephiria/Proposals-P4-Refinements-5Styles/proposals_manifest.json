@@ -1,0 +1,71 @@
+{
+  "boss": "Stage 1 · 마을 수호 석상 (Proposal 4 Direction Refinements 4-A ~ 4-E)",
+  "preservedBaseline": "../01_normal & ../02_hard_gargoyle (untouched)",
+  "nativeCanvas": 96,
+  "footPivot": {
+    "x": 48,
+    "y": 86
+  },
+  "proposals": [
+    {
+      "code": "4-A",
+      "slug": "4a_sculpted_emblem",
+      "title": "시안 4-A · 성당 조각 페이스 & 문장 선명화",
+      "en": "Sculpted Face & Emblem Mastery",
+      "tag": "얼굴·문장 디테일 최상",
+      "desc": "기존 시안 4의 색감·비율을 유지하면서 노멀 석상 얼굴 조각·방패 성문 문장·하드 태엽 코어와 송곳니 인상을 또렷하게 선명화",
+      "normalNative": "Native-96px/4a_sculpted_emblem_normal_96px.png",
+      "hardNative": "Native-96px/4a_sculpted_emblem_hard_96px.png",
+      "normColors": 29,
+      "hardColors": 33
+    },
+    {
+      "code": "4-B",
+      "slug": "4b_radiant_filigree",
+      "title": "시안 4-B · 황금 성광·별빛 릴리프 강화",
+      "en": "Radiant Gilded Filigree & Starlight",
+      "tag": "성광 금장 · 별빛 대비",
+      "desc": "시안 4의 로얄 성광 콘셉트를 극대화 — 이중 금장 베벨·순백 하이라이트·빛나는 자수정 태엽 코어와 황금 눈빛으로 화사한 위엄 강화",
+      "normalNative": "Native-96px/4b_radiant_filigree_normal_96px.png",
+      "hardNative": "Native-96px/4b_radiant_filigree_hard_96px.png",
+      "normColors": 29,
+      "hardColors": 33
+    },
+    {
+      "code": "4-C",
+      "slug": "4c_grand_sovereign",
+      "title": "시안 4-C · 웅장한 대방패·대날개 실루엣",
+      "en": "Grand Sovereign Silhouette",
+      "tag": "레이드 보스 위압감",
+      "desc": "시안 4 화풍 그대로 어깨·대방패·돌봉과 하드 가고일 대날개 폭을 한 단계 키워 압도적인 거대 레이드 보스 존재감 구현",
+      "normalNative": "Native-96px/4c_grand_sovereign_normal_96px.png",
+      "hardNative": "Native-96px/4c_grand_sovereign_hard_96px.png",
+      "normColors": 31,
+      "hardColors": 35
+    },
+    {
+      "code": "4-D",
+      "slug": "4d_sephiria_polish",
+      "title": "시안 4-D · 세피리아 쫀득 클러스터 정제",
+      "en": "Ultra-Clean Sephiria Pixel Polish",
+      "tag": "플레이어 1:1 도트 정합",
+      "desc": "잔노이즈를 걷어내고 24×24 세피리아 영웅들과 픽셀 결을 완벽히 맞춘 절제된 클러스터·깔끔한 #231d2c 외곽선 정제판",
+      "normalNative": "Native-96px/4d_sephiria_polish_normal_96px.png",
+      "hardNative": "Native-96px/4d_sephiria_polish_hard_96px.png",
+      "normColors": 25,
+      "hardColors": 28
+    },
+    {
+      "code": "4-E",
+      "slug": "4e_combat_stance",
+      "title": "시안 4-E · 역동 전투 태세 & 각성 포즈",
+      "en": "Dynamic Raid-Ready Combat Stance",
+      "tag": "전투 역동성 · 포즈 차별화",
+      "desc": "시안 4 스타일에 실전 전투 포즈를 결합 — 노멀은 방패 전방 방어+돌봉 타격 준비, 하드는 낮은 포식자 웅크림+날개 전방 전개",
+      "normalNative": "Native-96px/4e_combat_stance_normal_96px.png",
+      "hardNative": "Native-96px/4e_combat_stance_hard_96px.png",
+      "normColors": 29,
+      "hardColors": 33
+    }
+  ]
+}
