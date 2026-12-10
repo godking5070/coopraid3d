@@ -1,0 +1,70 @@
+{
+  "boss": "Stage 1 · 마을 수호 석상 (Village Guardian Statue)",
+  "nativeCanvas": 96,
+  "footPivot": {
+    "x": 48,
+    "y": 86
+  },
+  "proposals": [
+    {
+      "num": "01",
+      "slug": "01_sephiria_chibi",
+      "title": "시안 1 · 정통 세피리아 치비 콜로서스",
+      "en": "Authentic Sephiria Chibi Colossus",
+      "tag": "세피리아 정합 · 추천",
+      "desc": "2.5등신 묵직한 치비-콜로서스 비율 · 팀호레이(세피리아/던그리드) 감성의 쫀득한 픽셀 클러스터와 친근하면서도 묵직한 보스 실루엣",
+      "normalNative": "Native-96px/01_sephiria_chibi_normal_96px.png",
+      "hardNative": "Native-96px/01_sephiria_chibi_hard_96px.png",
+      "normColors": 27,
+      "hardColors": 31
+    },
+    {
+      "num": "02",
+      "slug": "02_classic_16bit",
+      "title": "시안 2 · 영웅 등신대 클래식 16비트 석상",
+      "en": "Heroic Classic 16-Bit JRPG Statue",
+      "tag": "원화 비율 충실",
+      "desc": "원화(p1-s1)의 4등신 웅장한 영웅 석상 비율과 콘트라포스토 자세를 16비트 JRPG 보스 도트로 정교하게 구현",
+      "normalNative": "Native-96px/02_classic_16bit_normal_96px.png",
+      "hardNative": "Native-96px/02_classic_16bit_hard_96px.png",
+      "normColors": 31,
+      "hardColors": 35
+    },
+    {
+      "num": "03",
+      "slug": "03_arcade_golem",
+      "title": "시안 3 · 중후한 아케이드 고딕 골렘",
+      "en": "Heavy Arcade Gothic Stone Golem",
+      "tag": "석재 질감 · 중량감",
+      "desc": "넓은 성채형 어깨와 깊이 새긴 석재 균열·강한 림라이트로 거대 석상의 압도적 질량감을 강조한 하이엔드 아케이드 스타일",
+      "normalNative": "Native-96px/03_arcade_golem_normal_96px.png",
+      "hardNative": "Native-96px/03_arcade_golem_hard_96px.png",
+      "normColors": 31,
+      "hardColors": 35
+    },
+    {
+      "num": "04",
+      "slug": "04_royal_astral",
+      "title": "시안 4 · 로얄 성광 백자 석상",
+      "en": "Royal Astral-Gilded Sanctuary Statue",
+      "tag": "전장 시인성 최상",
+      "desc": "아스텔라 고유의 백자 아이보리·사파이어 남색·찬란한 금장 별빛 하이라이트를 극대화해 어두운 레이드 전장에서도 선명하게 돋보이는 스타일",
+      "normalNative": "Native-96px/04_royal_astral_normal_96px.png",
+      "hardNative": "Native-96px/04_royal_astral_hard_96px.png",
+      "normColors": 29,
+      "hardColors": 33
+    },
+    {
+      "num": "05",
+      "slug": "05_compact_indie",
+      "title": "시안 5 · 컴팩트 2.2배율 인디 액션 보스",
+      "en": "Compact Indie Action Mini-Colossus",
+      "tag": "초간결 · 극강 가독성",
+      "desc": "24×24 플레이어와 가장 촘촘하게 어우러지는 컴팩트 42~52px 도트 밀도 · 불필요한 디테일을 덜어낸 깔끔한 인디 액션 보스",
+      "normalNative": "Native-96px/05_compact_indie_normal_96px.png",
+      "hardNative": "Native-96px/05_compact_indie_hard_96px.png",
+      "normColors": 23,
+      "hardColors": 27
+    }
+  ]
+}
