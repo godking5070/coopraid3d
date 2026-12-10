@@ -117,8 +117,8 @@ def export_boss_form(boss_dir: Path, form_key: str, prefix: str, canvas_size: in
     walk_4dir: dict[str, list[Image.Image]] = {}
     for dk, _, _ in sp.DIRS:
         base_4dir[dk].save(nat_dir / f"{prefix}_{form_key}_{dk}.png")
-        ifs = [p4c.make_idle_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_y=fy) for fi in range(4)]
-        wfs = [p4c.make_walk_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_x=fx, foot_y=fy) for fi in range(4)]
+        ifs = [p4c.make_idle_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_y=fy, slug=prefix, dir_key=dk) for fi in range(4)]
+        wfs = [p4c.make_walk_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_x=fx, foot_y=fy, slug=prefix, dir_key=dk) for fi in range(4)]
         idle_4dir[dk] = ifs
         walk_4dir[dk] = wfs
         for fi, im in enumerate(ifs):

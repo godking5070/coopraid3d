@@ -143,31 +143,179 @@ def extract_clean_sprite_any(
     return Image.fromarray(canvas, "RGBA")
 
 
-def make_idle_frame_sized(base_im: Image.Image, fi: int, is_hard: bool, foot_y: int) -> Image.Image:
+from collections import deque
+
+# Pixel-verified per-boss grounded foot corridors (FR & BR; FL & BL mirror automatically!)
+# Keeps ONLY actual grounded feet planted in Idle (and ONLY real legs stepping in Walk),
+# so arms, fists, claws, maces, shields, swords, scissors, and cloaks at foot height ALL move freely!
+BOSS_FOOT_CORRIDORS: dict[tuple[str, bool, str], list[tuple[int, int, int]]] = {
+    ("s1_guardian", False, "front_right"): [(28, 43, 4), (54, 70, 4)],
+    ("s1_guardian", False, "back_right"):  [(27, 41, 4), (53, 68, 4)],
+    ("s1_guardian", True,  "front_right"): [(36, 56, 4), (72, 95, 4)],
+    ("s1_guardian", True,  "back_right"):  [(36, 56, 4), (72, 95, 4)],
+
+    ("s2_flora",    False, "front_right"): [(29, 43, 5), (52, 66, 5)],
+    ("s2_flora",    False, "back_right"):  [(30, 44, 5), (52, 66, 5)],
+    ("s2_flora",    True,  "front_right"): [(18, 34, 10), (35, 53, 4), (56, 70, 11), (74, 93, 8)],
+    ("s2_flora",    True,  "back_right"):  [(18, 34, 10), (45, 58, 13), (57, 73, 4), (82, 101, 10)],
+
+    ("s3_campanella", False, "front_right"): [(25, 34, 9), (34, 42, 4), (43, 51, 7), (53, 60, 7), (61, 69, 9)],
+    ("s3_campanella", False, "back_right"):  [(25, 34, 9), (35, 43, 4), (49, 57, 4), (59, 68, 9)],
+    ("s3_campanella", True,  "front_right"): [(14, 27, 13), (27, 42, 6), (42, 54, 4), (74, 88, 12), (89, 105, 5), (105, 115, 13)],
+    ("s3_campanella", True,  "back_right"):  [(16, 29, 12), (29, 44, 6), (44, 56, 4), (72, 86, 10), (88, 104, 5), (104, 114, 12)],
+
+    ("s4_marionette", False, "front_right"): [(36, 46, 7), (50, 62, 4)],
+    ("s4_marionette", False, "back_right"):  [(36, 46, 7), (50, 62, 4)],
+    ("s4_marionette", True,  "front_right"): [(27, 45, 4), (62, 79, 10)],
+    ("s4_marionette", True,  "back_right"):  [(27, 45, 4), (62, 79, 10)],
+
+    ("s5_justitia", False, "front_right"): [(40, 50, 4), (51, 62, 4)],
+    ("s5_justitia", False, "back_right"):  [(36, 47, 4), (49, 60, 4)],
+    ("s5_justitia", True,  "front_right"): [(27, 47, 4), (70, 89, 4)],
+    ("s5_justitia", True,  "back_right"):  [(42, 62, 4), (76, 95, 4)],
+
+    ("s6_alpha",    False, "front_right"): [(28, 43, 4), (48, 63, 4)],
+    ("s6_alpha",    False, "back_right"):  [(33, 48, 4), (53, 68, 4)],
+    ("s6_alpha",    True,  "front_right"): [(20, 46, 4), (50, 72, 10)],
+    ("s6_alpha",    True,  "back_right"):  [(42, 66, 8), (74, 102, 4)],
+
+    ("s6_omega",    False, "front_right"): [(31, 43, 4), (56, 68, 4)],
+    ("s6_omega",    False, "back_right"):  [(27, 40, 4), (55, 68, 4)],
+    ("s6_omega",    True,  "front_right"): [(17, 34, 4), (75, 93, 4)],
+    ("s6_omega",    True,  "back_right"):  [(26, 44, 4), (76, 94, 4)],
+}
+
+
+def _shift_masked(arr: np.ndarray, mask: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    h, w = arr.shape[:2]
+    out = np.zeros_like(arr)
+    ys, xs = np.where(mask & (arr[:, :, 3] > 0))
+    if len(ys) == 0:
+        return out
+    ny = ys + dy
+    nx = xs + dx
+    ok = (ny >= 0) & (ny < h) & (nx >= 0) & (nx < w)
+    out[ny[ok], nx[ok]] = arr[ys[ok], xs[ok]]
+    return out
+
+
+def get_boss_foot_masks(arr: np.ndarray, slug: str | None, is_hard: bool, dir_key: str = "front_right", mode: str = "idle") -> tuple[np.ndarray, list[np.ndarray]]:
+    """
+    Returns (combined_foot_mask, list_of_per_foot_masks) covering ONLY actual grounded feet/lower-ankles.
+    Hanging arms, fists, claws, weapons, shields, scissors, and cloaks at the same height are EXCLUDED
+    so they move naturally with the breathing/walking upper body!
+    """
+    H, W = arr.shape[:2]
+    fg = arr[:, :, 3] > 0
+    ys_all = np.where(fg)[0]
+    if len(ys_all) == 0:
+        return np.zeros((H, W), dtype=bool), []
+
+    max_y = int(ys_all.max())
+    # Tight ankle/foot height ONLY (NEVER reaches hanging fists, scissors, cloaks, or shields!)
+    foot_h = 7 if not is_hard else 10
+
+    # Resolve mirrored corridors automatically for front_left / back_left
+    corridors = None
+    if slug:
+        if dir_key in ("front_right", "back_right"):
+            corridors = BOSS_FOOT_CORRIDORS.get((slug, is_hard, dir_key))
+        else:
+            src_dk = "front_right" if dir_key == "front_left" else "back_right"
+            src_c = BOSS_FOOT_CORRIDORS.get((slug, is_hard, src_dk))
+            if src_c:
+                corridors = [(W - 1 - x1, W - 1 - x0, r) for (x0, x1, r) in reversed(src_c)]
+
+    if corridors is None:
+        # Clean automatic fallback: seed ONLY bottom 3px ground-contact clusters with width >= 3px
+        g = fg & (np.arange(H)[:, None] >= max_y - 2)
+        gx = np.where(g.any(axis=0))[0]
+        corridors = []
+        if len(gx) > 0:
+            s, p = int(gx[0]), int(gx[0])
+            for x in gx[1:]:
+                if int(x) - p > 2:
+                    if p - s + 1 >= 3:
+                        corridors.append((max(0, s - 2), min(W - 1, p + 2), 4))
+                    s = int(x)
+                p = int(x)
+            if p - s + 1 >= 3 or not corridors:
+                corridors.append((max(0, s - 2), min(W - 1, p + 2), 4))
+
+    total = np.zeros((H, W), dtype=bool)
+    comps: list[np.ndarray] = []
+    for x0, x1, max_rise in corridors:
+        x0c, x1c = max(0, x0), min(W - 1, x1)
+        y_off = max(0, max_y - max_rise - 2)
+        sub = fg[y_off:max_y + 1, x0c:x1c + 1]
+        if not np.any(sub):
+            continue
+        ys_loc = np.where(sub)[0]
+        y_bot = int(ys_loc.max()) + y_off
+        if y_bot < max_y - max_rise - 1:
+            continue
+        top_y = max(0, y_bot - foot_h)
+        cm = np.zeros((H, W), dtype=bool)
+        q = deque()
+        for x in range(x0c, x1c + 1):
+            col_ys = np.where(fg[top_y:y_bot + 1, x])[0]
+            if len(col_ys) == 0:
+                continue
+            by = int(col_ys[-1]) + top_y
+            if by >= y_bot - 3:
+                for y in range(max(top_y, by - 2), by + 1):
+                    if fg[y, x] and not cm[y, x]:
+                        cm[y, x] = True
+                        q.append((y, x))
+        while q:
+            cy, cx = q.popleft()
+            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                if top_y <= ny <= y_bot and x0c <= nx <= x1c and fg[ny, nx] and not cm[ny, nx]:
+                    cm[ny, nx] = True
+                    q.append((ny, nx))
+        if np.any(cm):
+            total |= cm
+            comps.append(cm)
+
+    return total, comps
+
+
+def make_idle_frame_sized(base_im: Image.Image, fi: int, is_hard: bool, foot_y: int, slug: str | None = None, dir_key: str = "front_right") -> Image.Image:
+    """
+    Foot-anchored Idle 4F:
+      - ONLY actual grounded feet stay planted on the ground.
+      - Everything else at foot height (hanging arms, fists, claws, weapons, shields, scissors, cloaks)
+        moves naturally with the breathing body!
+      - Bridges the 1px ankle seam ONLY inside the foot masks on inhale so legs stay seamless.
+    """
     arr = np.array(base_im)
     h, w = arr.shape[:2]
-    split_y = foot_y - (15 if not is_hard else 22)
+    fg = arr[:, :, 3] > 0
+    foot_mask, foot_comps = get_boss_foot_masks(arr, slug, is_hard, dir_key, mode="idle")
+    moving_mask = fg & (~foot_mask)
     udy = [0, -1, 0, 1][fi]
 
     out = np.zeros_like(arr)
-    out[split_y:, :] = arr[split_y:, :]
-    if udy < 0:
-        out[split_y - 1:split_y, :] = arr[split_y:split_y + 1, :]
-    upper = p4.shift_band(arr, 0, split_y + (1 if udy > 0 else 0), 0, udy)
-    out[upper[:, :, 3] > 0] = upper[upper[:, :, 3] > 0]
+    # 1) Grounded feet stay rock-solid at (0, 0)
+    out[foot_mask] = arr[foot_mask]
 
-    # Hard giant dual-tier wings subtle outward heave on inhale
-    if is_hard and fi == 1:
-        lw = p4.shift_band(arr, 12, split_y - 6, -1, -1)
-        rw = p4.shift_band(arr, 12, split_y - 6,  1, -1)
-        lm = (lw[:, :, 3] > 0) & (np.arange(w)[None, :] < 34)
-        rm = (rw[:, :, 3] > 0) & (np.arange(w)[None, :] > w - 34)
-        out[lm] = lw[lm]
-        out[rm] = rw[rm]
+    # 2) When upper body rises (udy < 0), bridge ONLY the top ankle row of each foot component by -1px!
+    if udy < 0:
+        for cm in foot_comps:
+            ys = np.where(cm)[0]
+            if len(ys) > 0:
+                ay = int(ys.min())
+                top_row = cm & (np.arange(h)[:, None] == ay)
+                br = _shift_masked(arr, top_row, 0, -1)
+                out[br[:, :, 3] > 0] = br[br[:, :, 3] > 0]
+
+    # 3) Move entire upper body + ALL arms, fists, claws, weapons, shields, scissors, cloaks!
+    moved = _shift_masked(arr, moving_mask, 0, udy)
+    out[moved[:, :, 3] > 0] = moved[moved[:, :, 3] > 0]
 
     # Subtle astral twinkle on frame 1
     if fi == 1:
-        y_lo, y_hi = max(0, split_y - 42), max(1, split_y - 8)
+        y_lo, y_hi = max(0, foot_y - (56 if not is_hard else 78)), max(1, foot_y - (20 if not is_hard else 28))
         x_lo, x_hi = w // 3, (w * 2) // 3
         sub = out[y_lo:y_hi, x_lo:x_hi]
         r, g, b, a = sub[:, :, 0].astype(int), sub[:, :, 1].astype(int), sub[:, :, 2].astype(int), sub[:, :, 3]
@@ -179,35 +327,66 @@ def make_idle_frame_sized(base_im: Image.Image, fi: int, is_hard: bool, foot_y: 
     return Image.fromarray(out, "RGBA")
 
 
-def make_walk_frame_sized(base_im: Image.Image, fi: int, is_hard: bool, foot_x: int, foot_y: int) -> Image.Image:
+def make_walk_frame_sized(base_im: Image.Image, fi: int, is_hard: bool, foot_x: int, foot_y: int, slug: str | None = None, dir_key: str = "front_right") -> Image.Image:
+    """
+    Foot-component Walk 4F:
+      - ONLY actual leg/foot components alternate stride (even vs odd feet -> natural bipedal,
+        4-leg quadruped, and 6-leg spider gait!).
+      - ALL hanging arms, fists, claws, weapons, shields, scissors, and cloaks stay intact with
+        the upper body (zero sliced scissors, zero chopped fists, zero sliding shield bottoms!).
+    """
     arr = np.array(base_im)
     h, w = arr.shape[:2]
-    split_y = foot_y - (17 if not is_hard else 24)
-    left_leg = np.zeros_like(arr)
-    right_leg = np.zeros_like(arr)
-    left_leg[split_y:, :foot_x] = arr[split_y:, :foot_x]
-    right_leg[split_y:, foot_x:] = arr[split_y:, foot_x:]
+    fg = arr[:, :, 3] > 0
+    leg_mask, leg_comps = get_boss_foot_masks(arr, slug, is_hard, dir_key, mode="walk")
+    upper_mask = fg & (~leg_mask)
 
-    stride = 2 if not is_hard else 3
+    group_a = np.zeros((h, w), dtype=bool)
+    group_b = np.zeros((h, w), dtype=bool)
+    for idx, cm in enumerate(leg_comps):
+        if idx % 2 == 0:
+            group_a |= cm
+        else:
+            group_b |= cm
+
+    stride = 1 if not is_hard else 2
     if fi == 0:
-        l_dx, l_dy, r_dx, r_dy, u_dx, u_dy = stride, 0, -stride, -2, 1, 0
+        a_dx, a_dy, b_dx, b_dy, u_dx, u_dy = stride, 0, -stride, -2, 1, 0
     elif fi == 1:
-        l_dx, l_dy, r_dx, r_dy, u_dx, u_dy = 0, -1, 0, -1, 0, -2
+        a_dx, a_dy, b_dx, b_dy, u_dx, u_dy = 0, -1, 0, -1, 0, -1
     elif fi == 2:
-        l_dx, l_dy, r_dx, r_dy, u_dx, u_dy = -stride, -2, stride, 0, -1, 0
+        a_dx, a_dy, b_dx, b_dy, u_dx, u_dy = -stride, -2, stride, 0, -1, 0
     else:
-        l_dx, l_dy, r_dx, r_dy, u_dx, u_dy = 0, 0, 0, 0, 0, 1
+        a_dx, a_dy, b_dx, b_dy, u_dx, u_dy = 0, 0, 0, 0, 0, 1
 
     out = np.zeros_like(arr)
-    if u_dy < 0:
-        br = p4.shift_band(arr, split_y - 1, split_y + 1, u_dx, -1)
-        out[br[:, :, 3] > 0] = br[br[:, :, 3] > 0]
-    ll = p4.shift_band(left_leg, split_y, h, l_dx, l_dy)
-    rl = p4.shift_band(right_leg, split_y, h, r_dx, r_dy)
-    out[rl[:, :, 3] > 0] = rl[rl[:, :, 3] > 0]
-    out[ll[:, :, 3] > 0] = ll[ll[:, :, 3] > 0]
-    upper = p4.shift_band(arr, 0, split_y + 1, u_dx, u_dy)
-    out[upper[:, :, 3] > 0] = upper[upper[:, :, 3] > 0]
+    # 1) Stepping foot pairs (draw lifted foot over planted foot!)
+    la = _shift_masked(arr, group_a, a_dx, a_dy)
+    lb = _shift_masked(arr, group_b, b_dx, b_dy)
+    if b_dy < a_dy:
+        out[la[:, :, 3] > 0] = la[la[:, :, 3] > 0]
+        out[lb[:, :, 3] > 0] = lb[lb[:, :, 3] > 0]
+    else:
+        out[lb[:, :, 3] > 0] = lb[lb[:, :, 3] > 0]
+        out[la[:, :, 3] > 0] = la[la[:, :, 3] > 0]
+
+    # 2) Seamless ankle connector strictly inside each individual foot component (zero 1px crack!)
+    for idx, cm in enumerate(leg_comps):
+        ldx, ldy = (a_dx, a_dy) if (idx % 2 == 0) else (b_dx, b_dy)
+        ys = np.where(cm)[0]
+        if len(ys) == 0:
+            continue
+        ky = int(ys.min())
+        band = cm & (np.arange(h)[:, None] <= ky + 2)
+        mid_dx = int(round(0.5 * (ldx + u_dx)))
+        mid_dy = int(round(0.5 * (ldy + u_dy)))
+        for bdx, bdy in ((mid_dx, mid_dy), (u_dx, min(ldy, u_dy))):
+            br = _shift_masked(arr, band, bdx, bdy)
+            out[br[:, :, 3] > 0] = br[br[:, :, 3] > 0]
+
+    # 3) Move intact upper body + ALL arms, fists, claws, weapons, shields, scissors, cloaks!
+    up = _shift_masked(arr, upper_mask, u_dx, u_dy)
+    out[up[:, :, 3] > 0] = up[up[:, :, 3] > 0]
 
     if fi in (0, 2, 3):
         dx_p = foot_x - (11 if not is_hard else 16) if fi == 0 else (foot_x + (11 if not is_hard else 16) if fi == 2 else foot_x)
@@ -496,8 +675,8 @@ def export_form_4c(form_key: str, folder_name: str, canvas_size: int, fx: int, f
     walk_4dir: dict[str, list[Image.Image]] = {}
     for dk, _, _ in sp.DIRS:
         base_4dir[dk].save(nat_dir / f"{folder_name}_{dk}.png")
-        idle_fs = [make_idle_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_y=fy) for fi in range(4)]
-        walk_fs = [make_walk_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_x=fx, foot_y=fy) for fi in range(4)]
+        idle_fs = [make_idle_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_y=fy, slug="s1_guardian", dir_key=dk) for fi in range(4)]
+        walk_fs = [make_walk_frame_sized(base_4dir[dk], fi, is_hard=is_hard, foot_x=fx, foot_y=fy, slug="s1_guardian", dir_key=dk) for fi in range(4)]
         idle_4dir[dk] = idle_fs
         walk_4dir[dk] = walk_fs
         for fi, im in enumerate(idle_fs):
