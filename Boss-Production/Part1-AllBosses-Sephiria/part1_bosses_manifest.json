@@ -90,7 +90,28 @@
         ],
         "paletteColors": 35,
         "idleFps": 5.0,
-        "walkFps": 6.0
+        "walkFps": 6.0,
+        "dualLayerParts": {
+          "enabled": true,
+          "bodyDir": "Parts/01_body",
+          "scissorsDir": "Parts/02_scissors",
+          "hingePivotPx": {
+            "front_right": [
+              73,
+              90
+            ],
+            "back_right": [
+              94,
+              68
+            ]
+          },
+          "compositeAnimations": [
+            "Idle-4F",
+            "Walk-4F",
+            "Attack-Snip-6F"
+          ],
+          "attackFps": 8.0
+        }
       }
     },
     {
