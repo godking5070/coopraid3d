@@ -1,28 +1,21 @@
 """
-Stage 4 Memory Puppeteer Marionette (Normal 96px & Hard 128px) — True Back-3/4 Re-Pose & Depth Fix
+Stage 4 Memory Puppeteer Marionette (Normal 96px & Hard 128px) — Anatomically Connected True Back-3/4 Builder
 
-Fixes the anatomical/directional bug where Front-Right (FR) and Back-Right (BR)
-(and correspondingly FL and BL) had identical 4-arm silhouettes:
-  1. Reverses anatomical Left/Right arm handedness properly when turning from Front to Back:
-       - Normal BR (facing away top-right):
-           * Near side (screen-LEFT = character's LEFT arms): extended lower arm sweeping
-             gracefully outward-down + mid-level upper arm IN FRONT of near shoulder!
-           * Far side (screen-RIGHT = character's RIGHT arms): hooked puppet-pulling lower arm
-             + high-raised upper arm tucked BEHIND the back torso/shoulder in true 3/4 depth!
-           * Closes the front-view bare hip gap with a continuous navy-violet gold-trimmed
-             back tailcoat drape & shifts wind-up key cleanly onto the back spine!
-       - Hard BR (facing away top-right):
-           * Near side (screen-LEFT = character's LEFT arms): closer, heavier foreground claw
-             hanging lower & wider + near upper puppet-cross arm angled lower/broader IN FRONT!
-           * Far side (screen-RIGHT = character's RIGHT arms): raised higher & tucked BEHIND
-             the hunched back & pauldron, reaching away toward top-right in atmospheric 3/4 depth!
-           * Closes the front-view pelvis gap with tattered navy-violet back coattails and
-             cleanly preserves the arched porcelain spine + golden spool loom!
-  2. Re-exports Stage 4 Normal & Hard Native 4-Dir sheets, Idle-4F, Walk-4F, and GIFs.
+Replaces the front-copied back arms with 100% unbroken, anatomically connected 2-segment
+ball-jointed porcelain arms anchored directly inside the real shoulder and lower-rib sockets:
+  - Strips all 4 old front-copied arms completely back to torso & pauldrons (zero leftover stumps).
+  - Draws crisp, pixel-shaded porcelain upper arms -> golden ball-joint elbows -> porcelain forearms
+    -> golden wrist cuffs directly from each real socket (shoulder / lower rib) to each hand wrist.
+  - Mounts the original pixel-art hands, puppet crosses, and giant 4-fingered claws flush onto the
+    exact wrist pixels with proper Back-3/4 anatomical handedness & depth layering:
+      * Far arms (screen-RIGHT = character's RIGHT arms): behind back torso/pauldron, higher &
+        reaching away toward top-right, subtly depth-shaded, generous clearance from head!
+      * Near arms (screen-LEFT = character's LEFT arms): in front of near shoulder/ribs, lower &
+        broader in foreground, clear of legs and wind-up key!
+  - Adds proper gothic navy-violet gold-trimmed back coattails covering the rear hips.
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -35,28 +28,31 @@ S2_TOOLS = REPO_ROOT / "Boss-Production" / "Stage2-FloraGear-Sephiria" / "tools"
 sys.path.insert(0, str(S1_TOOLS))
 sys.path.insert(0, str(S2_TOOLS))
 
-import build_stage1_5proposals as p5
 import build_stage1_official_p4 as p4
 import build_stage1_official_4c as p4c
 import build_flora_hard_dual_layer as fd
 import stage1_sprites as sp
 
 S4_ROOT = REPO_ROOT / "Boss-Production" / "Stage4-Marionette-Sephiria"
-PART1_RAW = REPO_ROOT / "Boss-Production" / "Part1-AllBosses-Sephiria" / "Raw"
 
-OUTLINE = (35, 29, 44, 255)
-NAVY_DK = (41, 35, 64, 255)
-NAVY_MD = (58, 46, 86, 255)
-PURP_LT = (86, 62, 108, 255)
-GOLD_MD = (196, 152, 86, 255)
-GOLD_LT = (232, 194, 118, 255)
+# Exact Stage 4 Marionette pixel palette
+OUTLINE  = (35, 29, 44, 255)      # #231d2c
+IVORY_HI = (244, 232, 214, 255)
+IVORY_MD = (224, 206, 190, 255)
+IVORY_SH = (182, 160, 154, 255)
+IVORY_DK = (138, 114, 114, 255)
+GOLD_HI  = (238, 202, 122, 255)
+GOLD_LT  = GOLD_HI
+GOLD_MD  = (196, 152, 86, 255)
+GOLD_DK  = (136, 94, 58, 255)
+NAVY_DK  = (41, 35, 64, 255)
+NAVY_MD  = (58, 46, 86, 255)
+PURP_LT  = (86, 62, 108, 255)
 
 
 def darken_depth(arr: np.ndarray, factor: float = 0.87) -> np.ndarray:
-    """Subtle atmospheric depth shading for far-side arms behind the torso in back-3/4 view."""
     out = arr.copy()
     m = out[:, :, 3] > 0
-    # Keep very dark outline pixels untouched
     lum = 0.299 * out[:, :, 0] + 0.587 * out[:, :, 1] + 0.114 * out[:, :, 2]
     shade = m & (lum > 68)
     for c in range(3):
@@ -64,109 +60,216 @@ def darken_depth(arr: np.ndarray, factor: float = 0.87) -> np.ndarray:
     return out
 
 
-def extract_clean_arm(src: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    part = np.zeros_like(src)
+def extract_crop_around(src: np.ndarray, mask: np.ndarray, anchor_xy: tuple[int, int], flip_x: bool = False) -> tuple[np.ndarray, tuple[int, int]]:
+    """Extracts masked pixels tightly into a local RGBA array and returns (patch, local_anchor_xy)."""
     m = mask & (src[:, :, 3] > 0)
-    part[m] = src[m]
-    return fd.add_crisp_outline(fd.remove_orphan_specks(part, min_neighbors=2), OUTLINE)
+    ys, xs = np.where(m)
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    patch = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
+    sub_m = m[y0:y1, x0:x1]
+    patch[sub_m] = src[y0:y1, x0:x1][sub_m]
+    ax = anchor_xy[0] - x0
+    ay = anchor_xy[1] - y0
+    if flip_x:
+        patch = patch[:, ::-1, :].copy()
+        ax = (patch.shape[1] - 1) - ax
+    return patch, (ax, ay)
 
 
-def flip_x_around(part: np.ndarray, axis_x: float) -> np.ndarray:
-    """Mirror a pixel part horizontally around axis_x cleanly on the exact pixel grid."""
-    H, W = part.shape[:2]
-    out = np.zeros_like(part)
-    ys, xs = np.where(part[:, :, 3] > 0)
-    nxs = np.rint(2.0 * axis_x - xs).astype(np.int32)
-    ok = (nxs >= 0) & (nxs < W)
-    out[ys[ok], nxs[ok]] = part[ys[ok], xs[ok]]
+def paste_at_anchor(canvas: np.ndarray, patch: np.ndarray, local_anchor: tuple[int, int], target_xy: tuple[int, int]) -> np.ndarray:
+    out = canvas.copy()
+    H, W = out.shape[:2]
+    ph, pw = patch.shape[:2]
+    ox = int(target_xy[0]) - int(local_anchor[0])
+    oy = int(target_xy[1]) - int(local_anchor[1])
+    for py in range(ph):
+        ty = oy + py
+        if ty < 0 or ty >= H:
+            continue
+        for px in range(pw):
+            tx = ox + px
+            if tx < 0 or tx >= W:
+                continue
+            if patch[py, px, 3] > 0:
+                out[ty, tx] = patch[py, px]
     return out
+
+
+def draw_porcelain_limb_segment(
+    canvas: np.ndarray,
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    r0: float,
+    r1: float,
+    light_dir: tuple[float, float] = (-0.55, -0.83),
+) -> np.ndarray:
+    """
+    Draws a crisp, tapered, top-lit porcelain automaton arm segment from p0 to p1
+    with rounded ends and 3-tone pixel shading (IVORY_HI / IVORY_MD / IVORY_SH) + 1px dark outline!
+    Guaranteed 100% solid, continuous, zero gaps!
+    """
+    out = canvas.copy()
+    H, W = out.shape[:2]
+    x0, y0 = p0
+    x1, y1 = p1
+    vx, vy = x1 - x0, y1 - y0
+    seg_len2 = max(1e-5, vx * vx + vy * vy)
+    seg_len = math.sqrt(seg_len2)
+    # Unit perpendicular normal
+    nx, ny = -vy / seg_len, vx / seg_len
+
+    pad = int(math.ceil(max(r0, r1) + 2))
+    xmin = max(0, int(min(x0, x1)) - pad)
+    xmax = min(W - 1, int(max(x0, x1)) + pad)
+    ymin = max(0, int(min(y0, y1)) - pad)
+    ymax = min(H - 1, int(max(y0, y1)) + pad)
+
+    for y in range(ymin, ymax + 1):
+        for x in range(xmin, xmax + 1):
+            t = max(0.0, min(1.0, ((x - x0) * vx + (y - y0) * vy) / seg_len2))
+            cx = x0 + t * vx
+            cy = y0 + t * vy
+            dx = x - cx
+            dy = y - cy
+            d = math.hypot(dx, dy)
+            rad = r0 + (r1 - r0) * t
+            if d <= rad:
+                # Directional porcelain lighting (top-left highlight, bottom-right warm shadow)
+                ndot = (dx * light_dir[0] + dy * light_dir[1]) / max(0.6, rad)
+                if ndot > 0.25:
+                    col = IVORY_HI
+                elif ndot > -0.25:
+                    col = IVORY_MD
+                elif ndot > -0.68:
+                    col = IVORY_SH
+                else:
+                    col = IVORY_DK
+                out[y, x] = col
+    return out
+
+
+def draw_gold_joint(canvas: np.ndarray, center: tuple[float, float], radius: float) -> np.ndarray:
+    """Draws a crisp mechanical brass ring/ball joint matching Marionette's slender dark-rimmed joints."""
+    out = canvas.copy()
+    H, W = out.shape[:2]
+    cx, cy = center
+    r_int = int(math.ceil(radius + 1))
+    for y in range(max(0, int(cy) - r_int), min(H, int(cy) + r_int + 1)):
+        for x in range(max(0, int(cx) - r_int), min(W, int(cx) + r_int + 1)):
+            d = math.hypot(x - cx, y - cy)
+            if d <= radius:
+                if d >= radius - 0.55:
+                    out[y, x] = GOLD_DK
+                elif (x - cx) + (y - cy) < -0.35 * radius:
+                    out[y, x] = GOLD_HI
+                elif (x - cx) + (y - cy) < 0.45 * radius:
+                    out[y, x] = GOLD_MD
+                else:
+                    out[y, x] = GOLD_DK
+    return out
+
+
+def build_connected_arm(
+    shape_hwc: tuple[int, int, int],
+    shoulder: tuple[int, int],
+    elbow: tuple[int, int],
+    wrist: tuple[int, int],
+    r_sh: float,
+    r_el: float,
+    r_wr: float,
+    hand_patch: np.ndarray,
+    hand_anchor: tuple[int, int],
+    depth_shade: float = 1.0,
+) -> np.ndarray:
+    """Builds ONE 100% continuous, unbroken porcelain arm + slender brass joints + attached hand/claw."""
+    arm = np.zeros(shape_hwc, dtype=np.uint8)
+    arm = draw_porcelain_limb_segment(arm, shoulder, elbow, r_sh, r_el)
+    arm = draw_porcelain_limb_segment(arm, elbow, wrist, r_el, r_wr)
+    arm = draw_gold_joint(arm, elbow, max(1.2, r_el - 0.05))
+    arm = draw_gold_joint(arm, wrist, max(1.1, r_wr + 0.15))
+    arm = fd.add_crisp_outline(arm, OUTLINE)
+    # Stamp original crisp hand / puppet cross / giant claw cleanly onto wrist!
+    arm = paste_at_anchor(arm, hand_patch, hand_anchor, wrist)
+    arm = fd.add_crisp_outline(fd.remove_orphan_specks(arm, min_neighbors=2), OUTLINE)
+    if depth_shade < 0.999:
+        arm = darken_depth(arm, depth_shade)
+    return arm
 
 
 # =============================================================================
 # 1. STAGE 4 MARIONETTE NORMAL BACK-RIGHT (96x96)
 # =============================================================================
 def build_marionette_normal_back(br_orig: Image.Image) -> Image.Image:
-    """
-    Rebuilds s4_marionette_normal_back_right.png (96x96) with TRUE back-3/4 arm handedness & pose:
-      - Original BR had identical arms to FR (hooked arm on screen-left, extended palm on screen-right).
-      - In TRUE Back-Right (character turned away facing top-right):
-          * Character's LEFT arms (formerly on screen-right) swap to NEAR screen-LEFT:
-              - Near Upper Arm: held slightly lower/closer to viewer, wrist angled outward-left
-              - Near Lower Arm: extended sweeping palm arm mirrored cleanly to screen-LEFT,
-                angled downward-outward (-16°) sweeping gracefully across the near foreground!
-          * Character's RIGHT arms (formerly on screen-left) swap to FAR screen-RIGHT:
-              - Far Upper Arm: raised HIGHER & reaching forward-up-right (+10° / dx=-2, dy=-4)
-                tucked BEHIND the back shoulder/collar!
-              - Far Lower Arm: curled puppet-pulling fist mirrored cleanly to screen-RIGHT,
-                tucked BEHIND the waist/ribs reaching forward-right (dx=-4, dy=-2), subtly depth-shaded!
-          * Back Tailcoat Drape: closes the front-view open thigh gap cleanly behind the hips
-            with navy-violet fabric, purple shading, and gold trim!
-          * Wind-up key: shifted to protrude cleanly from the back-left side of the spine plate!
-    """
     arr = np.array(br_orig.convert("RGBA"))
     H, W = arr.shape[:2]
     a = arr[:, :, 3] > 0
-    axis_x = 46.5  # vertical center of Marionette Normal's spine
 
-    # Segment the 4 original arms cleanly (verified on grid_s4_norm_br.png)
-    m_orig_ul = fd.poly_mask((H, W), [(20, 19), (41, 19), (41, 35), (37, 42), (20, 42)])   # Orig upper-left (char's RIGHT upper)
-    m_orig_ll = fd.poly_mask((H, W), [(20, 41), (36, 41), (41, 47), (41, 55), (20, 55)])   # Orig lower-left (char's RIGHT lower hooked!)
-    m_orig_ur = fd.poly_mask((H, W), [(54, 21), (74, 21), (74, 42), (55, 42), (54, 34)])   # Orig upper-right (char's LEFT upper)
-    m_orig_lr = fd.poly_mask((H, W), [(54, 44), (75, 44), (75, 55), (53, 55)])             # Orig lower-right (char's LEFT lower palm!)
+    # Extract ONLY the 4 crisp original HANDS / PUPPET CROSSES from _orig_s4_norm_br_96.png!
+    # Verified directly from grid_s4_norm_br.png:
+    #   - Orig Upper-Left hand+cross  (char's RIGHT upper): x=24..39, y=20..31, wrist at (28, 30)
+    #   - Orig Upper-Right hand+cross (char's LEFT upper) : x=57..71, y=23..33, wrist at (64, 32)
+    #   - Orig Lower-Left hooked fist (char's RIGHT lower): x=21..31, y=42..49, wrist at (25, 48)
+    #   - Orig Lower-Right open palm  (char's LEFT lower) : x=63..74, y=44..51, wrist at (65, 49)
+    h_r_upper, a_r_upper = extract_crop_around(arr, fd.poly_mask((H, W), [(24, 19), (40, 19), (40, 31), (24, 31)]), (28, 29), flip_x=True)
+    h_l_upper, a_l_upper = extract_crop_around(arr, fd.poly_mask((H, W), [(56, 22), (72, 22), (72, 33), (56, 33)]), (64, 31), flip_x=True)
+    h_r_lower, a_r_lower = extract_crop_around(arr, fd.poly_mask((H, W), [(20, 41), (32, 41), (32, 50), (20, 50)]), (25, 48), flip_x=True)
+    h_l_lower, a_l_lower = extract_crop_around(arr, fd.poly_mask((H, W), [(63, 43), (75, 43), (75, 51), (63, 51)]), (65, 49), flip_x=True)
 
-    # Keep wind-up key (x=36..41, y=41..47) on torso, exclude from lower-left arm
-    key_m = fd.poly_mask((H, W), [(35, 40), (42, 40), (42, 48), (35, 48)])
-    m_orig_ll &= ~key_m
+    # Cleanly strip ALL 4 old arms completely back to the torso/shoulders (ZERO leftover stumps!)
+    key_m = fd.poly_mask((H, W), [(35, 40), (42, 40), (42, 47), (35, 47)])
+    strip_arms = (
+        fd.poly_mask((H, W), [(18, 18), (41, 18), (41, 56), (18, 56)]) |
+        fd.poly_mask((H, W), [(53, 18), (76, 18), (76, 56), (53, 56)])
+    ) & (~key_m)
+    # Protect upper shoulder caps (x=39..55, y=35..43) so torso shoulders stay intact
+    shoulder_core = fd.poly_mask((H, W), [(39, 34), (55, 34), (55, 44), (39, 44)])
+    strip_arms &= ~shoulder_core
 
-    # Extract each arm cleanly
-    char_r_upper = extract_clean_arm(arr, m_orig_ul)  # Character's RIGHT upper (was screen-left)
-    char_r_lower = extract_clean_arm(arr, m_orig_ll)  # Character's RIGHT lower hooked (was screen-left)
-    char_l_upper = extract_clean_arm(arr, m_orig_ur)  # Character's LEFT upper (was screen-right)
-    char_l_lower = extract_clean_arm(arr, m_orig_lr)  # Character's LEFT lower palm (was screen-right)
-
-    # Remove all 4 old arms from torso+head+legs base
-    all_arms = m_orig_ul | m_orig_ll | m_orig_ur | m_orig_lr
     torso = arr.copy()
-    torso[all_arms] = (0, 0, 0, 0)
+    torso[strip_arms] = (0, 0, 0, 0)
 
-    # Close the open front-view crotch/hip window with a proper navy-violet gold-trimmed BACK tailcoat drape!
+    # Paint clean gothic navy-violet back tailcoat panel covering rear hips seamlessly
     t_im = Image.fromarray(torso, "RGBA")
     td = ImageDraw.Draw(t_im)
-    # Back tailcoat center panel descending from waist (y=50) with pointed gothic hem!
     td.polygon([(42, 50), (52, 50), (54, 61), (51, 67), (48, 63), (44, 67), (40, 61)], fill=NAVY_MD, outline=OUTLINE)
     td.polygon([(44, 52), (50, 52), (51, 62), (48, 61), (45, 63), (43, 60)], fill=PURP_LT)
     td.line([(45, 53), (45, 61)], fill=NAVY_DK)
     td.line([(49, 53), (50, 62)], fill=NAVY_DK)
-    # Gold hem embroidery following pointed gothic tails
     td.line([(41, 61), (44, 65), (48, 62), (51, 65), (53, 61)], fill=GOLD_MD)
     td.point((47, 58), fill=GOLD_LT)
-    # Re-stamp waist belt cleanly across y=49..51
     td.rectangle([43, 49, 51, 51], fill=NAVY_DK)
     td.rectangle([45, 49, 49, 50], fill=GOLD_MD)
     torso = np.array(t_im)
     torso = fd.add_crisp_outline(fd.remove_orphan_specks(torso, min_neighbors=2), OUTLINE)
 
-    # NOW RE-MOUNT ALL 4 ARMS WITH TRUE BACK-3/4 HANDEDNESS & DISTINCT DEPTH POSES!
-    # 1) FAR-SIDE ARMS (screen-RIGHT = Character's RIGHT arms, mirrored across axis_x & tucked BEHIND torso!)
-    far_upper = flip_x_around(char_r_upper, axis_x)
-    far_upper = fd.rotate_part_pixel_nearest(far_upper, 55.0, 39.0, angle_deg=-10.0, dx=-3.0, dy=-2.0)
-    far_upper = darken_depth(fd.add_crisp_outline(fd.remove_orphan_specks(far_upper), OUTLINE), 0.90)
+    # BUILD ALL 4 UNBROKEN ANATOMICALLY CONNECTED BACK-3/4 ARMS!
+    # 1) FAR-RIGHT UPPER ARM (behind right shoulder, raised higher & reaching forward-up-right, clear of head!)
+    far_upper = build_connected_arm(
+        arr.shape, shoulder=(52, 38), elbow=(64, 36), wrist=(66, 26),
+        r_sh=1.85, r_el=1.45, r_wr=1.25,
+        hand_patch=h_r_upper, hand_anchor=a_r_upper, depth_shade=0.90,
+    )
+    # 2) FAR-RIGHT LOWER ARM (behind lower-right waist, hooked puppet-pulling fist raised forward-right!)
+    far_lower = build_connected_arm(
+        arr.shape, shoulder=(51, 46), elbow=(61, 49), wrist=(67, 43),
+        r_sh=1.65, r_el=1.35, r_wr=1.2,
+        hand_patch=h_r_lower, hand_anchor=a_r_lower, depth_shade=0.88,
+    )
+    # 3) NEAR-LEFT UPPER ARM (in front of left shoulder, slightly lower/wider foreground puppeteer pose!)
+    near_upper = build_connected_arm(
+        arr.shape, shoulder=(41, 38), elbow=(30, 41), wrist=(27, 32),
+        r_sh=1.9, r_el=1.5, r_wr=1.3,
+        hand_patch=h_l_upper, hand_anchor=a_l_upper, depth_shade=1.0,
+    )
+    # 4) NEAR-LEFT LOWER ARM (connected cleanly to lower-left rib socket below key, graceful sweeping downward palm!)
+    near_lower = build_connected_arm(
+        arr.shape, shoulder=(42, 47), elbow=(33, 54), wrist=(25, 52),
+        r_sh=1.7, r_el=1.45, r_wr=1.2,
+        hand_patch=h_l_lower, hand_anchor=a_l_lower, depth_shade=1.0,
+    )
 
-    far_lower = flip_x_around(char_r_lower, axis_x)
-    far_lower = fd.rotate_part_pixel_nearest(far_lower, 53.0, 48.0, angle_deg=-14.0, dx=-4.0, dy=-2.0)
-    far_lower = darken_depth(fd.add_crisp_outline(fd.remove_orphan_specks(far_lower), OUTLINE), 0.88)
-
-    # 2) NEAR-SIDE ARMS (screen-LEFT = Character's LEFT arms, mirrored across axis_x & IN FRONT of torso!)
-    near_upper = flip_x_around(char_l_upper, axis_x)
-    near_upper = fd.rotate_part_pixel_nearest(near_upper, 38.0, 39.0, angle_deg=-8.0, dx=0.0, dy=+2.0)
-    near_upper = fd.add_crisp_outline(fd.remove_orphan_specks(near_upper), OUTLINE)
-
-    near_lower = flip_x_around(char_l_lower, axis_x)
-    near_lower = fd.rotate_part_pixel_nearest(near_lower, 40.0, 48.0, angle_deg=-10.0, dx=0.0, dy=+1.0)
-    near_lower = fd.add_crisp_outline(fd.remove_orphan_specks(near_lower), OUTLINE)
-
-    # Layer strictly back-to-front:
-    #   [1] Far-side arms (behind back torso!) -> [2] Back torso + tailcoat + head -> [3] Near-side arms (foreground!)
+    # Layer back-to-front: Far arms -> Back Torso -> Near arms -> Spine plate & Wind-up Key on top!
     out = np.zeros_like(arr)
     out = fd.composite_over(out, far_lower)
     out = fd.composite_over(out, far_upper)
@@ -174,64 +277,45 @@ def build_marionette_normal_back(br_orig: Image.Image) -> Image.Image:
     out = fd.composite_over(out, near_lower)
     out = fd.composite_over(out, near_upper)
 
-    # Re-stamp crisp back spine harness & shoulder pauldrons cleanly over arm roots so shoulder seams look hand-pixelled!
-    spine_keep = a & fd.poly_mask((H, W), [(38, 35), (55, 35), (55, 53), (38, 53)]) & (~key_m)
+    # Keep spine harness & shoulder pauldrons crisp over arm roots
+    spine_keep = a & fd.poly_mask((H, W), [(41, 35), (53, 35), (53, 52), (41, 52)])
     out[spine_keep] = torso[spine_keep]
-    # Keep golden wind-up key cleanly visible on upper-left back
-    key_pixels = a & key_m
-    out[key_pixels] = arr[key_pixels]
+    # Keep golden wind-up key cleanly visible on left-back spine
+    key_pix = a & key_m
+    out[key_pix] = arr[key_pix]
 
-    out = fd.add_crisp_outline(fd.remove_orphan_specks(out, min_neighbors=2), OUTLINE)
-    return Image.fromarray(out, "RGBA")
+    return Image.fromarray(fd.add_crisp_outline(fd.remove_orphan_specks(out, min_neighbors=2), OUTLINE), "RGBA")
 
 
 # =============================================================================
 # 2. STAGE 4 MARIONETTE HARD BACK-RIGHT (128x128)
 # =============================================================================
 def build_marionette_hard_back(br_orig: Image.Image) -> Image.Image:
-    """
-    Rebuilds s4_marionette_hard_back_right.png (128x128) with TRUE back-3/4 arm handedness & pose:
-      - Original Hard BR copied all 4 monstrous arms, claws, and legs verbatim from Front-Right!
-      - In TRUE Back-Right (facing AWAY toward top-right):
-          * Swap Left/Right anatomical arms across torso center (x=64.0):
-              - NEAR side (screen-LEFT = character's LEFT arms, closer to camera):
-                  * Near Upper Arm: swung slightly LOWER & wider (-10°, dy=+4) in foreground!
-                  * Near Lower Giant Claw: draped LOWER & forward-downward (-12°, dx=+2, dy=+4)
-                    looming closer to the viewer in front of the near hip!
-              - FAR side (screen-RIGHT = character's RIGHT arms, further from camera reaching top-right):
-                  * Far Upper Arm: raised HIGHER & reaching away toward top-right (-14°, dx=-5, dy=-5)
-                    tucked cleanly BEHIND the hunched back & white hair/pauldron!
-                  * Far Lower Giant Claw: raised HIGHER & tucked BEHIND the right torso/coat
-                    (-18°, dx=-6, dy=-5), slightly depth-shaded so 3/4 distance reads instantly!
-          * Add tattered navy-violet back coattails draping across the lower spine/hips so the
-            back silhouette is unmistakably viewed from behind!
-    """
     arr = np.array(br_orig.convert("RGBA"))
     H, W = arr.shape[:2]
     a = arr[:, :, 3] > 0
-    axis_x = 64.5
 
-    # Segment the 4 original arms cleanly (verified directly on grid_s4_hard_br.png!)
-    # Orig Upper-Left (char's RIGHT upper): x=16..46, y=26..59
-    m_orig_ul = fd.poly_mask((H, W), [(14, 25), (46, 25), (46, 48), (38, 60), (14, 60)])
-    # Orig Lower-Left giant claw (char's RIGHT lower): x=10..48, y=64..104
-    # Keep far-left leg & tattered coat edge at x>=38, y>=80 intact on torso!
-    m_orig_ll = fd.poly_mask((H, W), [(8, 62), (48, 62), (48, 76), (37, 81), (34, 102), (8, 104)])
-    # Orig Upper-Right (char's LEFT upper): x=88..112, y=29..65
-    m_orig_ur = fd.poly_mask((H, W), [(88, 28), (114, 28), (114, 64), (92, 64), (88, 52)])
-    # Orig Lower-Right giant claw (char's LEFT lower): x=81..119, y=69..108
-    m_orig_lr = fd.poly_mask((H, W), [(80, 68), (120, 68), (120, 108), (94, 108), (92, 86), (80, 82)])
+    # Extract ONLY the 4 crisp original HANDS (tight masks with zero forearm/coat whiskers!):
+    h_r_upper, a_r_upper = extract_crop_around(arr, fd.poly_mask((H, W), [(24, 25), (47, 25), (47, 42), (25, 42)]), (28, 39), flip_x=True)
+    h_l_upper, a_l_upper = extract_crop_around(arr, fd.poly_mask((H, W), [(87, 29), (110, 29), (110, 45), (87, 45)]), (103, 43), flip_x=True)
+    h_r_lower, a_r_lower = extract_crop_around(arr, fd.poly_mask((H, W), [(9, 76), (34, 76), (34, 104), (9, 104)]), (28, 79), flip_x=True)
+    h_l_lower, a_l_lower = extract_crop_around(arr, fd.poly_mask((H, W), [(93, 79), (120, 79), (120, 108), (94, 108)]), (99, 82), flip_x=True)
 
-    char_r_upper = extract_clean_arm(arr, m_orig_ul)
-    char_r_lower = extract_clean_arm(arr, m_orig_ll)
-    char_l_upper = extract_clean_arm(arr, m_orig_ur)
-    char_l_lower = extract_clean_arm(arr, m_orig_lr)
-
-    all_arms = m_orig_ul | m_orig_ll | m_orig_ur | m_orig_lr
+    # Cleanly strip ALL 4 old arms completely back to the pauldrons & ribcage (ZERO leftover stumps!)
+    strip_arms = (
+        # Old upper-left arm + detached socket stump
+        fd.poly_mask((H, W), [(12, 24), (46, 24), (46, 48), (39, 48), (39, 63), (12, 63)]) |
+        # Old lower-left arm & giant claw (leaving knee/leg at x>=38, y>=80 intact!)
+        fd.poly_mask((H, W), [(8, 63), (49, 63), (49, 77), (38, 79), (35, 104), (8, 104)]) |
+        # Old upper-right arm (leaving right pauldron at x<=90, y>=52 intact!)
+        fd.poly_mask((H, W), [(87, 28), (116, 28), (116, 65), (90, 65), (90, 50), (87, 48)]) |
+        # Old lower-right arm & giant claw (leaving tattered right coattail at x<=94, y>=85 intact!)
+        fd.poly_mask((H, W), [(79, 68), (121, 68), (121, 109), (95, 109), (94, 86), (79, 82)])
+    )
     torso = arr.copy()
-    torso[all_arms] = (0, 0, 0, 0)
+    torso[strip_arms] = (0, 0, 0, 0)
 
-    # Enrich the back coat tails across the lower spine/hips with jagged gothic tatters matching the side tails!
+    # Paint ragged gothic navy-violet back coattail covering lower hips seamlessly
     t_im = Image.fromarray(torso, "RGBA")
     td = ImageDraw.Draw(t_im)
     td.polygon([(50, 80), (77, 80), (79, 93), (73, 98), (69, 91), (64, 99), (59, 92), (54, 97), (50, 91)], fill=NAVY_MD, outline=OUTLINE)
@@ -241,34 +325,37 @@ def build_marionette_hard_back(br_orig: Image.Image) -> Image.Image:
     td.line([(52, 91), (55, 95), (59, 91), (64, 97), (69, 90), (73, 96), (77, 92)], fill=GOLD_MD)
     td.point((64, 88), fill=GOLD_LT)
     torso_patched = np.array(t_im)
-    # Keep original spine vertebrae (x=58..71, y=54..85) crisp on top of coat top edge
     spine_orig = a & fd.poly_mask((H, W), [(56, 52), (73, 52), (73, 85), (56, 85)])
     torso_patched[spine_orig] = arr[spine_orig]
-    # Remove detached tiny shoulder socket stump at left edge of left pauldron (x=33..39, y=50..59)
-    stump_clean = fd.poly_mask((H, W), [(32, 50), (39, 50), (39, 60), (32, 60)])
-    torso_patched[stump_clean] = (0, 0, 0, 0)
     torso = fd.add_crisp_outline(fd.remove_orphan_specks(torso_patched, min_neighbors=2), OUTLINE)
 
-    # RE-MOUNT ALL 4 ARMS WITH TRUE BACK-3/4 HANDEDNESS & DISTINCT DEPTH POSES!
-    # 1) FAR-SIDE ARMS (screen-RIGHT = Character's RIGHT arms, mirrored across axis_x & tucked BEHIND back!)
-    far_upper = flip_x_around(char_r_upper, axis_x)
-    far_upper = fd.rotate_part_pixel_nearest(far_upper, 86.0, 56.0, angle_deg=-13.0, dx=-5.0, dy=-4.0)
-    far_upper = darken_depth(fd.add_crisp_outline(fd.remove_orphan_specks(far_upper), OUTLINE), 0.87)
+    # BUILD ALL 4 UNBROKEN ANATOMICALLY CONNECTED BACK-3/4 MONSTROUS ARMS!
+    # 1) FAR-RIGHT UPPER ARM (starts behind Right Pauldron (85, 57), reaches HIGH & forward-right, CLEAR of white hair!)
+    far_upper = build_connected_arm(
+        arr.shape, shoulder=(85, 57), elbow=(103, 53), wrist=(105, 37),
+        r_sh=2.8, r_el=2.3, r_wr=2.1,
+        hand_patch=h_r_upper, hand_anchor=a_r_upper, depth_shade=0.88,
+    )
+    # 2) FAR-RIGHT LOWER GIANT CLAW (starts cleanly at Right Lower Rib (77, 73), reaches outward-right & slightly higher in depth!)
+    far_lower = build_connected_arm(
+        arr.shape, shoulder=(77, 73), elbow=(95, 68), wrist=(104, 80),
+        r_sh=2.9, r_el=2.5, r_wr=2.3,
+        hand_patch=h_r_lower, hand_anchor=a_r_lower, depth_shade=0.86,
+    )
+    # 3) NEAR-LEFT UPPER ARM (starts cleanly inside Left Pauldron (44, 57), angled lower/broader in foreground!)
+    near_upper = build_connected_arm(
+        arr.shape, shoulder=(44, 57), elbow=(25, 59), wrist=(24, 44),
+        r_sh=3.0, r_el=2.5, r_wr=2.2,
+        hand_patch=h_l_upper, hand_anchor=a_l_upper, depth_shade=1.0,
+    )
+    # 4) NEAR-LEFT LOWER GIANT CLAW (starts cleanly at Left Lower Rib (49, 73), arcs OUTWARD clear of left leg to heavy foreground claw!)
+    near_lower = build_connected_arm(
+        arr.shape, shoulder=(49, 73), elbow=(32, 69), wrist=(24, 84),
+        r_sh=3.1, r_el=2.6, r_wr=2.4,
+        hand_patch=h_l_lower, hand_anchor=a_l_lower, depth_shade=1.0,
+    )
 
-    far_lower = flip_x_around(char_r_lower, axis_x)
-    far_lower = fd.rotate_part_pixel_nearest(far_lower, 84.0, 74.0, angle_deg=-18.0, dx=-6.0, dy=-5.0)
-    far_lower = darken_depth(fd.add_crisp_outline(fd.remove_orphan_specks(far_lower), OUTLINE), 0.85)
-
-    # 2) NEAR-SIDE ARMS (screen-LEFT = Character's LEFT arms, mirrored across axis_x & IN FRONT!)
-    near_upper = flip_x_around(char_l_upper, axis_x)
-    near_upper = fd.rotate_part_pixel_nearest(near_upper, 41.0, 56.0, angle_deg=-6.0, dx=+2.0, dy=+2.0)
-    near_upper = fd.add_crisp_outline(fd.remove_orphan_specks(near_upper), OUTLINE)
-
-    near_lower = flip_x_around(char_l_lower, axis_x)
-    near_lower = fd.rotate_part_pixel_nearest(near_lower, 44.0, 74.0, angle_deg=-10.0, dx=+2.0, dy=+4.0)
-    near_lower = fd.add_crisp_outline(fd.remove_orphan_specks(near_lower), OUTLINE)
-
-    # Layer back-to-front:
+    # Layer back-to-front: Far arms -> Back Torso -> Near arms -> Pauldrons overlapping arm roots!
     out = np.zeros_like(arr)
     out = fd.composite_over(out, far_lower)
     out = fd.composite_over(out, far_upper)
@@ -276,12 +363,13 @@ def build_marionette_hard_back(br_orig: Image.Image) -> Image.Image:
     out = fd.composite_over(out, near_lower)
     out = fd.composite_over(out, near_upper)
 
-    # Keep near-left shoulder pauldron (x=39..53, y=48..66) cleanly overlapping the arm socket!
-    pauldron_keep = a & fd.poly_mask((H, W), [(39, 48), (53, 48), (53, 66), (39, 66)])
-    out[pauldron_keep] = arr[pauldron_keep]
+    # Stamp near-left & far-right pauldrons cleanly over upper arm roots so shoulder armor cups the biceps!
+    l_pauldron = a & fd.poly_mask((H, W), [(39, 48), (54, 48), (54, 65), (39, 65)])
+    r_pauldron = a & fd.poly_mask((H, W), [(79, 53), (91, 53), (91, 66), (79, 66)])
+    out[l_pauldron] = torso[l_pauldron]
+    out[r_pauldron] = torso[r_pauldron]
 
-    out = fd.add_crisp_outline(fd.remove_orphan_specks(out, min_neighbors=2), OUTLINE)
-    return Image.fromarray(out, "RGBA")
+    return Image.fromarray(fd.add_crisp_outline(fd.remove_orphan_specks(out, min_neighbors=2), OUTLINE), "RGBA")
 
 
 def export_stage4_form(form_dir: Path, prefix: str, canvas_sz: int, fx: int, fy: int, is_hard: bool, fr_im: Image.Image, br_im: Image.Image):
@@ -321,36 +409,25 @@ def export_stage4_form(form_dir: Path, prefix: str, canvas_sz: int, fx: int, fy:
     p4.save_gif(idle_4dir["front_right"], idle_dir / f"{prefix}_Idle_2x.gif", 5.0, scale=2)
     p4.save_4dir_sheet(walk_4dir, walk_dir / f"{prefix}_Walk_4F_Sheet.png")
     p4.save_gif(walk_4dir["front_right"], walk_dir / f"{prefix}_Walk_2x.gif", 6.0, scale=2)
-    print(f"Re-exported fixed Stage 4 {prefix} -> {form_dir}")
+    print(f"Re-exported anatomically connected Stage 4 {prefix} -> {form_dir}")
 
 
 def main():
-    # Normal (96x96)
     n_dir = S4_ROOT / "01_normal"
     n_fr = Image.open(n_dir / "Native-96px" / "s4_marionette_normal_front_right.png").convert("RGBA")
-    n_br_orig = Image.open(n_dir / "Native-96px" / "s4_marionette_normal_back_right.png").convert("RGBA")
-    # Save original raw backup once if not already saved so re-running this script is 100% idempotent!
     n_bak = S4_ROOT / "tools" / "_orig_s4_norm_br_96.png"
-    if not n_bak.exists():
-        n_br_orig.save(n_bak)
-    else:
-        n_br_orig = Image.open(n_bak).convert("RGBA")
+    n_br_orig = Image.open(n_bak).convert("RGBA") if n_bak.exists() else Image.open(n_dir / "Native-96px" / "s4_marionette_normal_back_right.png").convert("RGBA")
     n_br_fixed = build_marionette_normal_back(n_br_orig)
     export_stage4_form(n_dir, "s4_marionette_normal", 96, 48, 86, False, n_fr, n_br_fixed)
 
-    # Hard (128x128)
     h_dir = S4_ROOT / "02_hard"
     h_fr = Image.open(h_dir / "Native-128px" / "s4_marionette_hard_front_right.png").convert("RGBA")
-    h_br_orig = Image.open(h_dir / "Native-128px" / "s4_marionette_hard_back_right.png").convert("RGBA")
     h_bak = S4_ROOT / "tools" / "_orig_s4_hard_br_128.png"
-    if not h_bak.exists():
-        h_br_orig.save(h_bak)
-    else:
-        h_br_orig = Image.open(h_bak).convert("RGBA")
+    h_br_orig = Image.open(h_bak).convert("RGBA") if h_bak.exists() else Image.open(h_dir / "Native-128px" / "s4_marionette_hard_back_right.png").convert("RGBA")
     h_br_fixed = build_marionette_hard_back(h_br_orig)
     export_stage4_form(h_dir, "s4_marionette_hard", 128, 64, 118, True, h_fr, h_br_fixed)
 
-    print("DONE! Stage 4 Marionette Normal & Hard Back-3/4 views fixed cleanly.")
+    print("DONE! Stage 4 Marionette Normal & Hard Back-3/4 anatomically connected rebuild complete.")
 
 
 if __name__ == "__main__":
