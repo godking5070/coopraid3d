@@ -1,0 +1,83 @@
+[
+  {
+    "folder": "01_punishment",
+    "ko": "침입자 징벌",
+    "en": "Punishment",
+    "desc": "단일 대상 붉은 표식 · 돌봉 머리 위 강타 내려찍기",
+    "frames": 6,
+    "fps": 8.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "02_sweep",
+    "ko": "돌봉 휩쓸기",
+    "en": "Sweep",
+    "desc": "전방 180° 반면 대형 돌봉 횡베기",
+    "frames": 6,
+    "fps": 8.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "03_falling_stone",
+    "ko": "석편 낙하",
+    "en": "FallingStone",
+    "desc": "하늘로 돌봉을 들어 석편 낙석 연속 소환",
+    "frames": 6,
+    "fps": 7.5,
+    "canvasSize": 128
+  },
+  {
+    "folder": "04_plaza_slam",
+    "ko": "광장 내려찍기",
+    "en": "PlazaSlam",
+    "desc": "공중 도약 후 중앙 8m 원형 충격파 강타",
+    "frames": 6,
+    "fps": 8.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "05_gate_charge",
+    "ko": "성문 쇄도",
+    "en": "GateCharge",
+    "desc": "황금 카운터 약점(F1) 후 방패 직선 돌진",
+    "frames": 6,
+    "fps": 8.5,
+    "canvasSize": 128
+  },
+  {
+    "folder": "06_resonance",
+    "ko": "방패 공명",
+    "en": "Resonance",
+    "desc": "대방패를 꽂아 노란 집합 원 공명 파동 방사",
+    "frames": 6,
+    "fps": 7.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "07_shield_push",
+    "ko": "방패 충격파",
+    "en": "ShieldPush",
+    "desc": "대방패 전방 밀치기 · 십자(+) 지면 충격파",
+    "frames": 6,
+    "fps": 8.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "08_line_fracture",
+    "ko": "돌봉 직선 파쇄",
+    "en": "LineFracture",
+    "desc": "직선 조준 고정 후 24m 일직선 암석 파쇄",
+    "frames": 6,
+    "fps": 8.0,
+    "canvasSize": 128
+  },
+  {
+    "folder": "09_overload_groggy",
+    "ko": "수호핵 과부하/그로기",
+    "en": "Overload",
+    "desc": "무력화 시전 -> 파괴 섬광 -> 무릎 꿇기 그로기",
+    "frames": 6,
+    "fps": 6.5,
+    "canvasSize": 128
+  }
+]

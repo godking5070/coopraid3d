@@ -1,0 +1,47 @@
+[
+  {
+    "folder": "01_lockdown",
+    "ko": "봉쇄 명령",
+    "en": "Lockdown",
+    "desc": "외곽 석벽 봉쇄 -> 직선 조준 -> 파쇄 빔",
+    "frames": 6,
+    "fps": 7.5,
+    "canvasSize": 160
+  },
+  {
+    "folder": "02_transformation_clash",
+    "ko": "거대 가고일 변신/힘겨루기",
+    "en": "Transformation",
+    "desc": "공중 변신 도약 -> 착지 충격파 -> 탱커 힘겨루기 카운터",
+    "frames": 8,
+    "fps": 7.5,
+    "canvasSize": 160
+  },
+  {
+    "folder": "03_twisted_execution",
+    "ko": "뒤틀린 집행 (4연격)",
+    "en": "TwistedExecution",
+    "desc": "좌 휩쓸기 -> 우 휩쓸기 -> 중심 강타 -> 외곽 도넛 폭발",
+    "frames": 8,
+    "fps": 7.5,
+    "canvasSize": 160
+  },
+  {
+    "folder": "04_aerial_charge",
+    "ko": "공중 도약/외곽 돌진",
+    "en": "AerialCharge",
+    "desc": "쌍날개 공중 도약 -> 조준 고정 -> 대각 급강하 연속 돌진",
+    "frames": 6,
+    "fps": 8.5,
+    "canvasSize": 160
+  },
+  {
+    "folder": "05_full_lockdown",
+    "ko": "완전 봉쇄",
+    "en": "FullLockdown",
+    "desc": "전역 붉은 봉쇄 -> 쌍날개 교차 파쇄 -> 내부 소거 폭발",
+    "frames": 6,
+    "fps": 7.5,
+    "canvasSize": 160
+  }
+]

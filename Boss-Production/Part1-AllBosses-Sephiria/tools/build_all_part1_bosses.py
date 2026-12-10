@@ -327,6 +327,27 @@ def build_all6_mobile_png(all_bosses: list[dict]):
     print("Saved Part 1 All-Stages Mobile PNG:", out_p)
 
 
+def load_stage1_patterns_payload() -> dict:
+    """Packs ALL 14 official Stage 1 Village Guardian pattern animations (Normal 9 + Hard 5, FR+BR mirrored live in canvas)."""
+    out = {"normal": [], "hard": []}
+    for form_key, sub, sz in (("normal", "01_normal", 128), ("hard", "02_hard_gargoyle", 160)):
+        proot = S1_ROOT / sub / "Patterns"
+        man_p = proot / "patterns_manifest.json"
+        if not man_p.exists():
+            continue
+        for item in json.loads(man_p.read_text(encoding="utf-8")):
+            folder = item["folder"]
+            n = item["frames"]
+            fdir = proot / folder / f"Frames-{sz}px"
+            out[form_key].append({
+                "folder": folder, "ko": item["ko"], "en": item["en"], "desc": item["desc"],
+                "frames": n, "fps": item["fps"], "size": sz,
+                "fr": [p5.png_b64(Image.open(fdir / f"{folder}_front_right_f0{i}.png").convert("RGBA")) for i in range(n)],
+                "br": [p5.png_b64(Image.open(fdir / f"{folder}_back_right_f0{i}.png").convert("RGBA")) for i in range(n)],
+            })
+    return out
+
+
 def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str, list[Image.Image]]]):
     """
     Build THE Ultimate Standalone Mobile+PC All-Part-1-Bosses HTML Gallery (`보스_리소스_통합갤러리.html`):
@@ -373,6 +394,7 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
         "dirs": [{"key": dk, "ko": dko, "tag": dtag} for dk, dko, dtag in sp.DIRS],
         "heroes": [{"slug": slug, "frames": [p5.png_b64(im) for im in hframes]} for slug, _dk, hframes in heroes[:4]],
         "refs": refs,
+        "s1Patterns": load_stage1_patterns_payload(),
     }
     data_json = json.dumps(payload, ensure_ascii=False)
 
@@ -548,6 +570,7 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
     <div class="tabs">
       <button class="tab-btn active" data-tab="overview">🏆 1부 전체 한눈에 (7종)</button>
       <button class="tab-btn" data-tab="anim">🎬 4방향 &amp; Idle/Walk</button>
+      <button class="tab-btn" data-tab="s1pat">⚡ S1 패턴 애니 (14종)</button>
       <button class="tab-btn" data-tab="scale">⚔️ 1:1 플레이어 스케일</button>
       <button class="tab-btn" data-tab="refs">🎨 1~6스테이지 원화</button>
     </div>
@@ -592,6 +615,35 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
       </div>
       <canvas id="animCanvas" width="320" height="320"></canvas>
       <div class="dir-grid" id="dirGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2.5: STAGE 1 OFFICIAL 14 PATTERNS ANIMATION PLAYER -->
+  <section id="sec-s1pat" class="view-sec">
+    <div class="panel">
+      <div class="toolbar" style="margin-bottom:10px;">
+        <button class="tbtn sp-form active" data-sf="normal">🛡 노멀 패턴 9종 (128×128)</button>
+        <button class="tbtn sp-form" data-sf="hard">🔥 대형 하드 패턴 5종 (160×160)</button>
+        <div class="sep"></div>
+        <button class="tbtn sp-dir active" data-sd="front_right">정면 우</button>
+        <button class="tbtn sp-dir" data-sd="front_left">정면 좌</button>
+        <button class="tbtn sp-dir" data-sd="back_left">후면 좌</button>
+        <button class="tbtn sp-dir" data-sd="back_right">후면 우</button>
+        <div class="sep"></div>
+        <button class="tbtn active" id="spPlay">▶ 재생</button>
+        <button class="tbtn" id="spStep">⏭ +1F</button>
+        <button class="tbtn sp-spd" data-spd="0.5">0.5×</button>
+        <button class="tbtn sp-spd active" data-spd="1">1×</button>
+        <button class="tbtn sp-spd" data-spd="1.5">1.5×</button>
+      </div>
+      <div class="pills" id="spPills"></div>
+      <div class="panel-hd">
+        <span class="panel-title" id="spTitle">N1. 침입자 징벌 (Punishment)</span>
+        <span class="panel-meta" id="spMeta">128×128 · 6F · 8fps</span>
+      </div>
+      <div style="font-size:12px;color:#b8cade;margin-bottom:10px;" id="spDesc"></div>
+      <canvas id="spCanvas" width="320" height="320"></canvas>
+      <div id="spStrip" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;"></div>
     </div>
   </section>
 
@@ -701,6 +753,7 @@ function renderOverview() {{
       <div class="card-foot">
         <span class="cmeta">노멀 ${{b.normal.colors}}색 (96px) · 하드 ${{b.hard.colors}}색 (128px)</span>
         <div class="fbtns">
+          ${{b.slug === 's1_guardian' ? '<button class="pbtn" data-gos1p="1" style="border-color:#f2c968;color:#f2c968;">⚡ 패턴 14종</button>' : ''}}
           <button class="pbtn" data-goanim="${{idx}}">4방향/애니</button>
           <button class="pbtn" data-open="${{idx}}" data-lm="scale">1:1 스케일</button>
         </div>
@@ -713,6 +766,9 @@ function renderOverview() {{
   grid.querySelectorAll('[data-goanim]').forEach(el => el.onclick = () => {{
     anim.bossIdx = parseInt(el.dataset.goanim, 10);
     document.querySelector('[data-tab="anim"]').click();
+  }});
+  grid.querySelectorAll('[data-gos1p]').forEach(el => el.onclick = () => {{
+    document.querySelector('[data-tab="s1pat"]').click();
   }});
 }}
 
@@ -863,9 +919,90 @@ DATA.refs.forEach(r => {{
 
 const animCv = document.getElementById('animCanvas'), animCtx = animCv.getContext('2d');
 const scaleCv = document.getElementById('scaleCanvas'), scaleCtx = scaleCv.getContext('2d');
+const spCv = document.getElementById('spCanvas'), spCtx = spCv.getContext('2d');
 let scaleFi = 0, lastScaleTs = 0;
 
+// Tab 2.5: Stage 1 Official 14-Pattern Player
+const S1P = DATA.s1Patterns || {{ normal: [], hard: [] }};
+['normal','hard'].forEach(fk => (S1P[fk] || []).forEach(p => {{ p.fr.forEach(getImg); p.br.forEach(getImg); }}));
+let spState = {{ form: 'normal', idx: 0, dir: 'front_right', playing: true, speed: 1, frame: 0, lastTs: 0 }};
+
+function rebuildS1PatUI() {{
+  const list = S1P[spState.form] || [];
+  if (spState.idx >= list.length) spState.idx = 0;
+  const pills = document.getElementById('spPills');
+  pills.innerHTML = '';
+  list.forEach((p, i) => {{
+    const btn = document.createElement('button');
+    btn.className = 'tbtn' + (i === spState.idx ? (spState.form === 'hard' ? ' hard-active' : ' active') : '');
+    btn.textContent = `${{spState.form === 'hard' ? 'H' : 'N'}}${{i + 1}}. ${{p.ko}}`;
+    btn.onclick = () => {{ spState.idx = i; spState.frame = 0; rebuildS1PatUI(); }};
+    pills.appendChild(btn);
+  }});
+  const cur = list[spState.idx];
+  if (!cur) return;
+  document.getElementById('spTitle').textContent = `${{spState.form === 'hard' ? '하드 H' : '노멀 N'}}${{spState.idx + 1}}. ${{cur.ko}} (${{cur.en}})`;
+  document.getElementById('spMeta').textContent = `${{cur.size}}×${{cur.size}} · ${{cur.frames}}F · ${{cur.fps}}fps`;
+  document.getElementById('spDesc').textContent = cur.desc;
+  const strip = document.getElementById('spStrip');
+  strip.innerHTML = '';
+  const isBack = spState.dir === 'back_left' || spState.dir === 'back_right';
+  const arr = isBack ? cur.br : cur.fr;
+  arr.forEach((src, fi) => {{
+    const cell = document.createElement('div');
+    cell.className = 'dir-cell sp-fcell';
+    cell.style.width = '72px';
+    cell.dataset.fi = fi;
+    cell.innerHTML = `<img src="${{src}}" style="width:64px;height:64px;${{(spState.dir==='front_left'||spState.dir==='back_left')?'transform:scaleX(-1);':''}}" /><div class="lbl">F${{fi}}</div>`;
+    cell.onclick = () => {{ spState.playing = false; document.getElementById('spPlay').textContent = '⏸ 정지'; document.getElementById('spPlay').classList.remove('active'); spState.frame = fi; }};
+    strip.appendChild(cell);
+  }});
+}}
+document.querySelectorAll('.sp-form').forEach(b => b.onclick = () => {{
+  spState.form = b.dataset.sf; spState.idx = 0; spState.frame = 0;
+  document.querySelectorAll('.sp-form').forEach(x => x.classList.remove('active','hard-active'));
+  b.classList.add(spState.form === 'hard' ? 'hard-active' : 'active');
+  rebuildS1PatUI();
+}});
+document.querySelectorAll('.sp-dir').forEach(b => b.onclick = () => {{
+  spState.dir = b.dataset.sd;
+  document.querySelectorAll('.sp-dir').forEach(x => x.classList.toggle('active', x === b));
+  rebuildS1PatUI();
+}});
+document.querySelectorAll('.sp-spd').forEach(b => b.onclick = () => {{
+  spState.speed = parseFloat(b.dataset.spd);
+  document.querySelectorAll('.sp-spd').forEach(x => x.classList.toggle('active', x === b));
+}});
+document.getElementById('spPlay').onclick = e => {{ spState.playing = !spState.playing; e.target.textContent = spState.playing ? '▶ 재생' : '⏸ 정지'; e.target.classList.toggle('active', spState.playing); }};
+document.getElementById('spStep').onclick = () => {{
+  const cur = (S1P[spState.form] || [])[spState.idx]; if (!cur) return;
+  spState.playing = false; document.getElementById('spPlay').textContent = '⏸ 정지'; document.getElementById('spPlay').classList.remove('active');
+  spState.frame = (spState.frame + 1) % cur.frames;
+}};
+rebuildS1PatUI();
+
 function tick(ts) {{
+  if (ui.tab === 's1pat') {{
+    const cur = (S1P[spState.form] || [])[spState.idx];
+    if (cur) {{
+      if (spState.playing && ts - spState.lastTs >= 1000 / (cur.fps * spState.speed)) {{
+        spState.lastTs = ts; spState.frame = (spState.frame + 1) % cur.frames;
+      }}
+      const isBack = spState.dir === 'back_left' || spState.dir === 'back_right';
+      const mirror = spState.dir === 'front_left' || spState.dir === 'back_left';
+      const arr = isBack ? cur.br : cur.fr;
+      const im = getImg(arr[spState.frame % cur.frames]);
+      spCtx.imageSmoothingEnabled = false;
+      spCtx.fillStyle = ui.bg; spCtx.fillRect(0, 0, spCv.width, spCv.height);
+      if (im.complete) {{
+        spCtx.save();
+        if (mirror) {{ spCtx.translate(spCv.width, 0); spCtx.scale(-1, 1); }}
+        spCtx.drawImage(im, 0, 0, spCv.width, spCv.height);
+        spCtx.restore();
+      }}
+      document.querySelectorAll('.sp-fcell').forEach(c => c.classList.toggle('selected', parseInt(c.dataset.fi, 10) === spState.frame));
+    }}
+  }}
   if (ui.tab === 'anim') {{
     const b = DATA.bosses[anim.bossIdx], f = b[anim.form];
     const fps = anim.mode === 'idle' ? 5 : 6;

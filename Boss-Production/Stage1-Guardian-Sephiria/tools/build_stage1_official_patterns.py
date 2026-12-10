@@ -1,0 +1,1024 @@
+"""
+Stage 1 Village Guardian — Complete Official 14-Pattern Articulated Pixel Animation Builder
+Matches 100% of the real in-game patterns from Assets/Scripts/GuardianNormalData.cs,
+BossGuardianNormal.cs, and BossGuardianHard.cs:
+
+  [Stage 1 Normal · 128x128 · 9 Official Patterns]
+    01_punishment       : 침입자 징벌 (Punishment) — Overhead mace raise -> violent vertical slam
+    02_sweep            : 돌봉 휩쓸기 (Sweep) — Far backswing -> 180° sweeping cleave arc
+    03_falling_stone    : 석편 낙하 (FallingStone) — Skyward mace summon -> falling boulder barrage
+    04_plaza_slam       : 광장 내려찍기 (PlazaSlam) — Airborne leap -> meteor plaza shockwave slam
+    05_gate_charge      : 성문 쇄도 (GateCharge) — Shield plant + gold counter glint -> high-speed charge
+    06_resonance        : 방패 공명 (Resonance) — Grounded greatshield -> pulsing gold resonance rings
+    07_shield_push      : 방패 충격파 (ShieldPush) — Blue-gold charge -> shield bash + cross(+) shockwave
+    08_line_fracture    : 돌봉 직선 파쇄 (LineFracture) — Aim lock -> ground smash + straight fracture spikes
+    09_overload_groggy  : 수호핵 과부하 & 그로기 (Overload/Groggy) — Core overload -> stagger break -> kneel & stun stars
+
+  [Stage 1 Hard Gargoyle · 160x160 · 5 Official Hard Patterns]
+    01_lockdown             : 봉쇄 명령 (Lockdown) — Stone wall pillars rise -> aim beam -> breach fracture
+    02_transformation_clash : 거대 가고일 변신 · 힘겨루기 (Transformation & Clash, 8F) — Leap -> Gargoyle awaken -> Clash counter & hold!
+    03_twisted_execution    : 뒤틀린 집행 (TwistedExecution, 8F) — Left Sweep -> Right Sweep -> Center Slam -> Outer Donut!
+    04_aerial_charge        : 공중 도약 · 외곽 연속 돌진 (AerialCharge) — High wing leap -> mid-air lock -> supersonic dive slash!
+    05_full_lockdown        : 완전 봉쇄 (FullLockdown) — Full crimson-violet seal -> twin wing breach -> interior erasure nova!
+
+Articulates actual mace arm, shield arm, torso crouch/leap, twin wing-scythes, and gauntlets internally
+so every single pattern has genuine limb/weapon/wing motion — exported as crisp 4-Dir single composite sheets!
+"""
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+S1_ROOT = REPO_ROOT / "Boss-Production" / "Stage1-Guardian-Sephiria"
+S1_TOOLS = S1_ROOT / "tools"
+sys.path.insert(0, str(S1_TOOLS))
+
+import build_stage1_5proposals as p5
+import build_stage1_official_p4 as p4
+import stage1_sprites as sp
+
+NORM_PAT_SZ = 128
+NORM_PX, NORM_PY = 64, 106   # Foot anchor inside 128x128 pattern frame
+HARD_PAT_SZ = 160
+HARD_PX, HARD_PY = 80, 138   # Foot anchor inside 160x160 pattern frame
+
+OUTLINE    = (35, 29, 44, 255)
+GOLD_HI    = (255, 236, 152, 255)
+GOLD_MD    = (232, 184, 92, 255)
+GOLD_DK    = (164, 114, 52, 255)
+WHITE_GLOW = (255, 254, 242, 255)
+BLUE_GLOW  = (142, 212, 255, 255)
+BLUE_DEEP  = (54, 118, 206, 255)
+VIOLET_HI  = (224, 156, 255, 255)
+VIOLET_MD  = (158, 72, 224, 255)
+CRIMSON_HI = (255, 96, 108, 255)
+CRIMSON_DK = (176, 36, 56, 255)
+STONE_HI   = (216, 206, 194, 255)
+STONE_MD   = (152, 140, 146, 255)
+STONE_DK   = (86, 76, 94, 255)
+DUST_LT    = (232, 222, 206, 215)
+DUST_MD    = (184, 172, 162, 185)
+
+
+# =============================================================================
+# SELF-CONTAINED PIXEL RIGGING & VFX PRIMITIVES
+# =============================================================================
+def poly_mask(hw: tuple[int, int], pts: list[tuple[int, int]]) -> np.ndarray:
+    im = Image.new("L", (hw[1], hw[0]), 0)
+    ImageDraw.Draw(im).polygon(pts, fill=255)
+    return np.array(im) > 0
+
+
+def composite_over(dst: np.ndarray, src: np.ndarray) -> np.ndarray:
+    out = dst.copy()
+    m = src[:, :, 3] > 0
+    out[m] = src[m]
+    return out
+
+
+def add_outline(arr: np.ndarray, col=OUTLINE) -> np.ndarray:
+    out = arr.copy()
+    a = out[:, :, 3] > 0
+    dil = np.zeros_like(a)
+    dil[1:, :] |= a[:-1, :]; dil[:-1, :] |= a[1:, :]
+    dil[:, 1:] |= a[:, :-1]; dil[:, :-1] |= a[:, 1:]
+    lum = 0.299 * out[:, :, 0] + 0.587 * out[:, :, 1] + 0.114 * out[:, :, 2]
+    br = a & (lum > 72)
+    bd = np.zeros_like(a)
+    bd[1:, :] |= br[:-1, :]; bd[:-1, :] |= br[1:, :]
+    bd[:, 1:] |= br[:, :-1]; bd[:, :-1] |= br[:, 1:]
+    out[dil & (~a) & bd] = col
+    return out
+
+
+def rotate_nearest(part: np.ndarray, cx: float, cy: float, deg: float, dx: float = 0.0, dy: float = 0.0) -> np.ndarray:
+    h, w = part.shape[:2]
+    out = np.zeros_like(part)
+    rad = math.radians(deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    yy, xx = np.mgrid[0:h, 0:w]
+    tx = xx - (cx + dx)
+    ty = yy - (cy + dy)
+    sx = np.rint(ca * tx + sa * ty + cx).astype(np.int32)
+    sy = np.rint(-sa * tx + ca * ty + cy).astype(np.int32)
+    ok = (sx >= 0) & (sx < w) & (sy >= 0) & (sy < h)
+    out[ok] = part[sy[ok], sx[ok]]
+    # Fill 1px pinholes
+    a = (out[:, :, 3] > 0).astype(np.int32)
+    c4 = np.zeros_like(a)
+    c4[1:-1, 1:-1] = a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]
+    hy, hx = np.where((a == 0) & (c4 >= 3))
+    for y, x in zip(hy, hx):
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if out[ny, nx, 3] > 0:
+                out[y, x] = out[ny, nx]; break
+    return out
+
+
+def shift_part(part: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    h, w = part.shape[:2]
+    out = np.zeros_like(part)
+    ys, xs = np.where(part[:, :, 3] > 0)
+    ny, nx = ys + dy, xs + dx
+    ok = (ny >= 0) & (ny < h) & (nx >= 0) & (nx < w)
+    out[ny[ok], nx[ok]] = part[ys[ok], xs[ok]]
+    return out
+
+
+def place_on_pat(src_arr: np.ndarray, src_fx: int, src_fy: int, pat_sz: int, pat_fx: int, pat_fy: int, dx: int = 0, dy: int = 0) -> np.ndarray:
+    out = np.zeros((pat_sz, pat_sz, 4), dtype=np.uint8)
+    ox = pat_fx - src_fx + dx
+    oy = pat_fy - src_fy + dy
+    ys, xs = np.where(src_arr[:, :, 3] > 0)
+    ny, nx = ys + oy, xs + ox
+    ok = (ny >= 0) & (ny < pat_sz) & (nx >= 0) & (nx < pat_sz)
+    out[ny[ok], nx[ok]] = src_arr[ys[ok], xs[ok]]
+    return out
+
+
+def tint_glow(arr: np.ndarray, rgb: tuple[int, int, int], strength: float) -> np.ndarray:
+    out = arr.copy()
+    m = out[:, :, 3] > 0
+    for c in range(3):
+        out[m, c] = np.clip(np.rint(out[m, c] * (1.0 - strength) + rgb[c] * strength), 0, 255).astype(np.uint8)
+    return out
+
+
+# =============================================================================
+# CRISP PIXEL-ART VFX HELPERS (Arcs, Shockwaves, Cracks, Stones, Counter Star!)
+# =============================================================================
+def draw_shadow(im: Image.Image, cx: int, cy: int, rx: int, ry: int, alpha: int = 135):
+    d = ImageDraw.Draw(im)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(28, 24, 38, alpha))
+
+
+def draw_star(d: ImageDraw.Draw, cx: int, cy: int, r: int, col_out=GOLD_MD, col_in=WHITE_GLOW):
+    d.line([(cx - r, cy), (cx + r, cy)], fill=col_out, width=2)
+    d.line([(cx, cy - r), (cx, cy + r)], fill=col_out, width=2)
+    d.line([(cx - r // 2, cy - r // 2), (cx + r // 2, cy + r // 2)], fill=col_out, width=1)
+    d.line([(cx - r // 2, cy + r // 2), (cx + r // 2, cy - r // 2)], fill=col_out, width=1)
+    d.line([(cx - r + 2, cy), (cx + r - 2, cy)], fill=col_in, width=1)
+    d.line([(cx, cy - r + 2), (cx, cy + r - 2)], fill=col_in, width=1)
+    d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=col_in)
+
+
+def draw_shock_ring(im: Image.Image, cx: int, cy: int, rx: int, ry: int, col_out, col_in=WHITE_GLOW, width: int = 3, fill_rgba=None):
+    d = ImageDraw.Draw(im)
+    if fill_rgba is not None:
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=fill_rgba)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=col_out, width=width)
+    if width >= 2 and rx > 4 and ry > 2:
+        d.ellipse([cx - rx + 1, cy - ry + 1, cx + rx - 1, cy + ry - 1], outline=col_in, width=1)
+
+
+def draw_slash_arc(im: Image.Image, cx: int, cy: int, rx: int, ry: int, deg0: float, deg1: float, col_outer, col_mid, col_core=WHITE_GLOW, thickness: int = 7):
+    """Draws a sharp tapered pixel-art weapon slash smear arc."""
+    d = ImageDraw.Draw(im)
+    steps = 44
+    pts_outer, pts_inner = [], []
+    for i in range(steps + 1):
+        t = i / steps
+        ang = math.radians(deg0 + (deg1 - deg0) * t)
+        taper = math.sin(t * math.pi)  # pointed ends, thick middle!
+        th = max(1.0, thickness * taper)
+        xo = cx + math.cos(ang) * rx
+        yo = cy + math.sin(ang) * ry
+        xi = cx + math.cos(ang) * max(2, rx - th * 1.45)
+        yi = cy + math.sin(ang) * max(2, ry - th)
+        pts_outer.append((int(round(xo)), int(round(yo))))
+        pts_inner.append((int(round(xi)), int(round(yi))))
+    poly = pts_outer + list(reversed(pts_inner))
+    if len(poly) >= 3:
+        d.polygon(poly, fill=col_outer)
+    # Inner hot core band
+    pts_c1, pts_c2 = [], []
+    for i in range(2, steps - 1):
+        t = i / steps
+        ang = math.radians(deg0 + (deg1 - deg0) * t)
+        taper = math.sin(t * math.pi)
+        th = max(0.8, thickness * 0.48 * taper)
+        pts_c1.append((int(round(cx + math.cos(ang) * (rx - 1))), int(round(cy + math.sin(ang) * (ry - 1)))))
+        pts_c2.append((int(round(cx + math.cos(ang) * (rx - 1 - th * 1.3))), int(round(cy + math.sin(ang) * (ry - 1 - th)))))
+    if len(pts_c1) >= 2:
+        d.polygon(pts_c1 + list(reversed(pts_c2)), fill=col_mid)
+        d.line(pts_c1, fill=col_core, width=1)
+
+
+def draw_ground_cracks(d: ImageDraw.Draw, cx: int, cy: int, rad: int, col=OUTLINE, hi=GOLD_MD):
+    for ang_d in (-150, -110, -45, 15, 75, 140):
+        ang = math.radians(ang_d)
+        x1 = int(cx + math.cos(ang) * rad * 0.55)
+        y1 = int(cy + math.sin(ang) * rad * 0.24)
+        x2 = int(cx + math.cos(ang + 0.16) * rad)
+        y2 = int(cy + math.sin(ang + 0.16) * rad * 0.42)
+        d.line([(cx, cy), (x1, y1), (x2, y2)], fill=col, width=2)
+        d.line([(cx, cy), (x1, y1)], fill=hi, width=1)
+
+
+def draw_stone_boulder(d: ImageDraw.Draw, cx: int, cy: int, r: int):
+    pts = [(cx - r, cy), (cx - r // 2, cy - r), (cx + r // 2, cy - r + 1), (cx + r, cy), (cx + r // 2, cy + r), (cx - r // 2, cy + r - 1)]
+    d.polygon(pts, fill=STONE_MD, outline=OUTLINE)
+    d.polygon([(cx - r + 1, cy - 1), (cx - r // 2, cy - r + 1), (cx + r // 3, cy - r + 2), (cx, cy)], fill=STONE_HI)
+    d.line([(cx - r // 2, cy + r - 1), (cx + r // 2, cy + r - 1)], fill=STONE_DK)
+
+
+def draw_stone_pillar(d: ImageDraw.Draw, cx: int, base_y: int, w: int, h: int, glow=VIOLET_HI):
+    x0, x1 = cx - w // 2, cx + w // 2
+    y0 = base_y - h
+    d.polygon([(x0, base_y), (x0 + 1, y0 + 2), (cx, y0), (x1 - 1, y0 + 2), (x1, base_y)], fill=STONE_MD, outline=OUTLINE)
+    d.rectangle([x0 + 1, y0 + 3, cx, base_y - 1], fill=STONE_HI)
+    d.line([(cx, y0 + 2), (cx, base_y - 2)], fill=glow, width=1)
+
+
+# =============================================================================
+# INTERNAL RIG DECOMPOSITION (FOR LIVE LIMB ARTICULATION INSIDE PATTERNS!)
+# =============================================================================
+def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
+    """Separates Stage 1 Normal (96x96) internally into legs, torso, mace_arm, and shield_arm."""
+    arr = np.array(im.convert("RGBA"))
+    H, W = arr.shape[:2]
+    a = arr[:, :, 3] > 0
+
+    if is_front:
+        # Tightly hugs ONLY right arm + stone war mace (zero thigh/leg edge pixels!)
+        mace_m   = a & poly_mask((H, W), [(15, 43), (35, 43), (34, 56), (31, 63), (28, 70), (28, 82), (15, 82)])
+        shield_m = a & poly_mask((H, W), [(59, 37), (79, 43), (79, 66), (72, 77), (65, 74), (59, 63)])
+        mace_piv = (32, 46)
+        shld_piv = (67, 56)
+    else:
+        mace_m   = a & poly_mask((H, W), [(61, 43), (79, 43), (79, 82), (66, 82), (66, 70), (63, 63), (61, 56)])
+        shield_m = a & poly_mask((H, W), [(17, 38), (35, 42), (35, 65), (30, 75), (23, 74), (17, 64)])
+        mace_piv = (63, 46)
+        shld_piv = (27, 56)
+
+    legs_m  = a & (np.arange(H)[:, None] >= 70) & (~mace_m) & (~shield_m)
+    torso_m = a & (~mace_m) & (~shield_m) & (~legs_m)
+
+    def _p(m):
+        p = np.zeros_like(arr); p[m] = arr[m]
+        return add_outline(p)
+
+    return {
+        "full": arr, "legs": _p(legs_m), "torso": _p(torso_m),
+        "mace": _p(mace_m), "shield": _p(shield_m),
+        "mace_piv": mace_piv, "shld_piv": shld_piv, "is_front": is_front,
+    }
+
+
+def render_normal_pose(
+    rig: dict,
+    body_dx: int = 0, body_dy: int = 0,
+    torso_dy: int = 0,
+    mace_deg: float = 0.0, mace_dx: int = 0, mace_dy: int = 0,
+    shld_deg: float = 0.0, shld_dx: int = 0, shld_dy: int = 0,
+    kneel: bool = False,
+    core_glow: tuple[int, int, int] | None = None,
+    glow_amt: float = 0.0,
+) -> np.ndarray:
+    """Renders Stage 1 Normal at 128x128 pattern canvas with articulated mace arm, shield arm, torso & legs!"""
+    is_f = rig["is_front"]
+    sgn = 1.0 if is_f else -1.0  # positive mace_deg ALWAYS raises mace UPWARD!
+    mx, my = rig["mace_piv"]
+    sx, sy = rig["shld_piv"]
+
+    legs = rig["legs"]
+    torso = shift_part(rig["torso"], 0, torso_dy + (6 if kneel else 0))
+    mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + torso_dy + (6 if kneel else 0))
+    shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + torso_dy + (5 if kneel else 0))
+
+    if core_glow is not None and glow_amt > 0:
+        torso = tint_glow(torso, core_glow, glow_amt)
+
+    # Layer in natural depth order
+    c = np.zeros_like(rig["full"])
+    c = composite_over(c, legs)
+    if is_f:
+        c = composite_over(c, mace)
+        c = composite_over(c, torso)
+        c = composite_over(c, shld)
+    else:
+        c = composite_over(c, shld)
+        c = composite_over(c, mace)
+        c = composite_over(c, torso)
+
+    return place_on_pat(add_outline(c), 48, 86, NORM_PAT_SZ, NORM_PX, NORM_PY, body_dx, body_dy)
+
+
+def build_hard_rig(im: Image.Image, is_front: bool) -> dict:
+    """Separates Stage 1 Hard Gargoyle (128x128) internally into body, left_wing, right_wing, left_arm, right_arm."""
+    arr = np.array(im.convert("RGBA"))
+    H, W = arr.shape[:2]
+    a = arr[:, :, 3] > 0
+
+    body_keep = poly_mask((H, W), [(56, 45), (80, 45), (82, 56), (92, 60), (106, 82), (106, 120), (26, 120), (26, 75), (36, 56), (54, 52)])
+    lw_m = a & poly_mask((H, W), [(12, 27), (58, 27), (58, 56), (37, 58), (34, 80), (12, 80)]) & (~body_keep)
+    rw_m = a & poly_mask((H, W), [(78, 28), (116, 28), (116, 80), (92, 80), (90, 57), (78, 56)]) & (~body_keep)
+    # Tight forearm/gauntlet polygons (zero wing-tip or thigh/leg slivers!)
+    la_m = a & poly_mask((H, W), [(28, 72), (49, 72), (48, 92), (46, 108), (28, 108)]) & (~lw_m)
+    ra_m = a & poly_mask((H, W), [(84, 73), (97, 73), (107, 83), (107, 108), (87, 108), (85, 90)]) & (~rw_m)
+    legs_m = a & (np.arange(H)[:, None] >= 96) & (~la_m) & (~ra_m)
+    torso_m = a & (~lw_m) & (~rw_m) & (~la_m) & (~ra_m) & (~legs_m)
+
+    def _p(m):
+        p = np.zeros_like(arr); p[m] = arr[m]
+        return add_outline(p)
+
+    return {
+        "full": arr, "legs": _p(legs_m), "torso": _p(torso_m),
+        "lw": _p(lw_m), "rw": _p(rw_m), "la": _p(la_m), "ra": _p(ra_m),
+        "lpiv": (51, 52), "rpiv": (81, 52), "lapiv": (44, 72), "rapiv": (86, 72),
+        "is_front": is_front,
+    }
+
+
+def render_hard_pose(
+    rig: dict,
+    body_dx: int = 0, body_dy: int = 0,
+    torso_dy: int = 0,
+    lw_deg: float = 0.0, rw_deg: float = 0.0,
+    la_deg: float = 0.0, ra_deg: float = 0.0,
+    glow_rgb: tuple[int, int, int] | None = None,
+    glow_amt: float = 0.0,
+) -> np.ndarray:
+    """Renders Stage 1 Hard Gargoyle on 160x160 pattern canvas with independently flared wings & raised fists!"""
+    lw = rotate_nearest(rig["lw"], *rig["lpiv"], +lw_deg, 0, torso_dy)
+    rw = rotate_nearest(rig["rw"], *rig["rpiv"], -rw_deg, 0, torso_dy)
+    la = rotate_nearest(rig["la"], *rig["lapiv"], +la_deg, 0, torso_dy)
+    ra = rotate_nearest(rig["ra"], *rig["rapiv"], -ra_deg, 0, torso_dy)
+    torso = shift_part(rig["torso"], 0, torso_dy)
+    legs = rig["legs"]
+
+    c = np.zeros_like(rig["full"])
+    c = composite_over(c, lw)
+    c = composite_over(c, rw)
+    c = composite_over(c, legs)
+    c = composite_over(c, torso)
+    c = composite_over(c, la)
+    c = composite_over(c, ra)
+    if glow_rgb is not None and glow_amt > 0:
+        c = tint_glow(c, glow_rgb, glow_amt)
+    return place_on_pat(add_outline(c), 64, 118, HARD_PAT_SZ, HARD_PX, HARD_PY, body_dx, body_dy)
+
+
+# =============================================================================
+# ALL 9 OFFICIAL STAGE 1 NORMAL PATTERNS (128x128, 6F each)
+# =============================================================================
+def gen_normal_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
+    patterns = []
+
+    def make_4dir(fn):
+        fr_fs = fn(rig_fr)
+        br_fs = fn(rig_br)
+        return {
+            "front_right": fr_fs,
+            "front_left":  [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in fr_fs],
+            "back_left":   [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in br_fs],
+            "back_right":  br_fs,
+        }
+
+    # 1. 침입자 징벌 (Punishment): Overhead mace raise -> violent vertical slam!
+    def p_punishment(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (0,  0, -1, +55, 0, -2, -6, 0, -2),   # F0: raise mace high
+            (-2, 0, -2, +108, 2 if is_f else -2, -5, -10, 0, -3), # F1: max overhead + target glint
+            (4,  0,  3, -38, 4 if is_f else -4,  5, +8, 2 if is_f else -2, 2), # F2: VIOLENT SLAM!
+            (3,  0,  4, -42, 4 if is_f else -4,  6, +6, 2 if is_f else -2, 3), # F3: impact shockwave
+            (1,  0,  2, -14, 1 if is_f else -1,  2, +2, 0, 1),     # F4: lift mace
+            (0,  0,  0,   0, 0, 0,   0, 0, 0),                     # F5: ready
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 26, 7)
+            d = ImageDraw.Draw(fr)
+            ix = NORM_PX + (18 if is_f else -18)
+            if fi == 1:
+                draw_shock_ring(fr, ix, NORM_PY + 2, 16, 6, CRIMSON_HI, GOLD_HI, 2)
+            elif fi in (2, 3):
+                rad = 24 if fi == 2 else 30
+                draw_shock_ring(fr, ix, NORM_PY + 2, rad, rad // 3, CRIMSON_HI if fi == 2 else GOLD_MD, WHITE_GLOW, 3)
+                draw_ground_cracks(d, ix, NORM_PY + 2, rad - 2, OUTLINE, GOLD_HI)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, core_glow=CRIMSON_HI if fi == 1 else None, glow_amt=0.14 if fi == 1 else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                draw_star(d, NORM_PX + (-14 if is_f else 14), NORM_PY - 64, 9, CRIMSON_HI, WHITE_GLOW)
+            elif fi == 2:
+                draw_slash_arc(fr, NORM_PX + (4 if is_f else -4), NORM_PY - 26, 36, 40, -100 if is_f else -80, 25 if is_f else -205, GOLD_MD, GOLD_HI, WHITE_GLOW, 8)
+                draw_star(d, ix, NORM_PY - 2, 10, GOLD_HI, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    # 2. 돌봉 휩쓸기 (Sweep): Deep backswing -> huge 180° horizontal cleave arc!
+    def p_sweep(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (-3, 0,  0, +42, -3 if is_f else 3, -1, -8, -2 if is_f else 2, 0),
+            (-5, 0,  1, +72, -5 if is_f else 5, -2, -12, -3 if is_f else 3, 0),
+            (5,  0,  2, -46, 12 if is_f else -12, 0, +14, 3 if is_f else -3, 1),
+            (4,  0,  2, -32,  9 if is_f else -9,  1, +10, 2 if is_f else -2, 1),
+            (1,  0,  1, -10,  3 if is_f else -3,  0, +4,  0, 0),
+            (0,  0,  0,   0,  0, 0, 0, 0, 0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 27, 7)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                draw_star(d, NORM_PX + (-28 if is_f else 28), NORM_PY - 28, 8, GOLD_HI, WHITE_GLOW)
+            elif fi == 2:
+                draw_slash_arc(fr, NORM_PX + (2 if is_f else -2), NORM_PY - 22, 48, 20, -15 if is_f else 195, 175 if is_f else 5, GOLD_DK, GOLD_HI, WHITE_GLOW, 10)
+            elif fi == 3:
+                draw_slash_arc(fr, NORM_PX + (4 if is_f else -4), NORM_PY - 20, 44, 18, 20 if is_f else 160, 170 if is_f else 10, GOLD_MD, GOLD_HI, WHITE_GLOW, 6)
+            out.append(fr)
+        return out
+
+    # 3. 석편 낙하 (FallingStone): Skyward mace summon -> falling boulders raining down!
+    def p_falling_stone(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (0, 0, -1, +65, 0, -4, -6, 0, -2),
+            (0, 0, -2, +115, 0, -8, -10, 0, -4),
+            (0, 0,  2, +95, 0, -6,  4, 0,  2),
+            (0, 0,  3, +20, 0,  0,  4, 0,  2),
+            (0, 0,  1,  +6, 0,  0,  1, 0,  0),
+            (0, 0,  0,   0, 0,  0,  0, 0,  0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX, NORM_PY + 2, 26, 7)
+            if fi in (1, 2):
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, 34, 11, GOLD_MD, GOLD_HI, 2)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, core_glow=GOLD_HI if fi in (1, 2) else None, glow_amt=0.14 if fi in (1, 2) else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                draw_star(d, NORM_PX + (-10 if is_f else 10), NORM_PY - 74, 9, GOLD_HI, WHITE_GLOW)
+            elif fi == 2:
+                # Falling boulders descending from sky!
+                for bx, by, br in [(22, 36, 6), (104, 28, 7), (38, 18, 5), (92, 46, 6)]:
+                    d.line([(bx, max(2, by - 16)), (bx, by - br)], fill=GOLD_HI, width=1)
+                    draw_stone_boulder(d, bx, by, br)
+            elif fi == 3:
+                # Boulders impacting around plaza!
+                for bx, by, br in [(22, NORM_PY - 4, 6), (104, NORM_PY - 6, 7), (92, NORM_PY + 4, 5)]:
+                    draw_shock_ring(fr, bx, by + br, br + 6, 4, GOLD_MD, WHITE_GLOW, 2)
+                    draw_stone_boulder(d, bx, by, br)
+            elif fi == 4:
+                for bx, by in [(22, NORM_PY), (104, NORM_PY - 2)]:
+                    d.ellipse([bx - 8, by - 3, bx + 8, by + 3], fill=DUST_MD)
+            out.append(fr)
+        return out
+
+    # 4. 광장 내려찍기 (PlazaSlam): Airborne leap -> meteor slam -> 8m circular shockwave!
+    def p_plaza_slam(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (0,   0,  3, +35, 0, -2, -6, 0, -2),   # F0: crouch coil
+            (0, -16, -2, +105, 0, -6, -14, 0, -4), # F1: AIRBORNE APEX!
+            (0,   2,  5, -36, 4 if is_f else -4, 6, +10, 0, 4), # F2: METEOR SLAM!
+            (0,   2,  4, -40, 4 if is_f else -4, 6,  +8, 0, 3), # F3: Expanding 8m wave!
+            (0,   0,  2, -12, 0, 2,  +2, 0, 1),    # F4: Stand up
+            (0,   0,  0,   0, 0, 0,   0, 0, 0),    # F5: Ready
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            sh_r = 16 if fi == 1 else 28
+            draw_shadow(fr, NORM_PX, NORM_PY + 2, sh_r, 5 if fi == 1 else 8)
+            d = ImageDraw.Draw(fr)
+            if fi == 2:
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, 42, 14, GOLD_HI, WHITE_GLOW, 3, fill_rgba=(245, 200, 96, 48))
+                draw_ground_cracks(d, NORM_PX, NORM_PY + 2, 36, OUTLINE, GOLD_HI)
+            elif fi == 3:
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, 56, 18, GOLD_MD, GOLD_HI, 3)
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, 34, 11, WHITE_GLOW, GOLD_HI, 1)
+                draw_ground_cracks(d, NORM_PX, NORM_PY + 2, 44, OUTLINE, GOLD_MD)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 2:
+                for rx, ry in [(26, NORM_PY - 14), (102, NORM_PY - 16), (40, NORM_PY - 26), (88, NORM_PY - 22)]:
+                    draw_stone_boulder(d, rx, ry, 4)
+            out.append(fr)
+        return out
+
+    # 5. 성문 쇄도 (GateCharge): Shield-forward bull charge with GOLDEN COUNTER GLINT (F1)!
+    def p_gate_charge(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-4 * fwd, 0,  2, -16, -2 * fwd, 1, -6,  4 * fwd, -2), # F0: lower shield brace
+            (-6 * fwd, 0,  3, -24, -3 * fwd, 2, -8,  6 * fwd, -3), # F1: COUNTER WINDOW GOLD GLINT!
+            (10 * fwd, -1, 3, -30, -4 * fwd, 2, +6, 10 * fwd, -1), # F2: HIGH-SPEED CHARGE!
+            (14 * fwd,  0, 3, -32, -4 * fwd, 2, +8, 11 * fwd,  0), # F3: FULL CHARGE IMPACT!
+            (6  * fwd,  0, 2, -12, -1 * fwd, 1, +4,  4 * fwd,  1), # F4: heavy skid halt
+            (0,         0, 0,   0,  0,       0,  0,  0,        0), # F5: ready
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 28, 7)
+            d = ImageDraw.Draw(fr)
+            if fi in (2, 3):
+                # Horizontal charge speedlines trailing behind!
+                for ly in (NORM_PY - 46, NORM_PY - 30, NORM_PY - 16, NORM_PY - 4):
+                    x_tail = NORM_PX + bdx - fwd * 54
+                    x_head = NORM_PX + bdx - fwd * 14
+                    d.line([(x_tail, ly), (x_head, ly)], fill=GOLD_HI if ly % 4 == 0 else WHITE_GLOW, width=2)
+                d.ellipse([NORM_PX + bdx - fwd * 30 - 10, NORM_PY - 6, NORM_PX + bdx - fwd * 30 + 10, NORM_PY + 6], fill=DUST_LT)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, core_glow=GOLD_HI if fi == 1 else None, glow_amt=0.22 if fi == 1 else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                # Iconic golden Counter-Window star on chest/shield!
+                draw_star(d, NORM_PX + bdx + fwd * 8, NORM_PY - 36, 13, GOLD_MD, WHITE_GLOW)
+            elif fi == 3:
+                draw_star(d, NORM_PX + bdx + fwd * 28, NORM_PY - 26, 10, GOLD_HI, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    # 6. 방패 공명 (Resonance): Plants greatshield -> pulsing concentric golden resonance rings!
+    def p_resonance(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0, 0,  0, +10, 0, 0, -8,  2 * fwd, -3),
+            (0, 0,  2,  +5, 0, 1, +2,  4 * fwd,  4),  # plant shield into ground
+            (0, 0,  2,  +5, 0, 1, +2,  4 * fwd,  5),  # ring wave 1
+            (0, 0,  1,  +5, 0, 1, +2,  4 * fwd,  5),  # ring wave 2
+            (0, 0,  1,  +4, 0, 0,  0,  2 * fwd,  2),  # ring wave 3
+            (0, 0,  0,   0, 0, 0,  0,  0,        0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX, NORM_PY + 2, 26, 7)
+            if fi in (2, 3, 4):
+                r1 = 22 + (fi - 2) * 14
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, r1, r1 // 3, GOLD_HI, WHITE_GLOW, 3, fill_rgba=(250, 212, 92, 42 if fi == 2 else 22))
+                if fi >= 3:
+                    r2 = r1 - 16
+                    draw_shock_ring(fr, NORM_PX, NORM_PY + 2, r2, r2 // 3, GOLD_MD, GOLD_HI, 2)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, core_glow=GOLD_HI if fi in (2, 3) else None, glow_amt=0.18 if fi in (2, 3) else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi in (2, 3):
+                sx = NORM_PX + fwd * 22
+                draw_star(d, sx, NORM_PY - 30, 9 if fi == 2 else 7, GOLD_HI, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    # 7. 방패 충격파 (ShieldPush): Blue-gold shield charge -> forward bash + CROSS (+) ground shockwave!
+    def p_shield_push(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-2 * fwd, 0, 1, -8,  0, 0, -10, -2 * fwd, -3),
+            (-3 * fwd, 0, 2, -12, 0, 0, -12, -3 * fwd, -4),
+            ( 5 * fwd, 0, 2, -18, 0, 1,  +8,  9 * fwd,  0),  # SHIELD BASH + CROSS WAVE!
+            ( 4 * fwd, 0, 2, -14, 0, 1,  +6,  8 * fwd,  1),
+            ( 1 * fwd, 0, 1,  -6, 0, 0,  +2,  3 * fwd,  0),
+            ( 0,       0, 0,   0, 0, 0,   0,  0,        0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 26, 7)
+            d = ImageDraw.Draw(fr)
+            if fi in (2, 3):
+                # Cross-shaped (+) shockwave matching BossGuardianNormal.cs ShieldPush!
+                arm = 44 if fi == 2 else 54
+                w_c = 6 if fi == 2 else 4
+                cx, cy = NORM_PX + bdx, NORM_PY + 2
+                d.line([(cx - arm, cy), (cx + arm, cy)], fill=BLUE_DEEP, width=w_c + 2)
+                d.line([(cx - arm, cy), (cx + arm, cy)], fill=BLUE_GLOW, width=w_c)
+                d.line([(cx, cy - arm // 3), (cx, cy + arm // 3)], fill=BLUE_DEEP, width=w_c + 2)
+                d.line([(cx, cy - arm // 3), (cx, cy + arm // 3)], fill=BLUE_GLOW, width=w_c)
+                d.line([(cx - arm + 4, cy), (cx + arm - 4, cy)], fill=WHITE_GLOW, width=1)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, core_glow=BLUE_GLOW if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                draw_star(d, NORM_PX + bdx + fwd * 18, NORM_PY - 30, 8, BLUE_GLOW, WHITE_GLOW)
+            elif fi == 2:
+                draw_star(d, NORM_PX + bdx + fwd * 28, NORM_PY - 26, 11, BLUE_GLOW, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    # 8. 돌봉 직선 파쇄 (LineFracture): Lock aim -> mace drives earth -> straight rock fissure & spikes!
+    def p_line_fracture(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-2 * fwd, 0, -1, +50, -2 * fwd, -2, -4, 0, 0),
+            (-4 * fwd, 0, -2, +96, -3 * fwd, -5, -8, 0, -2),
+            ( 4 * fwd, 0,  3, -38,  6 * fwd,  5, +6, 2 * fwd, 2),
+            ( 3 * fwd, 0,  3, -40,  5 * fwd,  5, +4, 1 * fwd, 2),
+            ( 1 * fwd, 0,  1, -14,  2 * fwd,  2, +1, 0, 1),
+            ( 0,       0,  0,   0,  0,        0,  0, 0, 0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 26, 7)
+            d = ImageDraw.Draw(fr)
+            if fi == 1:
+                # Straight locked aim line ahead!
+                d.line([(NORM_PX, NORM_PY + 2), (NORM_PX + fwd * 58, NORM_PY + 2)], fill=CRIMSON_HI, width=3)
+                d.line([(NORM_PX, NORM_PY + 2), (NORM_PX + fwd * 58, NORM_PY + 2)], fill=GOLD_HI, width=1)
+            elif fi in (2, 3):
+                # Jagged straight fracture fissure + erupting stone spikes!
+                x0 = NORM_PX + fwd * 12
+                x1 = NORM_PX + fwd * (44 if fi == 2 else 60)
+                d.line([(x0, NORM_PY + 2), (x1, NORM_PY + 2)], fill=OUTLINE, width=6)
+                d.line([(x0, NORM_PY + 2), (x1, NORM_PY + 2)], fill=GOLD_HI, width=2)
+                for step in (20, 34, 48):
+                    sx = NORM_PX + fwd * step
+                    if (fi == 2 and step <= 34) or fi == 3:
+                        sh = 14 if step == 34 else 10
+                        d.polygon([(sx - 4, NORM_PY + 2), (sx, NORM_PY + 2 - sh), (sx + 4, NORM_PY + 2)], fill=STONE_HI, outline=OUTLINE)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            out.append(fr)
+        return out
+
+    # 9. 수호핵 과부하 & 그로기 (Overload / Groggy): Core stagger cast -> break -> kneel with stun stars!
+    def p_overload_groggy(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (0, 0, -1, +25, 0, -2, -10, -2, -2, False, VIOLET_HI, 0.16), # F0: core open pulse 1
+            (0, 0, -2, +38, 0, -3, -14, -3, -3, False, CRIMSON_HI, 0.24),# F1: overload peak!
+            (-3, 0, 2, -18, 0,  2,  +8,  2,  2, False, WHITE_GLOW, 0.38),# F2: STAGGER BREAK FLASH!
+            (0, 0,  4, -22, 0,  4, +12,  2,  4, True,  None, 0.0),       # F3: KNEEL GROGGY 1
+            (0, 0,  5, -24, 0,  5, +14,  2,  5, True,  None, 0.0),       # F4: KNEEL GROGGY 2
+            (0, 0,  2,  -8, 0,  2,  +4,  0,  2, False, None, 0.0),       # F5: staggered stand up
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
+            fr = Image.new("RGBA", (NORM_PAT_SZ, NORM_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, NORM_PX + bdx, NORM_PY + 2, 28 if kneel else 26, 8)
+            if fi in (0, 1):
+                draw_shock_ring(fr, NORM_PX, NORM_PY + 2, 30 + fi * 8, 10 + fi * 2, VIOLET_HI if fi == 0 else CRIMSON_HI, GOLD_HI, 2)
+            elif fi == 2:
+                draw_shock_ring(fr, NORM_PX, NORM_PY - 20, 32, 32, GOLD_HI, WHITE_GLOW, 3)
+            pose = render_normal_pose(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel=kneel, core_glow=cg, glow_amt=ga)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            d = ImageDraw.Draw(fr)
+            if fi in (0, 1):
+                draw_star(d, NORM_PX, NORM_PY - 36, 7 + fi * 3, VIOLET_HI, WHITE_GLOW)
+            elif fi in (3, 4):
+                # Orbiting pixel stun stars above bowed helmet!
+                ang0 = 0.0 if fi == 3 else 1.1
+                for k in range(3):
+                    a = ang0 + k * 2.09
+                    sx = int(NORM_PX + math.cos(a) * 16)
+                    sy = int(NORM_PY - 58 + math.sin(a) * 4)
+                    draw_star(d, sx, sy, 4, GOLD_HI, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    defs = [
+        ("01_punishment",      "침입자 징벌",       "Punishment",   "단일 대상 붉은 표식 · 돌봉 머리 위 강타 내려찍기", 8.0, p_punishment),
+        ("02_sweep",           "돌봉 휩쓸기",       "Sweep",        "전방 180° 반면 대형 돌봉 횡베기", 8.0, p_sweep),
+        ("03_falling_stone",   "석편 낙하",         "FallingStone", "하늘로 돌봉을 들어 석편 낙석 연속 소환", 7.5, p_falling_stone),
+        ("04_plaza_slam",      "광장 내려찍기",     "PlazaSlam",    "공중 도약 후 중앙 8m 원형 충격파 강타", 8.0, p_plaza_slam),
+        ("05_gate_charge",     "성문 쇄도",         "GateCharge",   "황금 카운터 약점(F1) 후 방패 직선 돌진", 8.5, p_gate_charge),
+        ("06_resonance",       "방패 공명",         "Resonance",    "대방패를 꽂아 노란 집합 원 공명 파동 방사", 7.0, p_resonance),
+        ("07_shield_push",     "방패 충격파",       "ShieldPush",   "대방패 전방 밀치기 · 십자(+) 지면 충격파", 8.0, p_shield_push),
+        ("08_line_fracture",   "돌봉 직선 파쇄",    "LineFracture", "직선 조준 고정 후 24m 일직선 암석 파쇄", 8.0, p_line_fracture),
+        ("09_overload_groggy", "수호핵 과부하/그로기","Overload",   "무력화 시전 -> 파괴 섬광 -> 무릎 꿇기 그로기", 6.5, p_overload_groggy),
+    ]
+    for folder, ko, en, desc, fps, fn in defs:
+        patterns.append({"folder": folder, "ko": ko, "en": en, "desc": desc, "fps": fps, "frames": make_4dir(fn)})
+    return patterns
+
+
+# =============================================================================
+# ALL 5 OFFICIAL STAGE 1 HARD GARGOYLE PATTERNS (160x160, 6F-8F each)
+# =============================================================================
+def gen_hard_patterns(rig_fr: dict, rig_br: dict, norm_fr: dict, norm_br: dict) -> list[dict]:
+    patterns = []
+
+    def make_4dir(fn):
+        fr_fs = fn(rig_fr, norm_fr)
+        br_fs = fn(rig_br, norm_br)
+        return {
+            "front_right": fr_fs,
+            "front_left":  [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in fr_fs],
+            "back_left":   [im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for im in br_fs],
+            "back_right":  br_fs,
+        }
+
+    # 1. 봉쇄 명령 (Lockdown): Stone barrier pillars rise -> crimson lock -> breach line fracture!
+    def h_lockdown(rig, _n):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0, 0, -2, +16, +16, +26, +26, None, 0.0),
+            (0, 0,  4, -18, -18, -20, -20, VIOLET_HI, 0.14), # F1: SLAM -> WALLS RISE!
+            (-3 * fwd, 0, 1, +20, +20, +16, +16, CRIMSON_HI, 0.18), # F2: aim lock beam
+            ( 6 * fwd, 0, 3, -24, -24, -24, -24, CRIMSON_HI, 0.24), # F3: BREACH BEAM!
+            ( 3 * fwd, 0, 2, -10, -10, -10, -10, None, 0.0),
+            ( 0,       0, 0,   0,   0,   0,   0, None, 0.0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, lw, rw, la, ra, gr, ga) in enumerate(specs):
+            fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, HARD_PX + bdx, HARD_PY + 3, 40, 10)
+            d = ImageDraw.Draw(fr)
+            if fi >= 1:
+                # Stone barrier wall pillars erupting at arena perimeter!
+                ph = 18 if fi == 1 else (28 if fi in (2, 3) else 20)
+                for px in (22, 40, 120, 138):
+                    draw_stone_pillar(d, px, HARD_PY + 2, 10, ph, VIOLET_HI if fi < 3 else CRIMSON_HI)
+            if fi == 2:
+                d.line([(HARD_PX, HARD_PY - 20), (HARD_PX + fwd * 74, HARD_PY - 20)], fill=CRIMSON_HI, width=3)
+            elif fi == 3:
+                d.line([(HARD_PX, HARD_PY - 20), (HARD_PX + fwd * 76, HARD_PY - 20)], fill=CRIMSON_DK, width=10)
+                d.line([(HARD_PX, HARD_PY - 20), (HARD_PX + fwd * 76, HARD_PY - 20)], fill=VIOLET_HI, width=5)
+                d.line([(HARD_PX, HARD_PY - 20), (HARD_PX + fwd * 76, HARD_PY - 20)], fill=WHITE_GLOW, width=2)
+            pose = render_hard_pose(rig, bdx, bdy, tdy, lw, rw, la, ra, gr, ga)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            out.append(fr)
+        return out
+
+    # 2. 거대 가고일 변신 · 힘겨루기 (Transformation & Clash, 8F!)
+    def h_transform_clash(rig, nrig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        out = []
+        for fi in range(8):
+            fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
+            d = ImageDraw.Draw(fr)
+            if fi == 0:
+                # Normal statue crouching with violet lightning!
+                draw_shadow(fr, HARD_PX, HARD_PY + 2, 26, 7)
+                n_arr = place_on_pat(tint_glow(nrig["full"], VIOLET_HI, 0.25), 48, 86, HARD_PAT_SZ, HARD_PX, HARD_PY, 0, 2)
+                fr.alpha_composite(Image.fromarray(n_arr, "RGBA"))
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 34, 10, VIOLET_HI, WHITE_GLOW, 2)
+            elif fi == 1:
+                # Leaping skyward in blinding violet cocoon!
+                draw_shadow(fr, HARD_PX, HARD_PY + 2, 16, 5)
+                n_arr = place_on_pat(tint_glow(nrig["full"], VIOLET_HI, 0.55), 48, 86, HARD_PAT_SZ, HARD_PX, HARD_PY, 0, -24)
+                fr.alpha_composite(Image.fromarray(n_arr, "RGBA"))
+                draw_star(ImageDraw.Draw(fr), HARD_PX, HARD_PY - 58, 22, VIOLET_HI, WHITE_GLOW)
+            elif fi == 2:
+                # GARGOYLE AWAKENS MID-AIR — GIANT WINGS BURST WIDE OPEN!
+                draw_shadow(fr, HARD_PX, HARD_PY + 2, 26, 7)
+                pose = render_hard_pose(rig, 0, -18, -2, +26, +26, +22, +22, VIOLET_HI, 0.30)
+                fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+                draw_shock_ring(fr, HARD_PX, HARD_PY - 64, 52, 52, VIOLET_HI, WHITE_GLOW, 3)
+            elif fi == 3:
+                # METEOR LANDING SLAM!
+                draw_shadow(fr, HARD_PX, HARD_PY + 3, 46, 12)
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 66, 20, VIOLET_MD, GOLD_HI, 3, fill_rgba=(160, 72, 224, 48))
+                pose = render_hard_pose(rig, 0, 2, 5, -22, -22, -24, -24, GOLD_HI, 0.14)
+                fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            elif fi == 4:
+                # CLASH COUNTER WINDOW (Golden Counter Star!)
+                draw_shadow(fr, HARD_PX - 4 * fwd, HARD_PY + 3, 42, 11)
+                pose = render_hard_pose(rig, -4 * fwd, 0, 2, +18, +18, +26, +26, GOLD_HI, 0.22)
+                fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+                draw_star(ImageDraw.Draw(fr), HARD_PX + 10 * fwd, HARD_PY - 48, 16, GOLD_MD, WHITE_GLOW)
+            elif fi in (5, 6):
+                # FORWARD CLASH HOLD STRUGGLE + RADIATING PULSE WAVES!
+                dx = (8 if fi == 5 else 11) * fwd
+                draw_shadow(fr, HARD_PX + dx, HARD_PY + 3, 44, 11)
+                draw_shock_ring(fr, HARD_PX + dx + 18 * fwd, HARD_PY - 36, 22 + (fi - 5) * 14, 34 + (fi - 5) * 10, GOLD_HI if fi == 5 else VIOLET_HI, WHITE_GLOW, 3)
+                pose = render_hard_pose(rig, dx, 0, 3, -12, -12, -20, -20, GOLD_HI if fi == 5 else VIOLET_HI, 0.14)
+                fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+                draw_star(ImageDraw.Draw(fr), HARD_PX + dx + 34 * fwd, HARD_PY - 38, 12, GOLD_HI, WHITE_GLOW)
+            else:
+                # F7: Clash success opening stagger!
+                draw_shadow(fr, HARD_PX - 6 * fwd, HARD_PY + 3, 40, 10)
+                pose = render_hard_pose(rig, -6 * fwd, 0, 4, +10, +10, +8, +8)
+                fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            out.append(fr)
+        return out
+
+    # 3. 뒤틀린 집행 (TwistedExecution, 8F): Left Sweep -> Right Sweep -> Center Slam -> Outer Donut!
+    def h_twisted_execution(rig, _n):
+        out = []
+        # 8 frames covering all 4 phases of BossGuardianHard.cs TwistedExecution!
+        specs = [
+            (-5, 0,  1, +26,  -8, +22,  -6), # F0: Left wing-scythe coil
+            ( 6, 0,  2, -30, +10, -24,  +8), # F1: LEFT SWEEP!
+            ( 5, 0,  1,  -8, +26,  -6, +22), # F2: Right wing-scythe coil
+            (-6, 0,  2, +10, -30,  +8, -24), # F3: RIGHT SWEEP!
+            ( 0, -10,-2,+24, +24, +32, +32), # F4: Rise for Center Slam
+            ( 0,  2, 5, -24, -24, -26, -26), # F5: CENTER PLAZA SLAM!
+            ( 0,  0, 2, +28, +28, +16, +16), # F6: Core flares outward
+            ( 0,  0, 3, -14, -14, -12, -12), # F7: OUTER DONUT EXPLOSION!
+        ]
+        for fi, (bdx, bdy, tdy, lw, rw, la, ra) in enumerate(specs):
+            fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, HARD_PX + bdx, HARD_PY + 3, 32 if fi == 4 else 42, 10)
+            if fi == 5:
+                # Inner Circle Slam!
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 46, 15, CRIMSON_HI, WHITE_GLOW, 3, fill_rgba=(240, 72, 92, 60))
+                draw_ground_cracks(ImageDraw.Draw(fr), HARD_PX, HARD_PY + 2, 38, OUTLINE, GOLD_HI)
+            elif fi == 7:
+                # Outer Donut Ring (hollow safe center + blazing outer ring!)
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 74, 24, VIOLET_HI, WHITE_GLOW, 5)
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 58, 18, CRIMSON_HI, GOLD_HI, 3)
+                draw_shock_ring(fr, HARD_PX, HARD_PY + 2, 34, 11, (90, 220, 150, 180), WHITE_GLOW, 1)  # inner safe boundary hint
+            pose = render_hard_pose(rig, bdx, bdy, tdy, lw, rw, la, ra, VIOLET_HI if fi in (1, 3, 7) else (CRIMSON_HI if fi == 5 else None), 0.16 if fi in (1, 3, 5, 7) else 0)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            if fi == 1:
+                draw_slash_arc(fr, HARD_PX - 12, HARD_PY - 40, 62, 26, 95, 265, VIOLET_MD, VIOLET_HI, WHITE_GLOW, 11)
+            elif fi == 3:
+                draw_slash_arc(fr, HARD_PX + 12, HARD_PY - 40, 62, 26, -85, 85, VIOLET_MD, VIOLET_HI, WHITE_GLOW, 11)
+            out.append(fr)
+        return out
+
+    # 4. 공중 도약 · 외곽 연속 돌진 (AerialCharge, 6F): High wing leap -> mid-air lock -> supersonic dive slash!
+    def h_aerial_charge(rig, _n):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0,   0,  4, +24, +24, +14, +14, None, 0.0),      # F0: crouch wing spread
+            (-4 * fwd, -26, -2, +30, +30, +24, +24, VIOLET_HI, 0.18), # F1: HIGH AIRBORNE!
+            (-8 * fwd, -28, -2, +26, +26, +26, +26, CRIMSON_HI, 0.24),# F2: MID-AIR AIM LOCK!
+            (10 * fwd, -10,  2, -32, -32, -22, -22, VIOLET_HI, 0.26), # F3: SUPERSONIC DIVE SLASH!
+            (14 * fwd,   2,  4, -26, -26, -20, -20, GOLD_HI, 0.18),   # F4: IMPACT SKID!
+            ( 0,         0,  0,   0,   0,   0,   0, None, 0.0),       # F5: Ready
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, lw, rw, la, ra, gr, ga) in enumerate(specs):
+            fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
+            sh_r = 18 if fi in (1, 2) else 42
+            draw_shadow(fr, HARD_PX + bdx, HARD_PY + 3, sh_r, 5 if fi in (1, 2) else 10)
+            d = ImageDraw.Draw(fr)
+            if fi == 3:
+                # Diagonal supersonic dive wind-blades!
+                for off in (-24, -8, 8):
+                    d.line([(HARD_PX - fwd * 58, HARD_PY - 96 + off), (HARD_PX + fwd * 40, HARD_PY - 24 + off)], fill=VIOLET_HI, width=3)
+                    d.line([(HARD_PX - fwd * 52, HARD_PY - 92 + off), (HARD_PX + fwd * 36, HARD_PY - 26 + off)], fill=WHITE_GLOW, width=1)
+            elif fi == 4:
+                draw_shock_ring(fr, HARD_PX + bdx, HARD_PY + 2, 54, 16, GOLD_HI, WHITE_GLOW, 3)
+            pose = render_hard_pose(rig, bdx, bdy, tdy, lw, rw, la, ra, gr, ga)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            if fi == 2:
+                draw_star(ImageDraw.Draw(fr), HARD_PX + bdx + fwd * 12, HARD_PY + bdy - 46, 14, CRIMSON_HI, WHITE_GLOW)
+            elif fi == 3:
+                draw_slash_arc(fr, HARD_PX + bdx + fwd * 10, HARD_PY + bdy - 36, 56, 36, -65 if is_f else 115, 70 if is_f else 245, VIOLET_MD, GOLD_HI, WHITE_GLOW, 10)
+            out.append(fr)
+        return out
+
+    # 5. 완전 봉쇄 (FullLockdown, 6F): Full crimson-violet arena seal -> twin breach -> erasure nova!
+    def h_full_lockdown(rig, _n):
+        specs = [
+            (0,  0,  2, +20, +20, +18, +18, VIOLET_HI, 0.16),
+            (0, -6, -2, +30, +30, +26, +26, CRIMSON_HI, 0.24),
+            (0, -4,  0, -28, +22, -18, +18, VIOLET_HI, 0.26),
+            (0, -4,  0, +22, -28, +18, -18, CRIMSON_HI, 0.26),
+            (0,  2,  4, +32, +32, -24, -24, CRIMSON_HI, 0.34), # ERASURE NOVA!
+            (0,  0,  1,   0,   0,   0,   0, None, 0.0),
+        ]
+        out = []
+        for fi, (bdx, bdy, tdy, lw, rw, la, ra, gr, ga) in enumerate(specs):
+            fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
+            draw_shadow(fr, HARD_PX, HARD_PY + 3, 42, 10)
+            d = ImageDraw.Draw(fr)
+            if fi in (1, 2, 3, 4):
+                for px in (16, 34, 126, 144):
+                    draw_stone_pillar(d, px, HARD_PY + 2, 10, 30 if fi < 4 else 18, CRIMSON_HI)
+            if fi == 4:
+                draw_shock_ring(fr, HARD_PX, HARD_PY - 20, 74, 48, CRIMSON_HI, WHITE_GLOW, 4, fill_rgba=(196, 36, 86, 55))
+                draw_shock_ring(fr, HARD_PX, HARD_PY - 20, 52, 32, VIOLET_HI, GOLD_HI, 3)
+            pose = render_hard_pose(rig, bdx, bdy, tdy, lw, rw, la, ra, gr, ga)
+            fr.alpha_composite(Image.fromarray(pose, "RGBA"))
+            if fi == 2:
+                draw_slash_arc(fr, HARD_PX - 10, HARD_PY - 46, 62, 30, 105, 260, CRIMSON_DK, VIOLET_HI, WHITE_GLOW, 10)
+            elif fi == 3:
+                draw_slash_arc(fr, HARD_PX + 10, HARD_PY - 46, 62, 30, -80, 75, CRIMSON_DK, CRIMSON_HI, WHITE_GLOW, 10)
+            elif fi == 4:
+                draw_star(ImageDraw.Draw(fr), HARD_PX, HARD_PY - 48, 20, CRIMSON_HI, WHITE_GLOW)
+            out.append(fr)
+        return out
+
+    defs = [
+        ("01_lockdown",             "봉쇄 명령",              "Lockdown",        "외곽 석벽 봉쇄 -> 직선 조준 -> 파쇄 빔", 7.5, h_lockdown),
+        ("02_transformation_clash", "거대 가고일 변신/힘겨루기","Transformation",  "공중 변신 도약 -> 착지 충격파 -> 탱커 힘겨루기 카운터", 7.5, h_transform_clash),
+        ("03_twisted_execution",    "뒤틀린 집행 (4연격)",     "TwistedExecution","좌 휩쓸기 -> 우 휩쓸기 -> 중심 강타 -> 외곽 도넛 폭발", 7.5, h_twisted_execution),
+        ("04_aerial_charge",        "공중 도약/외곽 돌진",     "AerialCharge",    "쌍날개 공중 도약 -> 조준 고정 -> 대각 급강하 연속 돌진", 8.5, h_aerial_charge),
+        ("05_full_lockdown",        "완전 봉쇄",              "FullLockdown",    "전역 붉은 봉쇄 -> 쌍날개 교차 파쇄 -> 내부 소거 폭발", 7.5, h_full_lockdown),
+    ]
+    for folder, ko, en, desc, fps, fn in defs:
+        patterns.append({"folder": folder, "ko": ko, "en": en, "desc": desc, "fps": fps, "frames": make_4dir(fn)})
+    return patterns
+
+
+def export_pattern_suite(pat_root: Path, patterns: list[dict], canvas_sz: int):
+    if pat_root.exists():
+        shutil.rmtree(pat_root)
+    pat_root.mkdir(parents=True, exist_ok=True)
+    man = []
+    for p in patterns:
+        pdir = pat_root / p["folder"]
+        fdir = pdir / f"Frames-{canvas_sz}px"
+        fdir.mkdir(parents=True, exist_ok=True)
+        frames_4d = p["frames"]
+        n = len(frames_4d["front_right"])
+        for dk, _, _ in sp.DIRS:
+            for fi, im in enumerate(frames_4d[dk]):
+                im.save(fdir / f"{p['folder']}_{dk}_f0{fi}.png")
+        p4.save_4dir_sheet(frames_4d, pdir / f"{p['folder']}_4Dir_Sheet.png")
+        p4.save_gif(frames_4d["front_right"], pdir / f"{p['folder']}_FR_2x.gif", p["fps"], scale=2)
+        man.append({
+            "folder": p["folder"], "ko": p["ko"], "en": p["en"],
+            "desc": p["desc"], "frames": n, "fps": p["fps"], "canvasSize": canvas_sz,
+        })
+    (pat_root / "patterns_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def build_stage1_patterns_contact_sheet(norm_pats: list[dict], hard_pats: list[dict]):
+    """Renders a crystal-clear overview contact sheet showing key impact frames of ALL 14 Stage 1 patterns!"""
+    f_title = p5.load_font(22, bold=True)
+    f_sub   = p5.load_font(12, bold=False)
+    f_lbl   = p5.load_font(13, bold=True)
+    f_sm    = p5.load_font(11, bold=False)
+
+    W, H = 1400, 980
+    img = Image.new("RGBA", (W, H), (18, 22, 28, 255))
+    d = ImageDraw.Draw(img)
+    d.text((22, 14), "STAGE 1 마을 수호 석상 · 공식 인게임 패턴 14종 도트 애니메이션 마스터 시트 (노멀 9종 + 하드 5종)", fill=(246, 214, 128, 255), font=f_title)
+    d.text((22, 44), "Assets/Scripts/BossGuardianNormal.cs & BossGuardianHard.cs 공식 패턴 1:1 매칭 · 4방향(FR/FL/BL/BR) + 6F~8F 완비", fill=(168, 208, 186, 255), font=f_sub)
+
+    # Normal 9 patterns (3 rows x 3 cols, showing Windup F1 + Impact F2 side by side!)
+    d.text((22, 74), "▶ 노멀 9종 (128×128 · 각 패턴 준비 F1 + 타격 F2)", fill=(248, 224, 142, 255), font=f_lbl)
+    for idx, p in enumerate(norm_pats):
+        col, row = idx % 3, idx // 3
+        x0 = 22 + col * 456
+        y0 = 100 + row * 176
+        d.rounded_rectangle([x0, y0, x0 + 444, y0 + 166], radius=9, fill=(28, 34, 42, 255), outline=(76, 92, 112, 255))
+        d.text((x0 + 10, y0 + 7), f"N{idx+1}. {p['ko']} ({p['en']})", fill=(248, 240, 220, 255), font=f_lbl)
+        d.text((x0 + 10, y0 + 25), p["desc"], fill=(168, 184, 202, 255), font=f_sm)
+        fs = p["frames"]["front_right"]
+        for k, fi in enumerate((1, 2, 3)):
+            bx = x0 + 10 + k * 142
+            by = y0 + 44
+            d.rounded_rectangle([bx, by, bx + 136, by + 114], radius=6, fill=(72, 66, 78, 255))
+            sc = fs[min(fi, len(fs) - 1)].resize((112, 112), Image.Resampling.NEAREST)
+            img.alpha_composite(sc, (bx + 12, by + 1))
+
+    # Hard 5 patterns (bottom row of 5 large cards!)
+    hy0 = 640
+    d.text((22, hy0), "▶ 대형 하드 가고일 5종 (160×160 · 핵심 타격 프레임)", fill=(216, 174, 255, 255), font=f_lbl)
+    for idx, p in enumerate(hard_pats):
+        x0 = 22 + idx * 273
+        y0 = hy0 + 26
+        d.rounded_rectangle([x0, y0, x0 + 263, y0 + 298], radius=9, fill=(32, 28, 44, 255), outline=(124, 98, 158, 255))
+        d.text((x0 + 10, y0 + 8), f"H{idx+1}. {p['ko']}", fill=(242, 222, 255, 255), font=f_lbl)
+        d.text((x0 + 10, y0 + 28), p["en"] + f" ({len(p['frames']['front_right'])}F)", fill=(176, 198, 218, 255), font=f_sm)
+        fs = p["frames"]["front_right"]
+        # Top showcase (key impact frame) + bottom mini-pair
+        key_i = 3 if idx in (0, 3) else (5 if idx == 1 else (7 if idx == 2 else 4))
+        d.rounded_rectangle([x0 + 10, y0 + 48, x0 + 253, y0 + 200], radius=6, fill=(64, 54, 78, 255))
+        img.alpha_composite(fs[min(key_i, len(fs) - 1)].resize((152, 152), Image.Resampling.NEAREST), (x0 + 55, y0 + 48))
+        for k, fi in enumerate((1, 2)):
+            bx = x0 + 10 + k * 124
+            by = y0 + 206
+            d.rounded_rectangle([bx, by, bx + 118, by + 84], radius=6, fill=(52, 46, 66, 255))
+            img.alpha_composite(fs[min(fi, len(fs) - 1)].resize((84, 84), Image.Resampling.NEAREST), (bx + 17, by))
+
+    out_p = S1_ROOT / "Preview-Stage1-All14Patterns.png"
+    img.convert("RGB").save(out_p)
+    print("Saved Stage 1 14-Pattern Master Sheet:", out_p)
+
+
+def main():
+    n_fr = Image.open(S1_ROOT / "01_normal/Native-96px/01_normal_front_right.png").convert("RGBA")
+    n_br = Image.open(S1_ROOT / "01_normal/Native-96px/01_normal_back_right.png").convert("RGBA")
+    h_fr = Image.open(S1_ROOT / "02_hard_gargoyle/Native-128px/02_hard_gargoyle_front_right.png").convert("RGBA")
+    h_br = Image.open(S1_ROOT / "02_hard_gargoyle/Native-128px/02_hard_gargoyle_back_right.png").convert("RGBA")
+
+    rig_nfr, rig_nbr = build_normal_rig(n_fr, True), build_normal_rig(n_br, False)
+    rig_hfr, rig_hbr = build_hard_rig(h_fr, True), build_hard_rig(h_br, False)
+
+    print("Building ALL 9 Official Stage 1 Normal Patterns (128x128, 4-Dir)...")
+    norm_pats = gen_normal_patterns(rig_nfr, rig_nbr)
+    export_pattern_suite(S1_ROOT / "01_normal" / "Patterns", norm_pats, NORM_PAT_SZ)
+
+    print("Building ALL 5 Official Stage 1 Hard Gargoyle Patterns (160x160, 4-Dir)...")
+    hard_pats = gen_hard_patterns(rig_hfr, rig_hbr, rig_nfr, rig_nbr)
+    export_pattern_suite(S1_ROOT / "02_hard_gargoyle" / "Patterns", hard_pats, HARD_PAT_SZ)
+
+    build_stage1_patterns_contact_sheet(norm_pats, hard_pats)
+    print("DONE! All 14 Official Stage 1 Village Guardian Pattern Animations exported cleanly!")
+
+
+if __name__ == "__main__":
+    main()
