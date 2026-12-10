@@ -1,6 +1,7 @@
 {
   "project": "ASTELLA",
-  "style": "Sephiria-Tiny Pixel Art (1:1 density parity with Playable12-Sephiria-Tiny 24x24)",
+  "style": "Sephiria Pixel Art — Approved Proposal 04 (Royal Astral-Gilded Sanctuary Statue)",
+  "approvedProposal": "04_royal_astral",
   "stage": 1,
   "bossKo": "마을 수호 석상",
   "bossEn": "Village Guardian Statue",
@@ -11,18 +12,19 @@
   "forms": [
     {
       "bossId": "stage1_guardian_normal",
+      "approvedProposal": "04_royal_astral",
       "stage": 1,
       "form": "normal",
       "ko": "마을 수호 석상 (노멀)",
       "en": "Village Guardian Statue (Normal)",
-      "subtitle": "마을 광장 · 돌봉 & 마을 문장 방패",
+      "subtitle": "시안 4 확정 · 로얄 성광 백자 석상",
       "nativeSize": 96,
       "footPivot": {
         "x": 48,
-        "y": 84,
+        "y": 86,
         "unityPivot": [
           0.5,
-          0.125
+          0.1042
         ]
       },
       "patternCanvasSize": 128,
@@ -40,61 +42,11 @@
         "back_left",
         "back_right"
       ],
-      "paletteColors": 17,
+      "paletteColors": 29,
       "idleFps": 5.0,
       "idleFrames": 4,
       "walkFps": 6.0,
       "walkFrames": 4,
-      "weaponSockets": {
-        "front_right": {
-          "club": {
-            "x": 32,
-            "y": 66,
-            "layer": "front"
-          },
-          "shield": {
-            "x": 69,
-            "y": 64,
-            "layer": "front"
-          }
-        },
-        "front_left": {
-          "club": {
-            "x": 64,
-            "y": 66,
-            "layer": "front"
-          },
-          "shield": {
-            "x": 27,
-            "y": 64,
-            "layer": "front"
-          }
-        },
-        "back_left": {
-          "club": {
-            "x": 64,
-            "y": 66,
-            "layer": "front"
-          },
-          "shield": {
-            "x": 22,
-            "y": 65,
-            "layer": "back"
-          }
-        },
-        "back_right": {
-          "club": {
-            "x": 32,
-            "y": 66,
-            "layer": "front"
-          },
-          "shield": {
-            "x": 74,
-            "y": 65,
-            "layer": "back"
-          }
-        }
-      },
       "patterns": [
         {
           "id": "01_punishment_smash",
@@ -148,18 +100,19 @@
     },
     {
       "bossId": "stage1_guardian_hard",
+      "approvedProposal": "04_royal_astral",
       "stage": 1,
       "form": "hard",
       "ko": "마을 수호 석상 · 하드 (거대 가고일)",
       "en": "Village Guardian Statue (Hard Gargoyle)",
-      "subtitle": "40% HP 변신 · 상체 태엽 코어 & 가고일 석상 날개",
+      "subtitle": "시안 4 확정 · 40% 변신 로얄 성광 가고일",
       "nativeSize": 96,
       "footPivot": {
         "x": 48,
-        "y": 84,
+        "y": 86,
         "unityPivot": [
           0.5,
-          0.125
+          0.1042
         ]
       },
       "patternCanvasSize": 128,
@@ -177,61 +130,11 @@
         "back_left",
         "back_right"
       ],
-      "paletteColors": 20,
+      "paletteColors": 33,
       "idleFps": 5.0,
       "idleFrames": 4,
       "walkFps": 6.0,
       "walkFrames": 4,
-      "weaponSockets": {
-        "front_right": {
-          "wing_left": {
-            "x": 38,
-            "y": 42,
-            "layer": "back"
-          },
-          "wing_right": {
-            "x": 54,
-            "y": 43,
-            "layer": "back"
-          }
-        },
-        "front_left": {
-          "wing_left": {
-            "x": 42,
-            "y": 43,
-            "layer": "back"
-          },
-          "wing_right": {
-            "x": 58,
-            "y": 42,
-            "layer": "back"
-          }
-        },
-        "back_left": {
-          "wing_left": {
-            "x": 40,
-            "y": 42,
-            "layer": "front"
-          },
-          "wing_right": {
-            "x": 56,
-            "y": 43,
-            "layer": "front"
-          }
-        },
-        "back_right": {
-          "wing_left": {
-            "x": 40,
-            "y": 42,
-            "layer": "front"
-          },
-          "wing_right": {
-            "x": 56,
-            "y": 43,
-            "layer": "front"
-          }
-        }
-      },
       "patterns": [
         {
           "id": "01_transform_awaken",
@@ -284,18 +187,12 @@
       ]
     }
   ],
-  "parts": [
-    "Parts/stage1_normal_club_40px.png",
-    "Parts/stage1_normal_shield_front_40px.png",
-    "Parts/stage1_normal_shield_back_40px.png",
-    "Parts/stage1_hard_wing_right_52x56.png",
-    "Parts/stage1_hard_wing_left_52x56.png"
-  ],
   "previews": [
     "Preview-Stage1-All4Dir-Sheet.png",
     "Preview-Stage1-Patterns-Sheet.png",
     "Preview-Stage1-Boss-vs-Party-Diorama.gif",
     "Preview-Stage1-Boss-vs-Party-Diorama.png"
   ],
-  "viewer": "stage1-guardian-boss.html"
+  "viewer": "stage1-guardian-boss.html",
+  "proposalsComparison": "Proposals-5Styles/index.html"
 }

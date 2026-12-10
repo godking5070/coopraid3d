@@ -1,17 +1,18 @@
 {
   "bossId": "stage1_guardian_hard",
+  "approvedProposal": "04_royal_astral",
   "stage": 1,
   "form": "hard",
   "ko": "마을 수호 석상 · 하드 (거대 가고일)",
   "en": "Village Guardian Statue (Hard Gargoyle)",
-  "subtitle": "40% HP 변신 · 상체 태엽 코어 & 가고일 석상 날개",
+  "subtitle": "시안 4 확정 · 40% 변신 로얄 성광 가고일",
   "nativeSize": 96,
   "footPivot": {
     "x": 48,
-    "y": 84,
+    "y": 86,
     "unityPivot": [
       0.5,
-      0.125
+      0.1042
     ]
   },
   "patternCanvasSize": 128,
@@ -29,61 +30,11 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 20,
+  "paletteColors": 33,
   "idleFps": 5.0,
   "idleFrames": 4,
   "walkFps": 6.0,
   "walkFrames": 4,
-  "weaponSockets": {
-    "front_right": {
-      "wing_left": {
-        "x": 38,
-        "y": 42,
-        "layer": "back"
-      },
-      "wing_right": {
-        "x": 54,
-        "y": 43,
-        "layer": "back"
-      }
-    },
-    "front_left": {
-      "wing_left": {
-        "x": 42,
-        "y": 43,
-        "layer": "back"
-      },
-      "wing_right": {
-        "x": 58,
-        "y": 42,
-        "layer": "back"
-      }
-    },
-    "back_left": {
-      "wing_left": {
-        "x": 40,
-        "y": 42,
-        "layer": "front"
-      },
-      "wing_right": {
-        "x": 56,
-        "y": 43,
-        "layer": "front"
-      }
-    },
-    "back_right": {
-      "wing_left": {
-        "x": 40,
-        "y": 42,
-        "layer": "front"
-      },
-      "wing_right": {
-        "x": 56,
-        "y": 43,
-        "layer": "front"
-      }
-    }
-  },
   "patterns": [
     {
       "id": "01_transform_awaken",

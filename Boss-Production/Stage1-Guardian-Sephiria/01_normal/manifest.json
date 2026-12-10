@@ -1,17 +1,18 @@
 {
   "bossId": "stage1_guardian_normal",
+  "approvedProposal": "04_royal_astral",
   "stage": 1,
   "form": "normal",
   "ko": "마을 수호 석상 (노멀)",
   "en": "Village Guardian Statue (Normal)",
-  "subtitle": "마을 광장 · 돌봉 & 마을 문장 방패",
+  "subtitle": "시안 4 확정 · 로얄 성광 백자 석상",
   "nativeSize": 96,
   "footPivot": {
     "x": 48,
-    "y": 84,
+    "y": 86,
     "unityPivot": [
       0.5,
-      0.125
+      0.1042
     ]
   },
   "patternCanvasSize": 128,
@@ -29,61 +30,11 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 17,
+  "paletteColors": 29,
   "idleFps": 5.0,
   "idleFrames": 4,
   "walkFps": 6.0,
   "walkFrames": 4,
-  "weaponSockets": {
-    "front_right": {
-      "club": {
-        "x": 32,
-        "y": 66,
-        "layer": "front"
-      },
-      "shield": {
-        "x": 69,
-        "y": 64,
-        "layer": "front"
-      }
-    },
-    "front_left": {
-      "club": {
-        "x": 64,
-        "y": 66,
-        "layer": "front"
-      },
-      "shield": {
-        "x": 27,
-        "y": 64,
-        "layer": "front"
-      }
-    },
-    "back_left": {
-      "club": {
-        "x": 64,
-        "y": 66,
-        "layer": "front"
-      },
-      "shield": {
-        "x": 22,
-        "y": 65,
-        "layer": "back"
-      }
-    },
-    "back_right": {
-      "club": {
-        "x": 32,
-        "y": 66,
-        "layer": "front"
-      },
-      "shield": {
-        "x": 74,
-        "y": 65,
-        "layer": "back"
-      }
-    }
-  },
   "patterns": [
     {
       "id": "01_punishment_smash",
