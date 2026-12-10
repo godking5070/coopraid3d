@@ -1041,6 +1041,8 @@ function tick(ts) {{
 renderOverview();
 buildScalePills();
 rebuildAnimUI();
+if (location.hash === '#s1pat') {{ document.querySelector('[data-tab="s1pat"]').click(); }}
+else if (location.hash === '#anim') {{ document.querySelector('[data-tab="anim"]').click(); }}
 requestAnimationFrame(tick);
 </script>
 </body>
@@ -1050,6 +1052,9 @@ requestAnimationFrame(tick);
         REPO_ROOT / "보스_리소스_통합갤러리.html",
         REPO_ROOT / "Boss-Production" / "index.html",
         PART1_ROOT / "index.html",
+        S1_ROOT / "보스_리소스_통합갤러리.html",
+        S1_ROOT / "index.html",
+        S1_ROOT / "stage1-guardian-boss.html",
     ]:
         tp.parent.mkdir(parents=True, exist_ok=True)
         tp.write_text(html, encoding="utf-8")

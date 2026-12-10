@@ -641,6 +641,8 @@ function tick(ts) {
 renderOverview();
 buildScalePills();
 rebuildAnimUI();
+if (location.hash === '#s1pat') { document.querySelector('[data-tab="s1pat"]').click(); }
+else if (location.hash === '#anim') { document.querySelector('[data-tab="anim"]').click(); }
 requestAnimationFrame(tick);
 </script>
 </body>
