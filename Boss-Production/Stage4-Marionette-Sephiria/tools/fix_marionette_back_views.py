@@ -229,17 +229,55 @@ def build_marionette_normal_back(br_orig: Image.Image) -> Image.Image:
     torso = arr.copy()
     torso[strip_arms] = (0, 0, 0, 0)
 
-    # Paint clean gothic navy-violet back tailcoat panel covering rear hips seamlessly
+    # Paint FULL ANKLE-LENGTH gothic opera back cloak covering cleanly from waist (y=49) down to ankles (y=77..79)!
+    # Merges seamlessly with the original sweeping left/right cloak edges while leaving only the heels/boots visible below.
     t_im = Image.fromarray(torso, "RGBA")
     td = ImageDraw.Draw(t_im)
-    td.polygon([(42, 50), (52, 50), (54, 61), (51, 67), (48, 63), (44, 67), (40, 61)], fill=NAVY_MD, outline=OUTLINE)
-    td.polygon([(44, 52), (50, 52), (51, 62), (48, 61), (45, 63), (43, 60)], fill=PURP_LT)
-    td.line([(45, 53), (45, 61)], fill=NAVY_DK)
-    td.line([(49, 53), (50, 62)], fill=NAVY_DK)
-    td.line([(41, 61), (44, 65), (48, 62), (51, 65), (53, 61)], fill=GOLD_MD)
-    td.point((47, 58), fill=GOLD_LT)
-    td.rectangle([43, 49, 51, 51], fill=NAVY_DK)
-    td.rectangle([45, 49, 49, 50], fill=GOLD_MD)
+
+    # Full continuous cloak silhouette from waist (x=42..52, y=50) fanning smoothly down to ankles (x=27..64, y=75..79)
+    cloak_poly = [
+        (42, 49), (52, 49),
+        (56, 56), (61, 64), (64, 73), (62, 79),
+        (57, 75), (53, 79), (47, 77), (41, 79),
+        (36, 75), (32, 79), (27, 74), (31, 64), (37, 56),
+    ]
+    td.polygon(cloak_poly, fill=NAVY_MD, outline=OUTLINE)
+
+    # Rich vertical opera-cloak pleats & light/shadow folds (matching top-left lighting!)
+    # Left sunlit fold
+    td.polygon([(41, 51), (45, 51), (41, 76), (36, 73), (38, 60)], fill=PURP_LT)
+    # Center-left deep pleat shadow
+    td.polygon([(45, 51), (48, 51), (47, 76), (42, 76)], fill=NAVY_DK)
+    # Center-right lit fold
+    td.polygon([(48, 51), (51, 51), (53, 76), (48, 75)], fill=PURP_LT)
+    # Right edge deep shadow fold
+    td.polygon([(52, 51), (55, 56), (61, 74), (55, 74), (51, 57)], fill=NAVY_DK)
+    # Outer left hem shading
+    td.polygon([(36, 58), (39, 57), (34, 74), (29, 73)], fill=NAVY_DK)
+
+    # Embroidered golden border & star motifs near the ankle hem (matching FR's star-trimmed coat!)
+    hem_pts = [(29, 73), (32, 77), (36, 73), (41, 77), (47, 75), (53, 77), (57, 73), (61, 77), (63, 72)]
+    for i in range(len(hem_pts) - 1):
+        td.line([hem_pts[i], hem_pts[i + 1]], fill=GOLD_MD)
+    # Inner decorative gold trim stripe 3px above hem
+    inner_pts = [(31, 70), (36, 70), (41, 73), (47, 72), (53, 73), (58, 70), (61, 69)]
+    for i in range(len(inner_pts) - 1):
+        td.line([inner_pts[i], inner_pts[i + 1]], fill=GOLD_DK)
+    # Golden 4-point star embroidery motifs along the cloak tail (matching FR)
+    for sx, sy in ((34, 68), (46, 68), (56, 68)):
+        td.point((sx, sy), fill=GOLD_HI)
+        td.point((sx - 1, sy), fill=GOLD_MD)
+        td.point((sx + 1, sy), fill=GOLD_MD)
+        td.point((sx, sy - 1), fill=GOLD_MD)
+        td.point((sx, sy + 1), fill=GOLD_MD)
+    # Subtle tiny gold hem dots
+    for gx, gy in ((32, 75), (41, 75), (53, 75), (60, 75)):
+        td.point((gx, gy), fill=GOLD_HI)
+
+    # Crisp navy & gold waist belt + back spine plate tail overlap
+    td.rectangle([42, 49, 52, 51], fill=NAVY_DK)
+    td.rectangle([44, 49, 50, 50], fill=GOLD_MD)
+    td.point((47, 49), fill=GOLD_HI)
     torso = np.array(t_im)
     torso = fd.add_crisp_outline(fd.remove_orphan_specks(torso, min_neighbors=2), OUTLINE)
 
@@ -315,18 +353,71 @@ def build_marionette_hard_back(br_orig: Image.Image) -> Image.Image:
     torso = arr.copy()
     torso[strip_arms] = (0, 0, 0, 0)
 
-    # Paint ragged gothic navy-violet back coattail covering lower hips seamlessly
+    # Paint FULL ANKLE-LENGTH RAGGED/TATTERED gothic back cloak matching HARD FR's dark moody torn fabric!
+    # Covers continuously from waist (y=77) down to ankles (y=104..111), with asymmetric jagged tears,
+    # deep navy-violet vertical folds, weathered gold edge trim, and ONLY the ivory boots peeking below!
     t_im = Image.fromarray(torso, "RGBA")
     td = ImageDraw.Draw(t_im)
-    td.polygon([(50, 80), (77, 80), (79, 93), (73, 98), (69, 91), (64, 99), (59, 92), (54, 97), (50, 91)], fill=NAVY_MD, outline=OUTLINE)
-    td.polygon([(53, 82), (74, 82), (75, 91), (72, 94), (69, 89), (64, 95), (60, 89), (55, 93), (53, 89)], fill=PURP_LT)
-    td.line([(59, 83), (59, 91)], fill=NAVY_DK)
-    td.line([(68, 83), (69, 91)], fill=NAVY_DK)
-    td.line([(52, 91), (55, 95), (59, 91), (64, 97), (69, 90), (73, 96), (77, 92)], fill=GOLD_MD)
-    td.point((64, 88), fill=GOLD_LT)
+
+    # Clean tiny leftover brown hip speck on left edge (x=32..40, y=77..84)
+    td.rectangle([32, 77, 42, 85], fill=(0, 0, 0, 0))
+
+    hard_cloak = [
+        (45, 77), (82, 77),
+        (90, 84), (96, 94), (102, 107), (97, 108),
+        (93, 101), (88, 109), (83, 102), (79, 98),   # deep ragged tear on right!
+        (75, 108), (69, 103), (65, 110), (59, 100),  # uneven gothic center rip!
+        (54, 109), (48, 103), (44, 109), (39, 99),   # jagged left-center tear!
+        (34, 108), (28, 104), (34, 91), (39, 83),
+    ]
+    td.polygon(hard_cloak, fill=NAVY_DK, outline=OUTLINE)
+
+    # Moody dark-navy vertical pleats with softer mid-violet & lit-purple highlights (matches HARD FR tone!)
+    td.polygon([(46, 79), (53, 79), (47, 105), (41, 101), (42, 87)], fill=NAVY_MD)
+    td.polygon([(47, 81), (50, 81), (46, 101), (44, 99)], fill=PURP_LT)
+    td.polygon([(56, 79), (64, 79), (64, 104), (56, 103)], fill=NAVY_MD)
+    td.polygon([(58, 81), (61, 81), (62, 101), (59, 101)], fill=PURP_LT)
+    td.polygon([(69, 79), (77, 79), (81, 102), (73, 104)], fill=NAVY_MD)
+    td.polygon([(72, 81), (75, 81), (78, 98), (75, 99)], fill=PURP_LT)
+    td.polygon([(81, 81), (87, 85), (95, 104), (88, 102)], fill=NAVY_MD)
+    td.polygon([(38, 85), (43, 83), (36, 104), (31, 102)], fill=NAVY_MD)
+
+    # Weathered dark-gold trim along the tattered strips (broken naturally at the deep rips!)
+    hem_strips = [
+        [(30, 103), (34, 107), (38, 100)],
+        [(40, 101), (44, 107), (48, 102), (54, 107), (58, 101)],
+        [(61, 101), (65, 108), (69, 102), (75, 106), (78, 99)],
+        [(82, 102), (88, 107), (93, 100), (98, 106)],
+    ]
+    for strip in hem_strips:
+        for i in range(len(strip) - 1):
+            td.line([strip[i], strip[i + 1]], fill=GOLD_DK, width=2)
+            td.line([strip[i], strip[i + 1]], fill=GOLD_MD, width=1)
+
+    # Delicate scattered tiny diamond star specks (asymmetric, weathered — matching HARD FR!)
+    for sx, sy in ((46, 95), (61, 96), (76, 93), (89, 98)):
+        td.point((sx, sy), fill=GOLD_HI)
+        td.point((sx - 1, sy), fill=GOLD_MD)
+        td.point((sx + 1, sy), fill=GOLD_MD)
+        td.point((sx, sy - 1), fill=GOLD_MD)
+        td.point((sx, sy + 1), fill=GOLD_MD)
+    # Subtle tattered inner vertical tear shadows
+    for rx, ry0, ry1 in ((39, 93, 100), (59, 93, 101), (79, 91, 99)):
+        td.line([(rx, ry0), (rx, ry1)], fill=OUTLINE)
+
+    # Torn waist belt band around lower spine
+    td.rectangle([49, 77, 79, 80], fill=NAVY_DK)
+    td.rectangle([52, 78, 76, 79], fill=GOLD_DK)
+    td.point((55, 78), fill=GOLD_MD)
+    td.point((72, 78), fill=GOLD_MD)
+
     torso_patched = np.array(t_im)
+    # Keep original mechanical spine vertebrae (x=56..73, y=52..85) cleanly visible over top of cloak!
     spine_orig = a & fd.poly_mask((H, W), [(56, 52), (73, 52), (73, 85), (56, 85)])
     torso_patched[spine_orig] = arr[spine_orig]
+    # Keep bottom ankle boots/heels (y >= 106) cleanly peeking out under the tattered cloak hem!
+    boots_keep = a & (np.arange(H)[:, None] >= 106) & fd.poly_mask((H, W), [(26, 105), (90, 105), (90, 120), (26, 120)])
+    torso_patched[boots_keep] = arr[boots_keep]
     torso = fd.add_crisp_outline(fd.remove_orphan_specks(torso_patched, min_neighbors=2), OUTLINE)
 
     # BUILD ALL 4 UNBROKEN ANATOMICALLY CONNECTED BACK-3/4 MONSTROUS ARMS!
