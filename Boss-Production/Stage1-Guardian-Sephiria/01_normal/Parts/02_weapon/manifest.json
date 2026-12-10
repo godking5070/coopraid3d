@@ -1,0 +1,88 @@
+{
+  "prefix": "01_normal_weapon",
+  "nativeSize": 96,
+  "animations": {
+    "Idle-4F": {
+      "frames": 4,
+      "fps": 5.0
+    },
+    "Walk-4F": {
+      "frames": 4,
+      "fps": 6.0
+    },
+    "Attack-Slam-6F": {
+      "frames": 6,
+      "fps": 8.0
+    }
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "standalonePivotCrops": {
+    "front_right": {
+      "w": 19,
+      "h": 28,
+      "sourceBBox": [
+        15,
+        55,
+        34,
+        83
+      ],
+      "pivotPx": [
+        13,
+        5
+      ],
+      "unityPivot": [
+        0.6842,
+        0.8214
+      ]
+    },
+    "back_right": {
+      "w": 19,
+      "h": 27,
+      "sourceBBox": [
+        61,
+        56,
+        80,
+        83
+      ],
+      "pivotPx": [
+        5,
+        4
+      ],
+      "unityPivot": [
+        0.2632,
+        0.8519
+      ]
+    }
+  },
+  "layer": "weapon",
+  "itemName": "석조 돌봉 (Stone War Mace)",
+  "sortingOrderByDir": {
+    "front_right": -1,
+    "front_left": -1,
+    "back_left": -1,
+    "back_right": -1
+  },
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "gripPivotPx": {
+    "front_right": [
+      28,
+      60
+    ],
+    "back_right": [
+      66,
+      60
+    ]
+  }
+}

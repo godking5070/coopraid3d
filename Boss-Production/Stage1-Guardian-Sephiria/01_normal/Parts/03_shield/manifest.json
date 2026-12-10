@@ -1,0 +1,88 @@
+{
+  "prefix": "01_normal_shield",
+  "nativeSize": 96,
+  "animations": {
+    "Idle-4F": {
+      "frames": 4,
+      "fps": 5.0
+    },
+    "Walk-4F": {
+      "frames": 4,
+      "fps": 6.0
+    },
+    "Guard-Bash-6F": {
+      "frames": 6,
+      "fps": 8.0
+    }
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "standalonePivotCrops": {
+    "front_right": {
+      "w": 25,
+      "h": 42,
+      "sourceBBox": [
+        56,
+        36,
+        81,
+        78
+      ],
+      "pivotPx": [
+        12,
+        20
+      ],
+      "unityPivot": [
+        0.48,
+        0.5238
+      ]
+    },
+    "back_right": {
+      "w": 23,
+      "h": 42,
+      "sourceBBox": [
+        16,
+        36,
+        39,
+        78
+      ],
+      "pivotPx": [
+        10,
+        20
+      ],
+      "unityPivot": [
+        0.4348,
+        0.5238
+      ]
+    }
+  },
+  "layer": "shield",
+  "itemName": "마을 성문 대방패 (Village Gate Greatshield)",
+  "sortingOrderByDir": {
+    "front_right": 1,
+    "front_left": 1,
+    "back_left": -2,
+    "back_right": -2
+  },
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "shieldPivotPx": {
+    "front_right": [
+      68,
+      56
+    ],
+    "back_right": [
+      26,
+      56
+    ]
+  }
+}

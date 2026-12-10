@@ -327,33 +327,79 @@ def build_all6_mobile_png(all_bosses: list[dict]):
     print("Saved Part 1 All-Stages Mobile PNG:", out_p)
 
 
-def load_flora_dual_payload() -> dict | None:
-    """Pack Stage 2 Flora Gear Hard separated Body & Scissors pixel animations for the live HTML combiner."""
-    parts = REPO_ROOT / "Boss-Production" / "Stage2-FloraGear-Sephiria" / "02_hard" / "Parts"
-    if not (parts / "01_body" / "Idle-4F").exists() or not (parts / "02_scissors" / "Idle-4F").exists():
-        return None
-
-    def load_seq(base_dir: Path, prefix: str, anim_key: str, n: int) -> dict:
-        fdir = base_dir / "Frames-128px"
+def load_modular_parts_payload() -> dict:
+    """Pack Stage 1 Normal (Body+Weapon+Shield), Stage 1 Hard (Body+Wings), and Stage 2 Flora Hard (Body+Scissors)."""
+    def load_seq(base_dir: Path, sz: int, prefix: str, anim_key: str, n: int) -> dict:
+        fdir = base_dir / f"Frames-{sz}px"
         return {
             "fr": [p5.png_b64(Image.open(fdir / f"{prefix}_{anim_key}_front_right_f0{i}.png").convert("RGBA")) for i in range(n)],
             "br": [p5.png_b64(Image.open(fdir / f"{prefix}_{anim_key}_back_right_f0{i}.png").convert("RGBA")) for i in range(n)],
         }
 
-    broot = parts / "01_body"
-    sroot = parts / "02_scissors"
-    return {
-        "body": {
-            "idle":   load_seq(broot / "Idle-4F", "s2_flora_hard_body", "idle", 4),
-            "walk":   load_seq(broot / "Walk-4F", "s2_flora_hard_body", "walk", 4),
-            "attack": load_seq(broot / "Attack-Lunge-6F", "s2_flora_hard_body", "lunge", 6),
-        },
-        "scissors": {
-            "idle":   load_seq(sroot / "Idle-4F", "s2_flora_hard_scissors", "idle", 4),
-            "walk":   load_seq(sroot / "Walk-4F", "s2_flora_hard_scissors", "walk", 4),
-            "attack": load_seq(sroot / "Attack-Snip-6F", "s2_flora_hard_scissors", "snip", 6),
-        },
-    }
+    out = {}
+    # 1) Stage 1 Normal (3 layers: Body + Weapon + Shield)
+    s1n = S1_ROOT / "01_normal" / "Parts"
+    if (s1n / "01_body" / "Idle-4F").exists():
+        out["s1_norm"] = {
+            "title": "Stage 1 마을 수호 석상 (노멀 96×96) · 몸통 / 무기(돌봉) / 방패(대방패)",
+            "meta": "96×96 동일 피벗 (48, 86) · FR(방패 앞) / BR(방패 뒤) 자동 Sorting Order",
+            "size": 96, "fy": 86, "hasThird": True,
+            "layerNames": ["01. 몸통 (Body)", "02. 무기 (돌봉)", "03. 방패 (대방패)"],
+            "body": {
+                "idle":   load_seq(s1n / "01_body" / "Idle-4F", 96, "01_normal_body", "idle", 4),
+                "walk":   load_seq(s1n / "01_body" / "Walk-4F", 96, "01_normal_body", "walk", 4),
+                "attack": load_seq(s1n / "01_body" / "Attack-Brace-6F", 96, "01_normal_body", "brace", 6),
+            },
+            "partA": {
+                "idle":   load_seq(s1n / "02_weapon" / "Idle-4F", 96, "01_normal_weapon", "idle", 4),
+                "walk":   load_seq(s1n / "02_weapon" / "Walk-4F", 96, "01_normal_weapon", "walk", 4),
+                "attack": load_seq(s1n / "02_weapon" / "Attack-Slam-6F", 96, "01_normal_weapon", "slam", 6),
+            },
+            "partB": {
+                "idle":   load_seq(s1n / "03_shield" / "Idle-4F", 96, "01_normal_shield", "idle", 4),
+                "walk":   load_seq(s1n / "03_shield" / "Walk-4F", 96, "01_normal_shield", "walk", 4),
+                "attack": load_seq(s1n / "03_shield" / "Guard-Bash-6F", 96, "01_normal_shield", "bash", 6),
+            },
+        }
+    # 2) Stage 1 Hard (2 layers: Body + Twin Wing-Scythes)
+    s1h = S1_ROOT / "02_hard_gargoyle" / "Parts"
+    if (s1h / "01_body" / "Idle-4F").exists():
+        out["s1_hard"] = {
+            "title": "Stage 1 대형 하드 가고일 (128×128) · 몸통 / 쌍날개 낫",
+            "meta": "128×128 동일 피벗 (64, 118) · 쌍날개 낫 독립 펄럭임/휩쓸기",
+            "size": 128, "fy": 118, "hasThird": False,
+            "layerNames": ["01. 몸통 (Body)", "02. 쌍날개 낫 (Wings)", ""],
+            "body": {
+                "idle":   load_seq(s1h / "01_body" / "Idle-4F", 128, "02_hard_body", "idle", 4),
+                "walk":   load_seq(s1h / "01_body" / "Walk-4F", 128, "02_hard_body", "walk", 4),
+                "attack": load_seq(s1h / "01_body" / "Attack-Lunge-6F", 128, "02_hard_body", "lunge", 6),
+            },
+            "partA": {
+                "idle":   load_seq(s1h / "02_wings_weapon" / "Idle-4F", 128, "02_hard_wings", "idle", 4),
+                "walk":   load_seq(s1h / "02_wings_weapon" / "Walk-4F", 128, "02_hard_wings", "walk", 4),
+                "attack": load_seq(s1h / "02_wings_weapon" / "Attack-Sweep-6F", 128, "02_hard_wings", "sweep", 6),
+            },
+        }
+    # 3) Stage 2 Flora Hard (2 layers: Body + Scissors)
+    s2h = REPO_ROOT / "Boss-Production" / "Stage2-FloraGear-Sephiria" / "02_hard" / "Parts"
+    if (s2h / "01_body" / "Idle-4F").exists():
+        out["s2_flora_hard"] = {
+            "title": "Stage 2 플로라 기어 하드 (128×128) · 몸통(4족) / 거대 가위",
+            "meta": "128×128 동일 피벗 (64, 118) · 몸통 4족 보행 + 가위 독립 절단",
+            "size": 128, "fy": 118, "hasThird": False,
+            "layerNames": ["01. 몸통 (Body)", "02. 거대 가위 (Scissors)", ""],
+            "body": {
+                "idle":   load_seq(s2h / "01_body" / "Idle-4F", 128, "s2_flora_hard_body", "idle", 4),
+                "walk":   load_seq(s2h / "01_body" / "Walk-4F", 128, "s2_flora_hard_body", "walk", 4),
+                "attack": load_seq(s2h / "01_body" / "Attack-Lunge-6F", 128, "s2_flora_hard_body", "lunge", 6),
+            },
+            "partA": {
+                "idle":   load_seq(s2h / "02_scissors" / "Idle-4F", 128, "s2_flora_hard_scissors", "idle", 4),
+                "walk":   load_seq(s2h / "02_scissors" / "Walk-4F", 128, "s2_flora_hard_scissors", "walk", 4),
+                "attack": load_seq(s2h / "02_scissors" / "Attack-Snip-6F", 128, "s2_flora_hard_scissors", "snip", 6),
+            },
+        }
+    return out
 
 
 def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str, list[Image.Image]]]):
@@ -402,7 +448,7 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
         "dirs": [{"key": dk, "ko": dko, "tag": dtag} for dk, dko, dtag in sp.DIRS],
         "heroes": [{"slug": slug, "frames": [p5.png_b64(im) for im in hframes]} for slug, _dk, hframes in heroes[:4]],
         "refs": refs,
-        "floraDual": load_flora_dual_payload(),
+        "modular": load_modular_parts_payload(),
     }
     data_json = json.dumps(payload, ensure_ascii=False)
 
@@ -587,7 +633,7 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
     <div class="tabs">
       <button class="tab-btn active" data-tab="overview">🏆 1부 전체 한눈에 (7종)</button>
       <button class="tab-btn" data-tab="anim">🎬 4방향 &amp; Idle/Walk</button>
-      <button class="tab-btn" data-tab="floradual">✂ 플로라 하드 몸/가위 분리</button>
+      <button class="tab-btn" data-tab="floradual">🧩 부위 분리 애니 (1맵·2맵)</button>
       <button class="tab-btn" data-tab="scale">⚔️ 1:1 플레이어 스케일</button>
       <button class="tab-btn" data-tab="refs">🎨 1~6스테이지 원화</button>
     </div>
@@ -635,55 +681,73 @@ def build_all6_unified_html(all_bosses: list[dict], heroes: list[tuple[str, str,
     </div>
   </section>
 
-  <!-- TAB 2.5: FLORA GEAR HARD BODY vs SCISSORS DUAL-LAYER ANIMATOR -->
+  <!-- TAB 2.5: MODULAR MULTI-LAYER PART ANIMATOR (Stage 1 Normal 3-Layer / Stage 1 Hard 2-Layer / Stage 2 Flora Hard 2-Layer) -->
   <section id="sec-floradual" class="view-sec">
     <div class="panel">
+      <div class="pills" style="margin-bottom:10px;">
+        <button class="tbtn fd-unit active" data-unit="s1_norm">🛡 1맵 노멀 (몸·무기·방패 3레이어)</button>
+        <button class="tbtn fd-unit" data-unit="s1_hard">🔥 1맵 하드 (몸·쌍날개 낫)</button>
+        <button class="tbtn fd-unit" data-unit="s2_flora_hard">✂ 2맵 하드 플로라 (몸·가위)</button>
+      </div>
       <div class="panel-hd">
-        <span class="panel-title">✂ Stage 2 플로라 기어 하드 · 몸통(Body) / 가위(Scissors) 독립 도트 애니 조합기</span>
-        <span class="panel-meta">128×128 동일 피벗 (64, 118) · Unity 2레이어 독립 재생 호환</span>
+        <span class="panel-title" id="fdTitle">Stage 1 마을 수호 석상 (노멀 96×96) · 몸통 / 무기(돌봉) / 방패(대방패)</span>
+        <span class="panel-meta" id="fdMeta">96×96 동일 피벗 (48, 86) · Unity 다중 레이어 독립 재생</span>
       </div>
       <div class="ctrl-row">
         <span class="ctrl-tag">🦴 몸통 애니</span>
-        <button class="tbtn fd-body active" data-bm="idle">호흡 Idle (4F)</button>
-        <button class="tbtn fd-body" data-bm="walk">4족 보행 Walk (4F)</button>
-        <button class="tbtn fd-body" data-bm="attack">돌진 Lunge (6F)</button>
+        <button class="tbtn fd-body active" data-bm="idle">Idle (4F)</button>
+        <button class="tbtn fd-body" data-bm="walk">Walk (4F)</button>
+        <button class="tbtn fd-body" data-bm="attack">Attack (6F)</button>
         <button class="tbtn fd-body" data-bm="stop">정지</button>
       </div>
       <div class="ctrl-row">
-        <span class="ctrl-tag">✂ 가위 애니</span>
-        <button class="tbtn fd-scis" data-sm="idle">위협 찰칵 Idle (4F)</button>
-        <button class="tbtn fd-scis" data-sm="walk">포식 개폐 Walk (4F)</button>
-        <button class="tbtn fd-scis active" data-sm="attack">대절단 Snip (6F)</button>
+        <span class="ctrl-tag" id="fdPartALbl">⚒ 무기 애니</span>
+        <button class="tbtn fd-scis" data-sm="idle">Idle (4F)</button>
+        <button class="tbtn fd-scis" data-sm="walk">Walk (4F)</button>
+        <button class="tbtn fd-scis active" data-sm="attack">Attack (6F)</button>
         <button class="tbtn fd-scis" data-sm="stop">정지</button>
       </div>
+      <div class="ctrl-row" id="fdPartBRow">
+        <span class="ctrl-tag">🛡 방패 애니</span>
+        <button class="tbtn fd-shld active" data-shm="idle">Idle (4F)</button>
+        <button class="tbtn fd-shld" data-shm="walk">Walk (4F)</button>
+        <button class="tbtn fd-shld" data-shm="attack">Guard-Bash (6F)</button>
+        <button class="tbtn fd-shld" data-shm="stop">정지</button>
+      </div>
       <div class="ctrl-row">
-        <span class="ctrl-tag">⚙ 보기/방향</span>
+        <span class="ctrl-tag">⚙ 방향/표시</span>
         <button class="tbtn fd-dir active" data-dd="front_right">정면 우</button>
         <button class="tbtn fd-dir" data-dd="front_left">정면 좌</button>
         <button class="tbtn fd-dir" data-dd="back_left">후면 좌</button>
         <button class="tbtn fd-dir" data-dd="back_right">후면 우</button>
         <div class="sep"></div>
         <button class="tbtn active" id="fdShowBody">몸통 ON</button>
-        <button class="tbtn active" id="fdShowScis">가위 ON</button>
+        <button class="tbtn active" id="fdShowScis">무기 ON</button>
+        <button class="tbtn active" id="fdShowShld">방패 ON</button>
         <button class="tbtn fd-spd" data-spd="0.5">0.5×</button>
         <button class="tbtn fd-spd active" data-spd="1">1×</button>
         <button class="tbtn fd-spd" data-spd="1.5">1.5×</button>
       </div>
-      <div class="dual-grid">
+      <div class="dual-grid" id="fdGrid">
         <div class="dual-card">
-          <div class="dual-lbl">01. 몸통 단독 (Body Layer)</div>
-          <canvas id="fdBodyCv" width="256" height="256"></canvas>
-          <div class="dual-sub" id="fdBodyMeta">호흡 Idle · 4족 본체 · 유리코어/리본</div>
+          <div class="dual-lbl" id="fdCard0Lbl">01. 몸통 (Body)</div>
+          <canvas id="fdBodyCv" width="240" height="240"></canvas>
+          <div class="dual-sub" id="fdBodyMeta">Idle</div>
         </div>
         <div class="dual-card">
-          <div class="dual-lbl">02. 가위 단독 (Scissors Layer)</div>
-          <canvas id="fdScisCv" width="256" height="256"></canvas>
-          <div class="dual-sub" id="fdScisMeta">대절단 Snip · 힌지 (73,90) · 칼날 교차</div>
+          <div class="dual-lbl" id="fdCard1Lbl">02. 무기 (돌봉)</div>
+          <canvas id="fdScisCv" width="240" height="240"></canvas>
+          <div class="dual-sub" id="fdScisMeta">Attack</div>
+        </div>
+        <div class="dual-card" id="fdShldCard">
+          <div class="dual-lbl" id="fdCard2Lbl">03. 방패 (대방패)</div>
+          <canvas id="fdShldCv" width="240" height="240"></canvas>
+          <div class="dual-sub" id="fdShldMeta">Idle</div>
         </div>
         <div class="dual-card comp">
-          <div class="dual-lbl">03. 실시간 합성 (Body + Scissors)</div>
-          <canvas id="fdCompCv" width="256" height="256"></canvas>
-          <div class="dual-sub" id="fdCompMeta">서로 다른 몸통/가위 애니를 실시간 합성</div>
+          <div class="dual-lbl">✨ 실시간 레이어 합성</div>
+          <canvas id="fdCompCv" width="240" height="240"></canvas>
+          <div class="dual-sub" id="fdCompMeta">독립 애니메이션 실시간 합성</div>
         </div>
       </div>
     </div>
@@ -795,7 +859,8 @@ function renderOverview() {{
       <div class="card-foot">
         <span class="cmeta">노멀 ${{b.normal.colors}}색 (96px) · 하드 ${{b.hard.colors}}색 (128px)</span>
         <div class="fbtns">
-          ${{b.slug === 's2_flora' ? '<button class="pbtn" data-gofd="1" style="border-color:#f2c968;color:#f2c968;">✂ 몸/가위 분리</button>' : ''}}
+          ${{b.slug === 's1_guardian' ? '<button class="pbtn" data-gofd="s1_norm" style="border-color:#f2c968;color:#f2c968;">🛡 몸/무기/방패</button>' : ''}}
+          ${{b.slug === 's2_flora' ? '<button class="pbtn" data-gofd="s2_flora_hard" style="border-color:#f2c968;color:#f2c968;">✂ 몸/가위 분리</button>' : ''}}
           <button class="pbtn" data-goanim="${{idx}}">4방향/애니</button>
           <button class="pbtn" data-open="${{idx}}" data-lm="scale">1:1 스케일</button>
         </div>
@@ -810,6 +875,8 @@ function renderOverview() {{
     document.querySelector('[data-tab="anim"]').click();
   }});
   grid.querySelectorAll('[data-gofd]').forEach(el => el.onclick = () => {{
+    const uk = el.dataset.gofd;
+    if (uk && DATA.modular && DATA.modular[uk]) {{ selectModularUnit(uk); }}
     document.querySelector('[data-tab="floradual"]').click();
   }});
 }}
@@ -963,50 +1030,55 @@ const animCv = document.getElementById('animCanvas'), animCtx = animCv.getContex
 const scaleCv = document.getElementById('scaleCanvas'), scaleCtx = scaleCv.getContext('2d');
 let scaleFi = 0, lastScaleTs = 0;
 
-// Tab 2.5: Flora Gear Hard Dual-Layer Independent Animator
-const FD = DATA.floraDual;
-if (FD) {{
-  ['body','scissors'].forEach(layer => {{
-    ['idle','walk','attack'].forEach(m => {{
-      FD[layer][m].fr.forEach(getImg); FD[layer][m].br.forEach(getImg);
-    }});
+// Tab 2.5: Unified Multi-Layer Part Animator (Stage 1 Normal 3-Layer / Stage 1 Hard 2-Layer / Stage 2 Flora Hard 2-Layer)
+const MOD = DATA.modular || {{}};
+Object.values(MOD).forEach(u => {{
+  ['body','partA','partB'].forEach(lk => {{
+    if (!u[lk]) return;
+    ['idle','walk','attack'].forEach(m => {{ u[lk][m].fr.forEach(getImg); u[lk][m].br.forEach(getImg); }});
   }});
-}}
-let fd = {{ bMode: 'idle', sMode: 'attack', dir: 'front_right', showB: true, showS: true, speed: 1, bF: 0, sF: 0, bTs: 0, sTs: 0 }};
+}});
+let fd = {{ unit: 's1_norm', bMode: 'idle', sMode: 'attack', shMode: 'idle', dir: 'front_right', showB: true, showS: true, showSh: true, speed: 1, bF: 0, sF: 0, shF: 0, bTs: 0, sTs: 0, shTs: 0 }};
 const fdFps = {{ idle: 5, walk: 6, attack: 8, stop: 1 }};
-const fdLabels = {{
-  body: {{ idle: '호흡 Idle (4F)', walk: '4족 보행 Walk (4F)', attack: '돌진 Lunge (6F)', stop: '정지' }},
-  scis: {{ idle: '위협 찰칵 Idle (4F)', walk: '포식 개폐 Walk (4F)', attack: '대절단 Snip (6F)', stop: '정지' }},
-}};
-document.querySelectorAll('.fd-body').forEach(b => b.onclick = () => {{
-  fd.bMode = b.dataset.bm; fd.bF = 0;
-  document.querySelectorAll('.fd-body').forEach(x => x.classList.toggle('active', x === b));
-}});
-document.querySelectorAll('.fd-scis').forEach(b => b.onclick = () => {{
-  fd.sMode = b.dataset.sm; fd.sF = 0;
-  document.querySelectorAll('.fd-scis').forEach(x => x.classList.toggle('active', x === b));
-}});
-document.querySelectorAll('.fd-dir').forEach(b => b.onclick = () => {{
-  fd.dir = b.dataset.dd;
-  document.querySelectorAll('.fd-dir').forEach(x => x.classList.toggle('active', x === b));
-}});
-document.querySelectorAll('.fd-spd').forEach(b => b.onclick = () => {{
-  fd.speed = parseFloat(b.dataset.spd);
-  document.querySelectorAll('.fd-spd').forEach(x => x.classList.toggle('active', x === b));
-}});
+
+function selectModularUnit(uk) {{
+  if (!MOD[uk]) return;
+  fd.unit = uk; fd.bF = 0; fd.sF = 0; fd.shF = 0;
+  const u = MOD[uk];
+  document.querySelectorAll('.fd-unit').forEach(x => x.classList.toggle('active', x.dataset.unit === uk));
+  document.getElementById('fdTitle').textContent = u.title;
+  document.getElementById('fdMeta').textContent = u.meta;
+  document.getElementById('fdCard0Lbl').textContent = u.layerNames[0];
+  document.getElementById('fdCard1Lbl').textContent = u.layerNames[1];
+  document.getElementById('fdCard2Lbl').textContent = u.layerNames[2] || '';
+  document.getElementById('fdPartALbl').textContent = uk === 's2_flora_hard' ? '✂ 가위 애니' : (uk === 's1_hard' ? '🪽 날개 애니' : '⚒ 무기 애니');
+  document.getElementById('fdShowScis').textContent = (uk === 's2_flora_hard' ? '가위 ' : (uk === 's1_hard' ? '날개 ' : '무기 ')) + (fd.showS ? 'ON' : 'OFF');
+  document.getElementById('fdPartBRow').style.display = u.hasThird ? 'flex' : 'none';
+  document.getElementById('fdShldCard').style.display = u.hasThird ? 'block' : 'none';
+  document.getElementById('fdShowShld').style.display = u.hasThird ? 'inline-block' : 'none';
+  document.getElementById('fdGrid').style.gridTemplateColumns = window.innerWidth <= 740 ? 'minmax(0, 1fr)' : (u.hasThird ? 'repeat(4, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))');
+}}
+document.querySelectorAll('.fd-unit').forEach(b => b.onclick = () => selectModularUnit(b.dataset.unit));
+document.querySelectorAll('.fd-body').forEach(b => b.onclick = () => {{ fd.bMode = b.dataset.bm; fd.bF = 0; document.querySelectorAll('.fd-body').forEach(x => x.classList.toggle('active', x === b)); }});
+document.querySelectorAll('.fd-scis').forEach(b => b.onclick = () => {{ fd.sMode = b.dataset.sm; fd.sF = 0; document.querySelectorAll('.fd-scis').forEach(x => x.classList.toggle('active', x === b)); }});
+document.querySelectorAll('.fd-shld').forEach(b => b.onclick = () => {{ fd.shMode = b.dataset.shm; fd.shF = 0; document.querySelectorAll('.fd-shld').forEach(x => x.classList.toggle('active', x === b)); }});
+document.querySelectorAll('.fd-dir').forEach(b => b.onclick = () => {{ fd.dir = b.dataset.dd; document.querySelectorAll('.fd-dir').forEach(x => x.classList.toggle('active', x === b)); }});
+document.querySelectorAll('.fd-spd').forEach(b => b.onclick = () => {{ fd.speed = parseFloat(b.dataset.spd); document.querySelectorAll('.fd-spd').forEach(x => x.classList.toggle('active', x === b)); }});
 document.getElementById('fdShowBody').onclick = e => {{ fd.showB = !fd.showB; e.target.textContent = fd.showB ? '몸통 ON' : '몸통 OFF'; e.target.classList.toggle('active', fd.showB); }};
-document.getElementById('fdShowScis').onclick = e => {{ fd.showS = !fd.showS; e.target.textContent = fd.showS ? '가위 ON' : '가위 OFF'; e.target.classList.toggle('active', fd.showS); }};
+document.getElementById('fdShowScis').onclick = e => {{ fd.showS = !fd.showS; const p = fd.unit === 's2_flora_hard' ? '가위 ' : (fd.unit === 's1_hard' ? '날개 ' : '무기 '); e.target.textContent = p + (fd.showS ? 'ON' : 'OFF'); e.target.classList.toggle('active', fd.showS); }};
+document.getElementById('fdShowShld').onclick = e => {{ fd.showSh = !fd.showSh; e.target.textContent = fd.showSh ? '방패 ON' : '방패 OFF'; e.target.classList.toggle('active', fd.showSh); }};
 
 const fdBodyCtx = document.getElementById('fdBodyCv').getContext('2d');
 const fdScisCtx = document.getElementById('fdScisCv').getContext('2d');
+const fdShldCtx = document.getElementById('fdShldCv').getContext('2d');
 const fdCompCtx = document.getElementById('fdCompCv').getContext('2d');
 
-function drawDualCanvas(ctx, ims, mirror, bg) {{
+function drawDualCanvas(ctx, ims, mirror, bg, fyRatio) {{
   const W = ctx.canvas.width, H = ctx.canvas.height;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(20,16,28,0.30)';
-  ctx.beginPath(); ctx.ellipse(W/2, Math.floor(H * (118/128)), 64, 15, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W/2, Math.floor(H * fyRatio), 56, 13, 0, 0, Math.PI*2); ctx.fill();
   ims.forEach(im => {{
     if (!im || !im.complete) return;
     ctx.save();
@@ -1016,26 +1088,57 @@ function drawDualCanvas(ctx, ims, mirror, bg) {{
   }});
 }}
 
+selectModularUnit('s1_norm');
+
 function tick(ts) {{
-  if (ui.tab === 'floradual' && FD) {{
+  if (ui.tab === 'floradual' && MOD[fd.unit]) {{
+    const u = MOD[fd.unit];
     const isBack = fd.dir === 'back_left' || fd.dir === 'back_right';
     const mirror = fd.dir === 'front_left' || fd.dir === 'back_left';
     const side = isBack ? 'br' : 'fr';
-    const bArr = FD.body[fd.bMode === 'stop' ? 'idle' : fd.bMode][side];
-    const sArr = FD.scissors[fd.sMode === 'stop' ? 'idle' : fd.sMode][side];
+    const fyR = u.fy / u.size;
+
+    const bArr = u.body[fd.bMode === 'stop' ? 'idle' : fd.bMode][side];
+    const sArr = u.partA[fd.sMode === 'stop' ? 'idle' : fd.sMode][side];
     if (fd.bMode !== 'stop' && ts - fd.bTs >= 1000 / (fdFps[fd.bMode] * fd.speed)) {{ fd.bTs = ts; fd.bF = (fd.bF + 1) % bArr.length; }}
     if (fd.sMode !== 'stop' && ts - fd.sTs >= 1000 / (fdFps[fd.sMode] * fd.speed)) {{ fd.sTs = ts; fd.sF = (fd.sF + 1) % sArr.length; }}
     const bIm = getImg(bArr[fd.bMode === 'stop' ? 0 : (fd.bF % bArr.length)]);
     const sIm = getImg(sArr[fd.sMode === 'stop' ? 0 : (fd.sF % sArr.length)]);
-    drawDualCanvas(fdBodyCtx, [bIm], mirror, '#5b6764');
-    drawDualCanvas(fdScisCtx, [sIm], mirror, '#62566b');
+    drawDualCanvas(fdBodyCtx, [bIm], mirror, '#5b6764', fyR);
+    drawDualCanvas(fdScisCtx, [sIm], mirror, '#695b50', fyR);
+
+    let shIm = null;
+    if (u.hasThird && u.partB) {{
+      const shArr = u.partB[fd.shMode === 'stop' ? 'idle' : fd.shMode][side];
+      if (fd.shMode !== 'stop' && ts - fd.shTs >= 1000 / (fdFps[fd.shMode] * fd.speed)) {{ fd.shTs = ts; fd.shF = (fd.shF + 1) % shArr.length; }}
+      shIm = getImg(shArr[fd.shMode === 'stop' ? 0 : (fd.shF % shArr.length)]);
+      drawDualCanvas(fdShldCtx, [shIm], mirror, '#4a5a72', fyR);
+      document.getElementById('fdShldMeta').textContent = `방패: ${{fd.shMode}} (F${{fd.shF}})`;
+    }}
+
     const layers = [];
-    if (fd.showB) layers.push(bIm);
-    if (fd.showS) layers.push(sIm);
-    drawDualCanvas(fdCompCtx, layers, mirror, ui.bg);
-    document.getElementById('fdBodyMeta').textContent = `몸통: ${{fdLabels.body[fd.bMode]}} (F${{fd.bF}})`;
-    document.getElementById('fdScisMeta').textContent = `가위: ${{fdLabels.scis[fd.sMode]}} (F${{fd.sF}})`;
-    document.getElementById('fdCompMeta').textContent = `${{fd.showB ? '몸통' : '-'}} + ${{fd.showS ? '가위' : '-'}} · ${{fd.speed}}×`;
+    if (fd.unit === 's1_norm') {{
+      // True per-direction 3-layer sorting order!
+      if (isBack) {{
+        if (fd.showSh && shIm) layers.push(shIm);
+        if (fd.showS) layers.push(sIm);
+        if (fd.showB) layers.push(bIm);
+      }} else {{
+        if (fd.showS) layers.push(sIm);
+        if (fd.showB) layers.push(bIm);
+        if (fd.showSh && shIm) layers.push(shIm);
+      }}
+    }} else if (fd.unit === 's1_hard') {{
+      if (fd.showS) layers.push(sIm);
+      if (fd.showB) layers.push(bIm);
+    }} else {{
+      if (fd.showB) layers.push(bIm);
+      if (fd.showS) layers.push(sIm);
+    }}
+    drawDualCanvas(fdCompCtx, layers, mirror, ui.bg, fyR);
+    document.getElementById('fdBodyMeta').textContent = `몸통: ${{fd.bMode}} (F${{fd.bF}})`;
+    document.getElementById('fdScisMeta').textContent = `${{fd.unit === 's2_flora_hard' ? '가위' : (fd.unit === 's1_hard' ? '날개' : '무기')}}: ${{fd.sMode}} (F${{fd.sF}})`;
+    document.getElementById('fdCompMeta').textContent = `${{fd.speed}}× · 방향 ${{fd.dir}}`;
   }}
   if (ui.tab === 'anim') {{
     const b = DATA.bosses[anim.bossIdx], f = b[anim.form];
