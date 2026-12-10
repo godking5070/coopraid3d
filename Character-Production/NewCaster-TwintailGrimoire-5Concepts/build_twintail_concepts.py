@@ -295,6 +295,18 @@ def render_html(manifest: dict, saved_pngs: list[tuple[dict, Path]]) -> str:
       font-size: 12.5px; color: #cdd9ed;
     }}
     footer {{ margin: 36px 0 42px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); padding-top: 18px; }}
+    @media (max-width: 680px) {{
+      .wrap {{ padding: 0 12px; }}
+      header {{ padding: 18px 0 16px; }}
+      .grid-5 {{ grid-template-columns: 1fr; gap: 14px; }}
+      .lineup-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }}
+      .lb-top {{ padding: 10px 12px; }}
+      .lb-main {{ padding: 12px 10px; }}
+      .lb-main img {{ max-width: 96vw; max-height: 72vh; }}
+      .lb-nav {{ width: 34px; height: 44px; font-size: 18px; }}
+      .lb-prev {{ left: 6px; }}
+      .lb-next {{ right: 6px; }}
+    }}
   </style>
 </head>
 <body>

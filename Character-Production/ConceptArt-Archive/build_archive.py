@@ -1657,6 +1657,37 @@ def render_html(
       justify-content: space-between;
       gap: 12px;
     }}
+
+    /* Mobile responsive adjustments */
+    @media (max-width: 720px) {{
+      .wrap {{ padding: 0 12px; }}
+      .hero-inner {{ padding: 18px 0 16px; gap: 12px; }}
+      .hero-desc {{ font-size: 12px; }}
+      .stat-pill {{ padding: 7px 11px; min-width: 84px; flex: 1 1 0; }}
+      .stat-pill strong {{ font-size: 18px; }}
+      .toolbar-wrap {{ position: static; }}
+      .tabs {{ padding: 10px 0 8px; gap: 6px; }}
+      .tab-btn {{ padding: 6px 10px; font-size: 12px; }}
+      .controls {{ gap: 7px; padding-bottom: 10px; }}
+      .search-box {{ flex: 1 1 100%; }}
+      .select-filter, .theme-btn {{ flex: 1 1 auto; font-size: 12px; padding: 6px 8px; }}
+      .ctrl-group {{ flex: 1 1 auto; justify-content: center; }}
+      .grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }}
+      body[data-size="lg"] .grid {{ grid-template-columns: 1fr !important; }}
+      .card-body {{ padding: 9px 10px 11px; }}
+      .card-title {{ font-size: 13px; }}
+      .card-desc {{ -webkit-line-clamp: 2; font-size: 11.5px; }}
+      .card-foot {{ font-size: 10.5px; }}
+      .lb-top {{ padding: 8px 12px; gap: 8px; }}
+      .lb-title-group h3 {{ font-size: 14px; }}
+      .lb-btn {{ padding: 5px 8px; font-size: 11px; }}
+      .lb-main {{ padding: 12px 10px; }}
+      .lb-img {{ max-width: 96vw; max-height: 70vh; }}
+      .lb-nav {{ width: 34px; height: 44px; font-size: 18px; }}
+      .lb-prev {{ left: 6px; }}
+      .lb-next {{ right: 6px; }}
+      .lb-bottom {{ padding: 8px 12px; font-size: 11.5px; }}
+    }}
   </style>
 </head>
 <body data-stage="checker" data-size="md">
