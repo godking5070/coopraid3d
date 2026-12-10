@@ -12,24 +12,31 @@ namespace Astella.TwoD
     }
 
     /// <summary>
-    /// The existing concept branch's eight-direction idle art, used on an XY playfield.
-    /// The roster owns generated sprites, while Resources owns the loaded texture assets.
+    /// Sephiria-style isometric 4-diagonal pixel sprite loader for characters (44x44 equipped,
+    /// 4 frames x 4 directions at PPU 16) and bosses (96x96 native, 4 frames x 4 directions at PPU 16).
+    /// Direction rows: 0 front_right (SE), 1 front_left (SW), 2 back_left (NW), 3 back_right (NE).
     /// </summary>
     public static class Astella2DRoster
     {
-        private const int FrameWidth = 128;
-        private const int FrameHeight = 144;
-        private const int Columns = 4;
-        private const int Rows = 2;
-        private const float PixelsPerUnit = 96f;
+        public const float PixelPerUnit = 16f;
+        private const int CharCellSize = 44;
+        private const float CharFootPivotY = 9f / CharCellSize;
+        private const int BossCellSize = 96;
+        private const float BossFootPivotY = 10f / BossCellSize;
+        private const int FramesPerRow = 4;
+        private const int DirectionRows = 4;
+        private const float CharIdleFps = 6f;
+        private const float CharWalkFps = 8f;
+        private const float BossIdleFps = 5f;
+        private const float BossWalkFps = 6f;
 
         private static readonly string[] DirectionNames =
         {
-            "s", "se", "e", "ne", "n", "nw", "w", "sw"
+            "front_right", "front_left", "back_left", "back_right"
         };
 
-        private static readonly Dictionary<int, Sprite[]> CachedFrames =
-            new Dictionary<int, Sprite[]>();
+        private static readonly Dictionary<string, Sprite[,]> CachedSheets =
+            new Dictionary<string, Sprite[,]>();
 
         public static readonly IReadOnlyList<PixelCharacter> All = Array.AsReadOnly(new[]
         {
@@ -48,11 +55,12 @@ namespace Astella.TwoD
             new PixelCharacter { Id = "iris", Name = "이리스", Role = PixelRole.Caster }
         });
 
-        /// <summary>
-        /// Returns one directional idle pose. Up is north, down is south, and a zero
-        /// direction uses south. Walking and attack animation are not in these atlases.
-        /// </summary>
-        public static Sprite Frame(int characterIndex, Vector2 direction)
+        /// <summary>Returns the idle frame 0 for UI portraits or static directional queries.</summary>
+        public static Sprite Frame(int characterIndex, Vector2 direction) =>
+            Frame(characterIndex, direction, false, 0f);
+
+        /// <summary>Returns the animated Sephiria 4-diagonal idle or walk frame for a playable character.</summary>
+        public static Sprite Frame(int characterIndex, Vector2 direction, bool moving, float animTime)
         {
             if (characterIndex < 0 || characterIndex >= All.Count)
             {
@@ -60,93 +68,122 @@ namespace Astella.TwoD
                     "Character index must refer to an entry in Astella2DRoster.All.");
             }
 
-            if (float.IsNaN(direction.x) || float.IsInfinity(direction.x) ||
-                float.IsNaN(direction.y) || float.IsInfinity(direction.y))
-            {
-                throw new ArgumentException("Facing direction must contain finite numbers.",
-                    nameof(direction));
-            }
-
-            int directionIndex = 0;
-            if (direction.x != 0f || direction.y != 0f)
-            {
-                float angle = Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg;
-                directionIndex = (Mathf.RoundToInt(angle / 45f) + 8) % 8;
-            }
-
-            if (!CachedFrames.TryGetValue(characterIndex, out Sprite[] frames) ||
-                frames[directionIndex] == null)
-            {
-                // A frame can become a Unity-null object after leaving Play mode with
-                // domain reload disabled. Drop any surviving generated frames first.
-                if (frames != null)
-                {
-                    DestroyFrames(frames);
-                }
-
-                frames = CreateFrames(characterIndex);
-                CachedFrames[characterIndex] = frames;
-            }
-
-            return frames[directionIndex];
+            ValidateDirection(direction);
+            int dirRow = DirectionRow(direction);
+            float fps = moving ? CharWalkFps : CharIdleFps;
+            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % FramesPerRow;
+            string id = All[characterIndex].Id;
+            string mode = moving ? "walk" : "idle";
+            string key = "char:" + id + ":" + mode;
+            string resourcePath = "Astella2D/Sephiria/Characters/" + id + "_" + mode;
+            return GetOrBuild(key, resourcePath, CharCellSize, new Vector2(0.5f, CharFootPivotY))[dirRow, frameCol];
         }
 
-        private static Sprite[] CreateFrames(int characterIndex)
+        /// <summary>Returns the animated Sephiria 4-diagonal idle or walk frame for an encounter boss.</summary>
+        public static Sprite BossFrame(string bossId, Vector2 direction, bool moving, float animTime)
         {
-            string id = All[characterIndex].Id;
-            string resourcePath = "Astella2D/Characters/" + id;
+            if (string.IsNullOrEmpty(bossId))
+            {
+                throw new ArgumentException("Boss id is required.", nameof(bossId));
+            }
+
+            ValidateDirection(direction);
+            int dirRow = DirectionRow(direction);
+            float fps = moving ? BossWalkFps : BossIdleFps;
+            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % FramesPerRow;
+            string mode = moving ? "walk" : "idle";
+            string key = "boss:" + bossId + ":" + mode;
+            string resourcePath = "Astella2D/Sephiria/Bosses/" + bossId + "_" + mode;
+            return GetOrBuild(key, resourcePath, BossCellSize, new Vector2(0.5f, BossFootPivotY))[dirRow, frameCol];
+        }
+
+        /// <summary>
+        /// Maps a 2D facing vector to the four Sephiria isometric diagonal rows:
+        /// 0 front_right (x>=0, y<=0), 1 front_left (x<0, y<=0), 2 back_left (x<0, y>0), 3 back_right (x>=0, y>0).
+        /// </summary>
+        public static int DirectionRow(Vector2 direction)
+        {
+            bool back = direction.y > 0.05f;
+            bool left = direction.x < -0.05f;
+            if (!back && !left) return 0; // front_right
+            if (!back && left) return 1;  // front_left
+            if (back && left) return 2;   // back_left
+            return 3;                     // back_right
+        }
+
+        private static Sprite[,] GetOrBuild(string key, string resourcePath, int cellSize, Vector2 pivot)
+        {
+            if (CachedSheets.TryGetValue(key, out Sprite[,] cached) && cached[0, 0] != null)
+            {
+                return cached;
+            }
+
+            if (cached != null)
+            {
+                DestroySheet(cached);
+            }
+
             Texture2D texture = Resources.Load<Texture2D>(resourcePath);
             if (texture == null)
             {
-                throw new InvalidOperationException("Missing 2D character atlas: " + resourcePath);
+                throw new InvalidOperationException("Missing Sephiria 2D sprite sheet: " + resourcePath);
             }
 
-            if (texture.width != FrameWidth * Columns || texture.height != FrameHeight * Rows)
+            int expected = cellSize * FramesPerRow;
+            if (texture.width != expected || texture.height != expected)
             {
                 throw new InvalidOperationException(
-                    "The 2D character atlas must be 512 x 288 pixels: " + resourcePath);
+                    "Expected " + expected + "x" + expected + " sheet for " + resourcePath +
+                    ", got " + texture.width + "x" + texture.height + ".");
             }
 
-            var frames = new Sprite[DirectionNames.Length];
-            var pivot = new Vector2(0.5f, 16f / FrameHeight);
-            for (int i = 0; i < frames.Length; i++)
+            var grid = new Sprite[DirectionRows, FramesPerRow];
+            for (int row = 0; row < DirectionRows; row++)
             {
-                int x = (i % Columns) * FrameWidth;
-                int y = (Rows - 1 - i / Columns) * FrameHeight;
-                frames[i] = Sprite.Create(texture, new Rect(x, y, FrameWidth, FrameHeight),
-                    pivot, PixelsPerUnit, 0, SpriteMeshType.FullRect);
-                frames[i].name = "Astella2D_" + id + "_" + DirectionNames[i];
+                int rectY = (DirectionRows - 1 - row) * cellSize;
+                for (int col = 0; col < FramesPerRow; col++)
+                {
+                    int rectX = col * cellSize;
+                    var sprite = Sprite.Create(texture, new Rect(rectX, rectY, cellSize, cellSize),
+                        pivot, PixelPerUnit, 0, SpriteMeshType.FullRect);
+                    sprite.name = key + "_" + DirectionNames[row] + "_f" + col;
+                    grid[row, col] = sprite;
+                }
             }
 
-            return frames;
+            CachedSheets[key] = grid;
+            return grid;
+        }
+
+        private static void ValidateDirection(Vector2 direction)
+        {
+            if (float.IsNaN(direction.x) || float.IsInfinity(direction.x) ||
+                float.IsNaN(direction.y) || float.IsInfinity(direction.y))
+            {
+                throw new ArgumentException("Facing direction must contain finite numbers.", nameof(direction));
+            }
         }
 
         public static void Release()
         {
-            foreach (Sprite[] frames in CachedFrames.Values)
+            foreach (Sprite[,] sheet in CachedSheets.Values)
             {
-                DestroyFrames(frames);
+                DestroySheet(sheet);
             }
 
-            CachedFrames.Clear();
+            CachedSheets.Clear();
         }
 
-        private static void DestroyFrames(Sprite[] frames)
+        private static void DestroySheet(Sprite[,] sheet)
         {
-            foreach (Sprite sprite in frames)
+            for (int r = 0; r < sheet.GetLength(0); r++)
             {
-                if (sprite == null)
+                for (int c = 0; c < sheet.GetLength(1); c++)
                 {
-                    continue;
-                }
-
-                if (Application.isPlaying)
-                {
-                    UnityEngine.Object.Destroy(sprite);
-                }
-                else
-                {
-                    UnityEngine.Object.DestroyImmediate(sprite);
+                    Sprite sprite = sheet[r, c];
+                    if (sprite == null) continue;
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(sprite);
+                    else UnityEngine.Object.DestroyImmediate(sprite);
                 }
             }
         }

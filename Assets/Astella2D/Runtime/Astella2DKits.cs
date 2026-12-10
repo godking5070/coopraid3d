@@ -69,10 +69,10 @@ namespace Astella.TwoD
                 Role = PixelRole.Tank, RoleName = "수호", Ranged = false,
                 MaxHp = 1700, AllyDamage = 58, AllyInterval = 1.2f, AllyDistance = 2.3f,
                 Summary = "높은 체력과 방벽으로 파티의 피해를 줄입니다.",
-                Basic = new SkillSpec { Name = "검격", Description = "근접 일격", Cooldown = .6f, Range = 2.8f, Damage = 140 },
-                Primary = new SkillSpec { Name = "수호 강타", Description = "강타 후 3초간 받는 피해 35% 감소", Cooldown = 5f, Range = 3.4f, Damage = 380, Guard = .35f, GuardTime = 3 },
+                Basic = new SkillSpec { Name = "검격", Description = "근접 일격", Cooldown = .6f, Range = 3.5f, Damage = 140 },
+                Primary = new SkillSpec { Name = "수호 강타", Description = "강타 후 3초간 받는 피해 35% 감소", Cooldown = 5f, Range = 3.8f, Damage = 380, Guard = .35f, GuardTime = 3 },
                 Utility = new SkillSpec { Name = "결속의 방벽", Description = "4초간 파티 전원 받는 피해 50% 감소", Cooldown = 14f, Guard = .5f, GuardTime = 4, GuardParty = true },
-                Ultimate = new SkillSpec { Name = "불굴의 맹세", Description = "강력한 일격과 3초간 파티 피해 80% 감소", Range = 4f, Damage = 1900, Guard = .8f, GuardTime = 3, GuardParty = true }
+                Ultimate = new SkillSpec { Name = "불굴의 맹세", Description = "강력한 일격과 3초간 파티 피해 80% 감소", Range = 4.4f, Damage = 1900, Guard = .8f, GuardTime = 3, GuardParty = true }
             },
             new RoleKit
             {
@@ -89,10 +89,10 @@ namespace Astella.TwoD
                 Role = PixelRole.Melee, RoleName = "근접", Ranged = false,
                 MaxHp = 1250, AllyDamage = 78, AllyInterval = 1.1f, AllyDistance = 2.5f,
                 Summary = "가까이 붙어 가장 큰 피해를 줍니다.",
-                Basic = new SkillSpec { Name = "연격", Description = "빠른 근접 연속 공격", Cooldown = .45f, Range = 2.6f, Damage = 150 },
-                Primary = new SkillSpec { Name = "섬광 베기", Description = "강력한 베기", Cooldown = 5f, Range = 3.4f, Damage = 660 },
+                Basic = new SkillSpec { Name = "연격", Description = "빠른 근접 연속 공격", Cooldown = .45f, Range = 3.4f, Damage = 150 },
+                Primary = new SkillSpec { Name = "섬광 베기", Description = "강력한 베기", Cooldown = 5f, Range = 3.8f, Damage = 660 },
                 Utility = new SkillSpec { Name = "전투 집중", Description = "6초간 피해 50% 증가, 체력 15% 회복", Cooldown = 15f, Empower = .5f, EmpowerTime = 6, SelfHeal = .15f },
-                Ultimate = new SkillSpec { Name = "낙성 일섬", Description = "근접 거대 일격", Range = 3.8f, Damage = 2900 }
+                Ultimate = new SkillSpec { Name = "낙성 일섬", Description = "근접 거대 일격", Range = 4.2f, Damage = 2900 }
             },
             new RoleKit
             {
@@ -140,7 +140,7 @@ namespace Astella.TwoD
 
     public sealed class EncounterSpec
     {
-        public string Name = "", Title = "";
+        public string Name = "", Title = "", BossId = "stage1_guardian", ArenaResource = "Astella2D/Sephiria/Arenas/iso_stage1";
         public float BossHp, HazardDamage, CastScale, Interval, EnragedInterval;
         public float TintR = 1, TintG = 1, TintB = 1;
         public BossPattern[] Patterns = Array.Empty<BossPattern>();
@@ -154,20 +154,26 @@ namespace Astella.TwoD
         {
             new EncounterSpec
             {
-                Name = "공명 수호자", Title = "첫 번째 공명", BossHp = 30000, HazardDamage = 260, CastScale = 1f,
+                Name = "마을 수호 석상", Title = "첫 번째 공명 · 성소 광장",
+                BossId = "stage1_guardian", ArenaResource = "Astella2D/Sephiria/Arenas/iso_stage1",
+                BossHp = 30000, HazardDamage = 260, CastScale = 1f,
                 Interval = 3.6f, EnragedInterval = 2.8f,
                 Patterns = new[] { BossPattern.TargetCircle, BossPattern.Donut, BossPattern.TripleLine, BossPattern.Cone, BossPattern.StarFall }
             },
             new EncounterSpec
             {
-                Name = "격앙한 수호자", Title = "두 번째 공명", BossHp = 42000, HazardDamage = 300, CastScale = .94f,
-                Interval = 3.3f, EnragedInterval = 2.6f, TintR = 1f, TintG = .82f, TintB = .9f,
+                Name = "플로라 기어", Title = "두 번째 공명 · 태엽 온실",
+                BossId = "stage2_floragear", ArenaResource = "Astella2D/Sephiria/Arenas/iso_stage2",
+                BossHp = 42000, HazardDamage = 300, CastScale = .94f,
+                Interval = 3.3f, EnragedInterval = 2.6f,
                 Patterns = new[] { BossPattern.TargetCircle, BossPattern.Donut, BossPattern.TripleLine, BossPattern.Cone, BossPattern.StarFall, BossPattern.ChaseCircles, BossPattern.RotatingBeams }
             },
             new EncounterSpec
             {
-                Name = "각성한 수호자", Title = "마지막 공명", BossHp = 56000, HazardDamage = 340, CastScale = .88f,
-                Interval = 3.1f, EnragedInterval = 2.4f, TintR = .82f, TintG = .86f, TintB = 1.05f,
+                Name = "캄파넬라", Title = "마지막 공명 · 종탑 성당",
+                BossId = "stage3_campanella", ArenaResource = "Astella2D/Sephiria/Arenas/iso_stage3",
+                BossHp = 56000, HazardDamage = 340, CastScale = .88f,
+                Interval = 3.1f, EnragedInterval = 2.4f,
                 Patterns = new[] { BossPattern.TargetCircle, BossPattern.Donut, BossPattern.TripleLine, BossPattern.Cone, BossPattern.StarFall, BossPattern.ChaseCircles, BossPattern.RotatingBeams, BossPattern.InOut, BossPattern.Cross }
             }
         };

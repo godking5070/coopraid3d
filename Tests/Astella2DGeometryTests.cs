@@ -103,9 +103,34 @@ internal static class Astella2DGeometryTests
         Check(!Astella2DCombatRules.Cone(0, 0, 0, 0, float.PositiveInfinity, 0, 5, 45), "infinite facing is invalid");
     }
 
+    private static void Isometric()
+    {
+        var inside = Astella2DCombatRules.ClampToIsometricDiamond(3, 1, 8, 4);
+        Near(inside.X, 3, "isometric diamond preserves interior X");
+        Near(inside.Y, 1, "isometric diamond preserves interior Y");
+        var corner = Astella2DCombatRules.ClampToIsometricDiamond(16, 0, 8, 4);
+        Near(corner.X, 8, "isometric diamond clamps east apex");
+        Near(corner.Y, 0, "isometric diamond preserves axial Y");
+        var diag = Astella2DCombatRules.ClampToIsometricDiamond(8, 4, 8, 4);
+        Near(diag.X, 4, "isometric diamond projects diagonal onto 2:1 edge X");
+        Near(diag.Y, 2, "isometric diamond projects diagonal onto 2:1 edge Y");
+        var invalid = Astella2DCombatRules.ClampToIsometricDiamond(float.NaN, 1, 8, 4);
+        Check(invalid.X == 0 && invalid.Y == 0, "invalid isometric coordinate returns origin");
+
+        // 2:1 isometric circle: horizontal reach = R, vertical screen reach = R * 0.5
+        Check(Astella2DCombatRules.IsoCircle(4, 0, 0, 0, 4), "iso circle reaches R horizontally");
+        Check(Astella2DCombatRules.IsoCircle(0, 2, 0, 0, 4), "iso circle reaches R/2 vertically on screen");
+        Check(!Astella2DCombatRules.IsoCircle(0, 2.05f, 0, 0, 4), "iso circle excludes beyond R/2 vertically");
+        Check(!Astella2DCombatRules.IsoDonut(0, 0, 0, 0, 2, 4), "iso donut center is safe");
+        Check(Astella2DCombatRules.IsoDonut(0, 1.5f, 0, 0, 2, 4), "iso donut hits ground radius 3 at screen y=1.5");
+        Check(Astella2DCombatRules.IsoLine(2, 0.5f, 0, 0, 4, 0, 1), "iso line hits at ground distance 1 (screen y=0.5)");
+        Check(!Astella2DCombatRules.IsoLine(2, 0.6f, 0, 0, 4, 0, 1), "iso line excludes beyond ground halfWidth");
+        Check(Astella2DCombatRules.IsoCone(0, 2, 0, 0, 0, 1, 4, 45), "iso cone projects ground direction and distance");
+    }
+
     public static void Main()
     {
-        Ellipse(); CirclesAndDonuts(); Lines(); Cones();
+        Ellipse(); CirclesAndDonuts(); Lines(); Cones(); Isometric();
         Console.WriteLine("PASS: Astella 2D geometry (" + checks + " checks). No Unity play or network verification performed.");
     }
 }

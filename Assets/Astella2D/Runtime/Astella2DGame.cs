@@ -41,16 +41,24 @@ namespace Astella.TwoD
         public float BossMaxHealth => _bossMax;
         public float DamageDealt => _damageDealt;
         public Vector2 PlayerPosition => _player != null ? _player.Body.position : Vector2.zero;
-        public Vector2 BossPosition => new Vector2(0, 1.1f);
+        public Vector2 BossPosition => new Vector2(0f, .45f);
+        public float DistanceToBoss => IsoDistance(PlayerPosition, BossPosition);
         public RoleKit PlayerKit => Astella2DKits.For(Astella2DRoster.All[SelectedCharacter].Role);
         public float CombatRange => PlayerKit.Basic.Range;
         public Astella2DPrismView prismHudPrefab;
+
+        const float IsoYScale = Astella2DCombatRules.IsoYScale;
+        const float IsoHalfWidth = 8.2f;
+        const float IsoHalfHeight = 4.1f;
+        const float IsoOrthoSize = 5.625f; // Exact 6x integer pixel zoom at 1920x1080 (320x180 dot viewport, PPU 16).
+        const float CameraPixelSnap = 1f / (Astella2DRoster.PixelPerUnit * 2f);
+        static readonly Vector2 ArenaPivot = new Vector2(.5f, 172f / 320f);
 
         sealed class Fighter
         {
             public int Character;
             public RoleKit Kit;
-            public float Hp, MaxHp, HitTimer, AttackTimer, HealTimer, Guard, GuardTime;
+            public float Hp, MaxHp, HitTimer, AttackTimer, HealTimer, Guard, GuardTime, AnimTime;
             public Rigidbody2D Body;
             public SpriteRenderer Art;
             public Transform Visual;
@@ -113,8 +121,10 @@ namespace Astella.TwoD
         Camera _camera;
         Material _shapeMaterial;
         Transform _world, _aimMarker;
-        SpriteRenderer _bossArt;
-        Sprite _bossSprite;
+        SpriteRenderer _arenaArt, _bossArt;
+        readonly Dictionary<string, Sprite> _arenaSprites = new Dictionary<string, Sprite>();
+        Vector2 _cameraFocus = new Vector2(0f, .25f), _bossFacing = Vector2.down;
+        float _bossAnimTime;
         Font _font, _titleFont;
         GameObject _menu, _battleHud, _pause, _help;
         Text _selectionText, _kitText, _noticeText, _statusText;
@@ -159,18 +169,50 @@ namespace Astella.TwoD
         {
             var go = new GameObject("2D Orthographic Camera", typeof(Camera)); go.transform.SetParent(transform, false);
             _camera = go.GetComponent<Camera>(); go.tag = "MainCamera";
-            go.transform.position = new Vector3(0, .3f, -20);
-            _camera.orthographic = true; _camera.orthographicSize = 7.15f;
-            _camera.clearFlags = CameraClearFlags.SolidColor; _camera.backgroundColor = new Color(.035f, .04f, .09f);
+            go.transform.position = new Vector3(0f, .25f, -20f);
+            _camera.orthographic = true; _camera.orthographicSize = IsoOrthoSize;
+            _camera.clearFlags = CameraClearFlags.SolidColor; _camera.backgroundColor = StageBackground(0);
             go.AddComponent<AudioListener>();
-            var tex = Resources.Load<Texture2D>("Astella2D/arena-sanctuary");
-            if (tex == null) throw new InvalidOperationException("Astella 2D arena artwork is missing.");
-            var bg = NewSprite(tex, new Vector2(.5f, .5f), 100); _owned.Add(bg);
-            var art = SpriteObject("Sanctuary Floor", _world, bg, -200);
-            art.transform.localScale = Vector3.one * (25.4f / bg.bounds.size.x);
-            var bossTex = Resources.Load<Texture2D>("Astella2D/crystal-warden");
-            if (bossTex == null) throw new InvalidOperationException("Astella 2D boss artwork is missing.");
-            _bossSprite = NewSprite(bossTex, new Vector2(.5f, .12f), 256); _owned.Add(_bossSprite);
+            var firstArena = LoadArenaSprite(Astella2DEncounters.Get(0).ArenaResource);
+            _arenaArt = SpriteObject("Isometric Arena Floor", _world, firstArena, -200);
+            _arenaArt.transform.position = Vector3.zero;
+            _arenaArt.transform.localScale = Vector3.one;
+        }
+
+        Sprite LoadArenaSprite(string resourcePath)
+        {
+            if (_arenaSprites.TryGetValue(resourcePath, out Sprite cached) && cached != null) return cached;
+            var tex = Resources.Load<Texture2D>(resourcePath);
+            if (tex == null) throw new InvalidOperationException("Astella 2D isometric arena artwork is missing: " + resourcePath);
+            var sprite = NewSprite(tex, ArenaPivot, Astella2DRoster.PixelPerUnit);
+            _owned.Add(sprite);
+            _arenaSprites[resourcePath] = sprite;
+            return sprite;
+        }
+
+        static Color StageBackground(int encounter) =>
+            encounter == 1 ? new Color(.15f, .25f, .20f)
+            : encounter >= 2 ? new Color(.14f, .13f, .22f)
+            : new Color(.24f, .37f, .25f);
+
+        static float IsoDistance(Vector2 a, Vector2 b)
+        {
+            var ga = Astella2DCombatRules.ToIsoGround(a.x, a.y, IsoYScale);
+            var gb = Astella2DCombatRules.ToIsoGround(b.x, b.y, IsoYScale);
+            float dx = ga.X - gb.X, dy = ga.Y - gb.Y;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        static Vector2 IsoGroundDirection(Vector2 screenDelta)
+        {
+            Vector2 g = new Vector2(screenDelta.x, screenDelta.y / IsoYScale);
+            return g.sqrMagnitude > .0001f ? g.normalized : Vector2.down;
+        }
+
+        static Vector2 ClampDiamond(Vector2 point, float halfW = IsoHalfWidth, float halfH = IsoHalfHeight)
+        {
+            var clamped = Astella2DCombatRules.ClampToIsometricDiamond(point.x, point.y, halfW, halfH);
+            return new Vector2(clamped.X, clamped.Y);
         }
 
         // ---- Public control surface (input, automation and checks) ----
@@ -185,9 +227,9 @@ namespace Astella.TwoD
         public void DebugTeleport(Vector2 point)
         {
             if (_player == null) return;
-            var p = Astella2DCombatRules.ClampToEllipse(point.x, point.y, 9.1f, 3.65f);
-            _player.Body.position = new Vector2(p.X, p.Y);
-            _player.Body.transform.position = new Vector3(p.X, p.Y, 0);
+            var p = ClampDiamond(point);
+            _player.Body.position = p;
+            _player.Body.transform.position = new Vector3(p.x, p.y, 0);
         }
         public void ChooseBlessing(int index) => ChooseReward(index);
 
@@ -216,24 +258,30 @@ namespace Astella.TwoD
             for (int i = 0; i < 4; i++) _durations[i] = Mathf.Max(.1f, kit.Skill(i).Cooldown);
             _durations[4] = Astella2DKits.DashCooldown * _mods.DashCooldown;
             _bossMax = spec.BossHp; _bossHp = _bossMax;
+            _bossFacing = Vector2.down; _bossAnimTime = 0f;
+            if (_arenaArt != null) _arenaArt.sprite = LoadArenaSprite(spec.ArenaResource);
+            if (_camera != null) _camera.backgroundColor = StageBackground(_encounter);
 
-            _bossArt = SpriteObject(spec.Name, _world, _bossSprite, SortOrder(BossPosition.y));
+            var initialBossSprite = Astella2DRoster.BossFrame(spec.BossId, _bossFacing, false, 0f);
+            _bossArt = SpriteObject(spec.Name, _world, initialBossSprite, SortOrder(BossPosition.y));
             _bossArt.transform.position = BossPosition;
-            _bossScale = 3.7f / _bossSprite.bounds.size.y;
-            _bossArt.transform.localScale = Vector3.one * _bossScale;
+            _bossScale = 1f;
+            _bossArt.transform.localScale = Vector3.one;
             _bossArt.color = BossTint(spec);
-            MakeShadow(_bossArt.transform, 1.35f / _bossScale, .38f / _bossScale);
+            MakeShadow(_bossArt.transform, 1.65f);
             var body = new GameObject("Boss Body", typeof(Rigidbody2D), typeof(CircleCollider2D));
             body.transform.SetParent(_world, false); body.transform.position = BossPosition;
             body.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
-            body.GetComponent<CircleCollider2D>().radius = .95f;
+            body.GetComponent<CircleCollider2D>().radius = .85f;
             _battleObjects.Add(body);
 
-            _player = Spawn(SelectedCharacter, new Vector2(0, -2.2f), true);
-            Vector2[] allySpawns = { new Vector2(-2.8f, -1.5f), new Vector2(2.8f, -1.5f), new Vector2(0, -3.25f) };
+            _player = Spawn(SelectedCharacter, new Vector2(0f, -1.85f), true);
+            Vector2[] allySpawns = { new Vector2(-2.5f, -1.2f), new Vector2(2.5f, -1.2f), new Vector2(0f, -2.65f) };
             foreach (int candidate in PartyFor(SelectedCharacter))
                 Spawn(candidate, allySpawns[_party.Count - 1], false);
             _selectedParty = 0;
+            _cameraFocus = ClampCamera(Vector2.Lerp(BossPosition, _player.Body.position, .52f) + new Vector2(0f, .55f));
+            SnapCameraTo(_cameraFocus);
             _prism.SetSkillNames(kit.Basic.Name, kit.Primary.Name, kit.Utility.Name, kit.Ultimate.Name);
             _menu.SetActive(false); _battleHud.SetActive(true); _outcome.Hide(); _pause.SetActive(false);
             Notice(spec.Title + " · " + spec.Name + " · 붉은 장판이 차오르면 피하세요", 4);
@@ -268,15 +316,15 @@ namespace Astella.TwoD
             body.linearDamping = 20;
             go.GetComponent<CircleCollider2D>().radius = .22f;
             var visual = new GameObject("Pixel Visual").transform; visual.SetParent(go.transform, false);
-            var art = SpriteObject("Eight Direction Sprite", visual, Astella2DRoster.Frame(index, Vector2.down), 30);
-            var fighter = new Fighter { Character = index, Kit = kit, Body = body, Art = art, Visual = visual, Target = point, Hp = hp, MaxHp = hp, AttackTimer = .6f + _party.Count * .2f, HealTimer = 4 + _party.Count };
+            var art = SpriteObject("Isometric Sephiria Sprite", visual, Astella2DRoster.Frame(index, Vector2.down, false, 0f), SortOrder(point.y));
+            var fighter = new Fighter { Character = index, Kit = kit, Body = body, Art = art, Visual = visual, Target = point, Hp = hp, MaxHp = hp, AttackTimer = .6f + _party.Count * .2f, HealTimer = 4 + _party.Count, AnimTime = _party.Count * .17f };
             _party.Add(fighter);
-            MakeShadow(go.transform, .40f, .14f);
-            // Ground ring: bright for the player, a thin role-colored ring for allies.
-            var ring = new Hazard { Shape = Shape.Donut, Radius = player ? .5f : .42f, Inner = player ? .4f : .37f, Name = "Marker" };
+            MakeShadow(go.transform, .55f);
+            // Ground ring projected 2:1 onto the isometric floor.
+            var ring = new Hazard { Shape = Shape.Donut, Radius = player ? .65f : .52f, Inner = player ? .55f : .45f, Name = "Marker" };
             var marker = ShapeView(ring, player ? PlayerRing : RoleColor(kit.Role, .55f), 2, out fighter.Marker);
             _battleMeshes.Add(fighter.Marker);
-            marker.transform.SetParent(go.transform, false); marker.transform.localPosition = Vector3.zero; marker.transform.localScale = new Vector3(1, .42f, 1);
+            marker.transform.SetParent(go.transform, false); marker.transform.localPosition = Vector3.zero; marker.transform.localScale = Vector3.one;
             if (player)
             {
                 var aim = AimTriangle(); _battleMeshes.Add(aim.GetComponent<MeshFilter>().sharedMesh);
@@ -297,6 +345,10 @@ namespace Astella.TwoD
         {
             Running = Finished = Won = _paused = false; _move = Vector2.zero; _offer = null;
             ClearBattle();
+            if (_arenaArt != null) _arenaArt.sprite = LoadArenaSprite(Astella2DEncounters.Get(0).ArenaResource);
+            if (_camera != null) _camera.backgroundColor = StageBackground(0);
+            _cameraFocus = new Vector2(0f, .25f);
+            SnapCameraTo(_cameraFocus);
             _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
             SelectCharacter(SelectedCharacter);
         }
@@ -341,9 +393,32 @@ namespace Astella.TwoD
                 if (Running) UpdateBoss(dt);
                 if (Running) UpdateParty(dt);
             }
-            if (!_paused) { UpdateEffects(dt); _feedback.Tick(dt); }
+            if (!_paused) { UpdateCamera(dt); UpdateEffects(dt); _feedback.Tick(dt); }
             if (_noticeTime > 0) { _noticeTime -= dt; if (_noticeTime <= 0) _notice = ""; }
             RefreshHud();
+        }
+
+        void UpdateCamera(float dt)
+        {
+            if (_camera == null) return;
+            Vector2 desired = Running && _player != null
+                ? ClampCamera(Vector2.Lerp(BossPosition, PlayerPosition, .52f) + new Vector2(0f, .55f))
+                : new Vector2(0f, .25f);
+            float blend = 1f - Mathf.Exp(-Mathf.Max(0f, dt) * 7f);
+            _cameraFocus = Vector2.Lerp(_cameraFocus, desired, blend);
+            SnapCameraTo(_cameraFocus);
+        }
+
+        static Vector2 ClampCamera(Vector2 target) =>
+            new Vector2(Mathf.Clamp(target.x, -3.4f, 3.4f), Mathf.Clamp(target.y, -1.1f, 2.1f));
+
+        void SnapCameraTo(Vector2 focus)
+        {
+            float sx = Mathf.Round(focus.x / CameraPixelSnap) * CameraPixelSnap;
+            float sy = Mathf.Round(focus.y / CameraPixelSnap) * CameraPixelSnap;
+            var home = new Vector3(sx, sy, -20f);
+            if (_feedback != null) _feedback.SetCameraHome(home);
+            else if (_camera != null) _camera.transform.position = home;
         }
 
         void ReadInput()
@@ -386,31 +461,32 @@ namespace Astella.TwoD
             float dt = Time.fixedDeltaTime;
             if (_player.Hp > 0)
             {
-                var movement = _dashTime > 0 ? _dashDirection * Astella2DKits.DashSpeed : _move * Astella2DKits.MoveSpeed;
+                Vector2 raw = _dashTime > 0 ? _dashDirection * Astella2DKits.DashSpeed : _move * Astella2DKits.MoveSpeed;
+                Vector2 movement = new Vector2(raw.x, raw.y * IsoYScale);
                 if (_dashTime > 0) _dashTime = Mathf.Max(0, _dashTime - dt);
-                var point = _player.Body.position + movement * dt;
-                var clamped = Astella2DCombatRules.ClampToEllipse(point.x, point.y, 9.1f, 3.65f);
-                _player.Body.MovePosition(new Vector2(clamped.X, clamped.Y));
-                UpdateVisual(_player, movement.sqrMagnitude > .01f ? movement : _aim, movement.sqrMagnitude > .01f);
+                var clamped = ClampDiamond(_player.Body.position + movement * dt);
+                _player.Body.MovePosition(clamped);
+                UpdateVisual(_player, movement.sqrMagnitude > .01f ? movement : _aim, movement.sqrMagnitude > .01f, dt);
             }
-            else { _player.Body.linearVelocity = Vector2.zero; UpdateVisual(_player, _player.Facing, false); }
+            else { _player.Body.linearVelocity = Vector2.zero; UpdateVisual(_player, _player.Facing, false, dt); }
             for (int i = 1; i < _party.Count; i++)
             {
                 var fighter = _party[i];
                 if (fighter.Hp <= 0) { fighter.Body.linearVelocity = Vector2.zero; continue; }
                 Vector2 direction = fighter.Target - fighter.Body.position;
                 fighter.Body.MovePosition(Vector2.MoveTowards(fighter.Body.position, fighter.Target, dt * 2.8f));
-                UpdateVisual(fighter, direction.sqrMagnitude > .02f ? direction : BossPosition - fighter.Body.position, direction.sqrMagnitude > .02f);
+                UpdateVisual(fighter, direction.sqrMagnitude > .02f ? direction : BossPosition - fighter.Body.position, direction.sqrMagnitude > .02f, dt);
             }
         }
 
-        void UpdateVisual(Fighter fighter, Vector2 direction, bool moving)
+        void UpdateVisual(Fighter fighter, Vector2 direction, bool moving, float dt)
         {
             if (direction.sqrMagnitude > .001f) fighter.Facing = direction.normalized;
-            fighter.Art.sprite = Astella2DRoster.Frame(fighter.Character, fighter.Facing);
-            fighter.Art.sortingOrder = SortOrder(fighter.Body.position.y);
             bool down = fighter.Hp <= 0;
-            fighter.Visual.localPosition = new Vector3(0, down ? -.04f : moving ? Mathf.Abs(Mathf.Sin(Time.time * 14)) * .055f : Mathf.Sin(Time.time * 2.5f) * .008f, 0);
+            if (!down) fighter.AnimTime += dt;
+            fighter.Art.sprite = Astella2DRoster.Frame(fighter.Character, fighter.Facing, moving && !down, fighter.AnimTime);
+            fighter.Art.sortingOrder = SortOrder(fighter.Body.position.y);
+            fighter.Visual.localPosition = new Vector3(0f, down ? -.04f : 0f, 0f);
             fighter.Visual.localRotation = Quaternion.Euler(0, 0, down ? 80 : 0);
             bool isPlayer = fighter == _player;
             fighter.Art.color = down ? new Color(.43f, .41f, .56f, .55f)
@@ -429,12 +505,13 @@ namespace Astella.TwoD
             if (isPlayer && _aimMarker != null)
             {
                 _aimMarker.gameObject.SetActive(!down);
-                _aimMarker.localPosition = new Vector3(_aim.x * .66f, _aim.y * .66f * .45f, 0);
-                _aimMarker.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(_aim.y, _aim.x) * Mathf.Rad2Deg - 90);
+                Vector2 aimGround = IsoGroundDirection(_aim);
+                _aimMarker.localPosition = new Vector3(aimGround.x * .82f, aimGround.y * .82f * IsoYScale, 0);
+                _aimMarker.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(aimGround.y * IsoYScale, aimGround.x) * Mathf.Rad2Deg - 90);
             }
         }
 
-        static int SortOrder(float y) => 200 - Mathf.RoundToInt(y * 20);
+        static int SortOrder(float y) => 2000 - Mathf.RoundToInt(y * 100);
 
         void TickPlayer(float dt)
         {
@@ -460,7 +537,7 @@ namespace Astella.TwoD
             if (!Running || _paused || _player == null || _player.Hp <= 0 || slot < 0 || slot >= 5 || _cooldowns[slot] > 0) return false;
             if (slot == 4)
             {
-                _dashDirection = _move.sqrMagnitude > .01f ? _move.normalized : _aim;
+                _dashDirection = _move.sqrMagnitude > .01f ? _move.normalized : IsoGroundDirection(_aim);
                 if (_dashDirection.sqrMagnitude < .01f) _dashDirection = Vector2.down;
                 _dashTime = Astella2DKits.DashTime; _cooldowns[4] = _durations[4] = Astella2DKits.DashCooldown * _mods.DashCooldown;
                 Flash(PlayerPosition, .45f, new Color(.48f, .80f, 1, .6f));
@@ -469,9 +546,9 @@ namespace Astella.TwoD
             }
             var spec = PlayerKit.Skill(slot);
             if (slot == 3 && _ultimate < Astella2DKits.UltimateCost) { if (!quiet) Notice("공명을 100% 모으면 궁극기를 쓸 수 있습니다", .9f); return false; }
-            if (spec.NeedsRange && Vector2.Distance(PlayerPosition, BossPosition) > spec.Range)
+            if (spec.NeedsRange && IsoDistance(PlayerPosition, BossPosition) > spec.Range)
             {
-                if (!quiet || _noticeTime <= 0) Notice("사거리가 닿지 않습니다 · 수호자에게 더 가까이 이동하세요", .8f);
+                if (!quiet || _noticeTime <= 0) Notice("사거리가 닿지 않습니다 · 보스에게 더 가까이 이동하세요", .8f);
                 return false;
             }
             float cooldown = slot == 3 ? 0 : spec.Cooldown * (slot == 0 ? 1 : _mods.Cooldown);
@@ -532,7 +609,7 @@ namespace Astella.TwoD
             if (spec.Empower > 0) { _empower = spec.Empower; _empowerTime = spec.EmpowerTime; _feedback.Play("guard", .7f); }
             if (spec.Leap > 0)
             {
-                _dashDirection = (PlayerPosition - BossPosition).normalized;
+                _dashDirection = IsoGroundDirection(PlayerPosition - BossPosition);
                 if (_dashDirection.sqrMagnitude < .01f) _dashDirection = Vector2.down;
                 _dashTime = spec.Leap / Astella2DKits.DashSpeed;
                 _feedback.Play("dash");
@@ -611,12 +688,12 @@ namespace Astella.TwoD
             for (int i = 0; i < _party.Count; i++)
             {
                 var fighter = _party[i]; fighter.HitTimer = Mathf.Max(0, fighter.HitTimer - dt);
-                if (i == 0 || fighter.Hp <= 0) { if (fighter.Hp <= 0 && i != 0) UpdateVisual(fighter, fighter.Facing, false); continue; }
+                if (i == 0 || fighter.Hp <= 0) { if (fighter.Hp <= 0 && i != 0) UpdateVisual(fighter, fighter.Facing, false, dt); continue; }
                 var kit = fighter.Kit;
                 float angle = i * 2.1f + _elapsed * .035f;
-                Vector2 target = BossPosition + new Vector2(Mathf.Cos(angle) * kit.AllyDistance, Mathf.Sin(angle) * kit.AllyDistance * .60f);
+                Vector2 target = BossPosition + new Vector2(Mathf.Cos(angle) * kit.AllyDistance, Mathf.Sin(angle) * kit.AllyDistance * IsoYScale);
                 if (InDanger(fighter.Body.position, .9f, .3f)) target = FindSafePoint(fighter.Body.position);
-                var bounded = Astella2DCombatRules.ClampToEllipse(target.x, target.y, 8.7f, 3.4f); target = new Vector2(bounded.X, bounded.Y);
+                target = ClampDiamond(target, IsoHalfWidth - .5f, IsoHalfHeight - .25f);
                 fighter.Target = target;
                 fighter.AttackTimer -= dt; fighter.HealTimer -= dt;
                 if (fighter.AttackTimer <= 0)
@@ -664,18 +741,18 @@ namespace Astella.TwoD
 
         Vector2 FindSafePoint(Vector2 origin)
         {
-            // Search the actual union of imminent telegraphs; radial escape is wrong for donuts and beams.
+            // Search the actual union of imminent telegraphs in 2:1 isometric ground coordinates.
             Vector2 best = origin; float bestDistance = float.PositiveInfinity;
             for (int step = 1; step <= 10; step++)
             {
-                float distance = step * .5f;
+                float distance = step * .55f;
                 for (int angle = 0; angle < 24; angle++)
                 {
-                    Vector2 raw = origin + Rotate(Vector2.right, angle * 15) * distance;
-                    var bounded = Astella2DCombatRules.ClampToEllipse(raw.x, raw.y, 8.7f, 3.4f);
-                    var candidate = new Vector2(bounded.X, bounded.Y);
-                    float cost = (candidate - origin).sqrMagnitude;
-                    if (cost >= bestDistance || (candidate - BossPosition).sqrMagnitude < 1.3f) continue;
+                    Vector2 gDir = Rotate(Vector2.right, angle * 15);
+                    Vector2 raw = origin + new Vector2(gDir.x * distance, gDir.y * distance * IsoYScale);
+                    var candidate = ClampDiamond(raw, IsoHalfWidth - .5f, IsoHalfHeight - .25f);
+                    float cost = IsoDistance(candidate, origin);
+                    if (cost >= bestDistance || IsoDistance(candidate, BossPosition) < 1.65f) continue;
                     if (!InDanger(candidate, 1.4f, .34f)) { best = candidate; bestDistance = cost; }
                 }
                 if (!float.IsPositiveInfinity(bestDistance)) break;
@@ -690,20 +767,20 @@ namespace Astella.TwoD
             var kit = PlayerKit;
             Vector2 position = PlayerPosition;
             float angle = -Mathf.PI / 2 + Mathf.Sin(_elapsed * .2f) * .6f;
-            float distance = Mathf.Min(kit.Basic.Range * .8f, kit.Ranged ? 5f : 2.2f);
-            Vector2 target = BossPosition + new Vector2(Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance * .7f);
+            float distance = Mathf.Min(kit.Basic.Range * .78f, kit.Ranged ? 4.8f : 2.3f);
+            Vector2 target = ClampDiamond(BossPosition + new Vector2(Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance * IsoYScale), IsoHalfWidth - .5f, IsoHalfHeight - .25f);
             bool danger = InDanger(position, 1.1f, .3f);
             if (danger) target = FindSafePoint(position);
             Vector2 delta = target - position;
-            _move = delta.magnitude > .15f ? delta.normalized : Vector2.zero;
+            _move = delta.magnitude > .15f ? IsoGroundDirection(delta) : Vector2.zero;
             _aim = (BossPosition - position).normalized;
             if (danger && InDanger(position, .2f, .25f) && _cooldowns[4] <= 0) TryUseSkill(4, true);
             if (danger) return;
-            float range = Vector2.Distance(position, BossPosition);
+            float range = IsoDistance(position, BossPosition);
             if (range <= kit.Basic.Range) TryUseSkill(0, true);
             if (range <= kit.Primary.Range || !kit.Primary.NeedsRange) TryUseSkill(1, true);
             bool partyHurt = false; foreach (var m in _party) if (m.Hp <= 0 || m.Hp < m.MaxHp * .6f) partyHurt = true;
-            if (kit.Utility.PartyHeal > 0 ? partyHurt : kit.Utility.Leap > 0 ? range < 3 : true) TryUseSkill(2, true);
+            if (kit.Utility.PartyHeal > 0 ? partyHurt : kit.Utility.Leap > 0 ? range < 3.4f : true) TryUseSkill(2, true);
             if (_ultimate >= Astella2DKits.UltimateCost && range <= kit.Ultimate.Range) TryUseSkill(3, true);
         }
 
@@ -716,12 +793,17 @@ namespace Astella.TwoD
             var spec = Astella2DEncounters.Get(_encounter);
             if (_bossArt != null)
             {
+                Vector2 toPlayer = PlayerPosition - BossPosition;
+                if (toPlayer.sqrMagnitude > .01f) _bossFacing = toPlayer.normalized;
+                _bossAnimTime += dt;
+                bool casting = _hazards.Count > 0;
+                _bossArt.sprite = Astella2DRoster.BossFrame(spec.BossId, _bossFacing, casting, _bossAnimTime);
+                _bossArt.sortingOrder = SortOrder(BossPosition.y);
                 Color rest = BossTint(spec);
-                if (_hazards.Count > 0) rest = Color.Lerp(rest, new Color(1, .55f, .85f), .25f + Mathf.PingPong(Time.time * 3, .2f));
+                if (casting) rest = Color.Lerp(rest, new Color(1f, .82f, .88f), .22f + Mathf.PingPong(Time.time * 3, .16f));
                 _bossArt.color = Color.Lerp(_bossArt.color, rest, dt * 10);
                 _bossPunch = Mathf.MoveTowards(_bossPunch, 0, dt * .35f);
-                float breathe = 1 + Mathf.Sin(Time.time * 2) * .012f;
-                _bossArt.transform.localScale = new Vector3(_bossScale * (breathe + _bossPunch), _bossScale * (breathe - _bossPunch * .6f), 1);
+                _bossArt.transform.localScale = new Vector3(_bossScale * (1f + _bossPunch), _bossScale * (1f - _bossPunch * .6f), 1f);
             }
             bool enraged = _bossHp < _bossMax * .5f;
             if (enraged && !_enraged)
@@ -743,27 +825,28 @@ namespace Astella.TwoD
         // Returns extra seconds the pattern occupies beyond its first cast.
         float CastPattern(BossPattern pattern, float cast)
         {
-            Vector2 toPlayer = (PlayerPosition - BossPosition).normalized;
+            Vector2 groundToPlayer = IsoGroundDirection(PlayerPosition - BossPosition);
             switch (pattern)
             {
                 case BossPattern.TargetCircle:
                     AddHazard(Shape.Circle, PlayerPosition, Vector2.up, 1.75f, 0, 0, cast, "낙성 · 표적 원형");
                     return 0;
                 case BossPattern.Donut:
-                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 6.8f, 2.6f, 0, cast + .4f, "공명 파동 · 안쪽으로");
+                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 6.2f, 2.5f, 0, cast + .4f, "공명 파동 · 안쪽으로");
                     return 0;
                 case BossPattern.TripleLine:
-                    for (int i = -1; i <= 1; i++) AddHazard(Shape.Line, BossPosition, Rotate(toPlayer, i * 35), 9.4f, 0, .55f, cast, "분광 절단 · 직선");
+                    for (int i = -1; i <= 1; i++) AddHazard(Shape.Line, BossPosition, Rotate(groundToPlayer, i * 35), 8.6f, 0, .55f, cast, "분광 절단 · 직선");
                     return 0;
                 case BossPattern.Cone:
-                    AddHazard(Shape.Cone, BossPosition, toPlayer, 8, 0, 42, cast, "수정 숨결 · 측면으로");
+                    AddHazard(Shape.Cone, BossPosition, groundToPlayer, 7.2f, 0, 42, cast, "수정 숨결 · 측면으로");
                     return 0;
                 case BossPattern.StarFall:
                     float offset = UnityEngine.Random.Range(0f, Mathf.PI * 2);
                     for (int i = 0; i < 5; i++)
                     {
                         float a = i * Mathf.PI * 2 / 5 + offset;
-                        AddHazard(Shape.Circle, new Vector2(Mathf.Cos(a) * 5.5f, Mathf.Sin(a) * 2.5f), Vector2.up, 1.65f, 0, 0, cast + .2f, "별의 잔향 · 안전지대 찾기");
+                        Vector2 spot = ClampDiamond(new Vector2(Mathf.Cos(a) * 4.8f, Mathf.Sin(a) * 2.4f), IsoHalfWidth - 1.4f, IsoHalfHeight - .7f);
+                        AddHazard(Shape.Circle, spot, Vector2.up, 1.6f, 0, 0, cast + .2f, "별의 잔향 · 안전지대 찾기");
                     }
                     return 0;
                 case BossPattern.ChaseCircles:
@@ -775,17 +858,19 @@ namespace Astella.TwoD
                     return 1.2f;
                 case BossPattern.RotatingBeams:
                     float start = UnityEngine.Random.Range(0, 90f);
-                    for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + i * 90), 10f, 0, .6f, cast, "회전 광선 · 틈으로");
-                    Schedule(.75f, () => { for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + 45 + i * 90), 10f, 0, .6f, cast, "회전 광선 · 틈으로"); });
+                    for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + i * 90), 9.2f, 0, .58f, cast, "회전 광선 · 틈으로");
+                    Schedule(.75f, () => { for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + 45 + i * 90), 9.2f, 0, .58f, cast, "회전 광선 · 틈으로"); });
                     return .9f;
                 case BossPattern.InOut:
-                    AddHazard(Shape.Circle, BossPosition, Vector2.up, 3.4f, 0, 0, cast, "봉쇄 파동 · 밖으로, 그다음 안으로");
-                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 7.5f, 3.4f, 0, cast + 1.2f, "봉쇄 파동 · 안으로");
+                    AddHazard(Shape.Circle, BossPosition, Vector2.up, 3.1f, 0, 0, cast, "봉쇄 파동 · 밖으로, 그다음 안으로");
+                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 6.8f, 3.1f, 0, cast + 1.2f, "봉쇄 파동 · 안으로");
                     return 1.2f;
                 default:
                     Vector2 p = PlayerPosition;
-                    AddHazard(Shape.Line, p - Vector2.right * 12, Vector2.right, 24, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
-                    AddHazard(Shape.Line, p - Vector2.up * 8, Vector2.up, 16, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
+                    Vector2 d1 = new Vector2(1f, 1f).normalized;
+                    Vector2 d2 = new Vector2(1f, -1f).normalized;
+                    AddHazard(Shape.Line, p - new Vector2(d1.x * 10f, d1.y * 10f * IsoYScale), d1, 20f, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
+                    AddHazard(Shape.Line, p - new Vector2(d2.x * 10f, d2.y * 10f * IsoYScale), d2, 20f, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
                     return 0;
             }
         }
@@ -828,12 +913,12 @@ namespace Astella.TwoD
         {
             switch (h.Shape)
             {
-                case Shape.Circle: return Astella2DCombatRules.Circle(p.x, p.y, h.Center.x, h.Center.y, h.Radius, actor);
-                case Shape.Donut: return Astella2DCombatRules.Donut(p.x, p.y, h.Center.x, h.Center.y, h.Inner, h.Radius, actor);
+                case Shape.Circle: return Astella2DCombatRules.IsoCircle(p.x, p.y, h.Center.x, h.Center.y, h.Radius, actor, IsoYScale);
+                case Shape.Donut: return Astella2DCombatRules.IsoDonut(p.x, p.y, h.Center.x, h.Center.y, h.Inner, h.Radius, actor, IsoYScale);
                 case Shape.Line:
-                    var end = h.Center + h.Direction * h.Radius;
-                    return Astella2DCombatRules.Line(p.x, p.y, h.Center.x, h.Center.y, end.x, end.y, h.Width, actor);
-                default: return Astella2DCombatRules.Cone(p.x, p.y, h.Center.x, h.Center.y, h.Direction.x, h.Direction.y, h.Radius, h.Width, actor);
+                    var end = h.Center + new Vector2(h.Direction.x * h.Radius, h.Direction.y * h.Radius * IsoYScale);
+                    return Astella2DCombatRules.IsoLine(p.x, p.y, h.Center.x, h.Center.y, end.x, end.y, h.Width, actor, IsoYScale);
+                default: return Astella2DCombatRules.IsoCone(p.x, p.y, h.Center.x, h.Center.y, h.Direction.x, h.Direction.y, h.Radius, h.Width, actor, IsoYScale);
             }
         }
 
@@ -976,7 +1061,7 @@ namespace Astella.TwoD
             return go;
         }
 
-        GameObject ShapeView(Hazard h, Color color, int order, out Mesh mesh)
+        GameObject ShapeView(Hazard h, Color color, int order, out Mesh mesh, bool isoProject = true)
         {
             var vertices = new List<Vector3>(); var triangles = new List<int>();
             Action<Vector2, float, float, float, float> ring = (center, inner, outer, start, sweep) =>
@@ -999,12 +1084,14 @@ namespace Astella.TwoD
                 float angle = Mathf.Atan2(h.Direction.y, h.Direction.x) * Mathf.Rad2Deg;
                 ring(Vector2.zero, 0, h.Width, angle + 90, 180); ring(end, 0, h.Width, angle - 90, 180);
             }
+            if (isoProject)
+                for (int i = 0; i < vertices.Count; i++) vertices[i] = new Vector3(vertices[i].x, vertices[i].y * IsoYScale, vertices[i].z);
             mesh = new Mesh { name = "2D " + h.Shape }; mesh.SetVertices(vertices); mesh.SetTriangles(triangles, 0); SetMeshColor(mesh, color); mesh.RecalculateBounds();
             return MeshObject("Shape " + h.Name, h.Center, mesh, order);
         }
 
-        // A thin band along the shape's perimeter, so the exact edge of a telegraph is readable.
-        GameObject OutlineView(Hazard h, Color color, int order, float thickness, out Mesh mesh)
+        // A thin band along the shape's perimeter, projected onto the 2:1 isometric floor with uniform screen stroke width.
+        GameObject OutlineView(Hazard h, Color color, int order, float thickness, out Mesh mesh, bool isoProject = true)
         {
             var loops = new List<List<Vector2>>();
             Func<Vector2, float, float, float, int, List<Vector2>> arc = (center, radius, start, sweep, steps) =>
@@ -1036,6 +1123,9 @@ namespace Astella.TwoD
                 points.AddRange(arc(end, h.Width, heading - 90, 180, 12));
                 loops.Add(points);
             }
+            if (isoProject)
+                foreach (var loop in loops)
+                    for (int i = 0; i < loop.Count; i++) loop[i] = new Vector2(loop[i].x, loop[i].y * IsoYScale);
             var vertices = new List<Vector3>(); var triangles = new List<int>();
             foreach (var loop in loops)
             {
@@ -1078,11 +1168,11 @@ namespace Astella.TwoD
             if (hazard.ProgressMesh != null) Destroy(hazard.ProgressMesh);
         }
 
-        void MakeShadow(Transform parent, float radius, float height)
+        void MakeShadow(Transform parent, float radius)
         {
             var h = new Hazard { Shape = Shape.Circle, Radius = radius, Name = "Shadow" };
             var go = ShapeView(h, new Color(.015f, .01f, .04f, .35f), 0, out var mesh); _battleMeshes.Add(mesh);
-            go.transform.SetParent(parent, false); go.transform.localPosition = Vector3.zero; go.transform.localScale = new Vector3(1, height / radius, 1);
+            go.transform.SetParent(parent, false); go.transform.localPosition = Vector3.zero; go.transform.localScale = Vector3.one;
         }
 
         void Flash(Vector2 position, float radius, Color color, float life = .25f)
@@ -1098,14 +1188,14 @@ namespace Astella.TwoD
             Vector2 from = (PlayerPosition - BossPosition).normalized;
             float radius = slot == 0 ? 1.1f : 1.5f;
             var h = new Hazard { Shape = Shape.Cone, Radius = radius, Inner = radius * .8f, Width = slot == 0 ? 50 : 70, Direction = Rotate(from, UnityEngine.Random.Range(-25f, 25f)), Center = BossPosition + Vector2.up * 1.3f, Name = "Slash" };
-            var go = ShapeView(h, slot == 0 ? new Color(.95f, .9f, 1f, .8f) : new Color(1f, .82f, .5f, .9f), 450, out var mesh);
+            var go = ShapeView(h, slot == 0 ? new Color(.95f, .9f, 1f, .8f) : new Color(1f, .82f, .5f, .9f), 2500, out var mesh, false);
             _effects.Add(new Effect { View = go, Mesh = mesh, Life = .16f, Total = .16f, Grow = .25f, From = go.transform.position, To = go.transform.position });
         }
 
         void Projectile(Vector2 from, Vector2 to, Color color, float life)
         {
             var h = new Hazard { Shape = Shape.Circle, Radius = .11f, Center = from, Name = "Bolt" };
-            var go = ShapeView(h, color, 440, out var mesh);
+            var go = ShapeView(h, color, 2450, out var mesh, false);
             _effects.Add(new Effect { View = go, Mesh = mesh, Life = life, Total = life, From = from, To = to, Flying = true });
         }
 
@@ -1157,7 +1247,7 @@ namespace Astella.TwoD
             _menu = Panel(ui, "Character Selection", new Vector2(1920, 1080), new Vector2(.5f, .5f), Vector2.zero, new Color(.025f, .03f, .075f, .79f)).gameObject;
             var topLeft = new Vector2(0, 1);
             Label(_menu.transform, "ASTELLA", new Vector2(900, 100), topLeft, new Vector2(125, -65), 73, true);
-            Label(_menu.transform, "2D 공명 원정", new Vector2(600, 60), topLeft, new Vector2(130, -166), 30, true);
+            Label(_menu.transform, "2D 아이소메트릭 공명 원정", new Vector2(600, 60), topLeft, new Vector2(130, -166), 30, true);
             Label(_menu.transform, "함께할 캐릭터를 선택하세요", new Vector2(700, 50), topLeft, new Vector2(133, -236), 24);
             for (int i = 0; i < Astella2DRoster.All.Count; i++)
             {

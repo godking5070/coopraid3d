@@ -13,6 +13,55 @@ namespace Astella.TwoD
     public static class Astella2DCombatRules
     {
         private const double Roundoff = 1e-12;
+        public const float IsoYScale = 0.5f;
+
+        // Radial projection into an origin-centered 2:1 isometric diamond (|x|/halfW + |y|/halfH <= 1).
+        public static ArenaPoint ClampToIsometricDiamond(float x, float y, float halfWidth, float halfHeight)
+        {
+            if (!Finite(x) || !Finite(y) || !Positive(halfWidth) || !Positive(halfHeight))
+                return new ArenaPoint(0, 0);
+            double norm = Math.Abs((double)x) / halfWidth + Math.Abs((double)y) / halfHeight;
+            return norm <= 1 ? new ArenaPoint(x, y) : new ArenaPoint((float)(x / norm), (float)(y / norm));
+        }
+
+        public static ArenaPoint ToIsoGround(float screenX, float screenY, float yScale = IsoYScale)
+        {
+            if (!Finite(screenX) || !Finite(screenY) || !Positive(yScale))
+                return new ArenaPoint(0, 0);
+            return new ArenaPoint(screenX, screenY / yScale);
+        }
+
+        public static ArenaPoint FromIsoGround(float groundX, float groundY, float yScale = IsoYScale)
+        {
+            if (!Finite(groundX) || !Finite(groundY) || !Positive(yScale))
+                return new ArenaPoint(0, 0);
+            return new ArenaPoint(groundX, groundY * yScale);
+        }
+
+        public static bool IsoCircle(float px, float py, float cx, float cy, float radius, float actorRadius = 0f, float yScale = IsoYScale)
+        {
+            if (!Positive(yScale)) return false;
+            return Circle(px, py / yScale, cx, cy / yScale, radius, actorRadius);
+        }
+
+        public static bool IsoDonut(float px, float py, float cx, float cy, float inner, float outer, float actorRadius = 0f, float yScale = IsoYScale)
+        {
+            if (!Positive(yScale)) return false;
+            return Donut(px, py / yScale, cx, cy / yScale, inner, outer, actorRadius);
+        }
+
+        public static bool IsoLine(float px, float py, float ax, float ay, float bx, float by, float halfWidth, float actorRadius = 0f, float yScale = IsoYScale)
+        {
+            if (!Positive(yScale)) return false;
+            return Line(px, py / yScale, ax, ay / yScale, bx, by / yScale, halfWidth, actorRadius);
+        }
+
+        public static bool IsoCone(float px, float py, float cx, float cy, float dx, float dy, float radius,
+            float halfAngleDegrees, float actorRadius = 0f, float yScale = IsoYScale)
+        {
+            if (!Positive(yScale)) return false;
+            return Cone(px, py / yScale, cx, cy / yScale, dx, dy, radius, halfAngleDegrees, actorRadius);
+        }
 
         // Radial projection into an origin-centered ellipse, preserving direction.
         // Invalid coordinates or nonpositive axes produce the finite safe origin.

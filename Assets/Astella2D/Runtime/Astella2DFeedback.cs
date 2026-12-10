@@ -45,6 +45,8 @@ namespace Astella.TwoD
 
         public float Volume { get => _audio.volume; set => _audio.volume = Mathf.Clamp01(value); }
 
+        public void SetCameraHome(Vector3 home) => _cameraHome = home;
+
         public void Number(Vector2 world, string text, Color color, int size, float life = .85f)
         {
             Floater floater = _pool.Count > 0 ? _pool.Pop() : NewFloater();

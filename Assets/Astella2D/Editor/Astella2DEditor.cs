@@ -227,7 +227,7 @@ namespace Astella.TwoD.Editor
                 else if (phase == "approach")
                 {
                     Vector2 delta = game.BossPosition - game.PlayerPosition;
-                    if (delta.magnitude > Mathf.Max(.5f, game.CombatRange * .72f)) game.RequestMove(delta.normalized);
+                    if (game.DistanceToBoss > Mathf.Max(.5f, game.CombatRange * .72f)) game.RequestMove(delta.normalized);
                     else
                     {
                         game.RequestMove(Vector2.zero);

@@ -1,0 +1,56 @@
+{
+  "ppu": 16,
+  "isoYScale": 0.5,
+  "arenaHalfWidth": 8.4,
+  "arenaHalfHeight": 4.2,
+  "characterCellPx": [
+    44,
+    44
+  ],
+  "characterPivotNormalized": [
+    0.5,
+    0.20454545454545456
+  ],
+  "bossCellPx": [
+    96,
+    96
+  ],
+  "bossPivotNormalized": [
+    0.5,
+    0.10416666666666667
+  ],
+  "arenaSizePx": [
+    512,
+    320
+  ],
+  "arenaPivotNormalized": [
+    0.5,
+    0.5375
+  ],
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "characters": [
+    "guardian",
+    "lance-knight",
+    "hammer-knight",
+    "chronomancer",
+    "bard",
+    "alchemist",
+    "dual-blade",
+    "dragon-lancer",
+    "forest-archer",
+    "machinist",
+    "nebula-mage",
+    "causality-mage",
+    "iris"
+  ],
+  "bosses": [
+    "stage1_guardian",
+    "stage2_floragear",
+    "stage3_campanella"
+  ]
+}
