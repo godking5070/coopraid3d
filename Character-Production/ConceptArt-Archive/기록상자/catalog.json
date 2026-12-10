@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10 10:14:17",
+  "generatedAt": "2026-12-10 10:32:29",
   "project": "ASTELLA",
   "kind": "archive-box",
   "branches": [
@@ -1753,7 +1753,7 @@
       "subgroup": "12캐릭터 개별 16비트 대기 애니메이션 (2× GIF)",
       "title": "08 · 용창사 (16비트 대기 모션)",
       "subtitle": "DRAGON LANCER · 80px 6F Idle GIF",
-      "desc": "긴 남보라색 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.",
+      "desc": "남보라색 하이 롱 웨이브 양갈래 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.",
       "branch": "Character-resource (현재)",
       "sourcePath": "Character-Production/Playable12-16Bit-Pixel/08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif",
       "src": "Character-Production/Playable12-16Bit-Pixel/08_dragon_lancer/Idle-Style3-6F/08_dragon_lancer_Idle_Style3_2x.gif",

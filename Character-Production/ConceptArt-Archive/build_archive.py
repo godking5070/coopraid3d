@@ -204,7 +204,7 @@ OFFICIAL_12 = [
      "긴 은발과 보라색 눈, 검은색과 자주색의 나비 장식이 특징. 쌍검을 몸 양옆으로 낮게 쥔다.",
      "ConceptArt/CharacterOverview/originals/일러스트/07_쌍검 암살자.png"),
     ("08", "08_dragon_lancer", "용창사", "DRAGON LANCER", "근접 딜러 · 용창",
-     "긴 남보라색 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.",
+     "남보라색 하이 롱 웨이브 양갈래 머리와 용뿔 장식을 한 창술사. 가벼운 갑옷 차림으로 날렵한 창을 한 손에 세운다.",
      "ConceptArt/CharacterOverview/originals/일러스트/08_용창사.png"),
     ("09", "09_forest_archer", "숲의 궁수", "FOREST ARCHER", "원거리 딜러 · 고대 목재 장궁",
      "깃털 모자를 쓴 금발 궁수. 초록색 망토와 갈색 가죽 장비를 걸치고 활을 가로로 잡고 화살을 낮춘다.",
@@ -227,27 +227,65 @@ def build_catalog() -> dict[str, Any]:
     # ------------------------------------------------------------------
     # 1. 공식 플레이어블 12캐릭터 원화 일러스트
     # ------------------------------------------------------------------
-    p = extract_git_file(
+    official_overrides = {
+        "08_dragon_lancer": (
+            REPO / "Character-Production" / "08-DragonLancer-Twintail-5Concepts" / "01_high_long_wavy.png",
+            "Character-resource (확정본)",
+            "Character-Production/08-DragonLancer-Twintail-5Concepts/01_high_long_wavy.png",
+        ),
+    }
+
+    overview_path = extract_git_file(
         BR_CONCEPT,
         "ConceptArt/CharacterOverview/originals/00_전체 미리보기.jpg",
         "official-12/00_all_preview.jpg",
     )
+
+    official_files: dict[str, Path] = {}
+    for num, slug, ko, en, role, desc, git_p in OFFICIAL_12:
+        if slug in official_overrides:
+            ov_src, _, _ = official_overrides[slug]
+            fp = ASSETS_DIR / f"official-12/{slug}.png"
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ov_src, fp)
+        else:
+            fp = extract_git_file(BR_CONCEPT, git_p, f"official-12/{slug}.png")
+        official_files[slug] = fp
+
+    # Patch updated override slots directly onto 00_all_preview.jpg (4x3 grid of 309x464 cards)
+    overview_slot_coords = {
+        "08_dragon_lancer": (1057, 581, 309, 464),
+    }
+    if any(slug in official_overrides for slug in overview_slot_coords):
+        with Image.open(overview_path) as ov_im:
+            ov_rgb = ov_im.convert("RGB")
+            for slug, (sx, sy, sw, sh) in overview_slot_coords.items():
+                if slug in official_overrides:
+                    with Image.open(official_files[slug]) as char_im:
+                        tile = char_im.convert("RGB").resize((sw, sh), Image.Resampling.LANCZOS)
+                    ov_rgb.paste(tile, (sx, sy))
+            ov_rgb.save(overview_path, "JPEG", quality=93, optimize=True, progressive=True)
+
     items.append(make_item(
         item_id="off-00-overview",
         section="official-12",
         subgroup="전체 로스터 미리보기",
         title="00 · 플레이어블 12캐릭터 전체 미리보기",
         subtitle="OFFICIAL 12 ROSTER OVERVIEW",
-        desc="아스텔라 플레이어블 12종(수호·지원·근접·원거리·마법)의 최종 원화 일러스트 한눈에 보기 보드.",
-        branch_label="캐릭터-컨셉아트",
+        desc="아스텔라 플레이어블 12종(수호·지원·근접·원거리·마법)의 최종 원화 일러스트 한눈에 보기 보드 (08 용창사 양갈래 확정본 반영).",
+        branch_label="캐릭터-컨셉아트 + Character-resource",
         source_path="ConceptArt/CharacterOverview/originals/00_전체 미리보기.jpg",
-        local_file=p,
+        local_file=overview_path,
         tags=["공식원화", "12캐릭터", "전체보기", "로스터", "일러스트"],
         badge="전체 시트",
     ))
 
     for num, slug, ko, en, role, desc, git_p in OFFICIAL_12:
-        fp = extract_git_file(BR_CONCEPT, git_p, f"official-12/{slug}.png")
+        fp = official_files[slug]
+        if slug in official_overrides:
+            _, br_lbl, src_p = official_overrides[slug]
+        else:
+            br_lbl, src_p = "캐릭터-컨셉아트", git_p
         items.append(make_item(
             item_id=f"off-{slug}",
             section="official-12",
@@ -255,8 +293,8 @@ def build_catalog() -> dict[str, Any]:
             title=f"{num} · {ko}",
             subtitle=f"{en} · {role}",
             desc=desc,
-            branch_label="캐릭터-컨셉아트",
-            source_path=git_p,
+            branch_label=br_lbl,
+            source_path=src_p,
             local_file=fp,
             tags=["공식원화", "12캐릭터", "일러스트", ko, en.lower(), role.split(" · ")[0]],
             badge=role.split(" · ")[0],
