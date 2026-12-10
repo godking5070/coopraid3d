@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-10 10:20:38",
+  "project": "ASTELLA",
+  "baseCharacter": "08_dragon_lancer",
+  "concept": "08 Dragon Lancer Twintail Variations (5 Proposals)",
+  "contactSheet": "Preview-DragonLancer-Twintail-5Concepts-Sheet.jpg",
+  "proposals": [
+    {
+      "num": "01",
+      "id": "01_high_long_wavy",
+      "titleKo": "하이 롱 웨이브 양갈래",
+      "titleEn": "High Long Wavy Twintails",
+      "tag": "화려한 정석 · 기존 옆머리 땋기 유지",
+      "summary": "용뿔 바로 아래 높게 묶어 풍성하게 흩날리는 정석 하이 롱 웨이브 양갈래. 기존 용창사의 작은 옆머리 땋기와 볼륨감을 가장 자연스럽게 계승.",
+      "file": "01_high_long_wavy.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1760863,
+      "sha256": "9534d436da43bdf12dbcab70d5c681aa85ff9303d24e3d663f8940aed28bb31e"
+    },
+    {
+      "num": "02",
+      "id": "02_low_flowing_wavy",
+      "titleKo": "로우 웨이브 양갈래",
+      "titleEn": "Low Flowing Wavy Twintails",
+      "tag": "우아한 실루엣 · 용뿔 강조",
+      "summary": "귀 아래 낮은 위치에서 남색+금장 리본으로 묶어 우아하게 흐르는 로우 양갈래. 상단 검은 용뿔과 금장 날개 실루엣이 가장 깨끗하게 돋보임.",
+      "file": "02_low_flowing_wavy.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1659832,
+      "sha256": "52c2c894d56c0a9aa00eb37bb7279dc4c8d664b393c991bf41b8b2944adf923f"
+    },
+    {
+      "num": "03",
+      "id": "03_high_spiral_drill",
+      "titleKo": "하이 스파이럴 드릴 양갈래",
+      "titleEn": "High Spiral Drill Twintails",
+      "tag": "고귀·도도 · 입체 드릴 컬",
+      "summary": "용뿔 옆 높은 위치에서 탄력 있게 말린 굵은 드릴/롤 컬 양갈래와 남색·금빛 리본 자락. 고귀하고 도도한 용기사 아가씨 느낌 극대화.",
+      "file": "03_high_spiral_drill.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1747090,
+      "sha256": "7db2c32739d8837228254a58121fdb035fbcf6f56c5276711bcdd5ea6bfa24f6"
+    },
+    {
+      "num": "04",
+      "id": "04_bouncy_medium_short",
+      "titleKo": "발랄한 미디엄 숏 양갈래",
+      "titleEn": "Bouncy Medium-Short Twintails",
+      "tag": "날렵한 전투형 · 도트 시인성 최강",
+      "summary": "어깨~가슴선 길이로 가볍고 통통 튀듯 뻗은 미디엄 숏 양갈래. 기동성 있는 근접 창술사 인상이 강하며 세피리아 도트 변환 시에도 실루엣이 가장 명쾌함.",
+      "file": "04_bouncy_medium_short.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1677906,
+      "sha256": "1d183ac8a4a0b663e5f5c6b2295874d6723754235189fb8081cb843c95ab9968"
+    },
+    {
+      "num": "05",
+      "id": "05_long_twin_braids",
+      "titleKo": "롱 트윈 브레이드 땋기 양갈래",
+      "titleEn": "Long Twin Braids",
+      "tag": "금끈 땋기 · 전사형 판타지",
+      "summary": "기존 옆머리 땋기 모티브를 확장해 금빛 장식 끈과 함께 굵게 땋아 내린 롱 트윈 브레이드 + 끝부분 남색·보석 리본. 단정하면서도 강렬한 개성.",
+      "file": "05_long_twin_braids.png",
+      "sizePx": [
+        1024,
+        1536
+      ],
+      "bytes": 1705027,
+      "sha256": "cdf2aed4b6bc5e75667485f8fe641bcfd16d5c263d710936a0bf6cdcdf3f3d0d"
+    }
+  ]
+}
