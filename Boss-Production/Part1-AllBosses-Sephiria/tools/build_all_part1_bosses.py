@@ -1118,6 +1118,21 @@ def main():
             hard["idle"] = {dk: [Image.open(hdir / "Idle-4F" / "Frames-128px" / f"s2_flora_hard_idle_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
             hard["walk"] = {dk: [Image.open(hdir / "Walk-4F" / "Frames-128px" / f"s2_flora_hard_walk_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
             hard["manifest"] = json.loads((hdir / "manifest.json").read_text(encoding="utf-8"))
+        elif slug == "s4_marionette":
+            s4_tools = bdir / "tools"
+            if str(s4_tools) not in sys.path:
+                sys.path.insert(0, str(s4_tools))
+            import fix_marionette_back_views as mfix
+            mfix.main()
+            # Reload fixed Normal (96px) & Hard (128px) 4-Dir base/idle/walk into record
+            for fdict, fsub, fpref, fsz in (
+                (norm, "01_normal", "s4_marionette_normal", 96),
+                (hard, "02_hard",   "s4_marionette_hard",   128),
+            ):
+                fdir = bdir / fsub
+                fdict["base"] = {dk: Image.open(fdir / f"Native-{fsz}px" / f"{fpref}_{dk}.png").convert("RGBA") for dk, _, _ in sp.DIRS}
+                fdict["idle"] = {dk: [Image.open(fdir / "Idle-4F" / f"Frames-{fsz}px" / f"{fpref}_idle_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
+                fdict["walk"] = {dk: [Image.open(fdir / "Walk-4F" / f"Frames-{fsz}px" / f"{fpref}_walk_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
         all_bosses.append({**meta, "normal": norm, "hard": hard})
         print(f"Exported Stage {meta['stage']} {meta['ko']} -> {bdir}")
 
