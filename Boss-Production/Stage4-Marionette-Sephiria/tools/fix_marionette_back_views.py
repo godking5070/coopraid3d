@@ -24,16 +24,67 @@ from PIL import Image, ImageDraw
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 S1_TOOLS = REPO_ROOT / "Boss-Production" / "Stage1-Guardian-Sephiria" / "tools"
-S2_TOOLS = REPO_ROOT / "Boss-Production" / "Stage2-FloraGear-Sephiria" / "tools"
 sys.path.insert(0, str(S1_TOOLS))
-sys.path.insert(0, str(S2_TOOLS))
 
 import build_stage1_official_p4 as p4
 import build_stage1_official_4c as p4c
-import build_flora_hard_dual_layer as fd
 import stage1_sprites as sp
 
 S4_ROOT = REPO_ROOT / "Boss-Production" / "Stage4-Marionette-Sephiria"
+
+# Self-contained pixel helpers (no cross-stage dependency)
+class _PxHelper:
+    @staticmethod
+    def poly_mask(shape_hw: tuple[int, int], pts: list[tuple[int, int]]) -> np.ndarray:
+        im = Image.new("L", (shape_hw[1], shape_hw[0]), 0)
+        ImageDraw.Draw(im).polygon(pts, fill=255)
+        return np.array(im) > 0
+
+    @staticmethod
+    def add_crisp_outline(arr: np.ndarray, outline_rgba=(35, 29, 44, 255)) -> np.ndarray:
+        out = arr.copy()
+        a = out[:, :, 3] > 0
+        dil = np.zeros_like(a)
+        dil[1:, :] |= a[:-1, :]
+        dil[:-1, :] |= a[1:, :]
+        dil[:, 1:] |= a[:, :-1]
+        dil[:, :-1] |= a[:, 1:]
+        border = dil & (~a)
+        lum = 0.299 * out[:, :, 0] + 0.587 * out[:, :, 1] + 0.114 * out[:, :, 2]
+        bright_opaque = a & (lum > 72)
+        bdil = np.zeros_like(a)
+        bdil[1:, :] |= bright_opaque[:-1, :]
+        bdil[:-1, :] |= bright_opaque[1:, :]
+        bdil[:, 1:] |= bright_opaque[:, :-1]
+        bdil[:, :-1] |= bright_opaque[:, 1:]
+        out[border & bdil] = outline_rgba
+        return out
+
+    @staticmethod
+    def remove_orphan_specks(arr: np.ndarray, min_neighbors: int = 2) -> np.ndarray:
+        out = arr.copy()
+        a = (out[:, :, 3] > 0).astype(np.int32)
+        nbr = np.zeros_like(a)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys = slice(max(0, dy), a.shape[0] + min(0, dy))
+                xs = slice(max(0, dx), a.shape[1] + min(0, dx))
+                yt = slice(max(0, -dy), a.shape[0] + min(0, -dy))
+                xt = slice(max(0, -dx), a.shape[1] + min(0, -dx))
+                nbr[yt, xt] += a[ys, xs]
+        out[(a == 1) & (nbr < min_neighbors)] = (0, 0, 0, 0)
+        return out
+
+    @staticmethod
+    def composite_over(dst: np.ndarray, src: np.ndarray) -> np.ndarray:
+        out = dst.copy()
+        m = src[:, :, 3] > 0
+        out[m] = src[m]
+        return out
+
+fd = _PxHelper()
 
 # Exact Stage 4 Marionette pixel palette
 OUTLINE  = (35, 29, 44, 255)      # #231d2c
