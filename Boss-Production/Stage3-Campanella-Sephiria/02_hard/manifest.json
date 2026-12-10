@@ -1,0 +1,28 @@
+{
+  "stage": 3,
+  "slug": "s3_campanella",
+  "form": "hard",
+  "ko": "캄파넬라",
+  "en": "Campanella",
+  "arena": "침묵의 종루",
+  "desc": "찢긴 망토 · 송곳니 턱 앞다리 · 거대 별 종추로 포식하는 육중한 종루 거신",
+  "nativeSize": 128,
+  "spriteHeightPx": 88,
+  "footPivot": {
+    "x": 64,
+    "y": 118,
+    "unityPivot": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 35,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

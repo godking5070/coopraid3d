@@ -1,0 +1,28 @@
+{
+  "stage": 4,
+  "slug": "s4_marionette",
+  "form": "hard",
+  "ko": "기억의 인형사 마리오네트",
+  "en": "Marionette",
+  "arena": "버려진 오페라 극장",
+  "desc": "벌어진 가면 속 보라 시계눈 · 열린 황금 태엽 흉곽 · 거대 갈퀴 4손의 대역인형",
+  "nativeSize": 128,
+  "spriteHeightPx": 90,
+  "footPivot": {
+    "x": 64,
+    "y": 118,
+    "unityPivot": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 35,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

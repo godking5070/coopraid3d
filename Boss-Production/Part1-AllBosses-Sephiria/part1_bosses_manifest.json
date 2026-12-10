@@ -1,0 +1,412 @@
+{
+  "project": "ASTELLA",
+  "scope": "Part 1 Stages 1~6 Complete Boss Roster (7 Boss Units x Normal 96px + Enlarged Hard 128px)",
+  "styleBasis": "Stage 1 Approved Proposal 4-C (Royal Astral Sephiria Pixel Art)",
+  "bosses": [
+    {
+      "stage": 1,
+      "slug": "s1_guardian",
+      "ko": "마을 수호 석상",
+      "en": "Village Guardian",
+      "arena": "마을 광장",
+      "normal": {
+        "nativeSize": 96,
+        "spriteHeightPx": 61,
+        "footPivot": {
+          "x": 48,
+          "y": 86
+        },
+        "paletteColors": 31,
+        "desc": "시안 4-C 확정 · 돌봉과 마을 성문 대방패를 든 백자 수호 석상"
+      },
+      "hard": {
+        "nativeSize": 128,
+        "spriteHeightPx": 88,
+        "footPivot": {
+          "x": 64,
+          "y": 118
+        },
+        "paletteColors": 35,
+        "desc": "시안 4-C 대형화 · 태엽 코어와 쌍날개 낫을 펼친 거대 가고일 타이탄"
+      }
+    },
+    {
+      "stage": 2,
+      "slug": "s2_flora",
+      "ko": "플로라 기어",
+      "en": "Flora Gear",
+      "arena": "기억의 유리 온실",
+      "normal": {
+        "stage": 2,
+        "slug": "s2_flora",
+        "form": "normal",
+        "ko": "플로라 기어",
+        "en": "Flora Gear",
+        "arena": "기억의 유리 온실",
+        "desc": "꽃 유리보존함 · 청록 모자 · 거대 원예 가위를 든 태엽 인형 온실지기",
+        "nativeSize": 96,
+        "spriteHeightPx": 62,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 2,
+        "slug": "s2_flora",
+        "form": "hard",
+        "ko": "플로라 기어",
+        "en": "Flora Gear",
+        "arena": "기억의 유리 온실",
+        "desc": "4족 보행 · 황금 실패 리본 · 포획용 거대 쌍날 가위로 변형한 포식형 온실지기",
+        "nativeSize": 128,
+        "spriteHeightPx": 88,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    },
+    {
+      "stage": 3,
+      "slug": "s3_campanella",
+      "ko": "캄파넬라",
+      "en": "Campanella",
+      "arena": "침묵의 종루",
+      "normal": {
+        "stage": 3,
+        "slug": "s3_campanella",
+        "form": "normal",
+        "ko": "캄파넬라",
+        "en": "Campanella",
+        "arena": "침묵의 종루",
+        "desc": "별 나침반 망토 · 황금 종추 · 여섯 거미다리로 걷는 침묵의 종루 자동인형",
+        "nativeSize": 96,
+        "spriteHeightPx": 62,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 3,
+        "slug": "s3_campanella",
+        "form": "hard",
+        "ko": "캄파넬라",
+        "en": "Campanella",
+        "arena": "침묵의 종루",
+        "desc": "찢긴 망토 · 송곳니 턱 앞다리 · 거대 별 종추로 포식하는 육중한 종루 거신",
+        "nativeSize": 128,
+        "spriteHeightPx": 88,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    },
+    {
+      "stage": 4,
+      "slug": "s4_marionette",
+      "ko": "기억의 인형사 마리오네트",
+      "en": "Marionette",
+      "arena": "버려진 오페라 극장",
+      "normal": {
+        "stage": 4,
+        "slug": "s4_marionette",
+        "form": "normal",
+        "ko": "기억의 인형사 마리오네트",
+        "en": "Marionette",
+        "arena": "버려진 오페라 극장",
+        "desc": "웃음·울음 분할 가면 · 4개의 팔과 황금 조종십자·실로 무대를 지배하는 인형사",
+        "nativeSize": 96,
+        "spriteHeightPx": 64,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 4,
+        "slug": "s4_marionette",
+        "form": "hard",
+        "ko": "기억의 인형사 마리오네트",
+        "en": "Marionette",
+        "arena": "버려진 오페라 극장",
+        "desc": "벌어진 가면 속 보라 시계눈 · 열린 황금 태엽 흉곽 · 거대 갈퀴 4손의 대역인형",
+        "nativeSize": 128,
+        "spriteHeightPx": 90,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    },
+    {
+      "stage": 5,
+      "slug": "s5_justitia",
+      "ko": "유스티티아",
+      "en": "Justitia",
+      "arena": "성채 재판소",
+      "normal": {
+        "stage": 5,
+        "slug": "s5_justitia",
+        "form": "normal",
+        "ko": "유스티티아",
+        "en": "Justitia",
+        "arena": "성채 재판소",
+        "desc": "안대 · 등 뒤 날개 천칭 가로대 · 수직 대검을 짚은 고결한 재판소 기사",
+        "nativeSize": 96,
+        "spriteHeightPx": 64,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 5,
+        "slug": "s5_justitia",
+        "form": "hard",
+        "ko": "유스티티아",
+        "en": "Justitia",
+        "arena": "성채 재판소",
+        "desc": "야성 갈기 · 독립 대형 석상 날개 · 오른손 대각 대검 + 왼손 천칭의 각성 심판자",
+        "nativeSize": 128,
+        "spriteHeightPx": 90,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    },
+    {
+      "stage": 6,
+      "slug": "s6_alpha",
+      "ko": "야누스 · 알파 (방패)",
+      "en": "Janus Alpha",
+      "arena": "시계탑 정문",
+      "normal": {
+        "stage": 6,
+        "slug": "s6_alpha",
+        "form": "normal",
+        "ko": "야누스 · 알파 (방패)",
+        "en": "Janus Alpha",
+        "arena": "시계탑 정문",
+        "desc": "푸른 바이저 · 시계 문장 흉갑 · 거대 육각 타워 방패를 든 시계탑 중장 수문장",
+        "nativeSize": 96,
+        "spriteHeightPx": 63,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 6,
+        "slug": "s6_alpha",
+        "form": "hard",
+        "ko": "야누스 · 알파 (방패)",
+        "en": "Janus Alpha",
+        "arena": "시계탑 정문",
+        "desc": "열린 보라 바이저 · 노출된 황금 코일 흉부 · 3단 균열 성문 대방패의 각성 거신",
+        "nativeSize": 128,
+        "spriteHeightPx": 88,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    },
+    {
+      "stage": 6,
+      "slug": "s6_omega",
+      "ko": "야누스 · 오메가 (창)",
+      "en": "Janus Omega",
+      "arena": "시계탑 정문",
+      "normal": {
+        "stage": 6,
+        "slug": "s6_omega",
+        "form": "normal",
+        "ko": "야누스 · 오메가 (창)",
+        "en": "Janus Omega",
+        "arena": "시계탑 정문",
+        "desc": "푸른 바이저 · 비대칭 남보라 망토 · 열쇠날 장창을 휘두르는 기동 창기사",
+        "nativeSize": 96,
+        "spriteHeightPx": 63,
+        "footPivot": {
+          "x": 48,
+          "y": 86,
+          "unityPivot": [
+            0.5,
+            0.1042
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 31,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      },
+      "hard": {
+        "stage": 6,
+        "slug": "s6_omega",
+        "form": "hard",
+        "ko": "야누스 · 오메가 (창)",
+        "en": "Janus Omega",
+        "arena": "시계탑 정문",
+        "desc": "보라 분할 바이저 · 황금 코일 코어 · 쌍날 초승달 할버드를 든 각성 돌격수",
+        "nativeSize": 128,
+        "spriteHeightPx": 88,
+        "footPivot": {
+          "x": 64,
+          "y": 118,
+          "unityPivot": [
+            0.5,
+            0.0781
+          ]
+        },
+        "directions": [
+          "front_right",
+          "front_left",
+          "back_left",
+          "back_right"
+        ],
+        "paletteColors": 35,
+        "idleFps": 5.0,
+        "walkFps": 6.0
+      }
+    }
+  ]
+}

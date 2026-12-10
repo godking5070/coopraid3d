@@ -1,0 +1,28 @@
+{
+  "stage": 6,
+  "slug": "s6_omega",
+  "form": "hard",
+  "ko": "야누스 · 오메가 (창)",
+  "en": "Janus Omega",
+  "arena": "시계탑 정문",
+  "desc": "보라 분할 바이저 · 황금 코일 코어 · 쌍날 초승달 할버드를 든 각성 돌격수",
+  "nativeSize": 128,
+  "spriteHeightPx": 88,
+  "footPivot": {
+    "x": 64,
+    "y": 118,
+    "unityPivot": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 35,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

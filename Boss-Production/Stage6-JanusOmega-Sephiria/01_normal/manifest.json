@@ -1,0 +1,28 @@
+{
+  "stage": 6,
+  "slug": "s6_omega",
+  "form": "normal",
+  "ko": "야누스 · 오메가 (창)",
+  "en": "Janus Omega",
+  "arena": "시계탑 정문",
+  "desc": "푸른 바이저 · 비대칭 남보라 망토 · 열쇠날 장창을 휘두르는 기동 창기사",
+  "nativeSize": 96,
+  "spriteHeightPx": 63,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

@@ -1,0 +1,28 @@
+{
+  "stage": 2,
+  "slug": "s2_flora",
+  "form": "normal",
+  "ko": "플로라 기어",
+  "en": "Flora Gear",
+  "arena": "기억의 유리 온실",
+  "desc": "꽃 유리보존함 · 청록 모자 · 거대 원예 가위를 든 태엽 인형 온실지기",
+  "nativeSize": 96,
+  "spriteHeightPx": 62,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

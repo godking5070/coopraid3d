@@ -1,0 +1,28 @@
+{
+  "stage": 2,
+  "slug": "s2_flora",
+  "form": "hard",
+  "ko": "플로라 기어",
+  "en": "Flora Gear",
+  "arena": "기억의 유리 온실",
+  "desc": "4족 보행 · 황금 실패 리본 · 포획용 거대 쌍날 가위로 변형한 포식형 온실지기",
+  "nativeSize": 128,
+  "spriteHeightPx": 88,
+  "footPivot": {
+    "x": 64,
+    "y": 118,
+    "unityPivot": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 35,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

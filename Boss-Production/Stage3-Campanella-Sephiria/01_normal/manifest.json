@@ -1,0 +1,28 @@
+{
+  "stage": 3,
+  "slug": "s3_campanella",
+  "form": "normal",
+  "ko": "캄파넬라",
+  "en": "Campanella",
+  "arena": "침묵의 종루",
+  "desc": "별 나침반 망토 · 황금 종추 · 여섯 거미다리로 걷는 침묵의 종루 자동인형",
+  "nativeSize": 96,
+  "spriteHeightPx": 62,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

@@ -1,0 +1,28 @@
+{
+  "stage": 5,
+  "slug": "s5_justitia",
+  "form": "hard",
+  "ko": "유스티티아",
+  "en": "Justitia",
+  "arena": "성채 재판소",
+  "desc": "야성 갈기 · 독립 대형 석상 날개 · 오른손 대각 대검 + 왼손 천칭의 각성 심판자",
+  "nativeSize": 128,
+  "spriteHeightPx": 90,
+  "footPivot": {
+    "x": 64,
+    "y": 118,
+    "unityPivot": [
+      0.5,
+      0.0781
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 35,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

@@ -1,0 +1,28 @@
+{
+  "stage": 5,
+  "slug": "s5_justitia",
+  "form": "normal",
+  "ko": "유스티티아",
+  "en": "Justitia",
+  "arena": "성채 재판소",
+  "desc": "안대 · 등 뒤 날개 천칭 가로대 · 수직 대검을 짚은 고결한 재판소 기사",
+  "nativeSize": 96,
+  "spriteHeightPx": 64,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

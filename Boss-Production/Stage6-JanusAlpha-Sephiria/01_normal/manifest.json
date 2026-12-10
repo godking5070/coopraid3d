@@ -1,0 +1,28 @@
+{
+  "stage": 6,
+  "slug": "s6_alpha",
+  "form": "normal",
+  "ko": "야누스 · 알파 (방패)",
+  "en": "Janus Alpha",
+  "arena": "시계탑 정문",
+  "desc": "푸른 바이저 · 시계 문장 흉갑 · 거대 육각 타워 방패를 든 시계탑 중장 수문장",
+  "nativeSize": 96,
+  "spriteHeightPx": 63,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}

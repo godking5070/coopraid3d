@@ -1,0 +1,28 @@
+{
+  "stage": 4,
+  "slug": "s4_marionette",
+  "form": "normal",
+  "ko": "기억의 인형사 마리오네트",
+  "en": "Marionette",
+  "arena": "버려진 오페라 극장",
+  "desc": "웃음·울음 분할 가면 · 4개의 팔과 황금 조종십자·실로 무대를 지배하는 인형사",
+  "nativeSize": 96,
+  "spriteHeightPx": 64,
+  "footPivot": {
+    "x": 48,
+    "y": 86,
+    "unityPivot": [
+      0.5,
+      0.1042
+    ]
+  },
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_left",
+    "back_right"
+  ],
+  "paletteColors": 31,
+  "idleFps": 5.0,
+  "walkFps": 6.0
+}
