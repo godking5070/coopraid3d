@@ -401,8 +401,16 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
     legs_arr = remove_small_components(np.where(legs_m[:, :, None], arr, 0).astype(np.uint8), 15)
     torso_arr = remove_small_components(torso_arr, 20)
 
+    # Extract right shoulder pauldron cap on FR so forward mace swings render IN FRONT of torso/legs
+    # while the pauldron armor still naturally caps the top of the shoulder socket!
+    pauldron_r = np.zeros_like(arr)
+    if is_front:
+        pr_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(25, 30), (41, 30), (41, 46), (25, 46)])
+        pauldron_r[pr_m] = torso_arr[pr_m]
+
     return {
         "full": arr, "legs": legs_arr, "torso": torso_arr,
+        "pauldron_r": pauldron_r,
         "mace": mace_arr, "shield": shield_arr,
         "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
         "is_front": is_front,
@@ -419,7 +427,7 @@ def render_normal_pose(
     core_glow: tuple[int, int, int] | None = None,
     glow_amt: float = 0.0,
 ) -> np.ndarray:
-    """Renders Stage 1 Normal at 128x128 with seamless shoulder/arm/waist bridges & zero detached pixels!"""
+    """Renders Stage 1 Normal at 128x128 with proper front-arm depth, pauldron cap & seamless bridges!"""
     is_f = rig["is_front"]
     sgn = 1.0 if is_f else -1.0
     mx, my = rig["mace_piv"]
@@ -439,28 +447,42 @@ def render_normal_pose(
         legs = composite_over(legs, shift_part(top_legs, 0, eff_tdy))
 
     torso = shift_part(rig["torso"], 0, eff_tdy)
+    pauldron_r = shift_part(rig["pauldron_r"], 0, eff_tdy)
     mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
     shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
 
-    # Seamless armored arm bridge from shoulder to mace pivot and from shoulder to shield grip!
-    arm_conn = np.zeros_like(rig["full"])
+    # Separate armored arm bridges for mace shoulder & shield grip so depth ordering stays exact!
+    mace_conn = np.zeros_like(rig["full"])
+    shld_conn = np.zeros_like(rig["full"])
     if abs(mace_dx) >= 2 or abs(mace_dy) >= 2:
-        arm_conn = draw_arm_bridge(arm_conn, (mx, my + eff_tdy), (mx + mace_dx, my + mace_dy + eff_tdy), r=3)
+        mace_conn = draw_arm_bridge(mace_conn, (mx, my + eff_tdy), (mx + mace_dx, my + mace_dy + eff_tdy), r=3)
     if abs(shld_dx) >= 2 or abs(shld_dy) >= 2:
-        arm_conn = draw_arm_bridge(arm_conn, (ssx, ssy + eff_tdy), (sx + shld_dx - (4 if is_f else -4), sy + shld_dy + eff_tdy), r=3)
+        shld_conn = draw_arm_bridge(shld_conn, (ssx, ssy + eff_tdy), (sx + shld_dx - (4 if is_f else -4), sy + shld_dy + eff_tdy), r=3)
 
     if core_glow is not None and glow_amt > 0:
         torso = tint_glow(torso, core_glow, glow_amt)
+        pauldron_r = tint_glow(pauldron_r, core_glow, glow_amt)
 
     c = np.zeros_like(rig["full"])
     c = composite_over(c, legs)
-    c = composite_over(c, arm_conn)
+    c = composite_over(c, shld_conn)
     if is_f:
-        c = composite_over(c, mace)
-        c = composite_over(c, torso)
-        c = composite_over(c, shld)
+        if mace_deg < 0:
+            # Forward / downward swing: right arm & mace pass IN FRONT of torso/legs, capped by right pauldron!
+            c = composite_over(c, torso)
+            c = composite_over(c, mace_conn)
+            c = composite_over(c, mace)
+            c = composite_over(c, pauldron_r)
+            c = composite_over(c, shld)
+        else:
+            # Neutral / overhead windup: arm tucks cleanly behind right pauldron & collar
+            c = composite_over(c, mace_conn)
+            c = composite_over(c, mace)
+            c = composite_over(c, torso)
+            c = composite_over(c, shld)
     else:
         c = composite_over(c, shld)
+        c = composite_over(c, mace_conn)
         c = composite_over(c, mace)
         c = composite_over(c, torso)
 
