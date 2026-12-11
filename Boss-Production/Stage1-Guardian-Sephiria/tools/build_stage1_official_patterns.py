@@ -97,19 +97,93 @@ def add_outline(arr: np.ndarray, col=OUTLINE) -> np.ndarray:
     return out
 
 
+def _scale2x_np(arr: np.ndarray) -> np.ndarray:
+    """Fast vectorized Scale2x (EPX) pixel-art upscaler preserving clean diagonals & circles."""
+    h, w, c = arr.shape
+    P = arr
+    A = np.pad(P, ((1, 0), (0, 0), (0, 0)), mode="edge")[:-1, :]
+    B = np.pad(P, ((0, 0), (0, 1), (0, 0)), mode="edge")[:, 1:]
+    C = np.pad(P, ((0, 0), (1, 0), (0, 0)), mode="edge")[:, :-1]
+    D = np.pad(P, ((0, 1), (0, 0), (0, 0)), mode="edge")[1:, :]
+
+    def eq(x, y):
+        return np.all(x == y, axis=-1)
+
+    valid = (~eq(C, B)) & (~eq(A, D))
+    e0 = np.where((valid & eq(C, A))[:, :, None], C, P)
+    e1 = np.where((valid & eq(A, B))[:, :, None], B, P)
+    e2 = np.where((valid & eq(D, C))[:, :, None], C, P)
+    e3 = np.where((valid & eq(B, D))[:, :, None], B, P)
+
+    out = np.empty((h * 2, w * 2, c), dtype=np.uint8)
+    out[0::2, 0::2] = e0
+    out[0::2, 1::2] = e1
+    out[1::2, 0::2] = e2
+    out[1::2, 1::2] = e3
+    return out
+
+
+def prune_1px_spikes(arr: np.ndarray) -> np.ndarray:
+    """Prunes isolated 1px jagged peninsula spikes protruding off rotated pixel-art limbs/weapons."""
+    out = arr.copy()
+    a = (out[:, :, 3] > 0).astype(np.int32)
+    c4 = np.zeros_like(a)
+    c4[1:-1, 1:-1] = a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]
+    out[(a == 1) & (c4 <= 1)] = (0, 0, 0, 0)
+    return out
+
+
 def rotate_nearest(part: np.ndarray, cx: float, cy: float, deg: float, dx: float = 0.0, dy: float = 0.0) -> np.ndarray:
+    """RotSprite-style 4x Scale2x rotation with majority-vote exact palette downsampling (zero jagged horns/spikes!)."""
     h, w = part.shape[:2]
-    out = np.zeros_like(part)
+    if abs(deg) < 0.5:
+        if abs(dx) < 0.5 and abs(dy) < 0.5:
+            return part.copy()
+        return shift_part(part, int(round(dx)), int(round(dy)))
+
+    # 1) 4x Scale2x upscaling (preserves crisp round mace heads & diagonal armor curves without blur)
+    up = _scale2x_np(_scale2x_np(part))
+    uh, uw = up.shape[:2]
     rad = math.radians(deg)
     ca, sa = math.cos(rad), math.sin(rad)
-    yy, xx = np.mgrid[0:h, 0:w]
-    tx = xx - (cx + dx)
-    ty = yy - (cy + dy)
-    sx = np.rint(ca * tx + sa * ty + cx).astype(np.int32)
-    sy = np.rint(-sa * tx + ca * ty + cy).astype(np.int32)
-    ok = (sx >= 0) & (sx < w) & (sy >= 0) & (sy < h)
-    out[ok] = part[sy[ok], sx[ok]]
-    # Fill 1px pinholes
+
+    # 2) Rotate cleanly at 4x resolution
+    yy, xx = np.mgrid[0:uh, 0:uw]
+    # Center of pixel (x, y) in 4x space maps to (cx*4 + 1.5, cy*4 + 1.5)
+    ucx, ucy = cx * 4.0 + 1.5, cy * 4.0 + 1.5
+    tx = xx - (ucx + dx * 4.0)
+    ty = yy - (ucy + dy * 4.0)
+    sx = np.rint(ca * tx + sa * ty + ucx).astype(np.int32)
+    sy = np.rint(-sa * tx + ca * ty + ucy).astype(np.int32)
+    ok = (sx >= 0) & (sx < uw) & (sy >= 0) & (sy < uh)
+    rot4 = np.zeros_like(up)
+    rot4[ok] = up[sy[ok], sx[ok]]
+
+    # 3) Majority-vote exact-palette downsample back to 1x (eliminates 1px horns & staircase noise!)
+    blocks = rot4.reshape(h, 4, w, 4, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, 16, 4)
+    opaque = blocks[:, :, :, 3] > 0
+    cnt = opaque.sum(axis=2)
+    keep = cnt >= 8
+    out = np.zeros_like(part)
+    ky, kx = np.where(keep)
+    if len(ky) > 0:
+        b = blocks[ky, kx]  # (N, 16, 4)
+        op = b[:, :, 3] > 0
+        # Pack RGBA to uint32 for instant exact mode selection across the 16 subpixels
+        packed = (
+            b[:, :, 0].astype(np.uint32)
+            | (b[:, :, 1].astype(np.uint32) << 8)
+            | (b[:, :, 2].astype(np.uint32) << 16)
+            | (b[:, :, 3].astype(np.uint32) << 24)
+        )
+        # Mask out transparent slots with 0 and compute frequency among opaque slots
+        eq = (packed[:, :, None] == packed[:, None, :]) & op[:, :, None] & op[:, None, :]
+        freq = eq.sum(axis=2) * op  # (N, 16)
+        best = freq.argmax(axis=1)
+        out[ky, kx] = b[np.arange(len(ky)), best]
+
+    # 4) Prune any single 1px protruding peninsula spike & seal 1px pinholes
+    out = prune_1px_spikes(out)
     a = (out[:, :, 3] > 0).astype(np.int32)
     c4 = np.zeros_like(a)
     c4[1:-1, 1:-1] = a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]
@@ -353,16 +427,17 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
         shield_arr[shield_m] = arr[shield_m]
     shield_arr = add_outline(remove_small_components(shield_arr, 20))
 
-    # Extract clean mace arm + solid shoulder ball so high rotation never disconnects!
+    # Extract clean mace arm + smooth armored deltoid cap at shoulder pivot (NO heavy dark ring cutting the bicep!)
     mace_arr = np.zeros_like(arr)
     mace_arr[mace_m] = arr[mace_m]
     m_im = Image.fromarray(mace_arr, "RGBA")
     md = ImageDraw.Draw(m_im)
-    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 3, mace_piv[0] + 3, mace_piv[1] + 3], fill=IVORY_SH, outline=OUTLINE)
-    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 2, mace_piv[0] + 1, mace_piv[1] + 1], fill=IVORY_MD)
+    md.ellipse([mace_piv[0] - 4, mace_piv[1] - 4, mace_piv[0] + 4, mace_piv[1] + 4], fill=IVORY_SH)
+    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 3, mace_piv[0] + 2, mace_piv[1] + 2], fill=IVORY_MD)
+    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 3, mace_piv[0] + 1, mace_piv[1]], fill=IVORY_HI)
     mace_arr = np.array(m_im)
     mace_arr[mace_m] = arr[mace_m]
-    mace_arr = add_outline(remove_small_components(mace_arr, 20))
+    mace_arr = remove_small_components(mace_arr, 20)
 
     # Keep full groin tabard attached to torso (never split onto legs!) & zero internal cut-line outline!
     tabard_m = poly_mask((H, W), [(42, 64), (53, 64), (53, 76), (42, 76)]) if is_front else np.zeros((H, W), dtype=bool)
@@ -371,10 +446,56 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
     torso_arr = np.zeros_like(arr)
     torso_arr[torso_m] = arr[torso_m]
 
+    NAVY_DK = (36, 52, 86, 255)
+    NAVY_MD = (50, 74, 118, 255)
+
     if is_front:
         # Strip any leftover shield top-edge overhang on FR torso (x>=63, y<=44)
         torso_arr[38:45, 63:] = 0
-        # Mirror sculpted right arm cleanly behind where the shield sits so shifting shield reveals a real arm!
+
+        # Extract BOTH flexing shoulder pauldrons so shoulder armor tilts naturally with arm & shield motion!
+        pm_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(25, 30), (41, 30), (41, 46), (25, 46)])
+        pauldron_m = np.zeros_like(arr)
+        pauldron_m[pm_m] = torso_arr[pm_m]
+        pauldron_m_piv = (38, 39)
+
+        # Reconstruct FULL sculpted left (shield-side) pauldron so lowering/shifting shield NEVER exposes an empty shoulder!
+        ps_orig_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(54, 31), (68, 31), (68, 47), (54, 47)])
+        pauldron_s = np.zeros_like(arr)
+        ys_p, xs_p = np.where(pm_m)
+        for y, x in zip(ys_p, xs_p):
+            # Mirror right pauldron across torso center with 3/4 perspective foreshortening (~0.84x)
+            nx = int(round(55 + (40 - x) * 0.84))
+            ny = y + 1
+            if 54 <= nx < 69 and 31 <= ny < 48:
+                pauldron_s[ny, nx] = pauldron_m[y, x]
+        pauldron_s = fill_1px_shear_cracks(pauldron_s)
+        # Preserve original visible left pauldron pixels crisply on top
+        pauldron_s[ps_orig_m] = torso_arr[ps_orig_m]
+        pauldron_s = add_outline(remove_small_components(pauldron_s, 15))
+        pauldron_s_piv = (56, 39)
+
+        # Remove outer pauldron wings from static torso (prevents double-pauldron ghost when tilting!)
+        # and paint solid inner shoulder/collar armor underneath so tilting NEVER creates a gap!
+        torso_arr[30:46, 25:38] = 0
+        torso_arr[31:46, 58:68] = 0
+        t_im = Image.fromarray(torso_arr, "RGBA")
+        td = ImageDraw.Draw(t_im)
+        # Solid right & left inner shoulder/collar sockets under pauldrons
+        td.ellipse([33, 36, 42, 46], fill=NAVY_DK, outline=OUTLINE)
+        td.ellipse([34, 37, 41, 44], fill=IVORY_SH)
+        td.ellipse([54, 36, 65, 48], fill=NAVY_DK, outline=OUTLINE)
+        td.ellipse([55, 38, 64, 47], fill=IVORY_SH)
+        # Solid armored left upper-arm + armpit extending right up into the left shoulder socket (ZERO hollow gap above shield!)
+        td.polygon([(55, 41), (67, 42), (68, 56), (64, 62), (55, 62)], fill=IVORY_SH, outline=OUTLINE)
+        td.polygon([(57, 43), (65, 44), (66, 55), (58, 56)], fill=IVORY_MD)
+        td.line([(56, 45), (56, 59)], fill=NAVY_DK, width=2)
+        torso_arr = np.array(t_im)
+        # Keep original crisp chest/collar/neck pixels strictly on top
+        chest_keep = torso_m & poly_mask((H, W), [(38, 22), (57, 22), (57, 76), (38, 76)])
+        torso_arr[chest_keep] = arr[chest_keep]
+
+        # Mirror sculpted right forearm cleanly behind where the shield sits so shifting shield reveals a real arm!
         r_arm = a & poly_mask((H, W), [(24, 44), (35, 44), (34, 55), (31, 62), (24, 62)])
         ys, xs = np.where(r_arm)
         l_arm = np.zeros_like(arr)
@@ -382,7 +503,7 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
             nx = int(round(94 - x))
             if 57 <= nx < W:
                 l_arm[y, nx] = arr[y, x]
-        torso_arr = composite_over(add_outline(remove_small_components(l_arm, 15)), torso_arr)
+        torso_arr = composite_over(torso_arr, remove_small_components(l_arm, 15))
     else:
         # Strip ANY remaining 1-2px brown shield-border column at x=34..37, y=46..68 on BR torso!
         for y in range(46, 68):
@@ -390,27 +511,45 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
                 r, g, b, al = torso_arr[y, x]
                 if al > 0 and int(r) > int(b) + 25 and int(r) > 130:
                     torso_arr[y, x] = (0, 0, 0, 0)
-        # Strip dangling dark outline pixels under BR right armpit (x=59..64, y=56..70)
-        for y in range(56, 70):
-            for x in range(59, 65):
+        # Strip dangling dark outline pixels under BR right armpit (x=58..65, y=47..70)
+        for y in range(47, 70):
+            for x in range(58, 65):
                 r, g, b, al = torso_arr[y, x]
-                if al > 0 and int(r) < 70 and int(g) < 70 and int(b) < 85:
+                if al > 0 and int(r) < 85 and int(g) < 85 and int(b) < 95:
                     torso_arr[y, x] = (0, 0, 0, 0)
+
+        # Extract BOTH flexing shoulder pauldrons on BR too!
+        pm_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(53, 30), (69, 30), (69, 46), (53, 46)])
+        pauldron_m = np.zeros_like(arr)
+        pauldron_m[pm_m] = torso_arr[pm_m]
+        pauldron_m_piv = (56, 39)
+
+        ps_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(27, 32), (41, 32), (41, 46), (27, 46)])
+        pauldron_s = np.zeros_like(arr)
+        pauldron_s[ps_m] = torso_arr[ps_m]
+        pauldron_s_piv = (39, 39)
+
+        # Remove outer pauldron wings from static BR torso & fill clean back-shoulder sockets underneath
+        torso_arr[30:46, 57:70] = 0
+        torso_arr[32:46, 27:36] = 0
+        t_im = Image.fromarray(torso_arr, "RGBA")
+        td = ImageDraw.Draw(t_im)
+        td.ellipse([54, 36, 63, 46], fill=IVORY_SH, outline=OUTLINE)
+        td.ellipse([32, 36, 41, 46], fill=IVORY_SH, outline=OUTLINE)
+        torso_arr = np.array(t_im)
+        back_keep = torso_m & poly_mask((H, W), [(37, 22), (56, 22), (56, 76), (37, 76)])
+        torso_arr[back_keep] = arr[back_keep]
 
     # No add_outline on torso/legs internal waist cut (final sprite gets unified add_outline in render_normal_pose!)
     legs_arr = remove_small_components(np.where(legs_m[:, :, None], arr, 0).astype(np.uint8), 15)
     torso_arr = remove_small_components(torso_arr, 20)
 
-    # Extract right shoulder pauldron cap on FR so forward mace swings render IN FRONT of torso/legs
-    # while the pauldron armor still naturally caps the top of the shoulder socket!
-    pauldron_r = np.zeros_like(arr)
-    if is_front:
-        pr_m = (torso_arr[:, :, 3] > 0) & poly_mask((H, W), [(25, 30), (41, 30), (41, 46), (25, 46)])
-        pauldron_r[pr_m] = torso_arr[pr_m]
-
     return {
         "full": arr, "legs": legs_arr, "torso": torso_arr,
-        "pauldron_r": pauldron_r,
+        "pauldron_m": remove_small_components(pauldron_m, 15),
+        "pauldron_s": remove_small_components(pauldron_s, 15),
+        "pauldron_m_piv": pauldron_m_piv,
+        "pauldron_s_piv": pauldron_s_piv,
         "mace": mace_arr, "shield": shield_arr,
         "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
         "is_front": is_front,
@@ -427,17 +566,28 @@ def render_normal_pose(
     core_glow: tuple[int, int, int] | None = None,
     glow_amt: float = 0.0,
 ) -> np.ndarray:
-    """Renders Stage 1 Normal at 128x128 with proper front-arm depth, pauldron cap & seamless bridges!"""
+    """Renders Stage 1 Normal at 128x128 with flexing pauldrons, solid shoulders, RotSprite rotation & exact depth!"""
     is_f = rig["is_front"]
     sgn = 1.0 if is_f else -1.0
     mx, my = rig["mace_piv"]
     sx, sy = rig["shld_piv"]
     ssx, ssy = rig["shld_sh"]
+    pmx, pmy = rig["pauldron_m_piv"]
+    psx, psy = rig["pauldron_s_piv"]
 
-    # Clamp shield offset cleanly so shield ALWAYS stays gripped by the arm (never floats detached!)
-    shld_dx = max(-5, min(6, shld_dx))
-    shld_dy = max(-4, min(3, shld_dy))
+    # Keep shoulder pivots anatomically seated inside their sockets (NEVER rip arm 6px out of shoulder!)
+    mace_dx = max(-2, min(3, mace_dx))
+    mace_dy = max(-3, min(2, mace_dy))
+    shld_dx = max(-4, min(5, shld_dx))
+    shld_dy = max(-3, min(3, shld_dy))
     eff_tdy = torso_dy + (5 if kneel else 0)
+
+    # Flex BOTH pauldrons naturally in response to arm raise/slam & shield tilt!
+    pm_deg = max(-18.0, min(38.0, mace_deg * 0.36))
+    pm_dy = -2 if mace_deg >= 85 else (-1 if mace_deg >= 40 else (1 if mace_deg <= -30 else 0))
+    # Positive ps_deg tilts FR shield-side pauldron DOWNWARD when shield tilts/drops forward (shld_deg > 0)
+    ps_deg = max(-14.0, min(16.0, shld_deg * 0.55 + shld_dy * 1.8))
+    ps_dy = -1 if shld_dy <= -2 else (1 if shld_dy >= 2 else 0)
 
     legs = rig["legs"].copy()
     if eff_tdy < 0:
@@ -447,44 +597,45 @@ def render_normal_pose(
         legs = composite_over(legs, shift_part(top_legs, 0, eff_tdy))
 
     torso = shift_part(rig["torso"], 0, eff_tdy)
-    pauldron_r = shift_part(rig["pauldron_r"], 0, eff_tdy)
+    pauldron_m = rotate_nearest(rig["pauldron_m"], pmx, pmy, sgn * pm_deg, 0, eff_tdy + pm_dy)
+    pauldron_s = rotate_nearest(rig["pauldron_s"], psx, psy, sgn * ps_deg, 0, eff_tdy + ps_dy)
     mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
     shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
 
-    # Separate armored arm bridges for mace shoulder & shield grip so depth ordering stays exact!
-    mace_conn = np.zeros_like(rig["full"])
+    # Only bridge shield grip when shield thrusts noticeably forward (arm stays seated directly under pauldron!)
     shld_conn = np.zeros_like(rig["full"])
-    if abs(mace_dx) >= 2 or abs(mace_dy) >= 2:
-        mace_conn = draw_arm_bridge(mace_conn, (mx, my + eff_tdy), (mx + mace_dx, my + mace_dy + eff_tdy), r=3)
-    if abs(shld_dx) >= 2 or abs(shld_dy) >= 2:
+    if abs(shld_dx) >= 3 or abs(shld_dy) >= 3:
         shld_conn = draw_arm_bridge(shld_conn, (ssx, ssy + eff_tdy), (sx + shld_dx - (4 if is_f else -4), sy + shld_dy + eff_tdy), r=3)
 
     if core_glow is not None and glow_amt > 0:
         torso = tint_glow(torso, core_glow, glow_amt)
-        pauldron_r = tint_glow(pauldron_r, core_glow, glow_amt)
+        pauldron_m = tint_glow(pauldron_m, core_glow, glow_amt)
+        pauldron_s = tint_glow(pauldron_s, core_glow, glow_amt)
 
     c = np.zeros_like(rig["full"])
     c = composite_over(c, legs)
     c = composite_over(c, shld_conn)
     if is_f:
         if mace_deg < 0:
-            # Forward / downward swing: right arm & mace pass IN FRONT of torso/legs, capped by right pauldron!
+            # Forward / downward swing: right arm & mace pass IN FRONT of torso/legs, capped by flexing right pauldron!
             c = composite_over(c, torso)
-            c = composite_over(c, mace_conn)
+            c = composite_over(c, pauldron_s)
             c = composite_over(c, mace)
-            c = composite_over(c, pauldron_r)
+            c = composite_over(c, pauldron_m)
             c = composite_over(c, shld)
         else:
-            # Neutral / overhead windup: arm tucks cleanly behind right pauldron & collar
-            c = composite_over(c, mace_conn)
+            # Neutral / overhead windup: arm tucks cleanly beneath flexing right pauldron!
             c = composite_over(c, mace)
             c = composite_over(c, torso)
+            c = composite_over(c, pauldron_m)
+            c = composite_over(c, pauldron_s)
             c = composite_over(c, shld)
     else:
         c = composite_over(c, shld)
-        c = composite_over(c, mace_conn)
         c = composite_over(c, mace)
         c = composite_over(c, torso)
+        c = composite_over(c, pauldron_m)
+        c = composite_over(c, pauldron_s)
 
     c = add_outline(fill_1px_shear_cracks(remove_small_components(c, 12)))
     return place_on_pat(c, 48, 86, NORM_PAT_SZ, NORM_PX, NORM_PY, body_dx, body_dy)
@@ -600,11 +751,11 @@ def gen_normal_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     def p_punishment(rig):
         is_f = rig["is_front"]
         specs = [
-            (0,  0, -1, +55, 0, -2, -6, 0, -2),   # F0: raise mace high
-            (-2, 0, -2, +108, 2 if is_f else -2, -5, -10, 0, -3), # F1: max overhead + target glint
-            (4,  0,  3, -38, 4 if is_f else -4,  5, +8, 2 if is_f else -2, 2), # F2: VIOLENT SLAM!
-            (3,  0,  4, -42, 4 if is_f else -4,  6, +6, 2 if is_f else -2, 3), # F3: impact shockwave
-            (1,  0,  2, -14, 1 if is_f else -1,  2, +2, 0, 1),     # F4: lift mace
+            (0,  0, -1, +55, 0, -1, -6, 0, -2),                    # F0: raise mace high + flexing pauldron
+            (-2, 0, -2, +106, 1 if is_f else -1, -2, -10, 0, -2),  # F1: max overhead + flexing pauldron + target glint
+            (4,  0,  3, -40, 2 if is_f else -2,  2, +8, 2 if is_f else -2, 2), # F2: VIOLENT SLAM (arm seated cleanly in shoulder!)
+            (3,  0,  4, -44, 2 if is_f else -2,  2, +6, 2 if is_f else -2, 2), # F3: impact shockwave
+            (1,  0,  2, -14, 1 if is_f else -1,  1, +2, 0, 1),     # F4: lift mace
             (0,  0,  0,   0, 0, 0,   0, 0, 0),                     # F5: ready
         ]
         out = []
@@ -634,11 +785,11 @@ def gen_normal_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     def p_sweep(rig):
         is_f = rig["is_front"]
         specs = [
-            (-3, 0,  0, +42, -3 if is_f else 3, -1, -8, -2 if is_f else 2, 0),
-            (-5, 0,  1, +72, -5 if is_f else 5, -2, -12, -3 if is_f else 3, 0),
-            (5,  0,  2, -46, 12 if is_f else -12, 0, +14, 3 if is_f else -3, 1),
-            (4,  0,  2, -32,  9 if is_f else -9,  1, +10, 2 if is_f else -2, 1),
-            (1,  0,  1, -10,  3 if is_f else -3,  0, +4,  0, 0),
+            (-3, 0,  0, +42, -1 if is_f else 1, -1, -8, -2 if is_f else 2, 0),
+            (-5, 0,  1, +72, -2 if is_f else 2, -2, -12, -3 if is_f else 3, 0),
+            (5,  0,  2, -56,  3 if is_f else -3, 1, +14, 3 if is_f else -3, 1),
+            (4,  0,  2, -38,  2 if is_f else -2, 1, +10, 2 if is_f else -2, 1),
+            (1,  0,  1, -12,  1 if is_f else -1, 0, +4,  0, 0),
             (0,  0,  0,   0,  0, 0, 0, 0, 0),
         ]
         out = []
