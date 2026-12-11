@@ -239,35 +239,173 @@ def draw_stone_pillar(d: ImageDraw.Draw, cx: int, base_y: int, w: int, h: int, g
 # =============================================================================
 # INTERNAL RIG DECOMPOSITION (FOR LIVE LIMB ARTICULATION INSIDE PATTERNS!)
 # =============================================================================
+from collections import deque
+
+def remove_small_components(arr: np.ndarray, min_pixels: int = 14) -> np.ndarray:
+    """Removes any tiny detached orphan pixel islands sheared off during limb segmentation/rotation."""
+    out = arr.copy()
+    fg = out[:, :, 3] > 0
+    H, W = fg.shape
+    vis = np.zeros_like(fg)
+    for y in range(H):
+        for x in range(W):
+            if fg[y, x] and not vis[y, x]:
+                q = deque([(y, x)]); vis[y, x] = True; pts = []
+                while q:
+                    cy, cx = q.popleft(); pts.append((cy, cx))
+                    for ny, nx in ((cy-1,cx),(cy+1,cx),(cy,cx-1),(cy,cx+1)):
+                        if 0 <= ny < H and 0 <= nx < W and fg[ny, nx] and not vis[ny, nx]:
+                            vis[ny, nx] = True; q.append((ny, nx))
+                if len(pts) < min_pixels:
+                    for py, px in pts:
+                        out[py, px] = (0, 0, 0, 0)
+    return out
+
+
+def fill_1px_shear_cracks(arr: np.ndarray) -> np.ndarray:
+    """Seals any 1px internal transparent crack caused by nearest-neighbor limb rotation/translation."""
+    out = arr.copy()
+    for _ in range(2):
+        a = (out[:, :, 3] > 0).astype(np.int32)
+        h, w = a.shape
+        c4 = np.zeros_like(a)
+        c4[1:-1, 1:-1] = a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]
+        # Also catch horizontal 1px slit (both top & bottom opaque) or vertical 1px slit (both left & right opaque)
+        v_slit = np.zeros_like(a, dtype=bool)
+        v_slit[1:-1, :] = (a[:-2, :] == 1) & (a[2:, :] == 1)
+        h_slit = np.zeros_like(a, dtype=bool)
+        h_slit[:, 1:-1] = (a[:, :-2] == 1) & (a[:, 2:] == 1)
+        holes = (a == 0) & ((c4 >= 3) | (v_slit & (c4 >= 2)) | (h_slit & (c4 >= 2)))
+        hy, hx = np.where(holes)
+        if len(hy) == 0:
+            break
+        for y, x in zip(hy, hx):
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and out[ny, nx, 3] > 0:
+                    out[y, x] = out[ny, nx]
+                    break
+    return out
+
+
+def draw_arm_bridge(arr: np.ndarray, p0: tuple[int, int], p1: tuple[int, int], r: int = 3) -> np.ndarray:
+    """Draws a crisp shaded porcelain/steel armored connector between shoulder/elbow and a shifted limb."""
+    im = Image.fromarray(arr, "RGBA")
+    d = ImageDraw.Draw(im)
+    d.line([p0, p1], fill=OUTLINE, width=r * 2 + 2)
+    d.line([p0, p1], fill=(194, 178, 172, 255), width=r * 2)
+    d.line([(p0[0], p0[1] - 1), (p1[0], p1[1] - 1)], fill=(234, 220, 196, 255), width=max(1, r))
+    return np.array(im)
+
+
 def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
-    """Separates Stage 1 Normal (96x96) internally into legs, torso, mace_arm, and shield_arm."""
+    """
+    Separates Stage 1 Normal (96x96) cleanly into intact, un-notched parts with ZERO leftover border strips:
+      - Complete un-notched Greatshield (occluded top-right corner on BR fully reconstructed + zero border stuck on torso!)
+      - Clean sculpted left arm reconstructed behind FR shield so shifting shield NEVER leaves a floating gap!
+      - Clean right mace arm + shoulder socket overlap so overhead rotation NEVER tears!
+    """
     arr = np.array(im.convert("RGBA"))
     H, W = arr.shape[:2]
     a = arr[:, :, 3] > 0
 
+    IVORY_HI = (238, 222, 197, 255)
+    IVORY_MD = (223, 208, 189, 255)
+    IVORY_SH = (194, 178, 172, 255)
+    IVORY_DK = (158, 144, 154, 255)
+    STEEL_MD = (127, 114, 131, 255)
+    STEEL_DK = (88, 78, 96, 255)
+    GOLD_LT  = (225, 188, 122, 255)
+    GOLD_MD  = (188, 136, 91, 255)
+    GOLD_DK  = (132, 92, 62, 255)
+
     if is_front:
-        # Tightly hugs ONLY right arm + stone war mace (zero thigh/leg edge pixels!)
-        mace_m   = a & poly_mask((H, W), [(15, 43), (35, 43), (34, 56), (31, 63), (28, 70), (28, 82), (15, 82)])
-        shield_m = a & poly_mask((H, W), [(59, 37), (79, 43), (79, 66), (72, 77), (65, 74), (59, 63)])
-        mace_piv = (32, 46)
+        mace_m   = a & poly_mask((H, W), [(15, 44), (35, 44), (34, 56), (31, 63), (28, 70), (28, 82), (15, 82)])
+        shield_m = a & poly_mask((H, W), [(59, 40), (79, 43), (79, 66), (72, 77), (65, 73), (59, 61)])
+        mace_piv = (33, 46)
         shld_piv = (67, 56)
+        shld_sh  = (60, 48)
     else:
-        mace_m   = a & poly_mask((H, W), [(61, 43), (79, 43), (79, 82), (66, 82), (66, 70), (63, 63), (61, 56)])
-        shield_m = a & poly_mask((H, W), [(17, 38), (35, 42), (35, 65), (30, 75), (23, 74), (17, 64)])
-        mace_piv = (63, 46)
+        mace_m   = a & poly_mask((H, W), [(61, 44), (79, 44), (79, 82), (65, 82), (65, 71), (61, 63), (60, 56)])
+        # Include FULL right gold border of back shield (up to x=35) EXCEPT left pauldron & hip/gauntlet!
+        pauldron_br = poly_mask((H, W), [(28, 34), (40, 34), (40, 48), (28, 48)])
+        left_arm_br = poly_mask((H, W), [(27, 46), (35, 46), (35, 76), (31, 76), (31, 63), (26, 63)])
+        shield_m = a & poly_mask((H, W), [(17, 38), (35, 42), (35, 64), (29, 75), (22, 74), (17, 64)]) & (~pauldron_br) & (~left_arm_br)
+        mace_piv = (62, 46)
         shld_piv = (27, 56)
+        shld_sh  = (33, 48)
 
-    legs_m  = a & (np.arange(H)[:, None] >= 70) & (~mace_m) & (~shield_m)
+    # Extract clean shield & completely reconstruct any occluded corner / arm stripe!
+    shield_arr = np.zeros_like(arr)
+    shield_arr[shield_m] = arr[shield_m]
+    if not is_front:
+        # Fill the occluded top-right corner & inner arm stripe on the BACK shield cleanly!
+        s_im = Image.fromarray(shield_arr, "RGBA")
+        sd = ImageDraw.Draw(s_im)
+        # Complete top-right gold arch + brushed steel backing behind left pauldron & forearm
+        sd.polygon([(25, 40), (34, 43), (34, 64), (24, 68), (23, 43)], fill=IVORY_DK)
+        sd.polygon([(26, 42), (32, 44), (32, 62), (25, 65)], fill=STEEL_MD)
+        sd.line([(28, 46), (28, 62)], fill=STEEL_DK, width=2)
+        sd.rectangle([24, 53, 32, 55], fill=GOLD_DK)
+        # Continuous crisp top & right gold border (zero notch!)
+        sd.line([(26, 39), (34, 43), (34, 63), (29, 73)], fill=GOLD_MD, width=2)
+        sd.line([(26, 39), (33, 43)], fill=GOLD_LT, width=1)
+        shield_arr = np.array(s_im)
+        shield_arr[shield_m] = arr[shield_m]
+    shield_arr = add_outline(remove_small_components(shield_arr, 20))
+
+    # Extract clean mace arm + solid shoulder ball so high rotation never disconnects!
+    mace_arr = np.zeros_like(arr)
+    mace_arr[mace_m] = arr[mace_m]
+    m_im = Image.fromarray(mace_arr, "RGBA")
+    md = ImageDraw.Draw(m_im)
+    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 3, mace_piv[0] + 3, mace_piv[1] + 3], fill=IVORY_SH, outline=OUTLINE)
+    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 2, mace_piv[0] + 1, mace_piv[1] + 1], fill=IVORY_MD)
+    mace_arr = np.array(m_im)
+    mace_arr[mace_m] = arr[mace_m]
+    mace_arr = add_outline(remove_small_components(mace_arr, 20))
+
+    # Keep full groin tabard attached to torso (never split onto legs!) & zero internal cut-line outline!
+    tabard_m = poly_mask((H, W), [(42, 64), (53, 64), (53, 76), (42, 76)]) if is_front else np.zeros((H, W), dtype=bool)
+    legs_m  = a & (np.arange(H)[:, None] >= 71) & (~mace_m) & (~shield_m) & (~tabard_m)
     torso_m = a & (~mace_m) & (~shield_m) & (~legs_m)
+    torso_arr = np.zeros_like(arr)
+    torso_arr[torso_m] = arr[torso_m]
 
-    def _p(m):
-        p = np.zeros_like(arr); p[m] = arr[m]
-        return add_outline(p)
+    if is_front:
+        # Strip any leftover shield top-edge overhang on FR torso (x>=63, y<=44)
+        torso_arr[38:45, 63:] = 0
+        # Mirror sculpted right arm cleanly behind where the shield sits so shifting shield reveals a real arm!
+        r_arm = a & poly_mask((H, W), [(24, 44), (35, 44), (34, 55), (31, 62), (24, 62)])
+        ys, xs = np.where(r_arm)
+        l_arm = np.zeros_like(arr)
+        for y, x in zip(ys, xs):
+            nx = int(round(94 - x))
+            if 57 <= nx < W:
+                l_arm[y, nx] = arr[y, x]
+        torso_arr = composite_over(add_outline(remove_small_components(l_arm, 15)), torso_arr)
+    else:
+        # Strip ANY remaining 1-2px brown shield-border column at x=34..37, y=46..68 on BR torso!
+        for y in range(46, 68):
+            for x in range(34, 38):
+                r, g, b, al = torso_arr[y, x]
+                if al > 0 and int(r) > int(b) + 25 and int(r) > 130:
+                    torso_arr[y, x] = (0, 0, 0, 0)
+        # Strip dangling dark outline pixels under BR right armpit (x=59..64, y=56..70)
+        for y in range(56, 70):
+            for x in range(59, 65):
+                r, g, b, al = torso_arr[y, x]
+                if al > 0 and int(r) < 70 and int(g) < 70 and int(b) < 85:
+                    torso_arr[y, x] = (0, 0, 0, 0)
+
+    # No add_outline on torso/legs internal waist cut (final sprite gets unified add_outline in render_normal_pose!)
+    legs_arr = remove_small_components(np.where(legs_m[:, :, None], arr, 0).astype(np.uint8), 15)
+    torso_arr = remove_small_components(torso_arr, 20)
 
     return {
-        "full": arr, "legs": _p(legs_m), "torso": _p(torso_m),
-        "mace": _p(mace_m), "shield": _p(shield_m),
-        "mace_piv": mace_piv, "shld_piv": shld_piv, "is_front": is_front,
+        "full": arr, "legs": legs_arr, "torso": torso_arr,
+        "mace": mace_arr, "shield": shield_arr,
+        "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
+        "is_front": is_front,
     }
 
 
@@ -281,23 +419,42 @@ def render_normal_pose(
     core_glow: tuple[int, int, int] | None = None,
     glow_amt: float = 0.0,
 ) -> np.ndarray:
-    """Renders Stage 1 Normal at 128x128 pattern canvas with articulated mace arm, shield arm, torso & legs!"""
+    """Renders Stage 1 Normal at 128x128 with seamless shoulder/arm/waist bridges & zero detached pixels!"""
     is_f = rig["is_front"]
-    sgn = 1.0 if is_f else -1.0  # positive mace_deg ALWAYS raises mace UPWARD!
+    sgn = 1.0 if is_f else -1.0
     mx, my = rig["mace_piv"]
     sx, sy = rig["shld_piv"]
+    ssx, ssy = rig["shld_sh"]
 
-    legs = rig["legs"]
-    torso = shift_part(rig["torso"], 0, torso_dy + (6 if kneel else 0))
-    mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + torso_dy + (6 if kneel else 0))
-    shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + torso_dy + (5 if kneel else 0))
+    # Clamp shield offset cleanly so shield ALWAYS stays gripped by the arm (never floats detached!)
+    shld_dx = max(-5, min(6, shld_dx))
+    shld_dy = max(-4, min(3, shld_dy))
+    eff_tdy = torso_dy + (5 if kneel else 0)
+
+    legs = rig["legs"].copy()
+    if eff_tdy < 0:
+        # Bridge waist/thigh upward smoothly so rising torso NEVER creates a 1px crack above legs!
+        top_legs = legs.copy()
+        top_legs[75:, :] = 0
+        legs = composite_over(legs, shift_part(top_legs, 0, eff_tdy))
+
+    torso = shift_part(rig["torso"], 0, eff_tdy)
+    mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
+    shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
+
+    # Seamless armored arm bridge from shoulder to mace pivot and from shoulder to shield grip!
+    arm_conn = np.zeros_like(rig["full"])
+    if abs(mace_dx) >= 2 or abs(mace_dy) >= 2:
+        arm_conn = draw_arm_bridge(arm_conn, (mx, my + eff_tdy), (mx + mace_dx, my + mace_dy + eff_tdy), r=3)
+    if abs(shld_dx) >= 2 or abs(shld_dy) >= 2:
+        arm_conn = draw_arm_bridge(arm_conn, (ssx, ssy + eff_tdy), (sx + shld_dx - (4 if is_f else -4), sy + shld_dy + eff_tdy), r=3)
 
     if core_glow is not None and glow_amt > 0:
         torso = tint_glow(torso, core_glow, glow_amt)
 
-    # Layer in natural depth order
     c = np.zeros_like(rig["full"])
     c = composite_over(c, legs)
+    c = composite_over(c, arm_conn)
     if is_f:
         c = composite_over(c, mace)
         c = composite_over(c, torso)
@@ -307,32 +464,62 @@ def render_normal_pose(
         c = composite_over(c, mace)
         c = composite_over(c, torso)
 
-    return place_on_pat(add_outline(c), 48, 86, NORM_PAT_SZ, NORM_PX, NORM_PY, body_dx, body_dy)
+    c = add_outline(fill_1px_shear_cracks(remove_small_components(c, 12)))
+    return place_on_pat(c, 48, 86, NORM_PAT_SZ, NORM_PX, NORM_PY, body_dx, body_dy)
 
 
 def build_hard_rig(im: Image.Image, is_front: bool) -> dict:
-    """Separates Stage 1 Hard Gargoyle (128x128) internally into body, left_wing, right_wing, left_arm, right_arm."""
+    """Separates Stage 1 Hard Gargoyle (128x128) cleanly with full wing capture, elbow caps & zero cut-lines!"""
     arr = np.array(im.convert("RGBA"))
     H, W = arr.shape[:2]
     a = arr[:, :, 3] > 0
 
-    body_keep = poly_mask((H, W), [(56, 45), (80, 45), (82, 56), (92, 60), (106, 82), (106, 120), (26, 120), (26, 75), (36, 56), (54, 52)])
-    lw_m = a & poly_mask((H, W), [(12, 27), (58, 27), (58, 56), (37, 58), (34, 80), (12, 80)]) & (~body_keep)
-    rw_m = a & poly_mask((H, W), [(78, 28), (116, 28), (116, 80), (92, 80), (90, 57), (78, 56)]) & (~body_keep)
-    # Tight forearm/gauntlet polygons (zero wing-tip or thigh/leg slivers!)
-    la_m = a & poly_mask((H, W), [(28, 72), (49, 72), (48, 92), (46, 108), (28, 108)]) & (~lw_m)
-    ra_m = a & poly_mask((H, W), [(84, 73), (97, 73), (107, 83), (107, 108), (87, 108), (85, 90)]) & (~rw_m)
-    legs_m = a & (np.arange(H)[:, None] >= 96) & (~la_m) & (~ra_m)
+    # Tight body contour so 100% of wing outlines & tips belong to lw_m/rw_m (zero ghost arcs/feathers on torso!)
+    body_keep = poly_mask((H, W), [
+        (50, 44), (78, 44), (82, 54), (92, 56), (92, 75), (108, 81),
+        (108, 122), (28, 122), (28, 75), (37, 72), (37, 56), (47, 54)
+    ])
+    lw_m = a & poly_mask((H, W), [(8, 22), (59, 22), (59, 55), (37, 56), (34, 83), (8, 83)]) & (~body_keep)
+    rw_m = a & poly_mask((H, W), [(76, 22), (122, 22), (122, 84), (93, 84), (91, 56), (76, 55)]) & (~body_keep)
+
+    # Direction-exact forearm/gauntlet polygons (stops cleanly at y=100 on BR so zero left-shin pixels are ever captured!)
+    if is_front:
+        la_m = a & poly_mask((H, W), [(28, 73), (48, 73), (48, 95), (46, 108), (28, 108)]) & (~lw_m)
+        ra_m = a & poly_mask((H, W), [(85, 74), (100, 74), (108, 84), (108, 106), (88, 106), (84, 90)]) & (~rw_m)
+        lapiv, rapiv = (41, 75), (91, 76)
+    else:
+        la_m = a & poly_mask((H, W), [(28, 74), (48, 74), (47, 92), (45, 100), (28, 100)]) & (~lw_m)
+        ra_m = a & poly_mask((H, W), [(82, 75), (99, 75), (106, 86), (106, 105), (86, 105), (82, 92)]) & (~rw_m)
+        lapiv, rapiv = (40, 76), (89, 78)
+
+    # Keep full blue groin tabard on torso (never split across legs!) & omit internal waist cut-line outline!
+    tabard_h = poly_mask((H, W), [(57, 84), (73, 84), (73, 106), (57, 106)])
+    legs_m = a & (np.arange(H)[:, None] >= 96) & (~la_m) & (~ra_m) & (~tabard_h)
     torso_m = a & (~lw_m) & (~rw_m) & (~la_m) & (~ra_m) & (~legs_m)
 
-    def _p(m):
+    def _clean_part(m, min_px=25, outline=True):
         p = np.zeros_like(arr); p[m] = arr[m]
-        return add_outline(p)
+        p = remove_small_components(p, min_px)
+        return add_outline(p) if outline else p
+
+    la = _clean_part(la_m, 40, outline=True)
+    ra = _clean_part(ra_m, 40, outline=True)
+    # Stamp solid armored elbow ball-joint caps onto forearms so rotation NEVER creates a gap!
+    for arm_arr, piv in ((la, lapiv), (ra, rapiv)):
+        aim = Image.fromarray(arm_arr, "RGBA")
+        ad = ImageDraw.Draw(aim)
+        ad.ellipse([piv[0] - 5, piv[1] - 5, piv[0] + 5, piv[1] + 5], fill=(214, 198, 186, 255), outline=OUTLINE)
+        ad.ellipse([piv[0] - 3, piv[1] - 3, piv[0] + 2, piv[1] + 2], fill=(238, 226, 206, 255))
+        arm_arr[:, :, :] = np.array(aim)
 
     return {
-        "full": arr, "legs": _p(legs_m), "torso": _p(torso_m),
-        "lw": _p(lw_m), "rw": _p(rw_m), "la": _p(la_m), "ra": _p(ra_m),
-        "lpiv": (51, 52), "rpiv": (81, 52), "lapiv": (44, 72), "rapiv": (86, 72),
+        "full": arr,
+        "legs": _clean_part(legs_m, 25, outline=False),
+        "torso": _clean_part(torso_m, 30, outline=False),
+        "lw": _clean_part(lw_m, 40, outline=True),
+        "rw": _clean_part(rw_m, 40, outline=True),
+        "la": la, "ra": ra,
+        "lpiv": (51, 52), "rpiv": (81, 52), "lapiv": lapiv, "rapiv": rapiv,
         "is_front": is_front,
     }
 
@@ -346,13 +533,17 @@ def render_hard_pose(
     glow_rgb: tuple[int, int, int] | None = None,
     glow_amt: float = 0.0,
 ) -> np.ndarray:
-    """Renders Stage 1 Hard Gargoyle on 160x160 pattern canvas with independently flared wings & raised fists!"""
+    """Renders Stage 1 Hard Gargoyle on 160x160 with seamless elbow/waist joints & zero floating specks!"""
     lw = rotate_nearest(rig["lw"], *rig["lpiv"], +lw_deg, 0, torso_dy)
     rw = rotate_nearest(rig["rw"], *rig["rpiv"], -rw_deg, 0, torso_dy)
     la = rotate_nearest(rig["la"], *rig["lapiv"], +la_deg, 0, torso_dy)
     ra = rotate_nearest(rig["ra"], *rig["rapiv"], -ra_deg, 0, torso_dy)
     torso = shift_part(rig["torso"], 0, torso_dy)
-    legs = rig["legs"]
+    legs = rig["legs"].copy()
+    if torso_dy < 0:
+        top_legs = legs.copy()
+        top_legs[101:, :] = 0
+        legs = composite_over(legs, shift_part(top_legs, 0, torso_dy))
 
     c = np.zeros_like(rig["full"])
     c = composite_over(c, lw)
@@ -361,9 +552,10 @@ def render_hard_pose(
     c = composite_over(c, torso)
     c = composite_over(c, la)
     c = composite_over(c, ra)
+    c = add_outline(fill_1px_shear_cracks(remove_small_components(c, 16)))
     if glow_rgb is not None and glow_amt > 0:
         c = tint_glow(c, glow_rgb, glow_amt)
-    return place_on_pat(add_outline(c), 64, 118, HARD_PAT_SZ, HARD_PX, HARD_PY, body_dx, body_dy)
+    return place_on_pat(c, 64, 118, HARD_PAT_SZ, HARD_PX, HARD_PY, body_dx, body_dy)
 
 
 # =============================================================================
@@ -738,9 +930,9 @@ def gen_hard_patterns(rig_fr: dict, rig_br: dict, norm_fr: dict, norm_br: dict) 
             fr = Image.new("RGBA", (HARD_PAT_SZ, HARD_PAT_SZ), (0, 0, 0, 0))
             draw_shadow(fr, HARD_PX + bdx, HARD_PY + 3, 40, 10)
             d = ImageDraw.Draw(fr)
-            if fi >= 1:
-                # Stone barrier wall pillars erupting at arena perimeter!
-                ph = 18 if fi == 1 else (28 if fi in (2, 3) else 20)
+            if 1 <= fi <= 4:
+                # Stone barrier wall pillars erupting in F1..F3, sinking in F4, gone in F5!
+                ph = 18 if fi == 1 else (28 if fi in (2, 3) else 14)
                 for px in (22, 40, 120, 138):
                     draw_stone_pillar(d, px, HARD_PY + 2, 10, ph, VIOLET_HI if fi < 3 else CRIMSON_HI)
             if fi == 2:
