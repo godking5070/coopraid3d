@@ -133,6 +133,36 @@ def prune_1px_spikes(arr: np.ndarray) -> np.ndarray:
     return out
 
 
+def strip_outer_dark_outline(arr: np.ndarray) -> np.ndarray:
+    """Strips only outermost 1px dark outline pixels touching transparency so RotSprite rotates clean solid limbs."""
+    out = arr.copy()
+    a = out[:, :, 3] > 0
+    # Pixels touching transparent background (4-neighbor)
+    edge = np.zeros_like(a)
+    edge[1:, :] |= ~a[:-1, :]; edge[:-1, :] |= ~a[1:, :]
+    edge[:, 1:] |= ~a[:, :-1]; edge[:, :-1] |= ~a[:, 1:]
+    lum = 0.299 * out[:, :, 0] + 0.587 * out[:, :, 1] + 0.114 * out[:, :, 2]
+    out[a & edge & (lum < 62)] = (0, 0, 0, 0)
+    return out
+
+
+def add_limb_outline(arr: np.ndarray, skip_center: tuple[float, float] | None = None, skip_r: float = 0.0, col=OUTLINE) -> np.ndarray:
+    """Adds a crisp unbroken 1px dark outline around a rotated limb/weapon so it separates cleanly over torso/legs."""
+    out = arr.copy()
+    a = out[:, :, 3] > 0
+    dil = np.zeros_like(a)
+    dil[1:, :] |= a[:-1, :]; dil[:-1, :] |= a[1:, :]
+    dil[:, 1:] |= a[:, :-1]; dil[:, :-1] |= a[:, 1:]
+    ring = dil & (~a)
+    if skip_center is not None and skip_r > 0:
+        h, w = a.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        near = ((xx - skip_center[0]) ** 2 + (yy - skip_center[1]) ** 2) <= (skip_r ** 2)
+        ring &= ~near
+    out[ring] = col
+    return out
+
+
 def rotate_nearest(part: np.ndarray, cx: float, cy: float, deg: float, dx: float = 0.0, dy: float = 0.0) -> np.ndarray:
     """RotSprite-style 4x Scale2x rotation with majority-vote exact palette downsampling (zero jagged horns/spikes!)."""
     h, w = part.shape[:2]
@@ -427,7 +457,9 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
         shield_arr[shield_m] = arr[shield_m]
     shield_arr = add_outline(remove_small_components(shield_arr, 20))
 
-    # Extract clean mace arm + smooth armored deltoid cap at shoulder pivot (NO heavy dark ring cutting the bicep!)
+    # Extract clean mace arm + solid armored gauntlet/deltoid core!
+    # Keep exact native mace for 0-deg poses, and also build an outline-stripped core for RotSprite rotation
+    # so narrow hand/wrist pixels NEVER get chewed up by diagonal outline rotation, then re-outlined crisply!
     mace_arr = np.zeros_like(arr)
     mace_arr[mace_m] = arr[mace_m]
     m_im = Image.fromarray(mace_arr, "RGBA")
@@ -438,6 +470,23 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
     mace_arr = np.array(m_im)
     mace_arr[mace_m] = arr[mace_m]
     mace_arr = remove_small_components(mace_arr, 20)
+
+    # Build solid outline-free mace core (with reinforced wrist/gauntlet hand block) for clean rotated frames
+    mace_core = strip_outer_dark_outline(mace_arr)
+    mc_im = Image.fromarray(mace_core, "RGBA")
+    mcd = ImageDraw.Draw(mc_im)
+    if is_front:
+        # Reinforce gauntlet fist & wrist grip on FR (x=25..31, y=56..63) so -40°/-44° slam hand stays 100% solid & crisp!
+        mcd.polygon([(26, 56), (32, 56), (31, 62), (25, 62)], fill=IVORY_SH)
+        mcd.polygon([(27, 57), (31, 57), (30, 61), (26, 61)], fill=IVORY_MD)
+        mcd.line([(26, 59), (31, 59)], fill=STEEL_DK, width=1)
+        mcd.line([(28, 61), (26, 67)], fill=IVORY_MD, width=2)
+    else:
+        mcd.polygon([(63, 56), (69, 56), (70, 62), (64, 62)], fill=IVORY_SH)
+        mcd.polygon([(64, 57), (68, 57), (69, 61), (65, 61)], fill=IVORY_MD)
+        mcd.line([(64, 59), (69, 59)], fill=STEEL_DK, width=1)
+        mcd.line([(67, 61), (69, 67)], fill=IVORY_MD, width=2)
+    mace_core = fill_1px_shear_cracks(remove_small_components(np.array(mc_im), 20))
 
     # Keep full groin tabard attached to torso (never split onto legs!) & zero internal cut-line outline!
     tabard_m = poly_mask((H, W), [(42, 64), (53, 64), (53, 76), (42, 76)]) if is_front else np.zeros((H, W), dtype=bool)
@@ -550,7 +599,7 @@ def build_normal_rig(im: Image.Image, is_front: bool) -> dict:
         "pauldron_s": remove_small_components(pauldron_s, 15),
         "pauldron_m_piv": pauldron_m_piv,
         "pauldron_s_piv": pauldron_s_piv,
-        "mace": mace_arr, "shield": shield_arr,
+        "mace": mace_arr, "mace_core": mace_core, "shield": shield_arr,
         "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
         "is_front": is_front,
     }
@@ -599,7 +648,18 @@ def render_normal_pose(
     torso = shift_part(rig["torso"], 0, eff_tdy)
     pauldron_m = rotate_nearest(rig["pauldron_m"], pmx, pmy, sgn * pm_deg, 0, eff_tdy + pm_dy)
     pauldron_s = rotate_nearest(rig["pauldron_s"], psx, psy, sgn * ps_deg, 0, eff_tdy + ps_dy)
-    mace = rotate_nearest(rig["mace"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
+    if abs(mace_deg) >= 0.5:
+        # Rotate outline-free solid arm/gauntlet/mace core via RotSprite, then apply ONE razor-crisp 1px limb outline!
+        mace = rotate_nearest(rig["mace_core"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
+        mace = add_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.2)
+    else:
+        mace = shift_part(rig["mace"], mace_dx, mace_dy + eff_tdy)
+        mace = add_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.2)
+    # Keep rotated pauldrons crisply outlined along their outer/lower rims too
+    if abs(pm_deg) >= 0.5:
+        pauldron_m = add_limb_outline(pauldron_m, skip_center=(pmx + (2 if is_f else -2), pmy + eff_tdy + pm_dy), skip_r=3.5)
+    if abs(ps_deg) >= 0.5:
+        pauldron_s = add_limb_outline(pauldron_s, skip_center=(psx + (-2 if is_f else 2), psy + eff_tdy + ps_dy), skip_r=3.5)
     shld = rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
 
     # Only bridge shield grip when shield thrusts noticeably forward (arm stays seated directly under pauldron!)
