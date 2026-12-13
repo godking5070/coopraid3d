@@ -335,11 +335,90 @@ def polish_s6b_back_spear(im: Image.Image) -> Image.Image:
     return out
 
 
-def apply_normal_polish(slug: str, fr_im: Image.Image, br_im: Image.Image) -> tuple[Image.Image, Image.Image]:
-    """Applies boss-specific precision pixel polishes to (front_right, back_right) Normal sprites.
-    (S1 BR true-rear mace and S2 BR rich closed dome skirt are now native in their regenerated raw sources!)
+def polish_s1_back_mace_thickness(br_im: Image.Image) -> Image.Image:
     """
-    if slug == "s2_flora":
+    Match S1 Prop E back_right mace head thickness & volume cleanly to FR (~16x18, ~215px)
+    while preserving 100% of its true 3D rear-perspective collar & twin iron bands via exact-palette 4x resampling.
+    """
+    out = br_im.convert("RGBA").copy()
+    arr = np.array(out)
+    H, W = arr.shape[:2]
+
+    # Isolate strictly the mace head below the shaft neck (polygon excluding boot at x<=66, y>=78)
+    mask_im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask_im).polygon([(66, 68), (82, 68), (82, 86), (69, 86), (65, 78)], fill=255)
+    mhead = (arr[:, :, 3] > 0) & (np.array(mask_im) > 0)
+
+    # Extract mace head patch & clear it from base
+    head_arr = np.zeros_like(arr)
+    head_arr[mhead] = arr[mhead]
+    # Keep shaft pixels intact at (x<=69, y<=70)
+    base_arr = arr.copy()
+    base_arr[mhead] = (0, 0, 0, 0)
+
+    # Strip outer dark outline before anisotropic scaling so final 1px outline stays razor-crisp!
+    a = head_arr[:, :, 3] > 0
+    edge = np.zeros_like(a)
+    edge[1:, :] |= ~a[:-1, :]; edge[:-1, :] |= ~a[1:, :]
+    edge[:, 1:] |= ~a[:, :-1]; edge[:, :-1] |= ~a[:, 1:]
+    lum = 0.299 * head_arr[:, :, 0] + 0.587 * head_arr[:, :, 1] + 0.114 * head_arr[:, :, 2]
+    core = head_arr.copy()
+    core[a & edge & (lum < 58)] = (0, 0, 0, 0)
+
+    # Transform in 4x subpixel grid around mace collar anchor (70.0, 71.0), shaft axis angle = +34 deg from +Y
+    # Local coords: u = perpendicular (width/diameter), v = along shaft (length)
+    cx, cy = 70.0, 71.0
+    ang = np.radians(34.0)  # shaft points down-right (+sin, +cos)
+    ca, sa = float(np.cos(ang)), float(np.sin(ang))
+    su, sv = 1.18, 0.90  # +18% wider diameter, -10% more compact length to match FR's chunky cylinder!
+
+    yy, xx = np.mgrid[64:87, 62:85]
+    out_head = np.zeros_like(arr)
+    # 4x4 supersampled majority-vote exact palette sampling!
+    offs = np.array([-0.375, -0.125, 0.125, 0.375])
+    for y in range(64, 87):
+        for x in range(62, 85):
+            cols = []
+            for oy in offs:
+                for ox in offs:
+                    dx = (x + ox) - cx
+                    dy = (y + oy) - cy
+                    # Project onto local (u, v): v along (sa, ca), u along (ca, -sa)
+                    u = dx * ca - dy * sa
+                    v = dx * sa + dy * ca
+                    # Inverse scale
+                    u0 = u / su
+                    v0 = v / sv
+                    sx = int(round(cx + u0 * ca + v0 * sa))
+                    sy = int(round(cy - u0 * sa + v0 * ca))
+                    if 0 <= sx < W and 0 <= sy < H and core[sy, sx, 3] > 0:
+                        cols.append(tuple(int(c) for c in core[sy, sx]))
+            if len(cols) >= 7:
+                # Exact mode color (zero anti-aliasing blur!)
+                out_head[y, x] = max(set(cols), key=cols.count)
+
+    # Re-apply crisp 1px #231d2c outline around scaled mace head
+    ha = out_head[:, :, 3] > 0
+    dil = np.zeros_like(ha)
+    dil[1:, :] |= ha[:-1, :]; dil[:-1, :] |= ha[1:, :]
+    dil[:, 1:] |= ha[:, :-1]; dil[:, :-1] |= ha[:, 1:]
+    out_head[dil & (~ha)] = OUTLINE
+
+    # Composite cleanly over base_arr (putting shaft & right boot/leg pixels cleanly intact!)
+    res = Image.fromarray(base_arr, "RGBA")
+    res.alpha_composite(Image.fromarray(out_head, "RGBA"))
+    # Restore right shaft connection cleanly on top (x=66..71, y=66..71)
+    r_arr = np.array(res)
+    shaft_keep = (arr[:, :, 3] > 0) & (np.arange(H)[:, None] >= 65) & (np.arange(H)[:, None] <= 71) & (np.arange(W)[None, :] >= 65) & (np.arange(W)[None, :] <= 70)
+    r_arr[shaft_keep] = arr[shaft_keep]
+    return Image.fromarray(r_arr, "RGBA")
+
+
+def apply_normal_polish(slug: str, fr_im: Image.Image, br_im: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Applies boss-specific precision pixel polishes to (front_right, back_right) Normal sprites."""
+    if slug == "s1_guardian":
+        br_im = polish_s1_back_mace_thickness(br_im)
+    elif slug == "s2_flora":
         fr_im = polish_s2_front_skirt(fr_im)
     elif slug == "s4_marionette":
         br_im = polish_s4_back_hands(br_im)
