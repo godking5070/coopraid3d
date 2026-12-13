@@ -35,6 +35,7 @@ import build_stage1_official_p4 as p4
 import build_stage1_official_4c as p4c
 import build_boss_unified_gallery as ugal
 import stage1_sprites as sp
+import polish_7normals_post as norm_pol
 
 PART1_ROOT = REPO_ROOT / "Boss-Production" / "Part1-AllBosses-Sephiria"
 RAW_DIR = PART1_ROOT / "Raw"
@@ -106,6 +107,8 @@ def export_boss_form(boss_dir: Path, form_key: str, prefix: str, canvas_size: in
     max_col = 34 if is_hard else 30
     fr_im = p4c.extract_clean_sprite_any(fr_raw, canvas_size, fx, fy, target_h=target_h, max_w=max_w, max_colors=max_col)
     br_im = p4c.extract_clean_sprite_any(br_raw, canvas_size, fx, fy, target_h=target_h, max_w=max_w, max_colors=max_col)
+    if not is_hard:
+        fr_im, br_im = norm_pol.apply_normal_polish(prefix, fr_im, br_im)
 
     base_4dir = {
         "front_right": fr_im,

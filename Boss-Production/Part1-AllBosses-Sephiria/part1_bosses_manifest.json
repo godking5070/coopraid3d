@@ -60,7 +60,7 @@
           "back_left",
           "back_right"
         ],
-        "paletteColors": 30,
+        "paletteColors": 36,
         "idleFps": 5.0,
         "walkFps": 6.0
       },
@@ -249,7 +249,7 @@
           "back_left",
           "back_right"
         ],
-        "paletteColors": 31,
+        "paletteColors": 34,
         "idleFps": 5.0,
         "walkFps": 6.0
       },

@@ -159,8 +159,8 @@ BOSS_FOOT_CORRIDORS: dict[tuple[str, bool, str], list[tuple[int, int, int]]] = {
     ("s2_flora",    True,  "front_right"): [(18, 34, 10), (35, 53, 4), (56, 70, 11), (74, 93, 8)],
     ("s2_flora",    True,  "back_right"):  [(18, 34, 10), (45, 58, 13), (57, 73, 4), (82, 101, 10)],
 
-    ("s3_campanella", False, "front_right"): [(19, 25, 8), (29, 36, 4), (41, 47, 8), (51, 58, 8), (62, 69, 8)],
-    ("s3_campanella", False, "back_right"):  [(19, 25, 8), (29, 36, 4), (41, 48, 8), (52, 58, 4), (62, 69, 8)],
+    ("s3_campanella", False, "front_right"): [(19, 25, 6), (29, 36, 4), (55, 61, 6), (62, 70, 6)],
+    ("s3_campanella", False, "back_right"):  [(19, 25, 6), (29, 36, 4), (51, 58, 4), (60, 70, 6)],
     ("s3_campanella", True,  "front_right"): [(14, 27, 13), (27, 42, 6), (42, 54, 4), (74, 88, 12), (89, 105, 5), (105, 115, 13)],
     ("s3_campanella", True,  "back_right"):  [(16, 29, 12), (29, 44, 6), (44, 56, 4), (72, 86, 10), (88, 104, 5), (104, 114, 12)],
 
