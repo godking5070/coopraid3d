@@ -336,12 +336,11 @@ def polish_s6b_back_spear(im: Image.Image) -> Image.Image:
 
 
 def apply_normal_polish(slug: str, fr_im: Image.Image, br_im: Image.Image) -> tuple[Image.Image, Image.Image]:
-    """Applies all boss-specific precision pixel polishes to (front_right, back_right) Normal sprites."""
-    if slug == "s1_guardian":
-        br_im = polish_s1_back_mace(fr_im, br_im)
-    elif slug == "s2_flora":
+    """Applies boss-specific precision pixel polishes to (front_right, back_right) Normal sprites.
+    (S1 BR true-rear mace and S2 BR rich closed dome skirt are now native in their regenerated raw sources!)
+    """
+    if slug == "s2_flora":
         fr_im = polish_s2_front_skirt(fr_im)
-        br_im = polish_s2_back_skirt(br_im)
     elif slug == "s4_marionette":
         br_im = polish_s4_back_hands(br_im)
     elif slug == "s5_justitia":
