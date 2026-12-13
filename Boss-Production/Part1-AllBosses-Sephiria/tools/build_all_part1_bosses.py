@@ -50,42 +50,42 @@ NEW_BOSSES = [
     {
         "stage": 2, "folder": "Stage2-FloraGear", "slug": "s2_flora",
         "ko": "플로라 기어", "en": "Flora Gear", "arena": "기억의 유리 온실",
-        "normalDesc": "꽃 유리보존함 · 청록 모자 · 거대 원예 가위를 든 태엽 인형 온실지기",
+        "normalDesc": "시안 C 확정 · 온실 아치 수정 티아라 · 얼음청록 유리 패널 드레스 · 세공 쌍고리 가위의 온실 여왕",
         "hardDesc": "4족 보행 · 황금 실패 리본 · 포획용 거대 쌍날 가위로 변형한 포식형 온실지기",
         "normH": 62, "normMaxW": 90, "hardH": 88, "hardMaxW": 118,
     },
     {
         "stage": 3, "folder": "Stage3-Campanella", "slug": "s3_campanella",
         "ko": "캄파넬라", "en": "Campanella", "arena": "침묵의 종루",
-        "normalDesc": "별 나침반 망토 · 황금 종추 · 여섯 거미다리로 걷는 침묵의 종루 자동인형",
+        "normalDesc": "시안 E 확정 · 파이프오르간 차임 날개 · 성가대 가면 · 태엽 6족과 이중링 종지팡이의 오르간종",
         "hardDesc": "찢긴 망토 · 송곳니 턱 앞다리 · 거대 별 종추로 포식하는 육중한 종루 거신",
         "normH": 62, "normMaxW": 90, "hardH": 88, "hardMaxW": 118,
     },
     {
         "stage": 4, "folder": "Stage4-Marionette", "slug": "s4_marionette",
         "ko": "기억의 인형사 마리오네트", "en": "Marionette", "arena": "버려진 오페라 극장",
-        "normalDesc": "웃음·울음 분할 가면 · 4개의 팔과 황금 조종십자·실로 무대를 지배하는 인형사",
+        "normalDesc": "시안 D 확정 · 베네치아 광대왕관 가면 · 발목까지 덮는 자주빛 암막 망토 · 샹들리에 4팔 조종십자",
         "hardDesc": "벌어진 가면 속 보라 시계눈 · 열린 황금 태엽 흉곽 · 거대 갈퀴 4손의 대역인형",
         "normH": 64, "normMaxW": 90, "hardH": 90, "hardMaxW": 118,
     },
     {
         "stage": 5, "folder": "Stage5-Justitia", "slug": "s5_justitia",
         "ko": "유스티티아", "en": "Justitia", "arena": "성채 재판소",
-        "normalDesc": "안대 · 등 뒤 날개 천칭 가로대 · 수직 대검을 짚은 고결한 재판소 기사",
+        "normalDesc": "시안 C 확정 · 남청 사법 후드 망토 · 태양 광배 · 날개 천칭과 성광 대검을 든 대법관 (시안 D 하드용 보존)",
         "hardDesc": "야성 갈기 · 독립 대형 석상 날개 · 오른손 대각 대검 + 왼손 천칭의 각성 심판자",
         "normH": 64, "normMaxW": 90, "hardH": 90, "hardMaxW": 118,
     },
     {
         "stage": 6, "folder": "Stage6-JanusAlpha", "slug": "s6_alpha",
         "ko": "야누스 · 알파 (방패)", "en": "Janus Alpha", "arena": "시계탑 정문",
-        "normalDesc": "푸른 바이저 · 시계 문장 흉갑 · 거대 육각 타워 방패를 든 시계탑 중장 수문장",
+        "normalDesc": "시안 A 확정 · 푸른 수평 바이저 · 로마숫자 시계 흉갑 · 거대 육각 시계문자판 타워 방패의 수문장",
         "hardDesc": "열린 보라 바이저 · 노출된 황금 코일 흉부 · 3단 균열 성문 대방패의 각성 거신",
         "normH": 63, "normMaxW": 90, "hardH": 88, "hardMaxW": 116,
     },
     {
         "stage": 6, "folder": "Stage6-JanusOmega", "slug": "s6_omega",
         "ko": "야누스 · 오메가 (창)", "en": "Janus Omega", "arena": "시계탑 정문",
-        "normalDesc": "푸른 바이저 · 비대칭 남보라 망토 · 열쇠날 장창을 휘두르는 기동 창기사",
+        "normalDesc": "시안 A 확정 · 첨탑 바이저 투구 · 비대칭 남보라 어깨 망토 · 황금 열쇠날 장창을 든 기동 창기사",
         "hardDesc": "보라 분할 바이저 · 황금 코일 코어 · 쌍날 초승달 할버드를 든 각성 돌격수",
         "normH": 63, "normMaxW": 90, "hardH": 88, "hardMaxW": 118,
     },
@@ -163,9 +163,9 @@ def load_stage1_record() -> dict:
     return {
         "stage": 1, "folder": "Stage1-Guardian-Sephiria", "slug": "s1_guardian",
         "ko": "마을 수호 석상", "en": "Village Guardian", "arena": "마을 광장",
-        "normalDesc": "시안 4-C 확정 · 돌봉과 마을 성문 대방패를 든 백자 수호 석상",
+        "normalDesc": "시안 E 확정 · 낮고 육중한 성채 견갑 · 철제 이중 성문 방패와 쌍테 철퇴의 중장 문지기",
         "hardDesc": "시안 4-C 대형화 · 태엽 코어와 쌍날개 낫을 펼친 거대 가고일 타이탄",
-        "normal": load_form(S1_ROOT / "01_normal", "01_normal", 96, 86, 61, "시안 4-C 확정 · 돌봉과 마을 성문 대방패를 든 백자 수호 석상"),
+        "normal": load_form(S1_ROOT / "01_normal", "01_normal", 96, 86, 62, "시안 E 확정 · 낮고 육중한 성채 견갑 · 철제 이중 성문 방패와 쌍테 철퇴의 중장 문지기"),
         "hard":   load_form(S1_ROOT / "02_hard_gargoyle", "02_hard_gargoyle", 128, 118, 88, "시안 4-C 대형화 · 태엽 코어와 쌍날개 낫을 펼친 거대 가고일 타이탄"),
     }
 
@@ -1079,19 +1079,16 @@ def main():
         norm = export_boss_form(bdir, "normal", slug, NORM_SZ, NORM_FX, NORM_FY, meta["normH"], meta["normMaxW"], n_fr, n_br, meta)
         hard = export_boss_form(bdir, "hard",   slug, HARD_SZ, HARD_FX, HARD_FY, meta["hardH"], meta["hardMaxW"], h_fr, h_br, meta)
         if slug == "s4_marionette":
+            # Only apply legacy anatomical back-fix to 02_hard (new Normal Prop D already has its native ankle-cloak true back view!)
             s4_tools = bdir / "tools"
             if str(s4_tools) not in sys.path:
                 sys.path.insert(0, str(s4_tools))
             import fix_marionette_back_views as mfix
-            mfix.main()
-            for fdict, fsub, fpref, fsz in (
-                (norm, "01_normal", "s4_marionette_normal", 96),
-                (hard, "02_hard",   "s4_marionette_hard",   128),
-            ):
-                fdir = bdir / fsub
-                fdict["base"] = {dk: Image.open(fdir / f"Native-{fsz}px" / f"{fpref}_{dk}.png").convert("RGBA") for dk, _, _ in sp.DIRS}
-                fdict["idle"] = {dk: [Image.open(fdir / "Idle-4F" / f"Frames-{fsz}px" / f"{fpref}_idle_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
-                fdict["walk"] = {dk: [Image.open(fdir / "Walk-4F" / f"Frames-{fsz}px" / f"{fpref}_walk_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
+            mfix.main(hard_only=True)
+            fdir = bdir / "02_hard"
+            hard["base"] = {dk: Image.open(fdir / "Native-128px" / f"s4_marionette_hard_{dk}.png").convert("RGBA") for dk, _, _ in sp.DIRS}
+            hard["idle"] = {dk: [Image.open(fdir / "Idle-4F" / "Frames-128px" / f"s4_marionette_hard_idle_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
+            hard["walk"] = {dk: [Image.open(fdir / "Walk-4F" / "Frames-128px" / f"s4_marionette_hard_walk_{dk}_f0{i}.png").convert("RGBA") for i in range(4)] for dk, _, _ in sp.DIRS}
         all_bosses.append({**meta, "normal": norm, "hard": hard})
         print(f"Exported Stage {meta['stage']} {meta['ko']} -> {bdir}")
 

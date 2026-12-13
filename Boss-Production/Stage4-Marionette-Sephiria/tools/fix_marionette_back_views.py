@@ -554,13 +554,14 @@ def export_stage4_form(form_dir: Path, prefix: str, canvas_sz: int, fx: int, fy:
     print(f"Re-exported anatomically connected Stage 4 {prefix} -> {form_dir}")
 
 
-def main():
-    n_dir = S4_ROOT / "01_normal"
-    n_fr = Image.open(n_dir / "Native-96px" / "s4_marionette_normal_front_right.png").convert("RGBA")
-    n_bak = S4_ROOT / "tools" / "_orig_s4_norm_br_96.png"
-    n_br_orig = Image.open(n_bak).convert("RGBA") if n_bak.exists() else Image.open(n_dir / "Native-96px" / "s4_marionette_normal_back_right.png").convert("RGBA")
-    n_br_fixed = build_marionette_normal_back(n_br_orig)
-    export_stage4_form(n_dir, "s4_marionette_normal", 96, 48, 86, False, n_fr, n_br_fixed)
+def main(hard_only: bool = False):
+    if not hard_only:
+        n_dir = S4_ROOT / "01_normal"
+        n_fr = Image.open(n_dir / "Native-96px" / "s4_marionette_normal_front_right.png").convert("RGBA")
+        n_bak = S4_ROOT / "tools" / "_orig_s4_norm_br_96.png"
+        n_br_orig = Image.open(n_bak).convert("RGBA") if n_bak.exists() else Image.open(n_dir / "Native-96px" / "s4_marionette_normal_back_right.png").convert("RGBA")
+        n_br_fixed = build_marionette_normal_back(n_br_orig)
+        export_stage4_form(n_dir, "s4_marionette_normal", 96, 48, 86, False, n_fr, n_br_fixed)
 
     h_dir = S4_ROOT / "02_hard"
     h_fr = Image.open(h_dir / "Native-128px" / "s4_marionette_hard_front_right.png").convert("RGBA")
@@ -569,7 +570,7 @@ def main():
     h_br_fixed = build_marionette_hard_back(h_br_orig)
     export_stage4_form(h_dir, "s4_marionette_hard", 128, 64, 118, True, h_fr, h_br_fixed)
 
-    print("DONE! Stage 4 Marionette Normal & Hard Back-3/4 anatomically connected rebuild complete.")
+    print("DONE! Stage 4 Marionette Back-3/4 anatomically connected rebuild complete.")
 
 
 if __name__ == "__main__":

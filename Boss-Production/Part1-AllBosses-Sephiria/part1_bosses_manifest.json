@@ -11,13 +11,13 @@
       "arena": "마을 광장",
       "normal": {
         "nativeSize": 96,
-        "spriteHeightPx": 61,
+        "spriteHeightPx": 62,
         "footPivot": {
           "x": 48,
           "y": 86
         },
-        "paletteColors": 43,
-        "desc": "시안 4-C 확정 · 돌봉과 마을 성문 대방패를 든 백자 수호 석상"
+        "paletteColors": 31,
+        "desc": "시안 E 확정 · 낮고 육중한 성채 견갑 · 철제 이중 성문 방패와 쌍테 철퇴의 중장 문지기"
       },
       "hard": {
         "nativeSize": 128,
@@ -43,7 +43,7 @@
         "ko": "플로라 기어",
         "en": "Flora Gear",
         "arena": "기억의 유리 온실",
-        "desc": "꽃 유리보존함 · 청록 모자 · 거대 원예 가위를 든 태엽 인형 온실지기",
+        "desc": "시안 C 확정 · 온실 아치 수정 티아라 · 얼음청록 유리 패널 드레스 · 세공 쌍고리 가위의 온실 여왕",
         "nativeSize": 96,
         "spriteHeightPx": 62,
         "footPivot": {
@@ -60,7 +60,7 @@
           "back_left",
           "back_right"
         ],
-        "paletteColors": 31,
+        "paletteColors": 30,
         "idleFps": 5.0,
         "walkFps": 6.0
       },
@@ -106,7 +106,7 @@
         "ko": "캄파넬라",
         "en": "Campanella",
         "arena": "침묵의 종루",
-        "desc": "별 나침반 망토 · 황금 종추 · 여섯 거미다리로 걷는 침묵의 종루 자동인형",
+        "desc": "시안 E 확정 · 파이프오르간 차임 날개 · 성가대 가면 · 태엽 6족과 이중링 종지팡이의 오르간종",
         "nativeSize": 96,
         "spriteHeightPx": 62,
         "footPivot": {
@@ -169,7 +169,7 @@
         "ko": "기억의 인형사 마리오네트",
         "en": "Marionette",
         "arena": "버려진 오페라 극장",
-        "desc": "웃음·울음 분할 가면 · 4개의 팔과 황금 조종십자·실로 무대를 지배하는 인형사",
+        "desc": "시안 D 확정 · 베네치아 광대왕관 가면 · 발목까지 덮는 자주빛 암막 망토 · 샹들리에 4팔 조종십자",
         "nativeSize": 96,
         "spriteHeightPx": 64,
         "footPivot": {
@@ -232,7 +232,7 @@
         "ko": "유스티티아",
         "en": "Justitia",
         "arena": "성채 재판소",
-        "desc": "안대 · 등 뒤 날개 천칭 가로대 · 수직 대검을 짚은 고결한 재판소 기사",
+        "desc": "시안 C 확정 · 남청 사법 후드 망토 · 태양 광배 · 날개 천칭과 성광 대검을 든 대법관 (시안 D 하드용 보존)",
         "nativeSize": 96,
         "spriteHeightPx": 64,
         "footPivot": {
@@ -295,7 +295,7 @@
         "ko": "야누스 · 알파 (방패)",
         "en": "Janus Alpha",
         "arena": "시계탑 정문",
-        "desc": "푸른 바이저 · 시계 문장 흉갑 · 거대 육각 타워 방패를 든 시계탑 중장 수문장",
+        "desc": "시안 A 확정 · 푸른 수평 바이저 · 로마숫자 시계 흉갑 · 거대 육각 시계문자판 타워 방패의 수문장",
         "nativeSize": 96,
         "spriteHeightPx": 63,
         "footPivot": {
@@ -312,7 +312,7 @@
           "back_left",
           "back_right"
         ],
-        "paletteColors": 31,
+        "paletteColors": 30,
         "idleFps": 5.0,
         "walkFps": 6.0
       },
@@ -358,7 +358,7 @@
         "ko": "야누스 · 오메가 (창)",
         "en": "Janus Omega",
         "arena": "시계탑 정문",
-        "desc": "푸른 바이저 · 비대칭 남보라 망토 · 열쇠날 장창을 휘두르는 기동 창기사",
+        "desc": "시안 A 확정 · 첨탑 바이저 투구 · 비대칭 남보라 어깨 망토 · 황금 열쇠날 장창을 든 기동 창기사",
         "nativeSize": 96,
         "spriteHeightPx": 63,
         "footPivot": {

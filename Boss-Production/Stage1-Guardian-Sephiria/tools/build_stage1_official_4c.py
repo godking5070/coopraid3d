@@ -149,38 +149,38 @@ from collections import deque
 # Keeps ONLY actual grounded feet planted in Idle (and ONLY real legs stepping in Walk),
 # so arms, fists, claws, maces, shields, swords, scissors, and cloaks at foot height ALL move freely!
 BOSS_FOOT_CORRIDORS: dict[tuple[str, bool, str], list[tuple[int, int, int]]] = {
-    ("s1_guardian", False, "front_right"): [(28, 43, 4), (54, 70, 4)],
-    ("s1_guardian", False, "back_right"):  [(27, 41, 4), (53, 68, 4)],
+    ("s1_guardian", False, "front_right"): [(29, 42, 4), (56, 71, 4)],
+    ("s1_guardian", False, "back_right"):  [(27, 39, 4), (53, 66, 4)],
     ("s1_guardian", True,  "front_right"): [(36, 56, 4), (72, 95, 4)],
     ("s1_guardian", True,  "back_right"):  [(36, 56, 4), (72, 95, 4)],
 
-    ("s2_flora",    False, "front_right"): [(29, 43, 5), (52, 66, 5)],
-    ("s2_flora",    False, "back_right"):  [(30, 44, 5), (52, 66, 5)],
+    ("s2_flora",    False, "front_right"): [(28, 44, 4), (46, 62, 4)],
+    ("s2_flora",    False, "back_right"):  [(25, 42, 4), (44, 60, 4)],
     ("s2_flora",    True,  "front_right"): [(18, 34, 10), (35, 53, 4), (56, 70, 11), (74, 93, 8)],
     ("s2_flora",    True,  "back_right"):  [(18, 34, 10), (45, 58, 13), (57, 73, 4), (82, 101, 10)],
 
-    ("s3_campanella", False, "front_right"): [(25, 34, 9), (34, 42, 4), (43, 51, 7), (53, 60, 7), (61, 69, 9)],
-    ("s3_campanella", False, "back_right"):  [(25, 34, 9), (35, 43, 4), (49, 57, 4), (59, 68, 9)],
+    ("s3_campanella", False, "front_right"): [(19, 25, 8), (29, 36, 4), (41, 47, 8), (51, 58, 8), (62, 69, 8)],
+    ("s3_campanella", False, "back_right"):  [(19, 25, 8), (29, 36, 4), (41, 48, 8), (52, 58, 4), (62, 69, 8)],
     ("s3_campanella", True,  "front_right"): [(14, 27, 13), (27, 42, 6), (42, 54, 4), (74, 88, 12), (89, 105, 5), (105, 115, 13)],
     ("s3_campanella", True,  "back_right"):  [(16, 29, 12), (29, 44, 6), (44, 56, 4), (72, 86, 10), (88, 104, 5), (104, 114, 12)],
 
-    ("s4_marionette", False, "front_right"): [(36, 46, 7), (50, 62, 4)],
-    ("s4_marionette", False, "back_right"):  [(36, 46, 7), (50, 62, 4)],
+    ("s4_marionette", False, "front_right"): [(38, 46, 4), (51, 60, 4)],
+    ("s4_marionette", False, "back_right"):  [(38, 46, 4), (50, 61, 4)],
     ("s4_marionette", True,  "front_right"): [(27, 45, 4), (62, 79, 10)],
     ("s4_marionette", True,  "back_right"):  [(27, 45, 4), (62, 79, 10)],
 
-    ("s5_justitia", False, "front_right"): [(40, 50, 4), (51, 62, 4)],
-    ("s5_justitia", False, "back_right"):  [(36, 47, 4), (49, 60, 4)],
+    ("s5_justitia", False, "front_right"): [(40, 48, 4), (51, 63, 4)],
+    ("s5_justitia", False, "back_right"):  [(39, 47, 4), (50, 62, 4)],
     ("s5_justitia", True,  "front_right"): [(27, 47, 4), (70, 89, 4)],
     ("s5_justitia", True,  "back_right"):  [(42, 62, 4), (76, 95, 4)],
 
-    ("s6_alpha",    False, "front_right"): [(28, 43, 4), (48, 63, 4)],
-    ("s6_alpha",    False, "back_right"):  [(33, 48, 4), (53, 68, 4)],
+    ("s6_alpha",    False, "front_right"): [(24, 38, 4), (49, 62, 4)],
+    ("s6_alpha",    False, "back_right"):  [(32, 44, 4), (57, 73, 4)],
     ("s6_alpha",    True,  "front_right"): [(20, 46, 4), (50, 72, 10)],
     ("s6_alpha",    True,  "back_right"):  [(42, 66, 8), (74, 102, 4)],
 
-    ("s6_omega",    False, "front_right"): [(31, 43, 4), (56, 68, 4)],
-    ("s6_omega",    False, "back_right"):  [(27, 40, 4), (55, 68, 4)],
+    ("s6_omega",    False, "front_right"): [(24, 34, 4), (55, 68, 4)],
+    ("s6_omega",    False, "back_right"):  [(24, 34, 4), (55, 69, 4)],
     ("s6_omega",    True,  "front_right"): [(17, 34, 4), (75, 93, 4)],
     ("s6_omega",    True,  "back_right"):  [(26, 44, 4), (76, 94, 4)],
 }

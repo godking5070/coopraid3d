@@ -5,7 +5,7 @@
   "ko": "플로라 기어",
   "en": "Flora Gear",
   "arena": "기억의 유리 온실",
-  "desc": "꽃 유리보존함 · 청록 모자 · 거대 원예 가위를 든 태엽 인형 온실지기",
+  "desc": "시안 C 확정 · 온실 아치 수정 티아라 · 얼음청록 유리 패널 드레스 · 세공 쌍고리 가위의 온실 여왕",
   "nativeSize": 96,
   "spriteHeightPx": 62,
   "footPivot": {
@@ -22,7 +22,7 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 31,
+  "paletteColors": 30,
   "idleFps": 5.0,
   "walkFps": 6.0
 }
