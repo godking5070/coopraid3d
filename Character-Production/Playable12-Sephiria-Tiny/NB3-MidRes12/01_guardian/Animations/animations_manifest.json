@@ -1,0 +1,46 @@
+{
+  "character": "01_guardian",
+  "ko": "수호기사 (중해상도 애니메이션)",
+  "canvasSize": [
+    112,
+    96
+  ],
+  "footPivotPx": [
+    56,
+    86
+  ],
+  "unityPivot": [
+    0.5,
+    0.104167
+  ],
+  "animations": [
+    {
+      "name": "Idle",
+      "frames": 6,
+      "fps": 8,
+      "dirs": 4,
+      "sheet": "Idle-6F/01_guardian_midres_Idle_4Dir_Sheet.png"
+    },
+    {
+      "name": "Walk",
+      "frames": 6,
+      "fps": 10,
+      "dirs": 4,
+      "sheet": "Walk-6F/01_guardian_midres_Walk_4Dir_Sheet.png"
+    },
+    {
+      "name": "SwordSlash",
+      "frames": 6,
+      "fps": 12,
+      "dirs": 2,
+      "sheet": "Attack-SwordSlash-6F/01_guardian_midres_SwordSlash_Sheet.png"
+    },
+    {
+      "name": "ShieldBash",
+      "frames": 4,
+      "fps": 12,
+      "dirs": 2,
+      "sheet": "Attack-ShieldBash-4F/01_guardian_midres_ShieldBash_Sheet.png"
+    }
+  ]
+}
