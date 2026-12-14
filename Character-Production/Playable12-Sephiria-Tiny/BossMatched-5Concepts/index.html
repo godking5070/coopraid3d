@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astella — 보스 4-C 맞춤 캐릭터 도트 5종 시안 비교 뷰어</title>
+<style>
+  :root {
+    --bg: #14131b;
+    --panel: #1e1c28;
+    --panel2: #272434;
+    --border: #3c374e;
+    --gold: #e6be58;
+    --ivory: #f6eed9;
+    --muted: #a6a0bc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px;
+    background: var(--bg); color: var(--ivory);
+    font-family: "Malgun Gothic", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 20px; color: var(--ivory); }
+  .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+  }
+  .sec-title { font-size: 12px; color: var(--gold); font-weight: 700; margin: 0 0 8px; letter-spacing: .4px; }
+  .hero-list { display: flex; flex-direction: column; gap: 7px; }
+  .hero-btn {
+    text-align: left; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 10px; color: var(--ivory); cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .hero-btn:hover { border-color: #8c7b55; }
+  .hero-btn.active { border-color: var(--gold); background: #312c42; box-shadow: 0 0 0 1px rgba(230,190,88,.35) inset; }
+  .hero-btn .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--gold); color: #191620; }
+  .hero-btn.base .badge { background: #7f86a0; color: #14131b; }
+  .hero-btn .nm { font-size: 13px; font-weight: 700; }
+  .hero-btn .mt { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .btn-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .ctrl {
+    background: var(--panel2); color: var(--ivory); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  .ctrl.active { border-color: var(--gold); color: var(--gold); background: #312c42; }
+  .stage-box {
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: #1b1924; display: flex; justify-content: center; align-items: center;
+  }
+  canvas { image-rendering: pixelated; display: block; max-width: 100%; height: auto; }
+  .info-bar {
+    margin-top: 10px; padding: 10px 12px; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 8px; font-size: 12px; line-height: 1.55;
+  }
+  .turn-row { margin-top: 12px; }
+  .turn-canvas { border: 1px solid var(--border); border-radius: 8px; background: #262332; width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Astella — 보스 4-C 화풍 맞춤 캐릭터 도트 5종 시안 비교 뷰어</h1>
+  <p class="sub">실제 Part 1 보스(노멀 62~65px · 하드 89px)와 1:1 동일 픽셀 밀도로 비교합니다. 좌측에서 시안 A~E 및 기존 24px/65px를 전환하세요.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="sec-title">캐릭터 시안 선택 (01 수호기사)</div>
+      <div id="heroList" class="hero-list"></div>
+    </div>
+    <div class="card">
+      <div class="controls">
+        <div class="btn-group" id="bossBtns"></div>
+      </div>
+      <div class="controls">
+        <div class="btn-group" id="dirBtns"></div>
+        <div class="btn-group" id="zoomBtns"></div>
+        <div class="btn-group" id="bgBtns"></div>
+        <button class="ctrl" id="partyBtn">4인 파티 토글</button>
+      </div>
+      <div class="stage-box">
+        <canvas id="arenaCanvas" width="760" height="360"></canvas>
+      </div>
+      <div class="info-bar" id="infoBar"></div>
+      <div class="turn-row">
+        <div class="sec-title">선택 시안 4방향 턴어라운드 (3x NEAREST)</div>
+        <canvas id="turnCanvas" class="turn-canvas" width="768" height="192"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"heroes": [{"id": "prop_a", "code": "시안 A", "title": "클래식 택틱스 SRPG (4-C 직결)", "height": 44, "ratio": "노멀 대비 71% · 하드 대비 49%", "meta": "2.5등신 · NB3 4-C 생성", "desc": "택틱스 오우거/FFT 계열의 진중한 영웅 비율. 보스 4-C의 앤틱 아이보리·라벤더 음영·번니시드 골드와 100% 같은 세계관·같은 아티스트 화풍으로 녹아듭니다.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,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"}, {"id": "prop_b", "code": "시안 B", "title": "미드 치비 다크판타지 (귀여움+4-C)", "height": 40, "ratio": "노멀 대비 65% · 하드 대비 45%", "meta": "2.1등신 · NB3 4-C 생성", "desc": "큰 사파이어 눈매와 풍성한 은발의 귀여운 2등신 치비에 보스 4-C의 중후한 고딕 갑옷·금장 명암을 결합. 캐릭터 매력과 다크 레이드 분위기 균형이 가장 좋습니다.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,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"}, {"id": "prop_c", "code": "시안 C", "title": "컴팩트 청키 레이드 도트 (거대 보스형)", "height": 35, "ratio": "노멀 대비 56% · 하드 대비 39%", "meta": "1.8등신 · NB3 8x8 네이티브 그리드", "desc": "굵직한 도트 밀도로 34px대 초컴팩트 실루엣 구현. 노멀 보스가 캐릭터의 약 1.8배, 하드는 2.6배로 솟아 4인 협동 레이드의 거대 보스 위압감·전장 여유 극대화.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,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"}, {"id": "prop_d", "code": "시안 D", "title": "3.5등신 슬림 나이트 (유스티티아 직결)", "height": 48, "ratio": "노멀 대비 77% · 하드 대비 54%", "meta": "3.5등신 · 4-C 팔레트 네이티브 수작업", "desc": "Stage 5 유스티티아 인간형 보스의 팔레트·비율 직결. 치비를 벗어나 늘씬한 클래식 액션 RPG·파엠 GBA 감성. 100% 네이티브 픽셀아트로 선명한 1px 윤곽선 유지.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,UklGRlgFAABXRUJQVlA4TEwFAAAv/8APEL/ANrKtVKRagGc0QRkMEZUTM4TOdylEaSRbDRlLAShUbAL690lRAYPMDJMAANpIFA2QBPg1KEFQKqA/+vu3zX/89//e5/7RQsvVFzils1+xObl2eRRlJ4MZUUFBbkYD9GspVTZ0zlsPrRgntMDAQHxUDBS17a3bNrUi5eSYDQ2y0/1fKglANuBk5+3/I/ovUZLdsG3OgDCS3cx7ACmpv7D/r8FH1OcBlCPd9Zc1LjgB2JDpXbBhaheku/6axrXvAV7yFg63gTae43o7Oa5zjWNLNY6N4FuSdXnjRhj5kpWO60zjyDO+URfyreWs2/ZG6jr/qSS4nnkamQqmceQYx/y7ohE2SPzc0EDRyEYEb32Bn1simx/BnZvGx/UnEuCglh49N5Y6mKpJnGT6jnfdOigvqV9o0b0RCcZxopyeyF9P5G+Dfm3RtCsHvxnpw3fo3EXRei29ifoi7xslv9TeFIgePJ5I1Th5wTyNPxfil5Euau6hrsGp/NoEWzIQDPWYvnGS4Lqr+EnSmE/w7ArfQ4toGgQN+Rj5GsTW2YDRNEAywc+pfPpVJbTitOmzdBz9sUVVQAC19HdBDoLdCFcmGIY8NHHOTa1lQZ1tS2KkkW6KILC6EEN4TrJsLy6BxXR5towrWWoaB9K1ksB6wuZRR+QkPXBCYBFDWVjBhRdRo4hGNVkuRjoMCKs+YCIvm4sugRVymSuGXD/1PWiXyAcHps4BjfQxurAiwGlgfwNOLiWFwglhf0TOA4LQTXtfB+u7ApCQ8fsCb5AugxDNgkPm9FKYC+YQQUzrRG8xwaU3VKBfRHekV0jMwNm1PVc4jKGI7Ap6CD7n2o9PrsunwIOKHhNm0ah358Jrg8yOtI4ZMdmIOrW2obyod3ZtJUQ0m8wF6gQ5dKyfSwL8XKcDOonpoPW4LSxz4fZS0Ydp3ZHaUUN2TutV25PFCF8X88QPgbILdJlBdQ+bJaEqxUq7rjLoYRivqIVq208qGKHaFTiVK+FQEcls15ugoUOtWF1SKuCof5sZi5q0nAsou1gQcygWGN1qGcSiJDcQtehNjyXhsEDv/FJnqAehIawqaqESaumXu2ULu8HchEDFKGF4dz3FVZQehOIJlevA3vgsobW0CodWiRCUPoUVrks0KjVm/pHh6BQN+rW5hI6tsXY4FERRoHCER64cuRjEQ5+eSzCF+twDhgtCx9Z6GcCAOJrCEe6snEichHnsP/+QyBD8oP7+2mzxCB2bWjZw36E67tUtbN2+qznC7crJ5XVGaL7eQ+DYHJDCgfC4lSPny43YiM1buZwROLbawKmak7PaUPfq9uXdIPw1LG7Dici8lZCETUzVFRiabUfv5VidK9xEiGmtGNWDsnsRmpDqUQXaVeiuvX4oPry4e9n66g6FB/ZN9+fw4EZY3nKANhVbP6RAZtdgWkpG7BxSDcdXHltwcG7wIyZdjk4RXAXLSoHz1nJmzNxI2OYZ4X5J4iAi8h7iqmFZCc7+uXsiZudork0L18QV8w0soNEaovwgMdRrtHpEP7Tq5HPnIr7z4JffqxI+qd6zMwoW8+FsmB93MvIe+bEVAg/JAg5TeXTBsu7ASsGR6YDLB/Jd/bHVSBiUvVA+khJwhWNH+MvTHNm9/1uN1x9YD4a/pnq3wpXy4IIQz4n67964DzD7G4Qf3Di/gUPgxn2kw8F945sDwEMekiSXvRyTp/+b4atefoCZPY7w7+/k0S8Df5AuC7gOjk8T9ad7fwDTWYiK/JQ8zp98l13eeZYk0zSyh+6H8Pz1rAMCwPlLubIfxnO2+n8qfAA="}, {"id": "prop_e", "code": "시안 E", "title": "고대비 레이드 액션 도트 (시인성 특화)", "height": 40, "ratio": "노멀 대비 65% · 하드 대비 45%", "meta": "2.1등신 · NB3 베이스 시인성 리마스터", "desc": "어두운 석재 바닥·화려한 보스 이펙트 속 플레이어 시인성 최우선. 쿨 펄 실버 은발·선명한 로얄 애저 천·진한 #14101c 윤곽선으로 4인 난전 중에도 내 캐릭터 위치가 한눈에 읽힙니다.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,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"}, {"id": "base_24", "code": "기존 24px", "title": "기존 24x24 세피리아 초미니", "height": 17, "ratio": "노멀 대비 27%", "meta": "기존 메인라인 · 22px", "desc": "기존 24x24 메인라인 도트. 보스(62~89px) 옆에서는 약 1/3~1/4 크기로 매우 작게 보입니다.", "w": 64, "h": 64, "footY": 60, "dirs": 4, "src": "data:image/webp;base64,UklGRogBAABXRUJQVlA4THsBAAAv/8APEL/AOJKsVMiNIv8raRGAu8vXONTWttKcQ0XHAqCu7jYO4QDZKodCUSRJzYmhTgqCeZ0GdPDKOYea/wilB/ClFp1+AbSI6dYmpVeuae8FP3PUoVSm1CwTKjGl1yPSGH6F/4PSlbE9TBOzBLBk223bCHgG1aAuPWr/S7X0h5jpSUT/2bhtI0mpJpU15+4Xzne//v3n33/+QoSMTl16b7JCZHYSFVl0b6J6FhiduuDe3LYbYJT2jW3j63tHatdweBVH5XDU28Zie9cON7jFYX6NvC61N+kOoxktintmuJNF9iaAMdtitoRxz5xHACyyt190ZmZd1LzdM194mb0BeNY1rcIcQ6asadXsAErszQyoDn2TGpGofS/SpKYfVIHM8nqf9Ky6r3Oa9z6Kfp/TvO6q+TkosXdW1UOONEvcuylzOuRQ1Vxo71a1F00SiSSVXrUts/dJktPj6sfxmHjrk+fre8clf/Dqv4HUL+4d/t9Ohqd+fe+fDXUCAA=="}, {"id": "base_65", "code": "기존 65px", "title": "기존 NB3 미드레스 치비", "height": 65, "ratio": "노멀 대비 105%", "meta": "기존 NB3 MidRes · 65px", "desc": "직전 생성한 80x80 미드레스 치비. 1:1 기준 노멀 보스(62px)보다 키가 커지는 스케일 역전이 발생합니다.", "w": 80, "h": 80, "footY": 77, "dirs": 4, "src": "data:image/webp;base64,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"}], "bosses": [{"id": "s1_normal", "label": "Stage 1 노멀 · 수호석상 (62px)", "info": "96x96 · 4-C 석재/금장 아머", "w": 96, "h": 96, "footY": 86, "src": "data:image/webp;base64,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"}, {"id": "s5_normal", "label": "Stage 5 노멀 · 유스티티아 (65px)", "info": "96x96 · 4-C 인간형 기사 보스", "w": 96, "h": 96, "footY": 86, "src": "data:image/webp;base64,UklGRlgEAABXRUJQVlA4TEsEAAAvX8AXEAfBILJtJe+7G9A/CGEI4O6Sg3EAACquO/C3/xo9Cc/uhmlsW43IQWaJpnE6oQmwYdXqpN78R7+Ny3ns++9DN2yWtg4g6uru8ZHLvVPbyv2P0w9bXUmFroIsBLPKshkkU1HQCfc3xPkAXMT/A3wAH2DIECKILwkuo0Tj8WSgbdtWE9tSTGBpgcdAELX4/8/UfVPxdtOcEf2fgPTfA33uqJi7NnuV8vkiSNlK5Zkptr5je5c+U7JS/o6WPk+d8ulOSuUzRFX5BOwM9CpDJFvlE+JFSutb5cmsULXV7bhIuQxbS0rlcwKSrfLhvGhjY6dWeTJlkT8At3ix1wVE7JRPeZw6/xuU3I+Lq2kAK33Khao8n0AZDyhTAO99Sbn0o6xa/wSL/RinAog7fvDT1w1ScXoK48DPHt9FtNvy4Kf26+CpMP24jsfJuE5h2YaQAN/K/vsAP/RSgewxGB3PEe2wr8tEcpRUPgPTMNFPJEcjCjAORVXubzEO5Dj5lEHWU7qHgVUpGNsClWiot4nDlLL44sNuo15ke1RFW1G1fUxTnYfagzcEI/qdZysKVXbRJviXz8ILxA/V5x2XXpBm1fCp7usc1Amob2FcPqWIy9kIdlFjSS/FHBAACGB3h8G6x/Mt4oB33OvkUWegvtXpHo93TPsaR5TRLnglgN9H3Hnbm2psd8ahfzfFipoJQP119QPqBGxm6cui7C1WU6zNa7u9vo3KP+AF+DEaCpIfIzZbv2MCvKq/rB6nZyTAO8C6j2KJGF7T4/D6smlQkJXsB/oE7Ho6orMfYTCGgVRy4PRl4EiFfqBPALU5MFoNG7HCD/cpfb2f7h4Agjn5iS7q5dforOdEMuXU65MfuXaSXStJ2pTbqM9Sbu5Djj1dWFNugxFlxLTs723sEdziMuO1WeOxbHPUTo4CI3IDewDnZ5kXs8m3sLMLueGBi8tspYHUYrNTym08Lva/ZtsZJ9/ChSFmZj/Oi8pqSNhWC4flyMyBix+nS6PnrdTCmXiGrMTjvNhtpuQ2s9DCmvWMOQkHLvJj9GCW2RVaRG27Myf7w9qV2GbYwoitWeUZMnLgvKicLsV60yJUxnZHPg7gIqXThjOwFVpYvTh5xFyEAxfZrdqMnAFXaBHfdu6uIxcHhu5iE4ww80/azdt1hDzsBzpeXJwoq20GWGjhzDbzHFwW/AF8LnKxomyWGXCF5na7zmPPgB944CLbZRPFMgOwhWZsthnyPEIeeF5kN2+iWG/uN1wHwvfBDrK7SDlvgstPWzMD8lyGHMC1lbwGaaNogmPCQ8Xge0n4HGCXJAOiMCEB2AstYkWfgmRMebQkXYpF8xusETEFuSGXdpAujJ9mf2qENYwJNmQD3rqwlnwIBYRdtQgps1Ebup+iJt8+M6EpP+HmC0SrIbjnxWtRmgfYghFvU8JnJaylMP6BDVPwa9WsWUFw0afngLsn/gYPAA=="}, {"id": "s2_normal", "label": "Stage 2 노멀 · 플로라 기어 (63px)", "info": "96x96 · 4-C 태엽 식물 보스", "w": 96, "h": 96, "footY": 86, "src": "data:image/webp;base64,UklGRoAEAABXRUJQVlA4THQEAAAvX8AXEB/BKAAAM2fPKdb/vxKrYNuqwUYAACPnbH+l//adVm2Ntsk0AMAkc5cD7P9LyEQy2d1h/qNdy7iIhnzy/7O+nhwL9eDePC628tKeg/pqnAOwbT/ATl8wKEAN2DMtcRZTiLVyHQVflGM+bD6xbQJOQWB6AZdFcUEkXqJX4mjRHb3qavXLLgw9g7fbtrJG27bNPRpAKRS00EKIRsj//5P7+y7f9uNlzoj+T8Dnf8zMtcOKugHbmmuGTqz+yPWCaH3TsV4YPZct+DFX6urnZeuaIJZSp7w4yiDaTk6VYrZeMqg0T1elWPqlX7fXYj/VGpZ1g19crtVllxSbEO2n2sXtQETK9drCkZo0fapt/R4apFIvXiE24FUxi9DszBXjhT3mT6UBEI4F+KBKSOt2hbQ4O19rrlJseJVIMoAx1wcpMlyLS/tm6UOVAhe7buDL06YK0XK+sMUGfmtC+dQ3pxguGyKbnUhHrlBkygmB9MQR6oPQ7PmD5Ll6y2OvUCr8kFcKcQvp2OdcGTg7hfxBwh4ZjnyV2hBHbJBR0h6wXx+UmCvDKcUGhmc4ok8XUhNyZQiT9qaYCetSgkmRlQEGQ21KA9KU1egUQ64JtKFWmmxwzJNbeugUawKlKdhS6BnFnOZcvdEFuRpQppciyy4fthyDAe07nTyQAdQAahp62TZkdOXUZj90mZot7iHFEDPuRzsN6hBZrk4Xo4YFWFNc6I8Ud0ZeGTdDWbBu4FyIoEXwY194cj6WiwnNrzPuBDkVAprOL5M9tdGH6M/JlmMnMxIQSWbcBr2Z5nGWFJ7r6Cb06YVjdBNKCluDDOBIiMw3smMv2MEt62TUuBxPuczjBMNjJxvk3zyum+ReD0uPR9eSlMvwUu1jm4++LGkw5BHi3iDjQ/AuUs+lV93jl6blhjK2x/OxtXJaj1dvhowxcG9CxuemEJpukKJ9PpqW6eVahudjb72ys+wHXJ+MK4W9Yb6L1COU7NpnfLRM+3RsIj4fYkY5OjnoPn9IAEe6CZRWtleyfSLiQREmsfLJR7e+zNaJXg+/IgnwNsOi2PIJgB12Lbeuade2e/WroNJE/o3bvieNHoJ8du2zC36XFC05s3upZX5JPZibnRec7QXbDuBz9qvgr1yHWRlY34/lulV5A4DdRPfrzT3GVsiu5dLBKbO+yQv3YqEF8KbjTJx8n52QEJw7jGry7/PNq9wqD6bYX50kR7795I6XIF0nx/n0E9/Fve+UpWExZ/nVm6czXveDF+Ss6EfttaE2Ot+pN9qZX6/cDLVatKIdDvGSGHp4ANB83+h6m+k0VL3RJJUUq1Z0iuNrFmrg6TvVa3Pd6A1YQ8WeFJRsxWqEgiTXRaiRZpYc9HWj7PDlyqj46iDIlmKVQjklxdZRTmPx2/HF7HAbAvgi32XsANFy9cv4Ek6JtgOkldZ98TtbfO6Mb+CLPGnnlYt1lMJJth2l+CL5jYzPzQH8fOPrLwXwk+FuRwLAN/Dz/Zs/37/5843826wj/lL+ix4="}, {"id": "s1_hard", "label": "Stage 1 하드 · 각성 가고일 (89px)", "info": "128x128 · 4-C 대형 하드 보스", "w": 128, "h": 128, "footY": 118, "src": "data:image/webp;base64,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"}]};
+const state = {
+  heroIdx: 0,
+  bossIdx: 0,
+  dirIdx: 0,
+  zoom: 3,
+  bg: "stone",
+  party: false,
+};
+const heroImgs = {};
+const bossImgs = {};
+const dirNames = ["FR 정면-우", "FL 정면-좌", "BR 후면-우", "BL 후면-좌"];
+
+function loadImage(src) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.src = src;
+  });
+}
+
+function drawStoneBg(ctx, w, h, z) {
+  if (state.bg === "light") {
+    ctx.fillStyle = "#e6e2d8";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#cbc4b4";
+    ctx.beginPath(); ctx.moveTo(0, h - 24 * z); ctx.lineTo(w, h - 24 * z); ctx.stroke();
+    return;
+  }
+  if (state.bg === "dark") {
+    ctx.fillStyle = "#181620";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#322e42";
+    ctx.beginPath(); ctx.moveTo(0, h - 24 * z); ctx.lineTo(w, h - 24 * z); ctx.stroke();
+    return;
+  }
+  const wallH = Math.floor(h * 0.34);
+  ctx.fillStyle = "#1d1b28";
+  ctx.fillRect(0, 0, w, wallH);
+  for (let px = 16 * z; px < w; px += 64 * z) {
+    ctx.fillStyle = "#252233";
+    ctx.fillRect(px, 0, 12 * z, wallH);
+  }
+  ctx.fillStyle = "#3a3546";
+  ctx.fillRect(0, wallH - 2 * z, w, 2 * z);
+  const ts = 16 * z;
+  for (let gy = 0, y = wallH; y < h; gy++, y += ts) {
+    const xOff = (gy % 2) ? (ts / 2) : 0;
+    for (let gx = 0, x = -xOff; x < w; gx++, x += ts) {
+      const v = ((gx * 7 + gy * 13) % 7) - 3;
+      ctx.fillStyle = "rgb(" + (46 + v) + "," + (43 + v) + "," + (54 + v) + ")";
+      ctx.fillRect(x, y, ts, ts);
+      ctx.fillStyle = "#1f1d28";
+      ctx.fillRect(x, y + ts - z, ts, z);
+      ctx.fillRect(x + ts - z, y, z, ts);
+    }
+  }
+}
+
+function drawShadow(ctx, cx, gy, rx, ry) {
+  ctx.save();
+  ctx.fillStyle = "rgba(10,8,16,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(cx, gy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawArena() {
+  const canvas = document.getElementById("arenaCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const z = state.zoom;
+  const w = canvas.width, h = canvas.height;
+  drawStoneBg(ctx, w, h, z);
+
+  const hero = DATA.heroes[state.heroIdx];
+  const boss = DATA.bosses[state.bossIdx];
+  const hImg = heroImgs[hero.id];
+  const bImg = bossImgs[boss.id];
+  if (!hImg || !bImg) return;
+
+  const groundY = h - 22 * z;
+
+  // Draw Boss (mirrored to face hero on the left!)
+  const bossCx = Math.floor(w * 0.67);
+  drawShadow(ctx, bossCx, groundY, Math.floor(boss.w * z * 0.28), Math.floor(5 * z));
+  ctx.save();
+  ctx.translate(bossCx + (boss.w * z) / 2, groundY - boss.footY * z);
+  ctx.scale(-1, 1);
+  ctx.drawImage(bImg, 0, 0, boss.w, boss.h, 0, 0, boss.w * z, boss.h * z);
+  ctx.restore();
+
+  // Draw Hero (1 or 4-player raid formation)
+  const positions = state.party
+    ? [
+        { x: Math.floor(w * 0.16), y: groundY - 12 * z },
+        { x: Math.floor(w * 0.25), y: groundY + 6 * z },
+        { x: Math.floor(w * 0.34), y: groundY - 4 * z },
+        { x: Math.floor(w * 0.43), y: groundY + 10 * z },
+      ]
+    : [{ x: Math.floor(w * 0.33), y: groundY }];
+
+  for (const pos of positions) {
+    drawShadow(ctx, pos.x, pos.y, Math.floor(12 * z), Math.floor(4 * z));
+    const sx = state.dirIdx * hero.w;
+    ctx.drawImage(
+      hImg,
+      sx, 0, hero.w, hero.h,
+      Math.floor(pos.x - (hero.w * z) / 2),
+      Math.floor(pos.y - hero.footY * z),
+      hero.w * z, hero.h * z
+    );
+  }
+
+  // HUD scale caption
+  ctx.fillStyle = "rgba(18,16,24,0.75)";
+  ctx.fillRect(10, 10, 390, 26);
+  ctx.fillStyle = "#f6eed9";
+  ctx.font = "12px 'Malgun Gothic', sans-serif";
+  ctx.fillText(
+    hero.code + " (" + hero.height + "px)  vs  " + boss.label + "  [" + z + "x 1:1]",
+    18, 27
+  );
+
+  // Turnaround 4-dir canvas
+  const tc = document.getElementById("turnCanvas");
+  const tctx = tc.getContext("2d");
+  tctx.imageSmoothingEnabled = false;
+  tctx.clearRect(0, 0, tc.width, tc.height);
+  const cellW = 192;
+  const tz = Math.min(3, Math.floor(168 / Math.max(hero.w, hero.h)));
+  for (let d = 0; d < 4; d++) {
+    const ox = d * cellW;
+    tctx.fillStyle = (d === state.dirIdx) ? "#332e46" : "#242131";
+    tctx.fillRect(ox + 4, 4, cellW - 8, tc.height - 8);
+    tctx.strokeStyle = (d === state.dirIdx) ? "#e6be58" : "#3d3752";
+    tctx.strokeRect(ox + 4, 4, cellW - 8, tc.height - 8);
+    const dw = hero.w * tz, dh = hero.h * tz;
+    tctx.drawImage(
+      hImg, d * hero.w, 0, hero.w, hero.h,
+      Math.floor(ox + (cellW - dw) / 2),
+      Math.floor((tc.height - dh) / 2) + 4,
+      dw, dh
+    );
+    tctx.fillStyle = "#c8c2dc";
+    tctx.font = "11px 'Malgun Gothic', sans-serif";
+    tctx.fillText(dirNames[d], ox + 12, 20);
+  }
+
+  // Info bar
+  document.getElementById("infoBar").innerHTML =
+    "<strong>" + hero.code + " · " + hero.title + "</strong> &nbsp;|&nbsp; " +
+    "실제 높이 <strong>" + hero.height + "px</strong> (" + hero.ratio + ") &nbsp;|&nbsp; " +
+    hero.meta + "<br/>" + hero.desc;
+}
+
+function renderUI() {
+  const hl = document.getElementById("heroList");
+  hl.innerHTML = "";
+  DATA.heroes.forEach((h, i) => {
+    const b = document.createElement("button");
+    b.className = "hero-btn" + (i === state.heroIdx ? " active" : "") + (h.id.startsWith("base_") ? " base" : "");
+    b.innerHTML =
+      '<div class="top"><span class="nm">' + h.title + '</span><span class="badge">' + h.code + '</span></div>' +
+      '<div class="mt">' + h.height + 'px · ' + h.ratio + ' · ' + h.meta + '</div>';
+    b.onclick = () => { state.heroIdx = i; renderUI(); drawArena(); };
+    hl.appendChild(b);
+  });
+
+  const bb = document.getElementById("bossBtns");
+  bb.innerHTML = "";
+  DATA.bosses.forEach((b, i) => {
+    const btn = document.createElement("button");
+    btn.className = "ctrl" + (i === state.bossIdx ? " active" : "");
+    btn.textContent = b.label;
+    btn.onclick = () => { state.bossIdx = i; renderUI(); drawArena(); };
+    bb.appendChild(btn);
+  });
+
+  const db = document.getElementById("dirBtns");
+  db.innerHTML = "";
+  dirNames.forEach((dn, i) => {
+    const btn = document.createElement("button");
+    btn.className = "ctrl" + (i === state.dirIdx ? " active" : "");
+    btn.textContent = dn;
+    btn.onclick = () => { state.dirIdx = i; renderUI(); drawArena(); };
+    db.appendChild(btn);
+  });
+
+  const zb = document.getElementById("zoomBtns");
+  zb.innerHTML = "";
+  [2, 3, 4].forEach((z) => {
+    const btn = document.createElement("button");
+    btn.className = "ctrl" + (z === state.zoom ? " active" : "");
+    btn.textContent = z + "x";
+    btn.onclick = () => { state.zoom = z; renderUI(); drawArena(); };
+    zb.appendChild(btn);
+  });
+
+  const bgb = document.getElementById("bgBtns");
+  bgb.innerHTML = "";
+  [["stone", "레이드 석재"], ["dark", "다크"], ["light", "라이트"]].forEach(([k, lbl]) => {
+    const btn = document.createElement("button");
+    btn.className = "ctrl" + (k === state.bg ? " active" : "");
+    btn.textContent = lbl;
+    btn.onclick = () => { state.bg = k; renderUI(); drawArena(); };
+    bgb.appendChild(btn);
+  });
+
+  const pb = document.getElementById("partyBtn");
+  pb.className = "ctrl" + (state.party ? " active" : "");
+  pb.onclick = () => { state.party = !state.party; renderUI(); drawArena(); };
+}
+
+async function boot() {
+  await Promise.all([
+    ...DATA.heroes.map(async (h) => { heroImgs[h.id] = await loadImage(h.src); }),
+    ...DATA.bosses.map(async (b) => { bossImgs[b.id] = await loadImage(b.src); }),
+  ]);
+  renderUI();
+  drawArena();
+}
+boot();
+</script>
+</body>
+</html>
