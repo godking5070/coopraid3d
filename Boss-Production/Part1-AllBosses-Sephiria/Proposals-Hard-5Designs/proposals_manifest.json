@@ -1,0 +1,442 @@
+{
+  "mode": "Hard-128px",
+  "totalBosses": 7,
+  "proposalsPerBoss": 5,
+  "totalProposals": 35,
+  "bosses": [
+    {
+      "stage": "Stage 1",
+      "slug": "s1_guardian",
+      "ko": "마을의 수호자 · 하드",
+      "en": "Awakened Village Guardian",
+      "arena": "마을 광장",
+      "normalRef": "Boss-Production/Stage1-Guardian-Sephiria/01_normal/Native-96px/01_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s1_guardian_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "성채 날개 가고일",
+          "en": "Battlement Winged Gargoyle",
+          "desc": "노멀 E 성채 견갑 계승 · 보라 안광 가고일 면부 · 낫형 석상 날개 · 태엽 나선 코어 & 철갑 클로",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s1_guardian/s1_guardian_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s1_guardian/s1_guardian_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s1_guardian/s1_guardian_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "이중 성문 거신",
+          "en": "Twin-Gate Iron-Wing Titan",
+          "desc": "거대 이중 철제 성문 날개 · 고지대 성벽 목갑 속 청자색 용광로 안광 · 중장 철밴드 분쇄 주먹",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s1_guardian/s1_guardian_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s1_guardian/s1_guardian_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s1_guardian/s1_guardian_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "태엽 각성 수호거신",
+          "en": "Overclocked Astral Colossus",
+          "desc": "균열 백자 갑주에서 드러난 황금 태엽 & 보라 성광 균열 · 골격형 황동-남청 기계 낫날개 · 발광 클로",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s1_guardian/s1_guardian_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s1_guardian/s1_guardian_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s1_guardian/s1_guardian_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "황금 성광 대가고일",
+          "en": "Sovereign Gilded Arch-Gargoyle",
+          "desc": "왕관·쌍뿔 백자 가고일 투구 · 다층 성당 필리그리 대날개 · 남청 금장 타바드 & 자수정 흉부 코어",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s1_guardian/s1_guardian_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s1_guardian/s1_guardian_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s1_guardian/s1_guardian_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "고대 봉쇄 거신",
+          "en": "Monolithic Lockdown Behemoth",
+          "desc": "날개 대신 쌍성채 석탑 견갑 & 황금 봉인 사슬 · 보라-황금 봉쇄 룬 코어 · 초대형 철밴드 석주 공성 주먹",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s1_guardian/s1_guardian_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s1_guardian/s1_guardian_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s1_guardian/s1_guardian_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 2",
+      "slug": "s2_flora",
+      "ko": "플로라 기어 · 하드",
+      "en": "Awakened Flora Gear",
+      "arena": "기억의 유리 온실",
+      "normalRef": "Boss-Production/Stage2-FloraGear-Sephiria/01_normal/Native-96px/s2_flora_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s2_flora_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "사족 수정 거미여왕",
+          "en": "Quadruped Crystal Arachne",
+          "desc": "노멀 C 수정 티아라 상체 + 얼음청록·금장 수정 거미하체 · 등 뒤 대형 황금 실타래 & 리본 · 세공 가위",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s2_flora/s2_flora_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s2_flora/s2_flora_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s2_flora/s2_flora_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "파쇄 유리온실 포식자",
+          "en": "Shattered Greenhouse Stalker",
+          "desc": "등 뒤 깨진 아치형 유리온실 날개 · 발광 수정 코르셋 · 백자·금 덩굴 거미다리 · 쌍고리 톱니 대가위",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s2_flora/s2_flora_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s2_flora/s2_flora_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s2_flora/s2_flora_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "황금 태엽 거미여왕",
+          "en": "Clockwork Brass Weaver",
+          "desc": "회전 황금 천문기어 광배 · 얼음청록 태엽 심장 · 황동 관절 6족 거미하체 & 남청 유리 복부 · 초대형 금강 가위",
+          "colors": 34,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s2_flora/s2_flora_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s2_flora/s2_flora_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s2_flora/s2_flora_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "빙정 가시 유리온실 군주",
+          "en": "Frost-Briar Crystal Sovereign",
+          "desc": "거대 빙정 첨탑 왕관 & 금가시 광배 · 파쇄 서리유리 드레스 파편 · 6족 수정 가시다리 · 서리 톱니 쌍가위",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s2_flora/s2_flora_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s2_flora/s2_flora_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s2_flora/s2_flora_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "대형 태엽 온실거신",
+          "en": "Grand Clockwork Glasshouse",
+          "desc": "등 뒤 거대 스테인드글라스 온실 돔 & 어깨 돔 · 피스톤 양팔의 초대형 이중기어 포획 가위 · 중장 기어 다리",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s2_flora/s2_flora_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s2_flora/s2_flora_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s2_flora/s2_flora_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 3",
+      "slug": "s3_campanella",
+      "ko": "캄파넬라 · 하드",
+      "en": "Awakened Campanella",
+      "arena": "침묵의 종루",
+      "normalRef": "Boss-Production/Stage3-Campanella-Sephiria/01_normal/Native-96px/s3_campanella_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s3_campanella_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "성가대 대오르간 거신",
+          "en": "Grand Pipe-Organ Behemoth",
+          "desc": "노멀 E 계승 초대형 쌍성당 파이프오르간 · 균열 성가대 가면 & 청광 안광 · 이빨 집게발 · 별종추 & 6족 중장다리",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s3_campanella/s3_campanella_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s3_campanella/s3_campanella_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s3_campanella/s3_campanella_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "포식 종루 거미거신",
+          "en": "Fanged Belfry Devourer",
+          "desc": "종루 목재 들보 & 찢어진 성좌 망토 · 파열된 청광 공명 아가리 · 대형 쌍이빨 앞집게 · 사슬 별종추 & 6족 거미다리",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s3_campanella/s3_campanella_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s3_campanella/s3_campanella_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s3_campanella/s3_campanella_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "천문 대성당 오르간종",
+          "en": "Astral Cathedral Chime-Lord",
+          "desc": "고딕 첨탑 관 & 거대 황금 파이프오르간 태양 광배 · 회전 천문 나침반 링 · 6족 버트레스 다리 & 별종추 지팡이",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s3_campanella/s3_campanella_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s3_campanella/s3_campanella_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s3_campanella/s3_campanella_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "파열된 공명 거신",
+          "en": "Resonant Shattered Carillon",
+          "desc": "전면이 갈라져 황금·청광 종심장이 드러난 공명 갑각 · 연기 뿜는 파손 오르간관 · 사슬 가시장갑 & 6족 공성다리",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s3_campanella/s3_campanella_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s3_campanella/s3_campanella_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s3_campanella/s3_campanella_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "심연 성가대 합창거신",
+          "en": "Choir-Winged Bell Sovereign",
+          "desc": "세라핌형 황금 오르간 날개 · 삼중 성가대 가면 왕관 & 가시 광배 · 6족 금장 칼날다리 · 초대형 이중링 별종 해머",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s3_campanella/s3_campanella_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s3_campanella/s3_campanella_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s3_campanella/s3_campanella_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 4",
+      "slug": "s4_marionette",
+      "ko": "마리오네트 · 하드",
+      "en": "Awakened Marionette",
+      "arena": "버려진 오페라 극장",
+      "normalRef": "Boss-Production/Stage4-Marionette-Sephiria/01_normal/Native-96px/s4_marionette_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s4_marionette_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "열린 태엽 흉곽 귀족",
+          "en": "Split-Mask Clockwork Sovereign",
+          "desc": "노멀 D 광대왕관 가면이 수직 분할되어 보라 시계눈 노출 · 찢어진 암막 망토 속 황금 태엽 흉곽 · 4갈고리 팔",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s4_marionette/s4_marionette_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s4_marionette/s4_marionette_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s4_marionette/s4_marionette_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "거대 샹들리에 꼭두각시",
+          "en": "Grand Chandelier Puppeteer",
+          "desc": "어깨 뒤 보라 불꽃 초대형 황금 샹들리에 조종 아치 · 균열 광대왕관 · 노출 태엽 갈비뼈 · 보라 인형실 4팔",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s4_marionette/s4_marionette_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s4_marionette/s4_marionette_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s4_marionette/s4_marionette_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "폭주 태엽 오페라 거신",
+          "en": "Overclocked Opera Automaton",
+          "desc": "중장 백자-남청 오페라 갑주 거신 · 활짝 열린 황동 흉곽 속 회전 태엽 & 자수정 심장 · 대형 4철갑 발톱팔",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s4_marionette/s4_marionette_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s4_marionette/s4_marionette_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s4_marionette/s4_marionette_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "암막 극장 유령왕",
+          "en": "Phantom Curtain Colossus",
+          "desc": "날개처럼 펼쳐진 자주빛 벨벳 암막 커튼 망토 & 금술 · 분할 턱 가면 & 보라 안광 · 오르간 갈비뼈 코어 & 4팔",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s4_marionette/s4_marionette_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s4_marionette/s4_marionette_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s4_marionette/s4_marionette_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "별빛 비극 대역인형",
+          "en": "Astral Tragedy Stand-In",
+          "desc": "파손된 쌍가면 왕관 · 밤하늘 성좌 비극 망토 & 빛나는 보라 인형실 격자 · 노출 태엽 심장 & 4조종십자 팔",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s4_marionette/s4_marionette_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s4_marionette/s4_marionette_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s4_marionette/s4_marionette_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 5",
+      "slug": "s5_justitia",
+      "ko": "유스티티아 · 하드",
+      "en": "Awakened Justitia",
+      "arena": "성채 재판소",
+      "normalRef": "Boss-Production/Stage5-Justitia-Sephiria/01_normal/Native-96px/s5_justitia_normal_front_right.png",
+      "extraRef": "Boss-Production/Stage5-Justitia-Sephiria/Hard-Candidate-PropD/s5_justitia_hard_base_propD_96px.png",
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s5_justitia_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "각성 석상날개 대심판관",
+          "en": "Awakened Winged Adjudicator",
+          "desc": "보관 시안 D 정통 진화 · 확장된 대리석-황금 석상 날개 · 사자문장 성기사 견갑 · 진홍 안대 · 처형 대검 & 발광 천칭",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s5_justitia/s5_justitia_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s5_justitia/s5_justitia_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s5_justitia/s5_justitia_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "성광 세라핌 대법관",
+          "en": "Radiant Seraph Justiciar",
+          "desc": "시안 D 기반 4단 세라핌 석상-금장 날개 · 작열하는 태양 광배 · 발키리 백자 갑주 & 진홍-남청 타바드 · 성광 클레이모어",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s5_justitia/s5_justitia_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s5_justitia/s5_justitia_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s5_justitia/s5_justitia_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "균열 석상 폭주 심판관",
+          "en": "Cracked Marble Berserk Arbiter",
+          "desc": "시안 D 석상 갑주와 날개 전체에 황금-보라 균열 폭주 · 휘날리는 은백 갈기 & 찢어진 진홍 안대 · 초대형 톱니 대검",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s5_justitia/s5_justitia_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s5_justitia/s5_justitia_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s5_justitia/s5_justitia_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "대성당 아치날개 군주",
+          "en": "Cathedral Arch-Winged Sovereign",
+          "desc": "시안 D 날개를 고딕 아치·남청 스테인드 창틀 날개로 승격 · 날개 끝 대형 쌍천칭 현수 · 제왕관 & 룬 처형 대검",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s5_justitia/s5_justitia_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s5_justitia/s5_justitia_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s5_justitia/s5_justitia_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "태엽 날개 재판 거신",
+          "en": "Clockwork-Winged Tribunal Titan",
+          "desc": "시안 D 석상 날개에 황동 태엽 깃털날 & 회전 기어 광배 결합 · 확장 성채 견갑 · 기어 크로스가드 대검 & 재판 천칭",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s5_justitia/s5_justitia_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s5_justitia/s5_justitia_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s5_justitia/s5_justitia_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 6-A",
+      "slug": "s6_alpha",
+      "ko": "야누스 · 알파 (방패) · 하드",
+      "en": "Awakened Janus Alpha",
+      "arena": "시계탑 정문",
+      "normalRef": "Boss-Production/Stage6-JanusAlpha-Sephiria/01_normal/Native-96px/s6_alpha_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s6_alpha_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "3단 균열 성문 거신",
+          "en": "Tri-Fractured Gate Colossus",
+          "desc": "노멀 A 정통 진화 · 갈라진 보라 V바이저 · 노출 황금 나선 태엽 흉갑 · 상단이 솟아오른 3단 균열 경첩 대방패",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_alpha/s6_alpha_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_alpha/s6_alpha_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_alpha/s6_alpha_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "폭주 태엽 육각 타이탄",
+          "en": "Overclocked Hex-Gear Titan",
+          "desc": "어깨 뒤 거대 황금 태엽 톱니 날개 · 바이저와 흉부 코어의 보라 폭주 균열 · 톱니 테두리 육각 시계 대방패",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_alpha/s6_alpha_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_alpha/s6_alpha_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_alpha/s6_alpha_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "시계탑 쌍방패 요새거신",
+          "en": "Dual-Gate Fortress Juggernaut",
+          "desc": "대성당 첨탑 견갑 & 왕관 투구 · 자수정-황금 용광로 태엽 흉부 · 보라 로마숫자가 빛나는 쌍문형 성당 대방패",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_alpha/s6_alpha_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_alpha/s6_alpha_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_alpha/s6_alpha_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "성광 시계추 수문거신",
+          "en": "Astral Pendulum Bulwark",
+          "desc": "투구 뒤 부유하는 황금 로마숫자 시계링 광배 · 흉부 코어 아래 매달린 황금 시계추 · 균열 육각 성광수정 대방패",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_alpha/s6_alpha_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_alpha/s6_alpha_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_alpha/s6_alpha_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "심연 태엽 공성 거신",
+          "en": "Abyssal Clockwork Siege-Golem",
+          "desc": "초중량 웅크린 요새 공성 거신 실루엣 · 중첩 철갑 성벽 견갑 · 육중한 균열 성문 공성 방패 & 폭주 보라 심장",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_alpha/s6_alpha_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_alpha/s6_alpha_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_alpha/s6_alpha_hard_prop_E_2x.png"
+        }
+      ]
+    },
+    {
+      "stage": "Stage 6-B",
+      "slug": "s6_omega",
+      "ko": "야누스 · 오메가 (창) · 하드",
+      "en": "Awakened Janus Omega",
+      "arena": "시계탑 정문",
+      "normalRef": "Boss-Production/Stage6-JanusOmega-Sephiria/01_normal/Native-96px/s6_omega_normal_front_right.png",
+      "extraRef": null,
+      "sheet": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Sheets/Compare_s6_omega_Hard_5Proposals.png",
+      "proposals": [
+        {
+          "code": "A",
+          "ko": "쌍날 초승달 할버드 군주",
+          "en": "Twin-Crescent Halberd Overlord",
+          "desc": "노멀 A 정통 진화 · 갈라진 보라 바이저 · 노출 황금 스프링 태엽 흉부 · 찢어진 남보라 망토 · 쌍초승달 태엽 할버드",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_omega/s6_omega_hard_prop_A.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_omega/s6_omega_hard_prop_A.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_omega/s6_omega_hard_prop_A_2x.png"
+        },
+        {
+          "code": "B",
+          "ko": "폭주 시계바늘 용기사",
+          "en": "Overclocked Clock-Hand Dragoon",
+          "desc": "뒤로 젖힌 날개형 용기사 투구 & 보라 안광 · 어깨 뒤 황동 시계바늘-기어 광배 · 쌍갈래 초승달 열쇠 할버드",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_omega/s6_omega_hard_prop_B.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_omega/s6_omega_hard_prop_B.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_omega/s6_omega_hard_prop_B_2x.png"
+        },
+        {
+          "code": "C",
+          "ko": "성좌 쌍초승달 돌격수",
+          "en": "Constellation Crescent Lancer",
+          "desc": "넓은 어깨 갑주 & 별무늬 쌍남보라 망토 · 자수정-황금 태엽 코어 · 황금 기어링 가드 초승달 열쇠 장창",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_omega/s6_omega_hard_prop_C.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_omega/s6_omega_hard_prop_C.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_omega/s6_omega_hard_prop_C_2x.png"
+        },
+        {
+          "code": "D",
+          "ko": "균열 황금 태엽 창군주",
+          "en": "Fractured Gilded Glaive Titan",
+          "desc": "보라 성광 균열이 퍼진 백자-고금 갑주 · 날카롭게 솟은 이중 견갑 · 노출 태엽 흉부 · 양날 초승달 열쇠 글레이브",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_omega/s6_omega_hard_prop_D.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_omega/s6_omega_hard_prop_D.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_omega/s6_omega_hard_prop_D_2x.png"
+        },
+        {
+          "code": "E",
+          "ko": "시계탑 각성 사신창기사",
+          "en": "Clocktower Executioner Lancer",
+          "desc": "왕관형 분할 보라 바이저 투구 · 하이칼라 남보라 처형 망토 · 황금 코일 흉갑 · 비대칭 보라빛 초승달 사신 할버드",
+          "colors": 35,
+          "raw": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Raw/s6_omega/s6_omega_hard_prop_E.jpg",
+          "native": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Native-128px/s6_omega/s6_omega_hard_prop_E.png",
+          "scaled2x": "Boss-Production/Part1-AllBosses-Sephiria/Proposals-Hard-5Designs/Scaled-2x/s6_omega/s6_omega_hard_prop_E_2x.png"
+        }
+      ]
+    }
+  ]
+}
