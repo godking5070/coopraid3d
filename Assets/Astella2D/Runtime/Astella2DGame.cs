@@ -41,18 +41,18 @@ namespace Astella.TwoD
         public float BossMaxHealth => _bossMax;
         public float DamageDealt => _damageDealt;
         public Vector2 PlayerPosition => _player != null ? _player.Body.position : Vector2.zero;
-        public Vector2 BossPosition => new Vector2(0f, .45f);
+        public Vector2 BossPosition => new Vector2(0f, .7f);
         public float DistanceToBoss => IsoDistance(PlayerPosition, BossPosition);
         public RoleKit PlayerKit => Astella2DKits.For(Astella2DRoster.All[SelectedCharacter].Role);
         public float CombatRange => PlayerKit.Basic.Range;
         public Astella2DPrismView prismHudPrefab;
 
         const float IsoYScale = Astella2DCombatRules.IsoYScale;
-        const float IsoHalfWidth = 8.2f;
-        const float IsoHalfHeight = 4.1f;
-        const float IsoOrthoSize = 5.625f; // Exact 6x integer pixel zoom at 1920x1080 (320x180 dot viewport, PPU 16).
+        const float IsoHalfWidth = 14.8f;
+        const float IsoHalfHeight = 7.4f;
+        const float IsoOrthoSize = 6.75f; // Exact 5x integer pixel zoom at 1920x1080 (384x216 dot viewport, PPU 16).
         const float CameraPixelSnap = 1f / (Astella2DRoster.PixelPerUnit * 2f);
-        static readonly Vector2 ArenaPivot = new Vector2(.5f, 172f / 320f);
+        static readonly Vector2 ArenaPivot = new Vector2(.5f, 314f / 600f);
 
         sealed class Fighter
         {
@@ -275,12 +275,12 @@ namespace Astella.TwoD
             body.GetComponent<CircleCollider2D>().radius = .85f;
             _battleObjects.Add(body);
 
-            _player = Spawn(SelectedCharacter, new Vector2(0f, -1.85f), true);
-            Vector2[] allySpawns = { new Vector2(-2.5f, -1.2f), new Vector2(2.5f, -1.2f), new Vector2(0f, -2.65f) };
+            _player = Spawn(SelectedCharacter, new Vector2(0f, -2.0f), true);
+            Vector2[] allySpawns = { new Vector2(-3.4f, -1.2f), new Vector2(3.4f, -1.2f), new Vector2(0f, -3.1f) };
             foreach (int candidate in PartyFor(SelectedCharacter))
                 Spawn(candidate, allySpawns[_party.Count - 1], false);
             _selectedParty = 0;
-            _cameraFocus = ClampCamera(Vector2.Lerp(BossPosition, _player.Body.position, .52f) + new Vector2(0f, .55f));
+            _cameraFocus = ClampCamera(Vector2.Lerp(BossPosition, _player.Body.position, .55f) + new Vector2(0f, .55f));
             SnapCameraTo(_cameraFocus);
             _prism.SetSkillNames(kit.Basic.Name, kit.Primary.Name, kit.Utility.Name, kit.Ultimate.Name);
             _menu.SetActive(false); _battleHud.SetActive(true); _outcome.Hide(); _pause.SetActive(false);
@@ -402,7 +402,7 @@ namespace Astella.TwoD
         {
             if (_camera == null) return;
             Vector2 desired = Running && _player != null
-                ? ClampCamera(Vector2.Lerp(BossPosition, PlayerPosition, .52f) + new Vector2(0f, .55f))
+                ? ClampCamera(Vector2.Lerp(BossPosition, PlayerPosition, .55f) + new Vector2(0f, .55f))
                 : new Vector2(0f, .25f);
             float blend = 1f - Mathf.Exp(-Mathf.Max(0f, dt) * 7f);
             _cameraFocus = Vector2.Lerp(_cameraFocus, desired, blend);
@@ -410,7 +410,7 @@ namespace Astella.TwoD
         }
 
         static Vector2 ClampCamera(Vector2 target) =>
-            new Vector2(Mathf.Clamp(target.x, -3.4f, 3.4f), Mathf.Clamp(target.y, -1.1f, 2.1f));
+            new Vector2(Mathf.Clamp(target.x, -10.0f, 10.0f), Mathf.Clamp(target.y, -5.5f, 5.0f));
 
         void SnapCameraTo(Vector2 focus)
         {
@@ -743,9 +743,9 @@ namespace Astella.TwoD
         {
             // Search the actual union of imminent telegraphs in 2:1 isometric ground coordinates.
             Vector2 best = origin; float bestDistance = float.PositiveInfinity;
-            for (int step = 1; step <= 10; step++)
+            for (int step = 1; step <= 12; step++)
             {
-                float distance = step * .55f;
+                float distance = step * .65f;
                 for (int angle = 0; angle < 24; angle++)
                 {
                     Vector2 gDir = Rotate(Vector2.right, angle * 15);
@@ -829,48 +829,48 @@ namespace Astella.TwoD
             switch (pattern)
             {
                 case BossPattern.TargetCircle:
-                    AddHazard(Shape.Circle, PlayerPosition, Vector2.up, 1.75f, 0, 0, cast, "낙성 · 표적 원형");
+                    AddHazard(Shape.Circle, PlayerPosition, Vector2.up, 1.9f, 0, 0, cast, "낙성 · 표적 원형");
                     return 0;
                 case BossPattern.Donut:
-                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 6.2f, 2.5f, 0, cast + .4f, "공명 파동 · 안쪽으로");
+                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 9.5f, 3.0f, 0, cast + .4f, "공명 파동 · 안쪽으로");
                     return 0;
                 case BossPattern.TripleLine:
-                    for (int i = -1; i <= 1; i++) AddHazard(Shape.Line, BossPosition, Rotate(groundToPlayer, i * 35), 8.6f, 0, .55f, cast, "분광 절단 · 직선");
+                    for (int i = -1; i <= 1; i++) AddHazard(Shape.Line, BossPosition, Rotate(groundToPlayer, i * 35), 13.5f, 0, .62f, cast, "분광 절단 · 직선");
                     return 0;
                 case BossPattern.Cone:
-                    AddHazard(Shape.Cone, BossPosition, groundToPlayer, 7.2f, 0, 42, cast, "수정 숨결 · 측면으로");
+                    AddHazard(Shape.Cone, BossPosition, groundToPlayer, 11.0f, 0, 42, cast, "수정 숨결 · 측면으로");
                     return 0;
                 case BossPattern.StarFall:
                     float offset = UnityEngine.Random.Range(0f, Mathf.PI * 2);
-                    for (int i = 0; i < 5; i++)
+                    for (int i = 0; i < 6; i++)
                     {
-                        float a = i * Mathf.PI * 2 / 5 + offset;
-                        Vector2 spot = ClampDiamond(new Vector2(Mathf.Cos(a) * 4.8f, Mathf.Sin(a) * 2.4f), IsoHalfWidth - 1.4f, IsoHalfHeight - .7f);
-                        AddHazard(Shape.Circle, spot, Vector2.up, 1.6f, 0, 0, cast + .2f, "별의 잔향 · 안전지대 찾기");
+                        float a = i * Mathf.PI * 2 / 6 + offset;
+                        Vector2 spot = ClampDiamond(new Vector2(Mathf.Cos(a) * 7.2f, Mathf.Sin(a) * 3.6f), IsoHalfWidth - 1.8f, IsoHalfHeight - .9f);
+                        AddHazard(Shape.Circle, spot, Vector2.up, 1.85f, 0, 0, cast + .2f, "별의 잔향 · 안전지대 찾기");
                     }
                     return 0;
                 case BossPattern.ChaseCircles:
                     for (int i = 0; i < 3; i++)
                     {
                         float c = cast * .85f;
-                        Schedule(i * .6f, () => AddHazard(Shape.Circle, PlayerPosition, Vector2.up, 1.45f, 0, 0, c, "추적 낙성 · 계속 움직이기"));
+                        Schedule(i * .6f, () => AddHazard(Shape.Circle, PlayerPosition, Vector2.up, 1.6f, 0, 0, c, "추적 낙성 · 계속 움직이기"));
                     }
                     return 1.2f;
                 case BossPattern.RotatingBeams:
                     float start = UnityEngine.Random.Range(0, 90f);
-                    for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + i * 90), 9.2f, 0, .58f, cast, "회전 광선 · 틈으로");
-                    Schedule(.75f, () => { for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + 45 + i * 90), 9.2f, 0, .58f, cast, "회전 광선 · 틈으로"); });
+                    for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + i * 90), 14.0f, 0, .62f, cast, "회전 광선 · 틈으로");
+                    Schedule(.75f, () => { for (int i = 0; i < 4; i++) AddHazard(Shape.Line, BossPosition, Rotate(Vector2.right, start + 45 + i * 90), 14.0f, 0, .62f, cast, "회전 광선 · 틈으로"); });
                     return .9f;
                 case BossPattern.InOut:
-                    AddHazard(Shape.Circle, BossPosition, Vector2.up, 3.1f, 0, 0, cast, "봉쇄 파동 · 밖으로, 그다음 안으로");
-                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 6.8f, 3.1f, 0, cast + 1.2f, "봉쇄 파동 · 안으로");
+                    AddHazard(Shape.Circle, BossPosition, Vector2.up, 3.8f, 0, 0, cast, "봉쇄 파동 · 밖으로, 그다음 안으로");
+                    AddHazard(Shape.Donut, BossPosition, Vector2.up, 10.5f, 3.8f, 0, cast + 1.2f, "봉쇄 파동 · 안으로");
                     return 1.2f;
                 default:
                     Vector2 p = PlayerPosition;
                     Vector2 d1 = new Vector2(1f, 1f).normalized;
                     Vector2 d2 = new Vector2(1f, -1f).normalized;
-                    AddHazard(Shape.Line, p - new Vector2(d1.x * 10f, d1.y * 10f * IsoYScale), d1, 20f, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
-                    AddHazard(Shape.Line, p - new Vector2(d2.x * 10f, d2.y * 10f * IsoYScale), d2, 20f, 0, .6f, cast + .1f, "십자 절단 · 대각선으로");
+                    AddHazard(Shape.Line, p - new Vector2(d1.x * 15f, d1.y * 15f * IsoYScale), d1, 30f, 0, .65f, cast + .1f, "십자 절단 · 대각선으로");
+                    AddHazard(Shape.Line, p - new Vector2(d2.x * 15f, d2.y * 15f * IsoYScale), d2, 30f, 0, .65f, cast + .1f, "십자 절단 · 대각선으로");
                     return 0;
             }
         }

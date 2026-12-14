@@ -1,8 +1,8 @@
 {
   "ppu": 16,
   "isoYScale": 0.5,
-  "arenaHalfWidth": 8.4,
-  "arenaHalfHeight": 4.2,
+  "arenaHalfWidth": 14.8,
+  "arenaHalfHeight": 7.4,
   "characterCellPx": [
     44,
     44
@@ -20,12 +20,12 @@
     0.10416666666666667
   ],
   "arenaSizePx": [
-    512,
-    320
+    960,
+    600
   ],
   "arenaPivotNormalized": [
     0.5,
-    0.5375
+    0.5233333333333333
   ],
   "directions": [
     "front_right",

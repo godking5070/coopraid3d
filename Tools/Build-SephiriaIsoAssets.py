@@ -8,9 +8,11 @@ Pixel density contract (1:1 unified Sephiria pixel grid at PPU = 16):
                foot pivot = (22, 35) from top-left -> Unity pivot (0.5, 9/44)
 - Bosses     : 96x96 native cell, 4 cols (frames) x 4 rows (FR, FL, BL, BR) = 384x384
                foot pivot = (48, 86) from top-left -> Unity pivot (0.5, 10/96)
-- Arenas     : 512x320 isometric diamond pixel-art tile arena at PPU = 16 (32 x 20 world units)
-               origin (0, 0) at pixel (256, 148) -> Unity pivot (0.5, 172/320 = 0.5375)
-               playable diamond half-axes = (8.4u, 4.2u) = (134.4px, 67.2px) exact 2:1 ratio
+- Arenas     : 960x600 isometric diamond pixel-art tile arena at PPU = 16 (60 x 37.5 world units)
+               origin (0, 0) at pixel (480, 286) -> Unity pivot (0.5, 314/600)
+               floor diamond half-axes = (16.0u, 8.0u) = (256px, 128px) exact 2:1 ratio (16x16 tiles)
+               playable clamp half-axes = (14.8u, 7.4u) inside stone parapet rim
+               all props (pillars, plinths, merlons, planters, obelisks, shrines) are true 2:1 diamond prisms
 """
 
 from __future__ import annotations
@@ -136,7 +138,8 @@ def pack_bosses() -> None:
 
 
 # ======================================================================
-# 2:1 ISOMETRIC PIXEL-ART DIAMOND ARENAS (512 x 320, PPU = 16)
+# 2:1 ISOMETRIC PIXEL-ART DIAMOND ARENAS (960 x 600, PPU = 16)
+# All terrain features and structures are true 2:1 diamond prisms!
 # ======================================================================
 
 def put_px(arr: np.ndarray, x: int, y: int, col: tuple[int, int, int, int]) -> None:
@@ -144,73 +147,261 @@ def put_px(arr: np.ndarray, x: int, y: int, col: tuple[int, int, int, int]) -> N
         arr[y, x] = col
 
 
-def draw_iso_pillar(arr: np.ndarray, cx: int, base_y: int, pal: dict, flame: bool = True) -> None:
-    """Draw a crisp pixel-art stone pillar + glowing crystal/lantern brazier on isometric corner."""
+def darken_px(arr: np.ndarray, x: int, y: int, amount: int) -> None:
+    if 0 <= x < arr.shape[1] and 0 <= y < arr.shape[0]:
+        cur = arr[y, x]
+        arr[y, x] = (
+            max(0, int(cur[0]) - amount),
+            max(0, int(cur[1]) - amount),
+            max(0, int(cur[2]) - amount),
+            255,
+        )
+
+
+def draw_iso_diamond_flat(
+    arr: np.ndarray,
+    cx: int,
+    cy: int,
+    rx: int,
+    fill: tuple[int, int, int, int],
+    outline: tuple[int, int, int, int] | None = None,
+    hi: tuple[int, int, int, int] | None = None,
+    inner_accent: tuple[int, int, int, int] | None = None,
+) -> None:
+    """Draw a flat 2:1 isometric diamond tile/pad centered at (cx, cy)."""
+    ry = rx / 2.0
+    for dy in range(-int(math.ceil(ry)) - 1, int(math.ceil(ry)) + 2):
+        for dx in range(-rx - 1, rx + 2):
+            d = abs(dx) / rx + abs(dy) / ry
+            if d > 1.0:
+                continue
+            if outline is not None and d > 1.0 - 1.35 / rx:
+                put_px(arr, cx + dx, cy + dy, outline)
+            elif hi is not None and dy < 0 and d > 1.0 - 2.6 / rx:
+                put_px(arr, cx + dx, cy + dy, hi)
+            elif inner_accent is not None and 0.48 <= d <= 0.64:
+                put_px(arr, cx + dx, cy + dy, inner_accent)
+            else:
+                put_px(arr, cx + dx, cy + dy, fill)
+
+
+def draw_iso_shadow(arr: np.ndarray, cx: int, base_y: int, rx: int, offset_x: int = 3, offset_y: int = 2, strength: int = 22) -> None:
+    """Draw a 2:1 isometric cast shadow diamond on the ground."""
+    ry = rx / 2.0
+    sx, sy = cx + offset_x, base_y + offset_y
+    for dy in range(-int(math.ceil(ry)), int(math.ceil(ry)) + 1):
+        for dx in range(-rx, rx + 1):
+            if abs(dx) / rx + abs(dy) / ry <= 1.0:
+                darken_px(arr, sx + dx, sy + dy, strength)
+
+
+def draw_iso_prism(
+    arr: np.ndarray,
+    cx: int,
+    base_y: int,
+    rx: int,
+    height: int,
+    top_col: tuple[int, int, int, int],
+    left_col: tuple[int, int, int, int],
+    right_col: tuple[int, int, int, int],
+    outline: tuple[int, int, int, int],
+    trim_col: tuple[int, int, int, int] | None = None,
+    trim_rows: tuple[int, ...] = (),
+    top_inlay: tuple[int, int, int, int] | None = None,
+    brick_step: int = 0,
+    grout_col: tuple[int, int, int, int] | None = None,
+) -> None:
+    """
+    Draw a true 2:1 isometric diamond prism!
+    - Base diamond centered at (cx, base_y), half-axes (rx, ry = rx/2).
+    - Extruded vertically upward by `height` pixels.
+    - Top face is a 2:1 diamond centered at (cx, base_y - height).
+    - SW (left-front) and SE (right-front) faces follow exact 2:1 bottom/top slopes.
+    """
+    ry = rx / 2.0
+    top_cy = base_y - height
+
+    # 1. Left-front (SW) and right-front (SE) extruded vertical walls
+    for dx in range(-rx, rx + 1):
+        y_bot_f = base_y + ry * (1.0 - abs(dx) / rx)
+        y_bot = int(round(y_bot_f))
+        y_top = y_bot - height
+        is_left = dx < 0
+        is_center = dx == 0
+        is_edge = abs(dx) == rx
+        for y in range(y_top, y_bot + 1):
+            row_from_top = y - y_top
+            if is_edge or y == y_bot:
+                col = outline
+            elif is_center:
+                # Subtle dark vertical corner ridge separating lit left face and shaded right face
+                col = outline if height >= 10 else right_col
+            elif trim_col is not None and row_from_top in trim_rows:
+                col = trim_col
+            elif brick_step > 0 and grout_col is not None and (
+                (row_from_top % brick_step == 0 and row_from_top > 0)
+                or (((dx + (row_from_top // brick_step) * 4) % 8) == 0 and row_from_top > 1)
+            ):
+                col = grout_col
+            else:
+                col = left_col if is_left else right_col
+            put_px(arr, cx + dx, y, col)
+
+    # 2. Top 2:1 diamond face
+    for dy in range(-int(math.ceil(ry)) - 1, int(math.ceil(ry)) + 2):
+        for dx in range(-rx - 1, rx + 2):
+            d = abs(dx) / rx + abs(dy) / ry
+            if d > 1.0:
+                continue
+            if d > 1.0 - 1.45 / max(rx, 4):
+                # Crisp dark outline on upper edges, slightly lighter bevel on front edges
+                put_px(arr, cx + dx, top_cy + dy, outline)
+            elif top_inlay is not None and d <= 0.52:
+                put_px(arr, cx + dx, top_cy + dy, top_inlay)
+            else:
+                put_px(arr, cx + dx, top_cy + dy, top_col)
+
+
+def draw_iso_crystal(arr: np.ndarray, cx: int, base_y: int, pal: dict, size: int = 5) -> None:
+    """Draw a diamond-faceted glowing isometric crystal floating above a plinth."""
     out = pal["outline"]
-    stone_l = pal["wall_top"]
-    stone_m = pal["wall_left"]
-    stone_d = pal["wall_right"]
-    accent = pal["accent"]
     glow = pal["glow"]
-
-    # Base plinth (10x5)
-    for dy in range(-3, 2):
-        for dx in range(-5, 6):
-            if abs(dx) == 5 or dy in (-3, 1):
-                put_px(arr, cx + dx, base_y + dy, out)
-            elif dy == -2:
-                put_px(arr, cx + dx, base_y + dy, stone_l)
-            else:
-                put_px(arr, cx + dx, base_y + dy, stone_m if dx < 0 else stone_d)
-
-    # Shaft (7x14)
-    for dy in range(-17, -3):
-        for dx in range(-3, 4):
-            if abs(dx) == 3:
-                put_px(arr, cx + dx, base_y + dy, out)
-            elif dx == -2:
-                put_px(arr, cx + dx, base_y + dy, stone_l)
+    accent = pal["accent"]
+    white = (255, 255, 255, 255)
+    # Isometric octahedron diamond silhouette
+    for dy in range(-size - 2, size + 2):
+        half_w = size - int(abs(dy) * 0.85)
+        if half_w < 0:
+            continue
+        for dx in range(-half_w, half_w + 1):
+            if abs(dx) == half_w or abs(dy) >= size + 1:
+                col = out
+            elif dx == 0 and dy in (-1, 0):
+                col = white
+            elif dx <= 0 and dy <= 0:
+                col = glow
+            elif dx > 0 and dy <= 0:
+                col = accent
             elif dx <= 0:
-                put_px(arr, cx + dx, base_y + dy, stone_m)
+                col = accent
             else:
-                put_px(arr, cx + dx, base_y + dy, stone_d)
-            if dy in (-10, -14) and abs(dx) < 3:
-                put_px(arr, cx + dx, base_y + dy, accent)
+                col = pal["wall_right"]
+            put_px(arr, cx + dx, base_y + dy, col)
 
-    # Capital (9x4)
-    for dy in range(-21, -17):
-        for dx in range(-4, 5):
-            if abs(dx) == 4 or dy == -21:
-                put_px(arr, cx + dx, base_y + dy, out)
-            elif dy == -20:
-                put_px(arr, cx + dx, base_y + dy, stone_l)
-            else:
-                put_px(arr, cx + dx, base_y + dy, accent if dy == -19 else stone_d)
 
+def draw_iso_obelisk_pillar(arr: np.ndarray, cx: int, base_y: int, pal: dict, tall: bool = True, flame: bool = True) -> None:
+    """True 2:1 isometric stepped diamond plinth + diamond shaft + diamond capital + faceted crystal."""
+    draw_iso_shadow(arr, cx, base_y, 13 if tall else 10, offset_x=4, offset_y=2, strength=20)
+    # 1. Stepped diamond base plinth
+    draw_iso_prism(
+        arr, cx, base_y, rx=12 if tall else 10, height=5,
+        top_col=pal["rim_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+        outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2,),
+    )
+    # 2. Diamond shaft
+    shaft_h = 16 if tall else 10
+    shaft_rx = 8 if tall else 7
+    shaft_base_y = base_y - 5
+    draw_iso_prism(
+        arr, cx, shaft_base_y, rx=shaft_rx, height=shaft_h,
+        top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+        outline=pal["outline"], trim_col=pal["accent"],
+        trim_rows=(4, 11) if tall else (4,),
+        brick_step=5, grout_col=pal["grout"],
+    )
+    # 3. Diamond capital crown
+    cap_base_y = shaft_base_y - shaft_h
+    draw_iso_prism(
+        arr, cx, cap_base_y, rx=10 if tall else 8, height=4,
+        top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+        outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2,),
+        top_inlay=pal["accent"],
+    )
+    # 4. Faceted crystal brazier floating above the diamond capital
     if flame:
-        # Glowing crystal / flame finial
-        shape = [
-            (0, -27, glow),
-            (-1, -26, accent), (0, -26, glow), (1, -26, accent),
-            (-2, -25, out), (-1, -25, glow), (0, -25, (255, 255, 255, 255)), (1, -25, glow), (2, -25, out),
-            (-2, -24, out), (-1, -24, accent), (0, -24, glow), (1, -24, accent), (2, -24, out),
-            (-1, -23, out), (0, -23, accent), (1, -23, out),
-            (0, -22, out),
-        ]
-        for dx, dy, c in shape:
-            put_px(arr, cx + dx, base_y + dy, c)
+        draw_iso_crystal(arr, cx, cap_base_y - 10, pal, size=5 if tall else 4)
+
+
+def draw_iso_merlon(arr: np.ndarray, cx: int, base_y: int, pal: dict) -> None:
+    """Small 2:1 diamond stone parapet merlon / boundary post."""
+    draw_iso_prism(
+        arr, cx, base_y, rx=7, height=5,
+        top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+        outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2,),
+    )
+
+
+def draw_iso_planter_or_shrine(arr: np.ndarray, cx: int, base_y: int, pal: dict, stage_idx: int) -> None:
+    """True 2:1 diamond courtyard terrain structure around the outer perimeter (stage-themed)."""
+    draw_iso_shadow(arr, cx, base_y, 20, offset_x=5, offset_y=3, strength=20)
+    # Wide stepped diamond stone foundation
+    draw_iso_prism(
+        arr, cx, base_y, rx=18, height=6,
+        top_col=pal["rim_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+        outline=pal["outline"], trim_col=pal["accent"], trim_rows=(3,),
+        brick_step=6, grout_col=pal["grout"],
+    )
+    if stage_idx == 0:
+        # Stage 1: Diamond stepped stone shrine with hedge bush & glowing stone centerpiece
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=13, height=5,
+            top_col=pal["outer_hi"], left_col=pal["outer_bg2"], right_col=pal["outer_bg"],
+            outline=pal["outline"], top_inlay=pal["flower_a"],
+        )
+        draw_iso_prism(
+            arr, cx, base_y - 11, rx=6, height=7,
+            top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+            outline=pal["outline"], trim_col=pal["accent"], trim_rows=(3,),
+        )
+    elif stage_idx == 1:
+        # Stage 2: Botanical clockwork diamond planter with brass rim & emerald foliage pyramid
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=14, height=6,
+            top_col=pal["outer_hi"], left_col=pal["outer_bg2"], right_col=pal["outer_bg"],
+            outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2,),
+            top_inlay=pal["glow"],
+        )
+        draw_iso_prism(
+            arr, cx, base_y - 12, rx=9, height=5,
+            top_col=pal["glow"], left_col=pal["outer_hi"], right_col=pal["outer_bg2"],
+            outline=pal["outline"],
+        )
+    else:
+        # Stage 3: Cathedral stepped diamond crystal altar
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=12, height=6,
+            top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+            outline=pal["outline"], trim_col=pal["accent"], trim_rows=(3,),
+            top_inlay=pal["accent"],
+        )
+        draw_iso_crystal(arr, cx, base_y - 18, pal, size=6)
+
+
+def draw_iso_stepping_causeway(arr: np.ndarray, start_x: int, start_y: int, step_x: int, step_y: int, count: int, pal: dict) -> None:
+    """Draw a row of 2:1 diamond stepping-stone slabs leading off the arena into the outer courtyard."""
+    for i in range(count):
+        sx = start_x + step_x * i
+        sy = start_y + step_y * i
+        draw_iso_prism(
+            arr, sx, sy, rx=14, height=3,
+            top_col=pal["tile_a"] if (i & 1) == 0 else pal["tile_b"],
+            left_col=pal["wall_left"], right_col=pal["wall_right"],
+            outline=pal["outline"],
+            top_inlay=pal["accent"] if i == 0 else None,
+        )
 
 
 def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
     """
-    Hand-crafted pixel-art 2:1 isometric diamond arena (512 x 320, PPU = 16).
-    Origin (0, 0) maps to pixel (cx=256, cy=148).
-    Playable floor diamond: |dx|/144 + |dy|/72 <= 1.0 (exact 2:1 ratio, 9x9 tiles of 32x16px).
-    Outer stone parapet rim + cliff skirt thickness + outer garden/void ground + corner pillars.
+    Hand-crafted spacious pixel-art 2:1 isometric diamond arena (960 x 600, PPU = 16).
+    Origin (0, 0) maps to pixel (cx=480, cy=286).
+    Playable floor diamond: |dx|/256 + |dy|/128 <= 1.0 (exact 2:1 ratio, 16x16 tiles of 32x16px).
+    All architectural structures (parapet merlons, obelisk pillars, outer diamond planters/shrines,
+    diamond stepping causeways, diamond floor inlays) follow true 2:1 isometric diamond geometry.
     """
-    W, H = 512, 320
-    cx, cy = 256, 148
-    RX, RY = 144.0, 72.0  # 9.0u x 4.5u floor diamond (playable clamp 8.4u x 4.2u sits cleanly inside rim)
+    W, H = 960, 600
+    cx, cy = 480, 286
+    RX, RY = 256.0, 128.0  # 16.0u x 8.0u floor diamond (playable clamp 14.8u x 7.4u sits cleanly inside rim)
 
     palettes = [
         # Stage 1: Village Sanctuary Stone Plaza (warm Sephiria sunlit slate + grass/flowers + gold star emblem)
@@ -294,10 +485,10 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
 
     # Deterministic pixel grass tufts & tiny flowers outside the arena
     rng = np.random.default_rng(1000 + stage_idx * 77)
-    for _ in range(280):
-        px = int(rng.integers(6, W - 6))
-        py = int(rng.integers(6, H - 6))
-        d_floor = abs(px - cx) / (RX + 22) + abs(py - cy) / (RY + 14)
+    for _ in range(720):
+        px = int(rng.integers(8, W - 8))
+        py = int(rng.integers(8, H - 8))
+        d_floor = abs(px - cx) / (RX + 24) + abs(py - cy) / (RY + 16)
         if d_floor < 1.06:
             continue
         put_px(arr, px, py, pal["outer_hi"])
@@ -310,34 +501,49 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
             put_px(arr, px, py + 1, fc)
             put_px(arr, px, py, pal["accent"])
 
-    # 2. Isometric cliff skirt below the bottom two edges of the diamond (gives strong 3D isometric slab depth!)
-    skirt_h = 22
-    outer_rx, outer_ry = RX + 10.0, RY + 5.0
-    for y in range(cy, min(H, int(cy + outer_ry + skirt_h + 6))):
+    # 1b. Outer courtyard 2:1 diamond stepping-stone causeways (NW, NE, SW, SE) & back-half shrines
+    # Drawn in strict back-to-front painter's order (top Y -> bottom Y)!
+    outer_rx, outer_ry = RX + 14.0, RY + 7.0
+    # Back diamond shrines (north-west & north-east outer gardens)
+    back_shrines = [
+        (cx - 196, cy - 128),
+        (cx + 196, cy - 128),
+        (cx - 332, cy - 58),
+        (cx + 332, cy - 58),
+        (cx, cy - 196),
+    ]
+    back_shrines.sort(key=lambda pt: pt[1])
+    for sx, sy in back_shrines:
+        draw_iso_planter_or_shrine(arr, sx, sy, pal, stage_idx)
+
+    # Stepping-stone diamond causeways extending along NW & NE sides (behind the main slab)
+    draw_iso_stepping_causeway(arr, cx - 150, cy - 82, -32, -16, 4, pal)
+    draw_iso_stepping_causeway(arr, cx + 150, cy - 82, 32, -16, 4, pal)
+
+    # 2. Isometric cliff skirt below the bottom two edges of the diamond (strong 3D isometric slab depth)
+    skirt_h = 26
+    for y in range(cy, min(H, int(cy + outer_ry + skirt_h + 8))):
         for x in range(max(0, int(cx - outer_rx - 2)), min(W, int(cx + outer_rx + 3))):
             dx = x - cx
-            # Bottom diamond edge y at this dx
             if abs(dx) > outer_rx:
                 continue
             edge_y = cy + outer_ry * (1.0 - abs(dx) / outer_rx)
             dy_below = y - edge_y
             if 0 <= dy_below <= skirt_h:
-                if dy_below >= skirt_h - 1 or abs(dx) >= outer_rx - 1.2:
+                if dy_below >= skirt_h - 1 or abs(dx) >= outer_rx - 1.2 or abs(dx) == 0:
                     put_px(arr, x, y, pal["outline"])
                 elif dy_below <= 2:
                     put_px(arr, x, y, pal["wall_left"] if dx < 0 else pal["wall_right"])
                 else:
-                    # Brick seam pattern on cliff side
-                    brick_row = int(dy_below) // 5
+                    # Brick seam pattern following the exact 2:1 isometric slope!
+                    brick_row = int(dy_below) // 6
                     brick_x = (int(x) + brick_row * 8) % 16
-                    if int(dy_below) % 5 == 0 or brick_x == 0:
+                    if int(dy_below) % 6 == 0 or brick_x == 0:
                         put_px(arr, x, y, pal["grout"])
                     else:
                         put_px(arr, x, y, pal["cliff_l"] if dx < 0 else pal["cliff_r"])
-            elif skirt_h < dy_below <= skirt_h + 5:
-                # Soft drop shadow under the isometric platform
-                cur = arr[y, x].astype(np.int32)
-                arr[y, x] = (max(0, cur[0] - 18), max(0, cur[1] - 18), max(0, cur[2] - 18), 255)
+            elif skirt_h < dy_below <= skirt_h + 7:
+                darken_px(arr, x, y, 20)
 
     # 3. Outer stone parapet border diamond
     for y in range(max(0, int(cy - outer_ry - 2)), min(H, int(cy + outer_ry + 3))):
@@ -345,17 +551,16 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
             d_outer = abs(x - cx) / outer_rx + abs(y - cy) / outer_ry
             d_inner = abs(x - cx) / RX + abs(y - cy) / RY
             if d_outer <= 1.0 and d_inner > 1.0:
-                if d_outer > 0.985 or d_inner < 1.015:
+                if d_outer > 0.99 or d_inner < 1.008:
                     put_px(arr, x, y, pal["outline"])
                 else:
-                    # Subtle gold trim dashes along the stone border
                     u_b = ((x - cx) / 16.0 + (y - cy) / 8.0) % 2.0
                     if 0.42 <= (d_inner - 1.0) / (outer_rx / RX - 1.0) <= 0.62 and u_b < 1.1:
                         put_px(arr, x, y, pal["accent"])
                     else:
                         put_px(arr, x, y, pal["rim_top"] if y < cy else pal["wall_left"])
 
-    # 4. Main 2:1 isometric tile floor (9x9 tiles of 32x16 px!)
+    # 4. Main 2:1 isometric tile floor (16x16 tiles of 32x16 px!)
     tile_w, tile_h = 32.0, 16.0
     for y in range(max(0, int(cy - RY)), min(H, int(cy + RY + 1))):
         for x in range(max(0, int(cx - RX)), min(W, int(cx + RX + 1))):
@@ -364,7 +569,6 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
                 continue
             dx = x - cx
             dy = y - cy
-            # Exact 2:1 isometric grid coordinates (u, v)
             u = dx / tile_w + dy / tile_h
             v = dy / tile_h - dx / tile_w
             iu = math.floor(u)
@@ -372,7 +576,6 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
             fu = u - iu
             fv = v - iv
 
-            # Crisp 1px isometric tile bevels and grout lines
             if fu < 0.055 or fv < 0.055:
                 col = pal["grout"]
             elif fu < 0.12 or fv < 0.12:
@@ -381,42 +584,82 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
                 col = pal["tile_sh"]
             else:
                 col = pal["tile_a"] if ((iu + iv) & 1) == 0 else pal["tile_b"]
-                # Subtle deterministic stone speckle
                 hval = ((x * 73856093) ^ (y * 19349663) ^ (stage_idx * 83492791)) & 31
                 if hval == 0:
                     col = pal["tile_sh"]
                 elif hval == 1:
                     col = pal["tile_hi"]
 
-            # Central sanctuary medallion (isometric circle & compass star!)
+            # Central sanctuary diamond & isometric medallion!
             iso_r = math.hypot(dx, dy * 2.0)
-            if abs(iso_r - 44.0) < 1.6 or abs(iso_r - 40.0) < 1.1:
+            if abs(iso_r - 58.0) < 1.6 or abs(iso_r - 53.0) < 1.1:
                 col = pal["accent"]
-            elif abs(iso_r - 22.0) < 1.3:
+            elif abs(iso_r - 26.0) < 1.3:
                 col = pal["accent"]
-            elif iso_r < 22.0:
-                # 4-point star emblem aligned to isometric axes
+            elif iso_r < 26.0:
                 ax = abs(dx)
                 ay = abs(dy * 2.0)
-                if (ax < 3.0 and ay < 19.0) or (ay < 3.0 and ax < 19.0) or (ax + ay < 9.5):
-                    col = pal["accent"] if (ax + ay) > 4.0 else pal["glow"]
+                if (ax < 3.0 and ay < 22.0) or (ay < 3.0 and ax < 22.0) or (ax + ay < 11.5):
+                    col = pal["accent"] if (ax + ay) > 4.5 else pal["glow"]
 
-            # Inner ceremonial diamond border inlay
-            if 0.85 <= d <= 0.875:
+            # Outer ceremonial diamond inlay rings (nested diamonds matching the map!)
+            if 0.88 <= d <= 0.896 or 0.54 <= d <= 0.552:
                 col = pal["accent"]
 
             put_px(arr, x, y, col)
 
-    # 5. Four corner pillars + four mid-edge torches (placed cleanly on the outer stone parapet)
-    pillars = [
-        (cx, int(cy - outer_ry) + 2, True),              # North apex
-        (int(cx - outer_rx) + 4, cy + 2, True),          # West apex
-        (int(cx + outer_rx) - 4, cy + 2, True),          # East apex
-        (int(cx - outer_rx * 0.52), int(cy - outer_ry * 0.50) + 1, False),
-        (int(cx + outer_rx * 0.52), int(cy - outer_ry * 0.50) + 1, False),
-    ]
-    for px, py, flame in pillars:
-        draw_iso_pillar(arr, px, py, pal, flame=flame)
+    # 4b. Flush 2:1 diamond ceremonial rune pads inside the four arena quadrants
+    for qx, qy in ((cx - 128, cy), (cx + 128, cy), (cx, cy - 64), (cx, cy + 64)):
+        draw_iso_diamond_flat(arr, qx, qy, rx=20, fill=pal["tile_b"], outline=pal["grout"], hi=pal["tile_hi"], inner_accent=pal["accent"])
+
+    # 5. Back-to-front painter's order for ALL 2:1 isometric diamond structures on the parapet & foreground courtyard!
+    props: list[tuple[int, str, int, int]] = []
+    # Apex obelisk pillars (North, West, East tall glowing obelisks; South shorter twin gate posts so view stays clear)
+    props.append((int(cy - outer_ry) + 3, "obelisk_tall", cx, int(cy - outer_ry) + 3))
+    props.append((cy + 2, "obelisk_tall", int(cx - outer_rx) + 4, cy + 2))
+    props.append((cy + 2, "obelisk_tall", int(cx + outer_rx) - 4, cy + 2))
+    props.append((int(cy + outer_ry) - 2, "merlon", cx, int(cy + outer_ry) - 2))
+
+    # Mid-edge diamond obelisk pillars along NW & NE parapet walls
+    for t in (0.33, 0.67):
+        px_nw = int(cx - outer_rx * t)
+        py_nw = int(cy - outer_ry * (1.0 - t)) + 2
+        px_ne = int(cx + outer_rx * t)
+        py_ne = int(cy - outer_ry * (1.0 - t)) + 2
+        props.append((py_nw, "obelisk_short" if t > 0.5 else "merlon", px_nw, py_nw))
+        props.append((py_ne, "obelisk_short" if t > 0.5 else "merlon", px_ne, py_ne))
+
+    # Low diamond stone parapet merlons along SW & SE front walls (keeps combat visibility open while echoing diamond geometry!)
+    for t in (0.25, 0.50, 0.75):
+        px_sw = int(cx - outer_rx * t)
+        py_sw = int(cy + outer_ry * (1.0 - t)) - 1
+        px_se = int(cx + outer_rx * t)
+        py_se = int(cy + outer_ry * (1.0 - t)) - 1
+        props.append((py_sw, "merlon", px_sw, py_sw))
+        props.append((py_se, "merlon", px_se, py_se))
+
+    # Front courtyard stepping causeways & diamond shrines (SW & SE)
+    draw_iso_stepping_causeway(arr, cx - 160, cy + 104, -32, 16, 4, pal)
+    draw_iso_stepping_causeway(arr, cx + 160, cy + 104, 32, 16, 4, pal)
+    for sx, sy in (
+        (cx - 332, cy + 88),
+        (cx + 332, cy + 88),
+        (cx - 196, cy + 168),
+        (cx + 196, cy + 168),
+        (cx, cy + 228),
+    ):
+        props.append((sy, "shrine", sx, sy))
+
+    props.sort(key=lambda item: item[0])
+    for _, kind, px, py in props:
+        if kind == "obelisk_tall":
+            draw_iso_obelisk_pillar(arr, px, py, pal, tall=True, flame=True)
+        elif kind == "obelisk_short":
+            draw_iso_obelisk_pillar(arr, px, py, pal, tall=False, flame=True)
+        elif kind == "merlon":
+            draw_iso_merlon(arr, px, py, pal)
+        elif kind == "shrine":
+            draw_iso_planter_or_shrine(arr, px, py, pal, stage_idx)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(arr, "RGBA").save(out_path, "PNG", optimize=True)
@@ -428,7 +671,7 @@ def build_arenas() -> None:
     for idx in range(3):
         out_path = out_dir / f"iso_stage{idx + 1}.png"
         draw_pixel_arena(idx, out_path)
-        print(f"Built isometric pixel arena {out_path.name} (512x320, PPU=16)")
+        print(f"Built isometric pixel arena {out_path.name} (960x600, PPU=16)")
 
 
 def main() -> None:
@@ -439,14 +682,14 @@ def main() -> None:
     manifest = {
         "ppu": 16,
         "isoYScale": 0.5,
-        "arenaHalfWidth": 8.4,
-        "arenaHalfHeight": 4.2,
+        "arenaHalfWidth": 14.8,
+        "arenaHalfHeight": 7.4,
         "characterCellPx": [44, 44],
         "characterPivotNormalized": [0.5, 9.0 / 44.0],
         "bossCellPx": [96, 96],
         "bossPivotNormalized": [0.5, 10.0 / 96.0],
-        "arenaSizePx": [512, 320],
-        "arenaPivotNormalized": [0.5, 172.0 / 320.0],
+        "arenaSizePx": [960, 600],
+        "arenaPivotNormalized": [0.5, 314.0 / 600.0],
         "directions": DIRS,
         "characters": [aid for _, aid in ROSTER_MAP] + ["iris"],
         "bosses": [bid for bid, _, _ in BOSS_MAP],

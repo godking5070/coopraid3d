@@ -1,6 +1,6 @@
 # Astella 2D · 아이소메트릭 공명 원정
 
-세피리아(Sephiria) 스타일의 2:1 아이소메트릭 도트 구도를 사용하는 별도 2D 게임이다. 통일된 `PPU = 16` 픽셀 그리드, 정사영 팔로우 카메라(`orthographicSize = 5.625`, 1920×1080 기준 6× 정수배 도트), 4대각선 Idle/Walk 캐릭터 13종·보스 3종, 2:1 마름모 도트 타일 아레나 3종, XY 평면 `SpriteRenderer`·`Rigidbody2D`·`CircleCollider2D`로 구성한다. 기존 3D 씬·프리팹·빌드 목록·캠페인 저장 형식은 변경하지 않는다.
+세피리아(Sephiria) 스타일의 2:1 아이소메트릭 도트 구도를 사용하는 별도 2D 게임이다. 통일된 `PPU = 16` 픽셀 그리드, 정사영 팔로우 카메라(`orthographicSize = 6.75`, 1920×1080 기준 5× 정수배 도트), 4대각선 Idle/Walk 캐릭터 13종·보스 3종, 16×16 타일(32×16u) 마름모 도트 아레나 3종과 2:1 마름모 입체 지형지물(오벨리스크·흉벽·제단·화단·디딤돌), XY 평면 `SpriteRenderer`·`Rigidbody2D`·`CircleCollider2D`로 구성한다. 기존 3D 씬·프리팹·빌드 목록·캠페인 저장 형식은 변경하지 않는다.
 
 ## 실행
 
@@ -45,7 +45,7 @@
 - `Resources/Astella2D/Sephiria/`: 세피리아 스타일 아이소메트릭 도트 리소스(`Tools/Build-SephiriaIsoAssets.py`로 패키징, `sephiria-iso-manifest.json`에 출처 기록).
   - `Characters/<id>_{idle,walk}.png`: 13종 무기 착용 44×44 셀, 4프레임×4대각선(`176×176`), 발 피벗 `(0.5, 9/44)`, `PPU = 16`.
   - `Bosses/{stage1_guardian,stage2_floragear,stage3_campanella}_{idle,walk}.png`: 보스 3종 96×96 셀, 4프레임×4대각선(`384×384`), 발 피벗 `(0.5, 10/96)`, `PPU = 16`.
-  - `Arenas/{iso_stage1,iso_stage2,iso_stage3}.png`: 32×16px 2:1 타일 그리드 기반 512×320px 마름모 아레나 3종, 중심 피벗 `(0.5, 172/320)`, `PPU = 16`.
+  - `Arenas/{iso_stage1,iso_stage2,iso_stage3}.png`: 32×16px 2:1 타일 16×16 그리드 기반 960×600px 확장 마름모 아레나 3종(마름모 오벨리스크·흉벽·외곽 제단/화단·디딤돌 포함), 중심 피벗 `(0.5, 314/600)`, `PPU = 16`.
 - `Resources/Astella2D/Characters/`, `arena-sanctuary.png`, `crystal-warden.png`: 이전 쿼터뷰 자산을 이력·GUID 보존용으로 유지한다.
 - 기존 MaruBuri와 Pretendard를 새 Resources 폰트 경로로 Unity API를 통해 복사한다. 원본 폰트와 metadata GUID는 유지한다.
 - 새 2D 텍스처는 Point 필터·mipmap 없음·무압축으로 가져온다.
