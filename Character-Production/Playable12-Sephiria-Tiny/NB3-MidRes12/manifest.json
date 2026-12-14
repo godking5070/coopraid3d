@@ -1,0 +1,230 @@
+[
+  {
+    "num": "01",
+    "slug": "01_guardian",
+    "ko": "수호기사",
+    "en": "Guardian Knight",
+    "role": "탱커",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      49,
+      65
+    ],
+    "sheet4Dir": "01_guardian/01_guardian_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/01_guardian_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "02",
+    "slug": "02_lance_knight",
+    "ko": "랜스 창기사",
+    "en": "Lance Knight",
+    "role": "탱커",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      36,
+      70
+    ],
+    "sheet4Dir": "02_lance_knight/02_lance_knight_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/02_lance_knight_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "03",
+    "slug": "03_hammer_knight",
+    "ko": "성전 망치 기사",
+    "en": "Hammer Knight",
+    "role": "탱커",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      44,
+      72
+    ],
+    "sheet4Dir": "03_hammer_knight/03_hammer_knight_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/03_hammer_knight_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "04",
+    "slug": "04_chronomancer",
+    "ko": "시간술사",
+    "en": "Chronomancer",
+    "role": "힐러/지원",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      40,
+      70
+    ],
+    "sheet4Dir": "04_chronomancer/04_chronomancer_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/04_chronomancer_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "05",
+    "slug": "05_bard",
+    "ko": "음유시인",
+    "en": "Bard",
+    "role": "힐러/지원",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      39,
+      69
+    ],
+    "sheet4Dir": "05_bard/05_bard_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/05_bard_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "06",
+    "slug": "06_alchemist",
+    "ko": "연금술사",
+    "en": "Alchemist",
+    "role": "힐러/지원",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      40,
+      65
+    ],
+    "sheet4Dir": "06_alchemist/06_alchemist_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/06_alchemist_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "07",
+    "slug": "07_dual_blade",
+    "ko": "쌍검 암살자",
+    "en": "Dual-Blade",
+    "role": "근접 딜러",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      50,
+      72
+    ],
+    "sheet4Dir": "07_dual_blade/07_dual_blade_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/07_dual_blade_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "08",
+    "slug": "08_dragon_lancer",
+    "ko": "용창사",
+    "en": "Dragon Lancer",
+    "role": "근접 딜러",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      57,
+      72
+    ],
+    "sheet4Dir": "08_dragon_lancer/08_dragon_lancer_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/08_dragon_lancer_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "09",
+    "slug": "09_forest_archer",
+    "ko": "숲의 궁수",
+    "en": "Forest Archer",
+    "role": "원거리",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      46,
+      62
+    ],
+    "sheet4Dir": "09_forest_archer/09_forest_archer_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/09_forest_archer_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "10",
+    "slug": "10_machinist",
+    "ko": "기공사",
+    "en": "Machinist",
+    "role": "원거리",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      43,
+      71
+    ],
+    "sheet4Dir": "10_machinist/10_machinist_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/10_machinist_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "11",
+    "slug": "11_nebula_mage",
+    "ko": "성운술사",
+    "en": "Nebula Mage",
+    "role": "캐스터",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      52,
+      71
+    ],
+    "sheet4Dir": "11_nebula_mage/11_nebula_mage_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/11_nebula_mage_nb3_midres_raw.jpg"
+  },
+  {
+    "num": "12",
+    "slug": "12_causality_mage",
+    "ko": "인과술사",
+    "en": "Causality Mage",
+    "role": "캐스터",
+    "canvas": [
+      80,
+      80
+    ],
+    "footY": 76,
+    "cellPx": 5.25,
+    "spritePx": [
+      45,
+      72
+    ],
+    "sheet4Dir": "12_causality_mage/12_causality_mage_midres_4Dir_Sheet.png",
+    "rawJpg": "Raw/12_causality_mage_nb3_midres_raw.jpg"
+  }
+]
