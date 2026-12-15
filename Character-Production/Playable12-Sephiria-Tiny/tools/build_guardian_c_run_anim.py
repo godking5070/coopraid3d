@@ -141,54 +141,71 @@ def apply_eye_style_5(im, ey, is_idle=False, blink=False):
     """
     arr = np.array(im.convert("RGBA"))
     if is_idle:
+        # Untouched standing FR face spans x=29..35, original eyes at x=30 & x=34, y=34..35!
         for y in range(ey, ey + 2):
-            for x in range(31, 38):
+            for x in range(29, 36):
                 arr[y, x] = SKIN_LIGHT
-        for x in range(32, 37):
+        for x in range(29, 36):
             arr[ey + 2, x] = SKIN_LIGHT
-        arr[ey + 2, 32] = SKIN_SHADE
-        arr[ey + 2, 36] = SKIN_SHADE
-        lx, rx = 32, 36
-        max_x = 38
-    else:
-        for y in range(ey, ey + 2):
-            for x in range(32, 39):
-                arr[y, x] = SKIN_LIGHT
-        for x in range(33, 38):
-            arr[ey + 2, x] = SKIN_LIGHT
-        arr[ey + 2, 33] = SKIN_SHADE
-        arr[ey + 2, 37] = SKIN_SHADE
-        arr[ey,     39] = LASH_DARK
-        arr[ey + 1, 39] = LASH_DARK
-        arr[ey + 2, 38] = LASH_DARK
-        lx, rx = 33, 37
-        max_x = 39
+        arr[ey + 2, 29] = SKIN_SHADE
+        arr[ey + 2, 35] = SKIN_SHADE
 
+        # Bangs & soft upper lash row (y=ey-1)
+        arr[ey - 1, 31] = HAIR_BANG
+        arr[ey - 1, 32] = HAIR_BANG
+        arr[ey - 1, 33] = HAIR_BANG
+
+        if blink:
+            arr[ey - 1, 30] = HAIR_BANG
+            arr[ey - 1, 34] = HAIR_BANG
+            arr[ey + 1, 29] = LASH_SOFT
+            arr[ey + 1, 30] = LASH_SOFT
+            arr[ey + 1, 34] = LASH_SOFT
+            arr[ey + 1, 35] = LASH_SOFT
+        else:
+            arr[ey - 1, 30] = LASH_SOFT
+            arr[ey - 1, 34] = LASH_SOFT
+            # Left eye (x=29 sclera, x=30 vivid sapphire) & Right eye (x=34 vivid sapphire, x=35 sclera)
+            arr[ey,     29] = SCLERA
+            arr[ey + 1, 29] = SCLERA
+            arr[ey,     30] = EYE_TOP
+            arr[ey + 1, 30] = EYE_BOT
+            arr[ey,     34] = EYE_TOP
+            arr[ey + 1, 34] = EYE_BOT
+            arr[ey,     35] = SCLERA
+            arr[ey + 1, 35] = SCLERA
+
+        # Gentle warm rose cheek blush right under both eyes
+        arr[ey + 2, 30] = BLUSH
+        arr[ey + 2, 34] = BLUSH
+        return Image.fromarray(arr, "RGBA")
+
+    # Running FR face spans x=32..38, jaw outline x=39, eyes at x=33..34 & x=37..38
+    for y in range(ey, ey + 2):
+        for x in range(32, 39):
+            arr[y, x] = SKIN_LIGHT
+    for x in range(33, 38):
+        arr[ey + 2, x] = SKIN_LIGHT
+    arr[ey + 2, 33] = SKIN_SHADE
+    arr[ey + 2, 37] = SKIN_SHADE
+    arr[ey,     39] = LASH_DARK
+    arr[ey + 1, 39] = LASH_DARK
+    arr[ey + 2, 38] = LASH_DARK
+
+    lx, rx = 33, 37
     arr[ey - 1, lx + 2] = HAIR_BANG
     arr[ey - 1, lx + 3] = HAIR_BANG
-
-    if blink:
-        # Gentle closed-eye blink matching Style #5 soft plum lash + warm rose blush
-        arr[ey - 1, lx + 1] = HAIR_BANG
-        arr[ey - 1, rx]     = HAIR_BANG
-        arr[ey + 1, lx]     = LASH_SOFT
-        arr[ey + 1, lx + 1] = LASH_SOFT
-        arr[ey + 1, rx]     = LASH_SOFT
-        if rx + 1 < max_x:
-            arr[ey + 1, rx + 1] = LASH_SOFT
-    else:
-        arr[ey - 1, lx + 1] = LASH_SOFT
-        arr[ey - 1, rx]     = LASH_SOFT
-        # Left eye: crisp outer white sclera + vivid sapphire iris
-        arr[ey,     lx]     = SCLERA
-        arr[ey + 1, lx]     = SCLERA
-        arr[ey,     lx + 1] = EYE_TOP
-        arr[ey + 1, lx + 1] = EYE_BOT
-        # Right eye: vivid sapphire iris + subtle outer sclera accent
-        arr[ey,     rx]     = EYE_TOP
-        arr[ey + 1, rx]     = EYE_BOT
-        if rx + 1 < max_x:
-            arr[ey, rx + 1] = SCLERA
+    arr[ey - 1, lx + 1] = LASH_SOFT
+    arr[ey - 1, rx]     = LASH_SOFT
+    # Left eye: crisp outer white sclera + vivid sapphire iris
+    arr[ey,     lx]     = SCLERA
+    arr[ey + 1, lx]     = SCLERA
+    arr[ey,     lx + 1] = EYE_TOP
+    arr[ey + 1, lx + 1] = EYE_BOT
+    # Right eye: vivid sapphire iris + subtle outer sclera accent
+    arr[ey,     rx]     = EYE_TOP
+    arr[ey + 1, rx]     = EYE_BOT
+    arr[ey,     rx + 1] = SCLERA
 
     # Subtle warm rose cheek blush right under both eyes
     arr[ey + 2, lx] = BLUSH
