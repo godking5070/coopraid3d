@@ -425,7 +425,7 @@ def segment_fr(base_arr):
     return dict(head=head, hair_left=hair_left, chest=chest, coat_hem=coat_hem, legs=legs, shield=shield, sword=sword)
 
 
-def multirow_hair_wave(hair_arr, frame_idx, n_frames=8, root_y=30, amp_max=1.5, dir_sign=-1):
+def multirow_hair_wave(hair_arr, frame_idx, n_frames=8, root_y=30, amp_max=1.5, dir_sign=-1, allow_lift=True):
     """
     Smooth multi-row traveling sinusoidal wind wave down the wavy silver hair & ribbon!
     Scalp/root barely moves; mid-hair ripples gently; lower tips trail gracefully 1-2px.
@@ -442,7 +442,7 @@ def multirow_hair_wave(hair_arr, frame_idx, n_frames=8, root_y=30, amp_max=1.5, 
         # Smooth traveling breeze wave (mostly outward toward dir_sign)
         w = 0.5 * (1.0 + math.sin(phase - t * 2.8))
         dx = int(round(dir_sign * amp_max * (t ** 1.15) * w))
-        dy = -1 if (t > 0.72 and w > 0.85) else 0
+        dy = -1 if (allow_lift and t > 0.72 and w > 0.85) else 0
         nx, ny = x + dx, y + dy
         if 0 <= nx < CANVAS and 0 <= ny < CANVAS:
             out[ny, nx] = hair_arr[y, x]
@@ -597,6 +597,13 @@ def build_br_idle_8f(br_base_arr):
         dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_dy=0,  gleam=None),
     ]
 
+    # Build unbroken inner waist/back backing so hair sway or head-chest breath lag NEVER creates a waist gap!
+    waist_back = np.zeros_like(br_base_arr)
+    for y in range(44, 55):
+        for x in range(24, 38):
+            if br_base_arr[y, x, 3] >= 128:
+                waist_back[y, x] = br_base_arr[y, x]
+
     frames = []
     for fi, sp in enumerate(specs):
         canvas = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
@@ -606,20 +613,25 @@ def build_br_idle_8f(br_base_arr):
         over(canvas, shift_arr(layers["shield"], 0, sp["sh_dy"]))
         # 2. Grounded boots (0px jitter!)
         over(canvas, layers["legs"])
-        # 3. Waist bridge when torso rises
+        # 3. Seamless solid waist & lower-back backing (prevents any horizontal crack on F3/F4/F5/F6!)
+        over(canvas, waist_back)
         if cy < 0:
-            waist = layers["torso"].copy()
-            waist[:52, :] = 0
-            over(canvas, waist)
+            over(canvas, shift_arr(waist_back, 0, cy))
         # 4. Back armor & skirt
         over(canvas, shift_arr(layers["torso"], 0, cy))
         # 5. Pixel-uniform Unbroken Holy Sword (exact Run BR #sWW# blade thickness across all 8 frames!)
         draw_run_matched_sword_br(canvas, 40, 51 + sp["sw_dy"], gleam_step=sp["gleam"])
         # 6. Head + navy bow
         over(canvas, shift_arr(layers["head_top"], 0, hy))
-        # 7. Cascading wavy silver back hair with smooth gentle breeze sway!
-        hc = shift_arr(multirow_hair_wave(layers["hair_cascade"], fi, 8, root_y=38, amp_max=1.3, dir_sign=-1), 0, hy)
+        # 7. Cascading wavy silver back hair with smooth gentle breeze sway (allow_lift=False prevents waist split!)
+        hc = shift_arr(multirow_hair_wave(layers["hair_cascade"], fi, 8, root_y=38, amp_max=1.1, dir_sign=-1, allow_lift=False), 0, hy)
         over(canvas, hc)
+
+        # Fill any 1px internal vertical gap across the waist (y=46..53) before sealing outline
+        for y in range(46, 54):
+            for x in range(24, 38):
+                if canvas[y, x, 3] < 128 and canvas[y - 1, x, 3] >= 128 and canvas[y + 1, x, 3] >= 128:
+                    canvas[y, x] = canvas[y - 1, x]
 
         seal_outline(canvas)
         prune_small(canvas, min_px=12)
@@ -766,10 +778,10 @@ def build_main_html_sandbox(run_master, idle_master_10col, bosses):
   .lbl {{ font-size: 12px; color: var(--muted); margin-right: 4px; }}
   input[type=range] {{ accent-color: var(--gold); vertical-align: middle; }}
   .stage {{
-    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; overflow-y: hidden;
     background: #181622; display: flex; justify-content: center;
   }}
-  canvas {{ image-rendering: pixelated; display: block; max-width: 100%; height: auto; }}
+  canvas {{ image-rendering: pixelated; image-rendering: crisp-edges; display: block; flex-shrink: 0; }}
   .sec {{ font-size: 12px; color: var(--gold); font-weight: 700; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }}
   .kbd {{
     display: inline-block; padding: 1px 6px; border-radius: 4px;
@@ -801,20 +813,36 @@ def build_main_html_sandbox(run_master, idle_master_10col, bosses):
       <input type="range" id="runFpsSlider" min="6" max="16" value="11" />
     </div>
     <div class="stage">
-      <canvas id="arena" width="900" height="390"></canvas>
+      <canvas id="arena" width="840" height="384"></canvas>
     </div>
   </div>
 
   <div class="card">
     <div class="sec">
-      <span id="quadTitle">4방향 동시 대기(Idle 8F) 검수 뷰 (FR / FL / BR / BL · 3× NEAREST)</span>
+      <span id="quadTitle">4방향 동시 대기(Idle 8F) 검수 뷰 (FR / FL / BR / BL · 3× EXACT)</span>
       <div class="grp">
         <button class="btn active" id="qIdle">4방향 대기 8F</button>
         <button class="btn" id="qRun">4방향 달리기 6F</button>
       </div>
     </div>
     <div class="stage">
-      <canvas id="quadView" width="900" height="190"></canvas>
+      <canvas id="quadView" width="840" height="192"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">
+      <span id="stripTitle">프레임별 상세 검수 (클릭 시 해당 프레임 고정 · <span class="kbd">[</span> <span class="kbd">]</span> 이동 · <span class="kbd">Space</span> 재생/정지)</span>
+      <div class="grp">
+        <button class="btn" id="prevFrameBtn">◀ 이전</button>
+        <span class="lbl" id="curFrameLabel" style="margin:0 6px;color:#e6be58;font-weight:700;">F0 Rest</span>
+        <button class="btn" id="nextFrameBtn">다음 ▶</button>
+        <button class="btn" id="resumeFrameBtn">▶ 자동 재생</button>
+      </div>
+    </div>
+    <div class="controls" id="framePillBtns" style="margin-bottom:8px;"></div>
+    <div class="stage">
+      <canvas id="frameStrip" width="840" height="146" style="cursor:pointer;"></canvas>
     </div>
   </div>
 </div>
@@ -831,6 +859,7 @@ const state = {{
   blink: true,
   dust: true,
   paused: false,
+  forcedIdleSlot: null, // null | 0..9 (allows inspecting Blink Half / Blink Shut directly!)
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
@@ -892,6 +921,10 @@ function drawShadow(ctx, cx, gy, rx, ry) {{
 }}
 
 function getIdleSlot(dir) {{
+  if (state.forcedIdleSlot !== null) {{
+    if (state.forcedIdleSlot >= 8 && dir >= 2) return 0; // BR/BL has no front eyes -> show F0
+    return state.forcedIdleSlot;
+  }}
   // Smooth 2-stage blink on FR/FL every 3rd breath cycle (F6 half-lid -> F7 shut -> F0 open!)
   if (state.blink && (dir === 0 || dir === 1) && (state.idleCycles % 3 === 2)) {{
     if (state.idleFrame === 6) return 8;
@@ -900,9 +933,52 @@ function getIdleSlot(dir) {{
   return state.idleFrame;
 }}
 
+const ARENA_CSS_W = 840, ARENA_CSS_H = 384;
+const QUAD_CSS_W = 840, QUAD_CSS_H = 192;
+const STRIP_CSS_W = 840, STRIP_CSS_H = 146;
+const IDLE_SLOT_LABELS = ["F0 Rest", "F1 Inhale", "F2 Chest+", "F3 Peak+", "F4 Crest★", "F5 Exhale", "F6 Settle", "F7 Calm", "Blink Half", "Blink Shut"];
+let curDpr = 1;
+
+function syncCanvasDPI() {{
+  curDpr = window.devicePixelRatio || 1;
+  const arena = document.getElementById("arena");
+  const aw = Math.round(ARENA_CSS_W * curDpr);
+  const ah = Math.round(ARENA_CSS_H * curDpr);
+  if (arena.width !== aw || arena.height !== ah) {{
+    arena.width = aw; arena.height = ah;
+  }}
+  arena.style.width = ARENA_CSS_W + "px";
+  arena.style.height = ARENA_CSS_H + "px";
+
+  const quad = document.getElementById("quadView");
+  const qw = Math.round(QUAD_CSS_W * curDpr);
+  const qh = Math.round(QUAD_CSS_H * curDpr);
+  if (quad.width !== qw || quad.height !== qh) {{
+    quad.width = qw; quad.height = qh;
+  }}
+  quad.style.width = QUAD_CSS_W + "px";
+  quad.style.height = QUAD_CSS_H + "px";
+
+  const strip = document.getElementById("frameStrip");
+  const sw = Math.round(STRIP_CSS_W * curDpr);
+  const sh = Math.round(STRIP_CSS_H * curDpr);
+  if (strip.width !== sw || strip.height !== sh) {{
+    strip.width = sw; strip.height = sh;
+  }}
+  strip.style.width = STRIP_CSS_W + "px";
+  strip.style.height = STRIP_CSS_H + "px";
+}}
+
+function getPhysZoom(baseZoom) {{
+  return Math.max(1, Math.round(baseZoom * curDpr));
+}}
+
 function update(dt) {{
-  const aw = 900 / state.zoom;
-  const ah = 390 / state.zoom;
+  syncCanvasDPI();
+  const arena = document.getElementById("arena");
+  const z = getPhysZoom(state.zoom);
+  const aw = arena.width / z;
+  const ah = arena.height / z;
   const minY = ah * 0.34 + 14;
   const maxY = ah - 12;
 
@@ -985,7 +1061,7 @@ function render() {{
   const canvas = document.getElementById("arena");
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  const z = state.zoom;
+  const z = getPhysZoom(state.zoom);
   drawStoneArena(ctx, canvas.width, canvas.height, z);
 
   const boss = DATA.bosses[state.bossIdx];
@@ -1029,38 +1105,91 @@ function render() {{
   if (state.py < bossY) {{ drawHero(); drawBoss(); }}
   else {{ drawBoss(); drawHero(); }}
 
+  const hudPad = Math.round(10 * curDpr);
+  const hudW = Math.round(520 * curDpr);
+  const hudH = Math.round(26 * curDpr);
   ctx.fillStyle = "rgba(18,16,24,0.78)";
-  ctx.fillRect(10, 10, 490, 26);
+  ctx.fillRect(hudPad, hudPad, hudW, hudH);
   ctx.fillStyle = state.moving ? "#7be0c0" : "#e6be58";
-  ctx.font = "12px 'Malgun Gothic', sans-serif";
-  const fTxt = state.moving ? ("달리기 6F · " + DATA.runPhases[state.runFrame]) : ("신규 대기 8F · " + DATA.idlePhases[state.idleFrame]);
-  ctx.fillText("3번 수호기사 (35px) · " + fTxt + "  |  " + boss.label + "  [" + z + "x]", 18, 27);
+  ctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
+  const curIdleLbl = IDLE_SLOT_LABELS[getIdleSlot(state.dir)] || DATA.idlePhases[state.idleFrame];
+  const fTxt = state.moving ? ("달리기 6F · " + DATA.runPhases[state.runFrame]) : ("신규 대기 8F · " + curIdleLbl);
+  ctx.fillText("3번 수호기사 (35px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x · 1:" + z + "px]", Math.round(18 * curDpr), Math.round(27 * curDpr));
 
-  // 4-Dir Sync Quad View (Idle 8F or Run 6F!)
+  // 4-Dir Sync Quad View (Idle 8F or Run 6F!) — Exact integer physical pixels matching Arena!
   const qc = document.getElementById("quadView");
   const qctx = qc.getContext("2d");
   qctx.imageSmoothingEnabled = false;
   qctx.fillStyle = "#1d1b28"; qctx.fillRect(0, 0, qc.width, qc.height);
   const dLabels = ["FR 정면-우 →", "← FL 정면-좌", "BR 후면-우 ↗", "↖ BL 후면-좌"];
   const cw = qc.width / 4;
+  const qz = getPhysZoom(3);
+  const sprSz = 64 * qz;
+  const groundY = Math.round(166 * curDpr);
+  const pad = Math.round(6 * curDpr);
   for (let d = 0; d < 4; d++) {{
-    const ox = d * cw;
+    const ox = Math.round(d * cw);
+    const cardW = Math.round(cw) - pad * 2;
     qctx.fillStyle = (d === state.dir) ? "#2e2a40" : "#232030";
-    qctx.fillRect(ox + 6, 6, cw - 12, qc.height - 12);
+    qctx.fillRect(ox + pad, pad, cardW, qc.height - pad * 2);
     qctx.strokeStyle = (d === state.dir) ? "#e6be58" : "#3b3650";
-    qctx.strokeRect(ox + 6, 6, cw - 12, qc.height - 12);
+    qctx.lineWidth = Math.max(1, Math.round(curDpr));
+    qctx.strokeRect(ox + pad + 0.5, pad + 0.5, cardW - 1, qc.height - pad * 2 - 1);
     qctx.strokeStyle = "#524a6a";
-    qctx.beginPath(); qctx.moveTo(ox + 26, 162); qctx.lineTo(ox + cw - 26, 162); qctx.stroke();
+    qctx.beginPath(); qctx.moveTo(ox + Math.round(24 * curDpr), groundY); qctx.lineTo(ox + Math.round(cw) - Math.round(24 * curDpr), groundY); qctx.stroke();
+    const dx = Math.round(ox + (cw - sprSz) / 2);
+    const dy = groundY - 60 * qz;
     if (state.quadMode === "idle" && idleImg) {{
       const slot = getIdleSlot(d);
-      qctx.drawImage(idleImg, slot * 64, d * 64, 64, 64, Math.floor(ox + (cw - 192) / 2), -18, 192, 192);
+      qctx.drawImage(idleImg, slot * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }} else if (runImg) {{
-      qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, Math.floor(ox + (cw - 192) / 2), -18, 192, 192);
+      qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }}
     qctx.fillStyle = "#d8d2ea";
-    qctx.font = "12px 'Malgun Gothic', sans-serif";
-    qctx.fillText(dLabels[d], ox + 14, 24);
+    qctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
+    qctx.fillText(dLabels[d], ox + Math.round(14 * curDpr), Math.round(24 * curDpr));
   }}
+
+  // Frame-by-Frame Inspector Strip (all frames of active quadMode & dir, exact integer pixels!)
+  const sc = document.getElementById("frameStrip");
+  const sctx = sc.getContext("2d");
+  sctx.imageSmoothingEnabled = false;
+  sctx.fillStyle = "#1d1b28"; sctx.fillRect(0, 0, sc.width, sc.height);
+  const isIdleStrip = (state.quadMode === "idle");
+  const totalSlots = isIdleStrip ? ((state.dir < 2) ? 10 : 8) : 6;
+  const activeSlot = isIdleStrip ? getIdleSlot(state.dir) : state.runFrame;
+  const cellW = sc.width / totalSlots;
+  const sz = getPhysZoom(2);
+  const sSpr = 64 * sz;
+  const sGround = Math.round(124 * curDpr);
+  const sPad = Math.round(3 * curDpr);
+  for (let i = 0; i < totalSlots; i++) {{
+    const cx0 = Math.round(i * cellW);
+    const cw0 = Math.round(cellW) - sPad * 2;
+    const isSel = (i === activeSlot);
+    const isBlinkSlot = isIdleStrip && i >= 8;
+    sctx.fillStyle = isSel ? "#342f4a" : (isBlinkSlot ? "#1c2d2c" : "#242132");
+    sctx.fillRect(cx0 + sPad, sPad, cw0, sc.height - sPad * 2);
+    sctx.strokeStyle = isSel ? "#e6be58" : (isBlinkSlot ? "#4d8a7e" : "#3a354e");
+    sctx.lineWidth = Math.max(1, Math.round((isSel ? 2 : 1) * curDpr));
+    sctx.strokeRect(cx0 + sPad + 0.5, sPad + 0.5, cw0 - 1, sc.height - sPad * 2 - 1);
+    const dx = Math.round(cx0 + (cellW - sSpr) / 2);
+    const dy = sGround - 60 * sz;
+    if (isIdleStrip && idleImg) {{
+      sctx.drawImage(idleImg, i * 64, state.dir * 64, 64, 64, dx, dy, sSpr, sSpr);
+    }} else if (runImg) {{
+      sctx.drawImage(runImg, i * 64, state.dir * 64, 64, 64, dx, dy, sSpr, sSpr);
+    }}
+    sctx.fillStyle = isSel ? "#e6be58" : (isBlinkSlot ? "#9ae0d2" : "#bfb8d4");
+    sctx.font = Math.round(10 * curDpr) + "px 'Malgun Gothic', sans-serif";
+    const lbl = isIdleStrip ? (i < 8 ? ("F" + i) : (i === 8 ? "Half" : "Shut")) : ("F" + i);
+    sctx.fillText(lbl, cx0 + Math.round(7 * curDpr), Math.round(17 * curDpr));
+  }}
+  const curLbl = isIdleStrip ? (IDLE_SLOT_LABELS[activeSlot] + " (" + (activeSlot + 1) + "/" + totalSlots + ")") : (DATA.runPhases[activeSlot] + " (" + (activeSlot + 1) + "/6)");
+  const lblEl = document.getElementById("curFrameLabel");
+  if (lblEl && lblEl.textContent !== curLbl) lblEl.textContent = curLbl;
+  const pills = document.querySelectorAll("#framePillBtns .btn");
+  pills.forEach((p, idx) => p.classList.toggle("active", idx === activeSlot));
 }}
 
 function loop(ts) {{
@@ -1112,12 +1241,76 @@ function renderButtons() {{
     b.onclick = () => {{ state.zoom = z; renderButtons(); }};
     zb.appendChild(b);
   }});
+
+  renderFramePills();
+}}
+
+function syncPauseUI() {{
+  const pb = document.getElementById("pauseBtn");
+  pb.classList.toggle("active", state.paused);
+  pb.textContent = state.paused ? "재생" : "일시정지";
+  const rb = document.getElementById("resumeFrameBtn");
+  rb.classList.toggle("active", !state.paused);
+  rb.textContent = state.paused ? "▶ 자동 재생" : "⏸ 재생 중";
+}}
+
+function selectInspectFrame(slot) {{
+  state.paused = true;
+  if (state.quadMode === "idle") {{
+    const maxS = (state.dir < 2) ? 10 : 8;
+    const s = ((slot % maxS) + maxS) % maxS;
+    state.forcedIdleSlot = s;
+    if (s < 8) state.idleFrame = s;
+    if (state.mode !== "idle") {{ state.mode = "idle"; renderButtons(); }}
+  }} else {{
+    const s = ((slot % 6) + 6) % 6;
+    state.runFrame = s;
+    if (state.mode === "idle") {{ state.mode = "treadmill"; renderButtons(); }}
+  }}
+  syncPauseUI();
+}}
+
+function stepInspectFrame(delta) {{
+  if (state.quadMode === "idle") {{
+    const cur = getIdleSlot(state.dir);
+    selectInspectFrame(cur + delta);
+  }} else {{
+    selectInspectFrame(state.runFrame + delta);
+  }}
+}}
+
+function renderFramePills() {{
+  const box = document.getElementById("framePillBtns");
+  if (!box) return;
+  box.innerHTML = "";
+  const isIdle = (state.quadMode === "idle");
+  const labels = isIdle ? IDLE_SLOT_LABELS.slice(0, state.dir < 2 ? 10 : 8) : DATA.runPhases;
+  labels.forEach((lbl, idx) => {{
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = lbl;
+    b.onclick = () => selectInspectFrame(idx);
+    box.appendChild(b);
+  }});
 }}
 
 window.addEventListener("keydown", (e) => {{
   if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {{
     keys[e.code] = true;
+    state.forcedIdleSlot = null;
+    if (state.paused) {{ state.paused = false; syncPauseUI(); }}
     if (state.mode !== "wasd") {{ state.mode = "wasd"; renderButtons(); }}
+    e.preventDefault();
+  }} else if (e.code === "BracketLeft" || e.code === "Comma") {{
+    stepInspectFrame(-1);
+    e.preventDefault();
+  }} else if (e.code === "BracketRight" || e.code === "Period") {{
+    stepInspectFrame(1);
+    e.preventDefault();
+  }} else if (e.code === "Space") {{
+    state.paused = !state.paused;
+    if (!state.paused) state.forcedIdleSlot = null;
+    syncPauseUI();
     e.preventDefault();
   }}
 }});
@@ -1141,29 +1334,48 @@ document.getElementById("dustBtn").onclick = (e) => {{
   e.target.classList.toggle("active", state.dust);
   e.target.textContent = state.dust ? "먼지 ON" : "먼지 OFF";
 }};
-document.getElementById("pauseBtn").onclick = (e) => {{
+document.getElementById("pauseBtn").onclick = () => {{
   state.paused = !state.paused;
-  e.target.classList.toggle("active", state.paused);
-  e.target.textContent = state.paused ? "재생" : "일시정지";
+  if (!state.paused) state.forcedIdleSlot = null;
+  syncPauseUI();
+}};
+document.getElementById("prevFrameBtn").onclick = () => stepInspectFrame(-1);
+document.getElementById("nextFrameBtn").onclick = () => stepInspectFrame(1);
+document.getElementById("resumeFrameBtn").onclick = () => {{
+  state.paused = !state.paused;
+  if (!state.paused) state.forcedIdleSlot = null;
+  syncPauseUI();
+}};
+document.getElementById("frameStrip").onclick = (e) => {{
+  const rect = e.target.getBoundingClientRect();
+  const relX = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+  const totalSlots = (state.quadMode === "idle") ? ((state.dir < 2) ? 10 : 8) : 6;
+  selectInspectFrame(Math.floor(relX * totalSlots));
 }};
 document.getElementById("qIdle").onclick = () => {{
   state.quadMode = "idle";
+  state.forcedIdleSlot = null;
   document.getElementById("qIdle").classList.add("active");
   document.getElementById("qRun").classList.remove("active");
-  document.getElementById("quadTitle").textContent = "4방향 동시 대기(Idle 8F) 검수 뷰 (FR / FL / BR / BL · 3× NEAREST)";
+  document.getElementById("quadTitle").textContent = "4방향 동시 대기(Idle 8F) 검수 뷰 (FR / FL / BR / BL · 3× EXACT)";
+  renderFramePills();
 }};
 document.getElementById("qRun").onclick = () => {{
   state.quadMode = "run";
+  state.forcedIdleSlot = null;
   document.getElementById("qRun").classList.add("active");
   document.getElementById("qIdle").classList.remove("active");
-  document.getElementById("quadTitle").textContent = "4방향 동시 달리기(Run 6F) 검수 뷰 (FR / FL / BR / BL · 3× NEAREST)";
+  document.getElementById("quadTitle").textContent = "4방향 동시 달리기(Run 6F) 검수 뷰 (FR / FL / BR / BL · 3× EXACT)";
+  renderFramePills();
 }};
 
 async function boot() {{
+  syncCanvasDPI();
   runImg = await loadImg(DATA.runSheet);
   idleImg = await loadImg(DATA.idleSheet);
   await Promise.all(DATA.bosses.map(async (b) => {{ bossImgs[b.id] = await loadImg(b.src); }}));
   renderButtons();
+  syncPauseUI();
   requestAnimationFrame(loop);
 }}
 boot();
