@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astella — 컨셉아트 기반 3번 수호기사 대기(Idle) 5종 실시간 비교 뷰어</title>
+<style>
+  :root {
+    --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
+    --border: #3c374e; --gold: #e6be58; --ivory: #f6eed9; --muted: #a6a0bc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px;
+    background: var(--bg); color: var(--ivory);
+    font-family: "Malgun Gothic", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .btn {
+    background: var(--panel2); color: var(--ivory); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  .btn.active { border-color: var(--gold); color: var(--gold); background: #312c42; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 900px) { .grid5 { grid-template-columns: repeat(2, 1fr); } }
+  .vcard {
+    background: var(--panel2); border: 2px solid var(--border); border-radius: 8px;
+    padding: 8px; text-align: center; cursor: pointer;
+  }
+  .vcard.active { border-color: var(--gold); background: #302b40; }
+  .vcard .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--gold); color: #191620; margin-bottom: 4px; }
+  .vcard .ttl { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .vcard .sp { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  canvas { image-rendering: pixelated; display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .stage { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #181622; }
+  .info { margin-top: 8px; font-size: 12px; color: #d6d0e8; }
+  .kbd {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    background: #312d42; border: 1px solid #524b6b; font-size: 11px; color: var(--gold);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Astella — 공식 컨셉아트 기반 3번 수호기사 대기(Idle) 5종 실시간 비교 뷰어</h1>
+  <p class="sub">공식 일러스트(별빛 사파이어 눈·온화한 미소·리본 방향)를 반영한 5가지 대기 시안을 비교하고, 하단에서 <strong>달리기 5번 ↔ 대기 전환</strong>을 자동 반복 또는 <span class="kbd">A</span><span class="kbd">D</span>/<span class="kbd">←</span><span class="kbd">→</span> 키로 직접 테스트하세요.</p>
+
+  <div class="card">
+    <div class="controls">
+      <button class="btn active" id="modeAuto">자동 전환 (달리기 ↔ 멈춤)</button>
+      <button class="btn" id="modeIdle">대기만 보기</button>
+      <button class="btn" id="modeKey">키보드 직접 조작 (A/D)</button>
+      <button class="btn" id="flipBtn">방향: FR 정면-우 →</button>
+      <button class="btn active" data-z="4">4x 전신</button>
+      <button class="btn" data-z="6">6x 얼굴</button>
+    </div>
+    <div class="grid5" id="grid5"></div>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <canvas id="arena" width="900" height="270"></canvas>
+    </div>
+    <div class="info" id="infoBar"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {"variants": [{"id": "c1", "code": "시안 1", "title": "컨셉아트 정석 미소", "spec": "정면 스탠스 · 사파이어+별빛 · 미소", "desc": "공식 일러스트 정면 스탠스·온화한 미소 직결. 사파이어 눈 안쪽 금빛 별빛 점과 부드러운 앞머리·양옆 웨이브 은발이 가장 균형 잡힙니다.", "idleSrc": "data:image/webp;base64,UklGRsIEAABXRUJQVlA4TLUEAAAv/8AfEL+gJpKtZuaX/5NVUH0hOMIhNYOM3EYdbCPbVvLdP+7WgEP/JRBSwi+AIdJAaWtbTfLVlz9oFDMwOjvAEFUTZO/zH/v+P6o+GO6/9Cv5QZPf6LrMnUJiBu5cOayuFL8hXhjuJCVBKA+XLNVYAIrryKJO7DVQtG1Hqhs5NyJSCwqSMnXC/3+qDS8DVqaeIvrvyG0jR+rePS+1OdU84Pjp7//9X/96XJx3/e6ybjCLkIz63UXdmGRmMon63SXdmB5t6ncXdIM9godRv7ucm7HsuxQXeP3uim62EbKQzBWK+t313AcQlmlmbmYR1O8u6Jb5NIVNk7upfnc59+hjSPD8/v37Z1D97vvc71/3TdfbiDS9+zRN06d3qbz3dnsb3Xe5p/O+x41F+OePL+vjZ48wcef1VrMbi/Dn55f1/HyLG7Ow/DBNf03TB7eQjBuvtzfTXcqN6dU6nbeU9nKu313JTaCI1Dwvy0JqzlT97mJuSSkJYHQP2yOgfnet602B5L6jMWhmuW2N+t113Mgil2gNTZKW5r5ta2vU7y7kjkiAtLa1CNi20Udr1O8u47bMjNcV3twbzUfvPup313EfZGZjTxZ3B9b+srf63ZXcB0gJxNiZX9e2dW/1u2u5re17eht9tEy8b16/u5Qbl0PK5zEGbqx9Xet3F3N7AzO89+44697xUb+7lLu1uTXw7t0J1q33dXDU767iRmtrLWRE33AsaX32Vr+7jJsnBSDtcrwHWKzeB0f97tvd35V9EBLQez8lzKzt+7nfbncVN7IrezJYQIYCvvf5bXbXcPMUwemVQ7Rc5mSJRHKO7+nmq9xvobuGmyeLVyHmmltjzrm1GU0cP0u34izELvdWMoRx/DTd81UIRJ5uwjA4fpru45GQjDitjP34ebi/95d/pwhm8XN2H/DgAn787r8p9v/+r+M/jg46cGBShBnU7y7qRjKZmWTU7y7pRo+2Ub+7oBuLR2yD+t0V3dcjBkj7vgzqd9dzh0JuUphibNTvLucm4jIwn2kBHPW767ll7tNkMU1uqt9d0v2Fofkx+vjhdj846MBt7lRehuZlGePO661sdyovQ8+3uNEXh+Y5jhuvt5Ld6IsHHeCOd4zml6H5tDDjzuvtrXRXu97M8uHQfJiM+t3F3MqclSzLMs/KCBHU767khojdwvsAriP09bsruWnblmaNMcTuLhGK+t2F3LS2bpt7WyRNorVYMkzU767iprXRx7ZBRNuaJUBG1O+u5B7e+/BGc28eCURmWv3uSu6tv+wVcPeF3GmZyVG/u467ed+21zWzjwBSgqN+dym3b93JPA3Ne+57s/rd1dzr2lfMGWPMrgSXU7+7kHs4fV/xy9C8GTSv313IfTDW3reVuAzNcxqhr99dyt187o00nK0HpmitraJ+dxn3wei+hkF0x7VLQOiJ+t113G1l/sLQfHCcTrd3c3t3GfcBhDDBAjZd4Sbu676ebu+u4r4M7Wcs5LxkQ6dXDSK+2y3H17k5uW/tLuU+mMTc2pwzrc1yewUT9sTP0n1gKJLLPdg4Y0I/T/cBdh1ah6uW+SfqPvbrQQsiH2E5fqJuNJ+UfOErxx+z+58NRx04AAA="}, {"id": "c2", "code": "시안 2", "title": "별빛 눈망울 (일러스트 직결)", "spec": "2×2 금빛 별동공 · 단정한 수호 자세", "desc": "01_guardian.png의 시그니처 금빛 별동공을 가장 또렷하게 살린 사랑스러운 치비 대기. 발을 모은 단정한 수호기사 실루엣이 특징.", "idleSrc": "data:image/webp;base64,UklGRrwEAABXRUJQVlA4TLAEAAAv/8AfEMfANrJtJd8ilyIYIrceqJ+YAtxd6mAb2baS7/5xtxoYeqFhYsJfAhW4Bmoj2UpmiAg1pAYKoApKZ4ilAMvc5z/u+39R9v5LvwZ/0OyOq1+jDzzSMA7RpASK8rDJ0hoLgeJdkIk6+Xi5A+T1RLVLdOZKZ/2TEnUCKNi2G0mKUP0oiQBnxAtHK8D732kOxRAlZuiI/ktiJEmRpFxm89rd4+z7j+/+zf/+z78Ohvub+t113RzScdhB/e6ibpDk5iZB/e6KbmRmkkmSifrd9dxgMtOd2szqd9dzA2n3NzJ7I6N+dz13LDfz/bjV767nHoBrCpnFpBuf+t313OYxTWY+TWHmqt9dzN1WMONyeXp6ulwwc6/ffY6bp9vNeoqbG/b5/btpmt69f5aud2ee22vpPsU93d+c4R4DV58+frjOh4/hSsaZ5/Y6uk9yXy7XuVzOcINcirfT9N80vQ2ZizPP7bV0l3JjUh7SdH8jk0vU7y7kRphlmsF1uCHc5NTvLuR+lrmTxpI9FiS5Jkb97jrugZRppljXZV0JxTLPHep31zk3pecWvWPSKm26slvrnfrdddx4smyk+txNzHNvbW31uwu5k0yxkNl7ZG5zay1ird9dxz0gMyHZIqJznbm1+t2l3GOAkgPoADvMRK/fXencBhKHi3Vdu2/sMe/1uyu57w+LVNwG+ba36xz1uyudW8TGFoK2NujsrRHU7y50bhb9Bndo0Xxx9q31Xr+7jhuz3jvuLta9TS4Rra2DUb+7jNuBww2ndQLM9wDG2d28gu4ibsyvQtxsSWWL3DDzfd++nvv1dhdx88AOmQ4pA/khS+CrPna6exR2Y+bcASaD3jOPbQtsYozvpdvvhWgilRzIwRnfT/ejEMYdGReD8d10f0LIEQy8M8Z31D0+MXYd8++3e8D963373b8xbv73f8Y/Dy87YMchHdTvLuoGydxcEtTvrujmcWNeZibqd1d0m72wNi+D+t3l3JjemMnubxKo313Pbf7C2rwtUb+7nJu7L5opzBSTHBj1u6u55WYxTW42TeFWv7ug2/0Ta/OwtvrdZ7jXp9sNp7gHLr2wNn9LoJ14bq+l+wz342UHTnKnPB7W5qd+d9mAE8+taHfK4+GyA6e4kduLa/NywYnn9mq6S7mRXPbC2ryOlIz63YXcuMw/sTZ/Q4j63ZXObZJLYomeC5a4m57rd9dxQ5/nJRTcrc2HzDIlRv3uKm56b+0K1yatktF7bOkp6nfXcbe1tT7PyPrclWwL6dTvruReI1pr85YZvWeyoEyyfncpd2vzdegRsZEPa/Sjfncddw9m2HlYmz/Iu1821O8u5d7n2Nm836+NH0gM6ncXch/Xafvm4jah5P4I63fXcRO0ttMf1uYVG1sEo353IXfvbdvxxVs08Bu7h1G/u4p7MNbWAsmntq/I3em9m1G/u4p7ALG7QdAbjvkB+Ffs5rV2V3Jv++5mbBktlYs9bvJzejend5dxDyBNh4tI6ZApHuCc6eZ096jjflzbj207MnvncW0fN+N76R44uDhIJZN4wHxH3eMTa/uPWr6n7jHoziAOPlHzXXW7XeeT/+3BN9n9Z8NlBwY="}, {"id": "c3", "code": "시안 3", "title": "3/4 우측 응시 (달리기 5번 직결)", "spec": "3/4 자세 · 달리기 5번 눈 100% 통일", "desc": "달리기 5번과 리본·머리결·3/4 시선이 완전 일치. 달리다 멈출 때 얼굴·자세 전환 이질감이 전혀 없는 가장 매끄러운 인게임 연결형.", "idleSrc": "data:image/webp;base64,UklGRuwEAABXRUJQVlA4TOAEAAAv/8AfEL/AKJKtRiQFiKA4UdywgnBE5Bw2rw42sW01InY5VAwVChi84BcRCIDdVZBjoTSSrcZ+GUBSF+VQI4P+NPA1Oc5/3Pf/o+oHw/sveVW/anZz/JvcXs2zIMFiJNLxoW6JTCBQvAtqNFPl4hmIxGz1TBOyB6Bo227ctkoQKCirMuIRBJb//6kW/QYr6DxE9N9h20aONNsAdeHzfgHjq7/++j+/Ow7zyt+d143clplA/u6kbmQaMVHI353RjYnYRFcRIX93PjcgKvPK353STWuFuwP3JCJK/u58btaG6CQP1fzd+dwDwCRsKSLFNIT83cnctZ1siWVZ1JZQY+TvTuWm0RshwtvLy8sbSP7u69wv57riuDFai0Xl+dOyLJ+eMcal5+2ddF/kXubF47Nha9ZFnz/f5vNCMK49b++h+zL329tt3t4e7QYRUVMT+bjc5uOHuPy4vYfua93Lxwe7eVWmZ4vTP7kjxODS4/ZOuhMdt21+wxCloOBAqLGSvzuPGxEVi010f21Qd7e+rauTvzuLGxUTsy1k8WhNNjxY19qc/N1p3HZbsS/u+3TnCOvqtY7m5O9O4jbOEQCz4kfhKLUW8nencY+TG90IiBN+TqkVz9+dxj3oEeEQgJfCbdaj5O/O5B4biPTo3aO1Bn6Uw3FG/u407gG+Q4SWc8wPboOTvzuNm6I6szlHOY4a+buTucsOUXyn1trpxauXxsjfncWNHu47YJxTCLxWRv7uRG5xwExE4fDeX6EAI393FjdPxpjYvFJr3RDFD8/fncaNmDGzga1W6MpDD9vZzfvsTuJGDAZl/ryYXgjdHvq5Oe+4+2L3gy/aMQ0RhWAP61oe64ar3WMkdiNmTIClYIWIHjvo8vV023YnBCQAzhAYX0v3Pz83Ml2s7NPr5a+G+7EF7tOEK19n90AYE1yEr7N7/NMdPL787p8V66//M/5s9LcDIGYiIuTvzulm3j0hU3j+7oxu7rbLy0k38nendP/DUgHyd6dzoyLydHfYKK2RvzufWzUmtQptJX93OjcSakWkLBZiACN/d7rjZhqL6bIsISe81fzd+dzC3ZZ5kaB1Gl/abmH+y4Gr3APjbsu86BKtDS47blm7B8Yyr8vcwTJtmX9W6dY2uO64pe0O7v5y4LrjFh/mPfMipqYiAhedt7TdFh+XC91gEjFftgLTMwj6ysOP2zvsTuNmxTQAB6WUmN8+bCN/dxY3vq5bN98rtNddZQsTFSF/dxY33uq6Es4mrYUvEpuZmCj5u3O48TZq9XVFprtmd1/2sNvK353ITam1HJTDixmAnIPl707jdmot55zsgMB6mMHI353HXY71NpTiQIBHRGfk707iHvjdNnlaa+G9RxeBbeTvznPcuA2H2zlFI2B3GPm7U7mjHgdKa40ZrlrI353GPWjTJvlOr7WyewnYS/7uVO5BrU5QzsGA3f1Q8nencQ+gwGvvfoCKmAEu+bszuf1wVNhqrbwywQf2RP7uNO4BoB1q3YAZjplwZTdnN5d353GPgcqmQenMnx8XBphweTeXd2dyF+0WO0GJYJoxXfpXuuFq9xi53IvCHj2CYpSFMY0JX0v3gJMJEALcYTb7Krgf+fC/M2/e/+fn1K+oG/U459/+Le0r6kYkuN+8/1V2D+D+Wv/yu39qrAE="}, {"id": "c4", "code": "시안 4", "title": "차분·고귀한 성기사", "spec": "3/4 전투 자세 · 4-C 절제된 눈매", "desc": "볼터치·과한 반짝임을 절제한 진중한 표정. 거대한 4-C 보스 앞에 선 성기사의 침착함과 고딕 다크판타지 분위기에 가장 잘 어울립니다.", "idleSrc": "data:image/webp;base64,UklGRsQEAABXRUJQVlA4TLcEAAAv/8AfEKegKLat5CMJCEIM6M9KE+jKNQfb2LYSYanFDLVRAFVSgdOERbK+AaPatlLNSEEkCtKCLCxGGsDdv8x/7Pt/kXf/o0zji6EXKLzUlkY9m4sIFQLtFnYi3h5lAJdwVCW5epJi3DBCa6Bg227cRjJCFQJCYlGvIO5/rxpqsIyuuTqi/xIcSVIkKfYYzesYqh8wvvsv//u/vx7H+SV/d1o3lCKqUiB/d043KqeXIqWQvzunW6Sc4Ief/N353ICUizx/d0o3bd1YD/ZDTn7yd6dzs20dUdF9Woos5O9O5h4ARVRNpZipSv7uZG7oHRWJaZqKTSH5u7O5D/Vp8Pb2BosoI3/3Te634+WOcxvQYhJ5/zhN08d3jg+789vtRbpvck/nl1vcjZhKmT7t+zQRjHvP7RW6b3PD8S6e7z7/lBEh79Px8h6h3Htur9Gdyo2I6D5ETtMo+btzuSkgRUJtFpjB9yn5u1O5ZX8JFTFd2wquoQH5uxO5RVT0mHu0XpqrLlt18ncncquqLubupx85UmDb6E7+7jRuRTUACHWvhm29td6d/N1Z3HGsECvuYRbU1tpm+bvzuAdEMAcR4Obss33k734N9/PkIkEQSufYVs08f3ciNzDPEDpNvXXcq9XqPufvTuPGTARQMfr+ApV9c/7uTOfmZuDuTttfoLZm3vN3Z3LX6rCEgl3n3hn5u7O4EXF31SJgtjVWvDmM/N1Z3IgqoCLrcjm3D9UaQf7uJG4eD2WgKoLB0lYjtNYnfqmv3J3DjZz+koyDXcSWIIoWhee9fuXuHG4eemJb2TfHvphjOf3F4TPdfJX7FbpzuHnoWUgRZTaCiJllYnwv3UX5zPdfRIHQ03f676V7fE4Iix0I5uP3+98R91MT3J1j8b12D+T8Q5jvtnt8xvsf7v698fK//xv/PnrogKhKKZC/O6ebUq53ppX83RndXK7Ly4HP353VfVUXAfJ3p3NT5DNX5le2tZG/O5mbRUrRfSoq9G0jf3c6t6iaFVFTlQIw8nfnc0tMVqZpChGld8jfncs9UFkuV+ZPO+T5u5/vPj9y4C73QLhcmReZosG47dyydg+E6fxymzu4XJkvZQqOz3bbuaXtDi6PHLjJjUZcrsxLhKoUuO3cXqg7m7uEXr7bsk9FhPzdmdzoPocZZDYNKQKF/N153BAa6rC2VU1EQ0Qkf3ciN163RdVb6S3cj6moSP7uNG68s21Q5PSjxt1tUVXN353GjffeWt8Mq+6fuT6vaP7uRG7bWmuVMAt31qAci/zdedzss324OUQQMxEw8nencbtZ3Y7R0SAIkeO3Dfm707hn91qtutNbnyYNmGcgf3ci97yPyvnGvIkCImbk787j7m6tVc435t3dwcwZ+buzuAfd/ToDjQW81vzdidwDvDkrbTMDKaruLkL+7jznFjSrHy7ntqwiCqgK+bvznJvXqoGtbQFj3+ka/ePB7d3c3p3GPQAtWoJYTMrn7/Hf3s3t3WncA5VliTn2xbyv2Amuz3vn17k5uW/tTuUeTAtzBIHN6OmPzJfw76V7AKoBqPCZ769o+X66x8DnA4ktfAYL43vqjmP4lx529l11w/Xq/vfC/YfCowcGAA=="}, {"id": "c5", "code": "시안 5", "title": "생기발랄 환한 미소", "spec": "활짝 웃는 입매 · 반짝 눈 · 활기 자세", "desc": "활짝 웃는 밝은 미소와 반짝이는 큰 눈, 역동적으로 흩날리는 은발·전투 준비 보폭으로 가장 생동감 넘치는 주인공 느낌을 줍니다.", "idleSrc": "data:image/webp;base64,UklGRuoEAABXRUJQVlA4TN0EAAAv/8AfEMegJpKt5hMUIAX7eIhVrKgyAqIONgEApMFOl5P+CQhAgvkKuF6uB9vYthIRURYNQAVUzRASuUtk6zv/se//P4FPm/tf1pp9udhXuk1V7CG/Ed8Zm3QuOrCTSOGyFugSAbsHBsMcG1FiJUFsZlFPyYoDRW1767ZN+hcsO0FiFX0GWt7/nVp2t1nFzoeI/kNy20iSFIm+DqisnH0mHzB/99f//s+/HweA+t2F3SBtIajfXdWN6b4iZNTvrulGeoDLTNTvrugGhel5Ub+7nnsMMCnu83byqd9dzr1zW1A8HJ2UTNTvruYGOKffp5tF/e5qbjggpeytWW9Zv7ucm7EzzuH948eP76Bg1u++yP3xXM/79mr6JunDl9bahy+cryuf2w/SfZG7Pa6Xu3lYIdPXb/f5+u3svnbfru++0P3+fp/391cPaTKFpelTaz+19qllcO2+/RjdldzHtoVCmZuytc+fW0vLhPrdZdwED18vJ10CKTrJ7eZQv7vKviGZIlBDx5HW3VZuO+tK/e4y7jjZIeM4NI61HbfbGDtev7uIm4h4ODXdsdYk8D7GuO31u+u4T3kakP229IjH6fW7y7gn90lgYwv30+C9L3Sv313GPdkyzSHJCF9JFhbv61q/u4x7AspMP/CV4FgXfPH63bXccshs677v3pKlD/ru9bvLuOluQJpzn9Us8eEdZv3uOvu2OJO+MsYYPVvHoa/1uwvtm7k7rNDPIR3vwKzfXcWNlHiaUOvLwMwifPH63WXcKBK2ENDGfYQscmXW7y7i5i2SSeicY4zcASmO172FH7i7iJu3CObEbMMafU2aUlLnVa9f0c3l3UXc6IE9acKtk5l4X1GzV7q53D0Lu3mLfPBhxxYrk20D76Fg/k66n32w2ZkAkzSD+fvont/zsTnPgm7M3xH3C7947HyP8Lvs/u4jtO13y/3K0/zb7/5bYv3v/8z/QLp0IDYJ6ndXdWOKkCSjfndNNzLTA1uifndFN3peFoL63fXcnOA3SSEZjFG/u5obmZQPhybEcmOv313PHWZdUj8HoH53RXe2bq31lBIOqN9dyz0J8fQv8+cM9kH97te7H68cuMo9Cb58aK19+SBpO9GX7VvV7knQHteF7m9f7/Ptq0wBAFftW+HupysHLnIT2Z7+ZV6WFjJZctG+/VDdddyQac//Ma8tU6HYtqN+dxU3+O1G0kMCqZMPXz8T1O+u4WZd2W+s5t3yOEQTEY9fPtfvLuJ29jFut6Otx9BxYIoTHvW7C7n32xijO0itGd4fTk5EUL+7jLs/TkRfbj0By1Ndv7uO2ztLv09GuMfGBqcBZv3uIu517b6wkKwekSS4ZW7M+t113L44y3oQrM7hmSlg1u8u4/a9M/pCNt/3fW2Z4KrfXcg9oftw0my9D24JmHfqd9dxrx2c3rKP+zoZE1+Y9bvLuCfQHc+nf5pnBXc36ncXcvviEWbGWHoTsnRSon53GfdkzTCh+4wGKDbIEPW7y7jnERKw5xgHIAWTjDcu7+by7jJuuqRUI9dOMzazu5h4HZxf0c3l3WXc1sTancykm6PGfICLK91c7p6F3JNQdIdtY7LGdhgPnIw3fh/dE8ySCSfWNp60/H66J9a3Z6xvfK9n/ua7/zhdOrDZdx/W74D7Hww3DUwA"}], "runSrc": "data:image/webp;base64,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", "boss": {"w": 96, "h": 96, "footY": 86, "src": "data:image/webp;base64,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"}};
+const state = {
+  sel: 0, mode: "auto", flip: 0, cardZoom: 4,
+  t: 0, runFrame: 0, idleFrame: 0, px: 88, scroll: 0, moving: false,
+};
+const keys = {};
+const idleImgs = {};
+let runImg = null, bossImg = null;
+let lastTs = 0, runAcc = 0, idleAcc = 0;
+
+function loadImg(src) {
+  return new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = src; });
+}
+
+function buildCards() {
+  const g = document.getElementById("grid5");
+  g.innerHTML = "";
+  DATA.variants.forEach((v, i) => {
+    const div = document.createElement("div");
+    div.className = "vcard" + (i === state.sel ? " active" : "");
+    div.innerHTML =
+      '<div class="tag">' + v.code + '</div>' +
+      '<div class="ttl">' + v.title + '</div>' +
+      '<div class="sp">' + v.spec + '</div>' +
+      '<canvas id="vc_' + i + '" width="168" height="168"></canvas>';
+    div.onclick = () => { state.sel = i; buildCards(); render(); };
+    g.appendChild(div);
+  });
+}
+
+function drawStone(ctx, w, h, z) {
+  const wallH = Math.floor(h * 0.28 / z) * z;
+  ctx.fillStyle = "#1c1a26"; ctx.fillRect(0, 0, w, wallH);
+  ctx.fillStyle = "#3a3546"; ctx.fillRect(0, wallH - 2 * z, w, 2 * z);
+  const ts = 16 * z;
+  const sx = (((Math.round(state.scroll) * z) % ts) + ts) % ts;
+  for (let gy = 0, y = wallH; y < h; gy++, y += ts) {
+    const xOff = ((gy % 2) ? (ts / 2) : 0) + sx;
+    for (let gx = -2, x = -xOff; x < w + ts * 2; gx++, x += ts) {
+      const v = ((Math.abs(gx) * 7 + gy * 13) % 7) - 3;
+      ctx.fillStyle = "rgb(" + (46 + v) + "," + (43 + v) + "," + (54 + v) + ")";
+      ctx.fillRect(x, y, ts, ts);
+      ctx.fillStyle = "#1f1d28";
+      ctx.fillRect(x, y + ts - z, ts, z);
+      ctx.fillRect(x + ts - z, y, z, ts);
+    }
+  }
+}
+
+function update(dt) {
+  state.t += dt;
+  idleAcc += dt;
+  const idleDur = [0.65, 0.45, 0.70, 0.14][state.idleFrame];
+  if (idleAcc >= idleDur) { idleAcc = 0; state.idleFrame = (state.idleFrame + 1) % 4; }
+
+  if (state.mode === "auto") {
+    state.moving = (state.t % 3.3) < 1.5;
+    if (state.moving) state.scroll += (state.flip ? -1 : 1) * 64 * dt;
+  } else if (state.mode === "idle") {
+    state.moving = false;
+  } else {
+    let vx = 0;
+    if (keys["KeyA"] || keys["ArrowLeft"]) vx -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) vx += 1;
+    state.moving = (vx !== 0);
+    if (vx !== 0) {
+      state.flip = (vx < 0) ? 1 : 0;
+      state.px = Math.max(24, Math.min(170, state.px + vx * 68 * dt));
+    }
+  }
+  if (state.moving) {
+    runAcc += dt * 11;
+    if (runAcc >= 1) { state.runFrame = (state.runFrame + Math.floor(runAcc)) % 6; runAcc %= 1; }
+  }
+}
+
+function render() {
+  DATA.variants.forEach((v, i) => {
+    const c = document.getElementById("vc_" + i);
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#242131"; ctx.fillRect(0, 0, c.width, c.height);
+    const im = idleImgs[v.id];
+    if (!im) return;
+    const f = state.idleFrame;
+    if (state.cardZoom === 6) {
+      const sx = f * 64 + (state.flip ? 20 : 22);
+      ctx.drawImage(im, sx, state.flip * 64 + 22, 22, 22, 18, 18, 132, 132);
+    } else {
+      ctx.strokeStyle = "#524a6a";
+      ctx.beginPath(); ctx.moveTo(16, 152); ctx.lineTo(152, 152); ctx.stroke();
+      ctx.drawImage(im, f * 64 + 12, state.flip * 64 + 22, 40, 40, 4, 0, 160, 160);
+    }
+  });
+
+  const ac = document.getElementById("arena");
+  const actx = ac.getContext("2d");
+  actx.imageSmoothingEnabled = false;
+  const z = 3;
+  drawStone(actx, ac.width, ac.height, z);
+  const gy = 234;
+  const selV = DATA.variants[state.sel];
+
+  if (bossImg) {
+    const bx = 610;
+    actx.save();
+    actx.translate(bx + (DATA.boss.w * z) / 2, gy - DATA.boss.footY * z);
+    actx.scale(-1, 1);
+    actx.drawImage(bossImg, 0, 0, DATA.boss.w, DATA.boss.h, 0, 0, DATA.boss.w * z, DATA.boss.h * z);
+    actx.restore();
+  }
+
+  const hpx = (state.mode === "key") ? Math.round(state.px) : 96;
+  actx.fillStyle = "rgba(10,8,16,0.45)";
+  actx.beginPath(); actx.ellipse(hpx * z, gy, 28, 9, 0, 0, Math.PI * 2); actx.fill();
+  if (state.moving && runImg) {
+    actx.drawImage(runImg, state.runFrame * 64, state.flip * 64, 64, 64, (hpx - 32) * z, gy - 60 * z, 64 * z, 64 * z);
+  } else if (idleImgs[selV.id]) {
+    actx.drawImage(idleImgs[selV.id], state.idleFrame * 64, state.flip * 64, 64, 64, (hpx - 32) * z, gy - 60 * z, 64 * z, 64 * z);
+  }
+
+  actx.fillStyle = "rgba(18,16,24,0.80)";
+  actx.fillRect(10, 10, 490, 26);
+  actx.fillStyle = state.moving ? "#7be0c0" : "#e6be58";
+  actx.font = "12px 'Malgun Gothic', sans-serif";
+  actx.fillText(
+    (state.moving ? "[달리기 5번]" : "[대기 " + selV.code + " · " + selV.title + "]") + "   |   컨셉아트 기반 대기 vs S1 노멀 보스 [3x]",
+    18, 27
+  );
+  document.getElementById("infoBar").innerHTML =
+    "<strong>" + selV.code + " · " + selV.title + "</strong> (" + selV.spec + ") — " + selV.desc;
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function setMode(m) {
+  state.mode = m;
+  ["modeAuto", "modeIdle", "modeKey"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById(m === "auto" ? "modeAuto" : (m === "idle" ? "modeIdle" : "modeKey")).classList.add("active");
+}
+document.getElementById("modeAuto").onclick = () => setMode("auto");
+document.getElementById("modeIdle").onclick = () => setMode("idle");
+document.getElementById("modeKey").onclick = () => setMode("key");
+document.getElementById("flipBtn").onclick = (e) => {
+  state.flip = state.flip ? 0 : 1;
+  e.target.textContent = state.flip ? "방향: ← FL 정면-좌" : "방향: FR 정면-우 →";
+};
+document.querySelectorAll("[data-z]").forEach((b) => {
+  b.onclick = () => {
+    state.cardZoom = Number(b.dataset.z);
+    document.querySelectorAll("[data-z]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+  };
+});
+window.addEventListener("keydown", (e) => {
+  if (["KeyA","KeyD","ArrowLeft","ArrowRight"].includes(e.code)) {
+    keys[e.code] = true; setMode("key"); e.preventDefault();
+  }
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+async function boot() {
+  bossImg = await loadImg(DATA.boss.src);
+  runImg = await loadImg(DATA.runSrc);
+  await Promise.all(DATA.variants.map(async (v) => { idleImgs[v.id] = await loadImg(v.idleSrc); }));
+  buildCards();
+  requestAnimationFrame(loop);
+}
+boot();
+</script>
+</body>
+</html>
