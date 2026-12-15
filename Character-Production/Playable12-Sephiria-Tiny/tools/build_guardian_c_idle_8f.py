@@ -425,27 +425,50 @@ def segment_fr(base_arr):
     return dict(head=head, hair_left=hair_left, chest=chest, coat_hem=coat_hem, legs=legs, shield=shield, sword=sword)
 
 
-def multirow_hair_wave(hair_arr, frame_idx, n_frames=8, root_y=30, amp_max=1.5, dir_sign=-1, allow_lift=True):
+def multirow_hair_wave(hair_arr, frame_idx, n_frames=8, root_y=30, amp_max=1.4, dir_sign=-1, bridge_x=None):
     """
-    Smooth multi-row traveling sinusoidal wind wave down the wavy silver hair & ribbon!
-    Scalp/root barely moves; mid-hair ripples gently; lower tips trail gracefully 1-2px.
+    Pixel-preserving multi-row traveling sinusoidal wind wave down the wavy silver hair!
+    Pure horizontal row shear (dy=0, |dx(y)-dx(y-1)|<=1) guarantees ZERO overwritten rows,
+    ZERO vanished hair pixels, and optional root-edge bridge so hair never detaches.
     """
     out = np.zeros_like(hair_arr)
     ys, xs = np.where(hair_arr[:, :, 3] >= 128)
     if len(ys) == 0:
         return out
-    max_y = float(ys.max())
-    span = max(1.0, max_y - root_y)
+    min_y, max_y = int(ys.min()), int(ys.max())
+    span = max(1.0, float(max_y - root_y))
     phase = 2.0 * math.pi * (frame_idx / float(n_frames))
-    for y, x in zip(ys, xs):
+
+    # Compute smooth per-row horizontal shear (clamped so adjacent rows differ by at most 1px)
+    row_dx = {}
+    prev_dx = 0
+    for y in range(min_y, max_y + 1):
         t = max(0.0, (y - root_y) / span)  # 0 at root -> 1 at tips
-        # Smooth traveling breeze wave (mostly outward toward dir_sign)
-        w = 0.5 * (1.0 + math.sin(phase - t * 2.8))
+        w = 0.5 * (1.0 + math.sin(phase - t * 2.4))
         dx = int(round(dir_sign * amp_max * (t ** 1.15) * w))
-        dy = -1 if (allow_lift and t > 0.72 and w > 0.85) else 0
-        nx, ny = x + dx, y + dy
-        if 0 <= nx < CANVAS and 0 <= ny < CANVAS:
-            out[ny, nx] = hair_arr[y, x]
+        if y > min_y:
+            if dx > prev_dx + 1:
+                dx = prev_dx + 1
+            elif dx < prev_dx - 1:
+                dx = prev_dx - 1
+        row_dx[y] = dx
+        prev_dx = dx
+
+    for y, x in zip(ys, xs):
+        dx = row_dx[int(y)]
+        nx = x + dx
+        if 0 <= nx < CANVAS:
+            out[y, nx] = hair_arr[y, x]
+
+    # Seamless root-edge bridge when swaying outward (prevents 1px vertical tear next to head/shoulder)
+    if bridge_x is not None:
+        for y in range(min_y, max_y + 1):
+            dx = row_dx[y]
+            if dx != 0 and hair_arr[y, bridge_x, 3] >= 128:
+                step = 1 if dx > 0 else -1
+                for bx in range(bridge_x, bridge_x + dx, step):
+                    if 0 <= bx < CANVAS and out[y, bx, 3] < 128:
+                        out[y, bx] = hair_arr[y, bridge_x]
     return out
 
 
@@ -494,8 +517,8 @@ def build_fr_idle_8f(base_arr):
         cy = sp["chest_y"]
         hy = sp["head_y"]
 
-        # 1. Multi-row breeze-rippling trailing silver hair & navy ribbon
-        hl = shift_arr(multirow_hair_wave(layers["hair_left"], fi, 8, root_y=30, amp_max=1.6, dir_sign=-1), 0, hy)
+        # 1. Multi-row breeze-rippling trailing silver hair & navy ribbon (pixel-preserving, 0 missing hair dots!)
+        hl = shift_arr(multirow_hair_wave(layers["hair_left"], fi, 8, root_y=30, amp_max=1.4, dir_sign=-1, bridge_x=27), 0, hy)
         over(canvas, hl)
 
         # 2. Pixel-uniform Unbroken Holy Sword (exact Run FR #WWs# blade thickness across all 8 frames!)
@@ -623,8 +646,8 @@ def build_br_idle_8f(br_base_arr):
         draw_run_matched_sword_br(canvas, 40, 51 + sp["sw_dy"], gleam_step=sp["gleam"])
         # 6. Head + navy bow
         over(canvas, shift_arr(layers["head_top"], 0, hy))
-        # 7. Cascading wavy silver back hair with smooth gentle breeze sway (allow_lift=False prevents waist split!)
-        hc = shift_arr(multirow_hair_wave(layers["hair_cascade"], fi, 8, root_y=38, amp_max=1.1, dir_sign=-1, allow_lift=False), 0, hy)
+        # 7. Cascading wavy silver back hair with smooth gentle breeze sway (pixel-preserving, 0 waist split!)
+        hc = shift_arr(multirow_hair_wave(layers["hair_cascade"], fi, 8, root_y=38, amp_max=1.1, dir_sign=-1), 0, hy)
         over(canvas, hc)
 
         # Fill any 1px internal vertical gap across the waist (y=46..53) before sealing outline
