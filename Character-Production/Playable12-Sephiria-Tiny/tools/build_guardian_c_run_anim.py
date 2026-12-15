@@ -180,41 +180,36 @@ def apply_eye_style_5(im, ey, is_idle=False, blink=False):
         arr[ey + 2, 34] = BLUSH
         return Image.fromarray(arr, "RGBA")
 
-    # Running FR face matches Idle FR's EXACT 7px wide eye size, 3px nose bridge, and clean 1px soft lash!
-    # Idle FR pattern:  ey-1: [H][^][H][H][H][^][H]
-    #                   ey  : [W][D][K][K][K][D][W][#]
-    #                   ey+1: [W][B][K][K][K][B][K][#]
-    #                   ey+2: [p][K][K][K][K][p][s][#]
-    xL, xR = 32, 38  # 7px face (32..38), jaw outline at x=39
+    # Running FR face spans x=32..38, jaw outline x=39, eyes at x=33..34 & x=37..38
     for y in range(ey, ey + 2):
-        for x in range(xL, xR + 1):
+        for x in range(32, 39):
             arr[y, x] = SKIN_LIGHT
-    for x in range(xL + 1, xR):
+    for x in range(33, 38):
         arr[ey + 2, x] = SKIN_LIGHT
-    arr[ey + 2, xL] = SKIN_SHADE
-    arr[ey + 2, xR] = SKIN_SHADE
-    arr[ey,     xR + 1] = LASH_DARK
-    arr[ey + 1, xR + 1] = LASH_DARK
-    arr[ey + 2, xR]     = SKIN_SHADE
+    arr[ey + 2, 33] = SKIN_SHADE
+    arr[ey + 2, 37] = SKIN_SHADE
+    arr[ey,     39] = LASH_DARK
+    arr[ey + 1, 39] = LASH_DARK
+    arr[ey + 2, 38] = LASH_DARK
 
-    # Clear leftover heavy dark NB3 brow pixels on y=ey-1 so lash weight matches Idle 1:1!
-    for x in range(xL, xR + 1):
-        arr[ey - 1, x] = HAIR_BANG
-    arr[ey - 1, xL + 1] = LASH_SOFT
-    arr[ey - 1, xR - 1] = LASH_SOFT
+    lx, rx = 33, 37
+    arr[ey - 1, lx + 2] = HAIR_BANG
+    arr[ey - 1, lx + 3] = HAIR_BANG
+    arr[ey - 1, lx + 1] = LASH_SOFT
+    arr[ey - 1, rx]     = LASH_SOFT
+    # Left eye: crisp outer white sclera + vivid sapphire iris
+    arr[ey,     lx]     = SCLERA
+    arr[ey + 1, lx]     = SCLERA
+    arr[ey,     lx + 1] = EYE_TOP
+    arr[ey + 1, lx + 1] = EYE_BOT
+    # Right eye: vivid sapphire iris + subtle outer sclera accent
+    arr[ey,     rx]     = EYE_TOP
+    arr[ey + 1, rx]     = EYE_BOT
+    arr[ey,     rx + 1] = SCLERA
 
-    # Exact Idle FR eye size & 3px spacing (W D [K K K] D W)
-    arr[ey,     xL]     = SCLERA
-    arr[ey + 1, xL]     = SCLERA
-    arr[ey,     xL + 1] = EYE_TOP
-    arr[ey + 1, xL + 1] = EYE_BOT
-    arr[ey,     xR - 1] = EYE_TOP
-    arr[ey + 1, xR - 1] = EYE_BOT
-    arr[ey,     xR]     = SCLERA
-
-    # Subtle warm rose cheek blush right under both eyes (matching Idle FR)
-    arr[ey + 2, xL]     = BLUSH
-    arr[ey + 2, xR - 1] = BLUSH
+    # Subtle warm rose cheek blush right under both eyes
+    arr[ey + 2, lx] = BLUSH
+    arr[ey + 2, rx] = BLUSH
 
     return Image.fromarray(arr, "RGBA")
 
@@ -1097,11 +1092,11 @@ def main():
     run_master_path = os.path.join(RUN_DIR, "guardian_c_run_4dir_6f_sheet.png")
     run_master.save(run_master_path, "PNG")
 
-    st_fr = Image.open(STANDING_FR).convert("RGBA")
     st_br = Image.open(STANDING_BR).convert("RGBA")
+    st_fr, st_fl, idle_master = update_idle_with_concept3(st_br)
     standing_ref = {
         "front_right": st_fr,
-        "front_left": ImageOps.mirror(st_fr),
+        "front_left": st_fl,
         "back_right": st_br,
         "back_left": ImageOps.mirror(st_br),
     }
@@ -1111,12 +1106,18 @@ def main():
         px, dk, br, dx, dy = measure_sharpness(im)
         print(f"  {lbl:18s}: px={px:4d} dark={dk:4.1f}% bright={br:4.1f}% neighbor_diff=({dx:.1f},{dy:.1f})")
 
-    print("[2/2] Building 4x sharpness-comparison preview sheet ([Idle] vs [F0..F5 Run])...")
+    print("[2/3] Building 4x sharpness-comparison preview sheet ([Idle] vs [F0..F5 Run])...")
     preview_path = build_preview_sheet(run_4dir, standing_ref)
 
-    print("\n=== RUN BUILD COMPLETE (run build_guardian_c_idle_8f.py to refresh sandbox HTML) ===")
+    print("[3/3] Rebuilding pixel-snapped Boss-Arena HTML sandbox...")
+    bosses = {k: Image.open(p).convert("RGBA") for k, p in BOSS_FILES.items()}
+    html_path = build_html_sandbox(run_master, idle_master, bosses)
+    kb = os.path.getsize(html_path) / 1024.0
+
+    print("\n=== BUILD COMPLETE ===")
     print(f"  Run Master Sheet: {run_master_path} (384x256, 6F x 4Dir)")
     print(f"  Preview Sheet:    {preview_path}")
+    print(f"  HTML Sandbox:     {html_path} ({kb:.1f} KB)")
 
 
 if __name__ == "__main__":
