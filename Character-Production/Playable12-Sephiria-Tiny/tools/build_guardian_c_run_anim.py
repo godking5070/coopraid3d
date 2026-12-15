@@ -220,34 +220,25 @@ def lock_crisp_eyes_fr(frames_fr):
     return [apply_eye_style_5(im, ey, is_idle=False, blink=False) for im, ey in zip(frames_fr, eye_ys)]
 
 
-def update_idle_with_eye_style_5(standing_fr, standing_br):
-    """Update standing FR/FL and 4-frame Idle strips (including blink F3) with Eye Style #5."""
-    st_fr_5 = apply_eye_style_5(standing_fr, 34, is_idle=True, blink=False)
-    st_fl_5 = ImageOps.mirror(st_fr_5)
-    st_fr_5.save(STANDING_FR, "PNG")
-    st_fl_5.save(os.path.join(PROP_C_DIR, "guardian_c_front_left.png"), "PNG")
+def update_idle_with_concept3(standing_br):
+    """Apply finalized Concept Idle #3 (3/4 run-synced) to standing FR/FL and 4F Idle strips."""
+    c3_dir = os.path.join(ANIM_DIR, "ConceptIdle5", "concept_03_run_synced_34")
+    c3_fr = Image.open(os.path.join(c3_dir, "guardian_c_c3_idle_fr.png")).convert("RGBA")
+    c3_fl = ImageOps.mirror(c3_fr)
+    c3_fr.save(STANDING_FR, "PNG")
+    c3_fl.save(os.path.join(PROP_C_DIR, "guardian_c_front_left.png"), "PNG")
 
-    # Update existing 4F Idle strip FR/FL while keeping BR/BL intact
-    idle_master_path = os.path.join(IDLE_DIR, "guardian_c_idle_4dir_4f_sheet.png")
-    idle_master = Image.open(idle_master_path).convert("RGBA")
-
-    # Extract existing FR 4 frames (F0 neutral, F1 exhale +1px, F2 neutral, F3 blink)
-    idle_fr_frames = []
-    idle_eye_ys = [34, 35, 34, 34]
-    for fi in range(4):
-        f_im = idle_master.crop((fi * CANVAS, 0, (fi + 1) * CANVAS, CANVAS))
-        idle_fr_frames.append(apply_eye_style_5(f_im, idle_eye_ys[fi], is_idle=True, blink=(fi == 3)))
-    idle_fl_frames = [ImageOps.mirror(im) for im in idle_fr_frames]
-
-    strip_fr = make_strip(idle_fr_frames)
-    strip_fl = make_strip(idle_fl_frames)
+    strip_fr = Image.open(os.path.join(c3_dir, "guardian_c_c3_idle_fr_4f.png")).convert("RGBA")
+    strip_fl = Image.open(os.path.join(c3_dir, "guardian_c_c3_idle_fl_4f.png")).convert("RGBA")
     strip_fr.save(os.path.join(IDLE_DIR, "guardian_c_idle_front_right_4f.png"), "PNG")
     strip_fl.save(os.path.join(IDLE_DIR, "guardian_c_idle_front_left_4f.png"), "PNG")
 
+    idle_master_path = os.path.join(IDLE_DIR, "guardian_c_idle_4dir_4f_sheet.png")
+    idle_master = Image.open(idle_master_path).convert("RGBA")
     idle_master.paste(strip_fr, (0, 0))
     idle_master.paste(strip_fl, (0, CANVAS))
     idle_master.save(idle_master_path, "PNG")
-    return st_fr_5, st_fl_5, idle_master
+    return c3_fr, c3_fl, idle_master
 PAL_RGB = np.array([[c[0], c[1], c[2]] for c in PALETTE_4C], dtype=np.float32)
 PAL_PRI = np.array([c[3] for c in PALETTE_4C], dtype=np.int32)
 PAL_U8 = PAL_RGB.astype(np.uint8)
@@ -838,15 +829,24 @@ function update(dt) {{
 
   const prevFrame = state.frame;
   if (!state.paused) {{
-    const curFps = state.moving ? state.fps : 4;
-    const maxF = state.moving ? 6 : 4;
-    animAcc += dt * curFps;
-    if (animAcc >= 1) {{
-      state.frame = (state.frame + Math.floor(animAcc)) % maxF;
-      animAcc %= 1;
-    }}
-    if (state.moving && state.frame !== prevFrame && (state.frame === 1 || state.frame === 4)) {{
-      spawnDust(state.px, state.py, Math.sign(vx || 1));
+    if (state.moving) {{
+      animAcc += dt * state.fps;
+      if (animAcc >= 1) {{
+        state.frame = (state.frame + Math.floor(animAcc)) % 6;
+        animAcc %= 1;
+      }}
+      if (state.frame !== prevFrame && (state.frame === 1 || state.frame === 4)) {{
+        spawnDust(state.px, state.py, Math.sign(vx || 1));
+      }}
+    }} else {{
+      // Natural breathing + brief blink cadence when standing Idle
+      const idleDurs = [0.65, 0.45, 0.70, 0.14];
+      animAcc += dt;
+      const curIdx = state.frame % 4;
+      if (animAcc >= idleDurs[curIdx]) {{
+        animAcc = 0;
+        state.frame = (curIdx + 1) % 4;
+      }}
     }}
   }}
 
@@ -1092,9 +1092,8 @@ def main():
     run_master_path = os.path.join(RUN_DIR, "guardian_c_run_4dir_6f_sheet.png")
     run_master.save(run_master_path, "PNG")
 
-    st_fr_raw = Image.open(STANDING_FR).convert("RGBA")
     st_br = Image.open(STANDING_BR).convert("RGBA")
-    st_fr, st_fl, idle_master = update_idle_with_eye_style_5(st_fr_raw, st_br)
+    st_fr, st_fl, idle_master = update_idle_with_concept3(st_br)
     standing_ref = {
         "front_right": st_fr,
         "front_left": st_fl,
