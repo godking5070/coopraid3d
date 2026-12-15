@@ -121,6 +121,57 @@ PALETTE_4C = [
     # Subtle crimson skirt underside (4-C detail)
     (128, 38, 48,   5),
 ]
+
+# Crisp locked pixel-perfect eye & face palette (zero-flicker across all 6 run frames!)
+EYE_LASH   = (33, 27, 43, 255)    # #211b29 crisp 1px upper lash
+EYE_TOP    = (28, 52, 118, 255)   # #1c3476 deep sapphire pupil
+EYE_BOT    = (68, 136, 236, 255)  # #4488ec vivid luminous sapphire iris
+SKIN_LIGHT = (248, 222, 198, 255) # #f8dec6 clean warm face skin
+SKIN_SHADE = (224, 184, 158, 255) # #e0b89e soft chin/cheek shade
+HAIR_BANG  = (246, 242, 230, 255) # #f6f2e6 crisp silver bang tip
+
+
+def lock_crisp_eyes_fr(frames_fr):
+    """
+    Lock a rock-solid, crystal-clear 3/4 forward-right sapphire eye pair onto every FR
+    run frame at its exact vertical head bounce Y so eyes NEVER break, morph, or flicker!
+    """
+    # Exact vertical eye-top Y per frame (tracks exact NB3 head bounce: Contact/Down/Air x2)
+    eye_ys = [35, 36, 33, 34, 36, 34]
+    out = []
+    for im, ey in zip(frames_fr, eye_ys):
+        arr = np.array(im.convert("RGBA"))
+        # Clean face interior (x=32..38, y=ey..ey+2) -> warm skin, zero stray white/grey specks!
+        for y in range(ey, ey + 2):
+            for x in range(32, 39):
+                # Keep dark right-side jaw outline intact if at x=38, otherwise clean warm skin
+                arr[y, x] = SKIN_LIGHT
+        # Clean chin row (y=ey+2)
+        for x in range(33, 38):
+            arr[ey + 2, x] = SKIN_LIGHT
+        arr[ey + 2, 33] = SKIN_SHADE
+        arr[ey + 2, 37] = SKIN_SHADE
+
+        # Upper lash / bangs row (y=ey-1): crisp 1px dark lash directly over both eyes, silver bang between
+        arr[ey - 1, 34] = EYE_LASH
+        arr[ey - 1, 35] = HAIR_BANG
+        arr[ey - 1, 36] = HAIR_BANG
+        arr[ey - 1, 37] = EYE_LASH
+
+        # Left Eye (x=34, 1x2 crisp vertical sapphire) & Right Eye (x=37, 1x2 crisp vertical sapphire)
+        # 2px left cheek (32..33) vs 1px right cheek (38) -> unmistakable 3/4 forward-right gaze!
+        arr[ey,     34] = EYE_TOP
+        arr[ey + 1, 34] = EYE_BOT
+        arr[ey,     37] = EYE_TOP
+        arr[ey + 1, 37] = EYE_BOT
+
+        # Ensure crisp 1px dark jaw edge on right side of face (x=39)
+        arr[ey,     39] = EYE_LASH
+        arr[ey + 1, 39] = EYE_LASH
+        arr[ey + 2, 38] = EYE_LASH
+
+        out.append(Image.fromarray(arr, "RGBA"))
+    return out
 PAL_RGB = np.array([[c[0], c[1], c[2]] for c in PALETTE_4C], dtype=np.float32)
 PAL_PRI = np.array([c[3] for c in PALETTE_4C], dtype=np.int32)
 PAL_U8 = PAL_RGB.astype(np.uint8)
@@ -939,8 +990,8 @@ def main():
     shutil.copy2(RAW_FR_SRC, os.path.join(RAW_DIR, "guardian_c_run_fr_6f_raw.jpg"))
     shutil.copy2(RAW_BR_SRC, os.path.join(RAW_DIR, "guardian_c_run_br_6f_raw.jpg"))
 
-    print("[1/3] Extracting ZERO-BLUR crisp 6F FR & BR run cycles (2x2 feature-preserving decimation)...")
-    run_fr = extract_6f_strip(RAW_FR_SRC, target_contact_h=35.0)
+    print("[1/3] Extracting ZERO-BLUR crisp 6F FR & BR run cycles (2x2 feature-preserving + locked crisp eyes)...")
+    run_fr = lock_crisp_eyes_fr(extract_6f_strip(RAW_FR_SRC, target_contact_h=35.0))
     run_fl = [ImageOps.mirror(im) for im in run_fr]
     run_br = extract_6f_strip(RAW_BR_SRC, target_contact_h=34.0)
     run_bl = [ImageOps.mirror(im) for im in run_br]
