@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Astella — 3번 수호기사 대기(Idle) 표정 5종 & 달리기↔대기 전환 뷰어</title>
+<style>
+  :root {
+    --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
+    --border: #3c374e; --gold: #e6be58; --ivory: #f6eed9; --muted: #a6a0bc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px;
+    background: var(--bg); color: var(--ivory);
+    font-family: "Malgun Gothic", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .btn {
+    background: var(--panel2); color: var(--ivory); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+  .btn.active { border-color: var(--gold); color: var(--gold); background: #312c42; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 900px) { .grid5 { grid-template-columns: repeat(2, 1fr); } }
+  .vcard {
+    background: var(--panel2); border: 2px solid var(--border); border-radius: 8px;
+    padding: 8px; text-align: center; cursor: pointer;
+  }
+  .vcard.active { border-color: var(--gold); background: #302b40; }
+  .vcard .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--gold); color: #191620; margin-bottom: 4px; }
+  .vcard .ttl { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .vcard .sp { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  canvas { image-rendering: pixelated; display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .stage { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #181622; }
+  .info { margin-top: 8px; font-size: 12px; color: #d6d0e8; }
+  .kbd {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    background: #312d42; border: 1px solid #524b6b; font-size: 11px; color: var(--gold);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Astella — 3번 수호기사 대기(Idle) 표정 5종 & 달리기↔대기 연결 테스트</h1>
+  <p class="sub">상단에서 5가지 대기 표정(호흡+깜빡임)을 동시 비교하고, 하단 아레나에서 <strong>달리기 → 멈춤 전환</strong>을 자동 반복 또는 <span class="kbd">A</span><span class="kbd">D</span>/<span class="kbd">←</span><span class="kbd">→</span> 키로 직접 테스트하세요.</p>
+
+  <div class="card">
+    <div class="controls">
+      <button class="btn active" id="modeAuto">자동 테스트 (달리기 ↔ 멈춤 반복)</button>
+      <button class="btn" id="modeIdle">대기만 보기</button>
+      <button class="btn" id="modeKey">키보드 직접 조작 (A/D)</button>
+      <button class="btn" id="flipBtn">방향: FR 정면-우 →</button>
+      <button class="btn active" data-z="4">4x 전신</button>
+      <button class="btn" data-z="6">6x 얼굴</button>
+    </div>
+    <div class="grid5" id="grid5"></div>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <canvas id="arena" width="900" height="270"></canvas>
+    </div>
+    <div class="info" id="infoBar"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {"variants": [{"id": "e1", "code": "1번", "title": "온화한 3/4 시선 (5번 보정)", "spec": "양눈 좌측 흰자 통일 · 볼터치", "desc": "두 눈 모두 좌측에만 흰자를 배치해 어색한 벌어진 눈을 없애고 달리기 5번과 시선 방향·분위기를 자연스럽게 맞췄습니다.", "idleSrc": "data:image/webp;base64,UklGRmQFAABXRUJQVlA4TFgFAAAv/8AfEB/BNpKkRmh8Eic+PApby9e/abAJACANbgEIQEEacsNFEGfuYxQAICNbATn00E8gSfz3dnvMf5zX/HwVPuR6GoDfh064kFMtx5Q4VsADmnPjt94m1Kn6jBHTbi6P7KQQX9fX7bP59GMnB8/rBi/y3/D/6Pf7/88PAUkpsyk2EMfjeauBom27cdsqimgaFS2IuCTjwJXNitH/f6TtdLCMNw8R/YfkNpIjKWvWOyoHe+x+wPq7f/73f/77YPTu2O827FYGwFD73Vbdqq4fw867nar9bpNuHRxR35NzRFD73Qbd6jpH7nq89zSo2u8251bpuo66nnrqOqAktd9tzk2OKHTd2HuqWGC/25xbOfQ0BOfG4AgFRVf73cbcF49+pLfX19e3kTxKLWq/exP36+1stjc4fvm2318/z45zPubLZs/bE3Vv4N7fnY3cq6rDy8d1Pva8C6c8bLi3J+rewP32dp23t43cq7J82d/Ol+BGlAG63d6ep9va3gDe3Z/geEQgVfvdptzKI/PxcB1iQsLQU2C1323IrbgwI+b6PlcXWvzKox+rV/vdpvYWMMbCABwvPgDcg+13m9qb4zPlkjmf+tj3Xgjk1X63JffIEMxh6TnMcoAsAsBB7XfbcTPzjLktrdFYT9RyKkUuZL/bkBuMc66HeBimCJKckhScg/1uO+71pDwdz7iqa0XLKbVWcBrsd9txX1YlBoB8PGS03JCAeNHVfrcVd13UYYY/pnykAUtOLUmErva7zbgVE+QckXMuWBBFmiCK/W5LbpJYgRkpZQw5SpIkEfa77bg1NAEqz3femeqUUorFfrcdt3Y0qKrnWdqUZOCAkgT2u+24NRBfheoLJEHAQpiQ0/XFfrcNt3YUbmz2IDSp6NlTnXIR+91P4H7o1lZFUzCy6jRVEm2Py37qbhNu7WjQe8G7Kt8MSkF11Ye9PHW3Cbcy8Weg4jDJbZb4yD/53e7vup+k24Z71e/tRz1BbxMc9LHdP+d+bPfTux+acMdV5gc/bxu713V9cvdWAetvv/ufCed//2f978N7DoABsNrvtupW3Tm/C2PvVO13m3QriJyjvidyg9rvNuhWHch7766HXOfUfrc5t6YCdB311HfUdZ2o/W57biyo5Pux6wKRI/vd5tyrFhSQC6NzYaA+sNrvtra3Ugs8jXeXzdPYw1/sd2/kfr2dLdyXfMyZHe+/veyvn2eHbff2LN1buL9z24FN9jbkU9jx/uM6Hy9wquumz9uTdG/j/nTbgQ3ciqFgdOHTZfPCuq6b7u05um25VSlgZBd294cBtd9tyq0cqB+QQEzXORyZR1b73Ybc6uvoR/4aW3B1fq85gvkCtd9tyM3oGQh+YQeASxwRWFf73Ybc6gkkvu9jf8qcS6YzO6j9bjNuhQMgi+Agc+B+CTMEPNrvNuSmi5SScqNTHam1pc2Ymdl+tyF3OKNISlkIcRoO8VDzGQz73YbcwwmltZRyQ61XOc7HifW02u824171EoGElhvy4ZgBgEnXi/1uO+5VESW1lBcMdMzp6DHD6VLtdxtyS4Q0kYgFJeeMeBZMUPvdxvYmSWIekFPCDNQoZL/blLvElNJU6dNl81wBaUHtd1tyQ1JB4EHS1GRmr6oDdWq/24p7VaSMCSQMQRIUfxUrU1D73WbcUvJUyXOPKg0Ezzd4oE7tdxtxrypNheo0qWYwtEHXT5vbvFs377biXu8ukw9029bAqu/33Lv/nc27dfNuI+57ZVxuI9MB+v2L6h/X/X33d7t18247boULt1GQ1+/tU9dN3E/WbcP9/av19UfYbdy/Ad3/ZLzbwAo="}, {"id": "e2", "code": "2번", "title": "맑은 미소 (1×2 사파이어+입매)", "spec": "깔끔 1×2 사파이어 · 볼터치 · 미소점", "desc": "흰자를 빼고 또렷한 1×2 사파이어 눈과 은은한 볼터치·작은 미소 점을 더해 대기 시 가장 안정적이고 사랑스러운 인상.", "idleSrc": "data:image/webp;base64,UklGRmAFAABXRUJQVlA4TFMFAAAv/8AfEB/BNpKkRoWlEiBs4sOjsLWW/5sGmwAA0uAWgAbkoyE3XARx5j5GAQAyshWQQxTpFFPAa3N775v/qIeLD9nPCOD3oRMuZKnVnFqa9eAByrn6W68JaRpU0xOv4dKuLY/gJBtf+5uMc/Tpx0gZntcBLwIf+H74f+T7/f/nh4C8FRWI+RTGaqBg227cyFGJptGihYj4JMsFumVHbO1/kZ6SYxmZh4j+Q3LbSJKU2d2zz1BRmGPWA9bf/f2//+u/D5bebfvdht3KABhqv9uqW9X1Y9h5t1O1323SrYMj6ntyjghqv9ugW13nyF23954GVfvd5twqXddR11NPXQeUpPa7zbnJEYWuG3tPFQvsd5tzK4eehuDcGByhoOhqv9uY++LRj/T58fHxOZJHqUXtd2/i/rjtzeYGx/uf9/vr59lxzsd82ey6vVH3Fu67vZF7VXXY/7iuH3vehVMeNpzbG3Vv4P78vK7Pz43cq7J82+9/2u+/BTeiDNDt5vY+3dbmBvDufgfHIwKp2u825VYemY+H6yImJAw9BVb73YbcigszYq5fc3Whxe88+rF6td9tam4BYywMwPHiA8A92H63qbk5PlMumfOpj33vhUBe7Xdbco8MwRyWnsMsB8giABzUfrcdNzPPmNvSGo31RC2nUuRC9rsNucE453qIh2GKIMkpScE52O+2415PytPxjKu6VrScUmsFp8F+tx33ZVViAMjHQ0bLDQmIF13td1tx10UdZvhjykcasOTUkkToar/bjFsxQc4ROeeCBVGkCaLY77bkJokVmJFSxpCjJEkSYb/bjltDE6DyfOedqU4ppVjsd9txa0eDqnqepU1JBg4oSWC/245bA/FVqL5AEgQshAk5XZ/2u224taNwY7MHoUlFz57qlIvY734D90untiqagpFVp6mSaHtd9lt3m3BrR4PeC75U+WZQCqqrvuz51t0m3MrEj0DFYZLbWuIr/+TT7qfuN+m24V712XzUE/S2goO+tvvXuV/b/fbulybccZX5xddtY/e6rm/u3ipg/e13/zNh/+//Wv/78J4DYACs9rutulV3zu/C2DtV+90m3Qoi56jvidyg9rsNulUH8t676ybXObXfbc6tqQBdRz31HXVdJ2q/254bCyr5fuy6QOTIfrc596oFBeTC6FwYqA+s9rutza3UAk/j3bF5Gnv4i/3ujdwft72F+5KPOfPTY/PYdm7v0r2F+/G2A9vMbcinsOOHY/NwquuW1+1durdxP9x2YAO3YigYXXg4Ni+s67rp3N6j25ZblQJGdmF3vxlQ+92m3MqB+gEJxHRdhyPzyGq/25BbfR39yN9jC67OXzVHMF+g9rsNuRk9A8Ev7ABwiSMC62q/25BbPYHE933sT5lzyXRmB7XfbcatcABkERxkDtwvYYaAR/vdhtx0kVJSbnSqI7W2tBkzM9vvNuQOZxRJKQshTsMhHmo+g2G/25B7OKG0llJuqPUqx/k4sZ5W+91m3KteIpDQckM+HDMAMOl6sd9tx70qoqSW8oKBjjkdPWY4Xar9bkNuiZAmErGg5JwRz4IJar/b2NwkScwDckqYgRqF7HebcpeYUpoqPRyb5wpIC2q/25IbkgoCD5KmJjN7VR2oU/vdVtyrImVMIGEIkqD4q1iZgtrvNuOWkqdKnntUaSB4vsEDdWq/24h7VWkqVKdJNYOhDbo+TG7zbt2824p7vTsmH+g2rYFVv+65d/87m3fr5t1G3PfKuNyWTAfo80P1r+t+7n7arZt323ErXLgtBXl9Nk9dN3G/WbcN9/PT+vpL2G3cvwHd/2S828AKAA=="}, {"id": "e3", "code": "3번", "title": "차분·결연한 기사 (보스전 정석)", "spec": "다크 속눈썹 · 딥 사파이어 · 무볼터치", "desc": "4-C 보스 앞에 선 성기사다운 차분함. 볼터치·흰자를 절제하고 선명한 속눈썹과 깊은 푸른 눈매로 예전 원본의 장점을 계승.", "idleSrc": "data:image/webp;base64,UklGRk4FAABXRUJQVlA4TEIFAAAv/8AfEA/BKpKsRiQPGMEN7uE353i3NtTGtg35QtlegP4zuRaUYMSyfYdVbVuJsD+6EIVFWAIQxh3GfeY/6tDxkH0GoN+HT1jIIquZCtuS56k9T6OeBM1cID6tuLhr5REsY9xrv8mYQwUD53XQi8ID74f/o+/3/88PgNycUoI20jwRKNq2HTVyKFSq1wI/0JXkvnJjJ4j//0pPyTJ+mYeI/jty2zaQUsx5qQz22HnA9rt//vd//vtgeHfsdxt2UwEoaL/bqpt0/Rg+vfsk7XebdHNwIn0vzomA9rsNuuk6J+56vPcykPa7zbkZu66Trpdeug4oifa7zbnFiYSuG3svFSvsd5tzU0MvQ3BuDE5QULjZ7zbmvnj0I/nx8UGKR6mF9rv3cMvH7Yx77Q1Ov/309fX10zd1mvMxX/Z7bza7qXD6dX/2cW+kw9fP1/n5Sz/DKQ977u19undwk9chd3Jv1Pjt63a+BTeiDOB+e3ufbmt7A/Tz/gSnI4KQ9rtNuamj6vFwHVFBwtBLUNrvNuQmLqqYc/2+VBfa/ENHP1ZP+92m9hYwzkUBOF19ALSH2u82tTenZ8klaz71c9/7KBBP+92W3KMiYglrr2GJB8Q1AnCg/W47blVdsLS1NRnrSVpOpcSL2O825IbinOthPgzTDIk5pVhwDva77bi3E3U6nnFV14qWU2qt4DTY77bjvmwUBYB8PGS03JCA+cLNfrcVd13psMAfUz7KgDWnluIMbva7zbiJCfE8I+dcsGKOsUXM0X63JbfEuQILUsoY8hxTTHGG/W47boYWgarLnXeROqWU5mK/246bnQwkvS6xTSkOGlBShP1uO24G0auQviAmRGgUTMjp+tjvtuFmJ+HGVg9BixW9eqlTLtF+9xu4X7q1jWiEIpPTVCWyvS77rbtNuNnJwHvBd1JvBkogN77seetuE26q6COQOEzxNuv8yp982v3U/SbdNtwbn+2HXsDbBAe+tvvXuV/b/fbulybccan64ve2s3vbtjd37xWw/fa7/5lw/vd/tv8+/OYAFIDSfrdVN/np/GcYe0fa7zbpJkSck74XcQPtdxt0k4N47931iOsc7XebczMVoOukl76Trusi7Xfbc2NFFd+PXRdEnNjvNufeWFAgLozOhUH6oLTfbW1vpRZ4ebg2P/bwF/vd+7jHj9uRHdyXfMxZn16bx857e5PuPdxPPjuwy96GfAqf+nBtHo7cdn1vb9K9j/vhswM7uImhYHTh4dp8VG7brnt7j25bblICRnXh8/4oQPvdptzUIP2ABFG5zuGoOirtdxty09fRj/pjbsHV5XvNM1QvoP1uQ25Fr0DwqzoAWuYRQbnZ7zbkphdI9H0/96esuWQ5qwPtd5txEw5AXCMOcQnar2FBhI72uw255RJLSbnJqY7S2toWLKpqv9uQO5xRYko5CuZpOMyHms9Q2O825B5OKK2llBtqvcpxPk7K02a/24x742UGElpuyIdjBgAVbhf73XbcGzHH1FJeMcgxp6PHAse12u825I4zYotxxoqSc8Z8jphA+93G9hZTnPOAnBIWoM5R7Hebcpc5pTRVebg2rxWILdB+tyU3YioIOsQ0tbioJzlIR/vdVtwbkTImSFREpIjir2KqBNrvNuOOJU9VvPaosUHg9QYP0tF+txH3xtgYpU4TmaFgA7eHze3ezd27rbi3u2vyQW7bGpT8fs+9++/s3s3du42475Xzeps4HcDnl+pf1/3c/bSbu3fbcRMu3IYQz2f75LaL+826bbif39bnL2H3cf8GdP+T8WsDGw=="}, {"id": "e4", "code": "4번", "title": "초롱초롱 반짝 눈 (2×2 애니 치비)", "spec": "2×2 하이라이트 · 볼터치 · 생기발랄", "desc": "좌상단 흰 하이라이트가 빛나는 큰 눈. 달리기 5번의 밝고 화사한 피부·눈톤과 가장 생동감 있게 이어지는 애니풍 표정.", "idleSrc": "data:image/webp;base64,UklGRnAFAABXRUJQVlA4TGQFAAAv/8AfECfBNratRLikVEANDP33QUqs676vDTYBAKTBLQCnNqYQNx9BmLuPVW1biXAKsIihLfgjCCFJMr/u7jP/cTb/W+Uo+pzXDOD3oRMu5FSrY2ol1kMGNOeWP/P2wpgGX0hK3a3LoyUll9f1TfZz9OnHXkt4Xjd4kf+G/0e/3/9/fghISrnNizoIxvExskQCRdt247ZVItEMKloQcUnGgSubSSn9/z/aTgfLePMQ0X84bhsJkqqw8VE1uHDmAevv/v7v//z3wejN2u827FYGwFD73Vbdqq4fw867nar9bpNuHRxR35NzRFD73Qbd6jpH7rLeexpU7Xebc6t0XUddTz11HVCS2u825yZHFLpu7D1VLLDfbc6tHHoagnNjcISCoqv9bmPus0c/vr4+Pz+/vpJHqUXtd2/hpufrjlvdDY6f3l9eXp7e2XHOh3ze7rk9TvcG7pfb3ca9qjp8+7jMtw/ehWMetrzb43Rv4H59vczr60buVVm+vFz3S3AjygDd7m6P023tbgDvbjc4HhFI1X63KbfyyHzYX4aYkDD0FFjtdxtyK87MiLm+zdWFFr/y6Mfq1X63qbsFjLEwAMeLDwD3YPvdpu7m+ES5ZM7HPva9FwJ5td9tyT0yBHNYeg6z7CGLAHBQ+9123Mw8Y25LazTWI7WcSpEz2e825AbjlOs+7ocpgiSnJAWnYL/bjns9Kk+HEy7qWtFySq0VHAf73Xbc51WJASAf9hktNyQgnnW1323FXRd1mOEPKR9owJJTSxKhq/1uM27FBDlF5JwLFkSRJohiv9uSmyRWYEZKGUOOkiRJhP1uO24NTYDK8413pjqllGKx323HrR0Nqup5ljYlGTigJIH9bjtuDcQXofoCSRCwECbkdPnZ77bh1o7Clc0ehCYVPXuqUy5iv/sB3He92qpoCkZWnaZKou1+2Q/dbcKtHQ16K3hT5atBKaiuerffQ3ebcCsTfwYq9pNcZ4n3/JPf7f6u+0G6bbhX/d591BP0OsFB79v9c+77dj+8+64JN1xlvvNz29i9ruuDu7cKWH/73f9M2P/9n/W/D785AAbAar/bqlt15/wujL1Ttd9t0q0gco76nsgNar/boFt1IO+9uyy5zqn9bnNuTQXoOuqp76jrOlH73fbcWFDJ92PXBSJH9rvNuVctKCAXRufCQH1gtd9t7W6lFnj69Nr82MOf7Xdv4x6fr0sbuM/5kDM7fn96eXl5f2KHje/2IN1buL/z2YFN7jbkY9jxx7fLfHyDU103fW4P0r2N+9NnBzZwK4aC0YVPr80L67puerfH6LblVqWAkV3Y3S4Dar/blFs5UD8ggZgusz8wj6z2uw251dfRj/w1tuDq/FZzBPMZar/bkJvRMxD8wg4AlzgisK72uw251RNIfN/H/pg5l0wndlD73WbcCgdAFsFe5sD9EmYIeLTfbchNZykl5UbHOlJrS5sxM7P9bkPucEKRlLIQ4jTs477mExj2uw25hyNKaynlhlovcpwOE+txtd9txr3qOQIJLTfk/SEDAJOuZ/vddtyrIkpqKS8Y6JDTwWOG06Xa7zbklghpIhELSs4Z8SSYoPa7jd1NksQ8IKeEGahRyH63KXeJKaWp0qfX5rkC0oLa77bkhqSCwIOkqcnMXlUH6tR+txX3qkgZE0gYgiQo/iJWpqD2u824peSpkuceVRoInq/wQJ3a7zbiXlWaCtVpUs1gaIOuny63ebdu3m3Fvd68Jh/oeq2BVd9uuTf/O5t36+bdRty3yrhcR6Y99Psv1d+v+/vu73br5t123AoXrqMgr9+7p66buB+s24b7+2/r64+w27h/A7r/yfi1gRU="}, {"id": "e5", "code": "5번", "title": "달리기 5번 100% 직결 (3/4 응시)", "spec": "우측 1px 시선 이동 · 달리기 얼굴 직결", "desc": "달리기 5번의 3/4 우측 시선·눈 공식을 대기 얼굴에 그대로 이식해, 달리다 멈춰도 얼굴 전환 위화감이 전혀 없습니다.", "idleSrc": "data:image/webp;base64,UklGRmoFAABXRUJQVlA4TF0FAAAv/8AfECfBNpLkRGL5SlwpksvwDJsG0wAA0uCWSBzAg3xIhsQhOndhFAAgI1sBOfTQTyBJ/Pd2e8x/nNf8fBU+5HoagN+HTriQUy3HlMQt2DWBAGjOzd96u9Cm6rNGyru1PIqXQnpdX7efzWcee3bwvG7wIv8N/49+v////BCQlDKbYiNxPJ5zGijathu3raKIptGKFkRcknHgymbF6v//0XY6WMabh4j+Q3LbSJKU2d2zz1BRmGPWA9bf/f2//+u/D5bebfvdht3KABhqv9uqW9X1Y9h5t1O1323SrYMj6ntyjghqv9ugW13nyF23954GVfvd5twqXddR11NPXQeUpPa7zbnJEYWuG3tPFQvsd5tzK4eehuDcGByhoOhqv9uY++LRj/T69vr6NpJHqUXtd2/jvu3N5gbH+5ev+/3XF3ac8zFfNrtuT9S9hft+b+NeVR32L9/2+2973oVTHrac2/N0b+F+e9tfP7+Re1WWT5/3+/3nT8GNKAN0u7k9T7e1uQG8u9/B8YhAqva7TbmVR+bj4bqICQlDT4HVfrcht+LCjJjr+1xdaPELj36sXu13m5pbwBgLA3C8+ABwD7bfbWpujs+US+Z86mPfeyGQV/vdltwjQzCHpecwywGyCAAHtd9tx83MM+a2tEZjPVHLqRS5kP1uQ24wzrke4mGYIkhySlJwDva77bjXk/J0POOqrhUtp9RawWmw323HfVmVGADy8ZDRckMC4kVX+91W3HVRhxn+mPKRBiw5tSQRutrvNuNWTJBzRM65YEEUaYIo9rstuUliBWaklDHkKEmSRNjvtuPW0ASoPN95Z6pTSikW+9123NrRoKqeZ2lTkoEDShLY77bj1kB8FaovkAQBC2FCTten/W4bbu0o3NjsQWhS0bOnOuUi9rufwP3Qqa2KpmBk1WmqJNoel/3U3Sbc2tGg94J3Vb4ZlILqqg97PnW3Cbcy8Ueg4jDJbS3xkX/yu93fdT9Jtw33qt+bj3qC3lZw0Md2/5z7sd1P735owh1XmR983TZ2r+v65O6tAtbffvc/E/b//q/1vw/vOQAGwGq/26pbdef8Loy9U7XfbdKtIHKO+p7IDWq/26BbdSDvvbtucp1T+93m3JoK0HXUU99R13Wi9rvtubGgku/HrgtEjux3m3OvWlBALozOhYH6wGq/29rcSi3wNN5Ozb/S2MNf7Hdv5H697k3cl3zMmR3fn5rfs8Omc3ua7i3cH287sM3chnwKO97fTs2/7OFU1y2v27N0b+O+v+vAFm7FUDC68OHYvLCu65Zze5JuW25VChjZhd39ZkDtd5tyKwfqByQQ03Udjswjq/1uQ271dfQjf4ktuDq/1xzBfIHa7zbkZvQMBL+wA8Aljgisq/1uQ271BBLf97E/Zc4l05kd1H63GbfCAZBFcJA5cL+EGQIe7XcbctNFSkm50amO1NrSZszMbL/bkDucUSSlLIQ4DYd4qPkMhv1uQ+7hhNJaSrmh1qsc5+PEelrtd5txr3qJQELLDflwzADApOvFfrcd96qIklrKCwY65nT0mOF0qfa7DbklQppIxIKSc0Y8Cyao/W5jc5MkMQ/IKWEGahSy323KXWJKaar04dg8V0BaUPvdltyQVBB4kDQ1mdmr6kCd2u+24l4VKWMCCUOQBMVfxcoU1H63GbeUPFXy3KNKA8HzDR6oU/vdRtyrSlOhOk2qGQxt0PXD5Dbv1s27rbjXu2PygW7TGlj1/Z5797+zebdu3m3Efa+My23JdIB+/1D947q/7/5ut27ebcetcOG2FOT1e/PUdRP3k3XbcH//tL7+CLuN+zeg+5+MdxtYAQA="}], "runSrc": "data:image/webp;base64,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", "boss": {"w": 96, "h": 96, "footY": 86, "src": "data:image/webp;base64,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"}};
+const state = {
+  sel: 0,
+  mode: "auto",   // auto | idle | key
+  flip: 0,
+  cardZoom: 4,
+  t: 0,
+  runFrame: 0,
+  idleFrame: 0,
+  px: 88,
+  scroll: 0,
+  moving: false,
+};
+const keys = {};
+const idleImgs = {};
+let runImg = null, bossImg = null;
+let lastTs = 0, runAcc = 0, idleAcc = 0;
+
+function loadImg(src) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.src = src;
+  });
+}
+
+function buildCards() {
+  const g = document.getElementById("grid5");
+  g.innerHTML = "";
+  DATA.variants.forEach((v, i) => {
+    const div = document.createElement("div");
+    div.className = "vcard" + (i === state.sel ? " active" : "");
+    div.innerHTML =
+      '<div class="tag">' + v.code + '</div>' +
+      '<div class="ttl">' + v.title + '</div>' +
+      '<div class="sp">' + v.spec + '</div>' +
+      '<canvas id="vc_' + i + '" width="168" height="168"></canvas>';
+    div.onclick = () => { state.sel = i; buildCards(); render(); };
+    g.appendChild(div);
+  });
+}
+
+function drawStone(ctx, w, h, z) {
+  const wallH = Math.floor(h * 0.28 / z) * z;
+  ctx.fillStyle = "#1c1a26";
+  ctx.fillRect(0, 0, w, wallH);
+  ctx.fillStyle = "#3a3546";
+  ctx.fillRect(0, wallH - 2 * z, w, 2 * z);
+  const ts = 16 * z;
+  const scrollDots = Math.round(state.scroll);
+  const sx = (((scrollDots * z) % ts) + ts) % ts;
+  for (let gy = 0, y = wallH; y < h; gy++, y += ts) {
+    const xOff = ((gy % 2) ? (ts / 2) : 0) + sx;
+    for (let gx = -2, x = -xOff; x < w + ts * 2; gx++, x += ts) {
+      const v = ((Math.abs(gx) * 7 + gy * 13) % 7) - 3;
+      ctx.fillStyle = "rgb(" + (46 + v) + "," + (43 + v) + "," + (54 + v) + ")";
+      ctx.fillRect(x, y, ts, ts);
+      ctx.fillStyle = "#1f1d28";
+      ctx.fillRect(x, y + ts - z, ts, z);
+      ctx.fillRect(x + ts - z, y, z, ts);
+    }
+  }
+}
+
+function update(dt) {
+  state.t += dt;
+  // Idle 4F gentle rhythm (F0 long, F1 exhale, F2 long, F3 quick blink!)
+  idleAcc += dt;
+  const idleDur = [0.65, 0.45, 0.70, 0.14][state.idleFrame];
+  if (idleAcc >= idleDur) {
+    idleAcc = 0;
+    state.idleFrame = (state.idleFrame + 1) % 4;
+  }
+
+  if (state.mode === "auto") {
+    // 1.5s sprint -> 1.8s idle pause repeat!
+    const cyc = state.t % 3.3;
+    state.moving = cyc < 1.5;
+    if (state.moving) {
+      state.scroll += (state.flip ? -1 : 1) * 64 * dt;
+    }
+  } else if (state.mode === "idle") {
+    state.moving = false;
+  } else {
+    let vx = 0;
+    if (keys["KeyA"] || keys["ArrowLeft"]) vx -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) vx += 1;
+    state.moving = (vx !== 0);
+    if (vx !== 0) {
+      state.flip = (vx < 0) ? 1 : 0;
+      state.px = Math.max(24, Math.min(170, state.px + vx * 68 * dt));
+    }
+  }
+
+  if (state.moving) {
+    runAcc += dt * 11;
+    if (runAcc >= 1) {
+      state.runFrame = (state.runFrame + Math.floor(runAcc)) % 6;
+      runAcc %= 1;
+    }
+  }
+}
+
+function render() {
+  DATA.variants.forEach((v, i) => {
+    const c = document.getElementById("vc_" + i);
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#242131";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const im = idleImgs[v.id];
+    if (!im) return;
+    const f = state.idleFrame;
+    if (state.cardZoom === 6) {
+      const sx = f * 64 + (state.flip ? 22 : 20);
+      const sy = state.flip * 64 + 22;
+      ctx.drawImage(im, sx, sy, 22, 22, 18, 18, 132, 132);
+    } else {
+      ctx.strokeStyle = "#524a6a";
+      ctx.beginPath(); ctx.moveTo(16, 152); ctx.lineTo(152, 152); ctx.stroke();
+      ctx.drawImage(im, f * 64 + 12, state.flip * 64 + 22, 40, 40, 4, 0, 160, 160);
+    }
+  });
+
+  // Bottom Arena Run <-> Idle Transition Preview (3x)
+  const ac = document.getElementById("arena");
+  const actx = ac.getContext("2d");
+  actx.imageSmoothingEnabled = false;
+  const z = 3;
+  drawStone(actx, ac.width, ac.height, z);
+  const gy = 234;
+  const selV = DATA.variants[state.sel];
+
+  if (bossImg) {
+    const bx = 610;
+    actx.save();
+    actx.translate(bx + (DATA.boss.w * z) / 2, gy - DATA.boss.footY * z);
+    actx.scale(-1, 1);
+    actx.drawImage(bossImg, 0, 0, DATA.boss.w, DATA.boss.h, 0, 0, DATA.boss.w * z, DATA.boss.h * z);
+    actx.restore();
+  }
+
+  const hpx = (state.mode === "key") ? Math.round(state.px) : 96;
+  actx.fillStyle = "rgba(10,8,16,0.45)";
+  actx.beginPath(); actx.ellipse(hpx * z, gy, 28, 9, 0, 0, Math.PI * 2); actx.fill();
+  if (state.moving && runImg) {
+    actx.drawImage(runImg, state.runFrame * 64, state.flip * 64, 64, 64, (hpx - 32) * z, gy - 60 * z, 64 * z, 64 * z);
+  } else if (idleImgs[selV.id]) {
+    actx.drawImage(idleImgs[selV.id], state.idleFrame * 64, state.flip * 64, 64, 64, (hpx - 32) * z, gy - 60 * z, 64 * z, 64 * z);
+  }
+
+  actx.fillStyle = "rgba(18,16,24,0.80)";
+  actx.fillRect(10, 10, 470, 26);
+  actx.fillStyle = state.moving ? "#7be0c0" : "#e6be58";
+  actx.font = "12px 'Malgun Gothic', sans-serif";
+  actx.fillText(
+    (state.moving ? "[달리기 5번]" : "[대기 " + selV.code + " · " + selV.title + "]") + "   |   3번 수호기사 vs S1 노멀 보스 [3x]",
+    18, 27
+  );
+
+  document.getElementById("infoBar").innerHTML =
+    "<strong>" + selV.code + " · " + selV.title + "</strong> (" + selV.spec + ") — " + selV.desc;
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function setMode(m) {
+  state.mode = m;
+  ["modeAuto", "modeIdle", "modeKey"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById(m === "auto" ? "modeAuto" : (m === "idle" ? "modeIdle" : "modeKey")).classList.add("active");
+}
+document.getElementById("modeAuto").onclick = () => setMode("auto");
+document.getElementById("modeIdle").onclick = () => setMode("idle");
+document.getElementById("modeKey").onclick = () => setMode("key");
+document.getElementById("flipBtn").onclick = (e) => {
+  state.flip = state.flip ? 0 : 1;
+  e.target.textContent = state.flip ? "방향: ← FL 정면-좌" : "방향: FR 정면-우 →";
+};
+document.querySelectorAll("[data-z]").forEach((b) => {
+  b.onclick = () => {
+    state.cardZoom = Number(b.dataset.z);
+    document.querySelectorAll("[data-z]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+  };
+});
+window.addEventListener("keydown", (e) => {
+  if (["KeyA","KeyD","ArrowLeft","ArrowRight"].includes(e.code)) {
+    keys[e.code] = true;
+    setMode("key");
+    e.preventDefault();
+  }
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+async function boot() {
+  bossImg = await loadImg(DATA.boss.src);
+  runImg = await loadImg(DATA.runSrc);
+  await Promise.all(DATA.variants.map(async (v) => {
+    idleImgs[v.id] = await loadImg(v.idleSrc);
+  }));
+  buildCards();
+  requestAnimationFrame(loop);
+}
+boot();
+</script>
+</body>
+</html>
