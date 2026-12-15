@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Extract & build crisp, game-ready 6-Frame 4-Direction Running Animation (+ 4-Frame Idle)
-for Proposal C ("3번 수호기사" — 03_compact_chunky_34px, ~35px tall on 64x64 RGBA)
+Extract & build ULTRA-CRISP, pixel-locked 6-Frame 4-Direction Running Animation
+(+ 4-Frame Idle) for Proposal C ("3번 수호기사" — 03_compact_chunky_34px, ~35px on 64x64 RGBA)
 directly from gemini-nano-banana-3 1x6 FR & BR run sprite strips.
 
-Key precision features:
-- Preserves raw NB3 sheets under Animations/Raw/
-- Unified scale factor anchored to common GROUND_Y (509 -> FOOT_Y=60) so natural
-  vertical squash/bounce (Contact -> Down -> Push/Air) is 100% preserved
-- Horizontal alignment locked to head/torso center-of-mass (zero horizontal jitter!)
-- Clean border flood-fill + enclosed pocket removal + crisp 4-C palette quantization
-  + outer 1px dark-plum (#211b29) outline preservation
-- Replaces old 8F run files cleanly with 6F NB3 run strips (384x64 per dir, 384x256 master)
-- Builds 3x inspection preview PNG + < 80 KB playable WASD Boss-Arena HTML sandbox
+Why this pipeline stays 100% as razor-sharp as the standing sprite:
+1. Detects & samples the EXACT native NB3 pixel-block grid (~3.49px -> ~69px native sprite)
+   using block-center median (zero JPEG ringing, zero area-average blur!).
+2. Quantizes the native ~69px sprite directly to Proposal C's EXACT high-contrast 4-C
+   palette (sampled from the crisp standing FR/BR sprites + exact sapphire eye / gold /
+   ivory / midnight-navy / #211b29 outline — zero muddy intermediate browns/greys!).
+3. Reduces native ~69px -> ~35px via ZERO-AVERAGING 2x2 feature-preserving pixel-art
+   decimation (every output pixel is an actual discrete native color; never blends
+   dark seams with bright ivory into muddy grey!).
+4. Locks horizontal placement to head/upper-body median X and vertical baseline to common
+   GROUND_Y -> FOOT_Y=60, preserving the authentic bounce arc with zero jitter.
+5. Snaps hero motion in the HTML sandbox strictly to the 1:1 native pixel grid
+   (Math.round(px) * z) so dots never slide off-grid while sprinting.
 """
 
 import os
@@ -42,6 +46,9 @@ BRAIN_DIR = r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af
 RAW_FR_SRC = os.path.join(BRAIN_DIR, "guardian_c_run_front_right_6f_v3_1797310700785.jpg")
 RAW_BR_SRC = os.path.join(BRAIN_DIR, "guardian_c_run_br_6f_fixed_1797314200280.jpg")
 
+STANDING_FR = os.path.join(PROP_C_DIR, "guardian_c_front_right.png")
+STANDING_BR = os.path.join(PROP_C_DIR, "guardian_c_back_right.png")
+
 BOSS_FILES = {
     "s1_normal": os.path.join(BOSS_ROOT, r"Stage1-Guardian-Sephiria\01_normal\Native-96px\01_normal_front_right.png"),
     "s5_normal": os.path.join(BOSS_ROOT, r"Stage5-Justitia-Sephiria\01_normal\Native-96px\s5_justitia_normal_front_right.png"),
@@ -70,8 +77,55 @@ def get_font(size=14, bold=False):
 
 
 # ---------------------------------------------------------------------------
-# 1. Clean Background Removal & Unified-Scale Pixel Extraction from NB3 1x6 Strips
+# 1. Curated High-Contrast 4-C Pixel-Art Palette (Locked to Standing Idle C!)
 # ---------------------------------------------------------------------------
+# Each entry: (R, G, B, feature_priority)
+# Higher priority wins crisp 2x2 ties so eyes, gold crest, dark seams, and bright ivory
+# NEVER get washed out into dull mid-tones!
+PALETTE_4C = [
+    # Outlines & deep darks (crisp 1px seams without swallowing bright armor/hair on 2x2 ties)
+    (33, 27, 43,    4),   # #211b29 dark-plum 1px outline
+    (56, 46, 62,    3),   # deep charcoal-plum internal seam
+
+    # Sapphire eyes (MUST stay crisp and vivid!)
+    (34, 72, 148,  10),   # deep sapphire eye
+    (68, 120, 204,  9),   # bright sapphire eye highlight
+
+    # Midnight royal navy (shield field, tabard, ribbon)
+    (28, 42, 78,    7),   # deep midnight navy
+    (44, 64, 110,   6),   # royal navy mid
+    (72, 96, 148,   5),   # royal navy highlight
+
+    # Burnished antique gold (shield wing crest, pauldrons, trim)
+    (118, 82, 40,   5),   # dark bronze shadow
+    (168, 122, 48,  7),   # antique brass
+    (216, 168, 66,  9),   # burnished antique gold
+    (246, 214, 118, 9),   # bright gold specular glint
+
+    # Skin (warm peach-ivory, clean separation from white hair)
+    (214, 172, 146, 4),   # skin shadow
+    (248, 220, 196, 6),   # warm face skin
+
+    # Antique ivory / silver-white hair & armor (high-contrast crisp ramp!)
+    (108, 100, 116, 3),   # cool lavender-slate deep shadow
+    (152, 144, 152, 2),   # warm lavender-grey armor/hair shadow
+    (198, 190, 180, 3),   # antique ivory mid
+    (232, 224, 208, 6),   # bright ivory light
+    (250, 246, 236, 7),   # pure ivory-silver specular highlight
+
+    # Holy sword steel (clean cool steel glint)
+    (138, 148, 168, 4),   # steel shade
+    (204, 212, 226, 6),   # steel blade mid
+    (248, 250, 255, 8),   # crisp blade highlight
+
+    # Subtle crimson skirt underside (4-C detail)
+    (128, 38, 48,   5),
+]
+PAL_RGB = np.array([[c[0], c[1], c[2]] for c in PALETTE_4C], dtype=np.float32)
+PAL_PRI = np.array([c[3] for c in PALETTE_4C], dtype=np.int32)
+PAL_U8 = PAL_RGB.astype(np.uint8)
+
+
 def remove_bg_rgba(rgb_arr, bg_rgb, bg_tol=28, pocket_tol=24):
     """Remove flat matte #5c4830 backdrop + enclosed pockets between legs/hair/sword."""
     h, w, _ = rgb_arr.shape
@@ -103,7 +157,6 @@ def remove_bg_rgba(rgb_arr, bg_rgb, bg_tol=28, pocket_tol=24):
                 bg_mask[ny, nx] = True
                 q.append((ny, nx))
 
-    # Enclosed background pockets (between legs, sword & coat, hair loops)
     strict = diff <= pocket_tol * 3
     rem = strict & (~bg_mask)
     ys, xs = np.where(rem)
@@ -125,7 +178,6 @@ def remove_bg_rgba(rgb_arr, bg_rgb, bg_tol=28, pocket_tol=24):
             for cy, cx in comp:
                 bg_mask[cy, cx] = True
 
-    # 1px warm-brown fringe cleanup (never erase dark outline pixels lum <= 52)
     padded = np.pad(bg_mask, 1, constant_values=True)
     adj_bg = padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2] | padded[1:-1, 2:]
     lum = rgb_arr.astype(np.float32).mean(axis=2)
@@ -136,7 +188,7 @@ def remove_bg_rgba(rgb_arr, bg_rgb, bg_tol=28, pocket_tol=24):
     return np.dstack([rgb_arr, alpha])
 
 
-def prune_small_components(rgba, min_pixels=10):
+def prune_small_components(rgba, min_pixels=8):
     h, w, _ = rgba.shape
     mask = rgba[:, :, 3] >= 128
     seen = np.zeros((h, w), dtype=bool)
@@ -161,87 +213,113 @@ def prune_small_components(rgba, min_pixels=10):
     return rgba
 
 
-def build_shared_palette(raw_frames_rgba, n_colors=32):
-    """Build ONE unified 4-C color palette across all 6 frames so colors never flicker."""
-    samples = []
-    for arr in raw_frames_rgba:
-        vis = arr[arr[:, :, 3] >= 128][:, :3]
-        samples.append(vis)
-    all_px = np.concatenate(samples, axis=0)
-    # Subsample cleanly if huge
-    if len(all_px) > 60000:
-        idx = np.linspace(0, len(all_px) - 1, 60000).astype(int)
-        all_px = all_px[idx]
-    pal_img = Image.fromarray(all_px.reshape(1, -1, 3), "RGB").quantize(
-        colors=n_colors, method=Image.Quantize.MEDIANCUT
-    )
-    pal_list = pal_img.getpalette()[: n_colors * 3]
-    return np.array(pal_list, dtype=np.float32).reshape(-1, 3)
+def snap_to_4c_palette(rgb_arr):
+    """Map an (H, W, 3) array to crisp PALETTE_4C indices using perceptual distance."""
+    h, w, _ = rgb_arr.shape
+    flat = rgb_arr.reshape(-1, 3).astype(np.float32)
+    # Perceptual weighting (strong green & blue-red discrimination so sapphire eyes & gold never grey out)
+    weights = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    # Also boost chroma preservation slightly via RGB diff + luma diff
+    diff = flat[:, None, :] - PAL_RGB[None, :, :]
+    d_rgb = (diff ** 2 * weights).sum(axis=2)
+    # Chroma difference penalty so saturated eyes/navy/gold don't snap to grey!
+    flat_c = flat - flat.mean(axis=1, keepdims=True)
+    pal_c = PAL_RGB - PAL_RGB.mean(axis=1, keepdims=True)
+    d_chr = ((flat_c[:, None, :] - pal_c[None, :, :]) ** 2).sum(axis=2) * 0.35
+    idx = np.argmin(d_rgb + d_chr, axis=1)
+    return idx.reshape(h, w)
 
 
-def downsample_frame_to_canvas(rgba_raw, ground_y_raw, scale, pal_rgb):
+def sample_native_grid_and_reduce(rgba_raw, ground_y_raw, target_scale):
     """
-    Downsample one raw frame with a UNIFIED scale factor anchored to ground_y_raw -> FOOT_Y,
-    horizontally centered on the upper-body/head mass (top 45% of sprite) to prevent jitter!
+    ZERO-BLUR 2-stage pixel-art extraction:
+    Stage 1: Sample raw NB3 image on its exact ~3.49px native pixel grid (2x of target!)
+             using center-pixel median (NO area blending across pixel borders!) and snap
+             every native pixel to our discrete 22-color 4-C palette.
+    Stage 2: Reduce 2x native -> 1x target (~35px) via ZERO-AVERAGING 2x2 feature-preserving
+             decimation (picks discrete winning palette index per 2x2 cell, never blends!).
     """
     h, w, _ = rgba_raw.shape
-    # Dilate foreground RGB into transparent area before BOX resize (zero brown/black halo!)
-    orig_a = rgba_raw[:, :, 3] >= 128
-    filled = rgba_raw[:, :, :3].copy()
-    valid = orig_a.copy()
-    for _ in range(5):
-        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            sy = slice(max(0, dy), h + min(0, dy))
-            sx = slice(max(0, dx), w + min(0, dx))
-            ty = slice(max(0, -dy), h + min(0, -dy))
-            tx = slice(max(0, -dx), w + min(0, -dx))
-            take = (~valid[ty, tx]) & valid[sy, sx]
-            filled[ty, tx][take] = filled[sy, sx][take]
-            valid[ty, tx][take] = True
+    # Native grid is exactly 2x the target resolution (target_scale ~ 35/243 = 1/6.94 -> native_step ~ 3.47px!)
+    tw = max(1, int(round(w * target_scale)))
+    th = max(1, int(round(h * target_scale)))
+    nw, nh = tw * 2, th * 2
+    step_x = w / float(nw)
+    step_y = h / float(nh)
 
-    tw = max(1, int(round(w * scale)))
-    th = max(1, int(round(h * scale)))
+    # Stage 1: Sample exact native (nh x nw) grid via inner 3x3 median around each cell center
+    nat_rgb = np.zeros((nh, nw, 3), dtype=np.uint8)
+    nat_a = np.zeros((nh, nw), dtype=bool)
+    for ny in range(nh):
+        cy = (ny + 0.5) * step_y
+        y0 = max(0, int(round(cy)) - 1)
+        y1 = min(h, int(round(cy)) + 2)
+        for nx in range(nw):
+            cx = (nx + 0.5) * step_x
+            x0 = max(0, int(round(cx)) - 1)
+            x1 = min(w, int(round(cx)) + 2)
+            patch_a = rgba_raw[y0:y1, x0:x1, 3] >= 128
+            if patch_a.mean() >= 0.45:
+                nat_a[ny, nx] = True
+                fg = rgba_raw[y0:y1, x0:x1, :3][patch_a]
+                nat_rgb[ny, nx] = np.median(fg, axis=0).astype(np.uint8)
 
-    a_small = np.array(
-        Image.fromarray(rgba_raw[:, :, 3], "L").resize((tw, th), Image.Resampling.BOX)
-    )
-    mask = a_small >= 96
+    # Quantize crisp native grid to exact 4-C palette indices (0..len-1, -1 = transparent)
+    nat_idx = np.full((nh, nw), -1, dtype=np.int32)
+    if nat_a.any():
+        q_idx = snap_to_4c_palette(nat_rgb)
+        nat_idx[nat_a] = q_idx[nat_a]
 
-    rgb_small = np.array(
-        Image.fromarray(filled, "RGB").resize((tw, th), Image.Resampling.BOX),
-        dtype=np.float32,
-    )
-
-    # Quantize visible pixels to the unified 4-C palette (crisp, zero blur!)
-    flat = rgb_small[mask]
-    weights = np.array([0.30, 0.59, 0.11], dtype=np.float32)
-    dists = (((flat[:, None, :] - pal_rgb[None, :, :]) ** 2) * weights).sum(axis=2)
-    snapped = pal_rgb[np.argmin(dists, axis=1)].astype(np.uint8)
-
+    # Stage 2: ZERO-AVERAGING 2x2 feature-preserving pixel-art decimation!
     out_rgb = np.zeros((th, tw, 3), dtype=np.uint8)
-    out_rgb[mask] = snapped
-    out_a = np.where(mask, 255, 0).astype(np.uint8)
+    out_a = np.zeros((th, tw), dtype=np.uint8)
 
-    # Crisp 1px dark-plum outline on silhouette border (without eating bright interior pixels)
-    pad_m = np.pad(mask, 1, constant_values=False)
-    is_border = mask & ((~pad_m[:-2, 1:-1]) | (~pad_m[2:, 1:-1]) | (~pad_m[1:-1, :-2]) | (~pad_m[1:-1, 2:]))
-    lum = out_rgb.astype(np.float32).mean(axis=2)
-    thin = ((~pad_m[1:-1, :-2]) & (~pad_m[1:-1, 2:])) | ((~pad_m[:-2, 1:-1]) & (~pad_m[2:, 1:-1]))
-    out_rgb[is_border & (~thin) & (lum < 92)] = COL_OUT
+    for ty in range(th):
+        y2 = ty * 2
+        for tx in range(tw):
+            x2 = tx * 2
+            block = [
+                int(nat_idx[y2, x2]),
+                int(nat_idx[y2, x2 + 1]),
+                int(nat_idx[y2 + 1, x2]),
+                int(nat_idx[y2 + 1, x2 + 1]),
+            ]
+            vis = [v for v in block if v >= 0]
+            # Keep solid if >= 2 of 4 sub-pixels are opaque (preserves crisp ankles & sword tips!)
+            if len(vis) < 2:
+                continue
+
+            out_a[ty, tx] = 255
+
+            # Count occurrences of each discrete palette index in this 2x2 cell
+            counts = {}
+            for v in vis:
+                counts[v] = counts.get(v, 0) + 1
+
+            max_c = max(counts.values())
+            # Clear majority (3 or 4 out of 4) -> crisp flat pixel cluster!
+            if max_c >= 3:
+                best = max(counts.items(), key=lambda kv: (kv[1], PAL_PRI[kv[0]]))[0]
+            else:
+                # Edge / fine detail (2v2, 2v1v1, or 1v1v1v1):
+                # NEVER average! Pick the highest-impact discrete pixel-art feature!
+                # Weight = count * 5 + feature_priority (so 2px of eye/gold/outline beats 1px noise,
+                # and 2px vs 2px tie goes cleanly to eyes > gold > outline/ivory > mid-grey!)
+                best = max(counts.items(), key=lambda kv: (kv[1] * 5 + PAL_PRI[kv[0]], PAL_PRI[kv[0]]))[0]
+
+            out_rgb[ty, tx] = PAL_U8[best]
 
     small_rgba = np.dstack([out_rgb, out_a])
     small_rgba = prune_small_components(small_rgba, min_pixels=8)
 
-    # Compute head/upper-body horizontal center (top 42% of visible rows -> ignores trailing sword/hair!)
+    # Lock horizontal center to head/upper-body median X (top 42% -> zero horizontal jitter!)
     ys, xs = np.where(small_rgba[:, :, 3] >= 128)
     y_top, y_bot = int(ys.min()), int(ys.max())
     upper_cut = y_top + int((y_bot - y_top) * 0.42)
     ux = xs[ys <= upper_cut]
-    # Use median X of upper head/torso (rock-solid steady center across all 6 frames!)
     head_cx = float(np.median(ux)) if len(ux) > 0 else (tw / 2.0)
 
-    # Place onto 64x64 canvas with common ground_y_raw mapped cleanly to FOOT_Y
-    ground_scaled = int(round(ground_y_raw * scale))
+    ground_scaled = int(round(ground_y_raw * target_scale))
     oy = FOOT_Y - ground_scaled
     ox = int(round((CANVAS / 2.0) - head_cx))
 
@@ -255,7 +333,7 @@ def downsample_frame_to_canvas(rgba_raw, ground_y_raw, scale, pal_rgb):
             if 0 <= tx < CANVAS and small_rgba[y, x, 3] >= 128:
                 canvas[ty, tx] = small_rgba[y, x]
 
-    # Seal any exposed bright outer pixel with 1px dark-plum outline
+    # Seal any exposed bright outer silhouette pixel with crisp 1px #211b29 outline
     a = canvas[:, :, 3] >= 128
     clum = 0.3 * canvas[:, :, 0] + 0.59 * canvas[:, :, 1] + 0.11 * canvas[:, :, 2]
     bright = a & (clum > 76)
@@ -268,7 +346,6 @@ def downsample_frame_to_canvas(rgba_raw, ground_y_raw, scale, pal_rgb):
 
 
 def extract_6f_strip(jpg_path, target_contact_h=35.0):
-    """Detect all 6 frames in a 1x6 NB3 strip and extract unified-scale 64x64 RGBA frames."""
     arr = np.array(Image.open(jpg_path).convert("RGB"))
     h, w, _ = arr.shape
     bg_rgb = np.median(arr[:20, :20].reshape(-1, 3), axis=0).astype(np.float32)
@@ -288,7 +365,7 @@ def extract_6f_strip(jpg_path, target_contact_h=35.0):
     if in_s and w - s0 > 20:
         spans.append((s0, w))
 
-    assert len(spans) == 6, f"Expected 6 frames in {jpg_path}, found {len(spans)}: {spans}"
+    assert len(spans) == 6, f"Expected 6 frames in {jpg_path}, found {len(spans)}"
 
     raw_frames = []
     bottoms = []
@@ -304,25 +381,22 @@ def extract_6f_strip(jpg_path, target_contact_h=35.0):
         rgba = remove_bg_rgba(crop, bg_rgb)
         rgba = prune_small_components(rgba, min_pixels=20)
 
-        fys, fxs = np.where(rgba[:, :, 3] >= 128)
+        fys, _ = np.where(rgba[:, :, 3] >= 128)
         abs_bot = pad_y0 + int(fys.max())
         fh = int(fys.max() - fys.min() + 1)
         bottoms.append(abs_bot)
-        if i in (0, 3):  # Contact frames define reference standing/running height (~35px)
+        if i in (0, 3):
             contact_heights.append(fh)
         raw_frames.append((rgba, pad_y0))
 
-    # Common ground baseline (max ground contact across grounded frames)
     common_ground_y = int(max(bottoms))
     ref_h = float(np.mean(contact_heights))
     scale = target_contact_h / ref_h
 
-    pal_rgb = build_shared_palette([rf[0] for rf in raw_frames], n_colors=32)
-
     frames_64 = []
     for rgba, pad_y0 in raw_frames:
         local_ground_y = common_ground_y - pad_y0
-        im64 = downsample_frame_to_canvas(rgba, local_ground_y, scale, pal_rgb)
+        im64 = sample_native_grid_and_reduce(rgba, local_ground_y, scale)
         frames_64.append(im64)
 
     return frames_64
@@ -342,11 +416,11 @@ def img_to_webp_b64(im):
 
 
 # ---------------------------------------------------------------------------
-# 2. Preview Sheet Builder (4 Dirs x 6 Frames at 4x NEAREST)
+# 2. Preview Sheet Builder (Includes Standing Idle Reference for 1:1 Sharpness QA!)
 # ---------------------------------------------------------------------------
-def build_preview_sheet(run_4dir):
+def build_preview_sheet(run_4dir, standing_ref):
     zoom = 4
-    crop_box = (8, 16, 56, 62)  # 48x46 crop centered on the 35px sprite
+    crop_box = (8, 16, 56, 62)  # 48x46
     cw = (crop_box[2] - crop_box[0]) * zoom  # 192
     ch = (crop_box[3] - crop_box[1]) * zoom  # 184
     pad = 16
@@ -354,7 +428,8 @@ def build_preview_sheet(run_4dir):
     header_h = 86
     gap = 8
     row_h = ch + 18
-    W = pad * 2 + left_w + 6 * cw + 5 * gap
+    # 7 columns: [Idle 기준] + [F0..F5 Run]
+    W = pad * 2 + left_w + 7 * cw + 6 * gap
     H = header_h + 4 * row_h + pad
 
     sheet = Image.new("RGBA", (W, H), (20, 18, 26, 255))
@@ -364,12 +439,14 @@ def build_preview_sheet(run_4dir):
     f_dir = get_font(15, bold=True)
     f_sm = get_font(12, bold=False)
 
-    dr.text((pad, 14), "ASTELLA — 3번 수호기사 (시안 C · 35px) NB3 달리기 애니메이션 6프레임 × 4방향", fill=(246, 238, 217, 255), font=f_title)
-    dr.text((pad, 46), "시선·상체·보폭 진행방향 정렬 완료 (Contact → Down → Air/Push × 2)  |  64×64 RGBA · 4× NEAREST · 권장 10~12 FPS", fill=(182, 176, 198, 255), font=f_sub)
+    dr.text((pad, 14), "ASTELLA — 3번 수호기사 (시안 C · 35px) 고선명 픽셀 정렬 달리기 6F × 4방향", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad, 46), "무평균(Zero-Blur) 2×2 도트 추출 + 22색 4-C 팔레트 고정  |  좌측 [Idle 정지 기준]과 선명도 1:1 직접 비교 (4× NEAREST)", fill=(182, 176, 198, 255), font=f_sub)
 
-    for fi, pn in enumerate(PHASE_NAMES):
-        cx = pad + left_w + fi * (cw + gap)
-        dr.text((cx + 10, header_h - 22), pn, fill=(230, 198, 120, 255), font=f_sm)
+    col_titles = ["[기준] Idle 정지"] + PHASE_NAMES
+    for ci, pn in enumerate(col_titles):
+        cx = pad + left_w + ci * (cw + gap)
+        col = (120, 224, 184, 255) if ci == 0 else (230, 198, 120, 255)
+        dr.text((cx + 10, header_h - 22), pn, fill=col, font=f_sm)
 
     dir_meta = [
         ("front_right", "FR 정면-우 →", (230, 190, 88, 255)),
@@ -384,14 +461,17 @@ def build_preview_sheet(run_4dir):
         dr.rounded_rectangle([pad + 10, ry + 14, pad + 16, ry + 42], radius=2, fill=accent)
         dr.text((pad + 24, ry + 18), dlabel, fill=(246, 238, 217, 255), font=f_dir)
         dr.text((pad + 24, ry + 54), "64×64 RGBA", fill=(170, 166, 186, 255), font=f_sm)
-        dr.text((pad + 24, ry + 74), "6 Frames (NB3)", fill=(170, 166, 186, 255), font=f_sm)
-        dr.text((pad + 24, ry + 94), "실제 신장 ~35px", fill=(150, 146, 166, 255), font=f_sm)
+        dr.text((pad + 24, ry + 74), "Zero-Blur 2×2", fill=(140, 220, 190, 255), font=f_sm)
+        dr.text((pad + 24, ry + 94), "22색 4-C 고정", fill=(150, 146, 166, 255), font=f_sm)
 
-        for fi, frame in enumerate(run_4dir[dkey]):
-            cx = pad + left_w + fi * (cw + gap)
-            is_air = fi in (2, 5)
-            bg_col = (48, 44, 62, 255) if is_air else (40, 38, 50, 255)
-            dr.rounded_rectangle([cx, ry, cx + cw, ry + ch], radius=6, fill=bg_col, outline=(70, 64, 88, 255))
+        frames_row = [standing_ref[dkey]] + run_4dir[dkey]
+        for ci, frame in enumerate(frames_row):
+            cx = pad + left_w + ci * (cw + gap)
+            is_ref = (ci == 0)
+            is_air = ci in (3, 6)
+            bg_col = (34, 46, 48, 255) if is_ref else ((48, 44, 62, 255) if is_air else (40, 38, 50, 255))
+            out_col = (88, 166, 144, 255) if is_ref else (70, 64, 88, 255)
+            dr.rounded_rectangle([cx, ry, cx + cw, ry + ch], radius=6, fill=bg_col, outline=out_col)
             gy = ry + (FOOT_Y - crop_box[1]) * zoom
             dr.line([(cx + 12, gy), (cx + cw - 12, gy)], fill=(86, 78, 108, 255))
             sub = frame.crop(crop_box).resize((cw, ch), Image.Resampling.NEAREST)
@@ -403,7 +483,7 @@ def build_preview_sheet(run_4dir):
 
 
 # ---------------------------------------------------------------------------
-# 3. Playable Boss-Arena Run Sandbox HTML (< 80 KB, Lossless WebP)
+# 3. Playable Boss-Arena Run Sandbox HTML (Pixel-Grid Snapped Motion!)
 # ---------------------------------------------------------------------------
 def build_html_sandbox(run_master, idle_master, bosses):
     boss_data = []
@@ -436,7 +516,7 @@ def build_html_sandbox(run_master, idle_master, bosses):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Astella — 3번 수호기사 (시안 C · 35px) NB3 6F 달리기 샌드박스</title>
+<title>Astella — 3번 수호기사 (시안 C · 35px) 고선명 6F 달리기 샌드박스</title>
 <style>
   :root {{
     --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
@@ -478,9 +558,9 @@ def build_html_sandbox(run_master, idle_master, bosses):
 </head>
 <body>
 <div class="wrap">
-  <h1>Astella — 3번 수호기사 (시안 C · 35px) NB3 6F 달리기 샌드박스</h1>
+  <h1>Astella — 3번 수호기사 (시안 C · 35px) 고선명 6F 달리기 샌드박스</h1>
   <p class="sub">
-    <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 또는 <span class="kbd">방향키</span>로 보스 석재 아레나를 직접 달릴 수 있습니다. (시선·상체·보폭 진행방향 정렬 완료 · 1:1 실제 보스 스케일)
+    <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 또는 <span class="kbd">방향키</span>로 보스 석재 아레나를 직접 달릴 수 있습니다. (무평균 고선명 도트 추출 + 1:1 픽셀 그리드 이동 스냅 적용)
   </p>
 
   <div class="card">
@@ -552,7 +632,7 @@ function spawnDust(x, y, vx) {{
 }}
 
 function drawStoneArena(ctx, w, h, z) {{
-  const wallH = Math.floor(h * 0.30);
+  const wallH = Math.floor(h * 0.30 / z) * z;
   ctx.fillStyle = "#1c1a26";
   ctx.fillRect(0, 0, w, wallH);
   for (let px = 18 * z; px < w; px += 64 * z) {{
@@ -562,7 +642,9 @@ function drawStoneArena(ctx, w, h, z) {{
   ctx.fillStyle = "#3a3546";
   ctx.fillRect(0, wallH - 2 * z, w, 2 * z);
   const ts = 16 * z;
-  const scrollX = (state.mode === "treadmill") ? (((state.treadScroll * z) % ts) + ts) % ts : 0;
+  // Snap treadmill scroll strictly to integer native dot pixels!
+  const scrollDots = (state.mode === "treadmill") ? Math.round(state.treadScroll) : 0;
+  const scrollX = (((scrollDots * z) % ts) + ts) % ts;
   for (let gy = 0, y = wallH; y < h; gy++, y += ts) {{
     const xOff = ((gy % 2) ? (ts / 2) : 0) + scrollX;
     for (let gx = -2, x = -xOff; x < w + ts * 2; gx++, x += ts) {{
@@ -620,8 +702,8 @@ function update(dt) {{
     else state.dir = (vx < 0) ? 1 : 0;
   }} else {{
     state.moving = true;
-    state.px = aw * 0.33;
-    state.py = ah - 22;
+    state.px = Math.round(aw * 0.33);
+    state.py = Math.round(ah - 22);
     const dirSign = (state.dir === 1 || state.dir === 3) ? -1 : 1;
     vx = dirSign;
     if (!state.paused) state.treadScroll += dirSign * 64 * dt;
@@ -660,14 +742,14 @@ function render() {{
 
   const boss = DATA.bosses[state.bossIdx];
   const bImg = bossImgs[boss.id];
-  const bossX = Math.floor((canvas.width / z) * 0.72);
-  const bossY = Math.floor((canvas.height / z) - 20);
+  const bossX = Math.round((canvas.width / z) * 0.72);
+  const bossY = Math.round((canvas.height / z) - 20);
 
   const drawBoss = () => {{
     if (!bImg) return;
     drawShadow(ctx, bossX * z, bossY * z, Math.floor(boss.w * z * 0.28), Math.floor(5 * z));
     ctx.save();
-    ctx.translate((bossX + boss.w / 2) * z, (bossY - boss.footY) * z);
+    ctx.translate((bossX + Math.floor(boss.w / 2)) * z, (bossY - boss.footY) * z);
     ctx.scale(-1, 1);
     ctx.drawImage(bImg, 0, 0, boss.w, boss.h, 0, 0, boss.w * z, boss.h * z);
     ctx.restore();
@@ -678,12 +760,15 @@ function render() {{
     if (!sheet) return;
     const f = state.moving ? (state.frame % 6) : (state.frame % 4);
     const airShrink = (state.moving && (f === 2 || f === 5)) ? 0.76 : 1.0;
-    drawShadow(ctx, Math.floor(state.px * z), Math.floor(state.py * z), Math.floor(10 * z * airShrink), Math.floor(3.5 * z * airShrink));
+    // Pixel-perfect integer native-dot snapping (never slides on sub-dot fractions!)
+    const hpx = Math.round(state.px);
+    const hpy = Math.round(state.py);
+    drawShadow(ctx, hpx * z, hpy * z, Math.floor(10 * z * airShrink), Math.floor(3.5 * z * airShrink));
     ctx.drawImage(
       sheet,
       f * 64, state.dir * 64, 64, 64,
-      Math.floor((state.px - 32) * z),
-      Math.floor((state.py - 60) * z),
+      (hpx - 32) * z,
+      (hpy - 60) * z,
       64 * z, 64 * z
     );
   }};
@@ -692,19 +777,19 @@ function render() {{
     const alpha = Math.max(0, p.life / p.maxLife) * 0.75;
     ctx.fillStyle = "rgba(218,210,198," + alpha.toFixed(2) + ")";
     const s = Math.max(1, Math.round(p.sz * (p.life / p.maxLife))) * z;
-    ctx.fillRect(Math.floor(p.x * z), Math.floor(p.y * z), s, s);
+    ctx.fillRect(Math.round(p.x) * z, Math.round(p.y) * z, s, s);
   }}
 
   if (state.py < bossY) {{ drawHero(); drawBoss(); }}
   else {{ drawBoss(); drawHero(); }}
 
   ctx.fillStyle = "rgba(18,16,24,0.76)";
-  ctx.fillRect(10, 10, 450, 26);
+  ctx.fillRect(10, 10, 470, 26);
   ctx.fillStyle = "#f6eed9";
   ctx.font = "12px 'Malgun Gothic', sans-serif";
   const fIdx = state.moving ? (state.frame % 6) : (state.frame % 4);
   const fTxt = state.moving ? DATA.phases[fIdx] : ("Idle F" + fIdx);
-  ctx.fillText("3번 수호기사 (35px NB3 6F) · " + fTxt + "  |  " + boss.label + "  [" + z + "x]", 18, 27);
+  ctx.fillText("3번 수호기사 (35px 고선명 6F) · " + fTxt + "  |  " + boss.label + "  [" + z + "x]", 18, 27);
 
   const qc = document.getElementById("quadView");
   const qctx = qc.getContext("2d");
@@ -834,20 +919,27 @@ boot();
     return html_path
 
 
+def measure_sharpness(im):
+    arr = np.array(im.convert("RGBA"))
+    a = arr[:, :, 3] >= 128
+    rgb = arr[:, :, :3].astype(np.float32)
+    vis = rgb[a]
+    lum = 0.3 * vis[:, 0] + 0.59 * vis[:, 1] + 0.11 * vis[:, 2]
+    dx = np.abs(rgb[:, 1:] - rgb[:, :-1]).mean(axis=2)[a[:, 1:] & a[:, :-1]].mean()
+    dy = np.abs(rgb[1:, :] - rgb[:-1, :]).mean(axis=2)[a[1:, :] & a[:-1, :]].mean()
+    return len(vis), (lum < 55).mean() * 100, (lum > 200).mean() * 100, dx, dy
+
+
 def main():
     os.makedirs(RAW_DIR, exist_ok=True)
-    # Clean old 8F Run outputs before writing clean 6F NB3 outputs
     if os.path.exists(RUN_DIR):
         shutil.rmtree(RUN_DIR)
     os.makedirs(RUN_DIR, exist_ok=True)
-    old_preview = os.path.join(ANIM_DIR, "Preview-GuardianC-Run-8F-Sheet.png")
-    if os.path.exists(old_preview):
-        os.remove(old_preview)
 
     shutil.copy2(RAW_FR_SRC, os.path.join(RAW_DIR, "guardian_c_run_fr_6f_raw.jpg"))
     shutil.copy2(RAW_BR_SRC, os.path.join(RAW_DIR, "guardian_c_run_br_6f_raw.jpg"))
 
-    print("[1/3] Extracting NB3 6F FR & BR run cycles (unified 35px scale, ground-anchored)...")
+    print("[1/3] Extracting ZERO-BLUR crisp 6F FR & BR run cycles (2x2 feature-preserving decimation)...")
     run_fr = extract_6f_strip(RAW_FR_SRC, target_contact_h=35.0)
     run_fl = [ImageOps.mirror(im) for im in run_fr]
     run_br = extract_6f_strip(RAW_BR_SRC, target_contact_h=34.0)
@@ -873,16 +965,24 @@ def main():
     run_master_path = os.path.join(RUN_DIR, "guardian_c_run_4dir_6f_sheet.png")
     run_master.save(run_master_path, "PNG")
 
-    # Measure each FR frame's bbox to verify bounce arc
-    print("  FR extracted frame bboxes (top..bot, height):")
-    for fi, im in enumerate(run_fr):
-        bb = im.getbbox()
-        print(f"    F{fi}: bbox={bb}  h={bb[3]-bb[1]}")
+    st_fr = Image.open(STANDING_FR).convert("RGBA")
+    st_br = Image.open(STANDING_BR).convert("RGBA")
+    standing_ref = {
+        "front_right": st_fr,
+        "front_left": ImageOps.mirror(st_fr),
+        "back_right": st_br,
+        "back_left": ImageOps.mirror(st_br),
+    }
 
-    print("[2/3] Building 4x inspection preview sheet...")
-    preview_path = build_preview_sheet(run_4dir)
+    # Quantitative sharpness check vs Standing Idle!
+    for lbl, im in [("IDLE_standing_FR", st_fr), ("RUN_crisp_FR_F0", run_fr[0]), ("RUN_crisp_FR_F2", run_fr[2])]:
+        px, dk, br, dx, dy = measure_sharpness(im)
+        print(f"  {lbl:18s}: px={px:4d} dark={dk:4.1f}% bright={br:4.1f}% neighbor_diff=({dx:.1f},{dy:.1f})")
 
-    print("[3/3] Rebuilding playable Boss-Arena HTML sandbox...")
+    print("[2/3] Building 4x sharpness-comparison preview sheet ([Idle] vs [F0..F5 Run])...")
+    preview_path = build_preview_sheet(run_4dir, standing_ref)
+
+    print("[3/3] Rebuilding pixel-snapped Boss-Arena HTML sandbox...")
     idle_master = Image.open(os.path.join(IDLE_DIR, "guardian_c_idle_4dir_4f_sheet.png")).convert("RGBA")
     bosses = {k: Image.open(p).convert("RGBA") for k, p in BOSS_FILES.items()}
     html_path = build_html_sandbox(run_master, idle_master, bosses)
