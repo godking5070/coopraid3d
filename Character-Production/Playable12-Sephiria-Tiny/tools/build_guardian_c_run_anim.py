@@ -122,56 +122,115 @@ PALETTE_4C = [
     (128, 38, 48,   5),
 ]
 
-# Crisp locked pixel-perfect eye & face palette (zero-flicker across all 6 run frames!)
-EYE_LASH   = (33, 27, 43, 255)    # #211b29 crisp 1px upper lash
-EYE_TOP    = (28, 52, 118, 255)   # #1c3476 deep sapphire pupil
-EYE_BOT    = (68, 136, 236, 255)  # #4488ec vivid luminous sapphire iris
+# Crisp locked pixel-perfect Eye Style #5 ("흰자+볼터치 소프트 치비") palette
+LASH_DARK  = (33, 27, 43, 255)    # #211b29 4-C dark-plum jaw outline
+LASH_SOFT  = (58, 44, 72, 255)    # #3a2c48 soft dark-plum upper lash
+EYE_TOP    = (24, 46, 112, 255)   # #182e70 deep sapphire pupil
+EYE_BOT    = (76, 148, 242, 255)  # #4c94f2 vivid luminous sapphire iris
+SCLERA     = (250, 248, 244, 255) # #faf8f4 clean eye white accent
 SKIN_LIGHT = (248, 222, 198, 255) # #f8dec6 clean warm face skin
 SKIN_SHADE = (224, 184, 158, 255) # #e0b89e soft chin/cheek shade
+BLUSH      = (240, 174, 162, 255) # #f0aea2 gentle warm rose cheek blush
 HAIR_BANG  = (246, 242, 230, 255) # #f6f2e6 crisp silver bang tip
 
 
-def lock_crisp_eyes_fr(frames_fr):
+def apply_eye_style_5(im, ey, is_idle=False, blink=False):
     """
-    Lock a rock-solid, crystal-clear 3/4 forward-right sapphire eye pair onto every FR
-    run frame at its exact vertical head bounce Y so eyes NEVER break, morph, or flicker!
+    Stamp finalized Eye Style #5 (soft dark-plum lash + crisp sclera white +
+    vivid two-tone sapphire iris + warm rose cheek blush) onto a 64x64 FR frame.
     """
-    # Exact vertical eye-top Y per frame (tracks exact NB3 head bounce: Contact/Down/Air x2)
-    eye_ys = [35, 36, 33, 34, 36, 34]
-    out = []
-    for im, ey in zip(frames_fr, eye_ys):
-        arr = np.array(im.convert("RGBA"))
-        # Clean face interior (x=32..38, y=ey..ey+2) -> warm skin, zero stray white/grey specks!
+    arr = np.array(im.convert("RGBA"))
+    if is_idle:
+        for y in range(ey, ey + 2):
+            for x in range(31, 38):
+                arr[y, x] = SKIN_LIGHT
+        for x in range(32, 37):
+            arr[ey + 2, x] = SKIN_LIGHT
+        arr[ey + 2, 32] = SKIN_SHADE
+        arr[ey + 2, 36] = SKIN_SHADE
+        lx, rx = 32, 36
+        max_x = 38
+    else:
         for y in range(ey, ey + 2):
             for x in range(32, 39):
-                # Keep dark right-side jaw outline intact if at x=38, otherwise clean warm skin
                 arr[y, x] = SKIN_LIGHT
-        # Clean chin row (y=ey+2)
         for x in range(33, 38):
             arr[ey + 2, x] = SKIN_LIGHT
         arr[ey + 2, 33] = SKIN_SHADE
         arr[ey + 2, 37] = SKIN_SHADE
+        arr[ey,     39] = LASH_DARK
+        arr[ey + 1, 39] = LASH_DARK
+        arr[ey + 2, 38] = LASH_DARK
+        lx, rx = 33, 37
+        max_x = 39
 
-        # Upper lash / bangs row (y=ey-1): crisp 1px dark lash directly over both eyes, silver bang between
-        arr[ey - 1, 34] = EYE_LASH
-        arr[ey - 1, 35] = HAIR_BANG
-        arr[ey - 1, 36] = HAIR_BANG
-        arr[ey - 1, 37] = EYE_LASH
+    arr[ey - 1, lx + 2] = HAIR_BANG
+    arr[ey - 1, lx + 3] = HAIR_BANG
 
-        # Left Eye (x=34, 1x2 crisp vertical sapphire) & Right Eye (x=37, 1x2 crisp vertical sapphire)
-        # 2px left cheek (32..33) vs 1px right cheek (38) -> unmistakable 3/4 forward-right gaze!
-        arr[ey,     34] = EYE_TOP
-        arr[ey + 1, 34] = EYE_BOT
-        arr[ey,     37] = EYE_TOP
-        arr[ey + 1, 37] = EYE_BOT
+    if blink:
+        # Gentle closed-eye blink matching Style #5 soft plum lash + warm rose blush
+        arr[ey - 1, lx + 1] = HAIR_BANG
+        arr[ey - 1, rx]     = HAIR_BANG
+        arr[ey + 1, lx]     = LASH_SOFT
+        arr[ey + 1, lx + 1] = LASH_SOFT
+        arr[ey + 1, rx]     = LASH_SOFT
+        if rx + 1 < max_x:
+            arr[ey + 1, rx + 1] = LASH_SOFT
+    else:
+        arr[ey - 1, lx + 1] = LASH_SOFT
+        arr[ey - 1, rx]     = LASH_SOFT
+        # Left eye: crisp outer white sclera + vivid sapphire iris
+        arr[ey,     lx]     = SCLERA
+        arr[ey + 1, lx]     = SCLERA
+        arr[ey,     lx + 1] = EYE_TOP
+        arr[ey + 1, lx + 1] = EYE_BOT
+        # Right eye: vivid sapphire iris + subtle outer sclera accent
+        arr[ey,     rx]     = EYE_TOP
+        arr[ey + 1, rx]     = EYE_BOT
+        if rx + 1 < max_x:
+            arr[ey, rx + 1] = SCLERA
 
-        # Ensure crisp 1px dark jaw edge on right side of face (x=39)
-        arr[ey,     39] = EYE_LASH
-        arr[ey + 1, 39] = EYE_LASH
-        arr[ey + 2, 38] = EYE_LASH
+    # Subtle warm rose cheek blush right under both eyes
+    arr[ey + 2, lx] = BLUSH
+    arr[ey + 2, rx] = BLUSH
 
-        out.append(Image.fromarray(arr, "RGBA"))
-    return out
+    return Image.fromarray(arr, "RGBA")
+
+
+def lock_crisp_eyes_fr(frames_fr):
+    """Apply finalized Eye Style #5 across all 6 FR run frames at exact head bounce Y."""
+    eye_ys = [35, 36, 33, 34, 36, 34]
+    return [apply_eye_style_5(im, ey, is_idle=False, blink=False) for im, ey in zip(frames_fr, eye_ys)]
+
+
+def update_idle_with_eye_style_5(standing_fr, standing_br):
+    """Update standing FR/FL and 4-frame Idle strips (including blink F3) with Eye Style #5."""
+    st_fr_5 = apply_eye_style_5(standing_fr, 34, is_idle=True, blink=False)
+    st_fl_5 = ImageOps.mirror(st_fr_5)
+    st_fr_5.save(STANDING_FR, "PNG")
+    st_fl_5.save(os.path.join(PROP_C_DIR, "guardian_c_front_left.png"), "PNG")
+
+    # Update existing 4F Idle strip FR/FL while keeping BR/BL intact
+    idle_master_path = os.path.join(IDLE_DIR, "guardian_c_idle_4dir_4f_sheet.png")
+    idle_master = Image.open(idle_master_path).convert("RGBA")
+
+    # Extract existing FR 4 frames (F0 neutral, F1 exhale +1px, F2 neutral, F3 blink)
+    idle_fr_frames = []
+    idle_eye_ys = [34, 35, 34, 34]
+    for fi in range(4):
+        f_im = idle_master.crop((fi * CANVAS, 0, (fi + 1) * CANVAS, CANVAS))
+        idle_fr_frames.append(apply_eye_style_5(f_im, idle_eye_ys[fi], is_idle=True, blink=(fi == 3)))
+    idle_fl_frames = [ImageOps.mirror(im) for im in idle_fr_frames]
+
+    strip_fr = make_strip(idle_fr_frames)
+    strip_fl = make_strip(idle_fl_frames)
+    strip_fr.save(os.path.join(IDLE_DIR, "guardian_c_idle_front_right_4f.png"), "PNG")
+    strip_fl.save(os.path.join(IDLE_DIR, "guardian_c_idle_front_left_4f.png"), "PNG")
+
+    idle_master.paste(strip_fr, (0, 0))
+    idle_master.paste(strip_fl, (0, CANVAS))
+    idle_master.save(idle_master_path, "PNG")
+    return st_fr_5, st_fl_5, idle_master
 PAL_RGB = np.array([[c[0], c[1], c[2]] for c in PALETTE_4C], dtype=np.float32)
 PAL_PRI = np.array([c[3] for c in PALETTE_4C], dtype=np.int32)
 PAL_U8 = PAL_RGB.astype(np.uint8)
@@ -1016,11 +1075,12 @@ def main():
     run_master_path = os.path.join(RUN_DIR, "guardian_c_run_4dir_6f_sheet.png")
     run_master.save(run_master_path, "PNG")
 
-    st_fr = Image.open(STANDING_FR).convert("RGBA")
+    st_fr_raw = Image.open(STANDING_FR).convert("RGBA")
     st_br = Image.open(STANDING_BR).convert("RGBA")
+    st_fr, st_fl, idle_master = update_idle_with_eye_style_5(st_fr_raw, st_br)
     standing_ref = {
         "front_right": st_fr,
-        "front_left": ImageOps.mirror(st_fr),
+        "front_left": st_fl,
         "back_right": st_br,
         "back_left": ImageOps.mirror(st_br),
     }
@@ -1034,7 +1094,6 @@ def main():
     preview_path = build_preview_sheet(run_4dir, standing_ref)
 
     print("[3/3] Rebuilding pixel-snapped Boss-Arena HTML sandbox...")
-    idle_master = Image.open(os.path.join(IDLE_DIR, "guardian_c_idle_4dir_4f_sheet.png")).convert("RGBA")
     bosses = {k: Image.open(p).convert("RGBA") for k, p in BOSS_FILES.items()}
     html_path = build_html_sandbox(run_master, idle_master, bosses)
     kb = os.path.getsize(html_path) / 1024.0
