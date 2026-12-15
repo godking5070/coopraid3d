@@ -350,36 +350,39 @@ def stamp_5_face_stage(arr, cx=34, ey=34, stage="open"):
     out[ey + 2, xR] = SKIN_SHADE
     out[ey,     xR + 1] = LASH_DARK
     out[ey + 1, xR + 1] = LASH_DARK
-    for x in range(xL + 1, xR):
+    for x in range(xL, xR):
         out[ey - 1, x] = HAIR_BANG
 
+    # Left eye shifted +1px right (lx = xL+1 = 32..33, rx = xR-1 = 36..37 -> 2px nose bridge matching Run FR!)
+    lx = xL + 1
+    rx = xR - 1
     if stage == "closed":
-        out[ey + 1, xL]     = LASH_SOFT
-        out[ey + 1, xL + 1] = LASH_SOFT
-        out[ey + 1, xR - 1] = LASH_SOFT
-        out[ey + 1, xR]     = LASH_SOFT
+        out[ey + 1, lx]     = LASH_SOFT
+        out[ey + 1, lx + 1] = LASH_SOFT
+        out[ey + 1, rx]     = LASH_SOFT
+        out[ey + 1, rx + 1] = LASH_SOFT
     elif stage == "half":
-        # Smooth half-closed eyelid (top row lash, bottom row bright sapphire peep!)
-        out[ey,     xL]     = LASH_SOFT
-        out[ey,     xL + 1] = LASH_SOFT
-        out[ey,     xR - 1] = LASH_SOFT
-        out[ey,     xR]     = LASH_SOFT
-        out[ey + 1, xL]     = SCLERA
-        out[ey + 1, xL + 1] = EYE_BOT
-        out[ey + 1, xR - 1] = EYE_BOT
+        out[ey,     lx]     = LASH_SOFT
+        out[ey,     lx + 1] = LASH_SOFT
+        out[ey,     rx]     = LASH_SOFT
+        out[ey,     rx + 1] = LASH_SOFT
+        out[ey + 1, lx]     = SCLERA
+        out[ey + 1, lx + 1] = EYE_BOT
+        out[ey + 1, rx]     = EYE_BOT
     else:
-        out[ey - 1, xL + 1] = LASH_SOFT
-        out[ey - 1, xR - 1] = LASH_SOFT
-        out[ey,     xL]     = SCLERA
-        out[ey + 1, xL]     = SCLERA
-        out[ey,     xL + 1] = EYE_TOP
-        out[ey + 1, xL + 1] = EYE_BOT
-        out[ey,     xR - 1] = EYE_TOP
-        out[ey + 1, xR - 1] = EYE_BOT
-        out[ey,     xR]     = SCLERA
+        out[ey - 1, lx]     = LASH_DARK
+        out[ey - 1, lx + 1] = LASH_SOFT
+        out[ey - 1, rx]     = LASH_SOFT
+        out[ey,     lx]     = SCLERA
+        out[ey + 1, lx]     = SCLERA
+        out[ey,     lx + 1] = EYE_TOP
+        out[ey + 1, lx + 1] = EYE_BOT
+        out[ey,     rx]     = EYE_TOP
+        out[ey + 1, rx]     = EYE_BOT
+        out[ey,     rx + 1] = SCLERA
 
-    out[ey + 2, xL]     = BLUSH
-    out[ey + 2, xR - 1] = BLUSH
+    out[ey + 2, lx] = BLUSH
+    out[ey + 2, rx] = BLUSH
     return out
 
 
