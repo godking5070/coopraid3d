@@ -86,8 +86,109 @@ SKIN_LIGHT = (248, 222, 198, 255)
 SKIN_SHADE = (224, 184, 158, 255)
 BLUSH      = (240, 174, 162, 255)
 HAIR_BANG  = (246, 242, 230, 255)
+STEEL_HI   = (248, 250, 255, 255)
+STEEL_MID  = (204, 212, 226, 255)
+STEEL_SHD  = (138, 148, 168, 255)
+GOLD_HI    = (246, 214, 118, 255)
+GOLD_MID   = (216, 168, 66, 255)
+GOLD_SHD   = (168, 122, 48, 255)
 GLEAM_WHT  = (255, 255, 248, 255)
 GLEAM_GLD  = (255, 232, 138, 255)
+
+
+def draw_run_matched_sword_fr(canvas, gx, gy, tilt_dy=0, gleam_step=None):
+    """
+    Draw a pixel-exact white-gold holy sword matching Run FR F0's EXACT blade thickness
+    (#WWs# = 3px interior core + 1px #211b29 outline = 5px horizontal span, 45-deg down-left!).
+    gx, gy = golden crossguard center (default ~23, 48).
+    tilt_dy = subtle -1/0/+1 blade-tip breath shift without ever changing blade thickness!
+    """
+    h, w, _ = canvas.shape
+    def put(x, y, col):
+        if 0 <= x < w and 0 <= y < h:
+            canvas[y, x] = col
+
+    # 6-row diagonal blade extending down-left from crossguard (gx-1, gy+1) to tip (gx-6, gy+6)
+    # Every body row is strictly [#][W][W][s][#] -> 100% identical to Run FR F0!
+    for i in range(6):
+        bx = gx - 1 - i
+        by = gy + 1 + i + (tilt_dy if i >= 3 else 0)
+        is_gleam = (gleam_step is not None and i in (gleam_step, gleam_step + 1))
+        c_hi = GLEAM_WHT if is_gleam else STEEL_HI
+        c_md = GLEAM_WHT if is_gleam else STEEL_MID
+        c_sh = STEEL_MID if is_gleam else STEEL_SHD
+
+        if i < 5:
+            put(bx - 1, by, LASH_DARK)
+            put(bx,     by, c_hi)
+            put(bx + 1, by, c_md)
+            put(bx + 2, by, c_sh)
+            put(bx + 3, by, LASH_DARK)
+        else:
+            # Clean tapered blade tip matching Run FR F0 (#Ws# + ##)
+            put(bx - 1, by, LASH_DARK)
+            put(bx,     by, c_hi)
+            put(bx + 1, by, c_sh)
+            put(bx + 2, by, LASH_DARK)
+            put(bx,     by + 1, LASH_DARK)
+            put(bx + 1, by + 1, LASH_DARK)
+
+    # Golden crossguard & hilt at (gx, gy)
+    put(gx - 2, gy,     LASH_DARK)
+    put(gx - 1, gy,     GOLD_HI)
+    put(gx,     gy,     GOLD_MID)
+    put(gx + 1, gy,     GOLD_SHD)
+    put(gx + 2, gy,     LASH_DARK)
+    put(gx - 1, gy - 1, LASH_DARK)
+    put(gx,     gy - 1, GOLD_HI)
+    put(gx + 1, gy - 1, LASH_DARK)
+    put(gx + 1, gy + 1, GOLD_SHD)
+    put(gx + 2, gy + 1, LASH_DARK)
+
+
+def draw_run_matched_sword_br(canvas, gx, gy, tilt_dy=0, gleam_step=None):
+    """
+    Draw a pixel-exact white-gold holy sword matching Run BR F0's EXACT blade thickness
+    (#sWW# = 3px interior core + 1px #211b29 outline = 5px horizontal span, 45-deg down-right!).
+    gx, gy = golden crossguard center (default ~41, 51).
+    """
+    h, w, _ = canvas.shape
+    def put(x, y, col):
+        if 0 <= x < w and 0 <= y < h:
+            canvas[y, x] = col
+
+    for i in range(6):
+        bx = gx + 1 + i
+        by = gy + 1 + i + (tilt_dy if i >= 3 else 0)
+        is_gleam = (gleam_step is not None and i in (gleam_step, gleam_step + 1))
+        c_hi = GLEAM_WHT if is_gleam else STEEL_HI
+        c_md = GLEAM_WHT if is_gleam else STEEL_MID
+        c_sh = STEEL_MID if is_gleam else STEEL_SHD
+
+        if i < 5:
+            put(bx - 2, by, LASH_DARK)
+            put(bx - 1, by, c_sh)
+            put(bx,     by, c_md)
+            put(bx + 1, by, c_hi)
+            put(bx + 2, by, LASH_DARK)
+        else:
+            put(bx - 1, by, LASH_DARK)
+            put(bx,     by, c_sh)
+            put(bx + 1, by, c_hi)
+            put(bx + 2, by, LASH_DARK)
+            put(bx,     by + 1, LASH_DARK)
+            put(bx + 1, by + 1, LASH_DARK)
+
+    # Golden crossguard at (gx, gy)
+    put(gx - 1, gy,     LASH_DARK)
+    put(gx,     gy,     GOLD_MID)
+    put(gx + 1, gy,     GOLD_HI)
+    put(gx + 2, gy,     LASH_DARK)
+    put(gx,     gy - 1, LASH_DARK)
+    put(gx + 1, gy - 1, GOLD_HI)
+    put(gx + 2, gy - 1, LASH_DARK)
+    put(gx - 1, gy + 1, LASH_DARK)
+    put(gx,     gy + 1, GOLD_SHD)
 
 
 def get_font(size=14, bold=False):
@@ -376,16 +477,16 @@ def add_fr_glints(arr, fi, enable_glint=True):
 def build_fr_idle_8f(base_arr):
     layers = segment_fr(base_arr)
 
-    # 8-Frame Overlapping Breathing Timeline (Chest leads Head by 1F; Shield lags by 1F; Sword pivots!)
+    # 8-Frame Overlapping Breathing Timeline (Chest leads Head by 1F; Shield lags by 1F; Uniform Run-matched sword!)
     specs = [
-        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_deg=0.0,  hem_dx=0),   # F0 Rest
-        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_deg=2.0,  hem_dx=0),   # F1 Inhale start
-        dict(chest_y=-1, head_y=0,  sh_dx=0, sh_dy=0,  sw_deg=3.5,  hem_dx=-1),  # F2 Chest rises first!
-        dict(chest_y=-1, head_y=-1, sh_dx=0, sh_dy=-1, sw_deg=2.5,  hem_dx=-1),  # F3 Head & Shield catch up!
-        dict(chest_y=-1, head_y=-1, sh_dx=1, sh_dy=-1, sw_deg=0.5,  hem_dx=-1),  # F4 Crest + Shield heft!
-        dict(chest_y=0,  head_y=-1, sh_dx=0, sh_dy=-1, sw_deg=-2.0, hem_dx=0),   # F5 Chest exhales first!
-        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_deg=-3.0, hem_dx=0),   # F6 Head & Shield settle!
-        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_deg=-1.0, hem_dx=0),   # F7 Calm ease into F0
+        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_dy=0, sw_tilt=0,  gleam=None, hem_dx=0),  # F0 Rest
+        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_dy=0, sw_tilt=0,  gleam=None, hem_dx=0),  # F1 Inhale start
+        dict(chest_y=-1, head_y=0,  sh_dx=0, sh_dy=0,  sw_dy=0, sw_tilt=0,  gleam=0,    hem_dx=-1), # F2 Chest rises + blade gleam top
+        dict(chest_y=-1, head_y=-1, sh_dx=0, sh_dy=-1, sw_dy=-1,sw_tilt=0,  gleam=2,    hem_dx=-1), # F3 Head & Shield catch up + gleam mid
+        dict(chest_y=-1, head_y=-1, sh_dx=1, sh_dy=-1, sw_dy=-1,sw_tilt=0,  gleam=4,    hem_dx=-1), # F4 Crest + Shield heft + gleam tip
+        dict(chest_y=0,  head_y=-1, sh_dx=0, sh_dy=-1, sw_dy=0, sw_tilt=0,  gleam=None, hem_dx=0),  # F5 Chest exhales first!
+        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_dy=0, sw_tilt=1,  gleam=None, hem_dx=0),  # F6 Gentle wrist relax
+        dict(chest_y=0,  head_y=0,  sh_dx=0, sh_dy=0,  sw_dy=0, sw_tilt=0,  gleam=None, hem_dx=0),  # F7 Calm ease into F0
     ]
 
     frames = []
@@ -398,9 +499,8 @@ def build_fr_idle_8f(base_arr):
         hl = shift_arr(multirow_hair_wave(layers["hair_left"], fi, 8, root_y=30, amp_max=1.6, dir_sign=-1), 0, hy)
         over(canvas, hl)
 
-        # 2. Gentle wrist-pivoted holy sword
-        sw = shift_arr(pivot_sword(layers["sword"], 23, 48, sp["sw_deg"]), 0, cy)
-        over(canvas, sw)
+        # 2. Pixel-uniform Holy Sword (exact Run FR #WWs# blade thickness across all 8 frames!)
+        draw_run_matched_sword_fr(canvas, 23, 48 + sp["sw_dy"], tilt_dy=sp["sw_tilt"], gleam_step=sp["gleam"])
 
         # 3. Planted legs & boots (100% locked!) + subtle coat hem breeze
         over(canvas, layers["legs"])
@@ -427,7 +527,15 @@ def build_fr_idle_8f(base_arr):
         # 8. Winged Kite Shield (1F delayed weight heft!)
         over(canvas, shift_arr(layers["shield"], sp["sh_dx"], sp["sh_dy"]))
 
-        canvas = add_fr_glints(canvas, fi, enable_glint=True)
+        # Golden wing-crest torchlight shimmer on shield (F4..F5)
+        if fi in (4, 5):
+            sy_range = range(43, 46) if fi == 4 else range(45, 48)
+            for y in sy_range:
+                for x in range(40, 45):
+                    r, g, b, a = canvas[y, x]
+                    if a >= 128 and r > 170 and g > 130 and (int(r) - int(b)) > 65:
+                        canvas[y, x] = GLEAM_GLD
+
         seal_outline(canvas)
         prune_small(canvas, min_px=12)
         frames.append(Image.fromarray(canvas, "RGBA"))
@@ -458,8 +566,8 @@ def segment_br(base_arr):
             # Left-hand shield peeking on viewer-left
             if x <= 23 and 39 <= y <= 54:
                 shield[y, x] = base_arr[y, x]
-            # Right-hand sword extending viewer-right
-            elif x >= 38 and y >= 48:
+            # Right-hand sword extending viewer-right (cleaned cleanly so we redraw uniform Run-matched blade!)
+            elif x >= 39 and y >= 50:
                 sword[y, x] = base_arr[y, x]
             # Planted boots (y >= 55)
             elif y >= 55:
@@ -480,14 +588,14 @@ def segment_br(base_arr):
 def build_br_idle_8f(br_base_arr):
     layers = segment_br(br_base_arr)
     specs = [
-        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_deg=0.0),
-        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_deg=-2.0),
-        dict(chest_y=-1, head_y=0,  sh_dy=0,  sw_deg=-3.5),
-        dict(chest_y=-1, head_y=-1, sh_dy=-1, sw_deg=-2.5),
-        dict(chest_y=-1, head_y=-1, sh_dy=-1, sw_deg=-0.5),
-        dict(chest_y=0,  head_y=-1, sh_dy=-1, sw_deg=2.0),
-        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_deg=3.0),
-        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_deg=1.0),
+        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_dy=0,  sw_tilt=0, gleam=None),
+        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_dy=0,  sw_tilt=0, gleam=None),
+        dict(chest_y=-1, head_y=0,  sh_dy=0,  sw_dy=0,  sw_tilt=0, gleam=0),
+        dict(chest_y=-1, head_y=-1, sh_dy=-1, sw_dy=-1, sw_tilt=0, gleam=2),
+        dict(chest_y=-1, head_y=-1, sh_dy=-1, sw_dy=-1, sw_tilt=0, gleam=4),
+        dict(chest_y=0,  head_y=-1, sh_dy=-1, sw_dy=0,  sw_tilt=0, gleam=None),
+        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_dy=0,  sw_tilt=1, gleam=None),
+        dict(chest_y=0,  head_y=0,  sh_dy=0,  sw_dy=0,  sw_tilt=0, gleam=None),
     ]
 
     frames = []
@@ -506,8 +614,8 @@ def build_br_idle_8f(br_base_arr):
             over(canvas, waist)
         # 4. Back armor & skirt
         over(canvas, shift_arr(layers["torso"], 0, cy))
-        # 5. Gentle wrist-pivoted holy sword
-        over(canvas, shift_arr(pivot_sword(layers["sword"], 38, 49, sp["sw_deg"]), 0, cy))
+        # 5. Pixel-uniform Holy Sword (exact Run BR #sWW# blade thickness across all 8 frames!)
+        draw_run_matched_sword_br(canvas, 40, 51 + sp["sw_dy"], tilt_dy=sp["sw_tilt"], gleam_step=sp["gleam"])
         # 6. Head + navy bow
         over(canvas, shift_arr(layers["head_top"], 0, hy))
         # 7. Cascading wavy silver back hair with smooth gentle breeze sway!
