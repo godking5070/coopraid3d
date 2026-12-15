@@ -40,7 +40,7 @@ IDLE_DIR = os.path.join(ANIM_DIR, "Idle")
 
 BRAIN_DIR = r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6"
 RAW_FR_SRC = os.path.join(BRAIN_DIR, "guardian_c_run_front_right_6f_v3_1797310700785.jpg")
-RAW_BR_SRC = os.path.join(BRAIN_DIR, "guardian_c_run_back_right_6f_v3_1797310818527.jpg")
+RAW_BR_SRC = os.path.join(BRAIN_DIR, "guardian_c_run_br_6f_fixed_1797314200280.jpg")
 
 BOSS_FILES = {
     "s1_normal": os.path.join(BOSS_ROOT, r"Stage1-Guardian-Sephiria\01_normal\Native-96px\01_normal_front_right.png"),
