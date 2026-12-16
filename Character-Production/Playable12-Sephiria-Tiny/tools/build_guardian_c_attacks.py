@@ -896,6 +896,45 @@ def fix_dawn_br_f3_sword(arr):
     return prune_small(out, min_px=12)
 
 
+def thicken_recover_left_leg(arr):
+    """
+    Thicken the viewer-left leg (y=73..76) on Recover frames (F5/F7) of all FR attack skills
+    so they match the sturdy 2px greave + 3px gold-trimmed boot of finalized Idle FR 1:1!
+    """
+    out = arr.copy()
+    # Locate the 1px left-boot sole anchor on y=76 (leftmost opaque pixel on y=76, around x=44..45)
+    xs76 = np.where(out[76, :49, 3] >= 128)[0]
+    if len(xs76) == 0:
+        return out
+    lx = int(xs76.min())
+
+    OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
+    GOLD = np.array([168, 122, 48, 255], dtype=np.uint8)
+    BRZ  = np.array([118, 82, 40, 255], dtype=np.uint8)
+    GRY  = np.array([152, 144, 152, 255], dtype=np.uint8)
+    IVR  = np.array([198, 190, 180, 255], dtype=np.uint8)
+    WHT  = np.array([250, 246, 236, 255], dtype=np.uint8)
+
+    for y in range(73, 77):
+        for x in range(lx - 2, lx + 3):
+            if 0 <= x < CANVAS:
+                out[y, x] = 0
+
+    leg_px = [
+        # y=73: 2px sturdy greave (lx, lx+1)
+        (lx - 1, 73, OUT), (lx,     73, IVR),  (lx + 1, 73, BRZ),  (lx + 2, 73, OUT),
+        # y=74: gold boot cuff (lx-1..lx+1)
+        (lx - 2, 74, OUT), (lx - 1, 74, GOLD), (lx,     74, GOLD), (lx + 1, 74, BRZ), (lx + 2, 74, OUT),
+        # y=75: 3px solid ivory boot (lx-1..lx+1)
+        (lx - 2, 75, OUT), (lx - 1, 75, GRY),  (lx,     75, WHT),  (lx + 1, 75, IVR), (lx + 2, 75, OUT),
+        # y=76: 3px flat grounded sole (lx-1..lx+1)
+        (lx - 1, 76, OUT), (lx,     76, OUT),  (lx + 1, 76, OUT),
+    ]
+    for x, y, c in leg_px:
+        put_px(out, x, y, c)
+    return out
+
+
 def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False, slug=""):
     rgb = np.array(Image.open(raw_path).convert("RGB"))
     comps = extract_ordered_components(rgb, rows, cols)
@@ -967,6 +1006,8 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
             canvas = lock_5_eyes_on_fr(canvas)
             if slug == "04_shield_bash" and fi == 4:
                 canvas = fix_bash_f4_downward_sword(canvas)
+            if fi == recover_idx:
+                canvas = thicken_recover_left_leg(canvas)
         else:
             if slug == "03_dawn_blade" and fi == 3:
                 canvas = fix_dawn_br_f3_sword(canvas)
