@@ -49,6 +49,10 @@ BOSS_FILES = {
 }
 
 VFX_FILES = {
+    "vfx_holy_cross_x": {
+        "path": os.path.join(ATTACKS_DIR, "VFX", "vfx_holy_cross_x", "vfx_holy_cross_x_Sheet.png"),
+        "frames": 18, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 54,
+    },
     "vfx_01_dawn_cross_burst": {
         "path": os.path.join(VFX_ROOT, "vfx_01_dawn_cross_burst", "vfx_01_dawn_cross_burst_Sheet.png"),
         "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 70,
@@ -357,7 +361,7 @@ function triggerSkill(idx, isComboChain = false) {{
   syncPauseUI();
 }}
 
-function spawnBossHitVfx(sk) {{
+function spawnBossHitVfx(sk, previewPeak = false) {{
   const arena = document.getElementById("arena");
   const z = getPhysZoom(state.zoom);
   const boss = DATA.bosses[state.bossIdx];
@@ -372,7 +376,8 @@ function spawnBossHitVfx(sk) {{
   state.bossFlashT = 0.10;
   state.bossShakeT = 0.14;
   if (sk.vfxId && DATA.vfx[sk.vfxId]) {{
-    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: 0, acc: 0 }});
+    if (previewPeak) activeVfx.length = 0;
+    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? 3 : 0, acc: 0 }});
   }}
 }}
 
@@ -474,9 +479,15 @@ function update(dt) {{
     // Advance active attack animation
     if (state.attacking) {{
       const sk = DATA.attacks[state.atkIdx];
+      // First-hit light flash on 1-2 Holy Cross F1 Rise Slash before main X-Cross impact on F3
+      if (sk.slug === "02_holy_cross" && state.atkFrame === 1 && state.hitTriggeredFrame !== 1) {{
+        state.hitTriggeredFrame = 1;
+        state.bossFlashT = 0.08;
+        state.bossShakeT = 0.08;
+      }}
       if (state.atkFrame === sk.hitFrame && state.hitTriggeredFrame !== sk.hitFrame) {{
         state.hitTriggeredFrame = sk.hitFrame;
-        spawnBossHitVfx(sk);
+        spawnBossHitVfx(sk, false);
       }}
       atkAcc += dt * state.atkFps;
       if (atkAcc >= 1) {{
@@ -753,7 +764,8 @@ function selectInspectFrame(slot) {{
     state.atkIdx = DATA.attacks.indexOf(qAtk);
     state.atkFrame = s;
     state.attacking = true;
-    if (s === qAtk.hitFrame) spawnBossHitVfx(qAtk);
+    if (s === qAtk.hitFrame) spawnBossHitVfx(qAtk, true);
+    else activeVfx.length = 0;
   }} else if (state.quadMode === "idle") {{
     const maxS = (state.dir < 2) ? 10 : 8;
     const s = ((slot % maxS) + maxS) % maxS;

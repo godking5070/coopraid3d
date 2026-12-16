@@ -113,7 +113,7 @@ SKILLS = [
         en="Holy Cross Slash",
         fps=12.0,
         hit_frame=3,
-        vfx_id=None,
+        vfx_id="vfx_holy_cross_x",
         raw_fr="paladin_holy_cross_slash_1x6_v3_1797384419904.jpg",
         raw_br="paladin_holy_cross_slash_1x6_1797384475210.jpg",
         rows=1, cols=6,
@@ -637,26 +637,20 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                     put_px(over, sx, sy, c)
 
     elif slug == "02_holy_cross":
+        # Clean sword-swing arcs only on character; the bold X-cross hit VFX spawns on target hitbox (`vfx_holy_cross_x`)!
         if fi == 1:
-            # Hit 1: Steep upward-rising cathedral-cyan slash (/) sweeping low-left -> high-right!
+            # Hit 1: Clean upward-rising cathedral-cyan swing arc hugging the blade
             draw_sg_arc(over, 50, 57 + dy_b, 22, 19, 108, -52, thick=3.8, primary="cyan", add_rim=True)
-            draw_sg_line(over, 56, 68 + dy_b, 76, 44 + dy_b, half_w=1.8, primary="cyan", add_rim=True)
-            draw_star_glint(over, 74, 45 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            draw_star_glint(over, 70, 43 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
         elif fi == 2:
-            draw_star_glint(over, 56, 36 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            put_px(over, 68, 46 + dy_b, SG_CYAN)
-            put_px(over, 72, 41 + dy_b, SG_ROSE)
+            draw_star_glint(over, 55, 36 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
         elif fi == 3:
-            # Hit 2: Bold downward dawn-gold cross slash (\) intersecting crisp cyan (/) -> unmistakable X-CROSS!
-            draw_sg_line(over, 56, 68 + dy_b, 76, 44 + dy_b, half_w=1.4, primary="cyan", add_rim=False)
+            # Hit 2: Clean downward dawn-gold swing arc (no overlapping X on hero body!)
             draw_sg_arc(over, 52, 56 + dy_b, 24, 19, -116, 38, thick=4.2, primary="gold", add_rim=True)
-            draw_sg_line(over, 56, 44 + dy_b, 77, 68 + dy_b, half_w=2.0, primary="gold", add_rim=True)
-            draw_star_glint(over, 67, 56 + dy_b, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            draw_star_glint(over, 74, 66 + dy_b, radius=1, col_core=SG_CORE, col_arm=SG_ROSE, col_tip=SG_GOLD)
+            draw_star_glint(over, 74, 66 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
         elif fi == 4:
-            draw_sg_line(over, 58, 66 + dy_b, 75, 46 + dy_b, half_w=0.9, primary="cyan", add_rim=False)
-            draw_sg_line(over, 58, 46 + dy_b, 76, 66 + dy_b, half_w=1.1, primary="gold", add_rim=False)
-            for sx, sy, c in [(73, 50, SG_CYAN), (76, 63, SG_GOLD), (65, 68, SG_ROSE), (69, 45, SG_CORE)]:
+            draw_sg_arc(over, 53, 57 + dy_b, 25, 19, -55, 38, thick=1.8, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(74, 52, SG_CYAN), (76, 65, SG_GOLD), (67, 69, SG_ROSE)]:
                 put_px(over, sx, sy + dy_b, c)
 
     elif slug == "03_dawn_blade":
@@ -843,6 +837,107 @@ def build_preview_sheet(all_results):
     return out_path
 
 
+def build_vfx_holy_cross_x():
+    """
+    Build dedicated target-hitbox-closest 2단계 클린 스테인드글라스 X-Cross Hit VFX
+    (`vfx_holy_cross_x`, 18F x 96x96, 24 FPS, pivot [48, 54], zero blur, 1px lead rim!).
+    Spawns directly on the enemy target when 1-2 신성 교차베기 hits!
+    """
+    n_frames = 18
+    cx, cy = 48, 54
+    frames = []
+    # Fixed deterministic stained-glass shard directions
+    shard_dirs = [
+        (-1.0, -0.9, SG_CYAN), (1.0, -0.9, SG_GOLD),
+        (-1.1,  0.8, SG_GOLD), (1.1,  0.8, SG_CYAN),
+        (0.0,  -1.2, SG_ROSE), (0.0,  1.2, SG_ROSE),
+        (-1.4, -0.1, SG_CORE), (1.4,  0.1, SG_CORE),
+    ]
+
+    for fi in range(n_frames):
+        arr = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
+        if fi == 0:
+            # Fast rising diagonal cyan (/) flash entry
+            draw_sg_line(arr, cx - 15, cy + 15, cx + 15, cy - 15, half_w=2.4, primary="cyan", add_rim=True)
+            draw_star_glint(arr, cx, cy, radius=3, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+        elif fi == 1:
+            # First slash stretches full & second slash begins forming at center
+            draw_sg_line(arr, cx - 20, cy + 20, cx + 20, cy - 20, half_w=2.8, primary="cyan", add_rim=True)
+            draw_sg_line(arr, cx - 10, cy - 10, cx + 10, cy + 10, half_w=2.6, primary="gold", add_rim=True)
+            draw_star_glint(arr, cx, cy, radius=5, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi in (2, 3, 4):
+            # PEAK BOLD STAINED-GLASS X-CROSS + expanding cathedral diamond ring!
+            span = 22 + (fi - 2) * 2
+            w_c = 3.2 - (fi - 2) * 0.25
+            w_g = 3.6 - (fi - 2) * 0.25
+            # Thin outer stained-glass impact ring
+            ring_r = 12 + (fi - 2) * 4
+            draw_sg_arc(arr, cx, cy, ring_r, ring_r, -180, 180, thick=1.4, primary="cyan" if fi == 2 else "gold", add_rim=(fi == 2), fade=(fi > 2))
+            # Diagonal 1 (/) cathedral cyan + Diagonal 2 (\) holy dawn gold
+            draw_sg_line(arr, cx - span, cy + span, cx + span, cy - span, half_w=w_c, primary="cyan", add_rim=True)
+            draw_sg_line(arr, cx - span, cy - span, cx + span, cy + span, half_w=w_g, primary="gold", add_rim=True)
+            # Central stained-glass diamond flare
+            draw_star_glint(arr, cx, cy, radius=7 - (fi - 2), col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for dx, dy, c in shard_dirs[:6]:
+                dist = 8 + (fi - 1) * 4
+                put_px(arr, int(round(cx + dx * dist)), int(round(cy + dy * dist)), c)
+        elif fi in (5, 6, 7, 8):
+            # Crisp crystallized X holds & narrows cleanly while shards scatter
+            k = fi - 5
+            span = 25 + k
+            hw = max(1.1, 2.5 - k * 0.4)
+            ring_r = 21 + k * 2
+            if k <= 1:
+                draw_sg_arc(arr, cx, cy, ring_r, ring_r, -180, 180, thick=1.0, primary="gold", add_rim=False, fade=True)
+            draw_sg_line(arr, cx - span, cy + span, cx + span, cy - span, half_w=hw, primary="cyan", add_rim=(k <= 1))
+            draw_sg_line(arr, cx - span, cy - span, cx + span, cy + span, half_w=hw + 0.2, primary="gold", add_rim=(k <= 1))
+            draw_star_glint(arr, cx, cy, radius=max(2, 5 - k), col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_ROSE)
+            for dx, dy, c in shard_dirs:
+                dist = 14 + k * 3.5
+                sx, sy = int(round(cx + dx * dist)), int(round(cy + dy * dist))
+                put_px(arr, sx, sy, c)
+                if k <= 1:
+                    put_px(arr, sx + 1, sy, SG_RIM)
+        elif fi in (9, 10, 11, 12):
+            # Fractured outer X tips + drifting stained-glass shards
+            k = fi - 9
+            inner = 6 + k * 3
+            outer = 24 + k * 2
+            hw = max(0.6, 1.4 - k * 0.25)
+            # 4 outer X-arm tips dissipating outward
+            for sx0, sy0, sx1, sy1, prim in [
+                (cx - outer, cy + outer, cx - inner, cy + inner, "cyan"),
+                (cx + inner, cy - inner, cx + outer, cy - outer, "cyan"),
+                (cx - outer, cy - outer, cx - inner, cy - inner, "gold"),
+                (cx + inner, cy + inner, cx + outer, cy + outer, "gold"),
+            ]:
+                draw_sg_line(arr, sx0, sy0, sx1, sy1, half_w=hw, primary=prim, add_rim=False)
+            if k == 0:
+                draw_star_glint(arr, cx, cy, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
+            for dx, dy, c in shard_dirs:
+                dist = 24 + k * 3
+                put_px(arr, int(round(cx + dx * dist)), int(round(cy + dy * dist)), c)
+        else:
+            # Final delicate stained-glass motes fading out (F13..F17)
+            k = fi - 13
+            for idx, (dx, dy, c) in enumerate(shard_dirs):
+                if (idx + k) % 2 == 0 and k < 4:
+                    dist = 28 + k * 2.5
+                    put_px(arr, int(round(cx + dx * dist)), int(round(cy + dy * dist)), c)
+
+        frames.append(Image.fromarray(arr, "RGBA"))
+
+    vdir = os.path.join(ATTACKS_DIR, "VFX", "vfx_holy_cross_x")
+    fdir = os.path.join(vdir, "Frames-96px")
+    os.makedirs(fdir, exist_ok=True)
+    sheet = make_strip(frames)
+    sheet_path = os.path.join(vdir, "vfx_holy_cross_x_Sheet.png")
+    sheet.save(sheet_path, "PNG")
+    for fi, im in enumerate(frames):
+        im.save(os.path.join(fdir, f"vfx_holy_cross_x_f{fi:02d}.png"), "PNG")
+    return sheet_path, frames
+
+
 def main():
     os.makedirs(RAW_DIR, exist_ok=True)
     if os.path.exists(ATTACKS_DIR):
@@ -919,6 +1014,7 @@ def main():
             sheetBody4Dir=f"{slug}/{slug}_body_4dir_sheet.png",
         ))
 
+    vfx_x_path, _ = build_vfx_holy_cross_x()
     manifest_path = os.path.join(ATTACKS_DIR, "attacks_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(dict(character="03_compact_chunky_34px", heroHeightPx=35, directions=DIRS, skills=manifest_skills), f, ensure_ascii=False, indent=2)
@@ -926,6 +1022,7 @@ def main():
     preview_path = build_preview_sheet(all_results)
     print("\n=== ATTACKS BUILD COMPLETE ===")
     print("  Manifest:", manifest_path)
+    print("  VFX X:   ", vfx_x_path)
     print("  Preview: ", preview_path)
 
 
