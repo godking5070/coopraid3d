@@ -619,13 +619,13 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
     if slug == "01_flash_slash":
         if not is_back:
             if fi == 2:
-                # Wide diagonal downward-forward dawn-gold + cyan crescent slash (FR)!
-                draw_sg_arc(over, 50, 56, 23, 19, -118, 28, thick=4.2, primary="gold", add_rim=True)
-                draw_star_glint(over, 71, 61, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-                draw_star_glint(over, 58, 39, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
+                # FR Strike! Sword extended forward-right (tip ~ (74, 68)): sweep from overhead F1 windup right to exact sword tip!
+                draw_sg_arc(over, 50, 56, 26, 20, -125, 34, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 74, 67, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                draw_star_glint(over, 58, 37, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
             elif fi == 3:
-                draw_sg_arc(over, 52, 57, 25, 20, -70, 34, thick=2.0, primary="cyan", add_rim=False, fade=True)
-                for sx, sy, c in [(75, 55, SG_GOLD), (70, 68, SG_CYAN), (62, 43, SG_ROSE), (77, 63, SG_CORE)]:
+                draw_sg_arc(over, 51, 57, 27, 20, -72, 36, thick=2.0, primary="cyan", add_rim=False, fade=True)
+                for sx, sy, c in [(77, 56, SG_GOLD), (75, 69, SG_CORE), (65, 41, SG_ROSE), (79, 64, SG_CYAN)]:
                     put_px(over, sx, sy, c)
         else:
             # BR sword tip extends up-right to (81, 44) on F2 and (79, 44) on F3!
@@ -776,6 +776,12 @@ def fix_bash_f4_downward_sword(arr):
 def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False, slug=""):
     rgb = np.array(Image.open(raw_path).convert("RGB"))
     comps = extract_ordered_components(rgb, rows, cols)
+
+    # On 01_flash_slash FR, raw comp[2] had the sword tucked back at her hip while comp[3] has the true
+    # extended forward slash! Map F2 Strike -> comp[3] (1-frame snap matching BR F2!) and F3 Follow -> comp[3]
+    # settled +1px forward so the sword cleanly reaches the exact slash-arc tip on F2 & F3!
+    if slug == "01_flash_slash" and not is_back:
+        comps = [comps[0], comps[1], comps[3], comps[3], comps[4], comps[5]]
 
     # Calibrate exact native pixel pitch `step` from the upright Recover frame (target height = 37px matching Idle FR/BR F0!)
     _, rec_mask, _ = comps[recover_idx]
