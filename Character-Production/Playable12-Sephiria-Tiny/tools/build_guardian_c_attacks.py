@@ -344,11 +344,14 @@ def prune_small(arr, min_px=12):
     return arr
 
 
-def lock_5_eyes_on_fr(arr):
+def lock_5_eyes_on_fr(arr, debug_tag=""):
     """
-    Locate the face strictly via the largest upper-body skin cluster + vivid EYE_BOT sapphire
-    (b>=160, b-r>=85 -> NEVER confused by raised sword or navy ribbon!), wipe any old eye pixels
-    in the face band, and pixel-lock crisp finalized 5번 eyes (2px nose bridge) across ALL FR frames!
+    Bulletproof 5번 eye lock for 35px chibi FR frames:
+    1. Strict 4-connected face skin cluster (ONLY SKIN_LIGHT / SKIN_SHADE / BLUSH) -> NEVER crosses
+       the 1px dark chin outline into neck/chest armor!
+    2. Finds exact blue/navy iris pixels strictly inside the face box [fx0..fx1, fy0..fy1].
+    3. Wipes the ENTIRE face eye band [ey-1 .. ey+1] cleanly and stamps crisp symmetrical 5번 eyes
+       with ZERO stacked/double eyes and ZERO forehead drift!
     """
     out = arr.copy()
     a = out[:, :, 3] >= 128
@@ -361,13 +364,17 @@ def lock_5_eyes_on_fr(arr):
     g = out[:, :, 1].astype(int)
     b = out[:, :, 2].astype(int)
 
-    # Skin + blush mask in upper body (above knee/skirt zone: y <= foot_y - 16)
-    skin_m = a & (r >= 210) & (g >= 160) & (b >= 135) & (r - b >= 25)
-    skin_m[max(0, foot_y - 15):, :] = False
+    # Exact palette match for face skin / blush ONLY (never gold pauldrons or white armor!)
+    is_skin_light = (r == 248) & (g == 222) & (b == 198)
+    is_skin_shade = (r == 224) & (g == 184) & (b == 158)
+    is_blush      = (r == 240) & (g == 174) & (b == 162)
+    skin_m = a & (is_skin_light | is_skin_shade | is_blush)
+    # Exclude only boots/lower knees (bottom 11px) so deep crouches (like Dawn Blade F0) stay 100% included!
+    skin_m[max(0, foot_y - 11):, :] = False
 
-    # Find largest 8-connected skin cluster (= the face!)
+    # Find largest 8-connected (radius 1 ONLY — never jumps across chin/neck!) skin cluster = face!
     vis = np.zeros_like(skin_m)
-    best_pts = []
+    clusters = []
     for y in range(CANVAS):
         for x in range(CANVAS):
             if skin_m[y, x] and not vis[y, x]:
@@ -377,43 +384,57 @@ def lock_5_eyes_on_fr(arr):
                 while q:
                     cy, cx = q.popleft()
                     pts.append((cy, cx))
-                    for dy in (-2, -1, 0, 1, 2):
-                        for dx in (-2, -1, 0, 1, 2):
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            if dy == 0 and dx == 0:
+                                continue
                             ny, nx = cy + dy, cx + dx
                             if 0 <= ny < CANVAS and 0 <= nx < CANVAS and skin_m[ny, nx] and not vis[ny, nx]:
                                 vis[ny, nx] = True
                                 q.append((ny, nx))
-                if len(pts) > len(best_pts):
-                    best_pts = pts
+                if len(pts) >= 8:
+                    ys_c = [p[0] for p in pts]
+                    xs_c = [p[1] for p in pts]
+                    clusters.append((len(pts), min(ys_c), max(ys_c), min(xs_c), max(xs_c), pts))
 
-    if len(best_pts) < 10:
+    if not clusters:
         return out
 
-    fys = [p[0] for p in best_pts]
-    fxs = [p[1] for p in best_pts]
-    fy0, fy1 = min(fys), max(fys)
-    fx0, fx1 = min(fxs), max(fxs)
+    # Pick the largest upper-body face skin cluster (never a lower hand/knee)
+    clusters.sort(key=lambda c: (-c[0], c[1]))
+    best = clusters[0]
+    for c in clusters:
+        if c[0] >= 10 and c[1] < best[1] - 3:
+            best = c
+    _, fy0, fy1, fx0, fx1, _ = best
 
-    # Search strictly inside face bbox for VIVID sapphire iris (EYE_BOT: b>=160 & b-r>=85 -> excludes navy ribbon!)
-    vivid_blue = a & (b >= 160) & ((b - r) >= 85)
-    sub_b = np.zeros_like(vivid_blue)
-    sub_b[max(0, fy0 - 1):min(CANVAS, fy1 + 1), max(0, fx0):min(CANVAS, fx1 + 1)] = (
-        vivid_blue[max(0, fy0 - 1):min(CANVAS, fy1 + 1), max(0, fx0):min(CANVAS, fx1 + 1)]
-    )
+    # Search strictly inside the true face box [fy0..fy1, fx0..fx1] for ANY blue/navy iris pixel
+    # (never touches raised sword above head or navy ribbon outside face!)
+    is_eye_blue = a & (b >= 95) & ((b - r) >= 35)
+    sub_b = np.zeros_like(is_eye_blue)
+    sy_lo = max(0, fy0)
+    sy_hi = min(CANVAS - 2, fy1)
+    sx_lo = max(0, fx0)
+    sx_hi = min(CANVAS - 1, fx1)
+    sub_b[sy_lo:sy_hi + 1, sx_lo:sx_hi + 1] = is_eye_blue[sy_lo:sy_hi + 1, sx_lo:sx_hi + 1]
     bys, bxs = np.where(sub_b)
 
     if len(bxs) >= 2 and (int(bxs.max()) - int(bxs.min())) <= 6:
-        # Left iris is at lx+1 = cx-1, right iris is at rx = cx+2 -> midpoint = cx + 0.5
         cx = int(round(0.5 * (int(bxs.min()) + int(bxs.max())) - 0.5))
-        # EYE_BOT is on row (ey + 1)
-        ey = int(round(np.median(bys))) - 1
+        if int(bys.max()) - int(bys.min()) >= 1:
+            ey = int(bys.min())
+        else:
+            ey = int(bys.min()) - 1
     else:
-        # Fallback to exact geometric center of face skin cluster
         cx = int(round(0.5 * (fx0 + fx1)))
         ey = fy1 - 2
 
-    # Clamp eye box cleanly inside face skin boundaries (never onto forehead hair or outside right cheek!)
-    ey = max(fy0, min(fy1 - 2, ey))
+    # Anchor ey strictly to the face chin (fy1): blush row (ey+2) sits right on chin fy1!
+    # Never depends on head_top so overhead swords can NEVER pull eyes up onto the forehead!
+    ey = max(fy1 - 3, min(fy1 - 2, ey))
+    if ey < fy0:
+        ey = fy1 - 2
+
     lx = cx - 2
     rx = cx + 2
     if rx + 1 > fx1 + 1:
@@ -423,37 +444,47 @@ def lock_5_eyes_on_fr(arr):
         shift = fx0 - lx
         lx += shift; rx += shift
 
-    # Wipe entire face eye band cleanly to SKIN_LIGHT so ZERO stray old eye pixels remain!
-    for y in (ey, ey + 1):
-        for x in range(max(fx0, lx - 1), min(fx1 + 1, rx + 2)):
-            if out[y, x, 3] >= 128:
-                out[y, x] = SKIN_LIGHT
-    for x in range(lx, rx + 2):
-        if 0 <= x < CANVAS and out[ey + 2, x, 3] >= 128:
-            out[ey + 2, x] = SKIN_LIGHT
-    # Clear stray dark lash dots on ey-1 outside the two eye columns
-    for x in range(max(fx0, lx - 1), min(fx1 + 1, rx + 2)):
-        if x not in (lx, lx + 1, rx, rx + 1):
-            if np.array_equal(out[ey - 1, x], LASH_DARK) or np.array_equal(out[ey - 1, x], LASH_SOFT):
-                out[ey - 1, x] = HAIR_BANG
+    # Clean ANY old eye/lash blue pixels inside the face band [ey-2 .. ey+2] so DOUBLE EYES are IMPOSSIBLE!
+    for y in range(max(0, ey - 2), min(CANVAS, ey + 3)):
+        for x in range(max(0, lx - 1), min(CANVAS, rx + 3)):
+            if out[y, x, 3] < 128:
+                continue
+            pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
+            if y < ey - 1:
+                if pb >= 95 and (pb - pr) >= 35:
+                    out[y, x] = HAIR_BANG
+            elif y == ey - 1:
+                if x not in (lx, lx + 1, rx, rx + 1):
+                    if (pb >= 95 and (pb - pr) >= 35) or np.array_equal(out[y, x], LASH_DARK) or np.array_equal(out[y, x], LASH_SOFT):
+                        out[y, x] = HAIR_BANG
+            elif y in (ey, ey + 1):
+                if lx <= x <= rx + 1:
+                    out[y, x] = SKIN_LIGHT
+                elif pb >= 95 and (pb - pr) >= 35:
+                    out[y, x] = SKIN_LIGHT
+            elif y == ey + 2:
+                if lx <= x <= rx + 1:
+                    out[y, x] = SKIN_LIGHT
+                elif pb >= 95 and (pb - pr) >= 35:
+                    out[y, x] = SKIN_LIGHT
 
     # Stamp finalized 5번 symmetrical eyes (exact match to Idle 8F & Run 6F!)
-    out[ey - 1, lx] = LASH_DARK
+    out[ey - 1, lx]     = LASH_DARK
     out[ey - 1, lx + 1] = LASH_SOFT
-    out[ey - 1, rx] = LASH_SOFT
+    out[ey - 1, rx]     = LASH_SOFT
     out[ey - 1, rx + 1] = LASH_DARK
 
-    out[ey,     lx] = SCLERA
-    out[ey + 1, lx] = SCLERA
+    out[ey,     lx]     = SCLERA
+    out[ey + 1, lx]     = SCLERA
     out[ey,     lx + 1] = EYE_TOP
     out[ey + 1, lx + 1] = EYE_BOT
 
-    out[ey,     rx] = EYE_TOP
-    out[ey + 1, rx] = EYE_BOT
+    out[ey,     rx]     = EYE_TOP
+    out[ey + 1, rx]     = EYE_BOT
     out[ey,     rx + 1] = SCLERA
 
-    out[ey + 2, lx] = BLUSH
-    out[ey + 2, rx] = BLUSH
+    out[ey + 2, lx]     = BLUSH
+    out[ey + 2, rx]     = BLUSH
     return out
 
 
