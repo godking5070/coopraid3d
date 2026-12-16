@@ -680,26 +680,48 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                     put_px(over, sx, sy, c)
 
     elif slug == "03_dawn_blade":
-        if fi == 2:
-            # Midair apex holy star gleam directly on exact raised sword tip!
-            gx, gy = (55, 29) if is_back else (39, 30)
-            draw_star_glint(over, gx, gy, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(gx - 5, gy - 2, SG_CYAN), (gx + 5, gy - 2, SG_ROSE), (gx, gy - 6, SG_GOLD)]:
-                put_px(over, sx, sy, c)
-        elif fi == 3:
-            draw_sg_arc(over, 50, 50 + dy_b, 25, 24, -125, 18, thick=4.6, primary="gold", add_rim=True)
-            draw_star_glint(over, 73, 55 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
-        elif fi == 4:
-            # Ground holy shockwave ellipse rendered UNDER hero so boots & sword blade stay razor-crisp on top!
-            draw_sg_arc(under, 68, 75, 16, 5, -180, 180, thick=2.2, primary="cyan", add_rim=True)
-            draw_sg_arc(over, 52, 56 + dy_b, 26, 22, -88, 34, thick=4.4, primary="gold", add_rim=True)
-            draw_star_glint(over, 70, 72, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(58, 64, SG_ROSE), (77, 62, SG_CYAN), (80, 71, SG_GOLD), (62, 57, SG_CORE)]:
-                put_px(over, sx, sy, c)
-        elif fi == 5:
-            draw_sg_arc(under, 68, 75, 19, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
-            for sx, sy, c in [(59, 62, SG_GOLD), (73, 57, SG_CYAN), (78, 65, SG_ROSE), (65, 54, SG_CORE), (71, 68, SG_GOLD)]:
-                put_px(over, sx, sy, c)
+        if not is_back:
+            if fi == 2:
+                # FR F2 exact raised sword tip = (36, 32)
+                draw_star_glint(over, 36, 32, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(31, 30, SG_CYAN), (41, 30, SG_ROSE), (36, 26, SG_GOLD)]:
+                    put_px(over, sx, sy, c)
+            elif fi == 3:
+                # FR F3 exact sword tip = (65, 67)
+                draw_sg_arc(over, 47, 49, 25, 25, -122, 45, thick=4.4, primary="gold", add_rim=True)
+                draw_star_glint(over, 65, 67, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            elif fi == 4:
+                # FR F4 exact sword tip = (69, 75)
+                draw_sg_arc(under, 68, 75, 16, 5, -180, 180, thick=2.2, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 48, 54, 29, 29, -96, 46, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 69, 75, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(58, 66, SG_ROSE), (77, 65, SG_CYAN), (80, 73, SG_GOLD), (62, 60, SG_CORE)]:
+                    put_px(over, sx, sy, c)
+            elif fi == 5:
+                draw_sg_arc(under, 68, 75, 19, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(59, 64, SG_GOLD), (73, 59, SG_CYAN), (78, 67, SG_ROSE), (65, 56, SG_CORE), (71, 70, SG_GOLD)]:
+                    put_px(over, sx, sy, c)
+        else:
+            if fi == 2:
+                # BR F2 exact raised sword tip = (51, 28)
+                draw_star_glint(over, 51, 28, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(46, 26, SG_CYAN), (56, 26, SG_ROSE), (51, 22, SG_GOLD)]:
+                    put_px(over, sx, sy, c)
+            elif fi == 3:
+                # BR F3 fixed forward-cleave sword tip = (76, 59)
+                draw_sg_arc(over, 50, 48, 28, 24, -125, 26, thick=4.4, primary="gold", add_rim=True)
+                draw_star_glint(over, 76, 59, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            elif fi == 4:
+                # BR F4 exact sword tip = (72, 75)
+                draw_sg_arc(under, 71, 75, 16, 5, -180, 180, thick=2.2, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 50, 53, 31, 30, -96, 46, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 72, 75, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(60, 66, SG_ROSE), (79, 65, SG_CYAN), (82, 73, SG_GOLD), (64, 60, SG_CORE)]:
+                    put_px(over, sx, sy, c)
+            elif fi == 5:
+                draw_sg_arc(under, 71, 75, 19, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(61, 64, SG_GOLD), (75, 59, SG_CYAN), (80, 67, SG_ROSE), (67, 56, SG_CORE), (73, 70, SG_GOLD)]:
+                    put_px(over, sx, sy, c)
 
     elif slug == "04_shield_bash":
         if fi == 1:
@@ -796,6 +818,65 @@ def fix_bash_f4_downward_sword(arr):
     return prune_small(out, min_px=12)
 
 
+def fix_dawn_br_f3_sword(arr):
+    """
+    On 03_dawn_blade BR F3 (Plunge!), fix the awkward vertical reverse-grip blade drooping down
+    from (67, 55)->(72, 65) and redraw a heroic forward-cleave holy sword extending smoothly along
+    her outstretched right arm from hand (67, 53) out-right-down to tip (76, 59)!
+    """
+    out = arr.copy()
+    # 1. Erase drooping downward sword blade & lower guard cleanly (y=55..66, x=64..76)
+    for y in range(55, 67):
+        for x in range(64, 77):
+            out[y, x] = 0
+    # Clean stray guard tip at y=54, x=68..72
+    for x in range(68, 74):
+        out[54, x] = 0
+
+    OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
+    GOLD = np.array([216, 168, 66, 255], dtype=np.uint8)
+    GLD2 = np.array([246, 214, 118, 255], dtype=np.uint8)
+    BRZ  = np.array([168, 122, 48, 255], dtype=np.uint8)
+    WHT  = np.array([248, 250, 255, 255], dtype=np.uint8)
+    STL  = np.array([204, 212, 226, 255], dtype=np.uint8)
+    SHD  = np.array([138, 148, 168, 255], dtype=np.uint8)
+
+    # 2. Angled golden crossguard perpendicular to the forward-downward (~30 deg) cleave line at hand (67, 53)
+    guard = [
+        (68, 50, OUT), (69, 50, OUT),
+        (67, 51, OUT), (68, 51, GLD2), (69, 51, OUT),
+        (66, 52, BRZ), (67, 52, GOLD), (68, 52, GOLD), (69, 52, OUT),
+        (66, 53, GOLD),(67, 53, BRZ),  (68, 53, GLD2),
+        (65, 54, OUT), (66, 54, GOLD), (67, 54, BRZ),  (68, 54, OUT),
+        (65, 55, OUT), (66, 55, OUT),  (67, 55, OUT),
+    ]
+    for px, py, c in guard:
+        put_px(out, px, py, c)
+
+    # 3. Crisp forward-downward holy sword blade (#WWs# thickness) extending (69, 53) -> tip (76, 59)
+    # 8 steps along dx=+1, dy=+0.65 (clean 16-bit diagonal!)
+    pts = [(69, 53), (70, 54), (71, 54), (72, 55), (73, 56), (74, 57), (75, 58), (76, 59)]
+    for i, (bx, by) in enumerate(pts):
+        if i <= 5:
+            put_px(out, bx, by - 2, OUT)
+            put_px(out, bx, by - 1, WHT)
+            put_px(out, bx, by,     STL)
+            put_px(out, bx, by + 1, SHD if i >= 2 else STL)
+            put_px(out, bx, by + 2, OUT)
+        elif i == 6:
+            put_px(out, bx, by - 1, OUT)
+            put_px(out, bx, by,     WHT)
+            put_px(out, bx, by + 1, STL)
+            put_px(out, bx, by + 2, OUT)
+        else:
+            put_px(out, bx,     by - 1, OUT)
+            put_px(out, bx,     by,     WHT)
+            put_px(out, bx + 1, by,     OUT)
+            put_px(out, bx,     by + 1, OUT)
+
+    return prune_small(out, min_px=12)
+
+
 def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False, slug=""):
     rgb = np.array(Image.open(raw_path).convert("RGB"))
     comps = extract_ordered_components(rgb, rows, cols)
@@ -863,6 +944,9 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
             canvas = lock_5_eyes_on_fr(canvas)
             if slug == "04_shield_bash" and fi == 4:
                 canvas = fix_bash_f4_downward_sword(canvas)
+        else:
+            if slug == "03_dawn_blade" and fi == 3:
+                canvas = fix_dawn_br_f3_sword(canvas)
         frames_body.append(canvas)
 
     return frames_body
