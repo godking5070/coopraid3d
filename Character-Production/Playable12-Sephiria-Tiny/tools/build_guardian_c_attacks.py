@@ -517,8 +517,8 @@ def draw_sg_arc(arr, cx, cy, rx, ry, ang0_deg, ang1_deg, thick=3.5, primary="gol
     layer = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
     a0 = math.radians(ang0_deg)
     a1 = math.radians(ang1_deg)
-    # Sweep densely along angle so arc has zero holes
-    steps = 180
+    # Sweep densely along angle so arc is 100% smooth and solid (zero interior holes or dark notches!)
+    steps = 240
     for i in range(steps + 1):
         t = i / float(steps)  # 0 = tail, 1 = leading blade edge
         ang = a0 + (a1 - a0) * t
@@ -529,7 +529,7 @@ def draw_sg_arc(arr, cx, cy, rx, ry, ang0_deg, ang1_deg, thick=3.5, primary="gol
         half_th = max(0.4, thick * tap)
         ca, sa = math.cos(ang), math.sin(ang)
         # Fill radial band across thickness
-        r_steps = max(4, int(math.ceil(half_th * 3)))
+        r_steps = max(5, int(math.ceil(half_th * 4)))
         for j in range(-r_steps, r_steps + 1):
             u = j / float(r_steps)  # -1 = inner edge, +1 = outer leading edge
             rr = u * half_th
@@ -537,7 +537,7 @@ def draw_sg_arc(arr, cx, cy, rx, ry, ang0_deg, ang1_deg, thick=3.5, primary="gol
             py = int(round(cy + (ry + rr) * sa))
             if not (0 <= px < CANVAS and 0 <= py < CANVAS):
                 continue
-            # Stained-glass facet band coloring!
+            # Continuous luminous stained-glass color bands (no dark internal notches!)
             if fade:
                 col = SG_GOLD if primary == "gold" else SG_CYAN
                 if u > 0.35:
@@ -551,11 +551,14 @@ def draw_sg_arc(arr, cx, cy, rx, ry, ang0_deg, ang1_deg, thick=3.5, primary="gol
                     col = SG_CYAN if primary == "gold" else SG_BLUE
                 else:
                     col = SG_BLUE if primary == "gold" else SG_ROSE
-                # Subtle stained-glass lead rib dividers at 25%, 55%, 80%
-                if abs(t - 0.30) < 0.014 or abs(t - 0.62) < 0.014:
-                    if u < 0.45:
-                        col = SG_RIM
             layer[py, px] = col
+
+    # Seal any isolated 1px interior pinhole inside the arc band
+    m_in = layer[:, :, 3] >= 128
+    for y in range(1, CANVAS - 1):
+        for x in range(1, CANVAS - 1):
+            if not m_in[y, x] and m_in[y - 1, x] and m_in[y + 1, x] and m_in[y, x - 1] and m_in[y, x + 1]:
+                layer[y, x] = layer[y - 1, x]
 
     # Add crisp 1px dark-indigo stained-glass lead rim around arc exterior
     if add_rim:
