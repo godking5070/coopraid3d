@@ -583,15 +583,27 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
     dy_b = -4 if is_back else 0
 
     if slug == "01_flash_slash":
-        if fi == 2:
-            # Wide diagonal downward-forward dawn-gold + cyan crescent slash!
-            draw_sg_arc(over, 50, 56 + dy_b, 23, 19, -118, 28, thick=4.2, primary="gold", add_rim=True)
-            draw_star_glint(over, 71, 61 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            draw_star_glint(over, 58, 39 + dy_b, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
-        elif fi == 3:
-            draw_sg_arc(over, 52, 57 + dy_b, 25, 20, -70, 34, thick=2.0, primary="cyan", add_rim=False, fade=True)
-            for sx, sy, c in [(75, 55, SG_GOLD), (70, 68, SG_CYAN), (62, 43, SG_ROSE), (77, 63, SG_CORE)]:
-                put_px(over, sx, sy + dy_b, c)
+        if not is_back:
+            if fi == 2:
+                # Wide diagonal downward-forward dawn-gold + cyan crescent slash (FR)!
+                draw_sg_arc(over, 50, 56, 23, 19, -118, 28, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 71, 61, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                draw_star_glint(over, 58, 39, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
+            elif fi == 3:
+                draw_sg_arc(over, 52, 57, 25, 20, -70, 34, thick=2.0, primary="cyan", add_rim=False, fade=True)
+                for sx, sy, c in [(75, 55, SG_GOLD), (70, 68, SG_CYAN), (62, 43, SG_ROSE), (77, 63, SG_CORE)]:
+                    put_px(over, sx, sy, c)
+        else:
+            # BR sword tip extends up-right to (81, 44) on F2 and (79, 44) on F3!
+            # Align slash arc outer leading edge strictly to the sword tip (zero hilt/mid-blade overlap!).
+            if fi == 2:
+                draw_sg_arc(over, 53, 58, 31, 22, -142, -30, thick=4.0, primary="gold", add_rim=True)
+                draw_star_glint(over, 81, 44, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                draw_star_glint(over, 58, 36, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
+            elif fi == 3:
+                draw_sg_arc(over, 53, 58, 30, 22, -108, -28, thick=2.0, primary="cyan", add_rim=False, fade=True)
+                for sx, sy, c in [(82, 43, SG_CORE), (78, 38, SG_GOLD), (70, 35, SG_CYAN), (84, 48, SG_ROSE)]:
+                    put_px(over, sx, sy, c)
 
     elif slug == "02_holy_cross":
         if fi == 1:
