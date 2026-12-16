@@ -1,0 +1,126 @@
+{
+  "character": "03_compact_chunky_34px",
+  "heroHeightPx": 35,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_flash_slash",
+      "key": "1-1",
+      "ko": "섬광 베기",
+      "en": "Flash Slash",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": null,
+      "phases": [
+        "F0 Ready",
+        "F1 Windup",
+        "F2 Strike!",
+        "F3 Follow",
+        "F4 Recoil",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_flash_slash/01_flash_slash_4dir_sheet.png",
+      "sheetBody4Dir": "01_flash_slash/01_flash_slash_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_holy_cross",
+      "key": "1-2",
+      "ko": "신성 교차베기",
+      "en": "Holy Cross Slash",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 3,
+      "vfxId": null,
+      "phases": [
+        "F0 Coil",
+        "F1 Rise Slash!",
+        "F2 Cross Pivot",
+        "F3 Cross Cut!",
+        "F4 Follow",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_holy_cross/02_holy_cross_4dir_sheet.png",
+      "sheetBody4Dir": "02_holy_cross/02_holy_cross_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_dawn_blade",
+      "key": "1-3",
+      "ko": "여명의 검격",
+      "en": "Dawn Blade",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_01_dawn_cross_burst",
+      "phases": [
+        "F0 Crouch",
+        "F1 Leap Up",
+        "F2 Apex High",
+        "F3 Plunge!",
+        "F4 Slam Impact!",
+        "F5 Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_dawn_blade/03_dawn_blade_4dir_sheet.png",
+      "sheetBody4Dir": "03_dawn_blade/03_dawn_blade_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_shield_bash",
+      "key": "4",
+      "ko": "심판의 방패치기",
+      "en": "Judgment Shield Bash",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 1,
+      "vfxId": "vfx_06_counter_impact",
+      "phases": [
+        "F0 Brace",
+        "F1 Bash Impact!",
+        "F2 Peak Guard",
+        "F3 Recoil Hold",
+        "F4 Pull Back",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_shield_bash/04_shield_bash_4dir_sheet.png",
+      "sheetBody4Dir": "04_shield_bash/04_shield_bash_body_4dir_sheet.png"
+    }
+  ]
+}

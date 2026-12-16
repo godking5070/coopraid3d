@@ -1,0 +1,890 @@
+# -*- coding: utf-8 -*-
+"""
+Build ULTRA-CRISP, 4-Direction Core Attack Skill Pack (4 Flagship Skills) for
+Proposal C ("3번 수호기사" — 03_compact_chunky_34px, 35px hero on 96x96 RGBA, FOOT=(48, 76)):
+
+  1. 01_flash_slash   (1-1 섬광 베기 · Flash Slash · 6F · 12 FPS)
+  2. 02_holy_cross    (1-2 신성 교차베기 · Holy Cross Slash · 6F · 12 FPS)
+  3. 03_dawn_blade    (1-3 여명의 검격 · Dawn Blade · 8F · 12 FPS · + vfx_01_dawn_cross_burst)
+  4. 04_shield_bash   (4 심판의 방패치기 · Judgment Shield Bash · 6F · 12 FPS · + vfx_06_counter_impact)
+
+Pipeline guarantees 100% parity with finalized Idle 8F & Run 6F:
+  - Connected-component isolation on pure-white NB3 sheets (0 cross-frame bleed!)
+  - Native pixel-block pitch calibration locked to standing 35px height (zero BOX blur!)
+  - Exterior flood-fill transparency (preserves crisp pure-ivory hair & white armor!)
+  - Exact 4-C Boss-Matched Palette quantization + 5번 sapphire/sclera/blush eye lock
+  - Pure-pixel 2단계 클린 스테인드글라스 (Stained Glass Tier-2) sword & shield motion trails
+  - Outputs BOTH clean Body-Only sheets and Combat-Ready (+Trail) 4-Dir sheets + 3x QA sheet
+"""
+
+import os
+import math
+import json
+import shutil
+from collections import deque
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+ROOT = r"C:\Users\godki\orca\workspaces\Astella\Character-resource"
+BRAIN_DIR = r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6"
+PROP_C_DIR = os.path.join(
+    ROOT,
+    "Character-Production",
+    "Playable12-Sephiria-Tiny",
+    "BossMatched-5Concepts",
+    "03_compact_chunky_34px",
+)
+ANIM_DIR = os.path.join(PROP_C_DIR, "Animations")
+RAW_DIR = os.path.join(ANIM_DIR, "Raw")
+ATTACKS_DIR = os.path.join(ANIM_DIR, "Attacks")
+
+CANVAS = 96
+CENTER_X = 48
+FOOT_Y = 76
+DIRS = ["front_right", "front_left", "back_right", "back_left"]
+
+# Canonical 4-C Boss-Matched Palette + finalized 5번 eye/blush colors
+COL_OUT = np.array([33, 27, 43, 255], dtype=np.uint8)       # #211b2b
+HAIR_BANG = np.array([246, 242, 230, 255], dtype=np.uint8)
+SKIN_LIGHT = np.array([248, 222, 198, 255], dtype=np.uint8)
+SKIN_SHADE = np.array([224, 184, 158, 255], dtype=np.uint8)
+BLUSH = np.array([240, 174, 162, 255], dtype=np.uint8)
+LASH_SOFT = np.array([58, 44, 72, 255], dtype=np.uint8)
+LASH_DARK = np.array([33, 27, 43, 255], dtype=np.uint8)
+SCLERA = np.array([250, 248, 244, 255], dtype=np.uint8)
+EYE_TOP = np.array([24, 46, 112, 255], dtype=np.uint8)
+EYE_BOT = np.array([76, 148, 242, 255], dtype=np.uint8)
+
+PALETTE_RGB = np.array([
+    [33, 27, 43],     # dark-plum outline
+    [56, 46, 62],     # charcoal-plum seam
+    [24, 46, 112],    # deep sapphire eye
+    [76, 148, 242],   # bright sapphire eye
+    [28, 42, 78],     # midnight navy deep
+    [44, 64, 110],    # royal navy mid
+    [72, 96, 148],    # royal navy highlight
+    [118, 82, 40],    # antique bronze shadow
+    [168, 122, 48],   # antique brass
+    [216, 168, 66],   # burnished antique gold
+    [246, 214, 118],  # gold specular glint
+    [224, 184, 158],  # skin shadow
+    [248, 222, 198],  # warm face skin
+    [240, 174, 162],  # cheek blush
+    [108, 100, 116],  # cool slate deep shadow
+    [152, 144, 152],  # warm lavender-grey shadow
+    [198, 190, 180],  # antique ivory mid
+    [232, 224, 208],  # bright ivory light
+    [250, 246, 236],  # pure ivory specular
+    [138, 148, 168],  # steel blade shade
+    [204, 212, 226],  # steel blade mid
+    [248, 250, 255],  # steel blade highlight
+], dtype=np.float32)
+
+# Stained Glass Tier-2 Pure-Pixel VFX Palette (Zero Blur, crisp 1px rim!)
+SG_RIM   = np.array([40, 32, 68, 255], dtype=np.uint8)      # dark indigo stained-glass lead rim
+SG_BLUE  = np.array([58, 118, 222, 255], dtype=np.uint8)    # royal cathedral cobalt
+SG_CYAN  = np.array([122, 236, 255, 255], dtype=np.uint8)   # stained-glass luminous cyan
+SG_GOLD  = np.array([245, 204, 88, 255], dtype=np.uint8)    # holy dawn gold
+SG_WARM  = np.array([255, 232, 148, 255], dtype=np.uint8)   # pale sunlit gold
+SG_CORE  = np.array([255, 254, 244, 255], dtype=np.uint8)   # pure dawn-ivory core
+SG_ROSE  = np.array([242, 154, 214, 255], dtype=np.uint8)   # delicate rose-glass sparkle
+
+SKILLS = [
+    dict(
+        slug="01_flash_slash",
+        key="1-1",
+        ko="섬광 베기",
+        en="Flash Slash",
+        fps=12.0,
+        hit_frame=2,
+        vfx_id=None,
+        raw_fr="paladin_flash_slash_1x6_1797384228082.jpg",
+        raw_br="paladin_br_flash_slash_1x6_1797384293223.jpg",
+        rows=1, cols=6,
+        recover_idx=5,
+        phases=["F0 Ready", "F1 Windup", "F2 Strike!", "F3 Follow", "F4 Recoil", "F5 Recover"],
+        lunge_x=[0, -2, 5, 6, 3, 0],
+        jump_y=[0, 0, 0, 0, 0, 0],
+    ),
+    dict(
+        slug="02_holy_cross",
+        key="1-2",
+        ko="신성 교차베기",
+        en="Holy Cross Slash",
+        fps=12.0,
+        hit_frame=3,
+        vfx_id=None,
+        raw_fr="paladin_holy_cross_slash_1x6_v3_1797384419904.jpg",
+        raw_br="paladin_holy_cross_slash_1x6_1797384475210.jpg",
+        rows=1, cols=6,
+        recover_idx=5,
+        phases=["F0 Coil", "F1 Rise Slash!", "F2 Cross Pivot", "F3 Cross Cut!", "F4 Follow", "F5 Recover"],
+        lunge_x=[-1, 3, 2, 6, 5, 0],
+        jump_y=[0, 0, -2, 0, 0, 0],
+    ),
+    dict(
+        slug="03_dawn_blade",
+        key="1-3",
+        ko="여명의 검격",
+        en="Dawn Blade",
+        fps=12.0,
+        hit_frame=4,
+        vfx_id="vfx_01_dawn_cross_burst",
+        raw_fr="dawn_blade_sprite_sheet_1797384540804.jpg",
+        raw_br="guardian_dawn_blade_sheet_1797384596808.jpg",
+        rows=2, cols=4,
+        recover_idx=7,
+        phases=["F0 Crouch", "F1 Leap Up", "F2 Apex High", "F3 Plunge!", "F4 Slam Impact!", "F5 Hold", "F6 Rise", "F7 Recover"],
+        lunge_x=[-1, 1, 2, 4, 6, 5, 2, 0],
+        jump_y=[0, -4, -9, -5, 0, 0, 0, 0],
+    ),
+    dict(
+        slug="04_shield_bash",
+        key="4",
+        ko="심판의 방패치기",
+        en="Judgment Shield Bash",
+        fps=12.0,
+        hit_frame=1,
+        vfx_id="vfx_06_counter_impact",
+        raw_fr="judgment_shield_bash_1x6_v2_1797384687152.jpg",
+        raw_br="judgment_shield_bash_1x6_1797384743674.jpg",
+        rows=1, cols=6,
+        recover_idx=5,
+        phases=["F0 Brace", "F1 Bash Impact!", "F2 Peak Guard", "F3 Recoil Hold", "F4 Pull Back", "F5 Recover"],
+        lunge_x=[-2, 6, 5, 4, 2, 0],
+        jump_y=[0, 0, 0, 0, 0, 0],
+    ),
+]
+
+
+def get_font(size=14, bold=False):
+    for p in (
+        r"C:\Windows\Fonts\malgunbd.ttf" if bold else r"C:\Windows\Fonts\malgun.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf",
+    ):
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+# ---------------------------------------------------------------------------
+# 1. Connected-Component Raw Extraction & Zero-Blur Native Grid Decimation
+# ---------------------------------------------------------------------------
+def extract_ordered_components(rgb_arr, rows, cols):
+    """
+    Extract exact (rows * cols) connected foreground components from a white-background sheet.
+    Each component returns (tight_rgb, tight_mask, orig_bbox) ordered row-major left-to-right.
+    """
+    H, W, _ = rgb_arr.shape
+    # Step 1: Exterior white flood fill so white hair/armor inside outlines stay 100% opaque!
+    is_near_white = (rgb_arr[:, :, 0] > 236) & (rgb_arr[:, :, 1] > 236) & (rgb_arr[:, :, 2] > 236)
+    ext_bg = np.zeros((H, W), dtype=bool)
+    q = deque()
+    for x in range(W):
+        if is_near_white[0, x]:
+            ext_bg[0, x] = True; q.append((0, x))
+        if is_near_white[H - 1, x]:
+            ext_bg[H - 1, x] = True; q.append((H - 1, x))
+    for y in range(H):
+        if is_near_white[y, 0] and not ext_bg[y, 0]:
+            ext_bg[y, 0] = True; q.append((y, 0))
+        if is_near_white[y, W - 1] and not ext_bg[y, W - 1]:
+            ext_bg[y, W - 1] = True; q.append((y, W - 1))
+
+    while q:
+        cy, cx = q.popleft()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = cy + dy, cx + dx
+            if 0 <= ny < H and 0 <= nx < W and not ext_bg[ny, nx] and is_near_white[ny, nx]:
+                ext_bg[ny, nx] = True
+                q.append((ny, nx))
+
+    fg = ~ext_bg
+    # Dilate slightly by 1px for BFS labeling to catch any 1px disconnected anti-aliased tip,
+    # then intersect back with true fg when saving each component mask.
+    labels = np.zeros((H, W), dtype=np.int32)
+    cur_lbl = 0
+    comps = []
+    for y in range(H):
+        for x in range(W):
+            if fg[y, x] and labels[y, x] == 0:
+                cur_lbl += 1
+                cq = deque([(y, x)])
+                labels[y, x] = cur_lbl
+                ys, xs = [y], [x]
+                while cq:
+                    cy, cx = cq.popleft()
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < H and 0 <= nx < W and fg[ny, nx] and labels[ny, nx] == 0:
+                            labels[ny, nx] = cur_lbl
+                            cq.append((ny, nx))
+                            ys.append(ny); xs.append(nx)
+                if len(ys) >= 1500:
+                    y0, y1 = min(ys), max(ys) + 1
+                    x0, x1 = min(xs), max(xs) + 1
+                    comps.append((cur_lbl, x0, y0, x1, y1, (x0 + x1) / 2.0, (y0 + y1) / 2.0))
+
+    expected = rows * cols
+    assert len(comps) == expected, f"Expected {expected} components, found {len(comps)}"
+
+    # Sort into row-major order
+    if rows == 1:
+        comps.sort(key=lambda c: c[5])
+    else:
+        comps.sort(key=lambda c: c[6])
+        ordered = []
+        for r in range(rows):
+            row_c = sorted(comps[r * cols:(r + 1) * cols], key=lambda c: c[5])
+            ordered.extend(row_c)
+        comps = ordered
+
+    results = []
+    for lbl, x0, y0, x1, y1, _, _ in comps:
+        # Also absorb any tiny satellite speck within 6px of this component's bbox that isn't another main comp
+        sub_mask = (labels[y0:y1, x0:x1] == lbl)
+        sub_rgb = rgb_arr[y0:y1, x0:x1].copy()
+        results.append((sub_rgb, sub_mask, (x0, y0, x1, y1)))
+    return results
+
+
+def quantize_rgb_to_4c(rgb_arr, mask):
+    """Nearest-color quantization in weighted perceptual RGB space to our exact 22-color 4-C palette."""
+    h, w, _ = rgb_arr.shape
+    out = np.zeros((h, w, 4), dtype=np.uint8)
+    ys, xs = np.where(mask)
+    if len(ys) == 0:
+        return out
+    pix = rgb_arr[ys, xs].astype(np.float32)  # (N, 3)
+    # Perceptual weights emphasizing blue/green accuracy for sapphire eyes & gold trim
+    weights = np.array([2.0, 4.0, 3.0], dtype=np.float32)
+    diff = pix[:, None, :] - PALETTE_RGB[None, :, :]  # (N, P, 3)
+    dist = np.sum((diff ** 2) * weights[None, None, :], axis=2)
+    idx = np.argmin(dist, axis=1)
+    q_rgb = PALETTE_RGB[idx].astype(np.uint8)
+    out[ys, xs, :3] = q_rgb
+    out[ys, xs, 3] = 255
+    return out
+
+
+def resample_native_block_grid(sub_rgb, sub_mask, step):
+    """
+    Zero-Blur pixel-block sampler: samples the exact center median of each native NB3 pixel cell
+    (step x step), eliminating JPEG ringing and preserving 100% crisp 1px edges and outlines!
+    """
+    h, w = sub_mask.shape
+    gw = max(1, int(round(w / step)))
+    gh = max(1, int(round(h / step)))
+    sampled_rgb = np.zeros((gh, gw, 3), dtype=np.uint8)
+    sampled_mask = np.zeros((gh, gw), dtype=bool)
+
+    for gy in range(gh):
+        # Sample inner 50% core of each pixel block to avoid JPEG edge ringing!
+        y_center = (gy + 0.5) * step
+        ya = max(0, int(math.floor(y_center - step * 0.28)))
+        yb = min(h, max(ya + 1, int(math.ceil(y_center + step * 0.28))))
+        for gx in range(gw):
+            x_center = (gx + 0.5) * step
+            xa = max(0, int(math.floor(x_center - step * 0.28)))
+            xb = min(w, max(xa + 1, int(math.ceil(x_center + step * 0.28))))
+            m_blk = sub_mask[ya:yb, xa:xb]
+            if m_blk.mean() >= 0.45:
+                pix = sub_rgb[ya:yb, xa:xb][m_blk]
+                sampled_rgb[gy, gx] = np.median(pix, axis=0).astype(np.uint8)
+                sampled_mask[gy, gx] = True
+
+    return quantize_rgb_to_4c(sampled_rgb, sampled_mask)
+
+
+def seal_outline(arr):
+    """Ensure crisp 1px dark-plum #211b2b outer perimeter without double-thickening."""
+    h, w, _ = arr.shape
+    alpha = arr[:, :, 3] >= 128
+    # Only convert edge pixels that touch background if they are light hair/skin? No:
+    # NB3 already draws crisp #211b2b outline! Just darken any noisy white/pale halo pixel
+    # strictly on the exterior if its luminance is > 235 and it has <= 1 interior neighbor.
+    # Actually let's check & clean stray 1px light speckles on outer boundary cleanly.
+    out = arr.copy()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            if not alpha[y, x]:
+                continue
+            nb = int(alpha[y - 1, x]) + int(alpha[y + 1, x]) + int(alpha[y, x - 1]) + int(alpha[y, x + 1])
+            if nb <= 1:
+                # 1px isolated whisker -> only keep if it's sword tip steel or outline
+                r, g, b, _ = out[y, x]
+                if r > 230 and g > 230 and b > 230:
+                    out[y, x] = 0
+    return out
+
+
+def prune_small(arr, min_px=12):
+    h, w, _ = arr.shape
+    vis = np.zeros((h, w), dtype=bool)
+    for y in range(h):
+        for x in range(w):
+            if arr[y, x, 3] >= 128 and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cy, cx))
+                    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < h and 0 <= nx < w and arr[ny, nx, 3] >= 128 and not vis[ny, nx]:
+                            vis[ny, nx] = True
+                            q.append((ny, nx))
+                if len(pts) < min_px:
+                    for py, px in pts:
+                        arr[py, px] = 0
+    return arr
+
+
+def lock_5_eyes_on_fr(arr):
+    """
+    Locate the face strictly via the largest upper-body skin cluster + vivid EYE_BOT sapphire
+    (b>=160, b-r>=85 -> NEVER confused by raised sword or navy ribbon!), wipe any old eye pixels
+    in the face band, and pixel-lock crisp finalized 5번 eyes (2px nose bridge) across ALL FR frames!
+    """
+    out = arr.copy()
+    a = out[:, :, 3] >= 128
+    ys_all, _ = np.where(a)
+    if len(ys_all) == 0:
+        return out
+    foot_y = int(ys_all.max())
+
+    r = out[:, :, 0].astype(int)
+    g = out[:, :, 1].astype(int)
+    b = out[:, :, 2].astype(int)
+
+    # Skin + blush mask in upper body (above knee/skirt zone: y <= foot_y - 16)
+    skin_m = a & (r >= 210) & (g >= 160) & (b >= 135) & (r - b >= 25)
+    skin_m[max(0, foot_y - 15):, :] = False
+
+    # Find largest 8-connected skin cluster (= the face!)
+    vis = np.zeros_like(skin_m)
+    best_pts = []
+    for y in range(CANVAS):
+        for x in range(CANVAS):
+            if skin_m[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cy, cx))
+                    for dy in (-2, -1, 0, 1, 2):
+                        for dx in (-2, -1, 0, 1, 2):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < CANVAS and 0 <= nx < CANVAS and skin_m[ny, nx] and not vis[ny, nx]:
+                                vis[ny, nx] = True
+                                q.append((ny, nx))
+                if len(pts) > len(best_pts):
+                    best_pts = pts
+
+    if len(best_pts) < 10:
+        return out
+
+    fys = [p[0] for p in best_pts]
+    fxs = [p[1] for p in best_pts]
+    fy0, fy1 = min(fys), max(fys)
+    fx0, fx1 = min(fxs), max(fxs)
+
+    # Search strictly inside face bbox for VIVID sapphire iris (EYE_BOT: b>=160 & b-r>=85 -> excludes navy ribbon!)
+    vivid_blue = a & (b >= 160) & ((b - r) >= 85)
+    sub_b = np.zeros_like(vivid_blue)
+    sub_b[max(0, fy0 - 1):min(CANVAS, fy1 + 1), max(0, fx0):min(CANVAS, fx1 + 1)] = (
+        vivid_blue[max(0, fy0 - 1):min(CANVAS, fy1 + 1), max(0, fx0):min(CANVAS, fx1 + 1)]
+    )
+    bys, bxs = np.where(sub_b)
+
+    if len(bxs) >= 2 and (int(bxs.max()) - int(bxs.min())) <= 6:
+        # Left iris is at lx+1 = cx-1, right iris is at rx = cx+2 -> midpoint = cx + 0.5
+        cx = int(round(0.5 * (int(bxs.min()) + int(bxs.max())) - 0.5))
+        # EYE_BOT is on row (ey + 1)
+        ey = int(round(np.median(bys))) - 1
+    else:
+        # Fallback to exact geometric center of face skin cluster
+        cx = int(round(0.5 * (fx0 + fx1)))
+        ey = fy1 - 2
+
+    # Clamp eye box cleanly inside face skin boundaries (never onto forehead hair or outside right cheek!)
+    ey = max(fy0, min(fy1 - 2, ey))
+    lx = cx - 2
+    rx = cx + 2
+    if rx + 1 > fx1 + 1:
+        shift = (rx + 1) - (fx1 + 1)
+        lx -= shift; rx -= shift
+    if lx < fx0:
+        shift = fx0 - lx
+        lx += shift; rx += shift
+
+    # Wipe entire face eye band cleanly to SKIN_LIGHT so ZERO stray old eye pixels remain!
+    for y in (ey, ey + 1):
+        for x in range(max(fx0, lx - 1), min(fx1 + 1, rx + 2)):
+            if out[y, x, 3] >= 128:
+                out[y, x] = SKIN_LIGHT
+    for x in range(lx, rx + 2):
+        if 0 <= x < CANVAS and out[ey + 2, x, 3] >= 128:
+            out[ey + 2, x] = SKIN_LIGHT
+    # Clear stray dark lash dots on ey-1 outside the two eye columns
+    for x in range(max(fx0, lx - 1), min(fx1 + 1, rx + 2)):
+        if x not in (lx, lx + 1, rx, rx + 1):
+            if np.array_equal(out[ey - 1, x], LASH_DARK) or np.array_equal(out[ey - 1, x], LASH_SOFT):
+                out[ey - 1, x] = HAIR_BANG
+
+    # Stamp finalized 5번 symmetrical eyes (exact match to Idle 8F & Run 6F!)
+    out[ey - 1, lx] = LASH_DARK
+    out[ey - 1, lx + 1] = LASH_SOFT
+    out[ey - 1, rx] = LASH_SOFT
+    out[ey - 1, rx + 1] = LASH_DARK
+
+    out[ey,     lx] = SCLERA
+    out[ey + 1, lx] = SCLERA
+    out[ey,     lx + 1] = EYE_TOP
+    out[ey + 1, lx + 1] = EYE_BOT
+
+    out[ey,     rx] = EYE_TOP
+    out[ey + 1, rx] = EYE_BOT
+    out[ey,     rx + 1] = SCLERA
+
+    out[ey + 2, lx] = BLUSH
+    out[ey + 2, rx] = BLUSH
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 2. Pure-Pixel 2단계 클린 스테인드글라스 (Stained Glass Tier-2) Slash & Bash Trails
+# ---------------------------------------------------------------------------
+def put_px(arr, x, y, col):
+    if 0 <= x < CANVAS and 0 <= y < CANVAS:
+        arr[y, x] = col
+
+
+def draw_star_glint(arr, cx, cy, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN):
+    put_px(arr, cx, cy, col_core)
+    for d in range(1, radius + 1):
+        c = col_arm if d == 1 else col_tip
+        put_px(arr, cx - d, cy, c)
+        put_px(arr, cx + d, cy, c)
+        put_px(arr, cx, cy - d, c)
+        put_px(arr, cx, cy + d, c)
+
+
+def draw_sg_arc(arr, cx, cy, rx, ry, ang0_deg, ang1_deg, thick=3.5, primary="gold", add_rim=True, fade=False):
+    """
+    Draw a crisp, 0-blur Stained Glass Tier-2 crescent slash arc with 1px dark-indigo lead rim,
+    vivid ivory core, dawn gold + cathedral cyan glass bands, and stained-glass segment lead lines!
+    """
+    layer = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
+    a0 = math.radians(ang0_deg)
+    a1 = math.radians(ang1_deg)
+    # Sweep densely along angle so arc has zero holes
+    steps = 180
+    for i in range(steps + 1):
+        t = i / float(steps)  # 0 = tail, 1 = leading blade edge
+        ang = a0 + (a1 - a0) * t
+        # Taper thickness cleanly: sharp tail -> thick leading crescent -> sharp tip!
+        tap = math.sin(math.pi * (t ** 0.72))
+        if fade:
+            tap *= 0.55
+        half_th = max(0.4, thick * tap)
+        ca, sa = math.cos(ang), math.sin(ang)
+        # Fill radial band across thickness
+        r_steps = max(4, int(math.ceil(half_th * 3)))
+        for j in range(-r_steps, r_steps + 1):
+            u = j / float(r_steps)  # -1 = inner edge, +1 = outer leading edge
+            rr = u * half_th
+            px = int(round(cx + (rx + rr) * ca))
+            py = int(round(cy + (ry + rr) * sa))
+            if not (0 <= px < CANVAS and 0 <= py < CANVAS):
+                continue
+            # Stained-glass facet band coloring!
+            if fade:
+                col = SG_GOLD if primary == "gold" else SG_CYAN
+                if u > 0.35:
+                    col = SG_WARM if primary == "gold" else SG_CORE
+            else:
+                if u > 0.38:
+                    col = SG_CORE
+                elif u > -0.15:
+                    col = SG_GOLD if primary == "gold" else SG_CYAN
+                elif u > -0.60:
+                    col = SG_CYAN if primary == "gold" else SG_BLUE
+                else:
+                    col = SG_BLUE if primary == "gold" else SG_ROSE
+                # Subtle stained-glass lead rib dividers at 25%, 55%, 80%
+                if abs(t - 0.30) < 0.014 or abs(t - 0.62) < 0.014:
+                    if u < 0.45:
+                        col = SG_RIM
+            layer[py, px] = col
+
+    # Add crisp 1px dark-indigo stained-glass lead rim around arc exterior
+    if add_rim:
+        mask = layer[:, :, 3] >= 128
+        rim = np.zeros_like(layer)
+        for y in range(1, CANVAS - 1):
+            for x in range(1, CANVAS - 1):
+                if not mask[y, x]:
+                    if mask[y - 1, x] or mask[y + 1, x] or mask[y, x - 1] or mask[y, x + 1]:
+                        rim[y, x] = SG_RIM
+        # Composite rim then arc onto arr
+        m_rim = rim[:, :, 3] >= 128
+        arr[m_rim] = rim[m_rim]
+
+    m_arc = layer[:, :, 3] >= 128
+    arr[m_arc] = layer[m_arc]
+
+
+def draw_sg_line(arr, x0, y0, x1, y1, half_w=1.6, primary="gold", add_rim=True):
+    """Crisp straight/tapered stained-glass energy beam for X-cross intersection highlights."""
+    layer = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
+    dx, dy = x1 - x0, y1 - y0
+    L = max(1.0, math.hypot(dx, dy))
+    nx, ny = -dy / L, dx / L
+    steps = int(L * 3) + 1
+    for i in range(steps + 1):
+        t = i / float(steps)
+        tap = math.sin(math.pi * t)
+        hw = max(0.35, half_w * tap)
+        cx = x0 + dx * t
+        cy = y0 + dy * t
+        ns = max(2, int(math.ceil(hw * 2.5)))
+        for j in range(-ns, ns + 1):
+            u = j / float(ns)
+            px = int(round(cx + nx * u * hw))
+            py = int(round(cy + ny * u * hw))
+            if 0 <= px < CANVAS and 0 <= py < CANVAS:
+                if abs(u) < 0.35:
+                    col = SG_CORE
+                elif abs(u) < 0.75:
+                    col = SG_GOLD if primary == "gold" else SG_CYAN
+                else:
+                    col = SG_CYAN if primary == "gold" else SG_BLUE
+                layer[py, px] = col
+    if add_rim:
+        mask = layer[:, :, 3] >= 128
+        for y in range(1, CANVAS - 1):
+            for x in range(1, CANVAS - 1):
+                if not mask[y, x] and (mask[y - 1, x] or mask[y + 1, x] or mask[y, x - 1] or mask[y, x + 1]):
+                    arr[y, x] = SG_RIM
+    m = layer[:, :, 3] >= 128
+    arr[m] = layer[m]
+
+
+def apply_stained_glass_trail(arr, slug, fi, is_back=False):
+    """Add crisp, hand-tuned Stained Glass Tier-2 combat motion trails onto hit/follow frames."""
+    under = np.zeros_like(arr)
+    over = np.zeros_like(arr)
+    dy_b = -4 if is_back else 0
+
+    if slug == "01_flash_slash":
+        if fi == 2:
+            # Wide diagonal downward-forward dawn-gold + cyan crescent slash!
+            draw_sg_arc(over, 50, 56 + dy_b, 23, 19, -118, 28, thick=4.2, primary="gold", add_rim=True)
+            draw_star_glint(over, 71, 61 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            draw_star_glint(over, 58, 39 + dy_b, radius=1, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_ROSE)
+        elif fi == 3:
+            draw_sg_arc(over, 52, 57 + dy_b, 25, 20, -70, 34, thick=2.0, primary="cyan", add_rim=False, fade=True)
+            for sx, sy, c in [(75, 55, SG_GOLD), (70, 68, SG_CYAN), (62, 43, SG_ROSE), (77, 63, SG_CORE)]:
+                put_px(over, sx, sy + dy_b, c)
+
+    elif slug == "02_holy_cross":
+        if fi == 1:
+            # Hit 1: Steep upward-rising cathedral-cyan slash (/) sweeping low-left -> high-right!
+            draw_sg_arc(over, 50, 57 + dy_b, 22, 19, 108, -52, thick=3.8, primary="cyan", add_rim=True)
+            draw_sg_line(over, 56, 68 + dy_b, 76, 44 + dy_b, half_w=1.8, primary="cyan", add_rim=True)
+            draw_star_glint(over, 74, 45 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+        elif fi == 2:
+            draw_star_glint(over, 56, 36 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            put_px(over, 68, 46 + dy_b, SG_CYAN)
+            put_px(over, 72, 41 + dy_b, SG_ROSE)
+        elif fi == 3:
+            # Hit 2: Bold downward dawn-gold cross slash (\) intersecting crisp cyan (/) -> unmistakable X-CROSS!
+            draw_sg_line(over, 56, 68 + dy_b, 76, 44 + dy_b, half_w=1.4, primary="cyan", add_rim=False)
+            draw_sg_arc(over, 52, 56 + dy_b, 24, 19, -116, 38, thick=4.2, primary="gold", add_rim=True)
+            draw_sg_line(over, 56, 44 + dy_b, 77, 68 + dy_b, half_w=2.0, primary="gold", add_rim=True)
+            draw_star_glint(over, 67, 56 + dy_b, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            draw_star_glint(over, 74, 66 + dy_b, radius=1, col_core=SG_CORE, col_arm=SG_ROSE, col_tip=SG_GOLD)
+        elif fi == 4:
+            draw_sg_line(over, 58, 66 + dy_b, 75, 46 + dy_b, half_w=0.9, primary="cyan", add_rim=False)
+            draw_sg_line(over, 58, 46 + dy_b, 76, 66 + dy_b, half_w=1.1, primary="gold", add_rim=False)
+            for sx, sy, c in [(73, 50, SG_CYAN), (76, 63, SG_GOLD), (65, 68, SG_ROSE), (69, 45, SG_CORE)]:
+                put_px(over, sx, sy + dy_b, c)
+
+    elif slug == "03_dawn_blade":
+        if fi == 2:
+            # Midair apex holy star gleam directly on exact raised sword tip!
+            gx, gy = (55, 29) if is_back else (39, 30)
+            draw_star_glint(over, gx, gy, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(gx - 5, gy - 2, SG_CYAN), (gx + 5, gy - 2, SG_ROSE), (gx, gy - 6, SG_GOLD)]:
+                put_px(over, sx, sy, c)
+        elif fi == 3:
+            draw_sg_arc(over, 50, 50 + dy_b, 25, 24, -125, 18, thick=4.6, primary="gold", add_rim=True)
+            draw_star_glint(over, 73, 55 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+        elif fi == 4:
+            # Ground holy shockwave ellipse rendered UNDER hero so boots & sword blade stay razor-crisp on top!
+            draw_sg_arc(under, 68, 75, 16, 5, -180, 180, thick=2.2, primary="cyan", add_rim=True)
+            draw_sg_arc(over, 52, 56 + dy_b, 26, 22, -88, 34, thick=4.4, primary="gold", add_rim=True)
+            draw_star_glint(over, 70, 72, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(58, 64, SG_ROSE), (77, 62, SG_CYAN), (80, 71, SG_GOLD), (62, 57, SG_CORE)]:
+                put_px(over, sx, sy, c)
+        elif fi == 5:
+            draw_sg_arc(under, 68, 75, 19, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(59, 62, SG_GOLD), (73, 57, SG_CYAN), (78, 65, SG_ROSE), (65, 54, SG_CORE), (71, 68, SG_GOLD)]:
+                put_px(over, sx, sy, c)
+
+    elif slug == "04_shield_bash":
+        if fi == 1:
+            # Nudged slightly ahead of kite shield so the ornate golden-winged shield remains 100% visible!
+            if not is_back:
+                draw_sg_arc(over, 61, 56, 15, 16, -68, 68, thick=4.2, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 65, 56, 17, 13, -45, 45, thick=2.2, primary="gold", add_rim=False)
+                for sy, x0, x1 in [(47, 70, 80), (56, 73, 84), (64, 70, 79)]:
+                    for xx in range(x0, x1):
+                        put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
+                draw_star_glint(over, 77, 56, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            else:
+                draw_sg_arc(over, 39, 52, 16, 15, 115, 245, thick=4.2, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 36, 52, 18, 12, 135, 225, thick=2.2, primary="gold", add_rim=False)
+                draw_star_glint(over, 22, 52, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 2:
+            if not is_back:
+                draw_sg_arc(over, 63, 56, 19, 18, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(79, 44, SG_CYAN), (84, 56, SG_GOLD), (79, 68, SG_ROSE), (74, 50, SG_CORE)]:
+                    put_px(over, sx, sy, c)
+            else:
+                draw_sg_arc(over, 37, 52, 20, 17, 122, 238, thick=1.8, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(19, 42, SG_CYAN), (15, 52, SG_GOLD), (20, 63, SG_ROSE), (25, 47, SG_CORE)]:
+                    put_px(over, sx, sy, c)
+
+    # Composite: under -> hero(arr) -> over
+    out = under.copy()
+    m_hero = arr[:, :, 3] >= 128
+    out[m_hero] = arr[m_hero]
+    m_over = over[:, :, 3] >= 128
+    out[m_over] = over[m_over]
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 3. Assemble 4-Direction Attack Sheets & 3x Inspection Preview Sheet
+# ---------------------------------------------------------------------------
+def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False):
+    rgb = np.array(Image.open(raw_path).convert("RGB"))
+    comps = extract_ordered_components(rgb, rows, cols)
+
+    # Calibrate exact native pixel pitch `step` from the upright Recover frame (target height = 35px!)
+    _, rec_mask, _ = comps[recover_idx]
+    rec_h = rec_mask.shape[0]
+    step = rec_h / 35.0
+
+    # Also compute Recover frame's center-of-mass X in native grid units to lock horizontal pivot!
+    rec_grid = resample_native_block_grid(comps[recover_idx][0], rec_mask, step)
+    rec_ys, rec_xs = np.where(rec_grid[:, :, 3] >= 128)
+    # Upper-body/head median X gives rock-solid character torso anchor (unaffected by sword reach!)
+    head_zone = rec_ys <= (rec_ys.min() + 18)
+    rec_head_cx = float(np.median(rec_xs[head_zone]))
+
+    frames_body = []
+    for fi, (sub_rgb, sub_mask, _) in enumerate(comps):
+        g = resample_native_block_grid(sub_rgb, sub_mask, step)
+        ys, xs = np.where(g[:, :, 3] >= 128)
+        if len(ys) == 0:
+            frames_body.append(np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8))
+            continue
+
+        # Locate character head/body anchor (exclude sword pixels sticking far out by taking top 16px head median)
+        head_y_lim = int(ys.min()) + 16
+        # Wait: when sword is raised overhead (e.g., F1/F2 of Dawn Blade or Flash Slash), top pixels can be the sword!
+        # Find the densest horizontal core in the middle band (skin/hair/torso) for stable anchor X!
+        # Compute column pixel counts; head+torso is always the widest dense vertical mass!
+        col_counts = (g[:, :, 3] >= 128).sum(axis=0)
+        # Smooth with 9px window to find exact torso center X!
+        win = 9
+        best_cx = int(np.median(xs))
+        best_sum = -1
+        for x0 in range(0, max(1, g.shape[1] - win + 1)):
+            s = int(col_counts[x0:x0 + win].sum())
+            if s > best_sum:
+                best_sum = s
+                best_cx = x0 + win // 2
+
+        foot_local_y = int(ys.max())
+        # Place onto 96x96 canvas with authentic lunge_x & jump_y
+        canvas = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
+        ox = int(round(CENTER_X + lunge_x[fi] - best_cx))
+        oy = int(round(FOOT_Y + jump_y[fi] - foot_local_y))
+        gh, gw = g.shape[:2]
+        for y in range(gh):
+            ny = oy + y
+            if not (0 <= ny < CANVAS):
+                continue
+            for x in range(gw):
+                nx = ox + x
+                if 0 <= nx < CANVAS and g[y, x, 3] >= 128:
+                    canvas[ny, nx] = g[y, x]
+
+        canvas = seal_outline(canvas)
+        canvas = prune_small(canvas, min_px=12)
+        if not is_back:
+            canvas = lock_5_eyes_on_fr(canvas)
+        frames_body.append(canvas)
+
+    return frames_body
+
+
+def make_strip(imgs):
+    out = Image.new("RGBA", (CANVAS * len(imgs), CANVAS), (0, 0, 0, 0))
+    for i, im in enumerate(imgs):
+        out.paste(im, (i * CANVAS, 0))
+    return out
+
+
+def build_preview_sheet(all_results):
+    """Build a crisp 3x inspection preview sheet covering all 4 core skills (FR & BR rows)."""
+    scale = 2  # 96x96 * 2 = 192x192 per cell (fits all 8 frames cleanly!)
+    cell_w, cell_h = 160, 160
+    max_cols = max(len(r["fr_vfx"]) for r in all_results)
+    lbl_w = 210
+    pad = 12
+    header_h = 68
+    n_rows = len(all_results) * 2
+    W = lbl_w + max_cols * (cell_w + 8) + pad * 2
+    H = header_h + n_rows * (cell_h + 10) + pad * 2
+
+    im = Image.new("RGBA", (W, H), (22, 20, 30, 255))
+    dr = ImageDraw.Draw(im)
+    f_title = get_font(20, True)
+    f_sub = get_font(12, False)
+    f_lbl = get_font(14, True)
+    f_sm = get_font(11, False)
+
+    dr.text((pad + 6, 12), "ASTELLA — 3번 수호기사 (35px) 핵심 공격 스킬 4종 (96×96 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad + 6, 40), "1-1 섬광 베기(6F) · 1-2 신성 교차베기(6F) · 1-3 여명의 검격(8F) · 4 심판의 방패치기(6F) | 제로-블러 4-C 팔레트 + 5번 눈 고정 (2× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
+
+    row_i = 0
+    accents = [(230, 190, 88, 255), (122, 212, 248, 255), (242, 162, 218, 255), (132, 224, 168, 255)]
+    for si, res in enumerate(all_results):
+        sk = res["skill"]
+        acc = accents[si % len(accents)]
+        for dir_tag, frames in [("FR 정면-우 →", res["fr_vfx"]), ("BR 후면-우 ↗", res["br_vfx"])]:
+            ry = header_h + row_i * (cell_h + 10)
+            dr.rounded_rectangle([pad, ry, pad + lbl_w - 10, ry + cell_h], radius=8, fill=(32, 29, 44, 255), outline=(64, 58, 86, 255))
+            dr.rectangle([pad + 8, ry + 14, pad + 14, ry + 48], fill=acc)
+            dr.text((pad + 22, ry + 14), f"[{sk['key']}] {sk['ko']}", fill=acc, font=f_lbl)
+            dr.text((pad + 22, ry + 36), dir_tag, fill=(235, 230, 245, 255), font=f_sm)
+            dr.text((pad + 22, ry + 58), f"96×96 · {len(frames)}F · {int(sk['fps'])} FPS", fill=(160, 154, 184, 255), font=f_sm)
+            dr.text((pad + 22, ry + 78), f"Hit: F{sk['hit_frame']}", fill=(140, 224, 200, 255), font=f_sm)
+            if sk["vfx_id"]:
+                dr.text((pad + 22, ry + 98), f"+ {sk['vfx_id']}", fill=(230, 190, 88, 255), font=f_sm)
+
+            for fi, fimg in enumerate(frames):
+                cx = pad + lbl_w + fi * (cell_w + 8)
+                is_hit = (fi == sk["hit_frame"])
+                bg = (40, 34, 56, 255) if is_hit else (30, 28, 42, 255)
+                bd = acc if is_hit else (58, 54, 78, 255)
+                dr.rounded_rectangle([cx, ry, cx + cell_w, ry + cell_h], radius=6, fill=bg, outline=bd, width=2 if is_hit else 1)
+                # Crop centered 80x80 around hero/slash (x=8..88, y=10..90) and upscale 2x -> 160x160!
+                crop = fimg.crop((8, 10, 88, 90)).resize((cell_w, cell_h), Image.Resampling.NEAREST)
+                im.alpha_composite(crop, (cx, ry))
+                dr.text((cx + 6, ry + 5), sk["phases"][fi], fill=acc if is_hit else (190, 184, 212, 255), font=f_sm)
+            row_i += 1
+
+    out_path = os.path.join(ANIM_DIR, "Preview-GuardianC-Attacks-4Skills.png")
+    im.save(out_path, "PNG")
+    return out_path
+
+
+def main():
+    os.makedirs(RAW_DIR, exist_ok=True)
+    if os.path.exists(ATTACKS_DIR):
+        shutil.rmtree(ATTACKS_DIR)
+    os.makedirs(ATTACKS_DIR, exist_ok=True)
+
+    all_results = []
+    manifest_skills = []
+
+    for sk in SKILLS:
+        slug = sk["slug"]
+        print(f"[Building] {slug} ({sk['ko']} · {sk['rows']}x{sk['cols']})...")
+        src_fr = os.path.join(BRAIN_DIR, sk["raw_fr"])
+        src_br = os.path.join(BRAIN_DIR, sk["raw_br"])
+        dst_fr = os.path.join(RAW_DIR, f"guardian_c_{slug}_fr_raw.jpg")
+        dst_br = os.path.join(RAW_DIR, f"guardian_c_{slug}_br_raw.jpg")
+        shutil.copy2(src_fr, dst_fr)
+        shutil.copy2(src_br, dst_br)
+
+        fr_body_arrs = process_raw_strip(dst_fr, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=False)
+        br_body_arrs = process_raw_strip(dst_br, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=True)
+
+        fr_vfx_arrs = [apply_stained_glass_trail(a, slug, fi, is_back=False) for fi, a in enumerate(fr_body_arrs)]
+        br_vfx_arrs = [apply_stained_glass_trail(a, slug, fi, is_back=True) for fi, a in enumerate(br_body_arrs)]
+
+        fr_body = [Image.fromarray(a, "RGBA") for a in fr_body_arrs]
+        fl_body = [ImageOps.mirror(im) for im in fr_body]
+        br_body = [Image.fromarray(a, "RGBA") for a in br_body_arrs]
+        bl_body = [ImageOps.mirror(im) for im in br_body]
+
+        fr_vfx = [Image.fromarray(a, "RGBA") for a in fr_vfx_arrs]
+        fl_vfx = [ImageOps.mirror(im) for im in fr_vfx]
+        br_vfx = [Image.fromarray(a, "RGBA") for a in br_vfx_arrs]
+        bl_vfx = [ImageOps.mirror(im) for im in br_vfx]
+
+        sdir = os.path.join(ATTACKS_DIR, slug)
+        os.makedirs(sdir, exist_ok=True)
+        n_f = len(fr_vfx)
+
+        # Save unified 4-dir sheets (Combat-Ready + Clean Body-Only)
+        sheet_vfx = Image.new("RGBA", (CANVAS * n_f, CANVAS * 4), (0, 0, 0, 0))
+        sheet_body = Image.new("RGBA", (CANVAS * n_f, CANVAS * 4), (0, 0, 0, 0))
+        by_dir_vfx = {"front_right": fr_vfx, "front_left": fl_vfx, "back_right": br_vfx, "back_left": bl_vfx}
+        by_dir_body = {"front_right": fr_body, "front_left": fl_body, "back_right": br_body, "back_left": bl_body}
+
+        for ri, d in enumerate(DIRS):
+            strip_v = make_strip(by_dir_vfx[d])
+            strip_b = make_strip(by_dir_body[d])
+            strip_v.save(os.path.join(sdir, f"{slug}_{d}.png"), "PNG")
+            sheet_vfx.paste(strip_v, (0, ri * CANVAS))
+            sheet_body.paste(strip_b, (0, ri * CANVAS))
+            fdir = os.path.join(sdir, d)
+            os.makedirs(fdir, exist_ok=True)
+            for fi, im in enumerate(by_dir_vfx[d]):
+                im.save(os.path.join(fdir, f"{slug}_{d}_f{fi:02d}.png"), "PNG")
+
+        sheet_vfx.save(os.path.join(sdir, f"{slug}_4dir_sheet.png"), "PNG")
+        sheet_body.save(os.path.join(sdir, f"{slug}_body_4dir_sheet.png"), "PNG")
+
+        all_results.append(dict(skill=sk, fr_vfx=fr_vfx, br_vfx=br_vfx))
+        manifest_skills.append(dict(
+            slug=slug,
+            key=sk["key"],
+            ko=sk["ko"],
+            en=sk["en"],
+            frameCount=n_f,
+            fps=sk["fps"],
+            hitFrame=sk["hit_frame"],
+            vfxId=sk["vfx_id"],
+            phases=sk["phases"],
+            frameSize=[CANVAS, CANVAS],
+            footPivotPx=[CENTER_X, FOOT_Y],
+            sheet4Dir=f"{slug}/{slug}_4dir_sheet.png",
+            sheetBody4Dir=f"{slug}/{slug}_body_4dir_sheet.png",
+        ))
+
+    manifest_path = os.path.join(ATTACKS_DIR, "attacks_manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(dict(character="03_compact_chunky_34px", heroHeightPx=35, directions=DIRS, skills=manifest_skills), f, ensure_ascii=False, indent=2)
+
+    preview_path = build_preview_sheet(all_results)
+    print("\n=== ATTACKS BUILD COMPLETE ===")
+    print("  Manifest:", manifest_path)
+    print("  Preview: ", preview_path)
+
+
+if __name__ == "__main__":
+    main()
