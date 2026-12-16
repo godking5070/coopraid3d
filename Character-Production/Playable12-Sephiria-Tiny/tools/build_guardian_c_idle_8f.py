@@ -1412,6 +1412,40 @@ boot();
     return html_path
 
 
+def thicken_fr_left_leg(arr):
+    """
+    Thicken the viewer-left leg (y=57..60) of Idle FR from 1px toothpick ankle/boot to a sturdy
+    2px greave + 3px gold-trimmed boot matching the viewer-right leg (x=35..38)!
+    """
+    out = arr.copy()
+    OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
+    GOLD = np.array([168, 122, 48, 255], dtype=np.uint8)
+    BRZ  = np.array([118, 82, 40, 255], dtype=np.uint8)
+    GRY  = np.array([152, 144, 152, 255], dtype=np.uint8)
+    IVR  = np.array([198, 190, 180, 255], dtype=np.uint8)
+    WHT  = np.array([250, 246, 236, 255], dtype=np.uint8)
+
+    # Clear old 1px ankle/boot area cleanly first
+    for y in range(57, 61):
+        for x in range(27, 32):
+            out[y, x] = 0
+
+    # Sturdy 2px shin (y=57) -> gold boot cuff (y=58) -> solid 3px ivory boot (y=59) -> flat sole (y=60)
+    leg_px = [
+        # y=57: 2px sturdy greave (x=29..30)
+        (28, 57, OUT), (29, 57, IVR),  (30, 57, BRZ),  (31, 57, OUT),
+        # y=58: gold boot cuff (x=28..30)
+        (27, 58, OUT), (28, 58, GOLD), (29, 58, GOLD), (30, 58, BRZ), (31, 58, OUT),
+        # y=59: 3px solid ivory boot (x=28..30)
+        (27, 59, OUT), (28, 59, GRY),  (29, 59, WHT),  (30, 59, IVR), (31, 59, OUT),
+        # y=60: 3px flat grounded sole (x=28..30)
+        (28, 60, OUT), (29, 60, OUT),  (30, 60, OUT),
+    ]
+    for x, y, c in leg_px:
+        out[y, x] = c
+    return out
+
+
 def main():
     # Clean old 4F Idle files cleanly before writing brand-new 8F 4-dir Idle!
     if os.path.exists(IDLE_DIR):
@@ -1421,6 +1455,7 @@ def main():
     print("[1/4] Building brand-new 8F 4-dir Living Idle (FR/FL + crisp Zero-Blur BR/BL)...")
     c3_arr = np.array(Image.open(C3_FR_PATH).convert("RGBA"))
     c3_arr = stamp_5_face_stage(c3_arr, cx=34, ey=34, stage="open")
+    c3_arr = thicken_fr_left_leg(c3_arr)
     idle_fr, blink_half, blink_closed = build_fr_idle_8f(c3_arr)
     idle_fl = [ImageOps.mirror(im) for im in idle_fr]
 
