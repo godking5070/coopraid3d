@@ -300,24 +300,41 @@ def resample_native_block_grid(sub_rgb, sub_mask, step):
 
 
 def seal_outline(arr):
-    """Ensure crisp 1px dark-plum #211b2b outer perimeter without double-thickening."""
+    """
+    Strip stray 1px JPEG-ringing halo specks sticking OUTSIDE the dark-plum #211b2b / #382e3e
+    outer outline (e.g., #989098 / #6c6474 / pale grey pixels whose ONLY opaque 4-neighbors
+    are dark outline pixels — guarantees razor-clean boot corners and outer silhouettes!).
+    """
     h, w, _ = arr.shape
-    alpha = arr[:, :, 3] >= 128
-    # Only convert edge pixels that touch background if they are light hair/skin? No:
-    # NB3 already draws crisp #211b2b outline! Just darken any noisy white/pale halo pixel
-    # strictly on the exterior if its luminance is > 235 and it has <= 1 interior neighbor.
-    # Actually let's check & clean stray 1px light speckles on outer boundary cleanly.
     out = arr.copy()
-    for y in range(1, h - 1):
-        for x in range(1, w - 1):
-            if not alpha[y, x]:
-                continue
-            nb = int(alpha[y - 1, x]) + int(alpha[y + 1, x]) + int(alpha[y, x - 1]) + int(alpha[y, x + 1])
-            if nb <= 1:
-                # 1px isolated whisker -> only keep if it's sword tip steel or outline
-                r, g, b, _ = out[y, x]
-                if r > 230 and g > 230 and b > 230:
-                    out[y, x] = 0
+    OUTLINE_COLS = {(33, 27, 43), (56, 46, 62)}
+    HALO_COLS = {(152, 144, 152), (108, 100, 116), (198, 190, 180), (232, 224, 208), (250, 246, 236)}
+
+    for _ in range(2):
+        alpha = out[:, :, 3] >= 128
+        to_clear = []
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if not alpha[y, x]:
+                    continue
+                rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+                nbs = []
+                bg_cnt = 0
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if alpha[y + dy, x + dx]:
+                        nbs.append((int(out[y + dy, x + dx, 0]), int(out[y + dy, x + dx, 1]), int(out[y + dy, x + dx, 2])))
+                    else:
+                        bg_cnt += 1
+                # Case 1: Isolated pale whisker (<= 1 opaque neighbor)
+                if len(nbs) <= 1 and rgb[0] > 220 and rgb[1] > 220 and rgb[2] > 220:
+                    to_clear.append((y, x))
+                # Case 2: Exterior grey/pale JPEG-fringe dot sitting strictly OUTSIDE dark outline!
+                elif bg_cnt >= 2 and rgb in HALO_COLS and len(nbs) >= 1 and all(c in OUTLINE_COLS for c in nbs):
+                    to_clear.append((y, x))
+        if not to_clear:
+            break
+        for y, x in to_clear:
+            out[y, x] = 0
     return out
 
 
