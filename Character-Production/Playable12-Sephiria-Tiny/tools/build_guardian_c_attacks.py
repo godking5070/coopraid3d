@@ -643,21 +643,41 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                     put_px(over, sx, sy, c)
 
     elif slug == "02_holy_cross":
-        # Clean sword-swing arcs only on character; the bold X-cross hit VFX spawns on target hitbox (`vfx_holy_cross_x`)!
-        if fi == 1:
-            # Hit 1: Clean upward-rising cathedral-cyan swing arc hugging the blade
-            draw_sg_arc(over, 50, 57 + dy_b, 22, 19, 108, -52, thick=3.8, primary="cyan", add_rim=True)
-            draw_star_glint(over, 70, 43 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
-        elif fi == 2:
-            draw_star_glint(over, 55, 36 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-        elif fi == 3:
-            # Hit 2: Clean downward dawn-gold swing arc (no overlapping X on hero body!)
-            draw_sg_arc(over, 52, 56 + dy_b, 24, 19, -116, 38, thick=4.2, primary="gold", add_rim=True)
-            draw_star_glint(over, 74, 66 + dy_b, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-        elif fi == 4:
-            draw_sg_arc(over, 53, 57 + dy_b, 25, 19, -55, 38, thick=1.8, primary="gold", add_rim=False, fade=True)
-            for sx, sy, c in [(74, 52, SG_CYAN), (76, 65, SG_GOLD), (67, 69, SG_ROSE)]:
-                put_px(over, sx, sy + dy_b, c)
+        # Clean sword-swing arcs strictly locked to exact measured sword tip coordinates on both FR & BR!
+        if not is_back:
+            if fi == 1:
+                # FR F1 sword tip = (73, 41)
+                draw_sg_arc(over, 53, 58, 28, 24, 112, -44, thick=3.8, primary="cyan", add_rim=True)
+                draw_star_glint(over, 73, 41, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            elif fi == 2:
+                # FR F2 raised sword tip = (51, 34)
+                draw_star_glint(over, 51, 34, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            elif fi == 3:
+                # FR F3 sword tip = (66, 71)
+                draw_sg_arc(over, 49, 54, 24, 22, -115, 48, thick=4.0, primary="gold", add_rim=True)
+                draw_star_glint(over, 66, 71, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            elif fi == 4:
+                # FR F4 sword tip = (71, 73)
+                draw_sg_arc(over, 50, 55, 28, 24, -52, 44, thick=1.8, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(72, 72, SG_CORE), (75, 65, SG_GOLD), (69, 77, SG_CYAN), (76, 56, SG_ROSE)]:
+                    put_px(over, sx, sy, c)
+        else:
+            if fi == 1:
+                # BR F1 sword tip = (74, 36)
+                draw_sg_arc(over, 53, 53, 28, 24, 105, -43, thick=3.8, primary="cyan", add_rim=True)
+                draw_star_glint(over, 74, 36, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            elif fi == 2:
+                # BR F2 raised sword tip = (51, 32)
+                draw_star_glint(over, 51, 32, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            elif fi == 3:
+                # BR F3 sword tip = (72, 73)
+                draw_sg_arc(over, 52, 54, 28, 25, -115, 46, thick=4.0, primary="gold", add_rim=True)
+                draw_star_glint(over, 72, 73, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            elif fi == 4:
+                # BR F4 sword tip = (73, 72)
+                draw_sg_arc(over, 52, 54, 29, 25, -48, 44, thick=1.8, primary="gold", add_rim=False, fade=True)
+                for sx, sy, c in [(74, 71, SG_CORE), (78, 63, SG_GOLD), (71, 76, SG_CYAN), (79, 54, SG_ROSE)]:
+                    put_px(over, sx, sy, c)
 
     elif slug == "03_dawn_blade":
         if fi == 2:
