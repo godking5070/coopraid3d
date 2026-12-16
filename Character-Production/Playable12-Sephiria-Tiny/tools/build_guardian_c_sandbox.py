@@ -239,7 +239,7 @@ def main():
       <div class="grp" id="quadModeBtns"></div>
     </div>
     <div class="stage">
-      <canvas id="quadView" width="840" height="192"></canvas>
+      <canvas id="quadView" width="840" height="224"></canvas>
     </div>
   </div>
 
@@ -301,7 +301,7 @@ const bossImgs = {{}};
 let lastTime = 0, idleAcc = 0, runAcc = 0, atkAcc = 0, comboGapT = 0;
 
 const ARENA_CSS_W = 840, ARENA_CSS_H = 384;
-const QUAD_CSS_W = 840, QUAD_CSS_H = 192;
+const QUAD_CSS_W = 840, QUAD_CSS_H = 224;
 const STRIP_CSS_W = 840, STRIP_CSS_H = 148;
 const IDLE_SLOT_LABELS = ["F0 Rest", "F1 Inhale", "F2 Chest+", "F3 Peak+", "F4 Crest★", "F5 Exhale", "F6 Settle", "F7 Calm", "Blink Half", "Blink Shut"];
 let curDpr = 1;
@@ -638,8 +638,9 @@ function render() {{
   const dLabels = ["FR 정면-우 →", "← FL 정면-좌", "BR 후면-우 ↗", "↖ BL 후면-좌"];
   const cw = qc.width / 4;
   const qAtk = getAttackBySlug(state.quadMode);
-  const qz = getPhysZoom(qAtk ? 2 : 3);
-  const groundY = Math.round(166 * curDpr);
+  // Keep uniform 3x scale across Idle, Run, AND all 4 Attacks so hero never shrinks in Quad View!
+  const qz = getPhysZoom(3);
+  const groundY = Math.round(196 * curDpr);
   const pad = Math.round(6 * curDpr);
   for (let d = 0; d < 4; d++) {{
     const ox = Math.round(d * cw);
@@ -652,6 +653,10 @@ function render() {{
     qctx.strokeStyle = "#524a6a";
     qctx.beginPath(); qctx.moveTo(ox + Math.round(22 * curDpr), groundY); qctx.lineTo(ox + Math.round(cw) - Math.round(22 * curDpr), groundY); qctx.stroke();
 
+    qctx.save();
+    qctx.beginPath();
+    qctx.rect(ox + pad + 1, pad + 1, cardW - 2, qc.height - pad * 2 - 2);
+    qctx.clip();
     if (qAtk && atkImgs[qAtk.slug]) {{
       const sprSz = 96 * qz;
       const dx = Math.round(ox + (cw - sprSz) / 2);
@@ -670,6 +675,7 @@ function render() {{
       const dy = groundY - 60 * qz;
       qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }}
+    qctx.restore();
     qctx.fillStyle = "#d8d2ea";
     qctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
     qctx.fillText(dLabels[d], ox + Math.round(14 * curDpr), Math.round(24 * curDpr));

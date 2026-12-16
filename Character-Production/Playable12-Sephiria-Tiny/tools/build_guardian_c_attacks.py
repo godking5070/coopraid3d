@@ -408,9 +408,8 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
             best = c
     _, fy0, fy1, fx0, fx1, _ = best
 
-    # Search strictly inside the true face box [fy0..fy1, fx0..fx1] for ANY blue/navy iris pixel
-    # (never touches raised sword above head or navy ribbon outside face!)
-    is_eye_blue = a & (b >= 95) & ((b - r) >= 35)
+    # Search strictly inside the true face box [fy0..fy1, fx0..fx1] for ANY blue/navy/steel iris pixel
+    is_eye_blue = a & (b >= 95) & ((b - r) >= 24)
     sub_b = np.zeros_like(is_eye_blue)
     sy_lo = max(0, fy0)
     sy_hi = min(CANVAS - 2, fy1)
@@ -430,7 +429,6 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         ey = fy1 - 2
 
     # Anchor ey strictly to the face chin (fy1): blush row (ey+2) sits right on chin fy1!
-    # Never depends on head_top so overhead swords can NEVER pull eyes up onto the forehead!
     ey = max(fy1 - 3, min(fy1 - 2, ey))
     if ey < fy0:
         ey = fy1 - 2
@@ -444,28 +442,33 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         shift = fx0 - lx
         lx += shift; rx += shift
 
-    # Clean ANY old eye/lash blue pixels inside the face band [ey-2 .. ey+2] so DOUBLE EYES are IMPOSSIBLE!
+    # Clean ANY old eye/lash/unibrow/steel residual inside the face band [ey-2 .. ey+2]
     for y in range(max(0, ey - 2), min(CANVAS, ey + 3)):
         for x in range(max(0, lx - 1), min(CANVAS, rx + 3)):
             if out[y, x, 3] < 128:
                 continue
             pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
+            is_dark_lash = (pr <= 65 and pg <= 55 and pb <= 80)
+            is_blue_res = (pb >= 95 and (pb - pr) >= 20)
             if y < ey - 1:
-                if pb >= 95 and (pb - pr) >= 35:
+                if is_blue_res:
                     out[y, x] = HAIR_BANG
             elif y == ey - 1:
-                if x not in (lx, lx + 1, rx, rx + 1):
-                    if (pb >= 95 and (pb - pr) >= 35) or np.array_equal(out[y, x], LASH_DARK) or np.array_equal(out[y, x], LASH_SOFT):
+                if lx + 2 <= x <= rx - 1:
+                    # Clean bright bangs strictly over nose bridge (never a dark unibrow!)
+                    out[y, x] = HAIR_BANG
+                elif x not in (lx, lx + 1, rx, rx + 1):
+                    if is_blue_res or is_dark_lash:
                         out[y, x] = HAIR_BANG
             elif y in (ey, ey + 1):
                 if lx <= x <= rx + 1:
                     out[y, x] = SKIN_LIGHT
-                elif pb >= 95 and (pb - pr) >= 35:
+                elif is_blue_res:
                     out[y, x] = SKIN_LIGHT
             elif y == ey + 2:
                 if lx <= x <= rx + 1:
                     out[y, x] = SKIN_LIGHT
-                elif pb >= 95 and (pb - pr) >= 35:
+                elif is_blue_res or np.array_equal(out[y, x], BLUSH):
                     out[y, x] = SKIN_LIGHT
 
     # Stamp finalized 5번 symmetrical eyes (exact match to Idle 8F & Run 6F!)
@@ -715,10 +718,10 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
     rgb = np.array(Image.open(raw_path).convert("RGB"))
     comps = extract_ordered_components(rgb, rows, cols)
 
-    # Calibrate exact native pixel pitch `step` from the upright Recover frame (target height = 35px!)
+    # Calibrate exact native pixel pitch `step` from the upright Recover frame (target height = 37px matching Idle FR/BR F0!)
     _, rec_mask, _ = comps[recover_idx]
     rec_h = rec_mask.shape[0]
-    step = rec_h / 35.0
+    step = rec_h / 37.0
 
     # Also compute Recover frame's center-of-mass X in native grid units to lock horizontal pivot!
     rec_grid = resample_native_block_grid(comps[recover_idx][0], rec_mask, step)
