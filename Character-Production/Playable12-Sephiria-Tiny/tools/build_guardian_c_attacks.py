@@ -714,7 +714,66 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
 # ---------------------------------------------------------------------------
 # 3. Assemble 4-Direction Attack Sheets & 3x Inspection Preview Sheet
 # ---------------------------------------------------------------------------
-def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False):
+def fix_bash_f4_downward_sword(arr):
+    """
+    On 04_shield_bash FR F4 (Pull Back), erase the upward-left lifted sword cleanly (preserving hair!)
+    and draw the canonical downward-left holy sword (#WWs# blade + gold crossguard) matching F3/F5/Idle/Run!
+    """
+    out = arr.copy()
+    # 1. Surgically erase upward-left diagonal blade & crossguard (y=52..63, diagonal d=(x-36)-(y-52) in -4..2)
+    for y in range(52, 64):
+        for x in range(32, 45):
+            d = (x - 36) - (y - 52)
+            if -4 <= d <= 2:
+                out[y, x] = 0
+            elif y >= 59 and x <= 44 and d <= 3:
+                out[y, x] = 0
+
+    # 2. Draw crisp canonical downward-left holy sword anchored solidly at hand (hx=43, hy=64) -> tip (35, 72)
+    OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
+    GOLD = np.array([216, 168, 66, 255], dtype=np.uint8)
+    GLD2 = np.array([246, 214, 118, 255], dtype=np.uint8)
+    BRZ  = np.array([168, 122, 48, 255], dtype=np.uint8)
+    WHT  = np.array([248, 250, 255, 255], dtype=np.uint8)
+    STL  = np.array([204, 212, 226, 255], dtype=np.uint8)
+    SHD  = np.array([138, 148, 168, 255], dtype=np.uint8)
+
+    hx, hy = 43, 64
+    # Pommel + grip + golden crossguard (angled smoothly down-left matching F3 & F5)
+    guard_px = [
+        (hx + 2, hy - 2, OUT), (hx + 1, hy - 1, GOLD),
+        (hx - 1, hy - 2, OUT), (hx, hy - 2, OUT), (hx + 1, hy - 2, OUT),
+        (hx - 2, hy - 1, OUT), (hx - 1, hy - 1, GLD2), (hx, hy - 1, GOLD), (hx + 2, hy - 1, OUT),
+        (hx - 2, hy,     OUT), (hx - 1, hy,     GOLD), (hx, hy,     BRZ),  (hx + 1, hy,     GOLD), (hx + 2, hy, OUT),
+        (hx,     hy + 1, BRZ), (hx + 1, hy + 1, GOLD), (hx + 2, hy + 1, OUT),
+        (hx + 1, hy + 2, OUT), (hx + 2, hy + 2, OUT),
+    ]
+    for px, py, c in guard_px:
+        put_px(out, px, py, c)
+
+    # Exact Run/Idle #WWs# blade extending down-left (7 steps -> tip at x=34, y=71)
+    for i in range(1, 8):
+        bx = hx - 1 - i
+        by = hy + i
+        if i <= 5:
+            put_px(out, bx - 1, by, OUT)
+            put_px(out, bx,     by, WHT)
+            put_px(out, bx + 1, by, STL)
+            put_px(out, bx + 2, by, SHD if i >= 3 else STL)
+            put_px(out, bx + 3, by, OUT)
+        elif i == 6:
+            put_px(out, bx - 1, by, OUT)
+            put_px(out, bx,     by, WHT)
+            put_px(out, bx + 1, by, STL)
+            put_px(out, bx + 2, by, OUT)
+        else:
+            put_px(out, bx,     by, OUT)
+            put_px(out, bx + 1, by, OUT)
+
+    return prune_small(out, min_px=12)
+
+
+def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_back=False, slug=""):
     rgb = np.array(Image.open(raw_path).convert("RGB"))
     comps = extract_ordered_components(rgb, rows, cols)
 
@@ -773,6 +832,8 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
         canvas = prune_small(canvas, min_px=12)
         if not is_back:
             canvas = lock_5_eyes_on_fr(canvas)
+            if slug == "04_shield_bash" and fi == 4:
+                canvas = fix_bash_f4_downward_sword(canvas)
         frames_body.append(canvas)
 
     return frames_body
@@ -960,8 +1021,8 @@ def main():
         shutil.copy2(src_fr, dst_fr)
         shutil.copy2(src_br, dst_br)
 
-        fr_body_arrs = process_raw_strip(dst_fr, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=False)
-        br_body_arrs = process_raw_strip(dst_br, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=True)
+        fr_body_arrs = process_raw_strip(dst_fr, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=False, slug=slug)
+        br_body_arrs = process_raw_strip(dst_br, sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], is_back=True, slug=slug)
 
         fr_vfx_arrs = [apply_stained_glass_trail(a, slug, fi, is_back=False) for fi, a in enumerate(fr_body_arrs)]
         br_vfx_arrs = [apply_stained_glass_trail(a, slug, fi, is_back=True) for fi, a in enumerate(br_body_arrs)]
