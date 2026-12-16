@@ -151,7 +151,7 @@ SKILLS = [
         rows=1, cols=6,
         recover_idx=5,
         phases=["F0 Brace", "F1 Bash Impact!", "F2 Peak Guard", "F3 Recoil Hold", "F4 Pull Back", "F5 Recover"],
-        lunge_x=[-2, 6, 5, 4, 2, 0],
+        lunge_x=[0, 2, 2, 1, 1, 0],
         jump_y=[0, 0, 0, 0, 0, 0],
     ),
 ]
@@ -724,10 +724,10 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                     put_px(over, sx, sy, c)
 
     elif slug == "04_shield_bash":
-        # Both FR (front-right) and BR (back-right) bash FORWARD-RIGHT (+X) cleanly ahead of the golden-winged kite shield!
+        # Grounded tank-counter bash: shock-arc sits crisply right ahead of the kite shield!
         if fi == 1:
             by = 56 if not is_back else 54
-            bx = 61 if not is_back else 62
+            bx = 56 if not is_back else 58
             draw_sg_arc(over, bx, by, 15, 16, -68, 68, thick=4.2, primary="cyan", add_rim=True)
             draw_sg_arc(over, bx + 4, by, 17, 13, -45, 45, thick=2.2, primary="gold", add_rim=False)
             for sy, x0, x1 in [(by - 9, bx + 9, bx + 19), (by, bx + 12, bx + 23), (by + 8, bx + 9, bx + 18)]:
@@ -736,7 +736,7 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
             draw_star_glint(over, bx + 16, by, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
         elif fi == 2:
             by = 56 if not is_back else 54
-            bx = 63 if not is_back else 64
+            bx = 58 if not is_back else 60
             draw_sg_arc(over, bx, by, 19, 18, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
             for sx, sy, c in [(bx + 16, by - 12, SG_CYAN), (bx + 21, by, SG_GOLD), (bx + 16, by + 12, SG_ROSE), (bx + 11, by - 6, SG_CORE)]:
                 put_px(over, sx, sy, c)
@@ -755,20 +755,28 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
 # ---------------------------------------------------------------------------
 def fix_bash_f4_downward_sword(arr):
     """
-    On 04_shield_bash FR F4 (Pull Back), erase the upward-left lifted sword cleanly (preserving hair!)
-    and draw the canonical downward-left holy sword (#WWs# blade + gold crossguard) matching F3/F5/Idle/Run!
+    On 04_shield_bash FR F4 (Pull Back), dynamically locate the head X center so erasing the
+    upward-left lifted sword and drawing the canonical downward-left holy sword stay 100% locked
+    regardless of horizontal alignment offset!
     """
     out = arr.copy()
-    # 1. Surgically erase upward-left diagonal blade & crossguard (y=52..63, diagonal d=(x-36)-(y-52) in -4..2)
+    ys_a, xs_a = np.where(out[:, :, 3] >= 128)
+    head_cx = int(round(float(np.median(xs_a[ys_a <= ys_a.min() + 12])))) if len(xs_a) else 49
+    # Relative shift from original F4 reference (head_cx=53 -> dx = head_cx - 53)
+    dx = head_cx - 53
+
+    # 1. Surgically erase upward-left diagonal blade & crossguard (preserving hair!)
     for y in range(52, 64):
-        for x in range(32, 45):
-            d = (x - 36) - (y - 52)
+        for x in range(32 + dx, 45 + dx):
+            if not (0 <= x < CANVAS):
+                continue
+            d = (x - (36 + dx)) - (y - 52)
             if -4 <= d <= 2:
                 out[y, x] = 0
-            elif y >= 59 and x <= 44 and d <= 3:
+            elif y >= 59 and x <= 44 + dx and d <= 3:
                 out[y, x] = 0
 
-    # 2. Draw crisp canonical downward-left holy sword anchored solidly at hand (hx=43, hy=64) -> tip (35, 72)
+    # 2. Draw crisp canonical downward-left holy sword anchored solidly at hand
     OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
     GOLD = np.array([216, 168, 66, 255], dtype=np.uint8)
     GLD2 = np.array([246, 214, 118, 255], dtype=np.uint8)
@@ -777,7 +785,7 @@ def fix_bash_f4_downward_sword(arr):
     STL  = np.array([204, 212, 226, 255], dtype=np.uint8)
     SHD  = np.array([138, 148, 168, 255], dtype=np.uint8)
 
-    hx, hy = 43, 64
+    hx, hy = 43 + dx, 64
     # Pommel + grip + golden crossguard (angled smoothly down-left matching F3 & F5)
     guard_px = [
         (hx + 2, hy - 2, OUT), (hx + 1, hy - 1, GOLD),
@@ -906,16 +914,20 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
         # Wait: when sword is raised overhead (e.g., F1/F2 of Dawn Blade or Flash Slash), top pixels can be the sword!
         # Find the densest horizontal core in the middle band (skin/hair/torso) for stable anchor X!
         # Compute column pixel counts; head+torso is always the widest dense vertical mass!
-        col_counts = (g[:, :, 3] >= 128).sum(axis=0)
-        # Smooth with 9px window to find exact torso center X!
-        win = 9
-        best_cx = int(np.median(xs))
-        best_sum = -1
-        for x0 in range(0, max(1, g.shape[1] - win + 1)):
-            s = int(col_counts[x0:x0 + win].sum())
-            if s > best_sum:
-                best_sum = s
-                best_cx = x0 + win // 2
+        if slug == "04_shield_bash":
+            # Lock strictly to head-crown median X (top 12px) so billowing hair & shield thrust
+            # NEVER cause horizontal back-and-forth zigzag!
+            best_cx = int(round(float(np.median(xs[ys <= int(ys.min()) + 12]))))
+        else:
+            col_counts = (g[:, :, 3] >= 128).sum(axis=0)
+            win = 9
+            best_cx = int(np.median(xs))
+            best_sum = -1
+            for x0 in range(0, max(1, g.shape[1] - win + 1)):
+                s = int(col_counts[x0:x0 + win].sum())
+                if s > best_sum:
+                    best_sum = s
+                    best_cx = x0 + win // 2
 
         foot_local_y = int(ys.max())
         # Place onto 96x96 canvas with authentic lunge_x & jump_y
