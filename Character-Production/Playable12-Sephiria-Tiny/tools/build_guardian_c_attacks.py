@@ -147,7 +147,7 @@ SKILLS = [
         hit_frame=1,
         vfx_id="vfx_06_counter_impact",
         raw_fr="judgment_shield_bash_1x6_v2_1797384687152.jpg",
-        raw_br="judgment_shield_bash_1x6_1797384743674.jpg",
+        raw_br="guardian_judgment_shield_bash_1x6_1797423769348.jpg",
         rows=1, cols=6,
         recover_idx=5,
         phases=["F0 Brace", "F1 Bash Impact!", "F2 Peak Guard", "F3 Recoil Hold", "F4 Pull Back", "F5 Recover"],
@@ -724,28 +724,22 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                     put_px(over, sx, sy, c)
 
     elif slug == "04_shield_bash":
+        # Both FR (front-right) and BR (back-right) bash FORWARD-RIGHT (+X) cleanly ahead of the golden-winged kite shield!
         if fi == 1:
-            # Nudged slightly ahead of kite shield so the ornate golden-winged shield remains 100% visible!
-            if not is_back:
-                draw_sg_arc(over, 61, 56, 15, 16, -68, 68, thick=4.2, primary="cyan", add_rim=True)
-                draw_sg_arc(over, 65, 56, 17, 13, -45, 45, thick=2.2, primary="gold", add_rim=False)
-                for sy, x0, x1 in [(47, 70, 80), (56, 73, 84), (64, 70, 79)]:
-                    for xx in range(x0, x1):
-                        put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
-                draw_star_glint(over, 77, 56, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            else:
-                draw_sg_arc(over, 39, 52, 16, 15, 115, 245, thick=4.2, primary="cyan", add_rim=True)
-                draw_sg_arc(over, 36, 52, 18, 12, 135, 225, thick=2.2, primary="gold", add_rim=False)
-                draw_star_glint(over, 22, 52, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            by = 56 if not is_back else 54
+            bx = 61 if not is_back else 62
+            draw_sg_arc(over, bx, by, 15, 16, -68, 68, thick=4.2, primary="cyan", add_rim=True)
+            draw_sg_arc(over, bx + 4, by, 17, 13, -45, 45, thick=2.2, primary="gold", add_rim=False)
+            for sy, x0, x1 in [(by - 9, bx + 9, bx + 19), (by, bx + 12, bx + 23), (by + 8, bx + 9, bx + 18)]:
+                for xx in range(x0, x1):
+                    put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
+            draw_star_glint(over, bx + 16, by, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
         elif fi == 2:
-            if not is_back:
-                draw_sg_arc(over, 63, 56, 19, 18, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
-                for sx, sy, c in [(79, 44, SG_CYAN), (84, 56, SG_GOLD), (79, 68, SG_ROSE), (74, 50, SG_CORE)]:
-                    put_px(over, sx, sy, c)
-            else:
-                draw_sg_arc(over, 37, 52, 20, 17, 122, 238, thick=1.8, primary="gold", add_rim=False, fade=True)
-                for sx, sy, c in [(19, 42, SG_CYAN), (15, 52, SG_GOLD), (20, 63, SG_ROSE), (25, 47, SG_CORE)]:
-                    put_px(over, sx, sy, c)
+            by = 56 if not is_back else 54
+            bx = 63 if not is_back else 64
+            draw_sg_arc(over, bx, by, 19, 18, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(bx + 16, by - 12, SG_CYAN), (bx + 21, by, SG_GOLD), (bx + 16, by + 12, SG_ROSE), (bx + 11, by - 6, SG_CORE)]:
+                put_px(over, sx, sy, c)
 
     # Composite: under -> hero(arr) -> over
     out = under.copy()
