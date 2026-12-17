@@ -843,17 +843,21 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
             draw_star_glint(over, gx, gy, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
             put_px(over, gx - 4, gy - 3, SG_CYAN); put_px(over, gx + 4, gy - 2, SG_ROSE)
         elif fi == 3:
-            # Downward shield plunge arc
-            cx, cy = (48, 54) if not is_back else (49, 55)
-            draw_sg_arc(over, cx, cy, 20, 19, -86, 44, thick=3.8, primary="gold", add_rim=True)
-            draw_star_glint(over, cx + 15, cy + 12, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            # Downward shield plunge arc tightly anchored onto exact kite-shield bottom tip!
+            if not is_back:
+                # FR F3 shield edge x=62..64, bottom tip (58, 71)
+                draw_sg_arc(over, 45, 56, 20, 19, -82, 52, thick=3.6, primary="gold", add_rim=True)
+                draw_star_glint(over, 59, 71, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            else:
+                # BR F3 shield edge x=64..66, bottom tip (65, 69)
+                draw_sg_arc(over, 48, 55, 21, 18, -82, 46, thick=3.6, primary="gold", add_rim=True)
+                draw_star_glint(over, 65, 69, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
         elif fi == 4:
-            # Hit 2: Heavy Shield Ground Slam! Ground shockwave UNDER hero + upward cyan-gold burst!
+            # Hit 2: Heavy Shield Ground Slam! Clean ground shockwave ring UNDER hero + ground impact glint (no face-covering dome arc).
             gx = 62 if not is_back else 64
             draw_sg_arc(under, gx, 75, 17, 5, -180, 180, thick=2.4, primary="cyan", add_rim=True)
-            draw_sg_arc(over, gx - 2, 72, 16, 12, -165, -15, thick=2.8, primary="gold", add_rim=True)
-            draw_star_glint(over, gx, 72, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(gx - 12, 62, SG_CYAN), (gx + 12, 61, SG_GOLD), (gx + 4, 56, SG_ROSE), (gx - 5, 58, SG_CORE)]:
+            draw_star_glint(over, gx, 74, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(gx - 11, 70, SG_CYAN), (gx + 11, 69, SG_GOLD), (gx + 5, 66, SG_ROSE), (gx - 6, 68, SG_CORE)]:
                 put_px(over, sx, sy, c)
         elif fi == 5:
             gx = 62 if not is_back else 64
