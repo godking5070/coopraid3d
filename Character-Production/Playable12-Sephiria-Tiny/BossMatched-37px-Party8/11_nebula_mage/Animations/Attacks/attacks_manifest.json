@@ -1,0 +1,139 @@
+{
+  "character": "11_nebula_mage",
+  "ko": "성운술사",
+  "role": "캐스터",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_stardust_orb",
+      "key": "1",
+      "ko": "별가루",
+      "en": "Stardust Orb",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_stardust_orb",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Channel",
+        "F2 Cast!",
+        "F3 Hold",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_stardust_orb/01_stardust_orb_4dir_sheet.png",
+      "sheetBody4Dir": "01_stardust_orb/01_stardust_orb_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_stellar_pierce",
+      "key": "2",
+      "ko": "항성 관통",
+      "en": "Stellar Pierce",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_stellar_pierce",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Focus",
+        "F1 Charge",
+        "F2 Beam Fire!",
+        "F3 Recoil",
+        "F4 Ease",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_stellar_pierce/02_stellar_pierce_4dir_sheet.png",
+      "sheetBody4Dir": "02_stellar_pierce/02_stellar_pierce_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_nebula_collapse",
+      "key": "3",
+      "ko": "성운 붕괴",
+      "en": "Nebula Collapse",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_05_nebula_collapse",
+      "vfxMode": "ranged_summon",
+      "airFrames": [
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Focus",
+        "F1 Lift",
+        "F2 Levitate!",
+        "F3 Apex",
+        "F4 Collapse!",
+        "F5 Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_nebula_collapse/03_nebula_collapse_4dir_sheet.png",
+      "sheetBody4Dir": "03_nebula_collapse/03_nebula_collapse_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_gravity_reverse",
+      "key": "4",
+      "ko": "중력 반전",
+      "en": "Gravity Reverse",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 1,
+      "vfxId": "vfx_04_gravity_wave",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Pull In",
+        "F1 Reverse!",
+        "F2 Hold",
+        "F3 Settle",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_gravity_reverse/04_gravity_reverse_4dir_sheet.png",
+      "sheetBody4Dir": "04_gravity_reverse/04_gravity_reverse_body_4dir_sheet.png"
+    }
+  ]
+}
