@@ -219,8 +219,8 @@ SKILLS = [
         rows=1, cols=6,
         recover_idx=5,
         phases=["F0 Salute", "F1 Sky Oath", "F2 Verdict Point!", "F3 Hold Aura", "F4 Return", "F5 Recover"],
-        lunge_x=[0, 0, 3, 3, 1, 0],
-        jump_y=[0, -2, 0, 0, 0, 0],
+        lunge_x=[0, 0, 1, 1, 0, 0],
+        jump_y=[0, 0, 0, 0, 0, 0],
     ),
 ]
 
@@ -951,22 +951,22 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
 
     elif slug == "08_light_sword":
         if fi == 1:
-            # Sky Oath Raise: diagonal golden oath gleam DEAD-ON raised sword tip (FR=(53,31), BR=(65,30))
-            tx, ty = (53, 31) if not is_back else (65, 30)
+            # Sky Oath Raise: diagonal golden oath gleam DEAD-ON stabilized raised sword tip (FR=(52,33), BR=(63,32))
+            tx, ty = (52, 33) if not is_back else (63, 32)
             draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
             for sx, sy, c in [(tx - 4, ty - 4, SG_CYAN), (tx + 4, ty - 4, SG_ROSE), (tx, ty - 7, SG_GOLD)]:
                 put_px(over, sx, sy, c)
         elif fi == 2:
-            # Verdict Point! Crisp vertical stained-glass command sigil ring DEAD-ON pointed sword tip (FR=(69,53), BR=(78,58))!
-            tx, ty = (69, 53) if not is_back else (78, 58)
+            # Verdict Point! Crisp vertical stained-glass command sigil ring DEAD-ON stabilized sword tip (FR=(70,53), BR=(73,58))!
+            tx, ty = (70, 53) if not is_back else (73, 58)
             draw_sg_arc(over, tx - 2, ty, 4, 10, -180, 180, thick=1.8, primary="gold", add_rim=True)
             draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
             for sy, x0, x1 in [(ty - 3, tx + 3, tx + 11), (ty, tx + 2, tx + 15), (ty + 3, tx + 3, tx + 11)]:
                 for xx in range(x0, x1):
                     put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
         elif fi == 3:
-            # Hold Aura: delicate resonating sigil ring & prism motes DEAD-ON pointed sword tip (FR=(66,57), BR=(77,59))
-            tx, ty = (66, 57) if not is_back else (77, 59)
+            # Hold Aura: delicate resonating sigil ring & prism motes DEAD-ON stabilized sword tip (FR=(67,57), BR=(73,59))
+            tx, ty = (67, 57) if not is_back else (73, 59)
             draw_sg_arc(over, tx - 1, ty, 5, 11, -180, 180, thick=1.3, primary="cyan", add_rim=False, fade=True)
             draw_star_glint(over, tx, ty, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
             for sx, sy, c in [(tx + 7, ty - 5, SG_GOLD), (tx + 10, ty, SG_CORE), (tx + 7, ty + 5, SG_ROSE)]:
@@ -1184,15 +1184,19 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
         # Wait: when sword is raised overhead (e.g., F1/F2 of Dawn Blade or Flash Slash), top pixels can be the sword!
         # Find the densest horizontal core in the middle band (skin/hair/torso) for stable anchor X!
         # Compute column pixel counts; head+torso is always the widest dense vertical mass!
-        if slug in ("04_shield_bash", "05_shield_combo", "06_sword_wave", "08_light_spear"):
-            # Lock strictly to head-crown median X (top 12px below any overhead spear) for zero horizontal zigzag!
-            if slug == "08_light_spear" and fi == 1:
-                # Spear extends high above head on F1 -> anchor using middle body band (y in 35%..65%)
-                y_lo = int(ys.min()) + int((ys.max() - ys.min()) * 0.30)
-                y_hi = int(ys.min()) + int((ys.max() - ys.min()) * 0.65)
-                best_cx = int(round(float(np.median(xs[(ys >= y_lo) & (ys <= y_hi)]))))
+        if slug in ("04_shield_bash", "05_shield_combo", "06_sword_wave"):
+            best_cx = int(round(float(np.median(xs[ys <= int(ys.min()) + 12]))))
+        elif slug == "08_light_sword":
+            # Rock-solid head-crown hair anchor (relative to foot_local_y -> ignores BOTH raised F1 sword AND forward F2/F3 sword!)
+            fl = int(ys.max())
+            r_g = g[:, :, 0].astype(int); g_g = g[:, :, 1].astype(int); b_g = g[:, :, 2].astype(int)
+            is_hair_head = (g[:, :, 3] >= 128) & (r_g >= 218) & (g_g >= 210) & (b_g >= 190)
+            hy, hx = np.where(is_hair_head & (np.arange(g.shape[0])[:, None] >= fl - 35) & (np.arange(g.shape[0])[:, None] <= fl - 24))
+            if len(hx) >= 12:
+                best_cx = int(round(float(np.median(hx))))
             else:
-                best_cx = int(round(float(np.median(xs[ys <= int(ys.min()) + 12]))))
+                m_h = (ys >= fl - 35) & (ys <= fl - 22)
+                best_cx = int(round(float(np.median(xs[m_h])))) if m_h.any() else int(np.median(xs))
         elif slug == "07_judgment_combo":
             # F2/F3 raise sword straight vertical -> anchor via middle torso band (y in 45%..72%)!
             y_lo = int(ys.max()) - 25
