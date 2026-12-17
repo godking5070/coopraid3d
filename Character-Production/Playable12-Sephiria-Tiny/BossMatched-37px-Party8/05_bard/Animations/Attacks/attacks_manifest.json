@@ -1,0 +1,134 @@
+{
+  "character": "05_bard",
+  "ko": "음유시인",
+  "role": "힐러/지원",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_staccato_note",
+      "key": "1",
+      "ko": "스타카토",
+      "en": "Staccato Note",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_staccato_note",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Draw",
+        "F2 Pluck!",
+        "F3 Flick",
+        "F4 Return",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_staccato_note/01_staccato_note_4dir_sheet.png",
+      "sheetBody4Dir": "01_staccato_note/01_staccato_note_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_solo_melody",
+      "key": "2",
+      "ko": "독주 선율",
+      "en": "Solo Melody",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_solo_melody",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Cradle",
+        "F1 Lift",
+        "F2 Strum!",
+        "F3 Sway",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_solo_melody/02_solo_melody_4dir_sheet.png",
+      "sheetBody4Dir": "02_solo_melody/02_solo_melody_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_piercing_treble",
+      "key": "3",
+      "ko": "천상의 관통음",
+      "en": "Piercing Treble",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_02_piercing_treble",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Brace",
+        "F1 Draw",
+        "F2 Release!",
+        "F3 Hold",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_piercing_treble/03_piercing_treble_4dir_sheet.png",
+      "sheetBody4Dir": "03_piercing_treble/03_piercing_treble_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_dissonance_burst",
+      "key": "4",
+      "ko": "불협화음",
+      "en": "Dissonance Burst",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_dissonance_burst",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Lift",
+        "F2 Chord Slam!",
+        "F3 Reverb",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_dissonance_burst/04_dissonance_burst_4dir_sheet.png",
+      "sheetBody4Dir": "04_dissonance_burst/04_dissonance_burst_body_4dir_sheet.png"
+    }
+  ]
+}
