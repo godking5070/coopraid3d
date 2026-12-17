@@ -230,11 +230,11 @@
       "vfxId": "vfx_light_sword_call",
       "vfxMode": "ranged_summon",
       "phases": [
-        "F0 Salute",
-        "F1 Sky Oath",
-        "F2 Verdict Point!",
-        "F3 Hold Aura",
-        "F4 Return",
+        "F0 Ready",
+        "F1 Lift Sword",
+        "F2 Skyward Call!",
+        "F3 Radiant Hold",
+        "F4 Lower",
         "F5 Recover"
       ],
       "frameSize": [

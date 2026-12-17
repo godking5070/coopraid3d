@@ -214,12 +214,12 @@ SKILLS = [
         hit_frame=2,
         vfx_id="vfx_light_sword_call",
         vfx_mode="ranged_summon",
-        raw_fr="guardian_heavenly_sword_command_sheet_1797517702688.jpg",
-        raw_br="guardian_c_br_heavenly_command_sheet_1797517767189.jpg",
+        raw_fr="guardian_skyward_sword_raise_sheet_v2_1797539858410.jpg",
+        raw_br="guardian_c_br_skyward_sword_6f_v3_1797539952393.jpg",
         rows=1, cols=6,
         recover_idx=5,
-        phases=["F0 Salute", "F1 Sky Oath", "F2 Verdict Point!", "F3 Hold Aura", "F4 Return", "F5 Recover"],
-        lunge_x=[0, 0, 1, 1, 0, 0],
+        phases=["F0 Ready", "F1 Lift Sword", "F2 Skyward Call!", "F3 Radiant Hold", "F4 Lower", "F5 Recover"],
+        lunge_x=[0, 0, 0, 0, 0, 0],
         jump_y=[0, 0, 0, 0, 0, 0],
     ),
 ]
@@ -951,25 +951,27 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
 
     elif slug == "08_light_sword":
         if fi == 1:
-            # Sky Oath Raise: diagonal golden oath gleam DEAD-ON stabilized raised sword tip (FR=(52,33), BR=(63,32))
-            tx, ty = (52, 33) if not is_back else (63, 32)
+            # Lift Sword: holy star igniting DEAD-ON rising sword tip (FR=(32,35), BR=(55,33))
+            tx, ty = (32, 35) if not is_back else (55, 33)
             draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(tx - 4, ty - 4, SG_CYAN), (tx + 4, ty - 4, SG_ROSE), (tx, ty - 7, SG_GOLD)]:
+            for sx, sy, c in [(tx - 4, ty - 3, SG_CYAN), (tx + 4, ty - 3, SG_ROSE), (tx, ty - 6, SG_GOLD)]:
                 put_px(over, sx, sy, c)
         elif fi == 2:
-            # Verdict Point! Crisp vertical stained-glass command sigil ring DEAD-ON stabilized sword tip (FR=(70,53), BR=(73,58))!
-            tx, ty = (70, 53) if not is_back else (73, 58)
-            draw_sg_arc(over, tx - 2, ty, 4, 10, -180, 180, thick=1.8, primary="gold", add_rim=True)
-            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sy, x0, x1 in [(ty - 3, tx + 3, tx + 11), (ty, tx + 2, tx + 15), (ty + 3, tx + 3, tx + 11)]:
-                for xx in range(x0, x1):
-                    put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
+            # Skyward Call! Vertical stained-glass summoning beacon rising straight off raised sword tip + ground oath ring!
+            tx, ty = (41, 25) if not is_back else (56, 24)
+            draw_sg_arc(under, 48, 76, 16, 4, -180, 180, thick=2.0, primary="gold", add_rim=True)
+            draw_sg_line(over, tx, ty, tx, 4, half_w=1.8, primary="gold", add_rim=True)
+            draw_sg_arc(over, tx, ty - 2, 9, 3, -180, 180, thick=1.6, primary="cyan", add_rim=True)
+            draw_star_glint(over, tx, ty, radius=4, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(tx - 7, ty - 7, SG_CYAN), (tx + 7, ty - 7, SG_ROSE), (tx - 5, ty - 14, SG_GOLD), (tx + 5, ty - 14, SG_CORE)]:
+                put_px(over, sx, sy, c)
         elif fi == 3:
-            # Hold Aura: delicate resonating sigil ring & prism motes DEAD-ON stabilized sword tip (FR=(67,57), BR=(73,59))
-            tx, ty = (67, 57) if not is_back else (73, 59)
-            draw_sg_arc(over, tx - 1, ty, 5, 11, -180, 180, thick=1.3, primary="cyan", add_rim=False, fade=True)
-            draw_star_glint(over, tx, ty, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
-            for sx, sy, c in [(tx + 7, ty - 5, SG_GOLD), (tx + 10, ty, SG_CORE), (tx + 7, ty + 5, SG_ROSE)]:
+            # Radiant Hold: pulsing vertical oath aura & delicate expanding ground ring!
+            tx, ty = (41, 25) if not is_back else (57, 24)
+            draw_sg_arc(under, 48, 76, 19, 5, -180, 180, thick=1.4, primary="cyan", add_rim=False, fade=True)
+            draw_sg_line(over, tx, ty, tx, 8, half_w=1.1, primary="cyan", add_rim=False)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            for sx, sy, c in [(tx - 6, ty - 5, SG_GOLD), (tx + 6, ty - 6, SG_ROSE), (tx - 4, ty - 12, SG_CYAN), (tx + 4, ty - 13, SG_CORE)]:
                 put_px(over, sx, sy, c)
 
     # Composite: under -> hero(arr) -> over
