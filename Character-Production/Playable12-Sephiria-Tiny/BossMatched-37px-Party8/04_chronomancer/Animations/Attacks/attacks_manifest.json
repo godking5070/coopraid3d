@@ -1,0 +1,134 @@
+{
+  "character": "04_chronomancer",
+  "ko": "시간술사",
+  "role": "힐러/지원",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_worldtree_echo",
+      "key": "1",
+      "ko": "세계수의 울림",
+      "en": "Worldtree Echo",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_worldtree_echo",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Channel",
+        "F2 Echo Cast!",
+        "F3 Hold",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_worldtree_echo/01_worldtree_echo_4dir_sheet.png",
+      "sheetBody4Dir": "01_worldtree_echo/01_worldtree_echo_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_life_sprout",
+      "key": "2",
+      "ko": "생명의 새싹",
+      "en": "Life Sprout",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_02_sprout_bloom",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Prayer",
+        "F1 Focus",
+        "F2 Bloom!",
+        "F3 Blessing",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_life_sprout/02_life_sprout_4dir_sheet.png",
+      "sheetBody4Dir": "02_life_sprout/02_life_sprout_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_thorn_vine",
+      "key": "3",
+      "ko": "가시덩굴",
+      "en": "Thorn Vine",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_thorn_vine",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Windup",
+        "F2 Bind Sweep!",
+        "F3 Hold",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_thorn_vine/03_thorn_vine_4dir_sheet.png",
+      "sheetBody4Dir": "03_thorn_vine/03_thorn_vine_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_forest_pulse",
+      "key": "4",
+      "ko": "숲의 맥박",
+      "en": "Forest Pulse",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_forest_pulse",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Lift",
+        "F2 Sky Pulse!",
+        "F3 Hold",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_forest_pulse/04_forest_pulse_4dir_sheet.png",
+      "sheetBody4Dir": "04_forest_pulse/04_forest_pulse_body_4dir_sheet.png"
+    }
+  ]
+}
