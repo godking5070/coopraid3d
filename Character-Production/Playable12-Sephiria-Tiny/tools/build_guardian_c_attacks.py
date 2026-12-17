@@ -1244,7 +1244,79 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
                 canvas = fix_dawn_br_f3_sword(canvas)
         frames_body.append(canvas)
 
+    if slug == "08_light_sword":
+        frames_body = fix_light_sword_single_side_arc(frames_body, is_back)
+
     return frames_body
+
+
+def fix_light_sword_single_side_arc(frames_body, is_back):
+    """
+    Guarantee 08_light_sword follows ONE 100% continuous single-side sword arc (never flipping
+    front-to-back across the chest/shield!):
+      - FR (sword on left):  F0 (← horizontal-left) -> F1 (↖) -> F2 (↑) -> F3 (↑) -> F4 (↖) -> F5 (↙)
+      - BR (sword on right): F0 (↗ mid-right)       -> F1 (↑↗)-> F2 (↑) -> F3 (↑) -> F4 (↗) -> F5 (↘)
+    """
+    out = [f.copy() for f in frames_body]
+    if is_back:
+        # BR F0 is already a crisp mid-right ↗; mirror it cleanly on F4 for a silky smooth lowering arc!
+        out[4] = out[0].copy()
+        return out
+
+    # FR F4 lowers smoothly back along the exact same left-side ↖ arc as F1!
+    out[4] = out[1].copy()
+
+    # FR F0: start from F5's rock-solid grounded body, replace the down-left sword with a crisp
+    # horizontal-left (←) sword lifted smoothly halfway between F5 (↙) and F1 (↖)!
+    f0 = out[5].copy()
+    f1_ref = out[1]
+    # Restore clean left lower-skirt/cape background from F1 where F5's downward-left sword was (x=28..40, y=62..72)
+    for y in range(62, 73):
+        for x in range(28, 41):
+            f0[y, x] = f1_ref[y, x]
+
+    OUT  = np.array([33, 27, 43, 255], dtype=np.uint8)
+    GOLD = np.array([216, 168, 66, 255], dtype=np.uint8)
+    GLD2 = np.array([246, 214, 118, 255], dtype=np.uint8)
+    BRZ  = np.array([168, 122, 48, 255], dtype=np.uint8)
+    WHT  = np.array([248, 250, 255, 255], dtype=np.uint8)
+    STL  = np.array([204, 212, 226, 255], dtype=np.uint8)
+    SHD  = np.array([138, 148, 168, 255], dtype=np.uint8)
+
+    # Crisp golden crossguard & grip anchored at left hand (x=37, y=60)
+    guard_px = [
+        (37, 57, OUT), (38, 57, OUT),
+        (36, 58, OUT), (37, 58, GLD2), (38, 58, GOLD), (39, 58, OUT),
+        (36, 59, OUT), (37, 59, GOLD), (38, 59, BRZ),  (39, 59, GOLD), (40, 59, OUT),
+        (36, 60, OUT), (37, 60, GOLD), (38, 60, GOLD), (39, 60, BRZ),  (40, 60, OUT),
+        (36, 61, OUT), (37, 61, BRZ),  (38, 61, GOLD), (39, 61, OUT),
+        (37, 62, OUT), (38, 62, OUT),
+    ]
+    for px, py, c in guard_px:
+        put_px(f0, px, py, c)
+
+    # Crisp horizontal-left slightly-angled blade extending from x=35 -> tip at (27, 58)
+    # Matching exact 4-C blade thickness (1px outline + white highlight + steel core + steel shade + 1px outline)
+    for i in range(0, 9):
+        bx = 35 - i
+        by = 59 - (i // 4)  # gentle 1px upward tilt toward horizontal-left!
+        if i <= 6:
+            put_px(f0, bx, by - 1, OUT)
+            put_px(f0, bx, by,     WHT)
+            put_px(f0, bx, by + 1, STL if i < 4 else WHT)
+            put_px(f0, bx, by + 2, SHD if i < 5 else STL)
+            put_px(f0, bx, by + 3, OUT)
+        elif i == 7:
+            put_px(f0, bx, by - 1, OUT)
+            put_px(f0, bx, by,     WHT)
+            put_px(f0, bx, by + 1, STL)
+            put_px(f0, bx, by + 2, OUT)
+        else:
+            put_px(f0, bx, by,     OUT)
+            put_px(f0, bx, by + 1, OUT)
+
+    out[0] = f0
+    return out
 
 
 def make_strip(imgs):
