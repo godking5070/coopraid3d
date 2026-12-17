@@ -177,15 +177,15 @@ SKILLS = [
         ko="성검 파동",
         en="Holy Sword Wave",
         fps=12.0,
-        hit_frame=1,
+        hit_frame=2,
         vfx_id="vfx_03_sword_wave_proj",
-        vfx_mode="projectile",
-        raw_fr="guardian_holy_sword_wave_1x6_v3_1797470368022.jpg",
-        raw_br="holy_sword_wave_1x6_strip_v2_1797470464463.jpg",
+        vfx_mode="target_hitbox",
+        raw_fr="guardian_holy_sword_wave_6f_1797505643400.jpg",
+        raw_br="holy_sword_wave_br_sheet_v2_1797505739806.jpg",
         rows=1, cols=6,
         recover_idx=5,
-        phases=["F0 Windup", "F1 Wave Release!", "F2 Full Ext", "F3 Settle", "F4 Draw Back", "F5 Recover"],
-        lunge_x=[-1, 2, 3, 2, 1, 0],
+        phases=["F0 Side Coil", "F1 Sweep In", "F2 Wave Cleave!", "F3 Lunge Brake", "F4 Draw Back", "F5 Recover"],
+        lunge_x=[-1, 2, 5, 3, 1, 0],
         jump_y=[0, 0, 0, 0, 0, 0],
     ),
     dict(
@@ -866,18 +866,34 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
                 put_px(over, sx, sy, c)
 
     elif slug == "06_sword_wave":
-        if fi == 1:
-            # Horizontal wave launch crescent right at exact sword tip (FR=(68,60), BR=(77,61))!
-            tx, ty = (68, 60) if not is_back else (77, 61)
-            cx_off = -13 if not is_back else -11
-            draw_sg_arc(over, tx + cx_off, ty, 14, 17, -68, 68, thick=3.8, primary="cyan", add_rim=True)
-            draw_sg_arc(over, tx + cx_off + 4, ty, 14, 13, -48, 48, thick=2.0, primary="gold", add_rim=False)
-            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        if fi == 0:
+            # Side-coil windup gleam on exact coiled back-left sword tip (FR=(28,72), BR=(25,71))
+            tx, ty = (28, 72) if not is_back else (25, 71)
+            draw_star_glint(over, tx, ty, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 1:
+            # Mid-sweep acceleration streak hugging the accelerating blade
+            tx, ty = (62, 61) if not is_back else (65, 58)
+            draw_sg_arc(over, tx - 14, ty + 2, 16, 9, -22, 68, thick=2.4, primary="gold", add_rim=False, fade=True)
+            draw_star_glint(over, tx, ty, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
         elif fi == 2:
-            # Fading wave wake right off extended sword tip (FR=(71,58), BR=(80,58))
-            tx, ty = (71, 58) if not is_back else (80, 58)
-            draw_sg_arc(over, tx - 12, ty, 15, 17, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
-            for sx, sy, c in [(tx + 3, ty - 10, SG_CYAN), (tx + 5, ty, SG_CORE), (tx + 3, ty + 10, SG_GOLD), (tx - 1, ty - 6, SG_ROSE)]:
+            # Hit Frame (MELEE WIDE-WAVE CLEAVE!): Massive horizontal-upward melee cleave dead-on sword tip (FR=(76,54), BR=(77,50))!
+            if not is_back:
+                draw_sg_arc(over, 50, 62, 29, 17, -28, 92, thick=4.0, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 53, 61, 29, 14, -22, 56, thick=2.2, primary="gold", add_rim=False)
+                draw_star_glint(over, 76, 54, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(81, 51, SG_CORE), (82, 59, SG_GOLD), (78, 66, SG_ROSE), (71, 48, SG_CYAN)]:
+                    put_px(over, sx, sy, c)
+            else:
+                draw_sg_arc(over, 51, 60, 29, 18, -32, 92, thick=4.0, primary="cyan", add_rim=True)
+                draw_sg_arc(over, 54, 59, 29, 15, -26, 56, thick=2.2, primary="gold", add_rim=False)
+                draw_star_glint(over, 77, 50, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                for sx, sy, c in [(82, 47, SG_CORE), (83, 55, SG_GOLD), (79, 63, SG_ROSE), (72, 44, SG_CYAN)]:
+                    put_px(over, sx, sy, c)
+        elif fi == 3:
+            # Lunge brake fading melee wave wake
+            cx, cy = (50, 62) if not is_back else (51, 60)
+            draw_sg_arc(over, cx + 2, cy, 30, 17, -30, 44, thick=1.8, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(cx + 28, cy - 11, SG_CYAN), (cx + 31, cy - 2, SG_GOLD), (cx + 26, cy + 8, SG_ROSE)]:
                 put_px(over, sx, sy, c)
 
     elif slug == "07_judgment_combo":

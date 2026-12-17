@@ -11,7 +11,7 @@ Proposal C ("3번 수호기사" — 03_compact_chunky_34px, 37px hero):
       * 1-3 여명의 검격 (Dawn Blade · 8F) + Boss Hitbox `vfx_01_dawn_cross_burst`
       * 4   심판의 방패치기 (Judgment Shield Bash · 6F) + Boss Hitbox `vfx_06_counter_impact`
       * 2-1 방패 연격 (Shield Combo · 8F) + Boss Hitbox `vfx_02_shield_slam_impact`
-      * 2-2 성검 파동 (Holy Sword Wave · 6F) + Live Projectile Flight & Shatter `vfx_03_sword_wave_proj`
+      * 2-2 성검 파동 (Holy Sword Wave · 6F) + Melee Boss Hitbox Rose-Window Shockwave `vfx_03_sword_wave_proj`
       * 2-3 심판 연격 (Judgment Combo · 8F) + Boss Hitbox `vfx_04_judgment_heaven_sword`
       * 3-1 빛창 투척 (Light Spear Throw · 6F) + Live Projectile Flight & Pierce `vfx_05_light_spear_proj`
   - Exact 1:1 Integer Physical Pixel Rendering (zero fractional CSS/DPI shimmer!)
@@ -67,8 +67,8 @@ VFX_FILES = {
     },
     "vfx_03_sword_wave_proj": {
         "path": os.path.join(VFX_ROOT, "vfx_03_sword_wave_proj", "vfx_03_sword_wave_proj_Sheet.png"),
-        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48,
-        "projFlyFrames": 8, "impactStart": 8, "speed": 185,
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66,
+        "startFrame": 8,
     },
     "vfx_04_judgment_heaven_sword": {
         "path": os.path.join(VFX_ROOT, "vfx_04_judgment_heaven_sword", "vfx_04_judgment_heaven_sword_Sheet.png"),
@@ -148,6 +148,8 @@ def main():
                 entry["projFlyFrames"] = meta["projFlyFrames"]
                 entry["impactStart"] = meta["impactStart"]
                 entry["speed"] = meta["speed"]
+            if "startFrame" in meta:
+                entry["startFrame"] = meta["startFrame"]
             vfx_data[vid] = entry
 
     boss_meta = {
@@ -294,7 +296,7 @@ def main():
 const DATA = {data_json};
 const state = {{
   mode: "combat",     // combat | idle | auto | wasd | patrol
-  quadMode: "07_judgment_combo",
+  quadMode: "06_sword_wave",
   bossIdx: 0,
   zoom: 3,
   idleFps: 6.5,
@@ -307,7 +309,7 @@ const state = {{
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
-  atkIdx: 6,        // starts on revamped dynamic 2-3 Judgment Combo; click [1]/[2]/[3]/[4] anytime!
+  atkIdx: 5,        // starts on revamped melee 2-2 Holy Sword Wave; click [1]/[2]/[3]/[4] anytime!
   atkFrame: 0,
   attacking: true,
   comboQueue: [4, 5, 6],
@@ -440,8 +442,10 @@ function spawnBossHitVfx(sk, previewPeak = false) {{
   state.bossFlashT = 0.10;
   state.bossShakeT = 0.14;
   if (sk.vfxId && DATA.vfx[sk.vfxId]) {{
+    const meta = DATA.vfx[sk.vfxId];
+    const baseF = meta.startFrame || 0;
     if (previewPeak) {{ activeVfx.length = 0; activeProjs.length = 0; }}
-    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? 3 : 0, acc: 0 }});
+    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? Math.min(meta.frames - 1, baseF + 3) : baseF, acc: 0 }});
   }}
 }}
 
