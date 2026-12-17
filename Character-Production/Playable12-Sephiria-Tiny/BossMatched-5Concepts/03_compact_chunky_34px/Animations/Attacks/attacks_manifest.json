@@ -162,18 +162,20 @@
       "key": "2-2",
       "ko": "성검 파동",
       "en": "Holy Sword Wave",
-      "frameCount": 6,
+      "frameCount": 8,
       "fps": 12.0,
-      "hitFrame": 2,
+      "hitFrame": 3,
       "vfxId": "vfx_03_sword_wave_proj",
       "vfxMode": "target_hitbox",
       "phases": [
-        "F0 Side Coil",
-        "F1 Sweep In",
-        "F2 Wave Cleave!",
-        "F3 Lunge Brake",
-        "F4 Draw Back",
-        "F5 Recover"
+        "F0 Dash Coil",
+        "F1 Surge Step",
+        "F2 High Windup",
+        "F3 Wave Cleave!",
+        "F4 Shockwave!",
+        "F5 Recoil",
+        "F6 Snap Rise",
+        "F7 Recover"
       ],
       "frameSize": [
         96,
