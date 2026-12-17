@@ -1,0 +1,136 @@
+{
+  "character": "02_lance_knight",
+  "ko": "랜스 창기사",
+  "role": "탱커",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_dragonfang_thrust",
+      "key": "1",
+      "ko": "용아 찌르기",
+      "en": "Dragonfang Thrust",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_dragonvein_burst",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Brace",
+        "F1 Level",
+        "F2 Thrust!",
+        "F3 Hold",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_dragonfang_thrust/01_dragonfang_thrust_4dir_sheet.png",
+      "sheetBody4Dir": "01_dragonfang_thrust/01_dragonfang_thrust_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_scatter_blast",
+      "key": "2",
+      "ko": "산탄 연격",
+      "en": "Scatter Blast Combo",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_02_scatter_blast",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Upper!",
+        "F2 Raise",
+        "F3 Plunge",
+        "F4 Blast Slam!",
+        "F5 Guard",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_scatter_blast/02_scatter_blast_4dir_sheet.png",
+      "sheetBody4Dir": "02_scatter_blast/02_scatter_blast_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_wyrmstake_cannon",
+      "key": "3",
+      "ko": "용격포 사출",
+      "en": "Wyrmstake Cannon",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_wyrmstake_spike",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Brace",
+        "F1 Aim",
+        "F2 Fire!",
+        "F3 Recoil",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_wyrmstake_cannon/03_wyrmstake_cannon_4dir_sheet.png",
+      "sheetBody4Dir": "03_wyrmstake_cannon/03_wyrmstake_cannon_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_reverse_scale",
+      "key": "4",
+      "ko": "용의 역린",
+      "en": "Dragon's Reverse Scale",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 1,
+      "vfxId": "vfx_06_scale_ward",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Guard",
+        "F1 Counter!",
+        "F2 Fortress",
+        "F3 Absorb",
+        "F4 Relax",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_reverse_scale/04_reverse_scale_4dir_sheet.png",
+      "sheetBody4Dir": "04_reverse_scale/04_reverse_scale_body_4dir_sheet.png"
+    }
+  ]
+}
