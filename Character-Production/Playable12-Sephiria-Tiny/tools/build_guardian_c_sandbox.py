@@ -1,17 +1,21 @@
 # -*- coding: utf-8 -*-
 """
 Build the Unified Playable Boss-Arena Combat Sandbox (`Animations/index.html`) for
-Proposal C ("3번 수호기사" — 03_compact_chunky_34px, 35px hero):
+Proposal C ("3번 수호기사" — 03_compact_chunky_34px, 37px hero):
 
   - Idle 8F + 2-Stage Smooth Blink (4-Dir)
   - Run 6F (4-Dir)
-  - Core Attack Skills Pack (4-Dir, 96x96, 2단계 클린 스테인드글라스):
+  - Batch 1 + Batch 2 Core Skills Pack (8 Skills, 4-Dir, 96x96, 2단계 클린 스테인드글라스):
       * 1-1 섬광 베기 (Flash Slash · 6F)
-      * 1-2 신성 교차베기 (Holy Cross Slash · 6F)
-      * 1-3 여명의 검격 (Dawn Blade · 8F) + Boss Hitbox Closest-Point `vfx_01_dawn_cross_burst`
-      * 4 심판의 방패치기 (Judgment Shield Bash · 6F) + Boss Hitbox Closest-Point `vfx_06_counter_impact`
+      * 1-2 신성 교차베기 (Holy Cross Slash · 6F) + Boss Hitbox `vfx_holy_cross_x`
+      * 1-3 여명의 검격 (Dawn Blade · 8F) + Boss Hitbox `vfx_01_dawn_cross_burst`
+      * 4   심판의 방패치기 (Judgment Shield Bash · 6F) + Boss Hitbox `vfx_06_counter_impact`
+      * 2-1 방패 연격 (Shield Combo · 8F) + Boss Hitbox `vfx_02_shield_slam_impact`
+      * 2-2 성검 파동 (Holy Sword Wave · 6F) + Live Projectile Flight & Shatter `vfx_03_sword_wave_proj`
+      * 2-3 심판 연격 (Judgment Combo · 8F) + Boss Hitbox `vfx_04_judgment_heaven_sword`
+      * 3-1 빛창 투척 (Light Spear Throw · 6F) + Live Projectile Flight & Pierce `vfx_05_light_spear_proj`
   - Exact 1:1 Integer Physical Pixel Rendering (zero fractional CSS/DPI shimmer!)
-  - 4-Direction Simultaneous Quad View + Bottom Frame-by-Frame Inspector for Idle, Run, and ALL 4 Skills!
+  - 4-Direction Simultaneous Quad View (uniform 3x) + Bottom Frame-by-Frame Inspector for ALL states!
 """
 
 import os
@@ -57,6 +61,24 @@ VFX_FILES = {
         "path": os.path.join(VFX_ROOT, "vfx_01_dawn_cross_burst", "vfx_01_dawn_cross_burst_Sheet.png"),
         "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 70,
     },
+    "vfx_02_shield_slam_impact": {
+        "path": os.path.join(VFX_ROOT, "vfx_02_shield_slam_impact", "vfx_02_shield_slam_impact_Sheet.png"),
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 70,
+    },
+    "vfx_03_sword_wave_proj": {
+        "path": os.path.join(VFX_ROOT, "vfx_03_sword_wave_proj", "vfx_03_sword_wave_proj_Sheet.png"),
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48,
+        "projFlyFrames": 8, "impactStart": 8, "speed": 185,
+    },
+    "vfx_04_judgment_heaven_sword": {
+        "path": os.path.join(VFX_ROOT, "vfx_04_judgment_heaven_sword", "vfx_04_judgment_heaven_sword_Sheet.png"),
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 70,
+    },
+    "vfx_05_light_spear_proj": {
+        "path": os.path.join(VFX_ROOT, "vfx_05_light_spear_proj", "vfx_05_light_spear_proj_Sheet.png"),
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48,
+        "projFlyFrames": 8, "impactStart": 8, "speed": 245,
+    },
     "vfx_06_counter_impact": {
         "path": os.path.join(VFX_ROOT, "vfx_06_counter_impact", "vfx_06_counter_impact_Sheet.png"),
         "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 54,
@@ -66,7 +88,7 @@ VFX_FILES = {
 
 def img_to_webp_b64(pil_img):
     buf = io.BytesIO()
-    pil_img.save(buf, format="WEBP", lossless=True, quality=95, method=4)
+    pil_img.save(buf, format="WEBP", lossless=True, quality=100, method=6)
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -105,6 +127,7 @@ def main():
             "fps": sk["fps"],
             "hitFrame": sk["hitFrame"],
             "vfxId": sk["vfxId"],
+            "vfxMode": sk.get("vfxMode", "target_hitbox"),
             "phases": sk["phases"],
             "sheet": img_to_webp_b64(sh_im),
         })
@@ -113,7 +136,7 @@ def main():
     for vid, meta in VFX_FILES.items():
         if os.path.exists(meta["path"]):
             im = Image.open(meta["path"]).convert("RGBA")
-            vfx_data[vid] = {
+            entry = {
                 "frames": meta["frames"],
                 "fps": meta["fps"],
                 "size": meta["size"],
@@ -121,6 +144,11 @@ def main():
                 "pivotY": meta["pivotY"],
                 "sheet": img_to_webp_b64(im),
             }
+            if "projFlyFrames" in meta:
+                entry["projFlyFrames"] = meta["projFlyFrames"]
+                entry["impactStart"] = meta["impactStart"]
+                entry["speed"] = meta["speed"]
+            vfx_data[vid] = entry
 
     boss_meta = {
         "s1_normal": ("Stage 1 노멀 · 수호석상 (62px)", 78, 22),
@@ -152,7 +180,7 @@ def main():
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Astella — 3번 수호기사 (35px) 대기 · 달리기 · 핵심 공격 스킬 4종 통합 샌드박스</title>
+<title>Astella — 3번 수호기사 (37px) 대기 · 달리기 · 핵심 스킬 8종 통합 전투 샌드박스</title>
 <style>
   :root {{
     --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
@@ -198,12 +226,14 @@ def main():
 </head>
 <body>
 <div class="wrap">
-  <h1>Astella — 3번 수호기사 (35px) 대기 · 달리기 · 핵심 공격 스킬 4종 통합 전투 샌드박스</h1>
+  <h1>Astella — 3번 수호기사 (37px) 대기 · 달리기 · 핵심 스킬 8종 통합 전투 샌드박스</h1>
   <p class="sub">
-    <span class="kbd">1</span> 여명의 검술 3단 콤보 연쇄 (섬광→교차→여명+십자폭발) ·
-    <span class="kbd">4</span> 심판의 방패치기 (카운터+방패충격) ·
+    <span class="kbd">1</span> 1번 3단 콤보 (섬광→교차→여명) ·
+    <span class="kbd">2</span> 2번 스킬 3종 (방패연격→성검파동→심판연격) ·
+    <span class="kbd">3</span> 빛창 투척 ·
+    <span class="kbd">4</span> 심판의 방패치기 ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
-    <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생
+    <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 · <span class="kbd">Space</span> 정지/재생
   </p>
 
   <div class="card">
@@ -264,7 +294,7 @@ def main():
 const DATA = {data_json};
 const state = {{
   mode: "combat",     // combat | idle | auto | wasd | patrol
-  quadMode: "01_flash_slash", // idle | run | 01_flash_slash | 02_holy_cross | 03_dawn_blade | 04_shield_bash
+  quadMode: "05_shield_combo",
   bossIdx: 0,
   zoom: 3,
   idleFps: 6.5,
@@ -277,10 +307,10 @@ const state = {{
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
-  atkIdx: 0,        // active attack index (0..3) when attacking or inspecting
+  atkIdx: 4,        // starts on Batch 2 showcase (2-1 -> 2-2 -> 2-3); click [1]/[2]/[3]/[4] anytime!
   atkFrame: 0,
   attacking: true,
-  comboQueue: [0, 1, 2],
+  comboQueue: [4, 5, 6],
   comboPos: 0,
   comboLoopActive: true,
   hitTriggeredFrame: -1,
@@ -293,7 +323,8 @@ const state = {{
   moving: false,
 }};
 const keys = {{}};
-const activeVfx = []; // {{ id, x, y, frame, acc }}
+const activeVfx = [];   // {{ id, x, y, frame, acc }}
+const activeProjs = []; // {{ id, x, y, tx, ty, flipX, frame, acc, speed }}
 let runImg = null, idleImg = null;
 const atkImgs = {{}};
 const vfxImgs = {{}};
@@ -341,7 +372,7 @@ function getIdleSlot(dir) {{
   return state.idleFrame;
 }}
 
-function triggerSkill(idx, isComboChain = false) {{
+function triggerSkill(idx, isComboChain = false, customQueue = null) {{
   state.paused = false;
   state.forcedIdleSlot = null;
   state.attacking = true;
@@ -352,6 +383,7 @@ function triggerSkill(idx, isComboChain = false) {{
   state.hitTriggeredFrame = -1;
   state.comboLoopActive = isComboChain;
   if (isComboChain) {{
+    if (customQueue) state.comboQueue = customQueue;
     state.comboPos = 0;
     state.atkIdx = state.comboQueue[0];
   }}
@@ -373,10 +405,42 @@ function spawnBossHitVfx(sk, previewPeak = false) {{
   const dist = Math.max(1, Math.hypot(dx, dy));
   const hitX = Math.round(bossX + (dx / dist) * boss.hitboxR);
   const hitY = Math.round(bossY + (dy / dist) * Math.min(8, boss.hitboxR * 0.35));
+
+  if (sk.vfxMode === "projectile" && sk.vfxId && DATA.vfx[sk.vfxId]) {{
+    const meta = DATA.vfx[sk.vfxId];
+    const facingLeft = (state.dir === 1 || state.dir === 3);
+    const startX = Math.round(state.px + (facingLeft ? -18 : 18));
+    const startY = Math.round(state.py - 18);
+    const targetY = Math.round(bossY - 22);
+    if (previewPeak) {{
+      activeVfx.length = 0;
+      activeProjs.length = 0;
+      // Paused inspector preview: show projectile cleanly in flight AND impact at boss!
+      activeProjs.push({{
+        id: sk.vfxId,
+        x: Math.round((startX + hitX) * 0.52),
+        y: Math.round((startY + targetY) * 0.5),
+        tx: hitX, ty: targetY,
+        flipX: facingLeft,
+        frame: 2, acc: 0, speed: meta.speed || 200,
+      }});
+      activeVfx.push({{ id: sk.vfxId, x: hitX, y: targetY, frame: (meta.impactStart || 8) + 2, acc: 0 }});
+    }} else {{
+      activeProjs.push({{
+        id: sk.vfxId,
+        x: startX, y: startY,
+        tx: hitX, ty: targetY,
+        flipX: facingLeft,
+        frame: 0, acc: 0, speed: meta.speed || 200,
+      }});
+    }}
+    return;
+  }}
+
   state.bossFlashT = 0.10;
   state.bossShakeT = 0.14;
   if (sk.vfxId && DATA.vfx[sk.vfxId]) {{
-    if (previewPeak) activeVfx.length = 0;
+    if (previewPeak) {{ activeVfx.length = 0; activeProjs.length = 0; }}
     activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? 3 : 0, acc: 0 }});
   }}
 }}
@@ -451,8 +515,10 @@ function update(dt) {{
     else state.dir = (vx < 0) ? 1 : 0;
   }} else if (state.mode === "combat") {{
     state.moving = false;
-    // Stand right at melee striking distance from Stage 1 Boss so slashes & VFX connect!
-    state.px = Math.round(aw * 0.45);
+    const curSk = DATA.attacks[state.atkIdx] || getAttackBySlug(state.quadMode);
+    const isRanged = curSk && curSk.vfxMode === "projectile";
+    // Melee skills stand at close striking range; ranged projectile skills step back so flight is clearly visible!
+    state.px = Math.round(aw * (isRanged ? 0.30 : 0.45));
     state.py = Math.round(ah - 20);
   }} else {{
     state.attacking = false;
@@ -479,8 +545,9 @@ function update(dt) {{
     // Advance active attack animation
     if (state.attacking) {{
       const sk = DATA.attacks[state.atkIdx];
-      // First-hit light flash on 1-2 Holy Cross F1 Rise Slash before main X-Cross impact on F3
-      if (sk.slug === "02_holy_cross" && state.atkFrame === 1 && state.hitTriggeredFrame !== 1) {{
+      // First-hit light flash on 2-hit combos (1-2 Holy Cross, 2-1 Shield Combo, 2-3 Judgment Combo)
+      if ((sk.slug === "02_holy_cross" || sk.slug === "05_shield_combo" || sk.slug === "07_judgment_combo")
+          && state.atkFrame === 1 && state.hitTriggeredFrame !== 1) {{
         state.hitTriggeredFrame = 1;
         state.bossFlashT = 0.08;
         state.bossShakeT = 0.08;
@@ -529,6 +596,31 @@ function update(dt) {{
         state.hitTriggeredFrame = -1;
         state.quadMode = DATA.attacks[state.atkIdx].slug;
         renderButtons();
+      }}
+    }}
+
+    // Advance Live Projectiles (2-2 Sword Wave & 3-1 Light Spear) -> Impact Burst on Boss Hitbox!
+    for (let i = activeProjs.length - 1; i >= 0; i--) {{
+      const p = activeProjs[i];
+      const meta = DATA.vfx[p.id];
+      const flyF = meta.projFlyFrames || 8;
+      p.acc += dt * meta.fps;
+      if (p.acc >= 1) {{
+        p.frame = (p.frame + Math.floor(p.acc)) % flyF;
+        p.acc %= 1;
+      }}
+      const dx = p.tx - p.x;
+      const dy = p.ty - p.y;
+      const d = Math.hypot(dx, dy);
+      const step = p.speed * dt;
+      if (d <= step + 4) {{
+        state.bossFlashT = 0.12;
+        state.bossShakeT = 0.15;
+        activeVfx.push({{ id: p.id, x: p.tx, y: p.ty, frame: meta.impactStart || 8, acc: 0 }});
+        activeProjs.splice(i, 1);
+      }} else {{
+        p.x += (dx / d) * step;
+        p.y += (dy / d) * step;
       }}
     }}
 
@@ -598,6 +690,24 @@ function render() {{
   if (state.py < bossY) {{ drawHero(); drawBoss(); }}
   else {{ drawBoss(); drawHero(); }}
 
+  // Render active Live Projectiles (2-2 Sword Wave & 3-1 Light Spear)
+  for (const p of activeProjs) {{
+    const meta = DATA.vfx[p.id];
+    const vim = vfxImgs[p.id];
+    if (!vim) continue;
+    const px = Math.round(p.x);
+    const py = Math.round(p.y);
+    ctx.save();
+    if (p.flipX) {{
+      ctx.translate(px * z, py * z);
+      ctx.scale(-1, 1);
+      ctx.drawImage(vim, p.frame * meta.size, 0, meta.size, meta.size, -meta.pivotX * z, -meta.pivotY * z, meta.size * z, meta.size * z);
+    }} else {{
+      ctx.drawImage(vim, p.frame * meta.size, 0, meta.size, meta.size, (px - meta.pivotX) * z, (py - meta.pivotY) * z, meta.size * z, meta.size * z);
+    }}
+    ctx.restore();
+  }}
+
   // Render active Boss Hitbox Closest-Point 2단계 클린 스테인드글라스 VFX over boss!
   for (const v of activeVfx) {{
     const meta = DATA.vfx[v.id];
@@ -628,7 +738,7 @@ function render() {{
   }}
   ctx.fillStyle = colTxt;
   ctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
-  ctx.fillText("3번 수호기사 (35px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x · 1:" + z + "px]", Math.round(18 * curDpr), Math.round(27 * curDpr));
+  ctx.fillText("3번 수호기사 (37px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x · 1:" + z + "px]", Math.round(18 * curDpr), Math.round(27 * curDpr));
 
   // 4-Direction Simultaneous Quad View (Exact Integer Physical Pixels!)
   const qc = document.getElementById("quadView");
@@ -771,7 +881,7 @@ function selectInspectFrame(slot) {{
     state.atkFrame = s;
     state.attacking = true;
     if (s === qAtk.hitFrame) spawnBossHitVfx(qAtk, true);
-    else activeVfx.length = 0;
+    else {{ activeVfx.length = 0; activeProjs.length = 0; }}
   }} else if (state.quadMode === "idle") {{
     const maxS = (state.dir < 2) ? 10 : 8;
     const s = ((slot % maxS) + maxS) % maxS;
@@ -811,11 +921,22 @@ function renderFramePills() {{
 function renderButtons() {{
   const sb = document.getElementById("skillActionBtns");
   sb.innerHTML = "";
-  const cb = document.createElement("button");
-  cb.className = "btn skill" + (state.comboLoopActive && state.attacking ? " active" : "");
-  cb.textContent = "[1] 3단 콤보 연쇄";
-  cb.onclick = () => triggerSkill(0, true);
-  sb.appendChild(cb);
+  const isCombo1 = state.comboLoopActive && state.attacking && state.comboQueue[0] === 0;
+  const isCombo2 = state.comboLoopActive && state.attacking && state.comboQueue[0] === 4;
+
+  const cb1 = document.createElement("button");
+  cb1.className = "btn skill" + (isCombo1 ? " active" : "");
+  cb1.textContent = "[1] 1번 3단 콤보";
+  cb1.onclick = () => triggerSkill(0, true, [0, 1, 2]);
+  sb.appendChild(cb1);
+
+  if (DATA.attacks.length >= 7) {{
+    const cb2 = document.createElement("button");
+    cb2.className = "btn skill" + (isCombo2 ? " active" : "");
+    cb2.textContent = "[2] 2번 스킬 3종";
+    cb2.onclick = () => triggerSkill(4, true, [4, 5, 6]);
+    sb.appendChild(cb2);
+  }}
 
   DATA.attacks.forEach((sk, idx) => {{
     const b = document.createElement("button");
@@ -914,6 +1035,14 @@ window.addEventListener("keydown", (e) => {{
     else if (state.atkIdx === 0) triggerSkill(1, false);
     else if (state.atkIdx === 1) triggerSkill(2, false);
     else triggerSkill(0, false);
+  }} else if (e.code === "Digit2" && DATA.attacks.length >= 7) {{
+    // Press 2 repeatedly to cycle 2-1 -> 2-2 -> 2-3!
+    if (!state.attacking || state.atkIdx < 4 || state.atkIdx > 6) triggerSkill(4, false);
+    else if (state.atkIdx === 4) triggerSkill(5, false);
+    else if (state.atkIdx === 5) triggerSkill(6, false);
+    else triggerSkill(4, false);
+  }} else if (e.code === "Digit3" && DATA.attacks.length >= 8) {{
+    triggerSkill(7, false);
   }} else if (e.code === "Digit4") {{
     triggerSkill(3, false);
   }} else if (e.code === "BracketLeft" || e.code === "Comma") {{

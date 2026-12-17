@@ -17,6 +17,7 @@
       "fps": 12.0,
       "hitFrame": 2,
       "vfxId": null,
+      "vfxMode": "target_hitbox",
       "phases": [
         "F0 Ready",
         "F1 Windup",
@@ -45,6 +46,7 @@
       "fps": 12.0,
       "hitFrame": 3,
       "vfxId": "vfx_holy_cross_x",
+      "vfxMode": "target_hitbox",
       "phases": [
         "F0 Coil",
         "F1 Rise Slash!",
@@ -73,6 +75,7 @@
       "fps": 12.0,
       "hitFrame": 4,
       "vfxId": "vfx_01_dawn_cross_burst",
+      "vfxMode": "target_hitbox",
       "phases": [
         "F0 Crouch",
         "F1 Leap Up",
@@ -103,6 +106,7 @@
       "fps": 12.0,
       "hitFrame": 1,
       "vfxId": "vfx_06_counter_impact",
+      "vfxMode": "target_hitbox",
       "phases": [
         "F0 Brace",
         "F1 Bash Impact!",
@@ -121,6 +125,126 @@
       ],
       "sheet4Dir": "04_shield_bash/04_shield_bash_4dir_sheet.png",
       "sheetBody4Dir": "04_shield_bash/04_shield_bash_body_4dir_sheet.png"
+    },
+    {
+      "slug": "05_shield_combo",
+      "key": "2-1",
+      "ko": "방패 연격",
+      "en": "Shield Combo",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_02_shield_slam_impact",
+      "vfxMode": "target_hitbox",
+      "phases": [
+        "F0 Brace",
+        "F1 Bash!",
+        "F2 Lift High",
+        "F3 Plunge",
+        "F4 Ground Slam!",
+        "F5 Guard Hold",
+        "F6 Stand",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_shield_combo/05_shield_combo_4dir_sheet.png",
+      "sheetBody4Dir": "05_shield_combo/05_shield_combo_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_sword_wave",
+      "key": "2-2",
+      "ko": "성검 파동",
+      "en": "Holy Sword Wave",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 1,
+      "vfxId": "vfx_03_sword_wave_proj",
+      "vfxMode": "projectile",
+      "phases": [
+        "F0 Windup",
+        "F1 Wave Release!",
+        "F2 Full Ext",
+        "F3 Settle",
+        "F4 Draw Back",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_sword_wave/06_sword_wave_4dir_sheet.png",
+      "sheetBody4Dir": "06_sword_wave/06_sword_wave_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_judgment_combo",
+      "key": "2-3",
+      "ko": "심판 연격",
+      "en": "Judgment Combo",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_04_judgment_heaven_sword",
+      "vfxMode": "target_hitbox",
+      "phases": [
+        "F0 Brace",
+        "F1 Shield Break!",
+        "F2 Skyward Oath",
+        "F3 Peak Command",
+        "F4 Judgment Cut!",
+        "F5 Follow",
+        "F6 Draw Back",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_judgment_combo/07_judgment_combo_4dir_sheet.png",
+      "sheetBody4Dir": "07_judgment_combo/07_judgment_combo_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_light_spear",
+      "key": "3-1",
+      "ko": "빛창 투척",
+      "en": "Light Spear Throw",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_light_spear_proj",
+      "vfxMode": "projectile",
+      "phases": [
+        "F0 Ready",
+        "F1 Spear Cocked",
+        "F2 Spear Hurl!",
+        "F3 Follow",
+        "F4 Re-draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_light_spear/08_light_spear_4dir_sheet.png",
+      "sheetBody4Dir": "08_light_spear/08_light_spear_body_4dir_sheet.png"
     }
   ]
 }

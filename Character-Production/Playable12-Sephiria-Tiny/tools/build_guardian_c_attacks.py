@@ -154,6 +154,74 @@ SKILLS = [
         lunge_x=[0, 2, 2, 1, 1, 0],
         jump_y=[0, 0, 0, 0, 0, 0],
     ),
+    dict(
+        slug="05_shield_combo",
+        key="2-1",
+        ko="방패 연격",
+        en="Shield Combo",
+        fps=12.0,
+        hit_frame=4,
+        vfx_id="vfx_02_shield_slam_impact",
+        vfx_mode="target_hitbox",
+        raw_fr="guardian_shield_combo_2x4_1797470115079.jpg",
+        raw_br="shield_combo_2x4_sheet_v3_1797470250144.jpg",
+        rows=2, cols=4,
+        recover_idx=7,
+        phases=["F0 Brace", "F1 Bash!", "F2 Lift High", "F3 Plunge", "F4 Ground Slam!", "F5 Guard Hold", "F6 Stand", "F7 Recover"],
+        lunge_x=[0, 2, 1, 2, 2, 2, 1, 0],
+        jump_y=[0, 0, 0, 0, 0, 0, 0, 0],
+    ),
+    dict(
+        slug="06_sword_wave",
+        key="2-2",
+        ko="성검 파동",
+        en="Holy Sword Wave",
+        fps=12.0,
+        hit_frame=1,
+        vfx_id="vfx_03_sword_wave_proj",
+        vfx_mode="projectile",
+        raw_fr="guardian_holy_sword_wave_1x6_v3_1797470368022.jpg",
+        raw_br="holy_sword_wave_1x6_strip_v2_1797470464463.jpg",
+        rows=1, cols=6,
+        recover_idx=5,
+        phases=["F0 Windup", "F1 Wave Release!", "F2 Full Ext", "F3 Settle", "F4 Draw Back", "F5 Recover"],
+        lunge_x=[-1, 2, 3, 2, 1, 0],
+        jump_y=[0, 0, 0, 0, 0, 0],
+    ),
+    dict(
+        slug="07_judgment_combo",
+        key="2-3",
+        ko="심판 연격",
+        en="Judgment Combo",
+        fps=12.0,
+        hit_frame=4,
+        vfx_id="vfx_04_judgment_heaven_sword",
+        vfx_mode="target_hitbox",
+        raw_fr="paladin_judgment_combo_sheet_v3_1797470598144.jpg",
+        raw_br="paladin_judgment_combo_sheet_v3_1797470736045.jpg",
+        rows=2, cols=4,
+        recover_idx=7,
+        phases=["F0 Brace", "F1 Shield Break!", "F2 Skyward Oath", "F3 Peak Command", "F4 Judgment Cut!", "F5 Follow", "F6 Draw Back", "F7 Recover"],
+        lunge_x=[0, 2, 0, 0, 2, 2, 1, 0],
+        jump_y=[0, 0, 0, 0, 0, 0, 0, 0],
+    ),
+    dict(
+        slug="08_light_spear",
+        key="3-1",
+        ko="빛창 투척",
+        en="Light Spear Throw",
+        fps=12.0,
+        hit_frame=2,
+        vfx_id="vfx_05_light_spear_proj",
+        vfx_mode="projectile",
+        raw_fr="guardian_light_spear_throw_strip_1797470810804.jpg",
+        raw_br="light_spear_throw_sheet_1x6_v3_1797470982925.jpg",
+        rows=1, cols=6,
+        recover_idx=5,
+        phases=["F0 Ready", "F1 Spear Cocked", "F2 Spear Hurl!", "F3 Follow", "F4 Re-draw", "F5 Recover"],
+        lunge_x=[-1, -1, 2, 2, 1, 0],
+        jump_y=[0, 0, 0, 0, 0, 0],
+    ),
 ]
 
 
@@ -424,6 +492,11 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         if c[0] >= 10 and c[1] < best[1] - 3:
             best = c
     _, fy0, fy1, fx0, fx1, _ = best
+    # True 37px chibi face skin is ALWAYS <= 6px tall (fy1 - fy0 <= 5).
+    # Cap fy1 so horizontal outstretched arms crossing under the chin (e.g. Sword Wave F1, Light Spear F2)
+    # NEVER pull the face chin downward and cause double eyes!
+    if fy1 - fy0 > 5:
+        fy1 = fy0 + 5
 
     # Search strictly inside the true face box [fy0..fy1, fx0..fx1] for ANY blue/navy/steel iris pixel
     is_eye_blue = a & (b >= 95) & ((b - r) >= 24)
@@ -459,8 +532,8 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         shift = fx0 - lx
         lx += shift; rx += shift
 
-    # Clean ANY old eye/lash/unibrow/steel residual inside the face band [ey-2 .. ey+2]
-    for y in range(max(0, ey - 2), min(CANVAS, ey + 3)):
+    # Clean ANY old eye/lash/eyebrow/unibrow/steel residual inside the face band [ey-3 .. ey+2]
+    for y in range(max(0, ey - 3), min(CANVAS, ey + 3)):
         for x in range(max(0, lx - 1), min(CANVAS, rx + 3)):
             if out[y, x, 3] < 128:
                 continue
@@ -468,7 +541,7 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
             is_dark_lash = (pr <= 65 and pg <= 55 and pb <= 80)
             is_blue_res = (pb >= 95 and (pb - pr) >= 20)
             if y < ey - 1:
-                if is_blue_res:
+                if is_blue_res or (is_dark_lash and lx <= x <= rx + 1):
                     out[y, x] = HAIR_BANG
             elif y == ey - 1:
                 if lx + 2 <= x <= rx - 1:
@@ -758,6 +831,108 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
             for sx, sy, c in [(bx + 16, by - 12, SG_CYAN), (bx + 21, by, SG_GOLD), (bx + 16, by + 12, SG_ROSE), (bx + 11, by - 6, SG_CORE)]:
                 put_px(over, sx, sy, c)
 
+    elif slug == "05_shield_combo":
+        if fi == 1:
+            # Hit 1: Forward shield bash shock-arc ahead of kite shield
+            bx, by = (55, 59) if not is_back else (57, 61)
+            draw_sg_arc(over, bx, by, 14, 14, -62, 62, thick=3.6, primary="cyan", add_rim=True)
+            draw_star_glint(over, bx + 14, by, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 2:
+            # Raised shield holy glint
+            gx, gy = (61, 47) if not is_back else (61, 49)
+            draw_star_glint(over, gx, gy, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            put_px(over, gx - 4, gy - 3, SG_CYAN); put_px(over, gx + 4, gy - 2, SG_ROSE)
+        elif fi == 3:
+            # Downward shield plunge arc
+            cx, cy = (48, 54) if not is_back else (49, 55)
+            draw_sg_arc(over, cx, cy, 20, 19, -86, 44, thick=3.8, primary="gold", add_rim=True)
+            draw_star_glint(over, cx + 15, cy + 12, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+        elif fi == 4:
+            # Hit 2: Heavy Shield Ground Slam! Ground shockwave UNDER hero + upward cyan-gold burst!
+            gx = 62 if not is_back else 64
+            draw_sg_arc(under, gx, 75, 17, 5, -180, 180, thick=2.4, primary="cyan", add_rim=True)
+            draw_sg_arc(over, gx - 2, 72, 16, 12, -165, -15, thick=2.8, primary="gold", add_rim=True)
+            draw_star_glint(over, gx, 72, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(gx - 12, 62, SG_CYAN), (gx + 12, 61, SG_GOLD), (gx + 4, 56, SG_ROSE), (gx - 5, 58, SG_CORE)]:
+                put_px(over, sx, sy, c)
+        elif fi == 5:
+            gx = 62 if not is_back else 64
+            draw_sg_arc(under, gx, 75, 20, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(gx - 10, 60, SG_GOLD), (gx + 10, 58, SG_CYAN), (gx + 2, 53, SG_ROSE), (gx + 14, 67, SG_CORE)]:
+                put_px(over, sx, sy, c)
+
+    elif slug == "06_sword_wave":
+        if fi == 1:
+            # Horizontal wave launch crescent right at exact sword tip (FR=(68,60), BR=(77,61))!
+            tx, ty = (68, 60) if not is_back else (77, 61)
+            cx_off = -13 if not is_back else -11
+            draw_sg_arc(over, tx + cx_off, ty, 14, 17, -68, 68, thick=3.8, primary="cyan", add_rim=True)
+            draw_sg_arc(over, tx + cx_off + 4, ty, 14, 13, -48, 48, thick=2.0, primary="gold", add_rim=False)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 2:
+            # Fading wave wake right off extended sword tip (FR=(71,58), BR=(80,58))
+            tx, ty = (71, 58) if not is_back else (80, 58)
+            draw_sg_arc(over, tx - 12, ty, 15, 17, -58, 58, thick=1.8, primary="gold", add_rim=False, fade=True)
+            for sx, sy, c in [(tx + 3, ty - 10, SG_CYAN), (tx + 5, ty, SG_CORE), (tx + 3, ty + 10, SG_GOLD), (tx - 1, ty - 6, SG_ROSE)]:
+                put_px(over, sx, sy, c)
+
+    elif slug == "07_judgment_combo":
+        if fi == 1:
+            # Hit 1: Shield Breaker shock-arc ahead of kite shield
+            bx, by = (56, 60) if not is_back else (57, 59)
+            draw_sg_arc(over, bx, by, 14, 14, -62, 62, thick=3.6, primary="cyan", add_rim=True)
+            draw_star_glint(over, bx + 14, by, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 2:
+            # Skyward Oath: holy star igniting on raised vertical sword tip (FR=(41,34), BR=(59,40))
+            tx, ty = (41, 34) if not is_back else (59, 40)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(tx - 5, ty - 2, SG_CYAN), (tx + 5, ty - 2, SG_ROSE), (tx, ty - 6, SG_GOLD)]:
+                put_px(over, sx, sy, c)
+        elif fi == 3:
+            # Peak Judgment Command: skyward golden summoning beacon rising straight off raised sword tip!
+            tx, ty = (41, 33) if not is_back else (60, 37)
+            draw_sg_line(over, tx, ty, tx, max(4, ty - 22), half_w=1.8, primary="gold", add_rim=True)
+            draw_star_glint(over, tx, ty, radius=4, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(tx - 6, ty - 6, SG_CYAN), (tx + 6, ty - 6, SG_CYAN), (tx - 4, ty - 14, SG_ROSE), (tx + 4, ty - 14, SG_GOLD)]:
+                put_px(over, sx, sy, c)
+        elif fi == 4:
+            # Hit 2: Judgment Cleave Down! Sweeps dead-on to exact sword tip (FR=(68,69), BR=(74,73))!
+            if not is_back:
+                draw_sg_arc(over, 48, 52, 26, 25, -108, 44, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 68, 69, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            else:
+                draw_sg_arc(over, 53, 54, 29, 28, -108, 48, thick=4.2, primary="gold", add_rim=True)
+                draw_star_glint(over, 74, 73, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 5:
+            if not is_back:
+                draw_sg_arc(over, 49, 53, 27, 25, -52, 44, thick=1.8, primary="cyan", add_rim=False, fade=True)
+                for sx, sy, c in [(70, 69, SG_CORE), (74, 60, SG_GOLD), (67, 74, SG_ROSE)]:
+                    put_px(over, sx, sy, c)
+            else:
+                draw_sg_arc(over, 52, 53, 30, 27, -52, 45, thick=1.8, primary="cyan", add_rim=False, fade=True)
+                for sx, sy, c in [(75, 71, SG_CORE), (79, 62, SG_GOLD), (72, 76, SG_ROSE)]:
+                    put_px(over, sx, sy, c)
+
+    elif slug == "08_light_spear":
+        if fi == 1:
+            # Golden spear tip gleam while cocked overhead (FR=(63,40), BR=(73,39))
+            tx, ty = (63, 40) if not is_back else (73, 39)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            put_px(over, tx + 4, ty - 2, SG_CYAN); put_px(over, tx - 4, ty + 2, SG_ROSE)
+        elif fi == 2:
+            # Spear Hurl! Crisp golden-cyan launch ring + horizontal speed streaks right off throwing hand!
+            hx, hy = (64, 57) if not is_back else (66, 57)
+            draw_sg_arc(over, hx, hy, 5, 11, -180, 180, thick=2.0, primary="gold", add_rim=True)
+            for sy, x0, x1 in [(hy - 4, hx + 4, hx + 16), (hy, hx + 2, hx + 20), (hy + 4, hx + 4, hx + 15)]:
+                for xx in range(x0, x1):
+                    put_px(over, xx, sy, SG_CORE if xx > x0 + 4 else SG_CYAN)
+            draw_star_glint(over, hx + 5, hy, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+        elif fi == 3:
+            hx, hy = (66, 57) if not is_back else (68, 57)
+            draw_sg_arc(over, hx, hy, 6, 13, -180, 180, thick=1.3, primary="cyan", add_rim=False, fade=True)
+            for sx, sy, c in [(hx + 10, hy - 5, SG_GOLD), (hx + 15, hy, SG_CORE), (hx + 10, hy + 5, SG_ROSE)]:
+                put_px(over, sx, sy, c)
+
     # Composite: under -> hero(arr) -> over
     out = under.copy()
     m_hero = arr[:, :, 3] >= 128
@@ -970,10 +1145,21 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
         # Wait: when sword is raised overhead (e.g., F1/F2 of Dawn Blade or Flash Slash), top pixels can be the sword!
         # Find the densest horizontal core in the middle band (skin/hair/torso) for stable anchor X!
         # Compute column pixel counts; head+torso is always the widest dense vertical mass!
-        if slug == "04_shield_bash":
-            # Lock strictly to head-crown median X (top 12px) so billowing hair & shield thrust
-            # NEVER cause horizontal back-and-forth zigzag!
-            best_cx = int(round(float(np.median(xs[ys <= int(ys.min()) + 12]))))
+        if slug in ("04_shield_bash", "05_shield_combo", "06_sword_wave", "08_light_spear"):
+            # Lock strictly to head-crown median X (top 12px below any overhead spear) for zero horizontal zigzag!
+            if slug == "08_light_spear" and fi == 1:
+                # Spear extends high above head on F1 -> anchor using middle body band (y in 35%..65%)
+                y_lo = int(ys.min()) + int((ys.max() - ys.min()) * 0.30)
+                y_hi = int(ys.min()) + int((ys.max() - ys.min()) * 0.65)
+                best_cx = int(round(float(np.median(xs[(ys >= y_lo) & (ys <= y_hi)]))))
+            else:
+                best_cx = int(round(float(np.median(xs[ys <= int(ys.min()) + 12]))))
+        elif slug == "07_judgment_combo":
+            # F2/F3 raise sword straight vertical -> anchor via middle torso band (y in 45%..72%)!
+            y_lo = int(ys.max()) - 25
+            y_hi = int(ys.max()) - 14
+            m_mid = (ys >= y_lo) & (ys <= y_hi)
+            best_cx = int(round(float(np.median(xs[m_mid])))) if m_mid.any() else int(np.median(xs))
         else:
             col_counts = (g[:, :, 3] >= 128).sum(axis=0)
             win = 9
@@ -1006,7 +1192,7 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
             canvas = lock_5_eyes_on_fr(canvas)
             if slug == "04_shield_bash" and fi == 4:
                 canvas = fix_bash_f4_downward_sword(canvas)
-            if fi == recover_idx:
+            if fi == recover_idx and slug in ("01_flash_slash", "02_holy_cross", "03_dawn_blade", "04_shield_bash"):
                 canvas = thicken_recover_left_leg(canvas)
         else:
             if slug == "03_dawn_blade" and fi == 3:
@@ -1023,12 +1209,12 @@ def make_strip(imgs):
     return out
 
 
-def build_preview_sheet(all_results):
-    """Build a crisp 3x inspection preview sheet covering all 4 core skills (FR & BR rows)."""
-    scale = 2  # 96x96 * 2 = 192x192 per cell (fits all 8 frames cleanly!)
+def build_preview_sheet(all_results, filename="Preview-GuardianC-Attacks-4Skills.png", title_suffix="핵심 공격 스킬 1차 4종"):
+    """Build a crisp 2x inspection preview sheet covering a batch of 4 skills (FR & BR rows)."""
+    scale = 2
     cell_w, cell_h = 160, 160
     max_cols = max(len(r["fr_vfx"]) for r in all_results)
-    lbl_w = 210
+    lbl_w = 220
     pad = 12
     header_h = 68
     n_rows = len(all_results) * 2
@@ -1042,8 +1228,9 @@ def build_preview_sheet(all_results):
     f_lbl = get_font(14, True)
     f_sm = get_font(11, False)
 
-    dr.text((pad + 6, 12), "ASTELLA — 3번 수호기사 (35px) 핵심 공격 스킬 4종 (96×96 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
-    dr.text((pad + 6, 40), "1-1 섬광 베기(6F) · 1-2 신성 교차베기(6F) · 1-3 여명의 검격(8F) · 4 심판의 방패치기(6F) | 제로-블러 4-C 팔레트 + 5번 눈 고정 (2× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
+    names = " · ".join(f"{r['skill']['key']} {r['skill']['ko']}({len(r['fr_vfx'])}F)" for r in all_results)
+    dr.text((pad + 6, 12), f"ASTELLA — 3번 수호기사 (37px) {title_suffix} (96×96 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad + 6, 40), f"{names} | 제로-블러 4-C 팔레트 + 5번 눈 고정 (2× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
 
     row_i = 0
     accents = [(230, 190, 88, 255), (122, 212, 248, 255), (242, 162, 218, 255), (132, 224, 168, 255)]
@@ -1073,7 +1260,7 @@ def build_preview_sheet(all_results):
                 dr.text((cx + 6, ry + 5), sk["phases"][fi], fill=acc if is_hit else (190, 184, 212, 255), font=f_sm)
             row_i += 1
 
-    out_path = os.path.join(ANIM_DIR, "Preview-GuardianC-Attacks-4Skills.png")
+    out_path = os.path.join(ANIM_DIR, filename)
     im.save(out_path, "PNG")
     return out_path
 
@@ -1248,6 +1435,7 @@ def main():
             fps=sk["fps"],
             hitFrame=sk["hit_frame"],
             vfxId=sk["vfx_id"],
+            vfxMode=sk.get("vfx_mode", "target_hitbox"),
             phases=sk["phases"],
             frameSize=[CANVAS, CANVAS],
             footPivotPx=[CENTER_X, FOOT_Y],
@@ -1260,11 +1448,13 @@ def main():
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(dict(character="03_compact_chunky_34px", heroHeightPx=35, directions=DIRS, skills=manifest_skills), f, ensure_ascii=False, indent=2)
 
-    preview_path = build_preview_sheet(all_results)
+    preview1 = build_preview_sheet(all_results[:4], "Preview-GuardianC-Attacks-4Skills.png", "핵심 공격 스킬 1차 4종")
+    preview2 = build_preview_sheet(all_results[4:], "Preview-GuardianC-Attacks-Batch2.png", "공격·보조 스킬 2차 4종")
     print("\n=== ATTACKS BUILD COMPLETE ===")
-    print("  Manifest:", manifest_path)
-    print("  VFX X:   ", vfx_x_path)
-    print("  Preview: ", preview_path)
+    print("  Manifest: ", manifest_path)
+    print("  VFX X:    ", vfx_x_path)
+    print("  Preview 1:", preview1)
+    print("  Preview 2:", preview2)
 
 
 if __name__ == "__main__":
