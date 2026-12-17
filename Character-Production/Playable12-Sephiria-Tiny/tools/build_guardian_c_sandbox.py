@@ -294,7 +294,7 @@ def main():
 const DATA = {data_json};
 const state = {{
   mode: "combat",     // combat | idle | auto | wasd | patrol
-  quadMode: "05_shield_combo",
+  quadMode: "07_judgment_combo",
   bossIdx: 0,
   zoom: 3,
   idleFps: 6.5,
@@ -307,12 +307,12 @@ const state = {{
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
-  atkIdx: 4,        // starts on Batch 2 showcase (2-1 -> 2-2 -> 2-3); click [1]/[2]/[3]/[4] anytime!
+  atkIdx: 6,        // starts on revamped dynamic 2-3 Judgment Combo; click [1]/[2]/[3]/[4] anytime!
   atkFrame: 0,
   attacking: true,
   comboQueue: [4, 5, 6],
   comboPos: 0,
-  comboLoopActive: true,
+  comboLoopActive: false,
   hitTriggeredFrame: -1,
   bossFlashT: 0,
   bossShakeT: 0,
@@ -671,7 +671,7 @@ function render() {{
       const aim = atkImgs[sk.slug];
       if (!aim) return;
       const f = Math.min(sk.frameCount - 1, Math.max(0, state.atkFrame));
-      const shadowScale = (sk.slug === "03_dawn_blade" && (f === 1 || f === 2 || f === 3)) ? 0.68 : 1.0;
+      const shadowScale = ((sk.slug === "03_dawn_blade" && (f === 1 || f === 2 || f === 3)) || (sk.slug === "07_judgment_combo" && (f === 2 || f === 3))) ? 0.65 : 1.0;
       drawShadow(ctx, hpx * z, hpy * z, Math.floor(11 * z * shadowScale), Math.floor(3.5 * z * shadowScale));
       ctx.drawImage(aim, f * 96, state.dir * 96, 96, 96, (hpx - 48) * z, (hpy - 76) * z, 96 * z, 96 * z);
     }} else if (state.moving) {{

@@ -197,13 +197,13 @@ SKILLS = [
         hit_frame=4,
         vfx_id="vfx_04_judgment_heaven_sword",
         vfx_mode="target_hitbox",
-        raw_fr="paladin_judgment_combo_sheet_v3_1797470598144.jpg",
-        raw_br="paladin_judgment_combo_sheet_v3_1797470736045.jpg",
+        raw_fr="judgment_combo_spritesheet_v2_1797502941188.jpg",
+        raw_br="guardian_c_br_judgment_combo_sheet_v3_1797503069400.jpg",
         rows=2, cols=4,
         recover_idx=7,
-        phases=["F0 Brace", "F1 Shield Break!", "F2 Skyward Oath", "F3 Peak Command", "F4 Judgment Cut!", "F5 Follow", "F6 Draw Back", "F7 Recover"],
-        lunge_x=[0, 2, 0, 0, 2, 2, 1, 0],
-        jump_y=[0, 0, 0, 0, 0, 0, 0, 0],
+        phases=["F0 Low Coil", "F1 Shield Upper!", "F2 Air Vault", "F3 Sky Oath!", "F4 Meteor Cleave!", "F5 Slam Hold", "F6 Snap Rise", "F7 Recover"],
+        lunge_x=[-1, 2, 2, 3, 5, 4, 2, 0],
+        jump_y=[0, 0, -6, -10, 0, 0, 0, 0],
     ),
     dict(
         slug="08_light_spear",
@@ -882,40 +882,44 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
 
     elif slug == "07_judgment_combo":
         if fi == 1:
-            # Hit 1: Shield Breaker shock-arc ahead of kite shield
-            bx, by = (56, 60) if not is_back else (57, 59)
-            draw_sg_arc(over, bx, by, 14, 14, -62, 62, thick=3.6, primary="cyan", add_rim=True)
-            draw_star_glint(over, bx + 14, by, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            # Hit 1: Explosive Shield Uppercut shock-arc tightly hugging lifted kite shield edge!
+            if not is_back:
+                draw_sg_arc(over, 50, 58, 16, 15, -72, 46, thick=3.6, primary="cyan", add_rim=True)
+                draw_star_glint(over, 63, 47, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            else:
+                draw_sg_arc(over, 52, 56, 16, 15, -72, 46, thick=3.6, primary="cyan", add_rim=True)
+                draw_star_glint(over, 65, 45, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
         elif fi == 2:
-            # Skyward Oath: holy star igniting on raised vertical sword tip (FR=(41,34), BR=(59,40))
-            tx, ty = (41, 34) if not is_back else (59, 40)
+            # Airborne Vault Rise: gleaming windup sword tip + upward leap-wind ring below scissored boots!
+            tx, ty = (33, 54) if not is_back else (34, 37)
             draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(tx - 5, ty - 2, SG_CYAN), (tx + 5, ty - 2, SG_ROSE), (tx, ty - 6, SG_GOLD)]:
+            draw_sg_arc(under, 50, 74, 13, 4, -180, 180, thick=1.6, primary="cyan", add_rim=False, fade=True)
+            for sx, sy, c in [(tx - 3, ty - 3, SG_CYAN), (tx + 3, ty - 4, SG_ROSE), (44, 71, SG_GOLD), (56, 70, SG_CYAN)]:
                 put_px(over, sx, sy, c)
         elif fi == 3:
-            # Peak Judgment Command: skyward golden summoning beacon rising straight off raised sword tip!
-            tx, ty = (41, 33) if not is_back else (60, 37)
-            draw_sg_line(over, tx, ty, tx, max(4, ty - 22), half_w=1.8, primary="gold", add_rim=True)
+            # Apex Airborne Skyward Charge: diagonal golden summoning beacon off exact airborne sword tip!
+            tx, ty = (54, 29) if not is_back else (71, 27)
+            bx2, by2 = (min(91, tx + 9), max(4, ty - 18))
+            draw_sg_line(over, tx, ty, bx2, by2, half_w=1.8, primary="gold", add_rim=True)
             draw_star_glint(over, tx, ty, radius=4, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            for sx, sy, c in [(tx - 6, ty - 6, SG_CYAN), (tx + 6, ty - 6, SG_CYAN), (tx - 4, ty - 14, SG_ROSE), (tx + 4, ty - 14, SG_GOLD)]:
+            for sx, sy, c in [(tx - 6, ty - 5, SG_CYAN), (tx + 6, ty - 5, SG_CYAN), (tx + 2, ty - 13, SG_ROSE), (tx + 8, ty - 11, SG_GOLD)]:
                 put_px(over, sx, sy, c)
         elif fi == 4:
-            # Hit 2: Judgment Cleave Down! Sweeps dead-on to exact sword tip (FR=(68,69), BR=(74,73))!
-            if not is_back:
-                draw_sg_arc(over, 48, 52, 26, 25, -108, 44, thick=4.2, primary="gold", add_rim=True)
-                draw_star_glint(over, 68, 69, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            else:
-                draw_sg_arc(over, 53, 54, 29, 28, -108, 48, thick=4.2, primary="gold", add_rim=True)
-                draw_star_glint(over, 74, 73, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            # Hit 2: Explosive Meteor Judgment Cleave! Wraps cleanly overhead -> dead-on slammed sword tip (70,75)/(71,75)!
+            tx, ty = (70, 75) if not is_back else (71, 75)
+            cx = 48 if not is_back else 49
+            draw_sg_arc(under, tx - 2, 75, 17, 5, -180, 180, thick=2.4, primary="cyan", add_rim=True)
+            draw_sg_arc(over, cx, 52, 31, 31, -104, 48, thick=4.4, primary="gold", add_rim=True)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sx, sy, c in [(tx - 12, 66, SG_ROSE), (tx + 7, 65, SG_CYAN), (tx + 9, 72, SG_GOLD), (tx - 6, 58, SG_CORE)]:
+                put_px(over, sx, sy, c)
         elif fi == 5:
-            if not is_back:
-                draw_sg_arc(over, 49, 53, 27, 25, -52, 44, thick=1.8, primary="cyan", add_rim=False, fade=True)
-                for sx, sy, c in [(70, 69, SG_CORE), (74, 60, SG_GOLD), (67, 74, SG_ROSE)]:
-                    put_px(over, sx, sy, c)
-            else:
-                draw_sg_arc(over, 52, 53, 30, 27, -52, 45, thick=1.8, primary="cyan", add_rim=False, fade=True)
-                for sx, sy, c in [(75, 71, SG_CORE), (79, 62, SG_GOLD), (72, 76, SG_ROSE)]:
-                    put_px(over, sx, sy, c)
+            tx = 70 if not is_back else 71
+            cx = 48 if not is_back else 49
+            draw_sg_arc(under, tx - 2, 75, 20, 6, -180, 180, thick=1.6, primary="gold", add_rim=False, fade=True)
+            draw_sg_arc(over, cx, 52, 32, 31, -46, 48, thick=1.8, primary="cyan", add_rim=False, fade=True)
+            for sx, sy, c in [(tx + 2, 71, SG_CORE), (tx + 6, 61, SG_GOLD), (tx - 3, 75, SG_ROSE), (tx - 9, 64, SG_CYAN)]:
+                put_px(over, sx, sy, c)
 
     elif slug == "08_light_spear":
         if fi == 1:

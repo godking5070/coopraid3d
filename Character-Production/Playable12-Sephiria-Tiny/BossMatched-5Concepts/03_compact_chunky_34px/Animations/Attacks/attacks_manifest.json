@@ -197,13 +197,13 @@
       "vfxId": "vfx_04_judgment_heaven_sword",
       "vfxMode": "target_hitbox",
       "phases": [
-        "F0 Brace",
-        "F1 Shield Break!",
-        "F2 Skyward Oath",
-        "F3 Peak Command",
-        "F4 Judgment Cut!",
-        "F5 Follow",
-        "F6 Draw Back",
+        "F0 Low Coil",
+        "F1 Shield Upper!",
+        "F2 Air Vault",
+        "F3 Sky Oath!",
+        "F4 Meteor Cleave!",
+        "F5 Slam Hold",
+        "F6 Snap Rise",
         "F7 Recover"
       ],
       "frameSize": [
