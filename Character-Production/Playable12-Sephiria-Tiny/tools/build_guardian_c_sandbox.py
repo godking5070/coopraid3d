@@ -13,7 +13,7 @@ Proposal C ("3번 수호기사" — 03_compact_chunky_34px, 37px hero):
       * 2-1 방패 연격 (Shield Combo · 8F) + Boss Hitbox `vfx_02_shield_slam_impact`
       * 2-2 성검 파동 (Holy Sword Wave · 6F) + Melee Boss Hitbox Rose-Window Shockwave `vfx_03_sword_wave_proj`
       * 2-3 심판 연격 (Judgment Combo · 8F) + Boss Hitbox `vfx_04_judgment_heaven_sword`
-      * 3-1 빛창 투척 (Light Spear Throw · 6F) + Live Projectile Flight & Pierce `vfx_05_light_spear_proj`
+      * 3-1 심판의 빛검 (Heavenly Light Sword · 6F) + Ranged Heavenly Light Sword Plunge `vfx_light_sword_call`
   - Exact 1:1 Integer Physical Pixel Rendering (zero fractional CSS/DPI shimmer!)
   - 4-Direction Simultaneous Quad View (uniform 3x) + Bottom Frame-by-Frame Inspector for ALL states!
 """
@@ -74,10 +74,10 @@ VFX_FILES = {
         "path": os.path.join(VFX_ROOT, "vfx_04_judgment_heaven_sword", "vfx_04_judgment_heaven_sword_Sheet.png"),
         "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 70,
     },
-    "vfx_05_light_spear_proj": {
-        "path": os.path.join(VFX_ROOT, "vfx_05_light_spear_proj", "vfx_05_light_spear_proj_Sheet.png"),
-        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48,
-        "projFlyFrames": 8, "impactStart": 8, "speed": 245,
+    "vfx_light_sword_call": {
+        "path": os.path.join(ATTACKS_DIR, "VFX", "vfx_light_sword_call", "vfx_light_sword_call_Sheet.png"),
+        "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 76,
+        "impactTriggerFrame": 9,
     },
     "vfx_06_counter_impact": {
         "path": os.path.join(VFX_ROOT, "vfx_06_counter_impact", "vfx_06_counter_impact_Sheet.png"),
@@ -150,6 +150,8 @@ def main():
                 entry["speed"] = meta["speed"]
             if "startFrame" in meta:
                 entry["startFrame"] = meta["startFrame"]
+            if "impactTriggerFrame" in meta:
+                entry["impactTriggerFrame"] = meta["impactTriggerFrame"]
             vfx_data[vid] = entry
 
     boss_meta = {
@@ -232,7 +234,7 @@ def main():
   <p class="sub">
     <span class="kbd">1</span> 1번 3단 콤보 (섬광→교차→여명) ·
     <span class="kbd">2</span> 2번 스킬 3종 (방패연격→성검파동→심판연격) ·
-    <span class="kbd">3</span> 빛창 투척 ·
+    <span class="kbd">3</span> 심판의 빛검 ·
     <span class="kbd">4</span> 심판의 방패치기 ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
     <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 · <span class="kbd">Space</span> 정지/재생
@@ -296,7 +298,7 @@ def main():
 const DATA = {data_json};
 const state = {{
   mode: "combat",     // combat | idle | auto | wasd | patrol
-  quadMode: "06_sword_wave",
+  quadMode: "08_light_sword",
   bossIdx: 0,
   zoom: 3,
   idleFps: 6.5,
@@ -309,7 +311,7 @@ const state = {{
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
-  atkIdx: 5,        // starts on revamped melee 2-2 Holy Sword Wave; click [1]/[2]/[3]/[4] anytime!
+  atkIdx: 7,        // starts on brand-new 3-1 Heavenly Light Sword; click [1]/[2]/[3]/[4] anytime!
   atkFrame: 0,
   attacking: true,
   comboQueue: [4, 5, 6],
@@ -439,13 +441,27 @@ function spawnBossHitVfx(sk, previewPeak = false) {{
     return;
   }}
 
+  if (sk.vfxMode === "ranged_summon" && sk.vfxId && DATA.vfx[sk.vfxId]) {{
+    const meta = DATA.vfx[sk.vfxId];
+    if (previewPeak) {{
+      activeVfx.length = 0;
+      activeProjs.length = 0;
+      state.bossFlashT = 0.12;
+      state.bossShakeT = 0.14;
+      activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: meta.impactTriggerFrame || 9, acc: 0, impactDone: true }});
+    }} else {{
+      activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: 0, acc: 0, impactDone: false }});
+    }}
+    return;
+  }}
+
   state.bossFlashT = 0.10;
   state.bossShakeT = 0.14;
   if (sk.vfxId && DATA.vfx[sk.vfxId]) {{
     const meta = DATA.vfx[sk.vfxId];
     const baseF = meta.startFrame || 0;
     if (previewPeak) {{ activeVfx.length = 0; activeProjs.length = 0; }}
-    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? Math.min(meta.frames - 1, baseF + 3) : baseF, acc: 0 }});
+    activeVfx.push({{ id: sk.vfxId, x: hitX, y: hitY, frame: previewPeak ? Math.min(meta.frames - 1, baseF + 3) : baseF, acc: 0, impactDone: true }});
   }}
 }}
 
@@ -520,8 +536,8 @@ function update(dt) {{
   }} else if (state.mode === "combat") {{
     state.moving = false;
     const curSk = DATA.attacks[state.atkIdx] || getAttackBySlug(state.quadMode);
-    const isRanged = curSk && curSk.vfxMode === "projectile";
-    // Melee skills stand at close striking range; ranged projectile skills step back so flight is clearly visible!
+    const isRanged = curSk && (curSk.vfxMode === "projectile" || curSk.vfxMode === "ranged_summon");
+    // Melee skills stand at close striking range; ranged skills stand back so distant command & plunge are clearly visible!
     state.px = Math.round(aw * (isRanged ? 0.30 : 0.45));
     state.py = Math.round(ah - 20);
   }} else {{
@@ -636,6 +652,12 @@ function update(dt) {{
       if (v.acc >= 1) {{
         v.frame += Math.floor(v.acc);
         v.acc %= 1;
+      }}
+      // Trigger Boss hit-flash & shake right when the plunging Heavenly Light Sword impales the Boss!
+      if (!v.impactDone && meta.impactTriggerFrame && v.frame >= meta.impactTriggerFrame) {{
+        v.impactDone = true;
+        state.bossFlashT = 0.14;
+        state.bossShakeT = 0.18;
       }}
       if (v.frame >= meta.frames) activeVfx.splice(i, 1);
     }}

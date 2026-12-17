@@ -220,21 +220,21 @@
       "sheetBody4Dir": "07_judgment_combo/07_judgment_combo_body_4dir_sheet.png"
     },
     {
-      "slug": "08_light_spear",
+      "slug": "08_light_sword",
       "key": "3-1",
-      "ko": "빛창 투척",
-      "en": "Light Spear Throw",
+      "ko": "심판의 빛검",
+      "en": "Heavenly Light Sword",
       "frameCount": 6,
       "fps": 12.0,
       "hitFrame": 2,
-      "vfxId": "vfx_05_light_spear_proj",
-      "vfxMode": "projectile",
+      "vfxId": "vfx_light_sword_call",
+      "vfxMode": "ranged_summon",
       "phases": [
-        "F0 Ready",
-        "F1 Spear Cocked",
-        "F2 Spear Hurl!",
-        "F3 Follow",
-        "F4 Re-draw",
+        "F0 Salute",
+        "F1 Sky Oath",
+        "F2 Verdict Point!",
+        "F3 Hold Aura",
+        "F4 Return",
         "F5 Recover"
       ],
       "frameSize": [
@@ -245,8 +245,8 @@
         48,
         76
       ],
-      "sheet4Dir": "08_light_spear/08_light_spear_4dir_sheet.png",
-      "sheetBody4Dir": "08_light_spear/08_light_spear_body_4dir_sheet.png"
+      "sheet4Dir": "08_light_sword/08_light_sword_4dir_sheet.png",
+      "sheetBody4Dir": "08_light_sword/08_light_sword_body_4dir_sheet.png"
     }
   ]
 }

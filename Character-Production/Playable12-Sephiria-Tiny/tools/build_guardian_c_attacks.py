@@ -206,21 +206,21 @@ SKILLS = [
         jump_y=[0, 0, -6, -10, 0, 0, 0, 0],
     ),
     dict(
-        slug="08_light_spear",
+        slug="08_light_sword",
         key="3-1",
-        ko="빛창 투척",
-        en="Light Spear Throw",
+        ko="심판의 빛검",
+        en="Heavenly Light Sword",
         fps=12.0,
         hit_frame=2,
-        vfx_id="vfx_05_light_spear_proj",
-        vfx_mode="projectile",
-        raw_fr="guardian_light_spear_throw_strip_1797470810804.jpg",
-        raw_br="light_spear_throw_sheet_1x6_v3_1797470982925.jpg",
+        vfx_id="vfx_light_sword_call",
+        vfx_mode="ranged_summon",
+        raw_fr="guardian_heavenly_sword_command_sheet_1797517702688.jpg",
+        raw_br="guardian_c_br_heavenly_command_sheet_1797517767189.jpg",
         rows=1, cols=6,
         recover_idx=5,
-        phases=["F0 Ready", "F1 Spear Cocked", "F2 Spear Hurl!", "F3 Follow", "F4 Re-draw", "F5 Recover"],
-        lunge_x=[-1, -1, 2, 2, 1, 0],
-        jump_y=[0, 0, 0, 0, 0, 0],
+        phases=["F0 Salute", "F1 Sky Oath", "F2 Verdict Point!", "F3 Hold Aura", "F4 Return", "F5 Recover"],
+        lunge_x=[0, 0, 3, 3, 1, 0],
+        jump_y=[0, -2, 0, 0, 0, 0],
     ),
 ]
 
@@ -949,24 +949,27 @@ def apply_stained_glass_trail(arr, slug, fi, is_back=False):
             for sx, sy, c in [(tx + 2, 71, SG_CORE), (tx + 6, 61, SG_GOLD), (tx - 3, 75, SG_ROSE), (tx - 9, 64, SG_CYAN)]:
                 put_px(over, sx, sy, c)
 
-    elif slug == "08_light_spear":
+    elif slug == "08_light_sword":
         if fi == 1:
-            # Golden spear tip gleam while cocked overhead (FR=(63,40), BR=(73,39))
-            tx, ty = (63, 40) if not is_back else (73, 39)
+            # Sky Oath Raise: diagonal golden oath gleam DEAD-ON raised sword tip (FR=(53,31), BR=(65,30))
+            tx, ty = (53, 31) if not is_back else (65, 30)
             draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
-            put_px(over, tx + 4, ty - 2, SG_CYAN); put_px(over, tx - 4, ty + 2, SG_ROSE)
+            for sx, sy, c in [(tx - 4, ty - 4, SG_CYAN), (tx + 4, ty - 4, SG_ROSE), (tx, ty - 7, SG_GOLD)]:
+                put_px(over, sx, sy, c)
         elif fi == 2:
-            # Spear Hurl! Crisp golden-cyan launch ring + horizontal speed streaks right off throwing hand!
-            hx, hy = (64, 57) if not is_back else (66, 57)
-            draw_sg_arc(over, hx, hy, 5, 11, -180, 180, thick=2.0, primary="gold", add_rim=True)
-            for sy, x0, x1 in [(hy - 4, hx + 4, hx + 16), (hy, hx + 2, hx + 20), (hy + 4, hx + 4, hx + 15)]:
+            # Verdict Point! Crisp vertical stained-glass command sigil ring DEAD-ON pointed sword tip (FR=(69,53), BR=(78,58))!
+            tx, ty = (69, 53) if not is_back else (78, 58)
+            draw_sg_arc(over, tx - 2, ty, 4, 10, -180, 180, thick=1.8, primary="gold", add_rim=True)
+            draw_star_glint(over, tx, ty, radius=3, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            for sy, x0, x1 in [(ty - 3, tx + 3, tx + 11), (ty, tx + 2, tx + 15), (ty + 3, tx + 3, tx + 11)]:
                 for xx in range(x0, x1):
-                    put_px(over, xx, sy, SG_CORE if xx > x0 + 4 else SG_CYAN)
-            draw_star_glint(over, hx + 5, hy, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+                    put_px(over, xx, sy, SG_CORE if xx > x0 + 3 else SG_CYAN)
         elif fi == 3:
-            hx, hy = (66, 57) if not is_back else (68, 57)
-            draw_sg_arc(over, hx, hy, 6, 13, -180, 180, thick=1.3, primary="cyan", add_rim=False, fade=True)
-            for sx, sy, c in [(hx + 10, hy - 5, SG_GOLD), (hx + 15, hy, SG_CORE), (hx + 10, hy + 5, SG_ROSE)]:
+            # Hold Aura: delicate resonating sigil ring & prism motes DEAD-ON pointed sword tip (FR=(66,57), BR=(77,59))
+            tx, ty = (66, 57) if not is_back else (77, 59)
+            draw_sg_arc(over, tx - 1, ty, 5, 11, -180, 180, thick=1.3, primary="cyan", add_rim=False, fade=True)
+            draw_star_glint(over, tx, ty, radius=2, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+            for sx, sy, c in [(tx + 7, ty - 5, SG_GOLD), (tx + 10, ty, SG_CORE), (tx + 7, ty + 5, SG_ROSE)]:
                 put_px(over, sx, sy, c)
 
     # Composite: under -> hero(arr) -> over
@@ -1402,6 +1405,214 @@ def build_vfx_holy_cross_x():
     return sheet_path, frames
 
 
+def draw_heavenly_light_sword(arr, cx, tip_y, blade_len=42, alpha_trim=0):
+    """
+    Draw a razor-crisp 1px dark-plum-outlined (#211b2b) 2단계 클린 스테인드글라스
+    Heavenly Broadsword pointing straight DOWN with tip at (cx, tip_y)!
+    alpha_trim > 0 dissolves progressively from tip upward during F17..F22.
+    """
+    OUT = SG_RIM
+    GOLD_DK = np.array([168, 122, 48, 255], dtype=np.uint8)
+    GOLD_MD = SG_GOLD
+    GOLD_LT = np.array([255, 240, 168, 255], dtype=np.uint8)
+    SAPPH   = np.array([58, 138, 246, 255], dtype=np.uint8)
+
+    hilt_y = tip_y - blade_len
+    guard_y = hilt_y + 10
+    blade_y0 = guard_y + 2
+    blade_y1 = tip_y - alpha_trim
+
+    # 1. Pommel & Grip (y = hilt_y .. guard_y - 1)
+    if alpha_trim < blade_len - 8:
+        # Diamond golden pommel
+        for dy, dx_span in [(0, 1), (1, 2), (2, 1)]:
+            py = hilt_y + dy
+            for dx in range(-dx_span, dx_span + 1):
+                if abs(dx) == dx_span:
+                    put_px(arr, cx + dx, py, OUT)
+                elif dy == 1 and dx == 0:
+                    put_px(arr, cx + dx, py, SG_CYAN)
+                else:
+                    put_px(arr, cx + dx, py, GOLD_LT if dx <= 0 else GOLD_MD)
+        # Wrapped grip
+        for py in range(hilt_y + 3, guard_y - 1):
+            put_px(arr, cx - 2, py, OUT)
+            put_px(arr, cx - 1, py, GOLD_DK)
+            put_px(arr, cx,     py, GOLD_MD if (py % 2 == 0) else SG_BLUE)
+            put_px(arr, cx + 1, py, GOLD_DK)
+            put_px(arr, cx + 2, py, OUT)
+
+    # 2. Ornate Winged Stained-Glass Crossguard (guard_y - 1 .. guard_y + 2)
+    if alpha_trim < blade_len - 12:
+        for dx in range(-9, 10):
+            ad = abs(dx)
+            if ad == 9:
+                put_px(arr, cx + dx, guard_y - 1, OUT)
+                put_px(arr, cx + dx, guard_y,     OUT)
+            elif ad >= 6:
+                put_px(arr, cx + dx, guard_y - 2, OUT)
+                put_px(arr, cx + dx, guard_y - 1, GOLD_LT if dx < 0 else GOLD_MD)
+                put_px(arr, cx + dx, guard_y,     GOLD_MD if dx < 0 else GOLD_DK)
+                put_px(arr, cx + dx, guard_y + 1, OUT)
+            else:
+                put_px(arr, cx + dx, guard_y - 2, OUT)
+                put_px(arr, cx + dx, guard_y - 1, GOLD_LT if ad <= 2 else GOLD_MD)
+                put_px(arr, cx + dx, guard_y,     SG_CORE if ad == 0 else (SG_CYAN if ad == 1 else GOLD_MD))
+                put_px(arr, cx + dx, guard_y + 1, SAPPH if ad <= 1 else GOLD_DK)
+                put_px(arr, cx + dx, guard_y + 2, OUT)
+
+    # 3. Gleaming Translucent Stained-Glass Blade (blade_y0 .. blade_y1)
+    if blade_y1 > blade_y0:
+        for py in range(blade_y0, blade_y1 + 1):
+            dist_from_tip = tip_y - py
+            if dist_from_tip <= 0:
+                hw = 0
+            elif dist_from_tip <= 2:
+                hw = 1
+            elif dist_from_tip <= 5:
+                hw = 2
+            elif dist_from_tip <= 9:
+                hw = 3
+            else:
+                hw = 4
+            # Outer 1px dark-plum stained-glass lead outline
+            put_px(arr, cx - hw - 1, py, OUT)
+            put_px(arr, cx + hw + 1, py, OUT)
+            if dist_from_tip == 0:
+                put_px(arr, cx, py + 1, OUT)
+            for dx in range(-hw, hw + 1):
+                ad = abs(dx)
+                if ad == 0:
+                    c = SG_CORE
+                elif ad == 1:
+                    c = SG_CORE if (py % 5 == 0) else SG_GOLD
+                elif ad == 2:
+                    c = SG_CYAN
+                elif ad == 3:
+                    c = SG_ROSE if ((py // 4) % 3 == 1) else SG_BLUE
+                else:
+                    c = SG_GOLD if dx < 0 else SG_CYAN
+                put_px(arr, cx + dx, py, c)
+
+
+def build_vfx_light_sword_call():
+    """
+    Build dedicated ranged-summon 2단계 클린 스테인드글라스 Heavenly Light Sword VFX
+    (`vfx_light_sword_call`, 24F x 96x96, 24 FPS, pivot [48, 76], zero blur, 1px dark lead outline!).
+    F0..F4: Sky summoning portal opens & laser-locks target ground point
+    F5..F8: 1px-outlined Stained-Glass Broadsword plunges vertically straight down!
+    F9..F16: Impaled Heavenly Sword + Cruciform Stained-Glass Shockwave Ring + Prism Shards!
+    F17..F23: Graceful upward prism dissolution into golden/cyan/rose dust motes!
+    """
+    n_frames = 24
+    cx, gy = 48, 76
+    sky_y = 14
+    frames = []
+    shard_dirs = [
+        (-1.0, -0.35, SG_CYAN), (1.0, -0.35, SG_GOLD),
+        (-0.85, -0.85, SG_ROSE), (0.85, -0.85, SG_CYAN),
+        (-0.45, -1.0, SG_GOLD), (0.45, -1.0, SG_CORE),
+        (-0.95, 0.25, SG_GOLD), (0.95, 0.25, SG_ROSE),
+    ]
+
+    for fi in range(n_frames):
+        arr = np.zeros((CANVAS, CANVAS, 4), dtype=np.uint8)
+
+        # Sky summoning rose-window portal ring (F0..F11)
+        if fi <= 11:
+            if fi <= 4:
+                prx = 6 + fi * 3
+                pry = 2 + (fi // 2)
+                draw_sg_arc(arr, cx, sky_y, prx, pry, -180, 180, thick=2.0, primary="gold", add_rim=True)
+                # Vertical target-lock ray straight down to Boss ground hitbox!
+                for yy in range(sky_y + pry + 2, gy + 1, 2 if fi < 3 else 1):
+                    put_px(arr, cx, yy, SG_CORE if (yy % 4 == 0) else SG_CYAN)
+                    if fi >= 3:
+                        put_px(arr, cx - 1, yy, SG_GOLD)
+                        put_px(arr, cx + 1, yy, SG_GOLD)
+                # Ground target lock reticle
+                grx = 6 + fi * 2
+                draw_sg_arc(arr, cx, gy, grx, max(2, grx // 3), -180, 180, thick=1.4, primary="cyan", add_rim=False, fade=True)
+                draw_star_glint(arr, cx, sky_y, radius=2 + (fi // 2), col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            else:
+                # Portal fades gracefully after sword emerges
+                fade_k = fi - 5
+                prx = max(6, 18 - fade_k)
+                draw_sg_arc(arr, cx, sky_y, prx, 4, -180, 180, thick=max(1.0, 2.0 - fade_k * 0.2), primary="cyan", add_rim=(fade_k <= 2), fade=(fade_k > 2))
+
+        # Plunging & Impaled Heavenly Light Sword (F5..F21)
+        if 5 <= fi <= 8:
+            # High-speed vertical descent (tip_y: 44 -> 55 -> 65 -> 76) so pommel stays inside canvas!
+            t = (fi - 5) / 3.0
+            tip_y = int(round(44 + t * (gy - 44)))
+            # Vertical cyan-gold descent streaks
+            for sx_off in (-8, -5, 5, 8):
+                for yy in range(max(sky_y + 2, tip_y - 40), tip_y - 4):
+                    if (yy + abs(sx_off)) % 2 == 0:
+                        put_px(arr, cx + sx_off, yy, SG_CYAN if abs(sx_off) == 5 else SG_GOLD)
+            draw_heavenly_light_sword(arr, cx, tip_y, blade_len=40)
+            draw_star_glint(arr, cx, tip_y, radius=3, col_core=SG_CORE, col_arm=SG_CYAN, col_tip=SG_GOLD)
+
+        elif 9 <= fi <= 16:
+            k = fi - 9
+            # Ground stained-glass shockwave ring (UNDER sword)
+            grx = 15 + min(19, k * 3)
+            gry = 5 + min(4, k // 2)
+            draw_sg_arc(arr, cx, gy, grx, gry, -180, 180, thick=max(1.2, 2.8 - k * 0.22), primary="cyan" if k % 2 == 0 else "gold", add_rim=(k <= 3), fade=(k >= 5))
+            if k <= 3:
+                # Inner rose-gold secondary ring + cruciform horizontal slash flare!
+                draw_sg_arc(arr, cx, gy, max(6, grx - 6), max(2, gry - 2), -180, 180, thick=1.8, primary="gold", add_rim=False)
+                span_h = 16 + k * 4
+                draw_sg_line(arr, cx - span_h, gy - 4, cx + span_h, gy - 4, half_w=max(0.9, 2.4 - k * 0.45), primary="gold", add_rim=(k <= 1))
+                # Diagonal cathedral prism beams radiating upward from impalement!
+                dspan = 11 + k * 3
+                draw_sg_line(arr, cx, gy - 2, cx - dspan, gy - 2 - dspan, half_w=max(0.8, 1.8 - k * 0.3), primary="cyan", add_rim=False)
+                draw_sg_line(arr, cx, gy - 2, cx + dspan, gy - 2 - dspan, half_w=max(0.8, 1.8 - k * 0.3), primary="cyan", add_rim=False)
+
+            # Impaled Heavenly Light Sword standing firm at (cx, gy)!
+            draw_heavenly_light_sword(arr, cx, gy, blade_len=42)
+            if k <= 4:
+                draw_star_glint(arr, cx, gy - 3, radius=max(2, 6 - k), col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_CYAN)
+            if k in (1, 2, 4, 5):
+                # Hilt glint pulse
+                draw_star_glint(arr, cx, gy - 32, radius=2, col_core=SG_CORE, col_arm=SG_GOLD, col_tip=SG_ROSE)
+
+            # Flying stained-glass shards bursting outward & upward
+            for dx, dy, c in shard_dirs:
+                dist = 8 + k * 3.8
+                sx = int(round(cx + dx * dist))
+                sy = int(round(gy - 4 + dy * dist))
+                put_px(arr, sx, sy, c)
+                if k <= 2:
+                    put_px(arr, sx + 1, sy, SG_RIM)
+
+        elif 17 <= fi <= 22:
+            # Graceful upward prism dissolution of impaled Light Sword
+            k = fi - 17
+            trim = (k + 1) * 7
+            if trim < 42:
+                draw_heavenly_light_sword(arr, cx, gy, blade_len=42, alpha_trim=trim)
+            # Ascending golden-cyan-rose stained-glass dust motes
+            for idx, (dx, dy, c) in enumerate(shard_dirs):
+                mx = int(round(cx + dx * (8 + k * 2.5)))
+                my = int(round(gy - 8 - k * 7 - (idx % 3) * 6))
+                if (idx + k) % 2 == 0:
+                    put_px(arr, mx, my, c)
+                    put_px(arr, mx, my - 1, SG_CORE if k <= 2 else c)
+
+        frames.append(Image.fromarray(arr, "RGBA"))
+
+    vdir = os.path.join(ATTACKS_DIR, "VFX", "vfx_light_sword_call")
+    fdir = os.path.join(vdir, "Frames-96px")
+    os.makedirs(fdir, exist_ok=True)
+    sheet = make_strip(frames)
+    sheet_path = os.path.join(vdir, "vfx_light_sword_call_Sheet.png")
+    sheet.save(sheet_path, "PNG")
+    for fi, im in enumerate(frames):
+        im.save(os.path.join(fdir, f"vfx_light_sword_call_f{fi:02d}.png"), "PNG")
+    return sheet_path, frames
+
+
 def main():
     os.makedirs(RAW_DIR, exist_ok=True)
     if os.path.exists(ATTACKS_DIR):
@@ -1480,6 +1691,7 @@ def main():
         ))
 
     vfx_x_path, _ = build_vfx_holy_cross_x()
+    vfx_ls_path, _ = build_vfx_light_sword_call()
     manifest_path = os.path.join(ATTACKS_DIR, "attacks_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(dict(character="03_compact_chunky_34px", heroHeightPx=35, directions=DIRS, skills=manifest_skills), f, ensure_ascii=False, indent=2)
@@ -1489,6 +1701,7 @@ def main():
     print("\n=== ATTACKS BUILD COMPLETE ===")
     print("  Manifest: ", manifest_path)
     print("  VFX X:    ", vfx_x_path)
+    print("  VFX LS:   ", vfx_ls_path)
     print("  Preview 1:", preview1)
     print("  Preview 2:", preview2)
 
