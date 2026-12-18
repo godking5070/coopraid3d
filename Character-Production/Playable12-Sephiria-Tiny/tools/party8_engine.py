@@ -27,7 +27,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = r"C:\Users\godki\orca\workspaces\Astella\Character-resource"
 BOSS_ROOT = r"C:\Users\godki\orca\workspaces\Astella\boss-reasource\Boss-Production"
-BRAIN_DIR = r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6"
+_BRAIN_CANDIDATES = [
+    r"C:\Users\godki\AppData\Roaming\orca\agy-sessions\fd2ade56d112b01dc233c2e4d01fdcbb\brain\678d6bb0-46de-46ad-af14-e94c13850cf6",
+    r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6",
+]
+BRAIN_DIR = next((p for p in _BRAIN_CANDIDATES if os.path.isdir(p)), _BRAIN_CANDIDATES[0])
 PARTY8_DIR = os.path.join(ROOT, "Character-Production", "Playable12-Sephiria-Tiny", "BossMatched-37px-Party8")
 LEGACY_ROOT = os.path.join(ROOT, "Character-Production", "Playable12-Sephiria-Tiny")
 
@@ -124,6 +128,66 @@ def extract_ordered_components(rgb_arr, rows, cols, min_area=1000):
                 q.append((ny, nx))
 
     fg = ~ext_bg
+
+    # Punch out enclosed pure-white (#FFFFFF) background pockets trapped inside dark/gold outlines
+    # (e.g. gaps between weapon & head/body, inside golden halos/clock rings, inside harp frames, between twin-tails!).
+    # Protects legitimate white clothes/hair/weapons/sclera by requiring:
+    #   1) Interior core is pure neutral white (min(medRGB) >= 253 and chroma spread <= 2), AND
+    #   2) Boundary around the pocket is walled by dark outline or saturated ring/frame (>= 70% non-pale),
+    #      NEVER pale grey/ivory/lavender cloth or hair shading!
+    pure_w = fg & (rgb_arr[:, :, 0] >= 246) & (rgb_arr[:, :, 1] >= 246) & (rgb_arr[:, :, 2] >= 246)
+    if pure_w.any():
+        lum = 0.299 * rgb_arr[:, :, 0] + 0.587 * rgb_arr[:, :, 1] + 0.114 * rgb_arr[:, :, 2]
+        sat = np.max(rgb_arr, axis=2).astype(np.int32) - np.min(rgb_arr, axis=2).astype(np.int32)
+        is_wall = (lum < 195.0) | (sat > 38)
+        vis_h = np.zeros((H, W), dtype=bool)
+        hole_mask = np.zeros((H, W), dtype=bool)
+        for y in range(H):
+            for x in range(W):
+                if pure_w[y, x] and not vis_h[y, x]:
+                    hq = deque([(y, x)])
+                    vis_h[y, x] = True
+                    pts = []
+                    bdr = []
+                    while hq:
+                        cy, cx = hq.popleft()
+                        pts.append((cy, cx))
+                        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < H and 0 <= nx < W:
+                                if pure_w[ny, nx] and not vis_h[ny, nx]:
+                                    vis_h[ny, nx] = True
+                                    hq.append((ny, nx))
+                                elif not pure_w[ny, nx]:
+                                    bdr.append((ny, nx))
+                    if len(pts) < 10:
+                        continue
+                    pys = [p[0] for p in pts]
+                    pxs = [p[1] for p in pts]
+                    med = np.median(rgb_arr[pys, pxs], axis=0)
+                    if float(med.min()) < 252.5 or float(med.max() - med.min()) > 2.5:
+                        continue
+                    # Step 2px past JPEG edge ringing around border pixels to test true enclosing wall material
+                    wall_hits = 0
+                    for by, bx in bdr:
+                        y0, y1 = max(0, by - 2), min(H, by + 3)
+                        x0, x1 = max(0, bx - 2), min(W, bx + 3)
+                        if is_wall[y0:y1, x0:x1].any():
+                            wall_hits += 1
+                    if wall_hits / max(1, len(bdr)) >= 0.72:
+                        # Mark the pure-white hole AND absorb any 1-2px near-white JPEG transition pixels directly inside it
+                        hole_mask[pys, pxs] = True
+                        eq = deque(pts)
+                        while eq:
+                            cy, cx = eq.popleft()
+                            for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                                ny, nx = cy + dy, cx + dx
+                                if 0 <= ny < H and 0 <= nx < W and not hole_mask[ny, nx] and fg[ny, nx] and is_near_white[ny, nx]:
+                                    hole_mask[ny, nx] = True
+                                    eq.append((ny, nx))
+        if hole_mask.any():
+            fg[hole_mask] = False
+
     expected = rows * cols
     # If expected == 1 (single character sprite), absorb floating props (like clock dials / orbs) into 1 bbox!
     if expected == 1:
