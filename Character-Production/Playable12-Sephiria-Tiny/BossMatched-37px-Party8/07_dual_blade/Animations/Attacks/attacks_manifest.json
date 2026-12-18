@@ -1,0 +1,139 @@
+{
+  "character": "07_dual_blade",
+  "ko": "쌍검 암살자",
+  "role": "근거리 딜러",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_shadow_slash",
+      "key": "1",
+      "ko": "그림자 베기",
+      "en": "Shadow Slash",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_shatter_rend",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Slash 1",
+        "F2 Cross Rip!",
+        "F3 Follow",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_shadow_slash/01_shadow_slash_4dir_sheet.png",
+      "sheetBody4Dir": "01_shadow_slash/01_shadow_slash_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_blackmoon_rip",
+      "key": "2",
+      "ko": "흑월 절개",
+      "en": "Blackmoon Rip",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_01_blackmoon_x",
+      "vfxMode": "target_hitbox",
+      "airFrames": [
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Crouch",
+        "F1 Spring",
+        "F2 Air Apex!",
+        "F3 Dive",
+        "F4 Blackmoon X!",
+        "F5 Low Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_blackmoon_rip/02_blackmoon_rip_4dir_sheet.png",
+      "sheetBody4Dir": "02_blackmoon_rip/02_blackmoon_rip_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_kunai_throw",
+      "key": "3",
+      "ko": "비수 투척술",
+      "en": "Kunai Throw",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_02_kunai_throw",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Draw",
+        "F1 Aim",
+        "F2 Snap Throw!",
+        "F3 Follow",
+        "F4 Ready",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_kunai_throw/03_kunai_throw_4dir_sheet.png",
+      "sheetBody4Dir": "03_kunai_throw/03_kunai_throw_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_shadow_reversal",
+      "key": "4",
+      "ko": "그림자 반전",
+      "en": "Shadow Reversal",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_04_shadow_counter",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 X-Guard",
+        "F1 Parry!",
+        "F2 Counter Burst!",
+        "F3 Follow",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_shadow_reversal/04_shadow_reversal_4dir_sheet.png",
+      "sheetBody4Dir": "04_shadow_reversal/04_shadow_reversal_body_4dir_sheet.png"
+    }
+  ]
+}
