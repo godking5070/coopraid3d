@@ -405,15 +405,17 @@ namespace Astella.TwoD.Editor
                 }
                 else if (phase == "final-telegraph")
                 {
+                    Require(game.Encounter == Astella2DEncounters.Count - 1 && game.HasTwinBoss,
+                        "Final encounter must be Stage 6 Twin Boss (Janus Alpha & Omega).");
                     if (game.ActiveTelegraphs == 0) { Require(elapsed < 15f, "The final boss did not cast."); return; }
-                    if (elapsed < 1f) return;
-                    CaptureNow("encounter3.png");
+                    if (elapsed < .6f) return;
+                    CaptureNow("stage6-twin.png");
                     Phase("final-shot");
                 }
                 else if (phase == "final-shot")
                 {
-                    if (!CaptureReady("encounter3.png")) { Require(elapsed < 15f, "Unity did not write the encounter 3 screenshot."); return; }
-                    Record("encounter-3-screenshot");
+                    if (!CaptureReady("stage6-twin.png")) { Require(elapsed < 15f, "Unity did not write the stage 6 twin boss screenshot."); return; }
+                    Record("stage6-twin-screenshot");
                     game.DebugSetBossHealth(1);
                     Phase("final-win");
                 }
@@ -427,7 +429,7 @@ namespace Astella.TwoD.Editor
                         if (!game.Finished) { Require(elapsed < 10f, "The final boss was not defeated."); return; }
                     }
                     Require(game.Won && !game.RewardOffered && game.ResultShown && game.ResultTitle == "원정 완료",
-                        "Winning the third encounter must show the expedition-complete result.");
+                        "Winning the sixth encounter must show the expedition-complete result.");
                     Record("final-victory");
                     Phase("final-result");
                 }
@@ -447,19 +449,116 @@ namespace Astella.TwoD.Editor
                         game.BeginRun(i);
                         game.SetAutomation(true);
                         var kit = game.PlayerKit;
+                        Require(kit.CharacterId == Astella.TwoD.Astella2DRoster.All[i].Id, name + " must bind its bespoke class kit.");
                         Require(game.Running && Mathf.Approximately(game.PlayerMaxHealth, kit.MaxHp) && game.LivingAllies == 3,
                             name + " must start with its kit health and three allies.");
                         foreach (var direction in directions)
                             Require(Astella.TwoD.Astella2DRoster.Frame(i, direction) != null, name + " is missing a facing sprite.");
                         game.DebugTeleport(game.BossPosition + new Vector2(0, -1.6f));
-                        for (int slot = 0; slot < 4; slot++)
+                        foreach (int slot in new[] { 0, 1, 2, 3, 5 })
                         {
                             if (slot == 3) game.DebugChargeUltimate();
                             Require(game.TryUseSkill(slot), name + " could not use " + kit.Skill(slot).Name + " (slot " + slot + ").");
                         }
                         Require(game.BossHealth < game.BossMaxHealth, name + " skills must damage the boss.");
                     }
-                    Record("roster-13-kits");
+                    Record("roster-13-kits-and-counters");
+
+                    // FF14 x Lost Ark Raid Mechanics Live Verification:
+                    // 1) Stage 1 Front Counter Window -> Screenshot -> Counter Success -> Groggy!
+                    game.BeginStage(0, 0);
+                    game.SetAutomation(true);
+                    game.DebugTeleport(game.BossPosition + new Vector2(0f, -1.5f));
+                    game.DebugTriggerPattern(BossPattern.CounterCharge);
+                    Require(game.CounterWindowOpen, "Stage 1 CounterCharge must open the front counter window.");
+                    Phase("gimmick-counter-shot");
+                }
+                else if (phase == "gimmick-counter-shot")
+                {
+                    if (elapsed < .25f) return;
+                    CaptureNow("stage1-counter.png");
+                    Phase("gimmick-counter-wait");
+                }
+                else if (phase == "gimmick-counter-wait")
+                {
+                    if (!CaptureReady("stage1-counter.png")) { Require(elapsed < 15f, "Unity did not write stage1-counter.png."); return; }
+                    game.DebugTeleport(game.BossPosition + new Vector2(0f, -1.5f));
+                    Require(game.TryUseSkill(5) && game.CountersLanded >= 1 && game.BossGroggy,
+                        "Landing [F] Counter inside the front cone must trigger Counter Success and boss Groggy.");
+                    Record("raid-counter-and-groggy");
+
+                    // 2) Stage 1 Phase 2 Awakened 128px Gargoyle + Purple Stagger Check!
+                    game.BeginStage(2, 0); // Hammer Knight (high stagger)
+                    game.SetAutomation(true);
+                    game.DebugSetBossHealth(game.BossMaxHealth * .44f);
+                    Phase("gimmick-phase2-wait");
+                }
+                else if (phase == "gimmick-phase2-wait")
+                {
+                    if (!game.Phase2Active) { Require(elapsed < 4f, "Dropping Stage 1 boss below 50% HP must trigger Phase 2 Gargoyle transformation."); return; }
+                    Require(game.StaggerActive, "Stage 1 Phase 2 must launch the purple Stagger Check.");
+                    game.DebugTeleport(game.BossPosition + new Vector2(0f, -1.6f));
+                    game.TryUseSkill(1); // Hammer slam stagger chunk so bar visually shows progress!
+                    if (elapsed < .45f) return;
+                    CaptureNow("stage1-phase2.png");
+                    Phase("gimmick-phase2-shot");
+                }
+                else if (phase == "gimmick-phase2-shot")
+                {
+                    if (!CaptureReady("stage1-phase2.png")) { Require(elapsed < 15f, "Unity did not write stage1-phase2.png."); return; }
+                    Record("raid-phase2-and-stagger");
+
+                    // 3) Stage 2 Flora Gear Safe Zone Wipe + Twintail Dragon Lancer
+                    game.BeginStage(7, 1);
+                    game.SetAutomation(true);
+                    game.DebugTriggerPattern(BossPattern.SafeZoneWipe);
+                    Phase("gimmick-stage2-shot");
+                }
+                else if (phase == "gimmick-stage2-shot")
+                {
+                    if (elapsed < .5f) return;
+                    CaptureNow("stage2-safezone.png");
+                    Phase("gimmick-stage2-wait");
+                }
+                else if (phase == "gimmick-stage2-wait")
+                {
+                    if (!CaptureReady("stage2-safezone.png")) { Require(elapsed < 15f, "Unity did not write stage2-safezone.png."); return; }
+                    Record("raid-stage2-safezone");
+
+                    // 4) Stage 5 Justitia Scale Balance (Left/Right 2:2)
+                    game.BeginStage(12, 4);
+                    game.SetAutomation(true);
+                    game.DebugTriggerPattern(BossPattern.ScaleBalance);
+                    Phase("gimmick-stage5-shot");
+                }
+                else if (phase == "gimmick-stage5-shot")
+                {
+                    if (elapsed < .5f) return;
+                    CaptureNow("stage5-balance.png");
+                    Phase("gimmick-stage5-wait");
+                }
+                else if (phase == "gimmick-stage5-wait")
+                {
+                    if (!CaptureReady("stage5-balance.png")) { Require(elapsed < 15f, "Unity did not write stage5-balance.png."); return; }
+                    Record("raid-stage5-scale-balance");
+
+                    // 5) Stage 6 Twin Boss Towers + Phase 2 Awakening check
+                    game.BeginStage(6, 5);
+                    game.SetAutomation(true);
+                    Require(game.HasTwinBoss, "Stage 6 must spawn Twin Boss Janus Alpha & Omega.");
+                    game.DebugTriggerPattern(BossPattern.TowerSoak);
+                    Phase("gimmick-stage6-shot");
+                }
+                else if (phase == "gimmick-stage6-shot")
+                {
+                    if (elapsed < .5f) return;
+                    CaptureNow("stage6-towers.png");
+                    Phase("gimmick-stage6-wait");
+                }
+                else if (phase == "gimmick-stage6-wait")
+                {
+                    if (!CaptureReady("stage6-towers.png")) { Require(elapsed < 15f, "Unity did not write stage6-towers.png."); return; }
+                    Record("raid-stage6-towers");
                     game.ReturnToMenu();
                     Phase("menu-shot");
                 }
@@ -529,8 +628,9 @@ namespace Astella.TwoD.Editor
                 Mathf.Approximately(game.BossHealth, game.BossMaxHealth) && game.RevivesLeft >= 2,
                 "Choosing a blessing must start the next encounter with a fresh boss and revives.");
             Record("encounter-" + (encounter + 2) + "-started");
-            if (game.Encounter < 2) game.DebugSetBossHealth(1);
-            Phase(game.Encounter < 2 ? "win" : "final-telegraph");
+            bool lastEncounter = game.Encounter >= Astella2DEncounters.Count - 1;
+            if (!lastEncounter) game.DebugSetBossHealth(1);
+            Phase(lastEncounter ? "final-telegraph" : "win");
         }
 
         private static string EvidencePath(string name) => Path.Combine(SessionState.GetString(Key + "evidence", DefaultEvidence), name);

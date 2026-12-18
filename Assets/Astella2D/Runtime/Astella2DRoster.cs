@@ -23,6 +23,8 @@ namespace Astella.TwoD
         private const float CharFootPivotY = 9f / CharCellSize;
         private const int BossCellSize = 96;
         private const float BossFootPivotY = 10f / BossCellSize;
+        private const int BossHardCellSize = 128;
+        private const float BossHardFootPivotY = 10f / BossHardCellSize;
         private const int FramesPerRow = 4;
         private const int DirectionRows = 4;
         private const float CharIdleFps = 6f;
@@ -79,8 +81,11 @@ namespace Astella.TwoD
             return GetOrBuild(key, resourcePath, CharCellSize, new Vector2(0.5f, CharFootPivotY))[dirRow, frameCol];
         }
 
-        /// <summary>Returns the animated Sephiria 4-diagonal idle or walk frame for an encounter boss.</summary>
-        public static Sprite BossFrame(string bossId, Vector2 direction, bool moving, float animTime)
+        /// <summary>
+        /// Returns the animated Sephiria 4-diagonal idle or walk frame for an encounter boss.
+        /// When awakened is true, loads the Phase 2 128x128 Hard form sprite sheet.
+        /// </summary>
+        public static Sprite BossFrame(string bossId, Vector2 direction, bool moving, float animTime, bool awakened = false)
         {
             if (string.IsNullOrEmpty(bossId))
             {
@@ -92,9 +97,12 @@ namespace Astella.TwoD
             float fps = moving ? BossWalkFps : BossIdleFps;
             int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % FramesPerRow;
             string mode = moving ? "walk" : "idle";
-            string key = "boss:" + bossId + ":" + mode;
-            string resourcePath = "Astella2D/Sephiria/Bosses/" + bossId + "_" + mode;
-            return GetOrBuild(key, resourcePath, BossCellSize, new Vector2(0.5f, BossFootPivotY))[dirRow, frameCol];
+            string suffix = awakened ? "_hard_" + mode : "_" + mode;
+            int cellSize = awakened ? BossHardCellSize : BossCellSize;
+            float pivotY = awakened ? BossHardFootPivotY : BossFootPivotY;
+            string key = "boss:" + bossId + ":" + (awakened ? "hard:" : "normal:") + mode;
+            string resourcePath = "Astella2D/Sephiria/Bosses/" + bossId + suffix;
+            return GetOrBuild(key, resourcePath, cellSize, new Vector2(0.5f, pivotY))[dirRow, frameCol];
         }
 
         /// <summary>

@@ -14,7 +14,21 @@ internal static class Astella2DRulesTests
 
     private static void Kits()
     {
-        Check(Astella2DKits.All.Count == 5, "one kit for each of the five roles");
+        Check(Astella2DKits.All.Count == 5, "one default kit for each of the five roles");
+        Check(Astella2DKits.AllCharacters.Count == 13, "thirteen unique character raid kits");
+        var seenBasicNames = new HashSet<string>();
+        foreach (var kit in Astella2DKits.AllCharacters)
+        {
+            Check(!string.IsNullOrEmpty(kit.CharacterId) && !string.IsNullOrEmpty(kit.WeaponTag), kit.CharacterId + " has id and weapon tag");
+            Check(seenBasicNames.Add(kit.Basic.Name), kit.CharacterId + " has a unique basic skill name");
+            Check(kit.Counter.IsCounter && kit.Counter.Damage > 0 && kit.Counter.Stagger > 0 && kit.Counter.Cooldown > 0, kit.CharacterId + " has a valid front counter skill");
+            Check(Astella2DKits.ForCharacter(kit.CharacterId) == kit, kit.CharacterId + " resolves via ForCharacter");
+            foreach (int slot in new[] { 0, 1, 2, 3, 5 })
+            {
+                var skill = kit.Skill(slot);
+                Check(!string.IsNullOrEmpty(skill.Name) && !string.IsNullOrEmpty(skill.Description), kit.CharacterId + " slot " + slot + " is named");
+            }
+        }
         foreach (PixelRole role in Enum.GetValues(typeof(PixelRole)))
         {
             var kit = Astella2DKits.For(role);
@@ -50,11 +64,14 @@ internal static class Astella2DRulesTests
     private static void Encounters()
     {
         float previousHp = 0;
+        Check(Astella2DEncounters.Count == 6, "six Part 1 raid encounters exist");
         for (int i = 0; i < Astella2DEncounters.Count; i++)
         {
             var spec = Astella2DEncounters.Get(i);
             Check(spec.BossHp > previousHp, "boss health rises each encounter");
             previousHp = spec.BossHp;
+            Check(!string.IsNullOrEmpty(spec.Phase2Name) && spec.Phase2Threshold > 0.2f && spec.Phase2Threshold <= 0.6f, "encounter " + i + " has phase 2 transformation");
+            Check(spec.StaggerRequired >= 200f, "encounter " + i + " has stagger requirement");
             Check(spec.HazardDamage > 0 && spec.CastScale > .5f && spec.CastScale <= 1, "encounter " + i + " has sane hazard numbers");
             Check(spec.EnragedInterval < spec.Interval, "encounter " + i + " speeds up when enraged");
             Check(spec.Patterns.Length >= 5 && spec.Patterns[0] == BossPattern.TargetCircle, "encounter " + i + " opens with the targeted circle");
@@ -64,7 +81,7 @@ internal static class Astella2DRulesTests
             Check(Astella2DEncounters.Next(spec, 0, BossPattern.Cone, random) == BossPattern.TargetCircle, "first cast is always the targeted circle");
             var seen = new HashSet<BossPattern>();
             BossPattern last = BossPattern.TargetCircle;
-            for (int cast = 1; cast < 400; cast++)
+            for (int cast = 1; cast < 500; cast++)
             {
                 var next = Astella2DEncounters.Next(spec, cast, last, random);
                 Check(next != last, "a pattern never repeats back to back");
@@ -73,9 +90,10 @@ internal static class Astella2DRulesTests
             }
             Check(seen.Count == spec.Patterns.Length, "encounter " + i + " eventually casts every pattern");
         }
+        Check(Astella2DEncounters.Get(5).IsTwinBoss, "stage 6 is the twin boss encounter (Janus Alpha & Omega)");
         bool threw = false;
-        try { Astella2DEncounters.Get(3); } catch (ArgumentOutOfRangeException) { threw = true; }
-        Check(threw, "only three encounters exist");
+        try { Astella2DEncounters.Get(6); } catch (ArgumentOutOfRangeException) { threw = true; }
+        Check(threw, "only six encounters exist");
     }
 
     private static void Blessings()

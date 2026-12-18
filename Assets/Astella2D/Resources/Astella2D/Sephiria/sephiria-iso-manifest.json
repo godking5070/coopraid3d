@@ -19,6 +19,14 @@
     0.5,
     0.10416666666666667
   ],
+  "bossHardCellPx": [
+    128,
+    128
+  ],
+  "bossHardPivotNormalized": [
+    0.5,
+    0.078125
+  ],
   "arenaSizePx": [
     960,
     600
@@ -51,6 +59,18 @@
   "bosses": [
     "stage1_guardian",
     "stage2_floragear",
-    "stage3_campanella"
+    "stage3_campanella",
+    "stage4_marionette",
+    "stage5_justitia",
+    "stage6_alpha",
+    "stage6_omega"
+  ],
+  "arenas": [
+    "iso_stage1",
+    "iso_stage2",
+    "iso_stage3",
+    "iso_stage4",
+    "iso_stage5",
+    "iso_stage6"
   ]
 }

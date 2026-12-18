@@ -52,20 +52,61 @@ ROSTER_MAP = [
 ]
 
 BOSS_MAP = [
+    # Stage 1: Village Guardian (Normal 96px + Awakened Hard Gargoyle 128px)
     (
         "stage1_guardian",
         BOSS_ROOT / "Stage1-Guardian-Sephiria" / "01_normal" / "Idle-4F" / "01_normal_Idle_4F_Sheet.png",
         BOSS_ROOT / "Stage1-Guardian-Sephiria" / "01_normal" / "Walk-4F" / "01_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage1-Guardian-Sephiria" / "02_hard_gargoyle" / "Idle-4F" / "02_hard_gargoyle_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage1-Guardian-Sephiria" / "02_hard_gargoyle" / "Walk-4F" / "02_hard_gargoyle_Walk_4F_Sheet.png",
     ),
+    # Stage 2: Flora Gear (Normal 96px + Awakened Hard 4-legged Predator 128px)
     (
         "stage2_floragear",
         BOSS_ROOT / "Stage2-FloraGear-Sephiria" / "01_normal" / "Idle-4F" / "s2_flora_normal_Idle_4F_Sheet.png",
         BOSS_ROOT / "Stage2-FloraGear-Sephiria" / "01_normal" / "Walk-4F" / "s2_flora_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage2-FloraGear-Sephiria" / "02_hard" / "Idle-4F" / "s2_flora_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage2-FloraGear-Sephiria" / "02_hard" / "Walk-4F" / "s2_flora_hard_Walk_4F_Sheet.png",
     ),
+    # Stage 3: Campanella (Normal 96px + Awakened Hard Bell Colossus 128px)
     (
         "stage3_campanella",
         BOSS_ROOT / "Stage3-Campanella-Sephiria" / "01_normal" / "Idle-4F" / "s3_campanella_normal_Idle_4F_Sheet.png",
         BOSS_ROOT / "Stage3-Campanella-Sephiria" / "01_normal" / "Walk-4F" / "s3_campanella_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage3-Campanella-Sephiria" / "02_hard" / "Idle-4F" / "s3_campanella_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage3-Campanella-Sephiria" / "02_hard" / "Walk-4F" / "s3_campanella_hard_Walk_4F_Sheet.png",
+    ),
+    # Stage 4: Marionette (Normal 96px + Awakened Hard 4-Arm Clockwork Doll 128px)
+    (
+        "stage4_marionette",
+        BOSS_ROOT / "Stage4-Marionette-Sephiria" / "01_normal" / "Idle-4F" / "s4_marionette_normal_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage4-Marionette-Sephiria" / "01_normal" / "Walk-4F" / "s4_marionette_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage4-Marionette-Sephiria" / "02_hard" / "Idle-4F" / "s4_marionette_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage4-Marionette-Sephiria" / "02_hard" / "Walk-4F" / "s4_marionette_hard_Walk_4F_Sheet.png",
+    ),
+    # Stage 5: Justitia (Normal 96px + Awakened Hard Winged Judge 128px)
+    (
+        "stage5_justitia",
+        BOSS_ROOT / "Stage5-Justitia-Sephiria" / "01_normal" / "Idle-4F" / "s5_justitia_normal_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage5-Justitia-Sephiria" / "01_normal" / "Walk-4F" / "s5_justitia_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage5-Justitia-Sephiria" / "02_hard" / "Idle-4F" / "s5_justitia_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage5-Justitia-Sephiria" / "02_hard" / "Walk-4F" / "s5_justitia_hard_Walk_4F_Sheet.png",
+    ),
+    # Stage 6A: Janus Alpha - Shield (Normal 96px + Awakened Hard Gate Titan 128px)
+    (
+        "stage6_alpha",
+        BOSS_ROOT / "Stage6-JanusAlpha-Sephiria" / "01_normal" / "Idle-4F" / "s6_alpha_normal_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusAlpha-Sephiria" / "01_normal" / "Walk-4F" / "s6_alpha_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusAlpha-Sephiria" / "02_hard" / "Idle-4F" / "s6_alpha_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusAlpha-Sephiria" / "02_hard" / "Walk-4F" / "s6_alpha_hard_Walk_4F_Sheet.png",
+    ),
+    # Stage 6B: Janus Omega - Lance (Normal 96px + Awakened Hard Crescent Halberd 128px)
+    (
+        "stage6_omega",
+        BOSS_ROOT / "Stage6-JanusOmega-Sephiria" / "01_normal" / "Idle-4F" / "s6_omega_normal_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusOmega-Sephiria" / "01_normal" / "Walk-4F" / "s6_omega_normal_Walk_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusOmega-Sephiria" / "02_hard" / "Idle-4F" / "s6_omega_hard_Idle_4F_Sheet.png",
+        BOSS_ROOT / "Stage6-JanusOmega-Sephiria" / "02_hard" / "Walk-4F" / "s6_omega_hard_Walk_4F_Sheet.png",
     ),
 ]
 
@@ -129,12 +170,14 @@ def pack_characters() -> None:
 def pack_bosses() -> None:
     out_dir = OUT_ROOT / "Bosses"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for boss_id, idle_src, walk_src in BOSS_MAP:
-        assert idle_src.exists(), f"Missing {idle_src}"
-        assert walk_src.exists(), f"Missing {walk_src}"
+    for boss_id, idle_src, walk_src, hard_idle_src, hard_walk_src in BOSS_MAP:
+        for src in (idle_src, walk_src, hard_idle_src, hard_walk_src):
+            assert src.exists(), f"Missing {src}"
         shutil.copy2(idle_src, out_dir / f"{boss_id}_idle.png")
         shutil.copy2(walk_src, out_dir / f"{boss_id}_walk.png")
-    print(f"Packed 3 Sephiria bosses (6 Idle/Walk 384x384 sheets) -> {out_dir}")
+        shutil.copy2(hard_idle_src, out_dir / f"{boss_id}_hard_idle.png")
+        shutil.copy2(hard_walk_src, out_dir / f"{boss_id}_hard_walk.png")
+    print(f"Packed 7 Sephiria bosses x Normal 96px + Awakened Hard 128px (28 sheets) -> {out_dir}")
 
 
 # ======================================================================
@@ -366,6 +409,33 @@ def draw_iso_planter_or_shrine(arr: np.ndarray, cx: int, base_y: int, pal: dict,
             top_col=pal["glow"], left_col=pal["outer_hi"], right_col=pal["outer_bg2"],
             outline=pal["outline"],
         )
+    elif stage_idx == 3:
+        # Stage 4: Opera Theater crimson velvet diamond dais with gilded candelabra finial
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=13, height=6,
+            top_col=pal["tile_hi"], left_col=pal["tile_a"], right_col=pal["tile_sh"],
+            outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2, 4),
+            top_inlay=pal["accent"],
+        )
+        draw_iso_crystal(arr, cx, base_y - 17, pal, size=5)
+    elif stage_idx == 4:
+        # Stage 5: Citadel Courthouse ivory-gold diamond law pedestal with radiant sun prism
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=12, height=7,
+            top_col=pal["wall_top"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+            outline=pal["outline"], trim_col=pal["accent"], trim_rows=(2, 5),
+            top_inlay=pal["glow"],
+        )
+        draw_iso_crystal(arr, cx, base_y - 19, pal, size=5)
+    elif stage_idx == 5:
+        # Stage 6: Clocktower Gate brass-cobalt diamond clockwork pylon
+        draw_iso_prism(
+            arr, cx, base_y - 6, rx=13, height=6,
+            top_col=pal["accent"], left_col=pal["wall_left"], right_col=pal["wall_right"],
+            outline=pal["outline"], trim_col=pal["glow"], trim_rows=(3,),
+            top_inlay=pal["glow"],
+        )
+        draw_iso_crystal(arr, cx, base_y - 18, pal, size=6)
     else:
         # Stage 3: Cathedral stepped diamond crystal altar
         draw_iso_prism(
@@ -469,6 +539,72 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
             "accent": (236, 196, 96, 255),
             "glow": (214, 156, 255, 255),
             "outline": (18, 16, 30, 255),
+        },
+        # Stage 4: Abandoned Opera Theater (burgundy velvet stage + ebony-plum marble + golden chandelier glow)
+        {
+            "outer_bg": (38, 20, 32, 255),
+            "outer_bg2": (48, 26, 42, 255),
+            "outer_hi": (72, 38, 58, 255),
+            "flower_a": (246, 198, 118, 255),
+            "flower_b": (226, 118, 164, 255),
+            "tile_a": (118, 72, 88, 255),
+            "tile_b": (96, 58, 74, 255),
+            "tile_hi": (148, 96, 112, 255),
+            "tile_sh": (70, 40, 54, 255),
+            "grout": (44, 24, 34, 255),
+            "rim_top": (182, 146, 140, 255),
+            "wall_top": (202, 168, 154, 255),
+            "wall_left": (114, 78, 86, 255),
+            "wall_right": (78, 50, 62, 255),
+            "cliff_l": (66, 40, 52, 255),
+            "cliff_r": (44, 26, 36, 255),
+            "accent": (240, 196, 92, 255),
+            "glow": (255, 164, 208, 255),
+            "outline": (22, 12, 20, 255),
+        },
+        # Stage 5: Citadel Courthouse (ivory-sapphire marble + left/right scale gold divider + solar halo)
+        {
+            "outer_bg": (30, 38, 56, 255),
+            "outer_bg2": (38, 48, 70, 255),
+            "outer_hi": (56, 70, 98, 255),
+            "flower_a": (252, 224, 138, 255),
+            "flower_b": (158, 212, 255, 255),
+            "tile_a": (156, 154, 164, 255),
+            "tile_b": (136, 136, 150, 255),
+            "tile_hi": (184, 182, 192, 255),
+            "tile_sh": (98, 100, 118, 255),
+            "grout": (58, 62, 82, 255),
+            "rim_top": (204, 198, 186, 255),
+            "wall_top": (220, 214, 202, 255),
+            "wall_left": (132, 132, 148, 255),
+            "wall_right": (90, 92, 114, 255),
+            "cliff_l": (76, 80, 102, 255),
+            "cliff_r": (52, 56, 76, 255),
+            "accent": (244, 202, 90, 255),
+            "glow": (255, 240, 164, 255),
+            "outline": (22, 24, 38, 255),
+        },
+        # Stage 6: Clocktower Grand Gate (astral navy bronze marble + giant clockface inlay + cyan-gold resonance)
+        {
+            "outer_bg": (20, 28, 46, 255),
+            "outer_bg2": (28, 38, 60, 255),
+            "outer_hi": (44, 62, 92, 255),
+            "flower_a": (136, 226, 255, 255),
+            "flower_b": (246, 204, 110, 255),
+            "tile_a": (86, 102, 134, 255),
+            "tile_b": (72, 86, 116, 255),
+            "tile_hi": (116, 134, 168, 255),
+            "tile_sh": (52, 64, 92, 255),
+            "grout": (32, 40, 62, 255),
+            "rim_top": (162, 174, 198, 255),
+            "wall_top": (184, 194, 214, 255),
+            "wall_left": (96, 112, 144, 255),
+            "wall_right": (64, 76, 104, 255),
+            "cliff_l": (54, 66, 94, 255),
+            "cliff_r": (36, 44, 68, 255),
+            "accent": (242, 196, 88, 255),
+            "glow": (122, 232, 255, 255),
+            "outline": (14, 18, 30, 255),
         },
     ]
     pal = palettes[stage_idx]
@@ -602,6 +738,10 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
                 if (ax < 3.0 and ay < 22.0) or (ay < 3.0 and ax < 22.0) or (ax + ay < 11.5):
                     col = pal["accent"] if (ax + ay) > 4.5 else pal["glow"]
 
+            # Stage 5 Justitia: clear vertical gold Scale Divider down the center of the courthouse!
+            if stage_idx == 4 and abs(dx) <= 2 and abs(dy) <= RY - 8:
+                col = pal["accent"] if abs(dx) <= 1 else pal["grout"]
+
             # Outer ceremonial diamond inlay rings (nested diamonds matching the map!)
             if 0.88 <= d <= 0.896 or 0.54 <= d <= 0.552:
                 col = pal["accent"]
@@ -668,7 +808,7 @@ def draw_pixel_arena(stage_idx: int, out_path: Path) -> None:
 def build_arenas() -> None:
     out_dir = OUT_ROOT / "Arenas"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for idx in range(3):
+    for idx in range(6):
         out_path = out_dir / f"iso_stage{idx + 1}.png"
         draw_pixel_arena(idx, out_path)
         print(f"Built isometric pixel arena {out_path.name} (960x600, PPU=16)")
@@ -688,11 +828,14 @@ def main() -> None:
         "characterPivotNormalized": [0.5, 9.0 / 44.0],
         "bossCellPx": [96, 96],
         "bossPivotNormalized": [0.5, 10.0 / 96.0],
+        "bossHardCellPx": [128, 128],
+        "bossHardPivotNormalized": [0.5, 10.0 / 128.0],
         "arenaSizePx": [960, 600],
         "arenaPivotNormalized": [0.5, 314.0 / 600.0],
         "directions": DIRS,
         "characters": [aid for _, aid in ROSTER_MAP] + ["iris"],
-        "bosses": [bid for bid, _, _ in BOSS_MAP],
+        "bosses": [row[0] for row in BOSS_MAP],
+        "arenas": [f"iso_stage{i + 1}" for i in range(6)],
     }
     (OUT_ROOT / "sephiria-iso-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

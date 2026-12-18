@@ -63,6 +63,76 @@ namespace Astella.TwoD
             return Cone(px, py / yScale, cx, cy / yScale, dx, dy, radius, halfAngleDegrees, actorRadius);
         }
 
+        // FF14 half-room cleave in 2:1 isometric ground coordinates: hits every actor on the
+        // (dx, dy) side of the dividing line through (cx, cy), expanded by actorRadius.
+        public static bool IsoHalfPlane(float px, float py, float cx, float cy, float dx, float dy,
+            float actorRadius = 0f, float yScale = IsoYScale)
+        {
+            if (!Point(px, py) || !Point(cx, cy) || !Point(dx, dy) || !Nonnegative(actorRadius) || !Positive(yScale))
+                return false;
+            double len = Math.Sqrt((double)dx * dx + (double)dy * dy);
+            if (len == 0) return false;
+            double ux = dx / len, uy = dy / len;
+            double gx = (double)px - cx, gy = ((double)py - cy) / yScale;
+            return gx * ux + gy * uy >= -actorRadius - Roundoff;
+        }
+
+        // Lost Ark front counter zone: attacker must stand in front of boss within range and half-angle.
+        public static bool IsInFrontCounterCone(float px, float py, float bossX, float bossY,
+            float bossDirX, float bossDirY, float maxRange, float halfAngleDegrees = 68f, float yScale = IsoYScale)
+        {
+            if (!Positive(maxRange) || !Positive(yScale)) return false;
+            return IsoCone(px, py, bossX, bossY, bossDirX, bossDirY, maxRange, halfAngleDegrees, 0.35f, yScale);
+        }
+
+        // Lost Ark / FF14 positional back attack check in 2:1 isometric ground coordinates.
+        public static bool IsBackAttack(float px, float py, float bossX, float bossY,
+            float bossDirX, float bossDirY, float halfAngleDegrees = 65f, float yScale = IsoYScale)
+        {
+            if (!Point(px, py) || !Point(bossX, bossY) || !Point(bossDirX, bossDirY) ||
+                !Nonnegative(halfAngleDegrees) || halfAngleDegrees > 180 || !Positive(yScale))
+                return false;
+            double len = Math.Sqrt((double)bossDirX * bossDirX + (double)bossDirY * bossDirY);
+            if (len == 0) return false;
+            double bx = -bossDirX / len, by = -bossDirY / len;
+            double gx = (double)px - bossX, gy = ((double)py - bossY) / yScale;
+            double dist = Math.Sqrt(gx * gx + gy * gy);
+            if (dist <= 1e-4) return false;
+            double cos = Math.Cos(halfAngleDegrees * (Math.PI / 180.0));
+            return (gx * bx + gy * by) >= dist * cos - Roundoff;
+        }
+
+        // FF14 stack / share damage split across participating living allies inside the marker.
+        public static float SplitStackDamage(float totalDamage, int participants)
+        {
+            if (!Positive(totalDamage)) return 0f;
+            int count = participants < 1 ? 1 : participants;
+            return totalDamage / count;
+        }
+
+        // FF14 tether stretch break check in 2:1 isometric ground space.
+        public static bool IsTetherBroken(float ax, float ay, float bx, float by, float breakDistance, float yScale = IsoYScale)
+        {
+            if (!Point(ax, ay) || !Point(bx, by) || !Nonnegative(breakDistance) || !Positive(yScale))
+                return false;
+            double dx = (double)ax - bx, dy = ((double)ay - by) / yScale;
+            return dx * dx + dy * dy >= (double)breakDistance * breakDistance - Roundoff;
+        }
+
+        // Stage 5 Justitia scale balance rule: equal positive counts on left and right, nobody on center line.
+        public static bool EvaluateScaleBalance(int leftCount, int rightCount, int centerCount) =>
+            leftCount > 0 && rightCount > 0 && leftCount == rightCount && centerCount == 0;
+
+        // Lost Ark stagger gauge accumulator clamped to [0, required].
+        public static float AddStagger(float current, float added, float required)
+        {
+            if (!Positive(required)) return 0f;
+            float baseVal = Finite(current) && current > 0f ? current : 0f;
+            float delta = Finite(added) && added > 0f ? added : 0f;
+            float sum = baseVal + delta;
+            return sum >= required ? required : sum;
+        }
+
         // Radial projection into an origin-centered ellipse, preserving direction.
         // Invalid coordinates or nonpositive axes produce the finite safe origin.
         public static ArenaPoint ClampToEllipse(float x, float y, float radiusX, float radiusY)

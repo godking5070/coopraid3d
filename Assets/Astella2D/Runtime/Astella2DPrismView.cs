@@ -19,9 +19,9 @@ namespace Astella.TwoD
         public GameObject tooltipRoot;
         public Text tooltipText;
 
-        private static readonly int[] SkillBySlot = { 0, 1, -1, -1, 2, -1, -1, 4 };
-        private readonly string[] _skillNames = { "기본 타격", "공명 기술", "은빛 가호", "별의 공명", "회피 대시" };
-        private static readonly string[] SkillKeys = { "J", "Q", "E", "R", "Space" };
+        private static readonly int[] SkillBySlot = { 0, 1, 5, -1, 2, -1, -1, 4 };
+        private readonly string[] _skillNames = { "기본 타격", "공명 기술", "은빛 가호", "별의 공명", "회피 대시", "정면 카운터" };
+        private static readonly string[] SkillKeys = { "J", "Q", "E", "R", "Space", "F" };
         private Sprite[] _normalPartyHealth;
         private GameObject _castRoot;
         private bool _initialized;
@@ -61,7 +61,7 @@ namespace Astella.TwoD
                     view.artwork.sprite = icon;
                     view.artwork.enabled = icon != null;
                 }
-                Text(view.nameText, skill >= 0 && icon == null ? _skillNames[skill] : "");
+                Text(view.nameText, skill >= 0 && icon == null ? ShortSlotCaption(skill) : "");
                 Text(view.keyText, skill >= 0 ? SkillKeys[skill] : "");
             }
             if (center != null)
@@ -77,20 +77,21 @@ namespace Astella.TwoD
                 _castRoot = boss.castFill.transform.parent.gameObject;
         }
 
-        /// <summary>Names for skills 0-3 of the selected kit. Dash keeps its shared name.</summary>
-        public void SetSkillNames(string basic, string primary, string utility, string ultimate)
+        /// <summary>Names for skills 0-3 and 5 (counter) of the selected kit. Dash keeps its shared name.</summary>
+        public void SetSkillNames(string basic, string primary, string utility, string ultimate, string counter = "정면 카운터")
         {
             _skillNames[0] = basic;
             _skillNames[1] = primary;
             _skillNames[2] = utility;
             _skillNames[3] = ultimate;
+            _skillNames[5] = counter;
             for (int i = 0; i < slots.Length; i++)
             {
                 var view = slots[i];
                 int skill = i < SkillBySlot.Length ? SkillBySlot[i] : -1;
                 if (view == null || skill < 0) continue;
                 bool hasIcon = view.artwork != null && view.artwork.enabled && view.artwork.sprite != null;
-                Text(view.nameText, hasIcon ? "" : _skillNames[skill]);
+                Text(view.nameText, hasIcon ? "" : ShortSlotCaption(skill));
             }
             Visible(tooltipRoot, false);
         }
@@ -147,7 +148,7 @@ namespace Astella.TwoD
             Gauge(boss.bossFill, hpRatio);
             Text(boss.nameText, name);
             Text(boss.valueText, (hpRatio * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%");
-            Text(boss.resourceText, $"원정 {encounter} / 3");
+            Text(boss.resourceText, $"레이드 {encounter} / {Astella2DEncounters.Count}");
             bool casting = castRemaining > 0 && !string.IsNullOrEmpty(castName);
             Gauge(boss.castFill, casting ? Fraction(castRemaining, castDuration) : 0);
             Visible(_castRoot, casting);
@@ -181,6 +182,12 @@ namespace Astella.TwoD
             if (row.button != null) row.button.interactable = present;
         }
 
+        public void UpdatePartyExtras(int index, float guardRatio, bool hasAggro)
+        {
+            if (index >= 0 && index < partyShields.Length) Gauge(partyShields[index], Mathf.Clamp01(guardRatio));
+            if (index >= 0 && index < partyAggro.Length) Visible(partyAggro[index], hasAggro);
+        }
+
         public void UpdateSkills(float[] cooldowns, float[] durations, float ultimate, bool canUse)
         {
             for (int i = 0; i < slots.Length; i++)
@@ -198,7 +205,13 @@ namespace Astella.TwoD
                     view.cooldownShade.fillAmount = Fraction(cooldown, duration);
                     view.cooldownShade.enabled = cooldown > 0;
                 }
-                Text(view.cooldownText, cooldown > .05f ? Time(cooldown) : "");
+                bool showingCd = cooldown > .05f;
+                Text(view.cooldownText, showingCd ? Time(cooldown) : "");
+                if (skill >= 0 && view.nameText != null)
+                {
+                    bool hasIcon = view.artwork != null && view.artwork.enabled && view.artwork.sprite != null;
+                    Text(view.nameText, (hasIcon || showingCd) ? "" : ShortSlotCaption(skill));
+                }
             }
             if (center == null) return;
             bool ready = canUse && ultimate >= 100 && cooldowns[3] <= 0;
@@ -207,6 +220,8 @@ namespace Astella.TwoD
             Visible(center.unavailableOverlay, !canUse);
             Text(center.cooldownText, cooldowns[3] > .05f ? Time(cooldowns[3]) : "");
         }
+
+        private string ShortSlotCaption(int skill) => skill == 5 ? "⚔\n카운터" : _skillNames[skill];
 
         private static float Fraction(float value, float max) => max > 0 ? Mathf.Clamp01(value / max) : 0;
         private static string Whole(float value) => Mathf.CeilToInt(value).ToString(CultureInfo.InvariantCulture);

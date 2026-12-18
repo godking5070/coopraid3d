@@ -126,6 +126,24 @@ internal static class Astella2DGeometryTests
         Check(Astella2DCombatRules.IsoLine(2, 0.5f, 0, 0, 4, 0, 1), "iso line hits at ground distance 1 (screen y=0.5)");
         Check(!Astella2DCombatRules.IsoLine(2, 0.6f, 0, 0, 4, 0, 1), "iso line excludes beyond ground halfWidth");
         Check(Astella2DCombatRules.IsoCone(0, 2, 0, 0, 0, 1, 4, 45), "iso cone projects ground direction and distance");
+
+        // FF14 x Lost Ark raid rules
+        Check(Astella2DCombatRules.IsoHalfPlane(-3, 0, 0, 0, -1, 0), "left half-room cleave hits left side");
+        Check(!Astella2DCombatRules.IsoHalfPlane(3, 0, 0, 0, -1, 0), "left half-room cleave spares right side");
+        Check(Astella2DCombatRules.IsoHalfPlane(0.2f, 0, 0, 0, -1, 0, 0.25f), "half-room cleave respects actor radius");
+        Check(Astella2DCombatRules.IsInFrontCounterCone(0, -1.5f, 0, 0, 0, -1, 4.5f), "front counter hits within front cone");
+        Check(!Astella2DCombatRules.IsInFrontCounterCone(0, 1.5f, 0, 0, 0, -1, 4.5f), "front counter rejects attacker behind boss");
+        Check(Astella2DCombatRules.IsBackAttack(0, 1.5f, 0, 0, 0, -1), "back attack detects attacker behind south-facing boss");
+        Check(!Astella2DCombatRules.IsBackAttack(0, -1.5f, 0, 0, 0, -1), "back attack rejects attacker in front of boss");
+        Near(Astella2DCombatRules.SplitStackDamage(1000, 4), 250, "stack marker splits damage across 4 allies");
+        Near(Astella2DCombatRules.SplitStackDamage(1000, 1), 1000, "solo stack marker deals full damage");
+        Check(Astella2DCombatRules.IsTetherBroken(0, 0, 6.5f, 0, 6.2f), "tether breaks beyond threshold");
+        Check(!Astella2DCombatRules.IsTetherBroken(0, 0, 3.0f, 0, 6.2f), "tether stays linked inside threshold");
+        Check(Astella2DCombatRules.EvaluateScaleBalance(2, 2, 0), "scale balance passes on 2:2 with empty center");
+        Check(!Astella2DCombatRules.EvaluateScaleBalance(3, 1, 0), "scale balance rejects 3:1");
+        Check(!Astella2DCombatRules.EvaluateScaleBalance(1, 1, 1), "scale balance rejects actor on center divider");
+        Near(Astella2DCombatRules.AddStagger(120, 80, 240), 200, "stagger accumulates within cap");
+        Near(Astella2DCombatRules.AddStagger(200, 100, 240), 240, "stagger clamps at required total");
     }
 
     public static void Main()
