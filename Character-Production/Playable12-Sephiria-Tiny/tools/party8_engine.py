@@ -543,6 +543,38 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
     put_px(out, rx,     ey + 1, eb_u8)
     put_px(out, rx + 1, ey + 1, COL_SCLERA)
 
+    # Trim any stray 3rd outer lash or extra-wide white sclera pixel right outside the 2px eyes
+    # (e.g. when a raw eye sat 1px wider than our locked 2px eye, making one eye look 3px wide!).
+    hair_is_white = float(np.linalg.norm(hb_f - np.array([250.0, 248.0, 244.0], dtype=np.float32))) <= 55.0
+    for side_x in (lx - 1, rx + 2):
+        if not (0 <= side_x < W):
+            continue
+        # Check if an extra 3rd upper lash pixel sits horizontally beside our 2px lash
+        had_extra_lash = False
+        if 0 <= ey - 1 < H and out[ey - 1, side_x, 3] >= 128:
+            pr, pg, pb = int(out[ey - 1, side_x, 0]), int(out[ey - 1, side_x, 1]), int(out[ey - 1, side_x, 2])
+            if pr <= 68 and pg <= 58 and pb <= 85:
+                # Only trim if pixel below is NOT dark silhouette outline (i.e. it's a horizontal brow/lash extension)
+                below_is_outline = False
+                if 0 <= ey < H and out[ey, side_x, 3] >= 128:
+                    br, bg, bb = int(out[ey, side_x, 0]), int(out[ey, side_x, 1]), int(out[ey, side_x, 2])
+                    below_is_outline = (br <= 68 and bg <= 58 and bb <= 85)
+                if not below_is_outline:
+                    out[ey - 1, side_x] = hb
+                    had_extra_lash = True
+        # Clean stray white sclera pixel at (side_x, ey / ey+1) for non-white-haired characters
+        if not hair_is_white:
+            below_is_skin = False
+            if 0 <= ey + 2 < H and out[ey + 2, side_x, 3] >= 128:
+                sr, sg, sb = int(out[ey + 2, side_x, 0]), int(out[ey + 2, side_x, 1]), int(out[ey + 2, side_x, 2])
+                below_is_skin = (abs(sr - 248) <= 10 and abs(sg - 222) <= 10 and abs(sb - 198) <= 10)
+            fill_col = COL_SKIN_LT if below_is_skin else hb
+            for sy in (ey, ey + 1):
+                if 0 <= sy < H and out[sy, side_x, 3] >= 128:
+                    pr, pg, pb = int(out[sy, side_x, 0]), int(out[sy, side_x, 1]), int(out[sy, side_x, 2])
+                    if pr >= 235 and pg >= 235 and pb >= 230:
+                        out[sy, side_x] = fill_col
+
     # Cute pink blush on outer cheeks (only on skin/non-outline pixels so side-hair & chin outline stay crisp!)
     if ey + 2 < H:
         for bx in (lx, rx + 1):

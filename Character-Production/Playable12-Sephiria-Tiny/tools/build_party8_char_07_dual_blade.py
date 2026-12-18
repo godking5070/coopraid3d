@@ -173,8 +173,10 @@ def apply_trails_07(arr, slug, fi, is_back):
 
 
 def main():
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
-    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    # target_h=36.0 locks 1:1 onto dual_blade's native NB3 pixel grid so her slim 1px neck,
+    # twin gold chest filigree buttons, and purple-gold butterfly waist brooch stay razor-sharp!
+    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=36.0)
+    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=36.0)
     run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
