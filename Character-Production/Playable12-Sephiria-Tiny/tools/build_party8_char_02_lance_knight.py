@@ -161,7 +161,8 @@ def trim_short_bob_fr(arr):
             if out[y, x, 3] < 128:
                 continue
             rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
-            if rgb in HAIR_COLS or rgb in GREY_COLS:
+            is_upper_speck = (dy <= -5) and (rgb in {(224, 184, 158), (248, 222, 198), (240, 174, 162)})
+            if rgb in HAIR_COLS or rgb in GREY_COLS or is_upper_speck:
                 out[y, x] = 0
                 trimmed_hair_mask[y, x] = True
 
