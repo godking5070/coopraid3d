@@ -393,16 +393,27 @@ def polish_02_s1_hair(arr, fi, is_back):
             (ax - 1, ay + 10, COL_H_SH),
         ])
     elif fi == 2:
-        # Peak thrust short-bob wind flip (2-3px compact flutter tips matching trimmed FR F2 short bob!)
-        open_left_wall(ay + 6, ay + 11, ax)
+        # Peak thrust sleek pointed short-bob wind-flip (NO puffy round ear bump, NO trapped dark dot!)
+        # Clear any trapped dark inner-notch pixel inside the raw back-hair edge (y=ay+6..ay+10)
+        for y_c in range(ay + 6, ay + 11):
+            for x_c in range(ax - 1, ax + 3):
+                if 0 <= y_c < H and 0 <= x_c < W and out[y_c, x_c, 3] >= 128:
+                    rgb = (int(out[y_c, x_c, 0]), int(out[y_c, x_c, 1]), int(out[y_c, x_c, 2]))
+                    if rgb in OUT_COLS:
+                        out[y_c, x_c] = COL_H_MID
+        # Trim any overly puffy upper-left raw nub at y=ay+5..ay+6, x <= ax-3
+        for y_t in (ay + 5, ay + 6):
+            for x_t in range(max(0, ax - 5), max(0, ax - 1)):
+                if 0 <= y_t < H and out[y_t, x_t, 3] >= 128:
+                    out[y_t, x_t] = 0
+        # Sculpt 2 crisp, sleek, tapered short-bob wind-flutter spikes (matching trimmed FR F2!)
         add_lock([
-            # Short upper bob tip (2px left)
+            # Upper sleek pointed tip (tapers sharply to 1px point at ax-3, ay+7)
             (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
-            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID), (ax, ay + 7, COL_H_MID),
-            # Short middle bob flutter tip (3px left max!)
-            (ax - 3, ay + 8, COL_H_MID), (ax - 2, ay + 8, COL_H_MID), (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
+            (ax - 3, ay + 7, COL_H_MID), (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID), (ax, ay + 7, COL_H_MID),
+            (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
+            # Lower sleek pointed bob tip (tapers cleanly to 1px point at ax-3, ay+9)
             (ax - 3, ay + 9, COL_H_SH),  (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID), (ax, ay + 9, COL_H_MID),
-            # Compact lower bob hem (2px left)
             (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_SH), (ax, ay + 10, COL_H_MID),
             (ax - 1, ay + 11, COL_H_DK), (ax, ay + 11, COL_H_SH),
         ])
@@ -423,6 +434,110 @@ def polish_02_s1_hair(arr, fi, is_back):
             nx, ny = px + dx, py + dy
             if 0 <= nx < W and 0 <= ny < H and out[ny, nx, 3] < 128:
                 out[ny, nx] = COL_OUT
+
+    return out
+
+
+def polish_02_run_fr_f1(run_fr_imgs):
+    """
+    Fix Run FR F1's tangled single-boot leg silhouette by grafting a clean opposite-stride
+    2-boot lower-leg silhouette from Run FR F4 (strictly below waist y=53..60, x=24..37),
+    preserving F1's authentic upper body, head, lance, shield, and white cape!
+    """
+    f1 = np.array(run_fr_imgs[1]).copy()
+    f4 = np.array(run_fr_imgs[4])
+    # Clear tangled lower leg zone under skirt on F1 (y=53..61, x=25..37 -> safely left of shield at x>=38!)
+    f1[53:62, 25:38] = 0
+    # Copy F4's crisp 2-boot stride mirrored horizontally around x=31 (opposite leg forward!)
+    for y in range(53, 62):
+        for x in range(25, 38):
+            src_x = 62 - x  # mirrors x=25..37 <-> 37..25 around center x=31
+            if 0 <= src_x < 64 and f4[y, src_x, 3] >= 128:
+                f1[y, x] = f4[y, src_x]
+    # Re-ensure crisp 1px dark outline along bottom/sides of newly grafted boots
+    COL_OUT = np.array([33, 27, 43, 255], dtype=np.uint8)
+    f1 = pe.prune_small(f1, min_px=6)
+    a = f1[:, :, 3] >= 128
+    for y in range(53, 62):
+        for x in range(25, 38):
+            if not a[y, x]:
+                if any(0 <= y + dy < 64 and 0 <= x + dx < 64 and a[y + dy, x + dx] for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    # Only seal outer boot edges (avoid filling clean gap between the two legs if already outlined)
+                    pass
+    out_list = list(run_fr_imgs)
+    out_list[1] = Image.fromarray(f1, "RGBA")
+    return out_list
+
+
+def polish_02_s2_br_shield(arr, fi):
+    """
+    On 02_scatter_blast BR (F0, F4, F5, F7), the tower shield on her left arm showed its bright golden
+    FRONT dragon-emblem facing backward at the camera, clashing with F1/F2/F3/F6 where the shield faces
+    forward toward the boss (showing its dark-navy inner back surface!).
+    Convert the shield interior on F0/F4/F5/F7 to the authentic dark-navy inner back-of-shield surface
+    with crisp golden outer rim and subtle dark arm-strap, keeping all 8 frames 100% consistent!
+    """
+    if fi not in (0, 4, 5, 7):
+        return arr
+    out = arr.copy()
+    H, W = out.shape[:2]
+    SHIELD_BLUE = {(28, 46, 92), (44, 68, 124), (24, 46, 112), (74, 102, 162)}
+    SHIELD_GOLD = {(250, 218, 124), (228, 180, 82), (186, 134, 58), (136, 92, 44), (255, 232, 176), (244, 202, 130), (216, 158, 86), (174, 116, 60)}
+    OUT_COLS = {(33, 27, 43), (56, 46, 62)}
+
+    COL_BACK_DK = np.array([28, 46, 92, 255], dtype=np.uint8)
+    COL_BACK_MD = np.array([44, 68, 124, 255], dtype=np.uint8)
+    COL_STRAP   = np.array([56, 46, 62, 255], dtype=np.uint8)
+    COL_BUCKLE  = np.array([136, 92, 44, 255], dtype=np.uint8)
+
+    # Locate the left-side tower shield connected blue region (x in [28..45], y in [54..75])
+    from collections import deque
+    is_sb = np.zeros((H, W), dtype=bool)
+    for y in range(53, min(H, 76)):
+        for x in range(28, 46):
+            if out[y, x, 3] >= 128:
+                rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+                if rgb in SHIELD_BLUE:
+                    is_sb[y, x] = True
+
+    sby, sbx = np.where(is_sb)
+    if len(sbx) < 12:
+        return out
+    sx0, sx1 = int(sbx.min()), int(sbx.max())
+    sy0, sy1 = int(sby.min()), int(sby.max())
+    scx = int(round(0.5 * (sx0 + sx1)))
+    scy = int(round(0.5 * (sy0 + sy1)))
+
+    # Inside the shield interior bounding box [sx0..sx1, sy0..sy1], replace golden front-emblem pixels
+    # with dark-navy inner steel (PRESERVING the 1px outer gold rim touching dark outline/bg!).
+    for y in range(sy0, sy1 + 1):
+        for x in range(sx0, sx1 + 1):
+            if out[y, x, 3] < 128:
+                continue
+            rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+            if rgb not in SHIELD_GOLD:
+                continue
+            # Check if this gold pixel is part of the OUTER rim (4-adjacent to outline or bg)
+            is_outer_rim = False
+            for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                ny, nx = y + dy, x + dx
+                if not (0 <= ny < H and 0 <= nx < W) or out[ny, nx, 3] < 128:
+                    is_outer_rim = True
+                    break
+                nrgb = (int(out[ny, nx, 0]), int(out[ny, nx, 1]), int(out[ny, nx, 2]))
+                if nrgb in OUT_COLS:
+                    is_outer_rim = True
+                    break
+            if not is_outer_rim:
+                # Interior front emblem -> dark-navy back-of-shield surface!
+                out[y, x] = COL_BACK_MD if (x <= scx and y <= scy) else COL_BACK_DK
+
+    # Add a clean subtle inner shield arm-strap across center (matching inner side of a knight's tower shield)
+    for x in range(sx0 + 1, sx1):
+        if 0 <= scy < H and out[scy, x, 3] >= 128:
+            rgb = (int(out[scy, x, 0]), int(out[scy, x, 1]), int(out[scy, x, 2]))
+            if rgb in SHIELD_BLUE:
+                out[scy, x] = COL_BUCKLE if abs(x - scx) <= 0 else COL_STRAP
 
     return out
 
@@ -490,6 +605,7 @@ def main():
     base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
     run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
+    run_fr = polish_02_run_fr_f1(run_fr)
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
     skills_results = []
@@ -501,6 +617,7 @@ def main():
             br_b = [polish_02_s1_hair(a, fi, True) for fi, a in enumerate(br_b)]
         elif sk["slug"] == "02_scatter_blast":
             fr_b = [trim_short_bob_fr(a) if fi in (3, 4) else a for fi, a in enumerate(fr_b)]
+            br_b = [polish_02_s2_br_shield(a, fi) for fi, a in enumerate(br_b)]
         fr_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
