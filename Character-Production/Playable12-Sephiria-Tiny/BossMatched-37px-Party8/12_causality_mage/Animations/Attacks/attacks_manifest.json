@@ -1,0 +1,136 @@
+{
+  "character": "12_causality_mage",
+  "ko": "인과술사",
+  "role": "캐스터",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_glass_shard",
+      "key": "1",
+      "ko": "유리 파편",
+      "en": "Glass Shard",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_glass_shard",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Draw",
+        "F1 Aim",
+        "F2 Flick!",
+        "F3 Hold",
+        "F4 Ease",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_glass_shard/01_glass_shard_4dir_sheet.png",
+      "sheetBody4Dir": "01_glass_shard/01_glass_shard_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_phantom_scythe",
+      "key": "2",
+      "ko": "환영 대낫",
+      "en": "Phantom Scythe",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 3,
+      "vfxId": "vfx_03_phantom_scythe_x",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Summon",
+        "F1 Backswing",
+        "F2 Apex",
+        "F3 Reap Cleave!",
+        "F4 Follow",
+        "F5 Rebound",
+        "F6 Dismiss",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_phantom_scythe/02_phantom_scythe_4dir_sheet.png",
+      "sheetBody4Dir": "02_phantom_scythe/02_phantom_scythe_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_crystal_break",
+      "key": "3",
+      "ko": "결정 파쇄",
+      "en": "Crystal Break",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_04_crystal_shatter",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Rise",
+        "F2 Snap!",
+        "F3 Poise",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_crystal_break/03_crystal_break_4dir_sheet.png",
+      "sheetBody4Dir": "03_crystal_break/03_crystal_break_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_mirror_wall",
+      "key": "4",
+      "ko": "반사의 거울벽",
+      "en": "Mirror Wall",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_mirror_counter",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Guard",
+        "F1 Brace",
+        "F2 Cube Wall!",
+        "F3 Hold",
+        "F4 Release",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_mirror_wall/04_mirror_wall_4dir_sheet.png",
+      "sheetBody4Dir": "04_mirror_wall/04_mirror_wall_body_4dir_sheet.png"
+    }
+  ]
+}
