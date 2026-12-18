@@ -42,17 +42,17 @@ CHAR_CFG = {
 
 RAW = {
     "base_fr": os.path.join(pe.BRAIN_DIR, "lance_knight_fr_chibi_pixel_1797540925027.jpg"),
-    "base_br": os.path.join(pe.BRAIN_DIR, "lance_knight_br_pixel_1797540930355.jpg"),
+    "base_br": os.path.join(pe.BRAIN_DIR, "lance_knight_br_chibi_pixel_1797580128253.jpg"),
     "run_fr":  os.path.join(pe.BRAIN_DIR, "lance_knight_run_6f_sheet_1797541174853.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "lance_knight_br_run_sheet_v3_1797541216474.jpg"),
+    "run_br":  os.path.join(pe.BRAIN_DIR, "lance_knight_br_run_1x6_sheet_1797580242383.jpg"),
     "s1_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_dragonfang_thrust_6f_1797541222827.jpg"),
-    "s1_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragonfang_thrust_sheet_v3_1797541305723.jpg"),
+    "s1_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragonfang_thrust_1x6_1797580238732.jpg"),
     "s2_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_scatter_blast_combo_sheet_v3_1797541327410.jpg"),
-    "s2_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_scatter_blast_combo_br_final_1797541403147.jpg"),
+    "s2_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_scatter_blast_sheet_1797580306807.jpg"),
     "s3_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_wyrmstake_cannon_sheet_1797541381614.jpg"),
-    "s3_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_wyrmstake_cannon_br_sheet_v2_1797541450254.jpg"),
+    "s3_br":   os.path.join(pe.BRAIN_DIR, "wyrmstake_cannon_sprite_sheet_1797580348398.jpg"),
     "s4_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_counter_guard_sheet_v3_1797541515483.jpg"),
-    "s4_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_shield_counter_sheet_v3_1797541556369.jpg"),
+    "s4_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragon_reverse_scale_1x6_1797580378348.jpg"),
 }
 
 VFX_DIR = os.path.join(pe.LEGACY_ROOT, "02_lance_knight", "Skills", "VFX")
@@ -302,140 +302,33 @@ def polish_02_s1_hair(arr, fi, is_back):
                 out = trim_short_bob_fr(out)
         return out
 
-    # BACK-RIGHT:
-    #   - f00 & f01: replace the blank pale-cream/skin "faceless face" patch in the lower-back of her head
-    #                with authentic golden back-of-head bob hair matching Idle BR & f02..f05!
-    #   - f01..f03: clean stray grey ahoge fringe + add dynamic windswept streaming golden hair locks!
-    if fi not in (0, 1, 2, 3):
-        return out
-
-    GREY_COLS = {(116, 108, 126), (164, 158, 168)}
-    OUT_COLS = {(33, 27, 43), (56, 46, 62)}
-    HAIR_COLS = {(255, 232, 176), (244, 202, 130), (216, 158, 86), (174, 116, 60), (228, 180, 82), (186, 134, 58), (136, 92, 44)}
-    COL_H_STRAND = np.array([228, 180, 82, 255], dtype=np.uint8)
-
-    ys_all, _ = np.where(out[:, :, 3] >= 128)
-    if len(ys_all) == 0:
-        return out
-    hy_top = int(ys_all.min())
-
-    # 1) Fix blank faceless pale-cream/skin patch on BR F0 and F1 (convert to solid golden back-hair bob!)
-    if fi in (0, 1):
-        FACE_PATCH_COLS = {(255, 232, 176), (248, 222, 198), (224, 184, 158)}
-        y_patch_start = hy_top + 11
-        y_patch_end = min(H - 1, hy_top + 16)
-        x_patch_start = 45 if fi == 0 else 47
-        x_patch_end = 54 if fi == 0 else 56
-        for y in range(y_patch_start, y_patch_end + 1):
-            for x in range(x_patch_start, min(W, x_patch_end + 1)):
+    # BACK-RIGHT (New true-rear S1 BR sheet already has authentic upright lance, white back cape,
+    # dark-navy inner shield back, and natural short-bob wind-flutter!):
+    # Only clean the tiny 3px side-cheek/eye sliver on the far-right edge of her head on f02 & f03
+    # so 100% solid golden back-of-head bob shows with ZERO side profile visible!
+    if fi in (2, 3):
+        ys_all, _ = np.where(out[:, :, 3] >= 128)
+        if len(ys_all) == 0:
+            return out
+        hy_top = int(ys_all.min())
+        SKIN_EYE_COLS = {
+            (248, 222, 198), (224, 184, 158), (240, 174, 162),
+            (24, 46, 112), (68, 128, 224), (250, 248, 244),
+        }
+        # Strictly inside head band [hy_top + 6 .. hy_top + 13], right side of head x in [52..62]
+        for y in range(hy_top + 6, min(H - 1, hy_top + 14)):
+            for x in range(52, min(W - 1, 63)):
                 if out[y, x, 3] < 128:
                     continue
                 rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
-                if rgb in FACE_PATCH_COLS:
-                    if y >= hy_top + 15:
-                        # Bottom hem of back-hair bob (warm shaded hair strands matching Idle BR / F5)
-                        out[y, x] = COL_H_SH if (x % 3 == 0) else COL_H_STRAND
-                    elif y == hy_top + 14:
-                        out[y, x] = COL_H_STRAND if (x % 2 == 0) else COL_H_MID
-                    else:
-                        out[y, x] = COL_H_MID
-                elif rgb == (164, 158, 168) and y >= hy_top + 14:
-                    # Stray grey outline speck next to chin on F1 -> crisp dark outline
-                    out[y, x] = COL_OUT
-        if fi == 0:
-            return out
-
-    # Clean stray grey pixels on BR ahoge / crown (y <= hy_top + 4)
-    for y in range(max(0, hy_top), min(H - 1, hy_top + 5)):
-        for x in range(1, W - 1):
-            if out[y, x, 3] >= 128 and (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])) in GREY_COLS:
-                out[y, x] = COL_H_SH
-
-    # Locate the TRUE back-left edge of her round head hair mass strictly at y in [hy_top + 5 .. hy_top + 10]
-    # (strictly ABOVE her shield/shoulder at y >= hy_top + 12!)
-    r = out[:, :, 0].astype(int)
-    g = out[:, :, 1].astype(int)
-    b = out[:, :, 2].astype(int)
-    a = out[:, :, 3] >= 128
-    is_head_hair = a & (r >= 200) & (g >= 145) & (b <= 185) & (np.arange(H)[:, None] >= hy_top + 5) & (np.arange(H)[:, None] <= hy_top + 10)
-    hys, hxs = np.where(is_head_hair)
-    if len(hys) == 0:
-        return out
-    # Anchor right onto the main left contour of her back hair (row hy_top + 8)
-    row8_xs = hxs[hys == (hy_top + 8)]
-    ax = int(row8_xs.min()) if len(row8_xs) else int(hxs.min())
-    ay = hy_top
-
-    new_hair_pts = []
-
-    def add_lock(pts):
-        for (px, py, col) in pts:
-            if 1 <= px < W - 1 and 1 <= py < H - 1:
-                out[py, px] = col
-                new_hair_pts.append((px, py))
-
-    def open_left_wall(y_start, y_end, x_col):
-        """Convert dark vertical hair outline at x_col..x_col-1 to golden hair so streaming locks merge seamlessly!"""
-        for y_w in range(y_start, y_end + 1):
-            for x_w in (x_col - 1, x_col):
-                if 0 <= y_w < H and 0 <= x_w < W and out[y_w, x_w, 3] >= 128:
-                    rgb = (int(out[y_w, x_w, 0]), int(out[y_w, x_w, 1]), int(out[y_w, x_w, 2]))
-                    if rgb in OUT_COLS:
-                        out[y_w, x_w] = COL_H_MID
-
-    if fi == 1:
-        # Subtle short-bob wind lift (1-2px crisp bob flutter matching short hair!)
-        open_left_wall(ay + 6, ay + 10, ax)
-        add_lock([
-            (ax - 1, ay + 6, COL_H_MID),
-            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
-            (ax - 1, ay + 8, COL_H_MID),
-            (ax - 2, ay + 9, COL_H_SH),  (ax - 1, ay + 9, COL_H_MID),
-            (ax - 1, ay + 10, COL_H_SH),
-        ])
-    elif fi == 2:
-        # Peak thrust sleek pointed short-bob wind-flip (NO puffy round ear bump, NO trapped dark dot!)
-        # Clear any trapped dark inner-notch pixel inside the raw back-hair edge (y=ay+6..ay+10)
-        for y_c in range(ay + 6, ay + 11):
-            for x_c in range(ax - 1, ax + 3):
-                if 0 <= y_c < H and 0 <= x_c < W and out[y_c, x_c, 3] >= 128:
-                    rgb = (int(out[y_c, x_c, 0]), int(out[y_c, x_c, 1]), int(out[y_c, x_c, 2]))
-                    if rgb in OUT_COLS:
-                        out[y_c, x_c] = COL_H_MID
-        # Trim any overly puffy upper-left raw nub at y=ay+5..ay+6, x <= ax-3
-        for y_t in (ay + 5, ay + 6):
-            for x_t in range(max(0, ax - 5), max(0, ax - 1)):
-                if 0 <= y_t < H and out[y_t, x_t, 3] >= 128:
-                    out[y_t, x_t] = 0
-        # Sculpt 2 crisp, sleek, tapered short-bob wind-flutter spikes (matching trimmed FR F2!)
-        add_lock([
-            # Upper sleek pointed tip (tapers sharply to 1px point at ax-3, ay+7)
-            (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
-            (ax - 3, ay + 7, COL_H_MID), (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID), (ax, ay + 7, COL_H_MID),
-            (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
-            # Lower sleek pointed bob tip (tapers cleanly to 1px point at ax-3, ay+9)
-            (ax - 3, ay + 9, COL_H_SH),  (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID), (ax, ay + 9, COL_H_MID),
-            (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_SH), (ax, ay + 10, COL_H_MID),
-            (ax - 1, ay + 11, COL_H_DK), (ax, ay + 11, COL_H_SH),
-        ])
-    elif fi == 3:
-        # Gentle short-bob settle (1-2px flutter)
-        open_left_wall(ay + 6, ay + 10, ax)
-        add_lock([
-            (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
-            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
-            (ax - 2, ay + 8, COL_H_MID), (ax - 1, ay + 8, COL_H_MID),
-            (ax - 1, ay + 9, COL_H_SH),  (ax, ay + 9, COL_H_MID),
-            (ax - 1, ay + 10, COL_H_SH),
-        ])
-
-    # Wrap all newly added hair lock pixels in crisp 1px #211b2b outline ONLY on transparent neighbors
-    for (px, py) in new_hair_pts:
-        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            nx, ny = px + dx, py + dy
-            if 0 <= nx < W and 0 <= ny < H and out[ny, nx, 3] < 128:
-                out[ny, nx] = COL_OUT
-
+                if rgb in SKIN_EYE_COLS:
+                    out[y, x] = COL_H_SH if y >= hy_top + 12 else COL_H_MID
+                elif rgb in ((33, 27, 43), (56, 46, 62)) and x <= 59:
+                    # Clean any 1px interior side-eye lash pixel surrounded by hair/cheek inside head
+                    if out[y, x + 1, 3] >= 128 and out[y, x - 1, 3] >= 128:
+                        r_rgb = (int(out[y, x + 1, 0]), int(out[y, x + 1, 1]), int(out[y, x + 1, 2]))
+                        if r_rgb in SKIN_EYE_COLS or r_rgb in {(244, 202, 130), (216, 158, 86)}:
+                            out[y, x] = COL_H_MID
     return out
 
 
@@ -626,7 +519,6 @@ def main():
             br_b = [polish_02_s1_hair(a, fi, True) for fi, a in enumerate(br_b)]
         elif sk["slug"] == "02_scatter_blast":
             fr_b = [trim_short_bob_fr(a) if fi in (3, 4) else a for fi, a in enumerate(fr_b)]
-            br_b = [polish_02_s2_br_shield(a, fi) for fi, a in enumerate(br_b)]
         fr_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
