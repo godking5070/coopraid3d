@@ -10,12 +10,12 @@ import party8_engine as pe
 
 PAL_12 = np.array([
     [33, 27, 43], [56, 46, 62],
-    [64, 52, 168], [116, 102, 236],
+    [68, 52, 176], [128, 110, 248],
     [162, 152, 198], [204, 196, 232], [232, 228, 248], [248, 246, 254],
     [52, 42, 82], [84, 68, 126], [124, 106, 164],
     [152, 106, 44], [208, 156, 62], [244, 202, 96], [254, 232, 154],
-    [216, 208, 196], [238, 232, 220], [250, 248, 242],
-    [228, 188, 162], [250, 224, 200], [244, 178, 168],
+    [206, 202, 218], [248, 246, 240], [252, 250, 246],
+    [224, 184, 158], [248, 222, 198], [240, 174, 162],
     [112, 204, 248], [178, 232, 254], [194, 154, 244], [234, 196, 254],
 ], dtype=np.float32)
 
@@ -34,9 +34,9 @@ CHAR_CFG = {
     "ko": "인과술사",
     "en": "Causality Mage",
     "role": "캐스터",
-    "eye_top": (64, 52, 168, 255),
-    "eye_bot": (116, 102, 236, 255),
-    "hair_bang": (204, 196, 232, 255),
+    "eye_top": (68, 52, 176, 255),
+    "eye_bot": (128, 110, 248, 255),
+    "hair_bang": (232, 228, 248, 255),
 }
 
 RAW = {
@@ -169,15 +169,17 @@ def apply_trails_12(arr, slug, fi, is_back):
 
 
 def main():
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
-    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
-    run_br = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    # 12_causality_mage has a floating golden halo ~5px above her crown, so target_h=42.0 keeps her
+    # standing head+body at the exact same 37px scale as Guardian & all other Party8 characters!
+    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=42.0)
+    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=42.0)
+    run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=42.0)
+    run_br = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=42.0)
 
     skills_results = []
     for sk in SKILLS:
-        fr_b = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
-        br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+        fr_b = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=42.0)
+        br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=42.0)
         fr_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({

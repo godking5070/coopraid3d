@@ -320,35 +320,57 @@ def prune_small(arr, min_px=10):
 # ---------------------------------------------------------------------------
 def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
     """
-    Bulletproof 5번 eye lock for ANY 37px chibi character on 64x64 or 96x96 FR frames:
-      - Exact 3-color skin cluster (radius 1 only -> never crosses dark chin outline)
-      - fy1 capped at fy0 + 5 (horizontal arms crossing under chin never pull chin down)
-      - Cleans ey-3..ey-2 forehead brow/iris residue cleanly to hair_bang
-      - Stamps crisp symmetrical 2px upper lashes + 2x2 eyes (sclera + custom iris) + pink blush!
+    Surgical 5번 eye lock for ANY 37px chibi character on 64x64 or 96x96 FR frames:
+      - Seeds face strictly from warm bright skin (248,222,198 ± 8) — NEVER pink blush/hair!
+      - Picks the largest skin cluster inside the anatomical head band (immune to pink hair, hands, tall halos/spears)
+      - Preserves the chin skin row below blush (ey = fy1 - 3 when face height >= 5, matching Guardian & Lance Knight!)
+      - Preserves natural hair/bangs shading (never overwrites forehead hair outside the 2px eye columns)
+      - Stamps crisp symmetrical 2px upper lashes + 2x2 eyes (sclera + custom iris) + cute pink blush!
     """
     H, W = arr.shape[:2]
     out = arr.copy()
     a = out[:, :, 3] >= 128
-    ys_all, _ = np.where(a)
+    ys_all, xs_all = np.where(a)
     if len(ys_all) == 0:
         return out
     foot_y = int(ys_all.max())
+    top_y = int(ys_all.min())
 
     r = out[:, :, 0].astype(int)
     g = out[:, :, 1].astype(int)
     b = out[:, :, 2].astype(int)
 
-    is_skin_light = (r == 248) & (g == 222) & (b == 198)
-    is_skin_shade = (r == 224) & (g == 184) & (b == 158)
-    is_blush      = (r == 240) & (g == 174) & (b == 162)
-    skin_m = a & (is_skin_light | is_skin_shade | is_blush)
-    skin_m[max(0, foot_y - foot_y_exclude):, :] = False
+    # STRICT warm light skin match (tolerant +/- 8 so 248,222,198 & 250,224,200 both match,
+    # while pink hair like Bard's (240,174,162) or (242,164,154) is 100% excluded!)
+    is_skin_light = a & (np.abs(r - 248) <= 8) & (np.abs(g - 222) <= 8) & (np.abs(b - 198) <= 8)
+    is_skin_shade = a & (np.abs(r - 224) <= 10) & (np.abs(g - 184) <= 10) & (np.abs(b - 158) <= 10)
+    is_blush      = a & (np.abs(r - 240) <= 8) & (np.abs(g - 174) <= 8) & (np.abs(b - 162) <= 8)
 
-    vis = np.zeros_like(skin_m)
+    # Anatomical head band relative to planted feet (works even with tall halos/spears above head!)
+    # Standing head crown is ~foot_y-36, face skin sits in [foot_y-31 .. foot_y-16].
+    # For crouching frames (shorter total body), allow down to foot_y-13.
+    band_top = max(0, foot_y - 34)
+    band_bot = max(band_top + 8, foot_y - 13)
+    if foot_y - top_y < 26:
+        band_top = top_y
+        band_bot = foot_y - 8
+
+    # Estimate head horizontal center from upper torso/head band
+    m_head_body = (ys_all >= max(0, foot_y - 34)) & (ys_all <= max(0, foot_y - 16))
+    exp_cx = float(np.median(xs_all[m_head_body])) if m_head_body.any() else float(np.median(xs_all))
+    exp_cy = float(foot_y - 23)
+
+    # Seed connected components STRICTLY from is_skin_light inside head band
+    # (NEVER walk through is_skin_shade so face cluster NEVER leaks down into neck/collar!)
+    seed_m = is_skin_light.copy()
+    seed_m[:band_top, :] = False
+    seed_m[min(H, band_bot + 1):, :] = False
+
+    vis = np.zeros_like(seed_m)
     clusters = []
-    for y in range(H):
+    for y in range(band_top, min(H, band_bot + 1)):
         for x in range(W):
-            if skin_m[y, x] and not vis[y, x]:
+            if seed_m[y, x] and not vis[y, x]:
                 q = deque([(y, x)])
                 vis[y, x] = True
                 pts = []
@@ -360,80 +382,137 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
                             if dy == 0 and dx == 0:
                                 continue
                             ny, nx = cy + dy, cx + dx
-                            if 0 <= ny < H and 0 <= nx < W and skin_m[ny, nx] and not vis[ny, nx]:
-                                vis[ny, nx] = True
-                                q.append((ny, nx))
-                if len(pts) >= 8:
+                            if band_top <= ny <= min(H - 1, band_bot) and 0 <= nx < W:
+                                if not vis[ny, nx] and seed_m[ny, nx]:
+                                    vis[ny, nx] = True
+                                    q.append((ny, nx))
+                n_light = len(pts)
+                if n_light >= 5:
                     ys_c = [p[0] for p in pts]
                     xs_c = [p[1] for p in pts]
-                    clusters.append((len(pts), min(ys_c), max(ys_c), min(xs_c), max(xs_c), pts))
+                    mcx = float(np.mean(xs_c))
+                    mcy = float(np.mean(ys_c))
+                    dist = math.hypot(mcx - exp_cx, (mcy - exp_cy) * 1.4)
+                    score = n_light * 2.2 - dist * 2.5
+                    clusters.append((score, n_light, min(ys_c), max(ys_c), min(xs_c), max(xs_c), pts))
 
     if not clusters:
         return out
 
-    clusters.sort(key=lambda c: (-c[0], c[1]))
-    best = clusters[0]
-    for c in clusters:
-        if c[0] >= 10 and c[1] < best[1] - 3:
-            best = c
-    _, fy0, fy1, fx0, fx1, _ = best
-    if fy1 - fy0 > 5:
-        fy1 = fy0 + 5
+    clusters.sort(key=lambda c: -c[0])
+    _, _, fy0, fy1, fx0, fx1, face_pts = clusters[0]
 
-    # Detect existing eye iris pixels inside face box by distance to eye_top / eye_bot or strong non-skin chroma
+    # Clamp abnormal vertical spill (e.g. skin touching exposed neck/shoulder) to max 7px tall
+    if fy1 - fy0 > 6:
+        # Keep the densest 6-row span inside the cluster
+        y_counts = {}
+        for py, px in face_pts:
+            y_counts[py] = y_counts.get(py, 0) + 1
+        best_y0, best_sum = fy0, -1
+        for y_try in range(fy0, fy1 - 4):
+            s = sum(y_counts.get(yy, 0) for yy in range(y_try, y_try + 6))
+            if s > best_sum:
+                best_sum = s
+                best_y0 = y_try
+        fy0 = best_y0
+        fy1 = min(fy1, fy0 + 5)
+
+    # Also compute face horizontal center strictly from the cheek/jaw rows (lower 3 rows of face cluster)
+    # so bangs hanging asymmetrically don't pull cx sideways!
+    jaw_xs = [px for (py, px) in face_pts if fy1 - 2 <= py <= fy1]
+    if len(jaw_xs) >= 4:
+        jaw_x0, jaw_x1 = min(jaw_xs), max(jaw_xs)
+        cx_jaw = int(round(0.5 * (jaw_x0 + jaw_x1) - 0.15))
+    else:
+        jaw_x0, jaw_x1 = fx0, fx1
+        cx_jaw = int(round(0.5 * (fx0 + fx1)))
+
+    # Tight eye-iris detection strictly inside face box [fy0-1..fy1-1, jaw_x0-1..jaw_x1+1]
+    # Uses tight RGB distance (< 36) AND excludes skin/blush/white so dark hair NEVER masquerades as eyes!
     et = np.array(eye_top[:3], dtype=np.float32)
     eb = np.array(eye_bot[:3], dtype=np.float32)
+    hb_f = np.array(hair_bang[:3], dtype=np.float32)
     rgb_f = out[:, :, :3].astype(np.float32)
     d_eye = np.minimum(
         np.linalg.norm(rgb_f - et[None, None, :], axis=2),
         np.linalg.norm(rgb_f - eb[None, None, :], axis=2),
     )
-    is_eye_pix = a & (d_eye < 72.0)
+    d_hair = np.linalg.norm(rgb_f - hb_f[None, None, :], axis=2)
+    # Exclude pixels closer to hair_bang than to eye colors
+    is_eye_pix = a & (d_eye < 42.0) & (d_eye < d_hair + 8.0) & (~is_skin_light) & (~is_blush)
+
+    ey_search_y0 = max(0, fy0 - 1)
+    ey_search_y1 = max(ey_search_y0, fy1 - 1)
+    ey_search_x0 = max(0, jaw_x0 - 1)
+    ey_search_x1 = min(W - 1, jaw_x1 + 1)
+
     sub_e = np.zeros_like(is_eye_pix)
-    sub_e[max(0, fy0):min(H - 1, fy1) + 1, max(0, fx0):min(W - 1, fx1) + 1] = is_eye_pix[
-        max(0, fy0):min(H - 1, fy1) + 1, max(0, fx0):min(W - 1, fx1) + 1
+    sub_e[ey_search_y0:ey_search_y1 + 1, ey_search_x0:ey_search_x1 + 1] = is_eye_pix[
+        ey_search_y0:ey_search_y1 + 1, ey_search_x0:ey_search_x1 + 1
     ]
     bys, bxs = np.where(sub_e)
 
+    # Determine horizontal eye center cx & exact raw eye row raw_ey
+    has_raw_eyes = False
     if len(bxs) >= 2 and (int(bxs.max()) - int(bxs.min())) <= 6:
         cx = int(round(0.5 * (int(bxs.min()) + int(bxs.max())) - 0.5))
-        ey = int(bys.min()) if (int(bys.max()) - int(bys.min()) >= 1) else int(bys.min()) - 1
+        if abs(cx - cx_jaw) > 2:
+            cx = cx_jaw
+        raw_ey = int(bys.min())
+        has_raw_eyes = True
     else:
-        cx = int(round(0.5 * (fx0 + fx1)))
+        cx = cx_jaw
+        raw_ey = fy1 - 3
+
+    # CRITICAL CHIN PRESERVATION (matches 01_guardian & 02_lance_knight!):
+    # Prefer raw_ey when NB3 drew eyes cleanly at fy1-3 (leaving full chin row ey+3 = fy1!)
+    # or at fy1-2 on compact 4px faces, never drifting outside [fy1-3 .. fy1-2].
+    face_h = fy1 - fy0 + 1
+    if has_raw_eyes and (fy1 - 3 <= raw_ey <= fy1 - 2):
+        ey = raw_ey
+    elif face_h >= 4:
+        ey = fy1 - 3
+    else:
         ey = fy1 - 2
 
-    ey = max(fy1 - 3, min(fy1 - 2, ey))
-    if ey < fy0:
-        ey = fy1 - 2
+    # Clamp ey safely inside face
+    ey = max(max(1, fy0 - 1), min(fy1 - 2, ey))
 
     lx = cx - 2
     rx = cx + 2
-    if rx + 1 > fx1 + 1:
-        shift = (rx + 1) - (fx1 + 1)
+    # Keep 6px eye span [lx..rx+1] cleanly centered inside jaw cheeks [jaw_x0..jaw_x1]
+    if rx + 1 > jaw_x1 + 1:
+        shift = (rx + 1) - (jaw_x1 + 1)
         lx -= shift; rx -= shift
-    if lx < fx0:
-        shift = fx0 - lx
+    if lx < jaw_x0 - 1:
+        shift = (jaw_x0 - 1) - lx
         lx += shift; rx += shift
 
     hb = np.array(hair_bang, dtype=np.uint8)
     et_u8 = np.array(eye_top, dtype=np.uint8)
     eb_u8 = np.array(eye_bot, dtype=np.uint8)
 
-    for y in range(max(0, ey - 3), min(H, ey + 3)):
+    # Surgical cleanup: ONLY clean stray dark-lash / iris pixels directly inside the eye columns,
+    # NEVER wiping natural hair highlights or bangs shading!
+    eye_cols = (lx, lx + 1, rx, rx + 1)
+    for y in range(max(0, ey - 2), min(H, ey + 3)):
         for x in range(max(0, lx - 1), min(W, rx + 3)):
             if out[y, x, 3] < 128:
                 continue
             pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
             is_dark_lash = (pr <= 68 and pg <= 58 and pb <= 85)
             is_iris_res = bool(is_eye_pix[y, x])
-            if y < ey - 1:
-                if is_iris_res or (is_dark_lash and lx <= x <= rx + 1):
+            if y == ey - 2:
+                # Only clean old stray eye/lash pixels strictly above the two eyes
+                if x in eye_cols and (is_iris_res or is_dark_lash):
                     out[y, x] = hb
             elif y == ey - 1:
+                # Between eyes on lash row: keep natural hair bangs! Only clean stray dark lash/iris
                 if lx + 2 <= x <= rx - 1:
-                    out[y, x] = hb
-                elif x not in (lx, lx + 1, rx, rx + 1):
                     if is_iris_res or is_dark_lash:
+                        out[y, x] = hb
+                elif x not in eye_cols:
+                    if is_iris_res:
                         out[y, x] = hb
             elif y in (ey, ey + 1):
                 if lx <= x <= rx + 1:
@@ -441,7 +520,10 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
                 elif is_iris_res:
                     out[y, x] = COL_SKIN_LT
             elif y == ey + 2:
-                if lx <= x <= rx + 1:
+                # Inner cheeks between blush points: clean to warm skin (preserve dark chin outline if any)
+                if lx + 1 <= x <= rx and not is_dark_lash:
+                    out[y, x] = COL_SKIN_LT
+                elif is_iris_res:
                     out[y, x] = COL_SKIN_LT
 
     # Symmetrical 2px upper lashes
@@ -461,12 +543,13 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
     put_px(out, rx,     ey + 1, eb_u8)
     put_px(out, rx + 1, ey + 1, COL_SCLERA)
 
-    # Cute pink blush on outer cheeks
+    # Cute pink blush on outer cheeks (only on skin/non-outline pixels so side-hair & chin outline stay crisp!)
     if ey + 2 < H:
-        if 0 <= lx < W and out[ey + 2, lx, 3] >= 128:
-            out[ey + 2, lx] = COL_BLUSH
-        if 0 <= rx + 1 < W and out[ey + 2, rx + 1, 3] >= 128:
-            out[ey + 2, rx + 1] = COL_BLUSH
+        for bx in (lx, rx + 1):
+            if 0 <= bx < W and out[ey + 2, bx, 3] >= 128:
+                br, bg, bb = int(out[ey + 2, bx, 0]), int(out[ey + 2, bx, 1]), int(out[ey + 2, bx, 2])
+                if not (br <= 68 and bg <= 58 and bb <= 85):
+                    out[ey + 2, bx] = COL_BLUSH
 
     return out
 
@@ -477,6 +560,8 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
 def build_blink_2f(fr_arr, eye_top, eye_bot, hair_bang):
     """Create 2-stage smooth blink frames (Half-Lid, Closed Soft Lash) directly from locked FR Idle F0."""
     H, W = fr_arr.shape[:2]
+    ys_all, _ = np.where(fr_arr[:, :, 3] >= 128)
+    foot_y = int(ys_all.max()) if len(ys_all) else H - 1
     et = np.array(eye_top[:3], dtype=np.int32)
     eb = np.array(eye_bot[:3], dtype=np.int32)
     rgb = fr_arr[:, :, :3].astype(np.int32)
@@ -484,16 +569,33 @@ def build_blink_2f(fr_arr, eye_top, eye_bot, hair_bang):
         ((rgb[:, :, 0] == et[0]) & (rgb[:, :, 1] == et[1]) & (rgb[:, :, 2] == et[2])) |
         ((rgb[:, :, 0] == eb[0]) & (rgb[:, :, 1] == eb[1]) & (rgb[:, :, 2] == eb[2]))
     )
+    # Restrict iris lookup strictly to the anatomical head band [foot_y-33 .. foot_y-16]
+    m_iris[:max(0, foot_y - 33), :] = False
+    m_iris[min(H, foot_y - 15):, :] = False
     ys, xs = np.where(m_iris)
     half = fr_arr.copy()
     shut = fr_arr.copy()
     if len(ys) < 2:
         return Image.fromarray(half, "RGBA"), Image.fromarray(shut, "RGBA")
 
-    ey = int(ys.min())
-    x_min, x_max = int(xs.min()), int(xs.max())
-    lx = x_min - 1
-    rx = x_max
+    # Filter to the exact 2x2 eye pair (vertical pair of 2 rows where 2 irises sit 3px apart: x_left and x_left+3)
+    best_pair = None
+    for y in range(int(ys.min()), int(ys.max())):
+        row_xs = sorted(set(int(x) for yy, x in zip(ys, xs) if yy == y))
+        for x in row_xs:
+            if (x + 3) in row_xs and m_iris[y + 1, x] and m_iris[y + 1, x + 3]:
+                best_pair = (y, x - 1, x + 3)
+                break
+        if best_pair is not None:
+            break
+
+    if best_pair is not None:
+        ey, lx, rx = best_pair
+    else:
+        ey = int(ys.min())
+        x_min, x_max = int(xs.min()), int(xs.max())
+        lx = x_min - 1
+        rx = x_max
 
     # Half-Lid: lower top lashes 1px onto ey, skin replaces old ey-1 lash!
     for x in (lx, lx + 1, rx, rx + 1):
@@ -716,13 +818,13 @@ def composite_layers(under, body, over):
 # ---------------------------------------------------------------------------
 # 5. Standardized Character Processing Pipeline (Base, Idle, Run, 4 Skills)
 # ---------------------------------------------------------------------------
-def extract_single_standing_base(raw_path, palette_rgb, eye_top, eye_bot, hair_bang, is_back=False):
-    """Extract a single standing base sprite to exact 37px height centered on 64x64 (FOOT_Y=60)."""
+def extract_single_standing_base(raw_path, palette_rgb, eye_top, eye_bot, hair_bang, is_back=False, target_h=37.0):
+    """Extract a single standing base sprite to exact target_h height centered on 64x64 (FOOT_Y=60)."""
     im = Image.open(raw_path).convert("RGB")
     comps = extract_ordered_components(np.array(im), 1, 1)
     sub_rgb, sub_mask, _ = comps[0]
     raw_h = sub_mask.shape[0]
-    step = raw_h / 37.0
+    step = raw_h / float(target_h)
     g = resample_native_block_grid(sub_rgb, sub_mask, step, palette_rgb)
     ys, xs = np.where(g[:, :, 3] >= 128)
     fl = int(ys.max())
