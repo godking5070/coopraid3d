@@ -131,20 +131,30 @@ def extract_ordered_components(rgb_arr, rows, cols, min_area=1000):
 
     # Punch out enclosed pure-white (#FFFFFF) background pockets trapped inside dark/gold outlines
     # (e.g. gaps between weapon & head/body, inside golden halos/clock rings, inside harp frames, between twin-tails!).
-    # Protects legitimate white clothes/hair/weapons/sclera by requiring:
-    #   1) Interior core is pure neutral white (min(medRGB) >= 253 and chroma spread <= 2), AND
-    #   2) Boundary around the pocket is walled by dark outline or saturated ring/frame (>= 70% non-pale),
-    #      NEVER pale grey/ivory/lavender cloth or hair shading!
-    pure_w = fg & (rgb_arr[:, :, 0] >= 246) & (rgb_arr[:, :, 1] >= 246) & (rgb_arr[:, :, 2] >= 246)
-    if pure_w.any():
+    # Operates directly on connected components of `int_nw = fg & is_near_white` (NO unbounded flood-fill from tiny
+    # pure-white speckles!) so white hair, white veils, white capes, white dresses, and narrow white weapon tips
+    # (whose `int_nw` components are off-white/tinted or narrow) are 100% preserved:
+    #   1) Scale-aware size in chibi pixels (rejects 1x1 speculars and thin 1px weapon-tip slivers)
+    #   2) Whole `int_nw` component is predominantly pure neutral white (p250 >= 0.66, exact255 >= 0.16, neutral median)
+    #   3) Direct 1px enclosing boundary is >= 88% solid wall (dark outline or saturated gold/color, never pale shading)
+    int_nw = fg & is_near_white
+    if int_nw.any():
+        fys_all = np.where(fg)[0]
+        sprite_h_est = (int(fys_all.max()) - int(fys_all.min()) + 1) / max(1, rows) if len(fys_all) else 200.0
+        chibi_px = max(3.0, sprite_h_est / 38.0)
+        min_hole_area = max(65, int(1.8 * chibi_px * chibi_px))
+        min_hole_span = max(6, int(0.65 * chibi_px))
+        large_halo_area = int(12.0 * chibi_px * chibi_px)
+
+        pure250 = (rgb_arr[:, :, 0] >= 250) & (rgb_arr[:, :, 1] >= 250) & (rgb_arr[:, :, 2] >= 250)
         lum = 0.299 * rgb_arr[:, :, 0] + 0.587 * rgb_arr[:, :, 1] + 0.114 * rgb_arr[:, :, 2]
         sat = np.max(rgb_arr, axis=2).astype(np.int32) - np.min(rgb_arr, axis=2).astype(np.int32)
-        is_wall = (lum < 195.0) | (sat > 38)
+        is_wall = (lum < 190.0) | (sat > 38)
         vis_h = np.zeros((H, W), dtype=bool)
         hole_mask = np.zeros((H, W), dtype=bool)
         for y in range(H):
             for x in range(W):
-                if pure_w[y, x] and not vis_h[y, x]:
+                if int_nw[y, x] and not vis_h[y, x]:
                     hq = deque([(y, x)])
                     vis_h[y, x] = True
                     pts = []
@@ -155,36 +165,37 @@ def extract_ordered_components(rgb_arr, rows, cols, min_area=1000):
                         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                             ny, nx = cy + dy, cx + dx
                             if 0 <= ny < H and 0 <= nx < W:
-                                if pure_w[ny, nx] and not vis_h[ny, nx]:
+                                if int_nw[ny, nx] and not vis_h[ny, nx]:
                                     vis_h[ny, nx] = True
                                     hq.append((ny, nx))
-                                elif not pure_w[ny, nx]:
+                                elif not int_nw[ny, nx]:
                                     bdr.append((ny, nx))
-                    if len(pts) < 10:
+                    area = len(pts)
+                    if area < min_hole_area:
                         continue
                     pys = [p[0] for p in pts]
                     pxs = [p[1] for p in pts]
-                    med = np.median(rgb_arr[pys, pxs], axis=0)
-                    if float(med.min()) < 252.5 or float(med.max() - med.min()) > 2.5:
+                    pw_w = max(pxs) - min(pxs) + 1
+                    pw_h = max(pys) - min(pys) + 1
+                    if min(pw_w, pw_h) < min_hole_span:
                         continue
-                    # Step 2px past JPEG edge ringing around border pixels to test true enclosing wall material
+                    vals = rgb_arr[pys, pxs]
+                    med = np.median(vals, axis=0)
+                    min_med_req = 252.0 if area >= large_halo_area else 252.5
+                    if float(med.min()) < min_med_req or float(med.max() - med.min()) > 2.5:
+                        continue
+                    p250_frac = float(pure250[pys, pxs].mean())
+                    ex255_frac = float(((vals[:, 0] == 255) & (vals[:, 1] == 255) & (vals[:, 2] == 255)).mean())
+                    if p250_frac < 0.66 or ex255_frac < 0.16:
+                        continue
                     wall_hits = 0
                     for by, bx in bdr:
-                        y0, y1 = max(0, by - 2), min(H, by + 3)
-                        x0, x1 = max(0, bx - 2), min(W, bx + 3)
+                        y0, y1 = max(0, by - 1), min(H, by + 2)
+                        x0, x1 = max(0, bx - 1), min(W, bx + 2)
                         if is_wall[y0:y1, x0:x1].any():
                             wall_hits += 1
-                    if wall_hits / max(1, len(bdr)) >= 0.72:
-                        # Mark the pure-white hole AND absorb any 1-2px near-white JPEG transition pixels directly inside it
+                    if wall_hits / max(1, len(bdr)) >= 0.88:
                         hole_mask[pys, pxs] = True
-                        eq = deque(pts)
-                        while eq:
-                            cy, cx = eq.popleft()
-                            for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                                ny, nx = cy + dy, cx + dx
-                                if 0 <= ny < H and 0 <= nx < W and not hole_mask[ny, nx] and fg[ny, nx] and is_near_white[ny, nx]:
-                                    hole_mask[ny, nx] = True
-                                    eq.append((ny, nx))
         if hole_mask.any():
             fg[hole_mask] = False
 
