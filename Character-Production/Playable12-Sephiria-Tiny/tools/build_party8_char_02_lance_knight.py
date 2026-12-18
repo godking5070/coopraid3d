@@ -118,6 +118,104 @@ def measure_top_tip(arr):
     return mx, my
 
 
+def trim_short_bob_fr(arr):
+    """
+    Trim over-long streaming hair tails on FR lunge/slam frames back to Lance Knight's authentic
+    short-bob length (matching Idle FR's lx_iris-7 bob + a crisp 1-2px short-bob wind-flutter!),
+    leaving her white cape, armor, and shield 100% untouched.
+    """
+    out = arr.copy()
+    H, W = out.shape[:2]
+    COL_OUT = np.array([33, 27, 43, 255], dtype=np.uint8)
+    HAIR_COLS = {(255, 232, 176), (244, 202, 130), (216, 158, 86), (174, 116, 60), (228, 180, 82), (186, 134, 58), (136, 92, 44)}
+    OUT_COLS = {(33, 27, 43), (56, 46, 62)}
+    GREY_COLS = {(116, 108, 126), (164, 158, 168)}
+
+    r, g, b, a = out[:, :, 0].astype(int), out[:, :, 1].astype(int), out[:, :, 2].astype(int), out[:, :, 3] >= 128
+    eye = a & (r == 68) & (g == 128) & (b == 224)
+    eys, exs = np.where(eye)
+    if len(exs) == 0:
+        return out
+    lx_iris = int(exs.min())
+    ey = int(eys.min()) - 1
+
+    # Short-bob left contour relative to lx_iris (Idle bob ends at lx_iris-7; peak wind flutter = max lx_iris-9!)
+    cut_offsets = {
+        -11: 2, -10: 2, -9: 5, -8: 6, -7: 6, -6: 7, -5: 7,
+        -4: 8,  # crisp short upper bob tip
+        -3: 7,
+        -2: 9,  # crisp short middle bob tip (2px wind flutter!)
+        -1: 8,
+        0: 8,
+        1: 7,   # compact short-bob hem cleanly above shoulder/cape
+        2: 6,
+    }
+
+    trimmed_hair_mask = np.zeros((H, W), dtype=bool)
+    for dy, off in cut_offsets.items():
+        y = ey + dy
+        if not (0 <= y < H):
+            continue
+        x_cut = lx_iris - off
+        for x in range(max(0, lx_iris - 16), max(0, x_cut)):
+            if out[y, x, 3] < 128:
+                continue
+            rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+            if rgb in HAIR_COLS or rgb in GREY_COLS:
+                out[y, x] = 0
+                trimmed_hair_mask[y, x] = True
+
+    # Also erase orphaned dark outline pixels that only outlined the erased hair tail (NOT cape/shield!)
+    for _ in range(2):
+        to_del = []
+        for dy in range(-11, 4):
+            y = ey + dy
+            if not (1 <= y < H - 1):
+                continue
+            off = cut_offsets.get(dy, 6)
+            x_cut = lx_iris - off
+            for x in range(max(1, lx_iris - 17), max(1, x_cut)):
+                if out[y, x, 3] < 128:
+                    continue
+                rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+                if rgb not in OUT_COLS:
+                    continue
+                # Check if it touches any remaining NON-outline pixel (like white cape or remaining hair)
+                touches_solid = False
+                for ndy, ndx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if out[y + ndy, x + ndx, 3] >= 128:
+                        nrgb = (int(out[y + ndy, x + ndx, 0]), int(out[y + ndy, x + ndx, 1]), int(out[y + ndy, x + ndx, 2]))
+                        if nrgb not in OUT_COLS:
+                            touches_solid = True
+                            break
+                if not touches_solid:
+                    to_del.append((y, x))
+        if not to_del:
+            break
+        for y, x in to_del:
+            out[y, x] = 0
+
+    # Re-wrap newly exposed left-edge short-bob hair pixels in crisp 1px #211b2b outline
+    for dy, off in cut_offsets.items():
+        y = ey + dy
+        if not (1 <= y < H - 1):
+            continue
+        x_cut = lx_iris - off
+        for x in range(max(1, x_cut), min(W - 1, x_cut + 3)):
+            if out[y, x, 3] < 128:
+                continue
+            rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+            if rgb in HAIR_COLS:
+                for ndy, ndx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    ny, nx = y + ndy, x + ndx
+                    if out[ny, nx, 3] < 128:
+                        out[ny, nx] = COL_OUT
+
+    # Prune any disconnected 1-7px floating specks left over after trimming long hair tips
+    out = pe.prune_small(out, min_px=8)
+    return out
+
+
 def polish_02_s1_hair(arr, fi, is_back):
     """
     1) FR f01..f03: strip muddy grey anti-alias fringe pixels (116,108,126 / 164,158,168)
@@ -198,6 +296,8 @@ def polish_02_s1_hair(arr, fi, is_back):
                                         n_h8 += 1
                         if n_bg >= 3 and n_h8 == 0:
                             out[y, x] = 0
+            if fi == 2:
+                out = trim_short_bob_fr(out)
         return out
 
     # BACK-RIGHT:
@@ -282,43 +382,38 @@ def polish_02_s1_hair(arr, fi, is_back):
                         out[y_w, x_w] = COL_H_MID
 
     if fi == 1:
-        # Acceleration wind-up: crisp 2-3px fluttering golden hair tufts trailing back-left
-        open_left_wall(ay + 5, ay + 10, ax)
+        # Subtle short-bob wind lift (1-2px crisp bob flutter matching short hair!)
+        open_left_wall(ay + 6, ay + 10, ax)
         add_lock([
-            (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID),
-            (ax - 3, ay + 7, COL_H_MID), (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
-            (ax - 1, ay + 8, COL_H_SH),
-            (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID),
-            (ax - 3, ay + 10, COL_H_SH), (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_SH),
+            (ax - 1, ay + 6, COL_H_MID),
+            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
+            (ax - 1, ay + 8, COL_H_MID),
+            (ax - 2, ay + 9, COL_H_SH),  (ax - 1, ay + 9, COL_H_MID),
+            (ax - 1, ay + 10, COL_H_SH),
         ])
     elif fi == 2:
-        # PEAK THRUST WINDSWEPT STREAMING GOLDEN HAIR (matches FR f02's 5-6px streaming energy!)
-        open_left_wall(ay + 5, ay + 11, ax)
-        # Also open any dark pixel 1px inside at ax+1 on ay+6..ay+10 if curved inward
-        open_left_wall(ay + 6, ay + 10, ax + 1)
+        # Peak thrust short-bob wind flip (2-3px compact flutter tips matching trimmed FR F2 short bob!)
+        open_left_wall(ay + 6, ay + 11, ax)
         add_lock([
-            # Upper windswept tuft (sweeps 5px left, crisp tapered point!)
-            (ax - 4, ay + 5, COL_H_LT),  (ax - 3, ay + 5, COL_H_MID), (ax - 2, ay + 5, COL_H_MID), (ax - 1, ay + 5, COL_H_MID), (ax, ay + 5, COL_H_MID),
-            (ax - 5, ay + 6, COL_H_MID), (ax - 4, ay + 6, COL_H_MID), (ax - 3, ay + 6, COL_H_MID), (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
-            (ax - 3, ay + 7, COL_H_SH),  (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID), (ax, ay + 7, COL_H_MID),
-            # Main long middle wind-stream lock (sweeps 6px left!)
-            (ax - 5, ay + 8, COL_H_MID), (ax - 4, ay + 8, COL_H_MID), (ax - 3, ay + 8, COL_H_MID), (ax - 2, ay + 8, COL_H_MID), (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
-            (ax - 6, ay + 9, COL_H_MID), (ax - 5, ay + 9, COL_H_MID), (ax - 4, ay + 9, COL_H_MID), (ax - 3, ay + 9, COL_H_SH),  (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID), (ax, ay + 9, COL_H_MID),
-            (ax - 4, ay + 10, COL_H_SH), (ax - 3, ay + 10, COL_H_SH), (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_MID), (ax, ay + 10, COL_H_MID),
-            # Lower fluttering tuft (sweeps 4px left right above shoulder/shield)
-            (ax - 4, ay + 11, COL_H_SH), (ax - 3, ay + 11, COL_H_SH), (ax - 2, ay + 11, COL_H_SH), (ax - 1, ay + 11, COL_H_SH),
-            (ax - 2, ay + 12, COL_H_DK), (ax - 1, ay + 12, COL_H_SH),
+            # Short upper bob tip (2px left)
+            (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
+            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID), (ax, ay + 7, COL_H_MID),
+            # Short middle bob flutter tip (3px left max!)
+            (ax - 3, ay + 8, COL_H_MID), (ax - 2, ay + 8, COL_H_MID), (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
+            (ax - 3, ay + 9, COL_H_SH),  (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID), (ax, ay + 9, COL_H_MID),
+            # Compact lower bob hem (2px left)
+            (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_SH), (ax, ay + 10, COL_H_MID),
+            (ax - 1, ay + 11, COL_H_DK), (ax, ay + 11, COL_H_SH),
         ])
     elif fi == 3:
-        # Follow-through wind settling (3-4px trailing golden locks, smooth bridge between f02 & f04!)
-        open_left_wall(ay + 5, ay + 11, ax)
+        # Gentle short-bob settle (1-2px flutter)
+        open_left_wall(ay + 6, ay + 10, ax)
         add_lock([
-            (ax - 3, ay + 6, COL_H_MID), (ax - 2, ay + 6, COL_H_MID), (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
-            (ax - 4, ay + 7, COL_H_MID), (ax - 3, ay + 7, COL_H_MID), (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
-            (ax - 2, ay + 8, COL_H_SH),  (ax - 1, ay + 8, COL_H_MID), (ax, ay + 8, COL_H_MID),
-            (ax - 4, ay + 9, COL_H_MID), (ax - 3, ay + 9, COL_H_MID), (ax - 2, ay + 9, COL_H_MID), (ax - 1, ay + 9, COL_H_MID),
-            (ax - 3, ay + 10, COL_H_SH), (ax - 2, ay + 10, COL_H_SH), (ax - 1, ay + 10, COL_H_SH),
-            (ax - 2, ay + 11, COL_H_DK), (ax - 1, ay + 11, COL_H_SH),
+            (ax - 1, ay + 6, COL_H_MID), (ax, ay + 6, COL_H_MID),
+            (ax - 2, ay + 7, COL_H_MID), (ax - 1, ay + 7, COL_H_MID),
+            (ax - 2, ay + 8, COL_H_MID), (ax - 1, ay + 8, COL_H_MID),
+            (ax - 1, ay + 9, COL_H_SH),  (ax, ay + 9, COL_H_MID),
+            (ax - 1, ay + 10, COL_H_SH),
         ])
 
     # Wrap all newly added hair lock pixels in crisp 1px #211b2b outline ONLY on transparent neighbors
@@ -403,6 +498,8 @@ def main():
         if sk["slug"] == "01_dragonfang_thrust":
             fr_b = [polish_02_s1_hair(a, fi, False) for fi, a in enumerate(fr_b)]
             br_b = [polish_02_s1_hair(a, fi, True) for fi, a in enumerate(br_b)]
+        elif sk["slug"] == "02_scatter_blast":
+            fr_b = [trim_short_bob_fr(a) if fi in (3, 4) else a for fi, a in enumerate(fr_b)]
         fr_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
