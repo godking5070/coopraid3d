@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Build complete 37px Party8 package for 02_lance_knight (랜스 창기사 · Tank +1)."""
+import math
 import os
 import sys
 import numpy as np
@@ -559,23 +560,31 @@ def apply_trails_02(arr, slug, fi, is_back):
             pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
 
     elif slug == "02_scatter_blast":
+        # Pivot center near shoulder/hand so circular arc endpoints land DEAD-ON exact lance tip (rx, ry)!
+        cx_p, cy_p = 48.0, 56.0
+        tip_ang = math.degrees(math.atan2(ry - cy_p, rx - cx_p))
+        tip_rad = max(14.0, math.hypot(rx - cx_p, ry - cy_p))
         if fi == 1:
-            pe.draw_sg_arc(over, 50, 56, 22, 20, -68, 48, thick=3.4, primary="pri", add_rim=True, theme=THEME_02)
+            # Upward uppercut swing: trail sweeps from below-right UP TO exact lance tip (rx, ry)!
+            # Placed on `under` so the lance blade rides cleanly ON TOP of the leading end of the effect!
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang, tip_ang + 92.0, thick=3.6, primary="pri", add_rim=True, theme=THEME_02)
             pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
         elif fi == 2:
             pe.draw_star_glint(over, tx, ty, radius=3, theme=THEME_02)
         elif fi == 3:
-            pe.draw_sg_arc(over, 48, 52, 27, 25, -108, 36, thick=4.0, primary="pri", add_rim=True, theme=THEME_02)
-            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
+            # Downward plunge cleave (1-indexed F4): sweeps from high overhead ALL THE WAY DOWN to exact lance tip (rx, ry)!
+            # Placed on `under` so the plunging lance tip sits cleanly at the leading end of the crescent!
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang - 138.0, tip_ang, thick=4.2, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
         elif fi == 4:
-            # Ground blast ring under hero + crisp scatter fan ahead of slammed lance tip!
-            gx = min(76, max(58, rx))
-            pe.draw_sg_arc(under, gx - 2, 75, 19, 5, -180, 180, thick=2.4, primary="sec", add_rim=True, theme=THEME_02)
-            pe.draw_sg_arc(over, gx - 10, ry - 4, 15, 13, -54, 48, thick=3.4, primary="pri", add_rim=True, theme=THEME_02)
+            # Impact slam (1-indexed F5): ground blast ring & scatter fan locked dead-on slammed lance tip (rx, ry)!
+            gx = min(76, max(58, rx - 2))
+            pe.draw_sg_arc(under, gx, 75, 19, 5, -180, 180, thick=2.4, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_sg_arc(over, rx - 12, ry - 4, 13, 12, -58, 38, thick=3.2, primary="pri", add_rim=True, theme=THEME_02)
             pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
         elif fi == 5:
-            gx = min(76, max(58, rx))
-            pe.draw_sg_arc(under, gx - 2, 75, 22, 6, -180, 180, thick=1.5, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+            gx = min(76, max(58, rx - 2))
+            pe.draw_sg_arc(under, gx, 75, 22, 6, -180, 180, thick=1.5, primary="pri", add_rim=False, fade=True, theme=THEME_02)
 
     elif slug == "03_wyrmstake_cannon":
         if fi == 1:
