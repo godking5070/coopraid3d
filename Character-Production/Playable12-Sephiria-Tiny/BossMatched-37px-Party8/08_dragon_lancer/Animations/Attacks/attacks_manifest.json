@@ -1,0 +1,139 @@
+{
+  "character": "08_dragon_lancer",
+  "ko": "용창사",
+  "role": "근거리 딜러",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": [
+    {
+      "slug": "01_dragon_pierce",
+      "key": "1",
+      "ko": "용아 연격",
+      "en": "Dragon Pierce",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_dragon_sweep",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Chamber",
+        "F1 Thrust!",
+        "F2 Full Pierce!",
+        "F3 Retract",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "01_dragon_pierce/01_dragon_pierce_4dir_sheet.png",
+      "sheetBody4Dir": "01_dragon_pierce/01_dragon_pierce_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_sky_dragon_dive",
+      "key": "2",
+      "ko": "창룡 강하",
+      "en": "Sky Dragon Dive",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_dl_sky_dive",
+      "vfxMode": "target_hitbox",
+      "airFrames": [
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Coil",
+        "F1 Launch",
+        "F2 Sky Apex!",
+        "F3 Meteor Dive",
+        "F4 Slam Impact!",
+        "F5 Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_sky_dragon_dive/02_sky_dragon_dive_4dir_sheet.png",
+      "sheetBody4Dir": "02_sky_dragon_dive/02_sky_dragon_dive_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_dragon_sweep",
+      "key": "3",
+      "ko": "용미 회전참",
+      "en": "Dragon Tail Sweep",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_dragon_sweep",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 High Arc",
+        "F2 Wide Cleave!",
+        "F3 Low Follow",
+        "F4 Rebound",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "03_dragon_sweep/03_dragon_sweep_4dir_sheet.png",
+      "sheetBody4Dir": "03_dragon_sweep/03_dragon_sweep_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_dragon_roar_parry",
+      "key": "4",
+      "ko": "용린 반격",
+      "en": "Dragon Scale Parry",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_scale_parry",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Guard",
+        "F1 Absorb",
+        "F2 Roar Burst!",
+        "F3 Hold",
+        "F4 Ease",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_dragon_roar_parry/04_dragon_roar_parry_4dir_sheet.png",
+      "sheetBody4Dir": "04_dragon_roar_parry/04_dragon_roar_parry_body_4dir_sheet.png"
+    }
+  ]
+}
