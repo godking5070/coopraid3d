@@ -200,18 +200,48 @@ def polish_02_s1_hair(arr, fi, is_back):
                             out[y, x] = 0
         return out
 
-    # BACK-RIGHT: Clean any stray grey hair fringe + add dynamic windswept streaming golden hair locks
-    if fi not in (1, 2, 3):
+    # BACK-RIGHT:
+    #   - f00 & f01: replace the blank pale-cream/skin "faceless face" patch in the lower-back of her head
+    #                with authentic golden back-of-head bob hair matching Idle BR & f02..f05!
+    #   - f01..f03: clean stray grey ahoge fringe + add dynamic windswept streaming golden hair locks!
+    if fi not in (0, 1, 2, 3):
         return out
 
     GREY_COLS = {(116, 108, 126), (164, 158, 168)}
     OUT_COLS = {(33, 27, 43), (56, 46, 62)}
     HAIR_COLS = {(255, 232, 176), (244, 202, 130), (216, 158, 86), (174, 116, 60), (228, 180, 82), (186, 134, 58), (136, 92, 44)}
+    COL_H_STRAND = np.array([228, 180, 82, 255], dtype=np.uint8)
 
     ys_all, _ = np.where(out[:, :, 3] >= 128)
     if len(ys_all) == 0:
         return out
     hy_top = int(ys_all.min())
+
+    # 1) Fix blank faceless pale-cream/skin patch on BR F0 and F1 (convert to solid golden back-hair bob!)
+    if fi in (0, 1):
+        FACE_PATCH_COLS = {(255, 232, 176), (248, 222, 198), (224, 184, 158)}
+        y_patch_start = hy_top + 11
+        y_patch_end = min(H - 1, hy_top + 16)
+        x_patch_start = 45 if fi == 0 else 47
+        x_patch_end = 54 if fi == 0 else 56
+        for y in range(y_patch_start, y_patch_end + 1):
+            for x in range(x_patch_start, min(W, x_patch_end + 1)):
+                if out[y, x, 3] < 128:
+                    continue
+                rgb = (int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2]))
+                if rgb in FACE_PATCH_COLS:
+                    if y >= hy_top + 15:
+                        # Bottom hem of back-hair bob (warm shaded hair strands matching Idle BR / F5)
+                        out[y, x] = COL_H_SH if (x % 3 == 0) else COL_H_STRAND
+                    elif y == hy_top + 14:
+                        out[y, x] = COL_H_STRAND if (x % 2 == 0) else COL_H_MID
+                    else:
+                        out[y, x] = COL_H_MID
+                elif rgb == (164, 158, 168) and y >= hy_top + 14:
+                    # Stray grey outline speck next to chin on F1 -> crisp dark outline
+                    out[y, x] = COL_OUT
+        if fi == 0:
+            return out
 
     # Clean stray grey pixels on BR ahoge / crown (y <= hy_top + 4)
     for y in range(max(0, hy_top), min(H - 1, hy_top + 5)):
