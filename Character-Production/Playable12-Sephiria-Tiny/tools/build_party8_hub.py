@@ -161,14 +161,17 @@ def main():
       <button class="btn" id="dir1">← FL</button>
       <button class="btn" id="dir2">BR ↗</button>
       <button class="btn" id="dir3">↖ BL</button>
+      <span style="margin-left:10px;font-size:12px;color:var(--muted);">배경:</span>
+      <button class="btn active" id="bgDungeonBtn">던전 배경</button>
+      <button class="btn" id="bgWhiteBtn">흰 배경</button>
     </div>
-    <div class="stage"><canvas id="partyArena" width="840" height="270"></canvas></div>
+    <div class="stage" id="hubStage"><canvas id="partyArena" width="840" height="270"></canvas></div>
   </div>
   <div class="grid" id="rosterGrid"></div>
 </div>
 <script>
 const HUB = {hub_json};
-const st = {{ anim: "idle", dir: 0, idleF: 0, runF: 0, acc: 0 }};
+const st = {{ anim: "idle", dir: 0, bgMode: "dungeon", idleF: 0, runF: 0, acc: 0 }};
 const imgs = {{}};
 let bossImg = null, lastT = 0;
 
@@ -189,11 +192,17 @@ function syncBtns() {{
   document.getElementById("animIdleBtn").classList.toggle("active", st.anim === "idle");
   document.getElementById("animRunBtn").classList.toggle("active", st.anim === "run");
   for (let d = 0; d < 4; d++) document.getElementById("dir" + d).classList.toggle("active", st.dir === d);
+  document.getElementById("bgDungeonBtn").classList.toggle("active", st.bgMode === "dungeon");
+  document.getElementById("bgWhiteBtn").classList.toggle("active", st.bgMode === "white");
+  const hs = document.getElementById("hubStage");
+  if (hs) hs.style.background = (st.bgMode === "white") ? "#ffffff" : "#181622";
 }}
 
 document.getElementById("animIdleBtn").onclick = () => {{ st.anim = "idle"; syncBtns(); }};
 document.getElementById("animRunBtn").onclick = () => {{ st.anim = "run"; syncBtns(); }};
 for (let d = 0; d < 4; d++) document.getElementById("dir" + d).onclick = () => {{ st.dir = d; syncBtns(); }};
+document.getElementById("bgDungeonBtn").onclick = () => {{ st.bgMode = "dungeon"; syncBtns(); }};
+document.getElementById("bgWhiteBtn").onclick = () => {{ st.bgMode = "white"; syncBtns(); }};
 
 function loop(ts) {{
   if (!lastT) lastT = ts;
@@ -213,10 +222,14 @@ function loop(ts) {{
   const ctx = c.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   const z = Math.max(1, Math.round(2 * dpr));
-  ctx.fillStyle = "#1d1b28"; ctx.fillRect(0, 0, c.width, c.height);
   const groundY = Math.round(220 * dpr);
-  ctx.fillStyle = "#2d293b"; ctx.fillRect(0, groundY - 20 * z, c.width, c.height);
-  ctx.fillStyle = "#48415e"; ctx.fillRect(0, groundY - 20 * z, c.width, z);
+  if (st.bgMode === "white") {{
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+  }} else {{
+    ctx.fillStyle = "#1d1b28"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#2d293b"; ctx.fillRect(0, groundY - 20 * z, c.width, c.height);
+    ctx.fillStyle = "#48415e"; ctx.fillRect(0, groundY - 20 * z, c.width, z);
+  }}
 
   const n = HUB.chars.length;
   const stepX = Math.floor((c.width * 0.78) / Math.max(1, n));
@@ -225,10 +238,10 @@ function loop(ts) {{
     if (!im) return;
     const cx = Math.round(stepX * (idx + 0.55));
     const f = (st.anim === "idle") ? st.idleF : st.runF;
-    ctx.fillStyle = "rgba(10,8,16,0.45)";
+    ctx.fillStyle = (st.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.45)";
     ctx.beginPath(); ctx.ellipse(cx, groundY, 10 * z, 3.5 * z, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(im, f * 64, st.dir * 64, 64, 64, cx - 32 * z, groundY - 60 * z, 64 * z, 64 * z);
-    ctx.fillStyle = "#e6be58";
+    ctx.fillStyle = (st.bgMode === "white") ? "#2a2638" : "#e6be58";
     ctx.font = Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(ch.ko, cx, groundY + Math.round(18 * dpr));
@@ -236,14 +249,14 @@ function loop(ts) {{
 
   if (bossImg) {{
     const bx = Math.round(c.width * 0.89);
-    ctx.fillStyle = "rgba(10,8,16,0.45)";
+    ctx.fillStyle = (st.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.45)";
     ctx.beginPath(); ctx.ellipse(bx, groundY, 26 * z, 5 * z, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(bx + Math.floor(HUB.boss.w / 2) * z, groundY - HUB.boss.footY * z);
     ctx.scale(-1, 1);
     ctx.drawImage(bossImg, 0, 0, HUB.boss.w, HUB.boss.h, 0, 0, HUB.boss.w * z, HUB.boss.h * z);
     ctx.restore();
-    ctx.fillStyle = "#a6a0bc"; ctx.textAlign = "center";
+    ctx.fillStyle = (st.bgMode === "white") ? "#4a4460" : "#a6a0bc"; ctx.textAlign = "center";
     ctx.font = Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
     ctx.fillText("Stage 1 보스 (62px)", bx, groundY + Math.round(18 * dpr));
   }}

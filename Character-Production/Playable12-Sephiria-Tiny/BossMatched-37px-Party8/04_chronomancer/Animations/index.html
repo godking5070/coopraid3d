@@ -78,8 +78,10 @@
       <input type="range" id="idleFpsSlider" min="3" max="10" step="0.5" value="6.5" />
       <span class="lbl" style="margin-left:10px;">달리기 FPS: <strong id="runFpsVal">11</strong></span>
       <input type="range" id="runFpsSlider" min="6" max="16" value="11" />
+      <span class="lbl" style="margin-left:10px;">배경:</span>
+      <div class="grp" id="bgBtns"></div>
     </div>
-    <div class="stage">
+    <div class="stage" id="arenaStage">
       <canvas id="arena" width="840" height="384"></canvas>
     </div>
   </div>
@@ -118,6 +120,7 @@ const state = {
   quadMode: "01_worldtree_echo",
   bossIdx: 0,
   zoom: 3,
+  bgMode: "dungeon",
   idleFps: 6.5,
   runFps: 11,
   atkFps: 12,
@@ -271,6 +274,11 @@ function spawnSkillVfx(sk, previewPeak = false) {
 }
 
 function drawStoneArena(ctx, w, h, z) {
+  if (state.bgMode === "white") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
   const wallH = Math.floor(h * 0.30 / z) * z;
   ctx.fillStyle = "#1c1a26"; ctx.fillRect(0, 0, w, wallH);
   for (let px = 18 * z; px < w; px += 64 * z) {
@@ -293,7 +301,7 @@ function drawStoneArena(ctx, w, h, z) {
 
 function drawShadow(ctx, cx, gy, rx, ry) {
   ctx.save();
-  ctx.fillStyle = "rgba(10,8,16,0.46)";
+  ctx.fillStyle = (state.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.46)";
   ctx.beginPath(); ctx.ellipse(cx, gy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
@@ -697,6 +705,17 @@ function renderButtons() {
     const b = document.createElement("button"); b.className = "btn" + (state.zoom === z ? " active" : ""); b.textContent = z + "x";
     b.onclick = () => { state.zoom = z; renderButtons(); }; zb.appendChild(b);
   });
+
+  const bgb = document.getElementById("bgBtns");
+  if (bgb) {
+    bgb.innerHTML = "";
+    [["dungeon", "던전 배경"], ["white", "흰 배경"]].forEach(([k, lbl]) => {
+      const b = document.createElement("button"); b.className = "btn" + (state.bgMode === k ? " active" : ""); b.textContent = lbl;
+      b.onclick = () => { state.bgMode = k; renderButtons(); }; bgb.appendChild(b);
+    });
+  }
+  const aStage = document.getElementById("arenaStage");
+  if (aStage) aStage.style.background = (state.bgMode === "white") ? "#ffffff" : "#181622";
 
   const qb = document.getElementById("quadModeBtns"); qb.innerHTML = "";
   [["idle", "대기 8F"], ["run", "달리기 6F"], ...DATA.attacks.map((sk) => [sk.slug, "[" + sk.key + "] " + sk.ko])].forEach(([k, lbl]) => {
