@@ -89,10 +89,10 @@ ALL_MAPS = [
         "title": "여명의 성소",
         "en": "Sanctuary of Dawn",
         "boss_title": "원정 준비 · 4인 파티 집결지",
-        "raw_src": PILOT_RAW_DIR / "lobby_A_stained_glass.jpg",
+        "raw_src": BRAIN_DIR / "00_lobby_v2_diamond_paths_1797910840190.jpg",
         "fit_mode": "crop",
-        "story": "12시 원형 시계판 바닥 · I~IV시 선발대 추모 푸른 꽃(Stage 2 후 검은 재) · IX~XII시 잠든 4개의 수정관 · 북쪽 출발 아치문 · 별자리 조율대 · 동쪽 훈련 허수아비",
-        "gimmick_desc": "북쪽 출발문 상호작용 · 북서쪽 별자리 조율대(루트/특성) · 동쪽 허수아비 전투 연습",
+        "story": "완벽한 4꼭짓점 마름모 + 남/북 성소 다리 · 12시 원형 시계판 · I~IV시 푸른 꽃 · IX~XII시 잠든 4수정관 · 북쪽 출발문 · 조율대 · 허수아비",
+        "gimmick_desc": "남쪽 진입교 → 북쪽 출발문 & 진출교 · 북서쪽 별자리 조율대(루트/특성) · 동쪽 허수아비 전투 연습",
         "center": (480, 316),
         "bosses_normal": [],
         "bosses_hard": [],
@@ -111,9 +111,9 @@ ALL_MAPS = [
         "title": "마을 광장",
         "en": "Village Square",
         "boss_title": "마을 수호 석상 → 고대 봉쇄 거신",
-        "raw_src": PILOT_RAW_DIR / "stage1_A_stained_glass.jpg",
+        "raw_src": BRAIN_DIR / "01_stage1_v2_diamond_paths_1797910841263.jpg",
         "fit_mode": "crop",
-        "story": "침입자를 막던 고대 마을 성곽 광장 · 중앙 황금 수호 문양 · 70%/25% 봉쇄 석벽을 암시하는 황금 균열 룬 성벽 · 북쪽 성문 · 4모서리 오벨리스크",
+        "story": "완벽한 4꼭짓점 마름모 + 남쪽 진입로 & 북쪽 성문 진출로 · 중앙 황금 수호 문양 · 70%/25% 봉쇄 석벽 균열 룬 성벽 · 4모서리 룬",
         "gimmick_desc": "방패 충격파 십자 · 중심→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽 균열 파쇄",
         "center": (480, 304),
         "bosses_normal": [("s1_normal", 480, 298, False)],
@@ -133,9 +133,9 @@ ALL_MAPS = [
         "title": "기억의 유리 온실",
         "en": "Glasshouse of Memory",
         "boss_title": "플로라 기어 → 황금 태엽 거미여왕",
-        "raw_src": PILOT_RAW_DIR / "stage2_A_stained_glass.jpg",
+        "raw_src": BRAIN_DIR / "02_stage2_v2_diamond_paths_1797910837627.jpg",
         "fit_mode": "crop",
-        "story": "먼저 잠든 선발대 4명을 추모하는 태엽 온실 · 4분할 유리 바닥 아래 발광 푸른 뿌리 & 황동 시계나침반 · 외곽 푸른 헌화 · 우상단 빈 이리스 발코니",
+        "story": "완벽한 4꼭짓점 마름모 + 남/북 정원 진입·진출 아치길 · 4분할 유리 바닥 아래 발광 푸른 뿌리 & 황동 나침반 · 우상단 이리스 발코니",
         "gimmick_desc": "시곗바늘 반면 가위질 · 기생 태엽 덩굴(12m 절단) · 50% 이리스 씨앗 투척 청록 안전지대 2곳",
         "center": (480, 314),
         "bosses_normal": [("s2_normal", 480, 308, False)],
@@ -155,9 +155,9 @@ ALL_MAPS = [
         "title": "침묵의 종루",
         "en": "Bell Tower of Silence",
         "boss_title": "울리지 않는 대종 캄파넬라 → 천문 오르간종",
-        "raw_src": BRAIN_DIR / "stage3_a_stained_glass_1797905979948.jpg",
+        "raw_src": BRAIN_DIR / "03_stage3_v2_diamond_paths_1797910907246.jpg",
         "fit_mode": "crop",
-        "story": "하늘이 열린 고딕 석조 종루 꼭대기 · 중앙 억눌린 음파 황금 고리 · 4사분면 황금 공명판(I~IV) · 종소리를 막기 위해 감아둔 푸른 원정대 망토와 청동 사슬",
+        "story": "완벽한 4꼭짓점 마름모 + 남쪽 석조 계단 진입로 & 북쪽 아치 천공 다리 · 4사분면 황금 공명판(I~IV) · 종을 막은 푸른 망토와 사슬",
         "gimmick_desc": "침묵의 조율(I→II→III→IV 공명판 순차 밟기) · [카운터] 사슬 폭주 · 40% 강제 타종 무력화",
         "center": (480, 306),
         "bosses_normal": [("s3_normal", 480, 302, False)],
@@ -177,18 +177,18 @@ ALL_MAPS = [
         "title": "버려진 오페라 극장",
         "en": "Abandoned Opera Theater",
         "boss_title": "기억의 인형사 마리오네트 → 각성 4손 대역인형",
-        "raw_src": BRAIN_DIR / "stage4_a_stained_glass_1797906039560.jpg",
+        "raw_src": BRAIN_DIR / "04_stage4_v2_diamond_paths_1797910840965.jpg",
         "fit_mode": "crop",
-        "story": "12인 원정대 몰살 비극을 재현하는 고딕 극장 · 흑백 대리석 체크 주무대 · 북쪽 보조 인형극 무대 & 검붉은 커튼 · 천장 황금 실 · 어둠 속 마네킹 관객석",
+        "story": "완벽한 4꼭짓점 체크 대리석 마름모 + 남쪽 레드카펫 진입 계단 & 북쪽 인형극 무대 연결 계단 · 천장 황금 실 · 마네킹 관객석",
         "gimmick_desc": "배역 지정(등 뒤 황금 실 파괴 구출) · 추적 조명 산개 · 30% 과거 인형극 무력화 & 관리자 방화벽",
-        "center": (480, 332),
-        "bosses_normal": [("s4_normal", 480, 322, False)],
-        "bosses_hard": [("s4_hard", 480, 326, False)],
+        "center": (480, 344),
+        "bosses_normal": [("s4_normal", 480, 334, False)],
+        "bosses_hard": [("s4_hard", 480, 338, False)],
         "heroes": [
-            ("guardian", 402, 356, False),
-            ("lance", 558, 358, True),
-            ("chrono", 372, 396, False),
-            ("nebula", 584, 396, True),
+            ("guardian", 412, 366, False),
+            ("lance", 548, 366, True),
+            ("chrono", 388, 398, False),
+            ("nebula", 572, 398, True),
         ],
     },
     {
@@ -199,18 +199,18 @@ ALL_MAPS = [
         "title": "성채 재판소",
         "en": "Citadel Courthouse",
         "boss_title": "죄업의 천칭 유스티티아 → 대성당 아치날개 군주",
-        "raw_src": BRAIN_DIR / "stage5_a_stained_glass_1797905986242.jpg",
+        "raw_src": BRAIN_DIR / "05_stage5_v4_convex_diamond_1797911083687.jpg",
         "fit_mode": "crop",
-        "story": "등가교환의 법전이 놓인 성채 재판소 · 중앙 X=0 경계선과 대칭 좌/우 황금 천칭 구역 · 북쪽 공중 대천칭 & 판사석 · 좌우 6인의 눈 가린 석상 배심원 · 남쪽 법전",
+        "story": "완벽한 4꼭짓점 볼록 마름모 + 남쪽 진입 계단(등가교환 법전) & 북쪽 판사석 연결 계단 · 중앙 X=0 경계선 & 좌/우 천칭 · 6인 석상 배심원",
         "gimmick_desc": "수평 심판(좌/우 천칭 질량 합계 일치 · 중앙 띠 금지) · [카운터] 집행 돌진 · 35% 판결문 무력화",
-        "center": (480, 316),
-        "bosses_normal": [("s5_normal", 480, 294, False)],
-        "bosses_hard": [("s5_hard", 480, 298, False)],
+        "center": (480, 348),
+        "bosses_normal": [("s5_normal", 480, 322, False)],
+        "bosses_hard": [("s5_hard", 480, 326, False)],
         "heroes": [
-            ("guardian", 342, 330, False),
-            ("chrono", 386, 368, False),
-            ("lance", 614, 330, True),
-            ("nebula", 570, 368, True),
+            ("guardian", 374, 354, False),
+            ("chrono", 414, 386, False),
+            ("lance", 586, 354, True),
+            ("nebula", 546, 386, True),
         ],
     },
     {
@@ -221,24 +221,24 @@ ALL_MAPS = [
         "title": "시계탑 정문",
         "en": "Clocktower Main Gate",
         "boss_title": "쌍둥이 문지기 야누스 알파 & 오메가 (공유 HP)",
-        "raw_src": BRAIN_DIR / "stage6_a_stained_glass_1797906024471.jpg",
+        "raw_src": BRAIN_DIR / "06_stage6_v2_diamond_paths_1797910840633.jpg",
         "fit_mode": "crop",
-        "story": "선발대가 무기를 녹여 안쪽에서 용접·봉인한 격리벽 정문 · 3줄의 붉은 봉인 사슬 · 사슬을 풀기 위한 4개의 쇠말뚝(윈치) · 거대 정지 태엽과 남쪽 진입교",
+        "story": "천구 아밀러리 대시계 성채(측면 육교 제거) + 남쪽 진입교 & 북쪽 정문 통로 · 무기 용접 격리문 & 3줄 붉은 봉인 사슬 · 4개 쇠말뚝 · 침잠 태엽",
         "gimmick_desc": "60% 네 말뚝 4인 동시 당기기(2초 겹침) · 쌍둥이 푸른 더블 카운터(서로 다른 2인 정면 차단)",
-        "center": (480, 332),
+        "center": (480, 396),
         "bosses_normal": [
-            ("s6_alpha_normal", 412, 316, False),
-            ("s6_omega_normal", 548, 316, True),
+            ("s6_alpha_normal", 410, 380, False),
+            ("s6_omega_normal", 550, 380, True),
         ],
         "bosses_hard": [
-            ("s6_alpha_hard", 408, 322, False),
-            ("s6_omega_hard", 552, 322, True),
+            ("s6_alpha_hard", 406, 386, False),
+            ("s6_omega_hard", 554, 386, True),
         ],
         "heroes": [
-            ("guardian", 362, 362, False),
-            ("lance", 596, 362, True),
-            ("chrono", 436, 404, False),
-            ("nebula", 528, 404, True),
+            ("guardian", 356, 424, False),
+            ("lance", 604, 424, True),
+            ("chrono", 434, 464, False),
+            ("nebula", 526, 464, True),
         ],
     },
 ]
@@ -808,20 +808,20 @@ function drawTelegraphs(ctx, m) {{
     ctx.beginPath(); ctx.moveTo(cx - 94, cy - 142); ctx.lineTo(cx + 94, cy - 142); ctx.stroke();
   }} else if (m.key === 'stage5') {{
     // Left vs Right scale zones + Center deadzone warning + 35% purple verdict ring
-    drawIsoEllipse(ctx, cx - 142, cy + 6, 86, 43, 'rgba(103,216,255,0.18)', 'rgba(130,225,255,0.92)', 2.5);
-    drawIsoEllipse(ctx, cx + 142, cy + 6, 86, 43, 'rgba(244,202,96,0.18)', 'rgba(255,218,112,0.92)', 2.5);
+    drawIsoEllipse(ctx, cx - 102, cy + 4, 64, 32, 'rgba(103,216,255,0.18)', 'rgba(130,225,255,0.92)', 2.5);
+    drawIsoEllipse(ctx, cx + 102, cy + 4, 64, 32, 'rgba(244,202,96,0.18)', 'rgba(255,218,112,0.92)', 2.5);
     ctx.fillStyle = 'rgba(235,52,68,0.26)';
-    ctx.fillRect(cx - 8, cy - 108, 16, 250);
-    drawIsoEllipse(ctx, cx, cy - 16, 62, 31, 'rgba(176,104,255,0.22)', 'rgba(210,152,255,0.92)', 2);
+    ctx.fillRect(cx - 7, cy - 118, 14, 240);
+    drawIsoEllipse(ctx, cx, cy - 22, 54, 27, 'rgba(176,104,255,0.22)', 'rgba(210,152,255,0.92)', 2);
   }} else if (m.key === 'stage6') {{
     // 4 Winch Stake rings + Twin Blue Counter indicators in front of Alpha & Omega
-    const stakes = [[258, 376], [378, 444], [582, 444], [702, 376]];
+    const stakes = [[218, 424], [374, 496], [586, 496], [742, 424]];
     for (const [sx, sy] of stakes) {{
-      drawIsoEllipse(ctx, sx, sy, 32, 16, 'rgba(255,112,126,0.24)', 'rgba(255,148,156,0.95)', 2);
+      drawIsoEllipse(ctx, sx, sy, 30, 15, 'rgba(255,112,126,0.24)', 'rgba(255,148,156,0.95)', 2);
     }}
     // Twin Blue Double Counter rings (Janus unique blue counter!)
-    drawIsoEllipse(ctx, 412, 356, 36, 18, 'rgba(72,185,255,0.28)', 'rgba(128,225,255,0.98)', 2.5);
-    drawIsoEllipse(ctx, 548, 356, 36, 18, 'rgba(72,185,255,0.28)', 'rgba(128,225,255,0.98)', 2.5);
+    drawIsoEllipse(ctx, 410, 418, 36, 18, 'rgba(72,185,255,0.28)', 'rgba(128,225,255,0.98)', 2.5);
+    drawIsoEllipse(ctx, 550, 418, 36, 18, 'rgba(72,185,255,0.28)', 'rgba(128,225,255,0.98)', 2.5);
   }}
   ctx.restore();
 }}
@@ -1035,6 +1035,15 @@ def main() -> None:
             raise FileNotFoundError(f"Missing raw map image: {src}")
         raw_dst = RAW_DIR / f"{m['id']}.jpg"
         shutil.copy2(src, raw_dst)
+
+        # Clean horizontal mirror polish on Stage 6 upper-left stained-glass lancets (mirrors clean right geometric glass)
+        if m["id"] == "06_stage6_clocktower_gate":
+            s6_im = Image.open(raw_dst).convert("RGB")
+            w6, _ = s6_im.size
+            # Mirror clean upper-right geometric lancet region (x=910..1015, y=0..165) onto upper-left twin (x=329..434)
+            right_patch = s6_im.crop((w6 - 434, 0, w6 - 329, 165)).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            s6_im.paste(right_patch, (329, 0))
+            s6_im.save(raw_dst, format="JPEG", quality=96)
 
         nat_dst = NAT_DIR / f"{m['id']}.png"
         im = convert_to_native_pixel_map(raw_dst, nat_dst, fit_mode=m["fit_mode"], max_colors=96)
