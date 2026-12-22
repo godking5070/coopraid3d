@@ -1,0 +1,138 @@
+{
+  "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
+  "projection": "3/4 Top-Down Straight Axis-Aligned Rectangle (Intact 4 Corners) + Large Monumental Tiles",
+  "lobbyFile": "iso_lobby.png (preserved Sanctuary of Dawn diamond)",
+  "sizePx": [
+    960,
+    600
+  ],
+  "ppu": 16,
+  "stages": [
+    {
+      "id": "rect_stage1_village_square",
+      "exportFile": "rect_stage1.png",
+      "stageTag": "Stage 1 · 8×4 대형 타일",
+      "titleKo": "마을 광장",
+      "titleEn": "Village Square",
+      "tileGrid": "8×4 대형 석재 슬래브",
+      "playableRectPx": [
+        162,
+        184,
+        798,
+        464
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형 · 8×4 대형 슬레이트 석재 바닥 · 황금 봉인 균열 성벽 · 4모서리 오벨리스크 · 북쪽 성문 & 남쪽 진입로",
+      "gimmick": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽 균열 파쇄"
+    },
+    {
+      "id": "rect_stage2_glasshouse",
+      "exportFile": "rect_stage2.png",
+      "stageTag": "Stage 2 · 8×4 대형 유리",
+      "titleKo": "기억의 유리 온실",
+      "titleEn": "Glasshouse of Memory",
+      "tileGrid": "8×4 대형 스모크 유리 패널",
+      "playableRectPx": [
+        208,
+        186,
+        752,
+        416
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형 · 8×4 대형 유리 바닥 아래 발광 푸른 뿌리 & 중앙 황동 나침반 · 외곽 푸른 헌화 · 우상단 이리스 발코니",
+      "gimmick": "시곗바늘 반면 가위질 · 기생 태엽 덩굴(12m 절단) · 50% 이리스 씨앗 투척 청록 안전지대 2곳"
+    },
+    {
+      "id": "rect_stage3_bell_tower",
+      "exportFile": "rect_stage3.png",
+      "stageTag": "Stage 3 · 8×5 대형 석재",
+      "titleKo": "침묵의 종루",
+      "titleEn": "Bell Tower of Silence",
+      "tileGrid": "8×5 대형 고딕 석재 슬래브",
+      "playableRectPx": [
+        174,
+        160,
+        786,
+        476
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형 · 8×5 대형 슬레이트 바닥 · 4사분면 황금 공명판(I~IV) · 푸른 원정대 망토 & 청동 사슬 · 남쪽 계단 & 북쪽 천공교",
+      "gimmick": "침묵의 조율(I→II→III→IV 공명판 순차 밟기) · [카운터] 사슬 폭주 · 40% 강제 타종 무력화"
+    },
+    {
+      "id": "rect_stage4_opera_theater",
+      "exportFile": "rect_stage4.png",
+      "stageTag": "Stage 4 · 8×4 대형 대리석",
+      "titleKo": "버려진 오페라 극장",
+      "titleEn": "Abandoned Opera Theater",
+      "tileGrid": "8×4 대형 체크 대리석 슬래브",
+      "playableRectPx": [
+        212,
+        184,
+        748,
+        418
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형 · 8×4 대형 저대비 체크 대리석 무대 · 북쪽 인형극 무대 & 검붉은 커튼 · 남쪽 레드카펫 계단 · 마네킹 관객석",
+      "gimmick": "배역 지정(등 뒤 황금 실 파괴 구출) · 추적 조명 산개 · 30% 과거 인형극 무력화 & 관리자 방화벽"
+    },
+    {
+      "id": "rect_stage5_courthouse",
+      "exportFile": "rect_stage5.png",
+      "stageTag": "Stage 5 · 8×5 대형 대리석",
+      "titleKo": "성채 재판소",
+      "titleEn": "Citadel Courthouse",
+      "tileGrid": "8×5 대형 대리석 + 좌/우 천칭 분할",
+      "playableRectPx": [
+        178,
+        250,
+        782,
+        476
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형 · 8×5 대형 석재 바닥 · 수직 중앙 경계선(X=0) & 좌/우 대칭 천칭 · 북쪽 판사석 & 6인 배심원 · 남쪽 법전",
+      "gimmick": "수평 심판(좌/우 천칭 질량 합계 일치 · 중앙 띠 금지) · [카운터] 집행 돌진 · 35% 판결문 무력화"
+    },
+    {
+      "id": "rect_stage6_clocktower_gate",
+      "exportFile": "rect_stage6.png",
+      "stageTag": "Stage 6 · 8×4 대형 석재",
+      "titleKo": "시계탑 정문",
+      "titleEn": "Clocktower Main Gate",
+      "tileGrid": "8×4 대형 천문 석재 슬래브",
+      "playableRectPx": [
+        176,
+        304,
+        784,
+        476
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "4개 모서리 온전 보존 직사각형(상단 M자 절단 완전 제거) · 천구 아밀러리 대시계 성채(측면 육교 없음) · 3줄 붉은 봉인 사슬 · 4말뚝 · 남쪽 계단",
+      "gimmick": "60% 네 말뚝 4인 동시 당기기(2초 겹침) · 쌍둥이 푸른 더블 카운터(서로 다른 2인 정면 차단)"
+    }
+  ]
+}
