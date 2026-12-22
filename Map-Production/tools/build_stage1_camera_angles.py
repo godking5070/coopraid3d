@@ -94,10 +94,23 @@ ANGLES = [
         "pros": "FF14·로아 레이드 기믹(십자·도넛·좌우 천칭) 거리 판독이 매우 직관적",
     },
     {
-        "id": "s1_cam_77deg",
+        "id": "s1_cam_75deg",
         "code": "4",
+        "deg": 75,
+        "tag": "시안 4 · 75° (신규)",
+        "name": "75° 스탠다드 하이 레이드 탑다운",
+        "accent": "#52e6ff",
+        "raw": BRAIN_DIR / "s1_cam_75deg_1797926263981.jpg",
+        "native": NAT_DIR / "s1_cam_75deg.png",
+        "rect_box": [152, 160, 808, 486],
+        "note": "72°와 77° 사이 정밀 각도 · 쌍탑 성문 아치·지붕 입체감과 96.6% 정사각 바닥 시야를 완벽 절충",
+        "pros": "건축 존재감·성벽 균열·레이드 장판 거리감 3박자가 가장 정밀하게 맞물리는 각도",
+    },
+    {
+        "id": "s1_cam_77deg",
+        "code": "5",
         "deg": 77,
-        "tag": "시안 4 · 77° (신규)",
+        "tag": "시안 5 · 77°",
         "name": "77° 미드-하이 버드아이 탑다운",
         "accent": "#4bf0e0",
         "raw": BRAIN_DIR / "s1_cam_77deg_1797925907616.jpg",
@@ -108,9 +121,9 @@ ANGLES = [
     },
     {
         "id": "s1_cam_82deg",
-        "code": "5",
+        "code": "6",
         "deg": 82,
-        "tag": "시안 5 · 82°",
+        "tag": "시안 6 · 82°",
         "name": "82° 초고각 버드아이 탑다운",
         "accent": "#f4ca60",
         "raw": BRAIN_DIR / "s1_cam_82deg_1797925429378.jpg",
@@ -121,9 +134,9 @@ ANGLES = [
     },
     {
         "id": "s1_cam_90deg",
-        "code": "6",
+        "code": "7",
         "deg": 90,
-        "tag": "시안 6 · 90°",
+        "tag": "시안 7 · 90°",
         "name": "90° 완전 수직 오버헤드 탑다운",
         "accent": "#ff7c94",
         "raw": BRAIN_DIR / "s1_cam_90deg_v2_1797925455234.jpg",
@@ -172,7 +185,7 @@ def build_sheet(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict)
     sheet = Image.new("RGBA", (W, H), (14, 13, 23, 255))
     d = ImageDraw.Draw(sheet)
 
-    d.text((pad, 16), "ASTELLA STAGE 1 · 카메라 내려다보는 각도 6시안 비교표 (기준 42° → 52° → 62° → 72° → 77° → 82° → 90°)", fill=(246, 214, 124, 255), font=f_title)
+    d.text((pad, 16), "ASTELLA STAGE 1 · 카메라 내려다보는 각도 7시안 비교표 (기준 42° → 52° · 62° · 72° · 75° · 77° · 82° · 90°)", fill=(246, 214, 124, 255), font=f_title)
     d.text((pad, 52), "동일 Stage 1(마을 광장 · 8×4 대형 타일 · 4모서리 직사각형 · 시안 A) 기준 정사영 각도별 비교 · Party8 37px 신캐 & 수호 석상(96px) 1:1 실배치", fill=(182, 198, 232, 255), font=f_sub)
 
     for idx, a in enumerate(ANGLES):
@@ -290,7 +303,7 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
   <div class="wrap">
     <div class="hdr-top">
       <div>
-        <h1>ASTELLA STAGE 1 · 카메라 내려다보는 각도 6시안 비교 (42° 기준 → 52° · 62° · 72° · 77° · 82° · 90°)</h1>
+        <h1>ASTELLA STAGE 1 · 카메라 내려다보는 각도 7시안 비교 (42° 기준 → 52° · 62° · 72° · 75° · 77° · 82° · 90°)</h1>
         <div class="sub">동일 8×4 대형 타일 직사각형 · Party8 37px 신캐 & 수호 석상 1:1 실배치 · 카메라 각도에 맞춘 장판 비율 자동 연동</div>
       </div>
     </div>
@@ -314,7 +327,7 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
       <div class="angle-pills" id="anglePills"></div>
     </div>
     <div class="slider-stage">
-      <input type="range" id="pitchRange" min="0" max="6" step="1" value="4" oninput="setSliderIdx(Number(this.value))" />
+      <input type="range" id="pitchRange" min="0" max="7" step="1" value="4" oninput="setSliderIdx(Number(this.value))" />
       <canvas id="heroCanvas" width="960" height="600" onclick="openModal(state.sliderIdx)"></canvas>
     </div>
   </section>
@@ -330,9 +343,10 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
       <button class="btn" onclick="openModal(1)">52° <span class="kbd">1</span></button>
       <button class="btn" onclick="openModal(2)">62° <span class="kbd">2</span></button>
       <button class="btn" onclick="openModal(3)">72° <span class="kbd">3</span></button>
-      <button class="btn" onclick="openModal(4)">77° <span class="kbd">4</span></button>
-      <button class="btn" onclick="openModal(5)">82° <span class="kbd">5</span></button>
-      <button class="btn" onclick="openModal(6)">90° <span class="kbd">6</span></button>
+      <button class="btn" onclick="openModal(4)">75° <span class="kbd">4</span></button>
+      <button class="btn" onclick="openModal(5)">77° <span class="kbd">5</span></button>
+      <button class="btn" onclick="openModal(6)">82° <span class="kbd">6</span></button>
+      <button class="btn" onclick="openModal(7)">90° <span class="kbd">7</span></button>
       <button class="btn" onclick="toggleOpt('hard')">노멀↔하드 <span class="kbd">H</span></button>
       <button class="btn" onclick="setScale(1)">1×</button>
       <button class="btn" onclick="setScale(1.25)">1.25×</button>
@@ -472,9 +486,9 @@ function drawModal() {{
 window.addEventListener('keydown', e => {{
   if (state.modalIdx >= 0) {{
     if (e.key==='Escape') closeModal();
-    else if ('0123456'.includes(e.key)) openModal(Number(e.key));
+    else if ('01234567'.includes(e.key)) openModal(Number(e.key));
     else if (e.key.toLowerCase()==='h') toggleOpt('hard');
-  }} else if ('0123456'.includes(e.key)) {{
+  }} else if ('01234567'.includes(e.key)) {{
     setSliderIdx(Number(e.key));
   }}
 }});
