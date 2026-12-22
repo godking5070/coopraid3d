@@ -278,6 +278,13 @@ def build_showcase_sheet(native_maps: dict[str, Image.Image], heroes: dict, boss
     print(f"Saved Square-75 Showcase Sheet: {SHEET_PATH} ({W}x{H})")
 
 
+def pil_to_webp_uri(im: Image.Image, quality: int = 92) -> str:
+    import base64, io
+    buf = io.BytesIO()
+    im.save(buf, format="WEBP", quality=quality, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def build_html_gallery(
     sq_maps: dict[str, Image.Image],
     rect_maps: dict[str, Image.Image],
@@ -287,9 +294,9 @@ def build_html_gallery(
 ) -> None:
     payload = {
         "stages": [{k: v for k, v in m.items() if k != "raw_src"} for m in SQUARE_STAGES],
-        "sqUris": {k: m7.pil_to_data_uri(im) for k, im in sq_maps.items()},
-        "rectUris": {k: m7.pil_to_data_uri(im) for k, im in rect_maps.items()},
-        "isoUris": {k: m7.pil_to_data_uri(im) for k, im in iso_maps.items()},
+        "sqUris": {k: pil_to_webp_uri(im, quality=92) for k, im in sq_maps.items()},
+        "rectUris": {k: pil_to_webp_uri(im, quality=88) for k, im in rect_maps.items()},
+        "isoUris": {k: pil_to_webp_uri(im, quality=88) for k, im in iso_maps.items()},
         "heroUris": {k: m7.pil_to_data_uri(im) for k, im in heroes.items()},
         "bossUris": {k: m7.pil_to_data_uri(im) for k, (im, _, _) in bosses.items()},
         "bossMeta": {k: {"fx": fx, "fy": fy} for k, (_, fx, fy) in bosses.items()},
