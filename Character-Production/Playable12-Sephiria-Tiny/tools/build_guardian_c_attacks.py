@@ -1351,6 +1351,52 @@ def fix_light_sword_single_side_arc(frames_body, is_back):
             put_px(f0, bx, by + 1, OUT)
 
     out[0] = f0
+
+    # FR F2 & F3: connect the raised vertical sword hand solidly down through a crisp armored
+    # gauntlet + royal-navy sleeve + ivory/gold shoulder pauldron into the torso (matching BR F2/F3),
+    # eliminating the broken black gap where the ponytail peeked through under the floating hilt!
+    IVR_LT = np.array([250, 246, 236, 255], dtype=np.uint8)
+    IVR    = np.array([232, 224, 208, 255], dtype=np.uint8)
+    ARM_MD = np.array([198, 190, 180, 255], dtype=np.uint8)
+    ARM_SH = np.array([152, 144, 152, 255], dtype=np.uint8)
+    NVY_D  = np.array([28, 42, 78, 255], dtype=np.uint8)
+    NVY_M  = np.array([44, 64, 110, 255], dtype=np.uint8)
+    NVY_H  = np.array([72, 96, 148, 255], dtype=np.uint8)
+
+    raised_arm_px = [
+        # Sword grip & white gauntlet hand right below golden crossguard (y=42)
+        (40, 43, OUT), (41, 43, BRZ),    (42, 43, GOLD),   (43, 43, OUT),
+        (40, 44, OUT), (41, 44, IVR_LT), (42, 44, IVR),    (43, 44, OUT),
+        (40, 45, OUT), (41, 45, IVR),    (42, 45, ARM_MD), (43, 45, OUT),
+        (40, 46, OUT), (41, 46, GLD2),   (42, 46, GOLD),   (43, 46, OUT),
+        # Armored vambrace cuff + royal-navy raised forearm sleeve
+        (40, 47, OUT), (41, 47, IVR),    (42, 47, ARM_MD), (43, 47, OUT),
+        (40, 48, OUT), (41, 48, GOLD),   (42, 48, BRZ),    (43, 48, OUT),
+        (40, 49, OUT), (41, 49, NVY_H),  (42, 49, NVY_M),  (43, 49, OUT),
+        (40, 50, OUT), (41, 50, NVY_M),  (42, 50, NVY_D),  (43, 50, OUT),
+        (40, 51, OUT), (41, 51, NVY_M),  (42, 51, NVY_D),  (43, 51, OUT),
+        # Raised ivory-and-gold shoulder pauldron joining cleanly into torso shoulder
+        (39, 52, OUT), (40, 52, GOLD),   (41, 52, GLD2),   (42, 52, GOLD),   (43, 52, OUT),
+        (39, 53, OUT), (40, 53, IVR_LT), (41, 53, IVR),    (42, 53, ARM_MD), (43, 53, OUT),
+        (39, 54, OUT), (40, 54, IVR),    (41, 54, ARM_MD), (42, 54, ARM_SH), (43, 54, OUT),
+        (39, 55, OUT), (40, 55, GOLD),   (41, 55, GLD2),   (42, 55, GOLD),   (43, 55, BRZ),    (44, 55, IVR),
+        (40, 56, OUT), (41, 56, NVY_M),  (42, 56, IVR),    (43, 56, ARM_MD), (44, 56, IVR),
+        (40, 57, OUT), (41, 57, ARM_SH), (42, 57, IVR),    (43, 57, ARM_MD), (44, 57, OUT),
+        (41, 58, OUT), (42, 58, ARM_MD), (43, 58, ARM_SH),
+        # Clean stray skin-colored dots inside the ponytail behind the raised arm
+        (38, 52, IVR), (39, 51, OUT),
+    ]
+    for fi in (2, 3):
+        f = out[fi]
+        for px, py, c in raised_arm_px:
+            put_px(f, px, py, c)
+        # Ensure ponytail behind x=38 at y=52..53 stays clean ivory hair (no stray peach skin dot)
+        if tuple(f[52, 38, :3].tolist()) in ((248, 222, 198), (224, 184, 158)):
+            f[52, 38] = IVR
+        if tuple(f[52, 39, :3].tolist()) in ((248, 222, 198), (224, 184, 158)):
+            f[52, 39] = OUT
+        out[fi] = f
+
     return out
 
 
