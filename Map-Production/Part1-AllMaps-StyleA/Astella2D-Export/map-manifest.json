@@ -1,0 +1,165 @@
+{
+  "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
+  "projection": "2:1 Isometric Diamond",
+  "sizePx": [
+    960,
+    600
+  ],
+  "ppu": 16,
+  "maps": [
+    {
+      "id": "00_lobby_sanctuary",
+      "exportFile": "iso_lobby.png",
+      "stageTag": "대기실 · HUB",
+      "titleKo": "여명의 성소",
+      "titleEn": "Sanctuary of Dawn",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        316
+      ],
+      "story": "12시 원형 시계판 바닥 · I~IV시 선발대 추모 푸른 꽃(Stage 2 후 검은 재) · IX~XII시 잠든 4개의 수정관 · 북쪽 출발 아치문 · 별자리 조율대 · 동쪽 훈련 허수아비",
+      "gimmick": "북쪽 출발문 상호작용 · 북서쪽 별자리 조율대(루트/특성) · 동쪽 허수아비 전투 연습"
+    },
+    {
+      "id": "01_stage1_village_square",
+      "exportFile": "iso_stage1.png",
+      "stageTag": "Stage 1",
+      "titleKo": "마을 광장",
+      "titleEn": "Village Square",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        304
+      ],
+      "story": "침입자를 막던 고대 마을 성곽 광장 · 중앙 황금 수호 문양 · 70%/25% 봉쇄 석벽을 암시하는 황금 균열 룬 성벽 · 북쪽 성문 · 4모서리 오벨리스크",
+      "gimmick": "방패 충격파 십자 · 중심→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽 균열 파쇄"
+    },
+    {
+      "id": "02_stage2_glasshouse",
+      "exportFile": "iso_stage2.png",
+      "stageTag": "Stage 2",
+      "titleKo": "기억의 유리 온실",
+      "titleEn": "Glasshouse of Memory",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        314
+      ],
+      "story": "먼저 잠든 선발대 4명을 추모하는 태엽 온실 · 4분할 유리 바닥 아래 발광 푸른 뿌리 & 황동 시계나침반 · 외곽 푸른 헌화 · 우상단 빈 이리스 발코니",
+      "gimmick": "시곗바늘 반면 가위질 · 기생 태엽 덩굴(12m 절단) · 50% 이리스 씨앗 투척 청록 안전지대 2곳"
+    },
+    {
+      "id": "03_stage3_bell_tower",
+      "exportFile": "iso_stage3.png",
+      "stageTag": "Stage 3",
+      "titleKo": "침묵의 종루",
+      "titleEn": "Bell Tower of Silence",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        306
+      ],
+      "story": "하늘이 열린 고딕 석조 종루 꼭대기 · 중앙 억눌린 음파 황금 고리 · 4사분면 황금 공명판(I~IV) · 종소리를 막기 위해 감아둔 푸른 원정대 망토와 청동 사슬",
+      "gimmick": "침묵의 조율(I→II→III→IV 공명판 순차 밟기) · [카운터] 사슬 폭주 · 40% 강제 타종 무력화"
+    },
+    {
+      "id": "04_stage4_opera_theater",
+      "exportFile": "iso_stage4.png",
+      "stageTag": "Stage 4",
+      "titleKo": "버려진 오페라 극장",
+      "titleEn": "Abandoned Opera Theater",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        332
+      ],
+      "story": "12인 원정대 몰살 비극을 재현하는 고딕 극장 · 흑백 대리석 체크 주무대 · 북쪽 보조 인형극 무대 & 검붉은 커튼 · 천장 황금 실 · 어둠 속 마네킹 관객석",
+      "gimmick": "배역 지정(등 뒤 황금 실 파괴 구출) · 추적 조명 산개 · 30% 과거 인형극 무력화 & 관리자 방화벽"
+    },
+    {
+      "id": "05_stage5_courthouse",
+      "exportFile": "iso_stage5.png",
+      "stageTag": "Stage 5",
+      "titleKo": "성채 재판소",
+      "titleEn": "Citadel Courthouse",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        316
+      ],
+      "story": "등가교환의 법전이 놓인 성채 재판소 · 중앙 X=0 경계선과 대칭 좌/우 황금 천칭 구역 · 북쪽 공중 대천칭 & 판사석 · 좌우 6인의 눈 가린 석상 배심원 · 남쪽 법전",
+      "gimmick": "수평 심판(좌/우 천칭 질량 합계 일치 · 중앙 띠 금지) · [카운터] 집행 돌진 · 35% 판결문 무력화"
+    },
+    {
+      "id": "06_stage6_clocktower_gate",
+      "exportFile": "iso_stage6.png",
+      "stageTag": "Stage 6 · FINALE",
+      "titleKo": "시계탑 정문",
+      "titleEn": "Clocktower Main Gate",
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "pivotNormalized": [
+        0.5,
+        0.5233333333333333
+      ],
+      "centerPx": [
+        480,
+        332
+      ],
+      "story": "선발대가 무기를 녹여 안쪽에서 용접·봉인한 격리벽 정문 · 3줄의 붉은 봉인 사슬 · 사슬을 풀기 위한 4개의 쇠말뚝(윈치) · 거대 정지 태엽과 남쪽 진입교",
+      "gimmick": "60% 네 말뚝 4인 동시 당기기(2초 겹침) · 쌍둥이 푸른 더블 카운터(서로 다른 2인 정면 차단)"
+    }
+  ]
+}
