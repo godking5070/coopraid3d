@@ -551,6 +551,19 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         if chin_light < 3:
             ey = fy1 - 3
 
+    # Guard against 1px-too-left eye placement when right iris quantized to deep navy [28,42,78]
+    # (e.g. 07_judgment_combo F4): if chin SKIN_LIGHT is centered >= 1px right of eyes AND a deep-navy
+    # eye residual sits immediately right of rx+1 at (ey, rx+2), snap lx/rx +1px right onto true face center!
+    chin_row_check = ey + 3
+    if chin_row_check < CANVAS and rx + 2 < CANVAS:
+        cxs_chk = [x for x in range(max(0, lx - 1), min(CANVAS, rx + 4)) if is_skin_light[chin_row_check, x]]
+        if len(cxs_chk) >= 3:
+            chin_cx = 0.5 * (min(cxs_chk) + max(cxs_chk))
+            pr2, pg2, pb2 = int(out[ey, rx + 2, 0]), int(out[ey, rx + 2, 1]), int(out[ey, rx + 2, 2])
+            if (chin_cx - (lx + 2.5)) >= 1.0 and out[ey, rx + 2, 3] >= 128 and pb2 >= 72 and (pb2 - pr2) >= 35:
+                lx += 1
+                rx += 1
+
     # Clean ANY old eye/lash/eyebrow/unibrow/steel/stray-blush residual inside the face band [ey-3 .. ey+2]
     for y in range(max(0, ey - 3), min(CANVAS, ey + 3)):
         for x in range(max(0, lx - 1), min(CANVAS, rx + 3)):
@@ -559,6 +572,7 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
             pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
             is_dark_lash = (pr <= 65 and pg <= 55 and pb <= 80)
             is_blue_res = (pb >= 95 and (pb - pr) >= 20)
+            is_navy_eye_res = (pb >= 72 and (pb - pr) >= 35)
             if y < ey - 1:
                 if is_blue_res or (is_dark_lash and lx <= x <= rx + 1):
                     out[y, x] = HAIR_BANG
@@ -572,6 +586,8 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
             elif y in (ey, ey + 1):
                 if lx <= x <= rx + 1:
                     out[y, x] = SKIN_LIGHT
+                elif x == rx + 2 and is_navy_eye_res:
+                    out[y, x] = HAIR_BANG
                 elif is_blue_res or np.array_equal(out[y, x], BLUSH):
                     out[y, x] = SKIN_LIGHT
             elif y == ey + 2:
