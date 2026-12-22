@@ -94,10 +94,23 @@ ANGLES = [
         "pros": "FF14·로아 레이드 기믹(십자·도넛·좌우 천칭) 거리 판독이 매우 직관적",
     },
     {
-        "id": "s1_cam_82deg",
+        "id": "s1_cam_77deg",
         "code": "4",
+        "deg": 77,
+        "tag": "시안 4 · 77° (신규)",
+        "name": "77° 미드-하이 버드아이 탑다운",
+        "accent": "#4bf0e0",
+        "raw": BRAIN_DIR / "s1_cam_77deg_1797925907616.jpg",
+        "native": NAT_DIR / "s1_cam_77deg.png",
+        "rect_box": [152, 159, 808, 487],
+        "note": "72°와 82°의 정확한 중간 정사영 각도 · 성문 아치와 성벽 균열 정면을 살리면서 바닥 비율 97.4% 확보",
+        "pros": "건축 입체감 잔존 + 사실상 정사각에 가까운 8×4 타일 거리감의 최상위 스위트스폿",
+    },
+    {
+        "id": "s1_cam_82deg",
+        "code": "5",
         "deg": 82,
-        "tag": "시안 4 · 82°",
+        "tag": "시안 5 · 82°",
         "name": "82° 초고각 버드아이 탑다운",
         "accent": "#f4ca60",
         "raw": BRAIN_DIR / "s1_cam_82deg_1797925429378.jpg",
@@ -108,9 +121,9 @@ ANGLES = [
     },
     {
         "id": "s1_cam_90deg",
-        "code": "5",
+        "code": "6",
         "deg": 90,
-        "tag": "시안 5 · 90°",
+        "tag": "시안 6 · 90°",
         "name": "90° 완전 수직 오버헤드 탑다운",
         "accent": "#ff7c94",
         "raw": BRAIN_DIR / "s1_cam_90deg_v2_1797925455234.jpg",
@@ -146,23 +159,28 @@ def build_sheet(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict)
 
     pad = 24
     gap = 18
-    cw, ch = 560, 350  # 3 columns x 2 rows = 6 cards!
+    cw, ch = 560, 350  # 3 columns x 3 rows (top 3: 42/52/62, middle 3: 72/77/82, bottom centered: 90!)
     foot_h = 60
     card_h = ch + foot_h + 38
 
-    W = pad * 2 + cw * 3 + gap * 2
+    cols = 3
+    rows = (len(ANGLES) + cols - 1) // cols
+    W = pad * 2 + cw * cols + gap * (cols - 1)
     top_h = 92
-    H = top_h + 2 * (card_h + gap) + 12
+    H = top_h + rows * (card_h + gap) + 12
 
     sheet = Image.new("RGBA", (W, H), (14, 13, 23, 255))
     d = ImageDraw.Draw(sheet)
 
-    d.text((pad, 16), "ASTELLA STAGE 1 · 카메라 내려다보는 각도 5시안 비교표 (기준 42° → 52° → 62° → 72° → 82° → 90°)", fill=(246, 214, 124, 255), font=f_title)
+    d.text((pad, 16), "ASTELLA STAGE 1 · 카메라 내려다보는 각도 6시안 비교표 (기준 42° → 52° → 62° → 72° → 77° → 82° → 90°)", fill=(246, 214, 124, 255), font=f_title)
     d.text((pad, 52), "동일 Stage 1(마을 광장 · 8×4 대형 타일 · 4모서리 직사각형 · 시안 A) 기준 정사영 각도별 비교 · Party8 37px 신캐 & 수호 석상(96px) 1:1 실배치", fill=(182, 198, 232, 255), font=f_sub)
 
     for idx, a in enumerate(ANGLES):
-        r, c = divmod(idx, 3)
-        x0 = pad + c * (cw + gap)
+        r, c = divmod(idx, cols)
+        # Center the last row if it has fewer than 3 cards
+        row_items = min(cols, len(ANGLES) - r * cols)
+        row_offset_x = (cols - row_items) * (cw + gap) // 2
+        x0 = pad + row_offset_x + c * (cw + gap)
         y0 = top_h + r * (card_h + gap)
         col = tuple(int(a["accent"][i : i + 2], 16) for i in (1, 3, 5))
 
@@ -272,7 +290,7 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
   <div class="wrap">
     <div class="hdr-top">
       <div>
-        <h1>ASTELLA STAGE 1 · 카메라 내려다보는 각도 5시안 비교 (42° 기준 → 52° · 62° · 72° · 82° · 90°)</h1>
+        <h1>ASTELLA STAGE 1 · 카메라 내려다보는 각도 6시안 비교 (42° 기준 → 52° · 62° · 72° · 77° · 82° · 90°)</h1>
         <div class="sub">동일 8×4 대형 타일 직사각형 · Party8 37px 신캐 & 수호 석상 1:1 실배치 · 카메라 각도에 맞춘 장판 비율 자동 연동</div>
       </div>
     </div>
@@ -296,7 +314,7 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
       <div class="angle-pills" id="anglePills"></div>
     </div>
     <div class="slider-stage">
-      <input type="range" id="pitchRange" min="0" max="5" step="1" value="2" oninput="setSliderIdx(Number(this.value))" />
+      <input type="range" id="pitchRange" min="0" max="6" step="1" value="4" oninput="setSliderIdx(Number(this.value))" />
       <canvas id="heroCanvas" width="960" height="600" onclick="openModal(state.sliderIdx)"></canvas>
     </div>
   </section>
@@ -312,8 +330,9 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
       <button class="btn" onclick="openModal(1)">52° <span class="kbd">1</span></button>
       <button class="btn" onclick="openModal(2)">62° <span class="kbd">2</span></button>
       <button class="btn" onclick="openModal(3)">72° <span class="kbd">3</span></button>
-      <button class="btn" onclick="openModal(4)">82° <span class="kbd">4</span></button>
-      <button class="btn" onclick="openModal(5)">90° <span class="kbd">5</span></button>
+      <button class="btn" onclick="openModal(4)">77° <span class="kbd">4</span></button>
+      <button class="btn" onclick="openModal(5)">82° <span class="kbd">5</span></button>
+      <button class="btn" onclick="openModal(6)">90° <span class="kbd">6</span></button>
       <button class="btn" onclick="toggleOpt('hard')">노멀↔하드 <span class="kbd">H</span></button>
       <button class="btn" onclick="setScale(1)">1×</button>
       <button class="btn" onclick="setScale(1.25)">1.25×</button>
@@ -326,7 +345,7 @@ def build_html(native_maps: dict[str, Image.Image], heroes: dict, bosses: dict) 
 
 <script>
 const DATA = {data_json};
-const state = {{ sliderIdx: 2, heroes: true, boss: true, hard: false, telegraph: true, box: false, modalIdx: -1, scale: 1.25 }};
+const state = {{ sliderIdx: 4, heroes: true, boss: true, hard: false, telegraph: true, box: false, modalIdx: -1, scale: 1.25 }};
 const cache = {{ maps:{{}}, heroes:{{}}, bosses:{{}} }};
 const load = s => new Promise(r => {{ const i=new Image(); i.onload=()=>r(i); i.src=s; }});
 
@@ -356,7 +375,7 @@ async function init() {{
       </div>
     </article>`).join('');
 
-  setSliderIdx(2);
+  setSliderIdx(4);
 }}
 
 function ellipse(ctx,cx,cy,rx,ry,fill,stroke,lw=2) {{
@@ -453,9 +472,9 @@ function drawModal() {{
 window.addEventListener('keydown', e => {{
   if (state.modalIdx >= 0) {{
     if (e.key==='Escape') closeModal();
-    else if ('012345'.includes(e.key)) openModal(Number(e.key));
+    else if ('0123456'.includes(e.key)) openModal(Number(e.key));
     else if (e.key.toLowerCase()==='h') toggleOpt('hard');
-  }} else if ('012345'.includes(e.key)) {{
+  }} else if ('0123456'.includes(e.key)) {{
     setSliderIdx(Number(e.key));
   }}
 }});
