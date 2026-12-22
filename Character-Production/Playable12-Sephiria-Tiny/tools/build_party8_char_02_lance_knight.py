@@ -46,13 +46,14 @@ RAW = {
     "run_fr":  os.path.join(pe.BRAIN_DIR, "lance_knight_run_6f_sheet_1797541174853.jpg"),
     "run_br":  os.path.join(pe.BRAIN_DIR, "lance_knight_br_run_1x6_sheet_1797580242383.jpg"),
     "s1_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_dragonfang_thrust_6f_1797541222827.jpg"),
-    "s1_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragonfang_thrust_1x6_1797580238732.jpg"),
+    "s1_br":   os.path.join(pe.BRAIN_DIR, "br_dragonfang_thrust_1x6_v2_1797922899535.jpg"),
     "s2_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_scatter_blast_combo_sheet_v3_1797541327410.jpg"),
     "s2_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_scatter_blast_sheet_1797580306807.jpg"),
     "s3_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_wyrmstake_cannon_sheet_1797541381614.jpg"),
     "s3_br":   os.path.join(pe.BRAIN_DIR, "wyrmstake_cannon_sprite_sheet_1797580348398.jpg"),
     "s4_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_counter_guard_sheet_v3_1797541515483.jpg"),
-    "s4_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragon_reverse_scale_1x6_1797580378348.jpg"),
+    "s4_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_guard_counter_sheet_v2_1797922910926.jpg"),
+    "s4_br_uppercut": os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragon_reverse_scale_1x6_1797580378348.jpg"),
 }
 
 VFX_DIR = os.path.join(pe.LEGACY_ROOT, "02_lance_knight", "Skills", "VFX")
@@ -510,7 +511,10 @@ def main():
     run_fr = polish_02_run_fr_f1(run_fr)
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
-    skills_results = []
+    # Pre-extract raw FR & BR bodies for all 4 skills + uppercut BR pose so every BR frame
+    # matches its FR weapon angle & body stance 1:1 across all 26 frames!
+    raw_fr_by_slug = {}
+    raw_br_by_slug = {}
     for sk in SKILLS:
         fr_b = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
         br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
@@ -519,6 +523,23 @@ def main():
             br_b = [polish_02_s1_hair(a, fi, True) for fi, a in enumerate(br_b)]
         elif sk["slug"] == "02_scatter_blast":
             fr_b = [trim_short_bob_fr(a) if fi in (3, 4) else a for fi, a in enumerate(fr_b)]
+        raw_fr_by_slug[sk["slug"]] = fr_b
+        raw_br_by_slug[sk["slug"]] = br_b
+
+    s4_up_br = pe.extract_skill_strip(RAW["s4_br_uppercut"], 1, 6, 5, [0, 2, 2, 1, 0, 0], [0]*6, PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+
+    # Lock 100% FR-to-BR weapon-angle parity on S2 (F0 coil down-left, F1 45-deg uppercut up-right, F5 low down-right)
+    # and S3 (F0 braced horizontal-right across waist, F4 lowering down-right)!
+    raw_br_by_slug["02_scatter_blast"][0] = raw_br_by_slug["04_reverse_scale"][1].copy()
+    raw_br_by_slug["02_scatter_blast"][1] = s4_up_br[1].copy()
+    raw_br_by_slug["02_scatter_blast"][5] = raw_br_by_slug["01_dragonfang_thrust"][4].copy()
+    raw_br_by_slug["03_wyrmstake_cannon"][0] = raw_br_by_slug["01_dragonfang_thrust"][0].copy()
+    raw_br_by_slug["03_wyrmstake_cannon"][4] = raw_br_by_slug["01_dragonfang_thrust"][4].copy()
+
+    skills_results = []
+    for sk in SKILLS:
+        fr_b = raw_fr_by_slug[sk["slug"]]
+        br_b = raw_br_by_slug[sk["slug"]]
         fr_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_02(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
