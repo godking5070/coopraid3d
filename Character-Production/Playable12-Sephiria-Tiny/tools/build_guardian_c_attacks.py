@@ -1287,22 +1287,18 @@ def process_raw_strip(raw_path, rows, cols, recover_idx, lunge_x, jump_y, is_bac
 
 def fix_light_sword_single_side_arc(frames_body, is_back):
     """
-    Guarantee 08_light_sword follows ONE 100% continuous single-side sword arc (never flipping
-    front-to-back across the chest/shield!):
-      - FR (sword on left):  F0 (← horizontal-left) -> F1 (↖) -> F2 (↑) -> F3 (↑) -> F4 (↖) -> F5 (↙)
-      - BR (sword on right): F0 (↗ mid-right)       -> F1 (↑↗)-> F2 (↑) -> F3 (↑) -> F4 (↗) -> F5 (↘)
+    Guarantee 08_light_sword follows ONE 100% continuous, front/back-matched single-side sword arc:
+      - FR (sword on left):  F0 (↖ mid 45°) -> F1 (↑↖ high) -> F2 (↑) -> F3 (↑) -> F4 (↖ mid 45°) -> F5 (↙)
+      - BR (sword on right): F0 (↗ mid 45°) -> F1 (↑↗ high) -> F2 (↑) -> F3 (↑) -> F4 (↗ mid 45°) -> F5 (↘)
     """
     out = [f.copy() for f in frames_body]
     if is_back:
-        # BR F0 is already a crisp mid-right ↗; mirror it cleanly on F4 for a silky smooth lowering arc!
+        # BR F0 is already a crisp mid-right 45° ↗; mirror it cleanly on F4 so FR & BR F4 match 100%!
         out[4] = out[0].copy()
         return out
 
-    # FR F4 lowers smoothly back along the exact same left-side ↖ arc as F1!
-    out[4] = out[1].copy()
-
     # FR F0: start from F5's rock-solid grounded body, replace the down-left sword with a crisp
-    # horizontal-left (←) sword lifted smoothly halfway between F5 (↙) and F1 (↖)!
+    # 45° up-left mid-diagonal (↖) sword matching BR F0's exact angle, height, and blade width!
     f0 = out[5].copy()
     f1_ref = out[1]
     # Restore clean left lower-skirt/cape background from F1 where F5's downward-left sword was (x=28..40, y=62..72)
@@ -1317,44 +1313,6 @@ def fix_light_sword_single_side_arc(frames_body, is_back):
     WHT  = np.array([248, 250, 255, 255], dtype=np.uint8)
     STL  = np.array([204, 212, 226, 255], dtype=np.uint8)
     SHD  = np.array([138, 148, 168, 255], dtype=np.uint8)
-
-    # Crisp golden crossguard & grip anchored at left hand (x=37, y=60)
-    guard_px = [
-        (37, 57, OUT), (38, 57, OUT),
-        (36, 58, OUT), (37, 58, GLD2), (38, 58, GOLD), (39, 58, OUT),
-        (36, 59, OUT), (37, 59, GOLD), (38, 59, BRZ),  (39, 59, GOLD), (40, 59, OUT),
-        (36, 60, OUT), (37, 60, GOLD), (38, 60, GOLD), (39, 60, BRZ),  (40, 60, OUT),
-        (36, 61, OUT), (37, 61, BRZ),  (38, 61, GOLD), (39, 61, OUT),
-        (37, 62, OUT), (38, 62, OUT),
-    ]
-    for px, py, c in guard_px:
-        put_px(f0, px, py, c)
-
-    # Crisp horizontal-left slightly-angled blade extending from x=35 -> tip at (27, 58)
-    # Matching exact 4-C blade thickness (1px outline + white highlight + steel core + steel shade + 1px outline)
-    for i in range(0, 9):
-        bx = 35 - i
-        by = 59 - (i // 4)  # gentle 1px upward tilt toward horizontal-left!
-        if i <= 6:
-            put_px(f0, bx, by - 1, OUT)
-            put_px(f0, bx, by,     WHT)
-            put_px(f0, bx, by + 1, STL if i < 4 else WHT)
-            put_px(f0, bx, by + 2, SHD if i < 5 else STL)
-            put_px(f0, bx, by + 3, OUT)
-        elif i == 7:
-            put_px(f0, bx, by - 1, OUT)
-            put_px(f0, bx, by,     WHT)
-            put_px(f0, bx, by + 1, STL)
-            put_px(f0, bx, by + 2, OUT)
-        else:
-            put_px(f0, bx, by,     OUT)
-            put_px(f0, bx, by + 1, OUT)
-
-    out[0] = f0
-
-    # FR F2 & F3: connect the raised vertical sword hand solidly down through a crisp armored
-    # gauntlet + royal-navy sleeve + ivory/gold shoulder pauldron into the torso (matching BR F2/F3),
-    # eliminating the broken black gap where the ponytail peeked through under the floating hilt!
     IVR_LT = np.array([250, 246, 236, 255], dtype=np.uint8)
     IVR    = np.array([232, 224, 208, 255], dtype=np.uint8)
     ARM_MD = np.array([198, 190, 180, 255], dtype=np.uint8)
@@ -1363,6 +1321,42 @@ def fix_light_sword_single_side_arc(frames_body, is_back):
     NVY_M  = np.array([44, 64, 110, 255], dtype=np.uint8)
     NVY_H  = np.array([72, 96, 148, 255], dtype=np.uint8)
 
+    # Crisp 45° up-left blade (exact mirror of BR F0's 45° up-right blade: [#][s][S][W][#] per row!)
+    for i in range(0, 7):
+        bx = 36 - i
+        by = 60 - i
+        put_px(f0, bx - 2, by, OUT)
+        put_px(f0, bx - 1, by, SHD if i < 5 else STL)
+        put_px(f0, bx,     by, STL if i < 5 else WHT)
+        put_px(f0, bx + 1, by, WHT)
+        put_px(f0, bx + 2, by, OUT)
+    # Sharp 45° sword tip at (29, 53)
+    put_px(f0, 28, 52, OUT); put_px(f0, 29, 52, OUT)
+    put_px(f0, 28, 53, OUT); put_px(f0, 29, 53, WHT); put_px(f0, 30, 53, OUT)
+
+    # Angled golden crossguard perpendicular to the 45° blade + armored hand gripping hilt at (38..39, 62..63)
+    guard_px = [
+        (39, 59, OUT), (40, 59, OUT),
+        (38, 60, OUT), (39, 60, GLD2), (40, 60, OUT),
+        (37, 61, GOLD), (38, 61, GLD2), (39, 61, GOLD), (40, 61, OUT),
+        (35, 62, OUT), (36, 62, GOLD), (37, 62, GLD2), (38, 62, BRZ), (39, 62, IVR_LT), (40, 62, OUT),
+        (35, 63, OUT), (36, 63, BRZ),  (37, 63, OUT),  (38, 63, IVR), (39, 63, ARM_MD), (40, 63, OUT),
+        (36, 64, OUT), (37, 64, OUT),  (38, 64, GOLD), (39, 64, BRZ), (40, 64, OUT),
+        (38, 65, OUT), (39, 65, OUT),
+    ]
+    for px, py, c in guard_px:
+        put_px(f0, px, py, c)
+
+    out[0] = f0
+    # FR F4 lowers cleanly to the exact same 45° mid-diagonal pose as F0 (100% matching BR F4 = BR F0!)
+    out[4] = f0.copy()
+
+    # FR F3: copy F2's exact 100% solid 2px-wide vertical sword blade (fixes missing left blade edge pixels on F3!)
+    out[3][25:42, 38:45] = out[2][25:42, 38:45]
+
+    # FR F2 & F3: connect the raised vertical sword hand solidly down through a crisp armored
+    # gauntlet + royal-navy sleeve + ivory/gold shoulder pauldron + solid armpit-to-torso junction
+    # (matching BR F2/F3 with ZERO broken black voids or ponytail bleed-through!)
     raised_arm_px = [
         # Sword grip & white gauntlet hand right below golden crossguard (y=42)
         (40, 43, OUT), (41, 43, BRZ),    (42, 43, GOLD),   (43, 43, OUT),
@@ -1375,14 +1369,15 @@ def fix_light_sword_single_side_arc(frames_body, is_back):
         (40, 49, OUT), (41, 49, NVY_H),  (42, 49, NVY_M),  (43, 49, OUT),
         (40, 50, OUT), (41, 50, NVY_M),  (42, 50, NVY_D),  (43, 50, OUT),
         (40, 51, OUT), (41, 51, NVY_M),  (42, 51, NVY_D),  (43, 51, OUT),
-        # Raised ivory-and-gold shoulder pauldron joining cleanly into torso shoulder
+        # Raised ivory-and-gold shoulder pauldron joining solidly into torso shoulder & chestplate
         (39, 52, OUT), (40, 52, GOLD),   (41, 52, GLD2),   (42, 52, GOLD),   (43, 52, OUT),
         (39, 53, OUT), (40, 53, IVR_LT), (41, 53, IVR),    (42, 53, ARM_MD), (43, 53, OUT),
         (39, 54, OUT), (40, 54, IVR),    (41, 54, ARM_MD), (42, 54, ARM_SH), (43, 54, OUT),
         (39, 55, OUT), (40, 55, GOLD),   (41, 55, GLD2),   (42, 55, GOLD),   (43, 55, BRZ),    (44, 55, IVR),
-        (40, 56, OUT), (41, 56, NVY_M),  (42, 56, IVR),    (43, 56, ARM_MD), (44, 56, IVR),
-        (40, 57, OUT), (41, 57, ARM_SH), (42, 57, IVR),    (43, 57, ARM_MD), (44, 57, OUT),
-        (41, 58, OUT), (42, 58, ARM_MD), (43, 58, ARM_SH),
+        (40, 56, OUT), (41, 56, NVY_M),  (42, 56, IVR),    (43, 56, ARM_MD), (44, 56, IVR),    (45, 56, ARM_MD),
+        (40, 57, OUT), (41, 57, ARM_MD), (42, 57, IVR),    (43, 57, ARM_MD), (44, 57, ARM_SH), (45, 57, IVR),
+        (40, 58, OUT), (41, 58, ARM_SH), (42, 58, ARM_MD), (43, 58, ARM_SH), (44, 58, OUT),    (45, 58, ARM_MD),
+        (41, 59, OUT), (42, 59, IVR),    (43, 59, ARM_MD), (44, 59, ARM_SH), (45, 59, ARM_MD),
         # Clean stray skin-colored dots inside the ponytail behind the raised arm
         (38, 52, IVR), (39, 51, OUT),
     ]
@@ -1390,7 +1385,6 @@ def fix_light_sword_single_side_arc(frames_body, is_back):
         f = out[fi]
         for px, py, c in raised_arm_px:
             put_px(f, px, py, c)
-        # Ensure ponytail behind x=38 at y=52..53 stays clean ivory hair (no stray peach skin dot)
         if tuple(f[52, 38, :3].tolist()) in ((248, 222, 198), (224, 184, 158)):
             f[52, 38] = IVR
         if tuple(f[52, 39, :3].tolist()) in ((248, 222, 198), (224, 184, 158)):
