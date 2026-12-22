@@ -26,7 +26,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = r"C:\Users\godki\orca\workspaces\Astella\Character-resource"
-BRAIN_DIR = r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6"
+_BRAIN_CANDIDATES = [
+    r"C:\Users\godki\AppData\Roaming\orca\agy-sessions\fd2ade56d112b01dc233c2e4d01fdcbb\brain\678d6bb0-46de-46ad-af14-e94c13850cf6",
+    r"C:\Users\godki\.gemini\antigravity-cli\brain\678d6bb0-46de-46ad-af14-e94c13850cf6",
+]
+BRAIN_DIR = next((d for d in _BRAIN_CANDIDATES if os.path.isdir(d)), _BRAIN_CANDIDATES[0])
 PROP_C_DIR = os.path.join(
     ROOT,
     "Character-Production",
@@ -491,7 +495,11 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
     for c in clusters:
         if c[0] >= 10 and c[1] < best[1] - 3:
             best = c
-    _, fy0, fy1, fx0, fx1, _ = best
+    _, fy0, fy1, fx0, fx1, pts_best = best
+    # Keep fy1 strictly anchored to true bright face skin (never neck/collar SKIN_SHADE!)
+    light_ys = [p[0] for p in pts_best if is_skin_light[p[0], p[1]]]
+    if light_ys:
+        fy1 = max(light_ys)
     # True 37px chibi face skin is ALWAYS <= 6px tall (fy1 - fy0 <= 5).
     # Cap fy1 so horizontal outstretched arms crossing under the chin (e.g. Sword Wave F1, Light Spear F2)
     # NEVER pull the face chin downward and cause double eyes!
@@ -518,7 +526,7 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         cx = int(round(0.5 * (fx0 + fx1)))
         ey = fy1 - 2
 
-    # Anchor ey strictly to the face chin (fy1): blush row (ey+2) sits right on chin fy1!
+    # Anchor ey strictly to the face chin (fy1): blush row (ey+2) sits right above or on chin fy1!
     ey = max(fy1 - 3, min(fy1 - 2, ey))
     if ey < fy0:
         ey = fy1 - 2
@@ -532,7 +540,18 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
         shift = fx0 - lx
         lx += shift; rx += shift
 
-    # Clean ANY old eye/lash/eyebrow/unibrow/steel residual inside the face band [ey-3 .. ey+2]
+    # Guard against 1px-too-low eye placement eating the chin row (e.g. 07_judgment_combo F1):
+    # If ey == fy1 - 2 puts blush directly onto dark collar (row ey+3 has < 3 bright skin pixels)
+    # AND head crown above eyes is taller than canonical Idle (head_h >= 11), raise ey by 1px to fy1 - 3!
+    hy_crown = np.where(a[:ey, max(0, lx):min(CANVAS, rx + 2)])[0]
+    head_h = (ey - int(hy_crown.min())) if len(hy_crown) else 10
+    if ey == fy1 - 2 and ey - 1 >= fy0 and head_h >= 11:
+        chin_row = ey + 3
+        chin_light = int(is_skin_light[chin_row, max(0, lx):min(CANVAS, rx + 2)].sum()) if chin_row < CANVAS else 0
+        if chin_light < 3:
+            ey = fy1 - 3
+
+    # Clean ANY old eye/lash/eyebrow/unibrow/steel/stray-blush residual inside the face band [ey-3 .. ey+2]
     for y in range(max(0, ey - 3), min(CANVAS, ey + 3)):
         for x in range(max(0, lx - 1), min(CANVAS, rx + 3)):
             if out[y, x, 3] < 128:
@@ -553,7 +572,7 @@ def lock_5_eyes_on_fr(arr, debug_tag=""):
             elif y in (ey, ey + 1):
                 if lx <= x <= rx + 1:
                     out[y, x] = SKIN_LIGHT
-                elif is_blue_res:
+                elif is_blue_res or np.array_equal(out[y, x], BLUSH):
                     out[y, x] = SKIN_LIGHT
             elif y == ey + 2:
                 if lx <= x <= rx + 1:
