@@ -144,6 +144,16 @@ internal static class Astella2DGeometryTests
         Check(!Astella2DCombatRules.EvaluateScaleBalance(1, 1, 1), "scale balance rejects actor on center divider");
         Near(Astella2DCombatRules.AddStagger(120, 80, 240), 200, "stagger accumulates within cap");
         Near(Astella2DCombatRules.AddStagger(200, 100, 240), 240, "stagger clamps at required total");
+
+        // 3/4 top-down rectangular boss room clamping
+        var rIn = Astella2DCombatRules.ClampToRect(5, -3, 13, 7.4f);
+        Near(rIn.X, 5, "rect clamp preserves interior X");
+        Near(rIn.Y, -3, "rect clamp preserves interior Y");
+        var rOut = Astella2DCombatRules.ClampToRect(20, -12, 13, 7.4f);
+        Near(rOut.X, 13, "rect clamp clamps east wall");
+        Near(rOut.Y, -7.4f, "rect clamp clamps south wall");
+        var rBad = Astella2DCombatRules.ClampToRect(float.NaN, 2, 13, 7.4f);
+        Check(rBad.X == 0 && rBad.Y == 0, "rect clamp rejects invalid coordinates");
     }
 
     public static void Main()

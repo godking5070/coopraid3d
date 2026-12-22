@@ -14,6 +14,17 @@ namespace Astella.TwoD
     {
         private const double Roundoff = 1e-12;
         public const float IsoYScale = 0.5f;
+        public const float TopDownYScale = 0.68f;
+
+        // Axis-aligned clamp inside a rectangular 3/4 top-down boss room (|x| <= halfW, |y| <= halfH).
+        public static ArenaPoint ClampToRect(float x, float y, float halfWidth, float halfHeight)
+        {
+            if (!Finite(x) || !Finite(y) || !Positive(halfWidth) || !Positive(halfHeight))
+                return new ArenaPoint(0, 0);
+            float cx = x < -halfWidth ? -halfWidth : x > halfWidth ? halfWidth : x;
+            float cy = y < -halfHeight ? -halfHeight : y > halfHeight ? halfHeight : y;
+            return new ArenaPoint(cx, cy);
+        }
 
         // Radial projection into an origin-centered 2:1 isometric diamond (|x|/halfW + |y|/halfH <= 1).
         public static ArenaPoint ClampToIsometricDiamond(float x, float y, float halfWidth, float halfHeight)
