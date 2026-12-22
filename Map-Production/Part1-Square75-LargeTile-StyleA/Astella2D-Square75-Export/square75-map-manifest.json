@@ -1,0 +1,146 @@
+{
+  "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
+  "projection": "75° High Top-Down Orthographic True Square (6x6 Large Monumental Slabs, Intact 4 Corners)",
+  "cameraPitchDeg": 75,
+  "sinPitch": 0.9659,
+  "lobbyFile": "iso_lobby.png (preserved Sanctuary of Dawn)",
+  "sizePx": [
+    960,
+    600
+  ],
+  "ppu": 16,
+  "stages": [
+    {
+      "id": "sq75_stage1_village_square",
+      "exportFile": "sq75_stage1.png",
+      "stageTag": "Stage 1 · 75° 정사각 6×6",
+      "titleKo": "마을 광장",
+      "titleEn": "Village Square",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 슬레이트 정사각형",
+      "playableSquarePx": [
+        280,
+        127,
+        680,
+        513
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "실제 이동 영역 1:1 정사각형(6×6 대형 타일 · 4모서리 직각) · 중앙 수호 문양 · 황금 균열 성벽 · 북쪽 쌍탑 성문 & 남쪽 진입 돌길",
+      "gimmick": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽"
+    },
+    {
+      "id": "sq75_stage2_glasshouse",
+      "exportFile": "sq75_stage2.png",
+      "stageTag": "Stage 2 · 75° 정사각 6×6",
+      "titleKo": "기억의 유리 온실",
+      "titleEn": "Glasshouse of Memory",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 스모크 유리 정사각형",
+      "playableSquarePx": [
+        280,
+        127,
+        680,
+        513
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "1:1 정사각형 6×6 대형 유리 바닥 아래 발광 푸른 뿌리 & 황동 시계나침반 · 외곽 푸른 헌화 · 우상단 빈 이리스 발코니 · 남/북 정원 길",
+      "gimmick": "시곗바늘 반면 가위질 · 기생 태엽 덩굴(12m 절단) · 50% 이리스 씨앗 청록 안전지대 2곳"
+    },
+    {
+      "id": "sq75_stage3_bell_tower",
+      "exportFile": "sq75_stage3.png",
+      "stageTag": "Stage 3 · 75° 정사각 6×6",
+      "titleKo": "침묵의 종루",
+      "titleEn": "Bell Tower of Silence",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 고딕 석재 정사각형",
+      "playableSquarePx": [
+        280,
+        127,
+        680,
+        513
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "1:1 정사각형 6×6 고딕 종루 옥상 · 4사분면 황금 공명판(I~IV) · 억눌린 음파 고리 · 푸른 원정대 망토 & 청동 사슬 · 남쪽 계단 & 북쪽 천공교",
+      "gimmick": "침묵의 조율(I→II→III→IV 공명판 순차 밟기) · [카운터] 사슬 폭주 · 40% 강제 타종 무력화"
+    },
+    {
+      "id": "sq75_stage4_opera_theater",
+      "exportFile": "sq75_stage4.png",
+      "stageTag": "Stage 4 · 75° 정사각 6×6",
+      "titleKo": "버려진 오페라 극장",
+      "titleEn": "Abandoned Opera Theater",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 체크 대리석 정사각형",
+      "playableSquarePx": [
+        293,
+        162,
+        667,
+        523
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "1:1 정사각형 6×6 체크 대리석 주무대 · 북쪽 인형극 무대 & 검붉은 커튼 · 남쪽 레드카펫 계단 · 좌우 다층 오페라 박스석 & 마네킹 관객",
+      "gimmick": "배역 지정(등 뒤 황금 실 파괴 구출) · 추적 조명 산개 · 30% 과거 인형극 무력화 & 관리자 방화벽"
+    },
+    {
+      "id": "sq75_stage5_courthouse",
+      "exportFile": "sq75_stage5.png",
+      "stageTag": "Stage 5 · 75° 정사각 6×6",
+      "titleKo": "성채 재판소",
+      "titleEn": "Citadel Courthouse",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 대리석 정사각 + 좌/우 분할",
+      "playableSquarePx": [
+        293,
+        162,
+        667,
+        523
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "1:1 정사각형 6×6 대리석 재판소 · 수직 중앙 경계선(X=0) & 좌/우 대칭 천칭 · 북쪽 판사석 & 공중 대천칭 · 좌우 6인 석상 배심원 · 남쪽 법전",
+      "gimmick": "수평 심판(좌/우 천칭 질량 합계 일치 · 중앙 띠 금지) · [카운터] 집행 돌진 · 35% 판결문 무력화"
+    },
+    {
+      "id": "sq75_stage6_clocktower_gate",
+      "exportFile": "sq75_stage6.png",
+      "stageTag": "Stage 6 · 75° 정사각 6×6",
+      "titleKo": "시계탑 정문",
+      "titleEn": "Clocktower Main Gate",
+      "cameraPitchDeg": 75,
+      "tileGrid": "6×6 대형 천문 석재 정사각형",
+      "playableSquarePx": [
+        307,
+        204,
+        653,
+        539
+      ],
+      "sizePx": [
+        960,
+        600
+      ],
+      "ppu": 16,
+      "story": "1:1 정사각형 6×6 천문 광장(4모서리 직각) · 북쪽 거대 천구 아밀러리 시계탑(측면 육교 없음) · 3줄 붉은 봉인 사슬 · 4말뚝 · 침잠 태엽 & 남쪽 계단",
+      "gimmick": "60% 네 말뚝 4인 동시 당기기(2초 겹침) · 쌍둥이 푸른 더블 카운터(서로 다른 2인 정면 차단)"
+    }
+  ]
+}
