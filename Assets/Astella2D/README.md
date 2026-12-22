@@ -1,6 +1,6 @@
 # Astella 2D · FF14 × 로스트아크 스타일 아이소메트릭 도트 보스 레이드
 
-세피리아(Sephiria) 스타일의 3/4 탑다운 직사각형 도트 보스방과 **FF14 × 로스트아크 보스 레이드 형식**을 결합한 별도 2D 레이드 게임이다. 통일된 `PPU = 16` 픽셀 그리드, 정사영 팔로우 카메라(`orthographicSize = 6.75`, 1920×1080 기준 5× 정수배 도트), **13직업 고유 스킬셋(정면 카운터 `F`·무력화·도발·백어택)**, **Part 1 전체 6개 레이드 보스(7체 노멀 96px + 페이즈 2 각성 128px 변신)**, 14×12 타일(28×16.5u, `32×22px`) 3/4 직사각형 석조 보스방 6종(스테이지별 북쪽 상징 건축물·기둥·화단·FF14 바닥 기준점)으로 구성한다. 기존 3D 씬·프리팹·빌드 목록·캠페인 저장 형식은 변경하지 않는다.
+세피리아(Sephiria) 스타일의 2:1 아이소메트릭 도트 구도와 **FF14 × 로스트아크 보스 레이드 형식**을 결합한 별도 2D 레이드 게임이다. 통일된 `PPU = 16` 픽셀 그리드, 정사영 팔로우 카메라(`orthographicSize = 6.75`, 1920×1080 기준 5× 정수배 도트), **13직업 고유 스킬셋(정면 카운터 `F`·무력화·도발·백어택)**, **Part 1 전체 6개 레이드 보스(7체 노멀 96px + 페이즈 2 각성 128px 변신)**, 16×16 타일(32×16u) 마름모 도트 아레나 6종과 2:1 마름모 입체 지형지물로 구성한다. 기존 3D 씬·프리팹·빌드 목록·캠페인 저장 형식은 변경하지 않는다.
 
 ## 실행
 
@@ -51,7 +51,7 @@
 - `Resources/Astella2D/Sephiria/`: 세피리아 스타일 아이소메트릭 도트 리소스(`Tools/Build-SephiriaIsoAssets.py`로 패키징, `sephiria-iso-manifest.json`에 출처 기록).
   - `Characters/<id>_{idle,walk}.png`: 13종 무기 착용 44×44 셀, 4프레임×4대각선(`176×176`), 발 피벗 `(0.5, 9/44)`, `PPU = 16`.
   - `Bosses/{stage1_guardian,stage2_floragear,stage3_campanella,stage4_marionette,stage5_justitia,stage6_alpha,stage6_omega}_{idle,walk,hard_idle,hard_walk}.png`: Part 1 보스 7체 × 노멀 96×96(`384×384`, 피벗 `10/96`) + 페이즈 2 각성 128×128(`512×512`, 피벗 `10/128`), 총 28장, `PPU = 16`.
-  - `Arenas/{iso_stage1..iso_stage6}.png`: 32×22px 3/4 탑다운 타일 14×12 그리드 기반 960×600px 직사각형 보스방 6종(북쪽 스테이지 상징 건축물·3/4 석조 기둥·남쪽 진입 계단·FF14 4방위 표식·Stage 5 천칭 중앙선 포함), 중심 피벗 `(0.5, 290/600)`, `PPU = 16`.
+  - `Arenas/{iso_stage1..iso_stage6}.png`: 32×16px 2:1 타일 16×16 그리드 기반 960×600px 확장 마름모 아레나 6종(마름모 오벨리스크·흉벽·외곽 제단/화단·디딤돌·Stage 5 천칭 중앙선 포함), 중심 피벗 `(0.5, 314/600)`, `PPU = 16`.
 - `Resources/Astella2D/Characters/`, `arena-sanctuary.png`, `crystal-warden.png`: 이전 쿼터뷰 자산을 이력·GUID 보존용으로 유지한다.
 - 기존 MaruBuri와 Pretendard를 새 Resources 폰트 경로로 Unity API를 통해 복사한다. 원본 폰트와 metadata GUID는 유지한다.
 - 새 2D 텍스처는 Point 필터·mipmap 없음·무압축으로 가져온다.

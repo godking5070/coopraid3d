@@ -60,14 +60,12 @@ namespace Astella.TwoD
         public float CombatRange => PlayerKit.Basic.Range;
         public Astella2DPrismView prismHudPrefab;
 
-        const float IsoYScale = Astella2DCombatRules.TopDownYScale; // 3/4 top-down rectangular room projection (0.68)
-        const float IsoHalfWidth = 13.0f;
+        const float IsoYScale = Astella2DCombatRules.IsoYScale;
+        const float IsoHalfWidth = 14.8f;
         const float IsoHalfHeight = 7.4f;
-        const float FloorVisualHalfW = 13.9f;
-        const float FloorVisualHalfH = 8.15f;
         const float IsoOrthoSize = 6.75f; // Exact 5x integer pixel zoom at 1920x1080 (384x216 dot viewport, PPU 16).
         const float CameraPixelSnap = 1f / (Astella2DRoster.PixelPerUnit * 2f);
-        static readonly Vector2 ArenaPivot = new Vector2(.5f, 290f / 600f);
+        static readonly Vector2 ArenaPivot = new Vector2(.5f, 314f / 600f);
 
         sealed class Fighter
         {
@@ -307,7 +305,7 @@ namespace Astella.TwoD
 
         static Vector2 ClampDiamond(Vector2 point, float halfW = IsoHalfWidth, float halfH = IsoHalfHeight)
         {
-            var clamped = Astella2DCombatRules.ClampToRect(point.x, point.y, halfW, halfH);
+            var clamped = Astella2DCombatRules.ClampToIsometricDiamond(point.x, point.y, halfW, halfH);
             return new Vector2(clamped.X, clamped.Y);
         }
 
@@ -580,7 +578,7 @@ namespace Astella.TwoD
         }
 
         static Vector2 ClampCamera(Vector2 target) =>
-            new Vector2(Mathf.Clamp(target.x, -6.5f, 6.5f), Mathf.Clamp(target.y, -4.2f, 4.6f));
+            new Vector2(Mathf.Clamp(target.x, -10.0f, 10.0f), Mathf.Clamp(target.y, -5.5f, 5.0f));
 
         void SnapCameraTo(Vector2 focus)
         {
@@ -1364,8 +1362,10 @@ namespace Astella.TwoD
                     return 1.2f;
                 case BossPattern.Cross:
                     Vector2 cp = _bossPos;
-                    AddHazard(Shape.Line, cp - Vector2.right * 15f, Vector2.right, 30f, 0, .82f, cast + .15f, "방패 십자 충격파 · 네 모서리로");
-                    AddHazard(Shape.Line, cp - new Vector2(0f, 12f * IsoYScale), Vector2.up, 24f, 0, .82f, cast + .15f, "방패 십자 충격파 · 네 모서리로");
+                    Vector2 d1 = new Vector2(1f, 1f).normalized;
+                    Vector2 d2 = new Vector2(1f, -1f).normalized;
+                    AddHazard(Shape.Line, cp - new Vector2(d1.x * 15f, d1.y * 15f * IsoYScale), d1, 30f, 0, .72f, cast + .15f, "방패 십자 충격파 · 대각선으로");
+                    AddHazard(Shape.Line, cp - new Vector2(d2.x * 15f, d2.y * 15f * IsoYScale), d2, 30f, 0, .72f, cast + .15f, "방패 십자 충격파 · 대각선으로");
                     return 0;
 
                 // ---- FF14 x Lost Ark Signature Raid Mechanics ----
@@ -1525,7 +1525,7 @@ namespace Astella.TwoD
             int count = 0;
             foreach (var f in _party) if (f.Hp > 0) count++;
             count = Mathf.Clamp(count, 1, 4);
-            Vector2[] pads = { new Vector2(-8.0f, 0f), new Vector2(8.0f, 0f), new Vector2(0f, 4.125f), new Vector2(0f, -4.125f) };
+            Vector2[] pads = { new Vector2(-6.4f, 0f), new Vector2(6.4f, 0f), new Vector2(0f, 3.2f), new Vector2(0f, -3.2f) };
             _towerTime = _towerDuration = duration;
             for (int i = 0; i < count; i++)
             {
@@ -1558,8 +1558,8 @@ namespace Astella.TwoD
             _safeCenters[1] = new Vector2(5.4f, .2f);
 
             _safeArenaView = new GameObject("Safe Zone Wipe"); _safeArenaView.transform.SetParent(_world, false); _safeArenaView.transform.position = Vector3.zero;
-            RectQuadView("WipeArenaFill", -FloorVisualHalfW, FloorVisualHalfW, -FloorVisualHalfH, FloorVisualHalfH, new Color(.92f, .12f, .28f, .16f), -42, out _safeArenaMesh).transform.SetParent(_safeArenaView.transform, true);
-            var prog = RectQuadView("WipeArenaProg", -FloorVisualHalfW, FloorVisualHalfW, -FloorVisualHalfH, FloorVisualHalfH, new Color(.96f, .12f, .26f, .24f), -41, out _safeArenaProgressMesh);
+            DiamondQuadView("WipeArenaFill", -15.6f, 15.6f, 15.6f, 7.8f, new Color(.92f, .12f, .28f, .16f), -42, out _safeArenaMesh).transform.SetParent(_safeArenaView.transform, true);
+            var prog = DiamondQuadView("WipeArenaProg", -15.6f, 15.6f, 15.6f, 7.8f, new Color(.96f, .12f, .26f, .24f), -41, out _safeArenaProgressMesh);
             prog.transform.SetParent(_safeArenaView.transform, true);
             _safeArenaProgress = prog.transform; _safeArenaProgress.localScale = Vector3.zero;
 
@@ -1632,8 +1632,8 @@ namespace Astella.TwoD
             ReleaseScaleView();
             _scaleActive = true; _scaleTime = _scaleDuration = duration;
             _scaleView = new GameObject("Scale Balance"); _scaleView.transform.SetParent(_world, false); _scaleView.transform.position = Vector3.zero;
-            RectQuadView("ScaleLeft", -FloorVisualHalfW, -.35f, -FloorVisualHalfH, FloorVisualHalfH, new Color(1f, .86f, .35f, .17f), -37, out _scaleLeftMesh).transform.SetParent(_scaleView.transform, true);
-            RectQuadView("ScaleRight", .35f, FloorVisualHalfW, -FloorVisualHalfH, FloorVisualHalfH, new Color(.55f, .85f, 1f, .17f), -37, out _scaleRightMesh).transform.SetParent(_scaleView.transform, true);
+            DiamondQuadView("ScaleLeft", -15.6f, -.45f, 15.6f, 7.8f, new Color(1f, .86f, .35f, .17f), -37, out _scaleLeftMesh).transform.SetParent(_scaleView.transform, true);
+            DiamondQuadView("ScaleRight", .45f, 15.6f, 15.6f, 7.8f, new Color(.55f, .85f, 1f, .17f), -37, out _scaleRightMesh).transform.SetParent(_scaleView.transform, true);
             Notice("천칭의 심판 · 좌측과 우측에 같은 인원으로 나눠 서세요! (2 : 2 균형)", duration);
         }
 
@@ -2071,17 +2071,27 @@ namespace Astella.TwoD
             return go;
         }
 
-        GameObject RectQuadView(string name, float minX, float maxX, float minY, float maxY, Color color, int order, out Mesh mesh)
+        GameObject DiamondQuadView(string name, float minX, float maxX, float halfW, float halfH, Color color, int order, out Mesh mesh)
         {
-            var verts = new List<Vector3>
+            // Builds a clipped 2:1 isometric diamond polygon between X in [minX, maxX] so arena-wide
+            // gimmicks (Safe Zone Wipe, Justitia Left/Right Scales) stay flush inside the stone parapet!
+            var xs = new List<float> { minX };
+            if (minX < 0f && maxX > 0f) xs.Add(0f);
+            xs.Add(maxX);
+            var verts = new List<Vector3>();
+            var tris = new List<int>();
+            for (int i = 0; i < xs.Count; i++)
             {
-                new Vector3(minX, minY, 0f),
-                new Vector3(minX, maxY, 0f),
-                new Vector3(maxX, maxY, 0f),
-                new Vector3(maxX, minY, 0f),
-            };
-            mesh = new Mesh { name = "2D Rect " + name };
-            mesh.SetVertices(verts); mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0); SetMeshColor(mesh, color); mesh.RecalculateBounds();
+                float x = Mathf.Clamp(xs[i], -halfW, halfW);
+                float ySpan = halfH * Mathf.Max(0f, 1f - Mathf.Abs(x) / halfW);
+                verts.Add(new Vector3(x, -ySpan, 0f));
+                verts.Add(new Vector3(x, ySpan, 0f));
+                if (i == 0) continue;
+                int p = (i - 1) * 2, c = i * 2;
+                tris.AddRange(new[] { p, p + 1, c + 1, p, c + 1, c });
+            }
+            mesh = new Mesh { name = "2D Diamond " + name };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); SetMeshColor(mesh, color); mesh.RecalculateBounds();
             return MeshObject(name, Vector3.zero, mesh, order);
         }
 
@@ -2103,13 +2113,8 @@ namespace Astella.TwoD
             else if (h.Shape == Shape.Cone) ring(Vector2.zero, h.Inner, h.Radius, Mathf.Atan2(h.Direction.y, h.Direction.x) * Mathf.Rad2Deg - h.Width, h.Width * 2);
             else if (h.Shape == Shape.HalfPlane)
             {
-                // Crisp rectangular half-room cleave clipped cleanly to the rectangular boss room!
-                float minX = h.Direction.x < 0f ? -FloorVisualHalfW - h.Center.x : 0f;
-                float maxX = h.Direction.x < 0f ? 0f : FloorVisualHalfW - h.Center.x;
-                float minY = (-FloorVisualHalfH - h.Center.y) / IsoYScale;
-                float maxY = (FloorVisualHalfH - h.Center.y) / IsoYScale;
-                vertices.AddRange(new Vector3[] { new Vector3(minX, minY), new Vector3(minX, maxY), new Vector3(maxX, maxY), new Vector3(maxX, minY) });
-                triangles.AddRange(new[] { 0, 1, 2, 0, 2, 3 });
+                // Semi-disk in ground space representing a 180-degree FF14 Half-Room Cleave!
+                ring(Vector2.zero, 0f, h.Radius, Mathf.Atan2(h.Direction.y, h.Direction.x) * Mathf.Rad2Deg - 90f, 180f);
             }
             else
             {
@@ -2151,11 +2156,8 @@ namespace Astella.TwoD
             }
             else if (h.Shape == Shape.HalfPlane)
             {
-                float minX = h.Direction.x < 0f ? -FloorVisualHalfW - h.Center.x : 0f;
-                float maxX = h.Direction.x < 0f ? 0f : FloorVisualHalfW - h.Center.x;
-                float minY = (-FloorVisualHalfH - h.Center.y) / IsoYScale;
-                float maxY = (FloorVisualHalfH - h.Center.y) / IsoYScale;
-                loops.Add(new List<Vector2> { new Vector2(minX, minY), new Vector2(minX, maxY), new Vector2(maxX, maxY), new Vector2(maxX, minY) });
+                var points = arc(Vector2.zero, h.Radius, heading - 90f, 180f, 36);
+                loops.Add(points);
             }
             else
             {

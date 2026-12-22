@@ -1,8 +1,7 @@
 {
   "ppu": 16,
-  "groundYScale": 0.68,
-  "arenaShape": "rectangle",
-  "arenaHalfWidth": 13.0,
+  "isoYScale": 0.5,
+  "arenaHalfWidth": 14.8,
   "arenaHalfHeight": 7.4,
   "characterCellPx": [
     44,
@@ -34,7 +33,7 @@
   ],
   "arenaPivotNormalized": [
     0.5,
-    0.48333333333333334
+    0.5233333333333333
   ],
   "directions": [
     "front_right",
