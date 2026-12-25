@@ -1,0 +1,56 @@
+{
+  "stage": "Stage 1",
+  "style": "Party8-StainedGlass-96px",
+  "proposals": [
+    {
+      "code": "A",
+      "ko": "성문 나침반 수호기사",
+      "en": "Compass-Star Gatekeeper Paladin",
+      "desc": "1맵 광장 바닥의 황금 8각 나침반 별 대방패 · 백자 성채 견갑 · 황금 성등 철퇴 · 왕관 청광 바이저",
+      "colors": 26,
+      "raw": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Raw/s1_p8_prop_A.jpg",
+      "native": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Native-96px/s1_p8_prop_A.png",
+      "scaled3x": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Scaled-3x/s1_p8_prop_A_3x.png"
+    },
+    {
+      "code": "B",
+      "ko": "백자 사자성채 수호거신",
+      "en": "Porcelain Lion-Citadel Colossus",
+      "desc": "파티 8인 수호기사·랜스 창기사와 톤 통일 · 백금 갈기 & 사자 문장 흉갑 · 스테인드글라스 사자 대방패 · 황금 워해머",
+      "colors": 26,
+      "raw": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Raw/s1_p8_prop_B.jpg",
+      "native": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Native-96px/s1_p8_prop_B.png",
+      "scaled3x": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Scaled-3x/s1_p8_prop_B_3x.png"
+    },
+    {
+      "code": "C",
+      "ko": "성등(聖燈) 시계탑 골렘",
+      "en": "Sanctuary Lantern-Clockwork Golem",
+      "desc": "1맵 가로등 모티프 · 가슴 속 따스한 황금 스테인드글라스 성등 코어 · 아치형 황금 성등 대방패 · 발광 성등 철퇴",
+      "colors": 25,
+      "raw": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Raw/s1_p8_prop_C.jpg",
+      "native": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Native-96px/s1_p8_prop_C.png",
+      "scaled3x": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Scaled-3x/s1_p8_prop_C_3x.png"
+    },
+    {
+      "code": "D",
+      "ko": "별빛 성당 기사단장",
+      "en": "Astral Cathedral Grand-Sentinel",
+      "desc": "세련된 장신 성당 기사 실루엣 · 백자 깃털 날개 투구 & 남보라 망토 · 하늘빛 고딕 스테인드글라스 대방패 · 별 모닝스타",
+      "colors": 26,
+      "raw": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Raw/s1_p8_prop_D.jpg",
+      "native": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Native-96px/s1_p8_prop_D.png",
+      "scaled3x": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Scaled-3x/s1_p8_prop_D_3x.png"
+    },
+    {
+      "code": "E",
+      "ko": "쌍성탑 봉쇄 요새거신",
+      "en": "Twin-Bastion Fortress Colossus",
+      "desc": "1맵 성문 쌍탑 직계 진화 · 낮고 육중한 백자 성채 견갑 & 이중 성문 철갑 방패 · 묵직한 철밴드 석주 철퇴",
+      "colors": 21,
+      "raw": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Raw/s1_p8_prop_E.jpg",
+      "native": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Native-96px/s1_p8_prop_E.png",
+      "scaled3x": "Boss-Production/Stage1-Guardian-Sephiria/Proposals-Party8-5Designs/Scaled-3x/s1_p8_prop_E_3x.png"
+    }
+  ]
+}
