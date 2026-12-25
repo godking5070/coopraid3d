@@ -23,7 +23,8 @@
     "back_left",
     "back_right"
   ],
-  "paletteColors": 31,
+  "paletteColors": 21,
   "idleFps": 5.0,
-  "walkFps": 6.0
+  "walkFps": 6.0,
+  "style": "Party8 2-Step Clean Stained-Glass (#211b2b, Card 6 / Proposal E)"
 }
