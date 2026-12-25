@@ -1055,7 +1055,7 @@ def build_skills_preview_png(char_ko, char_role, all_results, out_path):
     f_sm = get_font(11, False)
 
     names = " · ".join(f"{r['skill']['key']} {r['skill']['ko']}({len(r['fr_vfx'])}F)" for r in all_results)
-    dr.text((pad + 6, 12), f"ASTELLA — {char_ko} ({char_role} · 37px) 핵심 스킬 4종 (96×96 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad + 6, 12), f"ASTELLA — {char_ko} ({char_role} · 37px) 핵심 스킬 {len(all_results)}종 (96×96 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
     dr.text((pad + 6, 40), f"{names} | 제로-블러 전용 팔레트 + 5번 눈 고정 (2× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
 
     row_i = 0
@@ -1188,7 +1188,7 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Astella — {char_cfg['ko']} ({char_cfg['role']} · 37px) 대기 · 달리기 · 핵심 스킬 4종 통합 샌드박스</title>
+<title>Astella — {char_cfg['ko']} ({char_cfg['role']} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스</title>
 <style>
   :root {{
     --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
@@ -1238,7 +1238,7 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
 <div class="wrap">
   <h1>Astella — {char_cfg['ko']} ({char_cfg['role']} · 37px) 통합 전투 샌드박스 <a class="hub" href="../../index.html">← 8인 파티 전체 허브</a></h1>
   <p class="sub">
-    <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 4종 즉시 발동 ·
+    <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
     <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생
   </p>

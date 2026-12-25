@@ -52,19 +52,31 @@ RAW = {
     "s3_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_br_thorn_vine_6f_1797541993939.jpg"),
     "s4_fr":   os.path.join(pe.BRAIN_DIR, "chronomancer_forest_pulse_6f_sheet_v2_1797542067252.jpg"),
     "s4_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_forest_pulse_br_sheet_1797542069170.jpg"),
+    "s5_fr":   os.path.join(pe.BRAIN_DIR, "chronomancer_morning_dew_launch_1x6_1798202497881.jpg"),
+    "s5_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_morning_dew_br_sheet_v1_1798202623959.jpg"),
+    "s6_fr":   os.path.join(pe.BRAIN_DIR, "chronomancer_life_sapling_1x6_1798202498913.jpg"),
+    "s6_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_life_sapling_plant_br_sheet_1798202622868.jpg"),
+    "s7_fr":   os.path.join(pe.BRAIN_DIR, "chronomancer_season_relay_flourish_sheet_1798202565714.jpg"),
+    "s7_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_season_relay_br_sheet_1798202679748.jpg"),
+    "s8_fr":   os.path.join(pe.BRAIN_DIR, "worldtree_bloom_ultimate_sheet_1798202563097.jpg"),
+    "s8_br":   os.path.join(pe.BRAIN_DIR, "chronomancer_worldtree_bloom_br_sheet_1798202684427.jpg"),
 }
 
 VFX_DIR = os.path.join(pe.LEGACY_ROOT, "04_chronomancer", "Skills", "VFX")
 VFX_SPECS = {
-    "vfx_01_worldtree_echo": {"path": os.path.join(VFX_DIR, "vfx_01_worldtree_echo", "vfx_01_worldtree_echo_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66, "impactTriggerFrame": 5},
-    "vfx_02_sprout_bloom":   {"path": os.path.join(VFX_DIR, "vfx_02_sprout_bloom", "vfx_02_sprout_bloom_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
-    "vfx_05_thorn_vine":     {"path": os.path.join(VFX_DIR, "vfx_05_thorn_vine", "vfx_05_thorn_vine_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72, "impactTriggerFrame": 5},
-    "vfx_03_forest_pulse":   {"path": os.path.join(VFX_DIR, "vfx_03_forest_pulse", "vfx_03_forest_pulse_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_01_worldtree_echo":  {"path": os.path.join(VFX_DIR, "vfx_01_worldtree_echo", "vfx_01_worldtree_echo_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66, "impactTriggerFrame": 5},
+    "vfx_04_morning_dew":     {"path": os.path.join(VFX_DIR, "vfx_04_morning_dew", "vfx_04_morning_dew_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48, "projFlyFrames": 8, "impactStart": 8, "speed": 210},
+    "vfx_02_sprout_bloom":    {"path": os.path.join(VFX_DIR, "vfx_02_sprout_bloom", "vfx_02_sprout_bloom_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_03_forest_pulse":    {"path": os.path.join(VFX_DIR, "vfx_03_forest_pulse", "vfx_03_forest_pulse_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_05_thorn_vine":      {"path": os.path.join(VFX_DIR, "vfx_05_thorn_vine", "vfx_05_thorn_vine_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72, "impactTriggerFrame": 5},
+    "vfx_06_life_sapling":    {"path": os.path.join(VFX_DIR, "vfx_06_life_sapling", "vfx_06_life_sapling_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_07_season_flower":   {"path": os.path.join(VFX_DIR, "vfx_07_season_flower", "vfx_07_season_flower_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_08_worldtree_bloom": {"path": os.path.join(VFX_DIR, "vfx_08_worldtree_bloom", "vfx_08_worldtree_bloom_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
 }
 
 SKILLS = [
     dict(
-        slug="01_worldtree_echo", key="1", ko="세계수의 울림", en="Worldtree Echo",
+        slug="01_worldtree_echo", key="1-1", ko="세계수의 울림", en="Worldtree Echo",
         fps=12.0, hit_frame=2, vfx_id="vfx_01_worldtree_echo", vfx_mode="ranged_summon",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Gather", "F1 Channel", "F2 Echo Cast!", "F3 Hold", "F4 Draw", "F5 Recover"],
@@ -72,7 +84,15 @@ SKILLS = [
         fr_key="s1_fr", br_key="s1_br",
     ),
     dict(
-        slug="02_life_sprout", key="2", ko="생명의 새싹", en="Life Sprout",
+        slug="05_morning_dew", key="1-2", ko="이슬방울", en="Morning Dew",
+        fps=12.0, hit_frame=2, vfx_id="vfx_04_morning_dew", vfx_mode="projectile",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Gather", "F1 Cup", "F2 Dew Cast!", "F3 Follow", "F4 Draw", "F5 Recover"],
+        lunge_x=[0, -1, 2, 2, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s5_fr", br_key="s5_br",
+    ),
+    dict(
+        slug="02_life_sprout", key="2-1", ko="생명의 새싹", en="Life Sprout",
         fps=12.0, hit_frame=2, vfx_id="vfx_02_sprout_bloom", vfx_mode="self_feet",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Prayer", "F1 Focus", "F2 Bloom!", "F3 Blessing", "F4 Lower", "F5 Recover"],
@@ -80,7 +100,15 @@ SKILLS = [
         fr_key="s2_fr", br_key="s2_br",
     ),
     dict(
-        slug="03_thorn_vine", key="3", ko="가시덩굴", en="Thorn Vine",
+        slug="04_forest_pulse", key="2-2", ko="숲의 맥박", en="Forest Pulse",
+        fps=12.0, hit_frame=2, vfx_id="vfx_03_forest_pulse", vfx_mode="self_feet",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Ready", "F1 Lift", "F2 Sky Pulse!", "F3 Hold", "F4 Lower", "F5 Recover"],
+        lunge_x=[0, 0, 0, 0, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s4_fr", br_key="s4_br",
+    ),
+    dict(
+        slug="03_thorn_vine", key="3-1", ko="가시덩굴", en="Thorn Vine",
         fps=12.0, hit_frame=2, vfx_id="vfx_05_thorn_vine", vfx_mode="ranged_summon",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Ready", "F1 Windup", "F2 Bind Sweep!", "F3 Hold", "F4 Rise", "F5 Recover"],
@@ -88,12 +116,30 @@ SKILLS = [
         fr_key="s3_fr", br_key="s3_br",
     ),
     dict(
-        slug="04_forest_pulse", key="4", ko="숲의 맥박", en="Forest Pulse",
-        fps=12.0, hit_frame=2, vfx_id="vfx_03_forest_pulse", vfx_mode="self_feet",
+        slug="06_life_sapling", key="3-2", ko="생명의 묘목", en="Life Sapling",
+        fps=11.0, hit_frame=2, vfx_id="vfx_06_life_sapling", vfx_mode="self_feet",
         rows=1, cols=6, recover_idx=5,
-        phases=["F0 Ready", "F1 Lift", "F2 Sky Pulse!", "F3 Hold", "F4 Lower", "F5 Recover"],
-        lunge_x=[0, 0, 0, 0, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
-        fr_key="s4_fr", br_key="s4_br",
+        phases=["F0 Ready", "F1 Kneel", "F2 Plant Seed!", "F3 Nurture", "F4 Stand", "F5 Recover"],
+        lunge_x=[0, 0, 1, 1, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s6_fr", br_key="s6_br",
+    ),
+    dict(
+        slug="07_season_relay", key="4-1", ko="계절의 중계", en="Season Relay",
+        fps=12.0, hit_frame=2, vfx_id="vfx_07_season_flower", vfx_mode="self_feet",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Poise", "F1 Gather", "F2 Flourish!", "F3 Sway", "F4 Settle", "F5 Recover"],
+        lunge_x=[0, -1, 1, 1, 0, 0], jump_y=[0, 0, 0, -2, 0, 0],
+        air_frames=[3],
+        fr_key="s7_fr", br_key="s7_br",
+    ),
+    dict(
+        slug="08_worldtree_bloom", key="4-2", ko="세계수의 만개", en="Worldtree Bloom",
+        fps=11.0, hit_frame=3, vfx_id="vfx_08_worldtree_bloom", vfx_mode="self_feet",
+        rows=2, cols=4, recover_idx=7,
+        phases=["F0 Prayer", "F1 Charge", "F2 Ascend", "F3 Bloom Peak!", "F4 Radiance", "F5 Descend", "F6 Land", "F7 Recover"],
+        lunge_x=[0, 0, 0, 0, 0, 0, 0, 0], jump_y=[0, 0, -5, -10, -9, -5, 0, 0],
+        air_frames=[2, 3, 4, 5],
+        fr_key="s8_fr", br_key="s8_br",
     ),
 ]
 
@@ -168,6 +214,67 @@ def apply_trails_04(arr, slug, fi, is_back):
         elif fi == 3:
             pe.draw_sg_arc(under, 48, 76, 22, 6, -180, 180, thick=1.4, primary="pri", add_rim=False, fade=True, theme=THEME_04)
             pe.draw_star_glint(over, tx, ty, radius=2, theme=THEME_04)
+
+    elif slug == "05_morning_dew":
+        if fi == 1:
+            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_04)
+        elif fi == 2:
+            # Crisp emerald-mint dewdrop launch ripple right at outstretched fingertips!
+            pe.draw_sg_arc(over, rx + 2, ry, 5, 10, -78, 78, thick=2.6, primary="pri", add_rim=True, theme=THEME_04)
+            pe.draw_star_glint(over, rx + 3, ry, radius=3, theme=THEME_04)
+            for sx, sy, c in [(rx + 7, ry - 5, THEME_04["core"]), (rx + 8, ry + 4, THEME_04["sec"])]:
+                pe.put_px(over, sx, sy, c)
+        elif fi == 3:
+            pe.draw_sg_arc(over, rx + 4, ry, 6, 11, -60, 60, thick=1.4, primary="sec", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_star_glint(over, rx + 2, ry - 2, radius=2, theme=THEME_04)
+
+    elif slug == "06_life_sapling":
+        if fi == 2:
+            # Grounded earth-blessing ring around planting hand + rising sprout glints!
+            pe.draw_sg_arc(under, 53, 76, 17, 5, -180, 180, thick=2.2, primary="pri", add_rim=True, theme=THEME_04)
+            pe.draw_star_glint(over, min(88, rx + 2), min(76, ry + 2), radius=3, theme=THEME_04)
+            for sx, sy, c in [(58, 62, THEME_04["pri"]), (63, 56, THEME_04["sec"]), (54, 54, THEME_04["core"])]:
+                pe.put_px(over, sx, sy, c)
+        elif fi == 3:
+            pe.draw_sg_arc(under, 52, 76, 21, 6, -180, 180, thick=1.5, primary="sec", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_star_glint(over, min(88, rx + 2), max(24, ry - 4), radius=2, theme=THEME_04)
+            for sx, sy, c in [(56, 52, THEME_04["pri"]), (62, 46, THEME_04["rose"]), (48, 44, THEME_04["sec"])]:
+                pe.put_px(over, sx, sy, c)
+
+    elif slug == "07_season_relay":
+        if fi == 1:
+            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_04)
+        elif fi == 2:
+            # Sweeping seasonal petal-gold conductor ribbon arc + gentle breeze ring!
+            pe.draw_sg_arc(under, 48, 76, 18, 5, -180, 180, thick=2.0, primary="sec", add_rim=True, theme=THEME_04)
+            pe.draw_sg_arc(over, 50, 50, 22, 16, -110, 32, thick=2.8, primary="pri", add_rim=True, theme=THEME_04)
+            pe.draw_star_glint(over, rx + 1, ry, radius=3, theme=THEME_04)
+        elif fi == 3:
+            pe.draw_sg_arc(under, 48, 76, 22, 6, -180, 180, thick=1.4, primary="pri", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_sg_arc(over, 50, 48, 23, 16, -70, 40, thick=1.4, primary="sec", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_star_glint(over, rx + 2, ry - 2, radius=2, theme=THEME_04)
+
+    elif slug == "08_worldtree_bloom":
+        if fi == 2:
+            pe.draw_sg_arc(under, 48, 76, 16, 4, -180, 180, thick=1.8, primary="pri", add_rim=True, theme=THEME_04)
+            pe.draw_star_glint(over, 32, 44, radius=2, theme=THEME_04)
+            pe.draw_star_glint(over, 64, 44, radius=2, theme=THEME_04)
+        elif fi == 3:
+            # Grand celestial clock-halo behind levitating oracle + wide ground sanctuary ring!
+            pe.draw_sg_arc(under, 48, 44, 22, 22, -180, 180, thick=2.4, primary="sec", add_rim=True, theme=THEME_04)
+            pe.draw_sg_arc(under, 48, 76, 22, 6, -180, 180, thick=2.2, primary="pri", add_rim=True, theme=THEME_04)
+            pe.draw_star_glint(over, 26, 36, radius=3, theme=THEME_04)
+            pe.draw_star_glint(over, 70, 36, radius=3, theme=THEME_04)
+            pe.draw_star_glint(over, 48, 18, radius=3, theme=THEME_04)
+        elif fi == 4:
+            pe.draw_sg_arc(under, 48, 44, 24, 24, -180, 180, thick=1.6, primary="pri", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_sg_arc(under, 48, 76, 24, 6, -180, 180, thick=1.5, primary="sec", add_rim=False, fade=True, theme=THEME_04)
+            for sx, sy, c in [(28, 34, THEME_04["sec"]), (68, 34, THEME_04["pri"]), (48, 17, THEME_04["core"]), (38, 24, THEME_04["rose"]), (58, 24, THEME_04["rose"])]:
+                pe.put_px(over, sx, sy, c)
+        elif fi == 5:
+            pe.draw_sg_arc(under, 48, 76, 19, 5, -180, 180, thick=1.2, primary="pri", add_rim=False, fade=True, theme=THEME_04)
+            pe.draw_star_glint(over, 34, 42, radius=2, theme=THEME_04)
+            pe.draw_star_glint(over, 62, 42, radius=2, theme=THEME_04)
 
     return pe.composite_layers(under, arr, over)
 

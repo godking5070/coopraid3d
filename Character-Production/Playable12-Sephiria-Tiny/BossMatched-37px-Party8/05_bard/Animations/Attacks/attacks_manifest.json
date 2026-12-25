@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_staccato_note",
-      "key": "1",
+      "key": "1-1",
       "ko": "스타카토",
       "en": "Staccato Note",
       "frameCount": 6,
@@ -41,38 +41,8 @@
       "sheetBody4Dir": "01_staccato_note/01_staccato_note_body_4dir_sheet.png"
     },
     {
-      "slug": "02_solo_melody",
-      "key": "2",
-      "ko": "독주 선율",
-      "en": "Solo Melody",
-      "frameCount": 6,
-      "fps": 12.0,
-      "hitFrame": 2,
-      "vfxId": "vfx_03_solo_melody",
-      "vfxMode": "self_feet",
-      "airFrames": [],
-      "phases": [
-        "F0 Cradle",
-        "F1 Lift",
-        "F2 Strum!",
-        "F3 Sway",
-        "F4 Settle",
-        "F5 Recover"
-      ],
-      "frameSize": [
-        96,
-        96
-      ],
-      "footPivotPx": [
-        48,
-        76
-      ],
-      "sheet4Dir": "02_solo_melody/02_solo_melody_4dir_sheet.png",
-      "sheetBody4Dir": "02_solo_melody/02_solo_melody_body_4dir_sheet.png"
-    },
-    {
       "slug": "03_piercing_treble",
-      "key": "3",
+      "key": "1-2",
       "ko": "천상의 관통음",
       "en": "Piercing Treble",
       "frameCount": 6,
@@ -101,8 +71,68 @@
       "sheetBody4Dir": "03_piercing_treble/03_piercing_treble_body_4dir_sheet.png"
     },
     {
+      "slug": "02_solo_melody",
+      "key": "2-1",
+      "ko": "독주 선율",
+      "en": "Solo Melody",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_solo_melody",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Cradle",
+        "F1 Lift",
+        "F2 Strum!",
+        "F3 Sway",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "02_solo_melody/02_solo_melody_4dir_sheet.png",
+      "sheetBody4Dir": "02_solo_melody/02_solo_melody_body_4dir_sheet.png"
+    },
+    {
+      "slug": "05_choir_melody",
+      "key": "2-2",
+      "ko": "합창 선율",
+      "en": "Choir Melody",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_04_choir_harmony",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Cradle",
+        "F1 Breath",
+        "F2 Grand Strum!",
+        "F3 Sway",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_choir_melody/05_choir_melody_4dir_sheet.png",
+      "sheetBody4Dir": "05_choir_melody/05_choir_melody_body_4dir_sheet.png"
+    },
+    {
       "slug": "04_dissonance_burst",
-      "key": "4",
+      "key": "3-1",
       "ko": "불협화음",
       "en": "Dissonance Burst",
       "frameCount": 6,
@@ -129,6 +159,103 @@
       ],
       "sheet4Dir": "04_dissonance_burst/04_dissonance_burst_4dir_sheet.png",
       "sheetBody4Dir": "04_dissonance_burst/04_dissonance_burst_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_ensemble_conduct",
+      "key": "3-2",
+      "ko": "협연 지휘",
+      "en": "Ensemble Conduct",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_06_ensemble_sigil",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Poise",
+        "F1 Upbeat",
+        "F2 Conduct!",
+        "F3 Resonance",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_ensemble_conduct/06_ensemble_conduct_4dir_sheet.png",
+      "sheetBody4Dir": "06_ensemble_conduct/06_ensemble_conduct_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_heroic_requiem",
+      "key": "4-1",
+      "ko": "영웅의 진혼가",
+      "en": "Heroic Requiem",
+      "frameCount": 6,
+      "fps": 11.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_07_requiem_stage",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Revere",
+        "F1 Kneel",
+        "F2 Requiem!",
+        "F3 Rise",
+        "F4 Stand",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_heroic_requiem/07_heroic_requiem_4dir_sheet.png",
+      "sheetBody4Dir": "07_heroic_requiem/07_heroic_requiem_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_heroic_march",
+      "key": "4-2",
+      "ko": "영웅들의 행진곡",
+      "en": "Heroic March",
+      "frameCount": 8,
+      "fps": 11.0,
+      "hitFrame": 3,
+      "vfxId": "vfx_08_heroic_march_pillars",
+      "vfxMode": "self_feet",
+      "airFrames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases": [
+        "F0 Ready",
+        "F1 Crouch",
+        "F2 Ascend",
+        "F3 Finale Peak!",
+        "F4 Chorus",
+        "F5 Descend",
+        "F6 Land",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_heroic_march/08_heroic_march_4dir_sheet.png",
+      "sheetBody4Dir": "08_heroic_march/08_heroic_march_body_4dir_sheet.png"
     }
   ]
 }

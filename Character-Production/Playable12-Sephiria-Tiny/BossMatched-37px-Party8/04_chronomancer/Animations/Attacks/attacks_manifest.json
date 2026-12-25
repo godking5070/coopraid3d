@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_worldtree_echo",
-      "key": "1",
+      "key": "1-1",
       "ko": "세계수의 울림",
       "en": "Worldtree Echo",
       "frameCount": 6,
@@ -41,8 +41,38 @@
       "sheetBody4Dir": "01_worldtree_echo/01_worldtree_echo_body_4dir_sheet.png"
     },
     {
+      "slug": "05_morning_dew",
+      "key": "1-2",
+      "ko": "이슬방울",
+      "en": "Morning Dew",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_04_morning_dew",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Cup",
+        "F2 Dew Cast!",
+        "F3 Follow",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_morning_dew/05_morning_dew_4dir_sheet.png",
+      "sheetBody4Dir": "05_morning_dew/05_morning_dew_body_4dir_sheet.png"
+    },
+    {
       "slug": "02_life_sprout",
-      "key": "2",
+      "key": "2-1",
       "ko": "생명의 새싹",
       "en": "Life Sprout",
       "frameCount": 6,
@@ -71,8 +101,38 @@
       "sheetBody4Dir": "02_life_sprout/02_life_sprout_body_4dir_sheet.png"
     },
     {
+      "slug": "04_forest_pulse",
+      "key": "2-2",
+      "ko": "숲의 맥박",
+      "en": "Forest Pulse",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_03_forest_pulse",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Lift",
+        "F2 Sky Pulse!",
+        "F3 Hold",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "04_forest_pulse/04_forest_pulse_4dir_sheet.png",
+      "sheetBody4Dir": "04_forest_pulse/04_forest_pulse_body_4dir_sheet.png"
+    },
+    {
       "slug": "03_thorn_vine",
-      "key": "3",
+      "key": "3-1",
       "ko": "가시덩굴",
       "en": "Thorn Vine",
       "frameCount": 6,
@@ -101,22 +161,22 @@
       "sheetBody4Dir": "03_thorn_vine/03_thorn_vine_body_4dir_sheet.png"
     },
     {
-      "slug": "04_forest_pulse",
-      "key": "4",
-      "ko": "숲의 맥박",
-      "en": "Forest Pulse",
+      "slug": "06_life_sapling",
+      "key": "3-2",
+      "ko": "생명의 묘목",
+      "en": "Life Sapling",
       "frameCount": 6,
-      "fps": 12.0,
+      "fps": 11.0,
       "hitFrame": 2,
-      "vfxId": "vfx_03_forest_pulse",
+      "vfxId": "vfx_06_life_sapling",
       "vfxMode": "self_feet",
       "airFrames": [],
       "phases": [
         "F0 Ready",
-        "F1 Lift",
-        "F2 Sky Pulse!",
-        "F3 Hold",
-        "F4 Lower",
+        "F1 Kneel",
+        "F2 Plant Seed!",
+        "F3 Nurture",
+        "F4 Stand",
         "F5 Recover"
       ],
       "frameSize": [
@@ -127,8 +187,77 @@
         48,
         76
       ],
-      "sheet4Dir": "04_forest_pulse/04_forest_pulse_4dir_sheet.png",
-      "sheetBody4Dir": "04_forest_pulse/04_forest_pulse_body_4dir_sheet.png"
+      "sheet4Dir": "06_life_sapling/06_life_sapling_4dir_sheet.png",
+      "sheetBody4Dir": "06_life_sapling/06_life_sapling_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_season_relay",
+      "key": "4-1",
+      "ko": "계절의 중계",
+      "en": "Season Relay",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_07_season_flower",
+      "vfxMode": "self_feet",
+      "airFrames": [
+        3
+      ],
+      "phases": [
+        "F0 Poise",
+        "F1 Gather",
+        "F2 Flourish!",
+        "F3 Sway",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_season_relay/07_season_relay_4dir_sheet.png",
+      "sheetBody4Dir": "07_season_relay/07_season_relay_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_worldtree_bloom",
+      "key": "4-2",
+      "ko": "세계수의 만개",
+      "en": "Worldtree Bloom",
+      "frameCount": 8,
+      "fps": 11.0,
+      "hitFrame": 3,
+      "vfxId": "vfx_08_worldtree_bloom",
+      "vfxMode": "self_feet",
+      "airFrames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases": [
+        "F0 Prayer",
+        "F1 Charge",
+        "F2 Ascend",
+        "F3 Bloom Peak!",
+        "F4 Radiance",
+        "F5 Descend",
+        "F6 Land",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_worldtree_bloom/08_worldtree_bloom_4dir_sheet.png",
+      "sheetBody4Dir": "08_worldtree_bloom/08_worldtree_bloom_body_4dir_sheet.png"
     }
   ]
 }
