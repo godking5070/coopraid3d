@@ -1,0 +1,204 @@
+{
+  "boss": "s1_guardian",
+  "bossKo": "마을의 수호자 · 노멀",
+  "bossEn": "Village Guardian (Normal · Card 6 E)",
+  "canvas": [
+    128,
+    128
+  ],
+  "footAnchor": [
+    64,
+    106
+  ],
+  "dirs": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "vfxStyle": "Party8 2-Step Clean Stained-Glass (#211b2b rim)",
+  "patterns": [
+    {
+      "slug": "01_punishment",
+      "key": "1",
+      "ko": "침입자 징벌",
+      "en": "Punishment",
+      "frameCount": 6,
+      "fps": 9.0,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Windup",
+        "F1 Overhead",
+        "F2 SLAM★",
+        "F3 Shock",
+        "F4 Lift",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "01_punishment/01_punishment_4dir_sheet.png",
+      "bodySheet4Dir": "01_punishment/01_punishment_body_4dir_sheet.png"
+    },
+    {
+      "slug": "02_sweep",
+      "key": "2",
+      "ko": "돌봉 휩쓸기",
+      "en": "Sweep",
+      "frameCount": 6,
+      "fps": 9.5,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Backswing",
+        "F2 CLEAVE★",
+        "F3 Follow",
+        "F4 Pull",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "02_sweep/02_sweep_4dir_sheet.png",
+      "bodySheet4Dir": "02_sweep/02_sweep_body_4dir_sheet.png"
+    },
+    {
+      "slug": "03_falling_stone",
+      "key": "3",
+      "ko": "석편 낙하",
+      "en": "FallingStone",
+      "frameCount": 6,
+      "fps": 8.5,
+      "hitFrame": 3,
+      "airFrames": [],
+      "phases": [
+        "F0 Raise",
+        "F1 Summon",
+        "F2 Fall",
+        "F3 IMPACT★",
+        "F4 Dust",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "03_falling_stone/03_falling_stone_4dir_sheet.png",
+      "bodySheet4Dir": "03_falling_stone/03_falling_stone_body_4dir_sheet.png"
+    },
+    {
+      "slug": "04_plaza_slam",
+      "key": "4",
+      "ko": "광장 내려찍기",
+      "en": "PlazaSlam",
+      "frameCount": 6,
+      "fps": 9.0,
+      "hitFrame": 2,
+      "airFrames": [
+        1
+      ],
+      "phases": [
+        "F0 Crouch",
+        "F1 LEAP",
+        "F2 METEOR★",
+        "F3 8m Wave",
+        "F4 Stand",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "04_plaza_slam/04_plaza_slam_4dir_sheet.png",
+      "bodySheet4Dir": "04_plaza_slam/04_plaza_slam_body_4dir_sheet.png"
+    },
+    {
+      "slug": "05_gate_charge",
+      "key": "5",
+      "ko": "성문 쇄도",
+      "en": "GateCharge",
+      "frameCount": 6,
+      "fps": 9.5,
+      "hitFrame": 3,
+      "airFrames": [],
+      "phases": [
+        "F0 Brace",
+        "F1 COUNTER★",
+        "F2 Charge",
+        "F3 RAM★",
+        "F4 Skid",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "05_gate_charge/05_gate_charge_4dir_sheet.png",
+      "bodySheet4Dir": "05_gate_charge/05_gate_charge_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_resonance",
+      "key": "6",
+      "ko": "방패 공명",
+      "en": "Resonance",
+      "frameCount": 6,
+      "fps": 8.0,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Lift",
+        "F1 Plant",
+        "F2 PULSE1★",
+        "F3 Pulse2",
+        "F4 Pulse3",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "06_resonance/06_resonance_4dir_sheet.png",
+      "bodySheet4Dir": "06_resonance/06_resonance_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_shield_push",
+      "key": "7",
+      "ko": "방패 충격파",
+      "en": "ShieldPush",
+      "frameCount": 6,
+      "fps": 9.0,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Draw",
+        "F1 Charge",
+        "F2 CROSS+★",
+        "F3 Surge",
+        "F4 Recover",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "07_shield_push/07_shield_push_4dir_sheet.png",
+      "bodySheet4Dir": "07_shield_push/07_shield_push_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_line_fracture",
+      "key": "8",
+      "ko": "돌봉 직선 파쇄",
+      "en": "LineFracture",
+      "frameCount": 6,
+      "fps": 9.0,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Aim",
+        "F1 Lock",
+        "F2 FRACTURE★",
+        "F3 Spikes",
+        "F4 Lift",
+        "F5 Ready"
+      ],
+      "sheet4Dir": "08_line_fracture/08_line_fracture_4dir_sheet.png",
+      "bodySheet4Dir": "08_line_fracture/08_line_fracture_body_4dir_sheet.png"
+    },
+    {
+      "slug": "09_overload_groggy",
+      "key": "9",
+      "ko": "수호핵 과부하",
+      "en": "OverloadGroggy",
+      "frameCount": 6,
+      "fps": 7.5,
+      "hitFrame": 2,
+      "airFrames": [],
+      "phases": [
+        "F0 Pulse",
+        "F1 Overload",
+        "F2 BREAK★",
+        "F3 Groggy1",
+        "F4 Groggy2",
+        "F5 Stand"
+      ],
+      "sheet4Dir": "09_overload_groggy/09_overload_groggy_4dir_sheet.png",
+      "bodySheet4Dir": "09_overload_groggy/09_overload_groggy_body_4dir_sheet.png"
+    }
+  ]
+}

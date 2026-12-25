@@ -1,0 +1,931 @@
+# -*- coding: utf-8 -*-
+"""
+Astella Stage 1 Normal Boss (Card 6 / 시안 E · 쌍성탑 봉쇄 요새거신 · 21색)
+Party8-Grade Animation Pipeline & Combat Sandbox Builder
+
+Learned directly from Character-resource/party8_engine.py:
+  1. Living 8-Frame 4-Dir Boss Idle (overlapping chest + collar/helm breathing, rock-solid planted boots)
+  2. Heavy Armored Knight 6-Frame 4-Dir Walk
+  3. ALL 9 Official Stage 1 Normal Patterns (128x128, 4-Dir FR/FL/BR/BL, 6F each)
+     - Surgical Card 6 (쌍성탑 봉쇄 요새거신) articulated rig (twin crenellated pauldrons, full flanged mace,
+       crenellated greatshield, tabard, legs) with 4x Scale2x RotSprite + #211b2b outline lock
+     - Dual-Layer Unity Export:
+         * `*_body_4dir_sheet.png`: Clean body-only sprites (NO ground shadow or VFX baked in)
+         * `*_4dir_sheet.png`:      Body + crisp 2단계 클린 스테인드글라스 VFX (under + over layers)
+  4. 1.5x All-9-Patterns Inspection Sheet (FR + BR 18 rows, Hit: F# highlighted)
+  5. Interactive Boss Combat Sandbox HTML (`Party8-Sandbox/index.html` + root `보스_1맵_전투샌드박스.html`)
+     with real Stage 1 Village Square map, 37px Party8 sparring squad (1:1 pixel ratio),
+     1-9 hotkeys, 9-pattern combo chain, Unity dual-layer toggle, 4-Dir Quad View, and Frame Inspector.
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
+
+TOOLS_DIR = Path(__file__).resolve().parent
+STAGE1_DIR = TOOLS_DIR.parent
+REPO_ROOT = STAGE1_DIR.parent.parent
+PART1_TOOLS = STAGE1_DIR.parent / "Part1-AllBosses-Sephiria" / "tools"
+for _p in (TOOLS_DIR, PART1_TOOLS):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import boss_party8_engine as bpe
+import build_stage1_official_patterns as pat_mod
+import build_stage1_official_4c as p4c_mod
+
+BASE_NATIVE = STAGE1_DIR / "01_normal" / "Native-96px"
+OUT_DIR = STAGE1_DIR / "Party8-Sandbox"
+ROOT_HTML = REPO_ROOT / "보스_1맵_전투샌드박스.html"
+
+BOSS_CFG = {
+    "slug": "s1_guardian",
+    "ko": "마을의 수호자 · 노멀",
+    "en": "Village Guardian (Normal · Card 6 E)",
+}
+
+# Exact Card 6 Party8 21-color armor/outline tones
+C_OUT      = (33, 27, 43, 255)    # #211b2b crisp 1px outline
+C_SOFT     = (47, 40, 62, 255)    # #2f283e
+C_VIOLET   = (56, 49, 92, 255)    # #38315c royal violet-indigo
+C_SLATE_DK = (73, 62, 84, 255)    # #493e54
+C_SLATE_MD = (109, 103, 128, 255) # #6d6780
+C_SILVER   = (137, 131, 158, 255) # #89839e
+C_PEARL_MD = (191, 182, 186, 255) # #bfb6ba
+C_PEARL_HI = (221, 213, 208, 255) # #ddd5d0
+C_GOLD_DK  = (156, 115, 93, 255)  # #9c735d
+C_GOLD_HI  = (234, 191, 99, 255)  # #eabf63
+
+# Pattern-specific 2단계 클린 스테인드글라스 VFX themes (all locked to #211b2b rim!)
+TH_CRIMSON_GOLD = {
+    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
+    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
+    "pri":  np.array([248, 206, 86, 255], dtype=np.uint8),   # celestial gold
+    "sec":  np.array([255, 102, 118, 255], dtype=np.uint8),  # crimson glass
+    "deep": np.array([186, 52, 84, 255], dtype=np.uint8),    # deep ruby
+    "rose": np.array([255, 174, 132, 255], dtype=np.uint8),
+}
+TH_GOLD_CYAN = bpe.BOSS_SG_THEME
+TH_SAPPHIRE_CYAN = {
+    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
+    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
+    "pri":  np.array([124, 232, 255, 255], dtype=np.uint8),  # cathedral cyan
+    "sec":  np.array([82, 146, 248, 255], dtype=np.uint8),   # royal sapphire
+    "deep": np.array([56, 78, 178, 255], dtype=np.uint8),    # deep cathedral blue
+    "rose": np.array([248, 206, 86, 255], dtype=np.uint8),   # gold sparkle
+}
+TH_AQUA_GOLD = {
+    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
+    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
+    "pri":  np.array([248, 206, 86, 255], dtype=np.uint8),   # celestial gold
+    "sec":  np.array([124, 238, 212, 255], dtype=np.uint8),  # sanctuary aqua
+    "deep": np.array([72, 166, 178, 255], dtype=np.uint8),   # deep teal
+    "rose": np.array([255, 232, 142, 255], dtype=np.uint8),
+}
+TH_EMBER_GOLD = {
+    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
+    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
+    "pri":  np.array([255, 198, 84, 255], dtype=np.uint8),   # solar gold
+    "sec":  np.array([248, 118, 82, 255], dtype=np.uint8),   # ember glass
+    "deep": np.array([178, 56, 68, 255], dtype=np.uint8),    # deep magma
+    "rose": np.array([255, 224, 148, 255], dtype=np.uint8),
+}
+TH_ASTRAL_VIOLET = {
+    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
+    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
+    "pri":  np.array([204, 152, 255, 255], dtype=np.uint8),  # astral lavender
+    "sec":  np.array([248, 206, 86, 255], dtype=np.uint8),   # gold spark
+    "deep": np.array([108, 74, 196, 255], dtype=np.uint8),   # deep violet
+    "rose": np.array([255, 116, 156, 255], dtype=np.uint8),
+}
+
+
+# ---------------------------------------------------------------------------
+# 1. Surgical Card 6 (쌍성탑 봉쇄 요새거신) Articulated Rig
+# ---------------------------------------------------------------------------
+def snap_outline_to_party8(arr: np.ndarray) -> np.ndarray:
+    """Ensure any pat_mod #231d2c outline pixel snaps cleanly to exact Party8 #211b2b."""
+    out = arr.copy()
+    m = (out[:, :, 3] >= 128) & (out[:, :, 0] == 35) & (out[:, :, 1] == 29) & (out[:, :, 2] == 44)
+    out[m] = (33, 27, 43, 255)
+    return out
+
+
+def add_party8_outline(arr: np.ndarray) -> np.ndarray:
+    return snap_outline_to_party8(pat_mod.add_outline(arr))
+
+
+def add_party8_limb_outline(arr: np.ndarray, skip_center=None, skip_r: float = 4.0) -> np.ndarray:
+    return snap_outline_to_party8(pat_mod.add_limb_outline(arr, skip_center=skip_center, skip_r=skip_r))
+
+
+def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
+    """
+    Pixel-accurate articulated rig calibrated specifically to Card 6 (01_normal_front_right & back_right):
+      - Full flanged mace + right armored arm (FR x=14..40, BR x=56..80)
+      - Twin crenellated fortress shoulder pauldrons that flex naturally with arm & shield motion
+      - Crenellated gold-and-violet greatshield (on BR, unified with left gripping arm so straps never detach!)
+      - Groin royal tabard kept firmly on torso; planted armored legs cleanly separated
+    """
+    arr = np.array(im.convert("RGBA"))
+    H, W = arr.shape[:2]
+    a = arr[:, :, 3] > 0
+
+    if is_front:
+        mace_m = a & pat_mod.poly_mask((H, W), [
+            (27, 46), (40, 46), (39, 53), (36, 56), (34, 64),
+            (32, 70), (32, 86), (13, 86), (13, 66), (25, 62), (27, 48),
+        ])
+        shield_m = a & pat_mod.poly_mask((H, W), [
+            (63, 40), (74, 40), (79, 35), (84, 35), (84, 79), (74, 81), (63, 74),
+        ])
+        mace_piv = (35, 48)
+        shld_piv = (71, 56)
+        shld_sh  = (60, 48)
+        tabard_m = pat_mod.poly_mask((H, W), [(47, 62), (57, 62), (57, 77), (47, 77)])
+    else:
+        mace_m = a & pat_mod.poly_mask((H, W), [
+            (56, 48), (69, 48), (70, 62), (76, 66), (82, 70),
+            (82, 86), (64, 86), (64, 67), (60, 62), (57, 54),
+        ])
+        pauldron_br_ex = pat_mod.poly_mask((H, W), [(27, 34), (39, 34), (39, 48), (27, 48)])
+        shield_m = a & pat_mod.poly_mask((H, W), [
+            (15, 39), (30, 39), (37, 48), (37, 60), (33, 64),
+            (33, 76), (24, 80), (15, 74),
+        ]) & (~pauldron_br_ex)
+        mace_piv = (61, 50)
+        shld_piv = (32, 50)
+        shld_sh  = (35, 49)
+        tabard_m = pat_mod.poly_mask((H, W), [(40, 60), (50, 60), (50, 77), (40, 77)])
+
+    # Shield layer
+    shield_arr = np.zeros_like(arr)
+    shield_arr[shield_m] = arr[shield_m]
+    shield_arr = add_party8_outline(pat_mod.remove_small_components(shield_arr, 18))
+
+    # Mace + Arm layer + solid outline-free core for crisp RotSprite rotation
+    mace_arr = np.zeros_like(arr)
+    mace_arr[mace_m] = arr[mace_m]
+    m_im = Image.fromarray(mace_arr, "RGBA")
+    md = ImageDraw.Draw(m_im)
+    md.ellipse([mace_piv[0] - 4, mace_piv[1] - 4, mace_piv[0] + 4, mace_piv[1] + 4], fill=C_SLATE_MD)
+    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 3, mace_piv[0] + 2, mace_piv[1] + 2], fill=C_SILVER)
+    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 3, mace_piv[0] + 1, mace_piv[1]], fill=C_PEARL_MD)
+    mace_arr = np.array(m_im)
+    mace_arr[mace_m] = arr[mace_m]
+    mace_arr = pat_mod.remove_small_components(mace_arr, 18)
+
+    mace_core = pat_mod.strip_outer_dark_outline(mace_arr)
+    mc_im = Image.fromarray(mace_core, "RGBA")
+    mcd = ImageDraw.Draw(mc_im)
+    if is_front:
+        # Reinforce gauntlet fist & shaft junction (x=27..33, y=56..65)
+        mcd.polygon([(27, 56), (34, 56), (33, 63), (26, 63)], fill=C_SLATE_MD)
+        mcd.polygon([(28, 57), (32, 57), (32, 62), (27, 62)], fill=C_PEARL_MD)
+        mcd.line([(29, 62), (25, 69)], fill=C_SLATE_DK, width=2)
+    else:
+        mcd.polygon([(63, 57), (69, 57), (70, 64), (64, 64)], fill=C_SLATE_MD)
+        mcd.polygon([(64, 58), (68, 58), (69, 63), (65, 63)], fill=C_PEARL_MD)
+        mcd.line([(66, 63), (70, 70)], fill=C_SLATE_DK, width=2)
+    mace_core = pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(np.array(mc_im), 18))
+
+    # Legs & Torso
+    legs_m = a & (np.arange(H)[:, None] >= 70) & (~mace_m) & (~shield_m) & (~tabard_m)
+    torso_m = a & (~mace_m) & (~shield_m) & (~legs_m)
+    torso_arr = np.zeros_like(arr)
+    torso_arr[torso_m] = arr[torso_m]
+
+    if is_front:
+        # Right fortress pauldron (mace side)
+        pm_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(28, 30), (43, 30), (43, 47), (28, 47)])
+        pauldron_m = np.zeros_like(arr)
+        pauldron_m[pm_m] = torso_arr[pm_m]
+        pauldron_m_piv = (40, 41)
+
+        # Left fortress pauldron (shield side)
+        ps_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(59, 30), (72, 30), (72, 43), (59, 43)]) & (~shield_m)
+        pauldron_s = np.zeros_like(arr)
+        pauldron_s[ps_m] = torso_arr[ps_m]
+        pauldron_s_piv = (61, 40)
+
+        # Remove outer pauldron wings from static torso & paint solid inner shoulder + left upper arm backing!
+        torso_arr[30:47, 28:40] = 0
+        torso_arr[30:43, 62:72] = 0
+        t_im = Image.fromarray(torso_arr, "RGBA")
+        td = ImageDraw.Draw(t_im)
+        td.ellipse([34, 38, 43, 48], fill=C_VIOLET, outline=C_OUT)
+        td.ellipse([35, 39, 42, 46], fill=C_SLATE_MD)
+        td.ellipse([57, 38, 66, 48], fill=C_VIOLET, outline=C_OUT)
+        td.ellipse([58, 39, 65, 47], fill=C_SLATE_MD)
+        # Solid armored left upper-arm behind greatshield so forward shield-bash never exposes a hollow gap
+        td.polygon([(58, 44), (67, 45), (67, 60), (60, 62), (57, 56)], fill=C_SLATE_MD, outline=C_OUT)
+        td.polygon([(59, 46), (65, 47), (65, 57), (60, 58)], fill=C_SILVER)
+        torso_arr = np.array(t_im)
+        chest_keep = torso_m & pat_mod.poly_mask((H, W), [(40, 23), (62, 23), (62, 77), (40, 77)])
+        torso_arr[chest_keep] = arr[chest_keep]
+    else:
+        # Back-Right fortress pauldrons
+        pm_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(53, 33), (67, 33), (67, 49), (53, 49)])
+        pauldron_m = np.zeros_like(arr)
+        pauldron_m[pm_m] = torso_arr[pm_m]
+        pauldron_m_piv = (56, 43)
+
+        ps_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(26, 33), (39, 33), (39, 48), (26, 48)])
+        pauldron_s = np.zeros_like(arr)
+        pauldron_s[ps_m] = torso_arr[ps_m]
+        pauldron_s_piv = (36, 43)
+
+        torso_arr[33:49, 57:67] = 0
+        torso_arr[33:48, 26:36] = 0
+        t_im = Image.fromarray(torso_arr, "RGBA")
+        td = ImageDraw.Draw(t_im)
+        td.ellipse([53, 39, 63, 49], fill=C_SLATE_MD, outline=C_OUT)
+        td.ellipse([31, 39, 41, 49], fill=C_SLATE_MD, outline=C_OUT)
+        torso_arr = np.array(t_im)
+        back_keep = torso_m & pat_mod.poly_mask((H, W), [(36, 23), (57, 23), (57, 77), (36, 77)])
+        torso_arr[back_keep] = arr[back_keep]
+
+    legs_arr = pat_mod.remove_small_components(np.where(legs_m[:, :, None], arr, 0).astype(np.uint8), 15)
+    torso_arr = pat_mod.remove_small_components(torso_arr, 20)
+
+    return {
+        "full": arr, "legs": legs_arr, "torso": torso_arr,
+        "pauldron_m": pat_mod.remove_small_components(pauldron_m, 14),
+        "pauldron_s": pat_mod.remove_small_components(pauldron_s, 14),
+        "pauldron_m_piv": pauldron_m_piv,
+        "pauldron_s_piv": pauldron_s_piv,
+        "mace": mace_arr, "mace_core": mace_core, "shield": shield_arr,
+        "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
+        "is_front": is_front,
+    }
+
+
+def render_card6_body(
+    rig: dict,
+    body_dx: int = 0, body_dy: int = 0,
+    torso_dy: int = 0,
+    mace_deg: float = 0.0, mace_dx: int = 0, mace_dy: int = 0,
+    shld_deg: float = 0.0, shld_dx: int = 0, shld_dy: int = 0,
+    kneel: bool = False,
+    core_glow: tuple[int, int, int] | None = None,
+    glow_amt: float = 0.0,
+) -> np.ndarray:
+    """Render clean 128x128 RGBA body-only frame (foot at x=64, y=106; ZERO shadow or VFX baked in)."""
+    is_f = rig["is_front"]
+    sgn = 1.0 if is_f else -1.0
+    mx, my = rig["mace_piv"]
+    sx, sy = rig["shld_piv"]
+    pmx, pmy = rig["pauldron_m_piv"]
+    psx, psy = rig["pauldron_s_piv"]
+
+    mace_dx = max(-2, min(3, mace_dx))
+    mace_dy = max(-3, min(2, mace_dy))
+    shld_dx = max(-4, min(6, shld_dx))
+    shld_dy = max(-3, min(4, shld_dy))
+    eff_tdy = torso_dy + (5 if kneel else 0)
+
+    pm_deg = max(-16.0, min(36.0, mace_deg * 0.34))
+    pm_dy = -2 if mace_deg >= 85 else (-1 if mace_deg >= 40 else (1 if mace_deg <= -30 else 0))
+    ps_deg = max(-14.0, min(16.0, shld_deg * 0.50 + shld_dy * 1.5))
+    ps_dy = -1 if shld_dy <= -2 else (1 if shld_dy >= 2 else 0)
+
+    legs = rig["legs"].copy()
+    if eff_tdy < 0:
+        top_legs = legs.copy()
+        top_legs[75:, :] = 0
+        legs = pat_mod.composite_over(legs, pat_mod.shift_part(top_legs, 0, eff_tdy))
+
+    torso = pat_mod.shift_part(rig["torso"], 0, eff_tdy)
+    pauldron_m = pat_mod.rotate_nearest(rig["pauldron_m"], pmx, pmy, sgn * pm_deg, 0, eff_tdy + pm_dy)
+    pauldron_s = pat_mod.rotate_nearest(rig["pauldron_s"], psx, psy, sgn * ps_deg, 0, eff_tdy + ps_dy)
+
+    if abs(mace_deg) >= 0.5:
+        mace = pat_mod.rotate_nearest(rig["mace_core"], mx, my, sgn * mace_deg, mace_dx, mace_dy + eff_tdy)
+        mace = add_party8_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.2)
+    else:
+        mace = pat_mod.shift_part(rig["mace"], mace_dx, mace_dy + eff_tdy)
+        mace = add_party8_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.2)
+
+    if abs(pm_deg) >= 0.5:
+        pauldron_m = add_party8_limb_outline(pauldron_m, skip_center=(pmx + (2 if is_f else -2), pmy + eff_tdy + pm_dy), skip_r=3.5)
+    if abs(ps_deg) >= 0.5:
+        pauldron_s = add_party8_limb_outline(pauldron_s, skip_center=(psx + (-2 if is_f else 2), psy + eff_tdy + ps_dy), skip_r=3.5)
+
+    shld = pat_mod.rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
+
+    if core_glow is not None and glow_amt > 0:
+        torso = pat_mod.tint_glow(torso, core_glow, glow_amt)
+        pauldron_m = pat_mod.tint_glow(pauldron_m, core_glow, glow_amt)
+        pauldron_s = pat_mod.tint_glow(pauldron_s, core_glow, glow_amt)
+
+    c = np.zeros_like(rig["full"])
+    c = pat_mod.composite_over(c, legs)
+    if is_f:
+        if mace_deg < 0:
+            c = pat_mod.composite_over(c, torso)
+            c = pat_mod.composite_over(c, pauldron_s)
+            c = pat_mod.composite_over(c, mace)
+            c = pat_mod.composite_over(c, pauldron_m)
+            c = pat_mod.composite_over(c, shld)
+        else:
+            c = pat_mod.composite_over(c, mace)
+            c = pat_mod.composite_over(c, torso)
+            c = pat_mod.composite_over(c, pauldron_m)
+            c = pat_mod.composite_over(c, pauldron_s)
+            c = pat_mod.composite_over(c, shld)
+    else:
+        c = pat_mod.composite_over(c, shld)
+        c = pat_mod.composite_over(c, mace)
+        c = pat_mod.composite_over(c, torso)
+        c = pat_mod.composite_over(c, pauldron_m)
+        c = pat_mod.composite_over(c, pauldron_s)
+
+    c = add_party8_outline(pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(c, 12)))
+    placed = pat_mod.place_on_pat(c, 48, 85, bpe.ATK_CANVAS, bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y, body_dx, body_dy)
+    return bpe.seal_outline(placed)
+
+
+# ---------------------------------------------------------------------------
+# 2. Extra Stained-Glass Faceted VFX Helpers (Crystals, Shards, Ground Cracks)
+# ---------------------------------------------------------------------------
+def draw_sg_ring(canvas, cx, cy, rx, ry, thick=2.6, primary="pri", theme=None, fade=False):
+    bpe.draw_sg_arc(canvas, cx, cy, rx, ry, 0, 360, thick=thick, primary=primary, add_rim=True, fade=fade, theme=theme)
+
+
+def draw_sg_shard(canvas, cx, cy, r=5, theme=None):
+    """Crisp faceted stained-glass stone/crystal boulder with #211b2b 1px outline."""
+    th = theme or TH_GOLD_CYAN
+    im = Image.fromarray(canvas, "RGBA")
+    d = ImageDraw.Draw(im)
+    pts = [
+        (cx - r, cy - 1),
+        (cx - r // 2, cy - r),
+        (cx + r // 2, cy - r + 1),
+        (cx + r, cy),
+        (cx + r // 2, cy + r - 1),
+        (cx - r // 2, cy + r),
+    ]
+    d.polygon(pts, fill=tuple(int(v) for v in C_SLATE_MD), outline=C_OUT)
+    hi = [(cx - r + 2, cy - 1), (cx - r // 2 + 1, cy - r + 2), (cx + r // 2 - 1, cy - 1), (cx - 1, cy + 1)]
+    d.polygon(hi, fill=tuple(int(v) for v in th["pri"]))
+    d.point((cx - 1, cy - r // 2), fill=tuple(int(v) for v in th["core"]))
+    canvas[:] = np.array(im)
+
+
+def draw_sg_spike(canvas, cx, gy, h=14, half_w=4, theme=None):
+    """Faceted crystalline earth spike erupting upward from ground y=gy."""
+    th = theme or TH_EMBER_GOLD
+    im = Image.fromarray(canvas, "RGBA")
+    d = ImageDraw.Draw(im)
+    d.polygon([(cx - half_w, gy), (cx, gy - h), (cx + half_w, gy)], fill=tuple(int(v) for v in th["sec"]), outline=C_OUT)
+    d.polygon([(cx - half_w + 1, gy - 1), (cx, gy - h + 2), (cx, gy - 1)], fill=tuple(int(v) for v in th["pri"]))
+    d.line([(cx, gy - h + 2), (cx, gy - max(3, h // 2))], fill=tuple(int(v) for v in th["core"]), width=1)
+    canvas[:] = np.array(im)
+
+
+def draw_big_star(canvas, cx, cy, r=9, theme=None):
+    """Crisp 8-point Party8 stained-glass counter/impact starburst."""
+    th = theme or TH_GOLD_CYAN
+    bpe.draw_sg_line(canvas, cx - r, cy, cx + r, cy, half_w=1.6, primary="pri", add_rim=True, theme=th)
+    bpe.draw_sg_line(canvas, cx, cy - r, cx, cy + r, half_w=1.6, primary="pri", add_rim=True, theme=th)
+    dr = int(round(r * 0.58))
+    bpe.draw_sg_line(canvas, cx - dr, cy - dr, cx + dr, cy + dr, half_w=1.1, primary="sec", add_rim=False, theme=th)
+    bpe.draw_sg_line(canvas, cx - dr, cy + dr, cx + dr, cy - dr, half_w=1.1, primary="sec", add_rim=False, theme=th)
+    bpe.draw_star_glint(canvas, cx, cy, radius=max(3, r // 2), theme=th)
+
+
+# ---------------------------------------------------------------------------
+# 3. ALL 9 Official Stage 1 Normal Patterns (Dual-Layer: Body + Stained-Glass VFX)
+# ---------------------------------------------------------------------------
+def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
+    PX, PY = bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y
+    SZ = bpe.ATK_CANVAS
+
+    def blank():
+        return np.zeros((SZ, SZ, 4), dtype=np.uint8)
+
+    # 1. 침입자 징벌 (Punishment)
+    def p_punishment(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0,  0, -1, +55, 0, -1, -6, 0, -2),
+            (-2, 0, -2, +104, fwd, -2, -10, 0, -2),
+            (4,  0,  3, -40, 2 * fwd, 2, +8, 2 * fwd, 2),
+            (3,  0,  4, -44, 2 * fwd, 2, +6, 2 * fwd, 2),
+            (1,  0,  2, -14, fwd, 1, +2, 0, 1),
+            (0,  0,  0,   0, 0, 0,   0, 0, 0),
+        ]
+        bodies, vfx = [], []
+        ix = PX + (20 if is_f else -20)
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                core_glow=(255, 110, 120) if fi == 1 else None, glow_amt=0.14 if fi == 1 else 0.0,
+            )
+            under, over = blank(), blank()
+            if fi == 1:
+                draw_sg_ring(under, ix, PY + 1, 17, 6, thick=2.2, primary="sec", theme=TH_CRIMSON_GOLD)
+                draw_big_star(over, PX + (-14 if is_f else 14), PY - 64, r=8, theme=TH_CRIMSON_GOLD)
+            elif fi == 2:
+                draw_sg_ring(under, ix, PY + 1, 26, 9, thick=3.2, primary="pri", theme=TH_CRIMSON_GOLD)
+                bpe.draw_sg_arc(
+                    over, PX + (6 if is_f else -6), PY - 30, 38, 42,
+                    -95 if is_f else -205, 22 if is_f else -85,
+                    thick=5.8, primary="pri", add_rim=True, theme=TH_CRIMSON_GOLD,
+                )
+                draw_big_star(over, ix, PY - 2, r=10, theme=TH_CRIMSON_GOLD)
+            elif fi == 3:
+                draw_sg_ring(under, ix, PY + 1, 34, 11, thick=2.6, primary="sec", theme=TH_CRIMSON_GOLD, fade=True)
+                bpe.draw_sg_line(under, ix - 22, PY + 1, ix + 22, PY + 1, half_w=1.5, primary="pri", theme=TH_CRIMSON_GOLD)
+                bpe.draw_sg_arc(
+                    over, PX + (6 if is_f else -6), PY - 28, 36, 38,
+                    -50 if is_f else -195, 22 if is_f else -130,
+                    thick=3.4, primary="sec", add_rim=True, fade=True, theme=TH_CRIMSON_GOLD,
+                )
+                bpe.draw_star_glint(over, ix + 10 * fwd, PY - 10, radius=4, theme=TH_CRIMSON_GOLD)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 2. 돌봉 휩쓸기 (Sweep)
+    def p_sweep(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-3, 0, 0, +42, -fwd, -1, -8, -2 * fwd, 0),
+            (-5, 0, 1, +72, -2 * fwd, -2, -12, -3 * fwd, 0),
+            (5,  0, 2, -54,  3 * fwd, 1, +14, 3 * fwd, 1),
+            (4,  0, 2, -36,  2 * fwd, 1, +10, 2 * fwd, 1),
+            (1,  0, 1, -12,  fwd, 0, +4, 0, 0),
+            (0,  0, 0,   0,  0, 0, 0, 0, 0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            under, over = blank(), blank()
+            if fi == 1:
+                draw_big_star(over, PX + (-28 if is_f else 28), PY - 26, r=8, theme=TH_GOLD_CYAN)
+            elif fi == 2:
+                draw_sg_ring(under, PX + 4 * fwd, PY + 1, 46, 13, thick=2.4, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+                bpe.draw_sg_arc(
+                    over, PX + 4 * fwd, PY - 22, 50, 21,
+                    -18 if is_f else 8, 172 if is_f else 198,
+                    thick=6.2, primary="pri", add_rim=True, theme=TH_GOLD_CYAN,
+                )
+                bpe.draw_star_glint(over, PX + 44 * fwd, PY - 18, radius=5, theme=TH_GOLD_CYAN)
+            elif fi == 3:
+                bpe.draw_sg_arc(
+                    over, PX + 5 * fwd, PY - 20, 48, 19,
+                    20 if is_f else 10, 170 if is_f else 160,
+                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_GOLD_CYAN,
+                )
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 3. 석편 낙하 (FallingStone)
+    def p_falling_stone(rig):
+        is_f = rig["is_front"]
+        specs = [
+            (0, 0, -1, +65, 0, -3, -6, 0, -2),
+            (0, 0, -2, +112, 0, -4, -10, 0, -3),
+            (0, 0,  2, +92, 0, -3,  4, 0,  2),
+            (0, 0,  3, +20, 0,  0,  4, 0,  2),
+            (0, 0,  1,  +6, 0,  0,  1, 0,  0),
+            (0, 0,  0,   0, 0,  0,  0, 0,  0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                core_glow=(248, 206, 86) if fi in (1, 2) else None, glow_amt=0.14 if fi in (1, 2) else 0.0,
+            )
+            under, over = blank(), blank()
+            if fi == 1:
+                draw_sg_ring(under, PX, PY + 1, 36, 12, thick=2.4, primary="pri", theme=TH_GOLD_CYAN)
+                draw_big_star(over, PX + (-10 if is_f else 10), PY - 74, r=9, theme=TH_GOLD_CYAN)
+            elif fi == 2:
+                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.2, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+                for bx, by, br in [(22, 34, 6), (106, 28, 7), (36, 18, 5), (92, 46, 6)]:
+                    bpe.draw_sg_line(over, bx, max(4, by - 18), bx, by - br, half_w=1.4, primary="pri", add_rim=True, theme=TH_GOLD_CYAN)
+                    draw_sg_shard(over, bx, by, br, theme=TH_GOLD_CYAN)
+            elif fi == 3:
+                for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
+                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.2, primary="pri", theme=TH_GOLD_CYAN)
+                    draw_sg_shard(over, bx, by, br, theme=TH_GOLD_CYAN)
+                    bpe.draw_star_glint(over, bx, by - br - 2, radius=4, theme=TH_GOLD_CYAN)
+            elif fi == 4:
+                for bx, by in [(22, PY), (106, PY - 1)]:
+                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.6, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 4. 광장 내려찍기 (PlazaSlam)
+    def p_plaza_slam(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0,   0,  3, +35, 0, -2, -6, 0, -2),
+            (0, -16, -2, +104, 0, -3, -14, 0, -3),
+            (0,   2,  5, -36, 3 * fwd, 3, +10, 0, 3),
+            (0,   2,  4, -40, 3 * fwd, 3,  +8, 0, 2),
+            (0,   0,  2, -12, 0, 1,  +2, 0, 1),
+            (0,   0,  0,   0, 0, 0,   0, 0, 0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            under, over = blank(), blank()
+            if fi == 1:
+                bpe.draw_sg_line(under, PX - 20, PY - 4, PX - 20, PY - 36, half_w=1.4, primary="sec", theme=TH_GOLD_CYAN)
+                bpe.draw_sg_line(under, PX + 20, PY - 4, PX + 20, PY - 36, half_w=1.4, primary="sec", theme=TH_GOLD_CYAN)
+                draw_big_star(over, PX, PY - 82, r=8, theme=TH_GOLD_CYAN)
+            elif fi == 2:
+                draw_sg_ring(under, PX, PY + 1, 44, 15, thick=3.8, primary="pri", theme=TH_GOLD_CYAN)
+                draw_sg_ring(under, PX, PY + 1, 24, 8, thick=2.4, primary="sec", theme=TH_GOLD_CYAN)
+                for rx, ry in [(26, PY - 14), (102, PY - 16), (40, PY - 26), (88, PY - 22)]:
+                    draw_sg_shard(over, rx, ry, 4, theme=TH_GOLD_CYAN)
+                draw_big_star(over, PX + 6 * fwd, PY - 4, r=10, theme=TH_GOLD_CYAN)
+            elif fi == 3:
+                draw_sg_ring(under, PX, PY + 1, 56, 17, thick=3.2, primary="sec", theme=TH_GOLD_CYAN)
+                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.0, primary="pri", theme=TH_GOLD_CYAN, fade=True)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 5. 성문 쇄도 (GateCharge) — Iconic Golden Counter Window on F1!
+    def p_gate_charge(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-4 * fwd,  0, 2, -16, -2 * fwd, 1, -6,  3 * fwd, -2),
+            (-6 * fwd,  0, 3, -24, -2 * fwd, 2, -8,  4 * fwd, -3),
+            (10 * fwd, -1, 3, -30, -2 * fwd, 2, +6,  6 * fwd, -1),
+            (14 * fwd,  0, 3, -32, -2 * fwd, 2, +8,  6 * fwd,  0),
+            ( 6 * fwd,  0, 2, -12, -1 * fwd, 1, +4,  3 * fwd,  1),
+            ( 0,        0, 0,   0,  0,       0,  0,  0,        0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                core_glow=(255, 224, 100) if fi == 1 else None, glow_amt=0.22 if fi == 1 else 0.0,
+            )
+            under, over = blank(), blank()
+            if fi == 1:
+                # Iconic Golden Counter-Window Glint!
+                draw_sg_ring(under, PX + bdx, PY + 1, 30, 10, thick=2.4, primary="pri", theme=TH_GOLD_CYAN)
+                draw_big_star(over, PX + bdx + fwd * 12, PY - 34, r=12, theme=TH_GOLD_CYAN)
+            elif fi in (2, 3):
+                for idx_l, ly in enumerate((PY - 46, PY - 30, PY - 16, PY - 4)):
+                    x_tail = max(4, min(SZ - 5, PX + bdx - fwd * 54))
+                    x_head = max(4, min(SZ - 5, PX + bdx - fwd * 14))
+                    bpe.draw_sg_line(
+                        under, x_tail, ly, x_head, ly,
+                        half_w=2.0 if idx_l % 2 == 0 else 1.4,
+                        primary="pri" if idx_l % 2 == 0 else "sec", add_rim=True, theme=TH_GOLD_CYAN,
+                    )
+                # Leading stained-glass ramming crescent in front of shield!
+                bpe.draw_sg_arc(
+                    over, PX + bdx + fwd * 18, PY - 28, 16, 26,
+                    -65 if is_f else 115, 65 if is_f else 245,
+                    thick=4.6 if fi == 3 else 3.6, primary="pri", add_rim=True, theme=TH_GOLD_CYAN,
+                )
+                if fi == 3:
+                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=9, theme=TH_GOLD_CYAN)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 6. 방패 공명 (Resonance)
+    def p_resonance(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (0, 0, 0, +10, 0, 0, -8, 2 * fwd, -2),
+            (0, 0, 2,  +5, 0, 1, +2, 4 * fwd,  3),
+            (0, 0, 2,  +5, 0, 1, +2, 4 * fwd,  4),
+            (0, 0, 1,  +5, 0, 1, +2, 4 * fwd,  4),
+            (0, 0, 1,  +4, 0, 0,  0, 2 * fwd,  2),
+            (0, 0, 0,   0, 0, 0,  0, 0,        0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                core_glow=(148, 238, 212) if fi in (2, 3) else None, glow_amt=0.16 if fi in (2, 3) else 0.0,
+            )
+            under, over = blank(), blank()
+            if fi in (2, 3, 4):
+                r1 = 24 + (fi - 2) * 15
+                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 2 else 2.6, primary="pri", theme=TH_AQUA_GOLD, fade=(fi == 4))
+                if fi >= 3:
+                    r2 = r1 - 16
+                    draw_sg_ring(under, PX, PY + 1, r2, max(5, r2 // 3), thick=2.2, primary="sec", theme=TH_AQUA_GOLD)
+            if fi in (2, 3):
+                sx = PX + fwd * 22
+                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 2 else 1.2, primary="sec", theme=TH_AQUA_GOLD)
+                draw_big_star(over, sx, PY - 30, r=9 if fi == 2 else 6, theme=TH_AQUA_GOLD)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 7. 방패 충격파 (ShieldPush) — Cross (+) Ground Shockwave!
+    def p_shield_push(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-2 * fwd, 0, 1, -8,  0, 0, -10, -2 * fwd, -2),
+            (-3 * fwd, 0, 2, -12, 0, 0, -12, -3 * fwd, -3),
+            ( 5 * fwd, 0, 2, -18, 0, 1,  +8,  6 * fwd,  0),
+            ( 4 * fwd, 0, 2, -14, 0, 1,  +6,  5 * fwd,  1),
+            ( 1 * fwd, 0, 1,  -6, 0, 0,  +2,  2 * fwd,  0),
+            ( 0,       0, 0,   0, 0, 0,   0,  0,        0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                core_glow=(110, 195, 255) if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0.0,
+            )
+            under, over = blank(), blank()
+            if fi == 1:
+                draw_big_star(over, PX + bdx + fwd * 20, PY - 30, r=8, theme=TH_SAPPHIRE_CYAN)
+            elif fi in (2, 3):
+                arm = 48 if fi == 2 else 56
+                hw = 3.2 if fi == 2 else 2.2
+                cx, cy = PX + bdx, PY + 1
+                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=True, theme=TH_SAPPHIRE_CYAN)
+                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=True, theme=TH_SAPPHIRE_CYAN)
+                if fi == 2:
+                    bpe.draw_sg_arc(
+                        over, PX + bdx + fwd * 22, PY - 26, 14, 24,
+                        -70 if is_f else 110, 70 if is_f else 250,
+                        thick=4.2, primary="pri", add_rim=True, theme=TH_SAPPHIRE_CYAN,
+                    )
+                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=10, theme=TH_SAPPHIRE_CYAN)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 8. 돌봉 직선 파쇄 (LineFracture)
+    def p_line_fracture(rig):
+        is_f = rig["is_front"]
+        fwd = 1 if is_f else -1
+        specs = [
+            (-2 * fwd, 0, -1, +50, -2 * fwd, -2, -4, 0, 0),
+            (-4 * fwd, 0, -2, +96, -2 * fwd, -3, -8, 0, -2),
+            ( 4 * fwd, 0,  3, -38,  3 * fwd,  2, +6, 2 * fwd, 2),
+            ( 3 * fwd, 0,  3, -40,  3 * fwd,  2, +4, 1 * fwd, 2),
+            ( 1 * fwd, 0,  1, -14,  1 * fwd,  1, +1, 0, 1),
+            ( 0,       0,  0,   0,  0,        0,  0, 0, 0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            under, over = blank(), blank()
+            if fi == 1:
+                x1 = max(4, min(SZ - 5, PX + fwd * 58))
+                bpe.draw_sg_line(under, PX, PY + 1, x1, PY + 1, half_w=1.8, primary="sec", add_rim=True, theme=TH_EMBER_GOLD)
+                draw_big_star(over, PX + (-12 if is_f else 12), PY - 60, r=7, theme=TH_EMBER_GOLD)
+            elif fi in (2, 3):
+                x0 = PX + fwd * 10
+                x1 = max(4, min(SZ - 5, PX + fwd * (46 if fi == 2 else 60)))
+                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 2 else 2.4, primary="pri", add_rim=True, theme=TH_EMBER_GOLD)
+                for step, sh in ((22, 12), (36, 16), (50, 13)):
+                    if fi == 2 and step > 36:
+                        continue
+                    sx = max(6, min(SZ - 7, PX + fwd * step))
+                    draw_sg_spike(over, sx, PY + 2, h=sh, half_w=4, theme=TH_EMBER_GOLD)
+                if fi == 2:
+                    draw_big_star(over, PX + fwd * 22, PY - 2, r=8, theme=TH_EMBER_GOLD)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy)
+    def p_overload_groggy(rig):
+        specs = [
+            ( 0, 0, -1, +25, 0, -2, -10, -2, -2, False, (204, 152, 255), 0.16),
+            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 116, 156), 0.24),
+            (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False, (255, 253, 242), 0.34),
+            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None, 0.0),
+            ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True,  None, 0.0),
+            ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None, 0.0),
+        ]
+        bodies, vfx = [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                kneel=kneel, core_glow=cg, glow_amt=ga,
+            )
+            under, over = blank(), blank()
+            if fi in (0, 1):
+                draw_sg_ring(under, PX, PY + 1, 30 + fi * 9, 10 + fi * 3, thick=2.6, primary="pri", theme=TH_ASTRAL_VIOLET)
+                draw_big_star(over, PX, PY - 36, r=7 + fi * 3, theme=TH_ASTRAL_VIOLET)
+            elif fi == 2:
+                draw_sg_ring(under, PX, PY - 22, 34, 34, thick=3.4, primary="sec", theme=TH_ASTRAL_VIOLET)
+                draw_big_star(over, PX, PY - 26, r=12, theme=TH_ASTRAL_VIOLET)
+            elif fi in (3, 4):
+                ang0 = 0.0 if fi == 3 else 1.1
+                for k in range(3):
+                    a = ang0 + k * 2.09
+                    sx = int(PX + math.cos(a) * 17)
+                    sy = int(PY - 58 + math.sin(a) * 4)
+                    bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_GOLD_CYAN)
+            bodies.append(body)
+            vfx.append(bpe.composite_layers(under, body, over))
+        return bodies, vfx
+
+    defs = [
+        {
+            "slug": "01_punishment", "key": "1", "ko": "침입자 징벌", "en": "Punishment",
+            "fps": 9.0, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Windup", "F1 Overhead", "F2 SLAM★", "F3 Shock", "F4 Lift", "F5 Ready"],
+            "fn": p_punishment,
+        },
+        {
+            "slug": "02_sweep", "key": "2", "ko": "돌봉 휩쓸기", "en": "Sweep",
+            "fps": 9.5, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Coil", "F1 Backswing", "F2 CLEAVE★", "F3 Follow", "F4 Pull", "F5 Ready"],
+            "fn": p_sweep,
+        },
+        {
+            "slug": "03_falling_stone", "key": "3", "ko": "석편 낙하", "en": "FallingStone",
+            "fps": 8.5, "hit_frame": 3, "air_frames": [],
+            "phases": ["F0 Raise", "F1 Summon", "F2 Fall", "F3 IMPACT★", "F4 Dust", "F5 Ready"],
+            "fn": p_falling_stone,
+        },
+        {
+            "slug": "04_plaza_slam", "key": "4", "ko": "광장 내려찍기", "en": "PlazaSlam",
+            "fps": 9.0, "hit_frame": 2, "air_frames": [1],
+            "phases": ["F0 Crouch", "F1 LEAP", "F2 METEOR★", "F3 8m Wave", "F4 Stand", "F5 Ready"],
+            "fn": p_plaza_slam,
+        },
+        {
+            "slug": "05_gate_charge", "key": "5", "ko": "성문 쇄도", "en": "GateCharge",
+            "fps": 9.5, "hit_frame": 3, "air_frames": [],
+            "phases": ["F0 Brace", "F1 COUNTER★", "F2 Charge", "F3 RAM★", "F4 Skid", "F5 Ready"],
+            "fn": p_gate_charge,
+        },
+        {
+            "slug": "06_resonance", "key": "6", "ko": "방패 공명", "en": "Resonance",
+            "fps": 8.0, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Plant", "F2 PULSE1★", "F3 Pulse2", "F4 Pulse3", "F5 Ready"],
+            "fn": p_resonance,
+        },
+        {
+            "slug": "07_shield_push", "key": "7", "ko": "방패 충격파", "en": "ShieldPush",
+            "fps": 9.0, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Draw", "F1 Charge", "F2 CROSS+★", "F3 Surge", "F4 Recover", "F5 Ready"],
+            "fn": p_shield_push,
+        },
+        {
+            "slug": "08_line_fracture", "key": "8", "ko": "돌봉 직선 파쇄", "en": "LineFracture",
+            "fps": 9.0, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Aim", "F1 Lock", "F2 FRACTURE★", "F3 Spikes", "F4 Lift", "F5 Ready"],
+            "fn": p_line_fracture,
+        },
+        {
+            "slug": "09_overload_groggy", "key": "9", "ko": "수호핵 과부하", "en": "OverloadGroggy",
+            "fps": 7.5, "hit_frame": 2, "air_frames": [],
+            "phases": ["F0 Pulse", "F1 Overload", "F2 BREAK★", "F3 Groggy1", "F4 Groggy2", "F5 Stand"],
+            "fn": p_overload_groggy,
+        },
+    ]
+
+    results = []
+    for d in defs:
+        fr_b, fr_v = d["fn"](rig_fr)
+        br_b, br_v = d["fn"](rig_br)
+        fr_b_im = [Image.fromarray(a, "RGBA") for a in fr_b]
+        fr_v_im = [Image.fromarray(a, "RGBA") for a in fr_v]
+        br_b_im = [Image.fromarray(a, "RGBA") for a in br_b]
+        br_v_im = [Image.fromarray(a, "RGBA") for a in br_v]
+        results.append({
+            "pattern": d,
+            "body_4dir": {
+                "front_right": fr_b_im,
+                "front_left":  [ImageOps.mirror(x) for x in fr_b_im],
+                "back_right":  br_b_im,
+                "back_left":   [ImageOps.mirror(x) for x in br_b_im],
+            },
+            "vfx_4dir": {
+                "front_right": fr_v_im,
+                "front_left":  [ImageOps.mirror(x) for x in fr_v_im],
+                "back_right":  br_v_im,
+                "back_left":   [ImageOps.mirror(x) for x in br_v_im],
+            },
+            "fr_vfx": fr_v_im,
+            "br_vfx": br_v_im,
+        })
+    return results
+
+
+def save_4dir_sheet(dir_map: dict[str, list[Image.Image]], out_path: Path):
+    n = len(dir_map["front_right"])
+    w, h = dir_map["front_right"][0].size
+    sheet = Image.new("RGBA", (w * n, h * 4), (0, 0, 0, 0))
+    for ri, dk in enumerate(bpe.DIRS):
+        strip = bpe.make_strip(dir_map[dk])
+        sheet.paste(strip, (0, ri * h))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, "PNG")
+
+
+def main():
+    print("=== Stage 1 Normal Boss (Card 6 E) Party8 Animation & Combat Sandbox Build ===")
+    base_fr = Image.open(BASE_NATIVE / "01_normal_front_right.png").convert("RGBA")
+    base_br = Image.open(BASE_NATIVE / "01_normal_back_right.png").convert("RGBA")
+
+    # 1. Living Idle-8F (4-Dir, 96x96)
+    idle_dir = OUT_DIR / "Idle-8F"
+    idle_dir.mkdir(parents=True, exist_ok=True)
+    idle_4dir = bpe.build_boss_living_idle_8f(base_fr, base_br, p4c_mod)
+    for dk in bpe.DIRS:
+        bpe.make_strip(idle_4dir[dk]).save(idle_dir / f"{BOSS_CFG['slug']}_idle_{dk}_8f.png", "PNG")
+    save_4dir_sheet(idle_4dir, idle_dir / f"{BOSS_CFG['slug']}_idle_4dir_8f_sheet.png")
+    print(f"  [IDLE-8F OK] {idle_dir}")
+
+    # 2. Heavy Knight Walk-6F (4-Dir, 96x96)
+    walk_dir = OUT_DIR / "Walk-6F"
+    walk_dir.mkdir(parents=True, exist_ok=True)
+    walk_4dir = bpe.build_boss_walk_6f(base_fr, base_br, p4c_mod)
+    for dk in bpe.DIRS:
+        bpe.make_strip(walk_4dir[dk]).save(walk_dir / f"{BOSS_CFG['slug']}_walk_{dk}_6f.png", "PNG")
+    save_4dir_sheet(walk_4dir, walk_dir / f"{BOSS_CFG['slug']}_walk_4dir_6f_sheet.png")
+    print(f"  [WALK-6F OK] {walk_dir}")
+
+    # 3. ALL 9 Official Stage 1 Normal Patterns (Dual-Layer Unity Export)
+    rig_fr = build_card6_rig(base_fr, is_front=True)
+    rig_br = build_card6_rig(base_br, is_front=False)
+    all_results = build_all_9_patterns(rig_fr, rig_br)
+
+    pat_root = OUT_DIR / "Patterns"
+    pat_root.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "boss": BOSS_CFG["slug"],
+        "bossKo": BOSS_CFG["ko"],
+        "bossEn": BOSS_CFG["en"],
+        "canvas": [bpe.ATK_CANVAS, bpe.ATK_CANVAS],
+        "footAnchor": [bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y],
+        "dirs": bpe.DIRS,
+        "vfxStyle": "Party8 2-Step Clean Stained-Glass (#211b2b rim)",
+        "patterns": [],
+    }
+
+    for res in all_results:
+        pt = res["pattern"]
+        slug = pt["slug"]
+        pdir = pat_root / slug
+        pdir.mkdir(parents=True, exist_ok=True)
+        for dk in bpe.DIRS:
+            bpe.make_strip(res["vfx_4dir"][dk]).save(pdir / f"{slug}_{dk}.png", "PNG")
+            bpe.make_strip(res["body_4dir"][dk]).save(pdir / f"{slug}_body_{dk}.png", "PNG")
+            fdir = pdir / dk
+            fdir.mkdir(parents=True, exist_ok=True)
+            for fi, im in enumerate(res["vfx_4dir"][dk]):
+                im.save(fdir / f"{slug}_{dk}_f{fi:02d}.png", "PNG")
+        sheet_rel = f"{slug}/{slug}_4dir_sheet.png"
+        body_rel  = f"{slug}/{slug}_body_4dir_sheet.png"
+        save_4dir_sheet(res["vfx_4dir"], pat_root / sheet_rel)
+        save_4dir_sheet(res["body_4dir"], pat_root / body_rel)
+        manifest["patterns"].append({
+            "slug": slug,
+            "key": pt["key"],
+            "ko": pt["ko"],
+            "en": pt["en"],
+            "frameCount": len(res["fr_vfx"]),
+            "fps": pt["fps"],
+            "hitFrame": pt["hit_frame"],
+            "airFrames": pt["air_frames"],
+            "phases": pt["phases"],
+            "sheet4Dir": sheet_rel,
+            "bodySheet4Dir": body_rel,
+        })
+        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}) -> 4dir VFX + Body sheets")
+
+    (pat_root / "patterns_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    # 4. 1.5x Inspection Contact Sheet (FR + BR 18 rows)
+    preview_path = OUT_DIR / "Preview-Stage1-Party8-All9Patterns.png"
+    bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, preview_path)
+    print(f"  [PREVIEW PNG OK] {preview_path}")
+
+    # 5. Playable Boss Combat Sandbox HTML + identical root copy
+    html_path, kb = bpe.build_boss_sandbox_html(BOSS_CFG, OUT_DIR, root_copy=ROOT_HTML)
+    print(f"  [ROOT COPY OK] {ROOT_HTML} ({kb:.1f} KB)")
+    print("=== DONE ===")
+
+
+if __name__ == "__main__":
+    main()
