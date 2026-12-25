@@ -1320,7 +1320,7 @@ const state = {{
   atkIdx: 0,
   atkFrame: 0,
   attacking: true,
-  comboQueue: [0, 1, 2, 3],
+  comboQueue: DATA.attacks.map((_, i) => i),
   comboPos: 0,
   comboLoopActive: true,
   hitTriggeredFrame: -1,
@@ -1855,7 +1855,7 @@ function renderButtons() {{
   const sb = document.getElementById("skillActionBtns"); sb.innerHTML = "";
   const cb = document.createElement("button");
   cb.className = "btn skill" + (state.comboLoopActive && state.attacking ? " active" : "");
-  cb.textContent = "전체 4스킬 연쇄";
+  cb.textContent = "전체 " + DATA.attacks.length + "스킬 연쇄";
   cb.onclick = () => triggerSkill(0, true);
   sb.appendChild(cb);
   DATA.attacks.forEach((sk, idx) => {{
@@ -1924,11 +1924,15 @@ window.addEventListener("keydown", (e) => {{
     if (state.paused) {{ state.paused = false; syncPauseUI(); }}
     if (state.mode !== "wasd") {{ state.mode = "wasd"; renderButtons(); }}
     e.preventDefault();
-  }} else if (e.code === "Digit1") triggerSkill(0, false);
-  else if (e.code === "Digit2" && DATA.attacks.length >= 2) triggerSkill(1, false);
-  else if (e.code === "Digit3" && DATA.attacks.length >= 3) triggerSkill(2, false);
-  else if (e.code === "Digit4" && DATA.attacks.length >= 4) triggerSkill(3, false);
-  else if (e.code === "BracketLeft" || e.code === "Comma") {{ stepInspectFrame(-1); e.preventDefault(); }}
+  }} else if (["Digit1","Digit2","Digit3","Digit4"].includes(e.code)) {{
+    const kNum = e.code.slice(-1);
+    const grp = DATA.attacks.map((a, i) => [a, i]).filter(([a]) => String(a.key).startsWith(kNum)).map(([, i]) => i);
+    if (grp.length > 0) {{
+      const curPos = state.attacking ? grp.indexOf(state.atkIdx) : -1;
+      const nextIdx = (curPos >= 0) ? grp[(curPos + 1) % grp.length] : grp[0];
+      triggerSkill(nextIdx, false);
+    }}
+  }} else if (e.code === "BracketLeft" || e.code === "Comma") {{ stepInspectFrame(-1); e.preventDefault(); }}
   else if (e.code === "BracketRight" || e.code === "Period") {{ stepInspectFrame(1); e.preventDefault(); }}
   else if (e.code === "Space") {{ state.paused = !state.paused; if (!state.paused) state.forcedIdleSlot = null; syncPauseUI(); e.preventDefault(); }}
 }});

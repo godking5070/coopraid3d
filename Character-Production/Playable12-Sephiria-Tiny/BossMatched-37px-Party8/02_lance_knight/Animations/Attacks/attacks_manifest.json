@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_dragonfang_thrust",
-      "key": "1",
+      "key": "1-1",
       "ko": "용아 찌르기",
       "en": "Dragonfang Thrust",
       "frameCount": 6,
@@ -41,8 +41,68 @@
       "sheetBody4Dir": "01_dragonfang_thrust/01_dragonfang_thrust_body_4dir_sheet.png"
     },
     {
+      "slug": "05_flame_rend",
+      "key": "1-2",
+      "ko": "화염 할퀴기",
+      "en": "Flame Rend",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_01_dragonvein_burst",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Sweep",
+        "F2 Flame Rend!",
+        "F3 Peak",
+        "F4 Settle",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_flame_rend/05_flame_rend_4dir_sheet.png",
+      "sheetBody4Dir": "05_flame_rend/05_flame_rend_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_dragonvein_reload",
+      "key": "1-3",
+      "ko": "용맥 장전",
+      "en": "Dragonvein Reload",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 3,
+      "vfxId": "vfx_08_core_vent_eruption",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Raise",
+        "F1 Heavy Slam!",
+        "F2 Breech",
+        "F3 Reload Lock!",
+        "F4 Set",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_dragonvein_reload/06_dragonvein_reload_4dir_sheet.png",
+      "sheetBody4Dir": "06_dragonvein_reload/06_dragonvein_reload_body_4dir_sheet.png"
+    },
+    {
       "slug": "02_scatter_blast",
-      "key": "2",
+      "key": "2-1",
       "ko": "산탄 연격",
       "en": "Scatter Blast Combo",
       "frameCount": 8,
@@ -71,6 +131,74 @@
       ],
       "sheet4Dir": "02_scatter_blast/02_scatter_blast_4dir_sheet.png",
       "sheetBody4Dir": "02_scatter_blast/02_scatter_blast_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_pierce_combo",
+      "key": "2-2",
+      "ko": "관통 연격",
+      "en": "Pierce Combo",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_03_pierce_lance_bolt",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Pierce 1!",
+        "F2 Pull",
+        "F3 Charge",
+        "F4 Overdrive!",
+        "F5 Hold",
+        "F6 Draw",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_pierce_combo/07_pierce_combo_4dir_sheet.png",
+      "sheetBody4Dir": "07_pierce_combo/07_pierce_combo_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_shatter_combo",
+      "key": "2-3",
+      "ko": "파쇄 연격",
+      "en": "Shatter Combo",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_04_shatter_fissure",
+      "vfxMode": "target_hitbox",
+      "airFrames": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Squat",
+        "F1 Vault",
+        "F2 Apex!",
+        "F3 Dive!",
+        "F4 Shatter!",
+        "F5 Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_shatter_combo/08_shatter_combo_4dir_sheet.png",
+      "sheetBody4Dir": "08_shatter_combo/08_shatter_combo_body_4dir_sheet.png"
     },
     {
       "slug": "03_wyrmstake_cannon",

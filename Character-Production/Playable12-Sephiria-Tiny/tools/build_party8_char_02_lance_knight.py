@@ -54,19 +54,30 @@ RAW = {
     "s4_fr":   os.path.join(pe.BRAIN_DIR, "lance_knight_counter_guard_sheet_v3_1797541515483.jpg"),
     "s4_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_guard_counter_sheet_v2_1797922910926.jpg"),
     "s4_br_uppercut": os.path.join(pe.BRAIN_DIR, "lance_knight_br_dragon_reverse_scale_1x6_1797580378348.jpg"),
+    "s5_fr":   os.path.join(pe.BRAIN_DIR, "flame_rend_sprite_sheet_1x6_v2_1798201128323.jpg"),
+    "s5_br":   os.path.join(pe.BRAIN_DIR, "flame_rend_br_sprite_sheet_1x6_v3_1798201321646.jpg"),
+    "s6_fr":   os.path.join(pe.BRAIN_DIR, "dragonvein_reload_1x6_spritesheet_1798201110352.jpg"),
+    "s6_br":   os.path.join(pe.BRAIN_DIR, "dragonvein_reload_br_1x6_spritesheet_v3_1798201449970.jpg"),
+    "s7_fr":   os.path.join(pe.BRAIN_DIR, "pierce_combo_2x4_sheet_1798201160331.jpg"),
+    "s7_br":   os.path.join(pe.BRAIN_DIR, "br_gunlance_2x4_sprite_sheet_v2_1798201411851.jpg"),
+    "s8_fr":   os.path.join(pe.BRAIN_DIR, "shatter_combo_2x4_sheet_v3_1798201255448.jpg"),
+    "s8_br":   os.path.join(pe.BRAIN_DIR, "lance_knight_br_leap_slam_sheet_v2_1798201518414.jpg"),
 }
 
 VFX_DIR = os.path.join(pe.LEGACY_ROOT, "02_lance_knight", "Skills", "VFX")
 VFX_SPECS = {
-    "vfx_01_dragonvein_burst": {"path": os.path.join(VFX_DIR, "vfx_01_dragonvein_burst", "vfx_01_dragonvein_burst_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66},
-    "vfx_02_scatter_blast":    {"path": os.path.join(VFX_DIR, "vfx_02_scatter_blast", "vfx_02_scatter_blast_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66},
-    "vfx_05_wyrmstake_spike":  {"path": os.path.join(VFX_DIR, "vfx_05_wyrmstake_spike", "vfx_05_wyrmstake_spike_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48, "projFlyFrames": 8, "impactStart": 8, "speed": 235},
-    "vfx_06_scale_ward":       {"path": os.path.join(VFX_DIR, "vfx_06_scale_ward", "vfx_06_scale_ward_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_01_dragonvein_burst":   {"path": os.path.join(VFX_DIR, "vfx_01_dragonvein_burst", "vfx_01_dragonvein_burst_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66},
+    "vfx_02_scatter_blast":      {"path": os.path.join(VFX_DIR, "vfx_02_scatter_blast", "vfx_02_scatter_blast_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66},
+    "vfx_03_pierce_lance_bolt":  {"path": os.path.join(VFX_DIR, "vfx_03_pierce_lance_bolt", "vfx_03_pierce_lance_bolt_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 62},
+    "vfx_04_shatter_fissure":    {"path": os.path.join(VFX_DIR, "vfx_04_shatter_fissure", "vfx_04_shatter_fissure_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_05_wyrmstake_spike":    {"path": os.path.join(VFX_DIR, "vfx_05_wyrmstake_spike", "vfx_05_wyrmstake_spike_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48, "projFlyFrames": 8, "impactStart": 8, "speed": 235},
+    "vfx_06_scale_ward":         {"path": os.path.join(VFX_DIR, "vfx_06_scale_ward", "vfx_06_scale_ward_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_08_core_vent_eruption": {"path": os.path.join(VFX_DIR, "vfx_08_core_vent_eruption", "vfx_08_core_vent_eruption_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
 }
 
 SKILLS = [
     dict(
-        slug="01_dragonfang_thrust", key="1", ko="용아 찌르기", en="Dragonfang Thrust",
+        slug="01_dragonfang_thrust", key="1-1", ko="용아 찌르기", en="Dragonfang Thrust",
         fps=12.0, hit_frame=2, vfx_id="vfx_01_dragonvein_burst", vfx_mode="target_hitbox",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Brace", "F1 Level", "F2 Thrust!", "F3 Hold", "F4 Draw", "F5 Recover"],
@@ -74,12 +85,44 @@ SKILLS = [
         fr_key="s1_fr", br_key="s1_br",
     ),
     dict(
-        slug="02_scatter_blast", key="2", ko="산탄 연격", en="Scatter Blast Combo",
+        slug="05_flame_rend", key="1-2", ko="화염 할퀴기", en="Flame Rend",
+        fps=12.0, hit_frame=2, vfx_id="vfx_01_dragonvein_burst", vfx_mode="target_hitbox",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Coil", "F1 Sweep", "F2 Flame Rend!", "F3 Peak", "F4 Settle", "F5 Recover"],
+        lunge_x=[0, 2, 4, 3, 1, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s5_fr", br_key="s5_br",
+    ),
+    dict(
+        slug="06_dragonvein_reload", key="1-3", ko="용맥 장전", en="Dragonvein Reload",
+        fps=12.0, hit_frame=3, vfx_id="vfx_08_core_vent_eruption", vfx_mode="self_feet",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Raise", "F1 Heavy Slam!", "F2 Breech", "F3 Reload Lock!", "F4 Set", "F5 Recover"],
+        lunge_x=[0, 3, 1, 0, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s6_fr", br_key="s6_br",
+    ),
+    dict(
+        slug="02_scatter_blast", key="2-1", ko="산탄 연격", en="Scatter Blast Combo",
         fps=12.0, hit_frame=4, vfx_id="vfx_02_scatter_blast", vfx_mode="target_hitbox",
         rows=2, cols=4, recover_idx=7,
         phases=["F0 Coil", "F1 Upper!", "F2 Raise", "F3 Plunge", "F4 Blast Slam!", "F5 Guard", "F6 Rise", "F7 Recover"],
         lunge_x=[0, 2, 1, 3, 4, 3, 1, 0], jump_y=[0, 0, 0, 0, 0, 0, 0, 0],
         fr_key="s2_fr", br_key="s2_br",
+    ),
+    dict(
+        slug="07_pierce_combo", key="2-2", ko="관통 연격", en="Pierce Combo",
+        fps=12.0, hit_frame=4, vfx_id="vfx_03_pierce_lance_bolt", vfx_mode="target_hitbox",
+        rows=2, cols=4, recover_idx=7,
+        phases=["F0 Coil", "F1 Pierce 1!", "F2 Pull", "F3 Charge", "F4 Overdrive!", "F5 Hold", "F6 Draw", "F7 Recover"],
+        lunge_x=[-1, 3, 1, 1, 6, 4, 1, 0], jump_y=[0, 0, 0, 0, 0, 0, 0, 0],
+        fr_key="s7_fr", br_key="s7_br",
+    ),
+    dict(
+        slug="08_shatter_combo", key="2-3", ko="파쇄 연격", en="Shatter Combo",
+        fps=12.0, hit_frame=4, vfx_id="vfx_04_shatter_fissure", vfx_mode="target_hitbox",
+        rows=2, cols=4, recover_idx=7, air_frames=[1, 2, 3],
+        phases=["F0 Squat", "F1 Vault", "F2 Apex!", "F3 Dive!", "F4 Shatter!", "F5 Hold", "F6 Rise", "F7 Recover"],
+        lunge_x=[-1, 1, 2, 4, 5, 4, 1, 0], jump_y=[0, -6, -12, -5, 0, 0, 0, 0],
+        fr_key="s8_fr", br_key="s8_br",
     ),
     dict(
         slug="03_wyrmstake_cannon", key="3", ko="용격포 사출", en="Wyrmstake Cannon",
@@ -501,6 +544,78 @@ def apply_trails_02(arr, slug, fi, is_back):
             pe.draw_sg_arc(under, 48, 76, 19, 5, -180, 180, thick=1.6, primary="pri", add_rim=False, fade=True, theme=THEME_02)
             pe.draw_sg_arc(over, rx - 8, ry, 17, 18, -56, 56, thick=1.8, primary="pri", add_rim=False, fade=True, theme=THEME_02)
 
+    elif slug == "05_flame_rend":
+        cx_p, cy_p = 48.0, 56.0
+        tip_ang = math.degrees(math.atan2(ry - cy_p, rx - cx_p))
+        tip_rad = max(14.0, math.hypot(rx - cx_p, ry - cy_p))
+        if fi == 2:
+            # Diagonal upward Flame Rend slash arc ending dead-on exact lance tip (rx, ry)!
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang, tip_ang + 104.0, thick=4.0, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
+        elif fi == 3:
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang, tip_ang + 68.0, thick=1.8, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
+
+    elif slug == "06_dragonvein_reload":
+        if fi == 0:
+            pe.draw_star_glint(over, tx, ty, radius=2, theme=THEME_02)
+        elif fi == 1:
+            # Heavy downward-right slam cleave leading into reload!
+            cx_p, cy_p = 48.0, 56.0
+            tip_ang = math.degrees(math.atan2(ry - cy_p, rx - cx_p))
+            tip_rad = max(14.0, math.hypot(rx - cx_p, ry - cy_p))
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang - 115.0, tip_ang, thick=3.6, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
+        elif fi == 2:
+            # Breech crack glint dead-on raised vertical lance tip!
+            pe.draw_star_glint(over, tx, ty, radius=3, theme=THEME_02)
+        elif fi == 3:
+            # Dragonvein Reload Lock: vertical ignition beacon off lance tip + golden reload ring under feet!
+            pe.draw_sg_arc(under, 48, 76, 17, 5, -180, 180, thick=2.2, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_sg_line(over, tx, ty, tx, max(6, ty - 16), half_w=1.8, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, tx, ty, radius=4, theme=THEME_02)
+        elif fi == 4:
+            pe.draw_sg_arc(under, 48, 76, 20, 5, -180, 180, thick=1.4, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+
+    elif slug == "07_pierce_combo":
+        if fi == 1:
+            # Rapid first horizontal pierce cone dead-on lance tip!
+            pe.draw_sg_line(over, max(50, rx - 10), ry, min(91, rx + 10), ry, half_w=1.8, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
+        elif fi == 3:
+            pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
+        elif fi == 4:
+            # Overdrive Piercing Lance Barrage: blazing piercing lance cone + twin shock rings!
+            pe.draw_sg_line(over, max(48, rx - 14), ry, min(93, rx + 14), ry, half_w=2.8, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_sg_arc(over, rx - 4, ry, 6, 14, -180, 180, thick=2.2, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx + 2, ry, radius=4, theme=THEME_02)
+        elif fi == 5:
+            pe.draw_sg_arc(over, rx - 2, ry, 7, 15, -60, 60, thick=1.6, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=2, theme=THEME_02)
+
+    elif slug == "08_shatter_combo":
+        cx_p, cy_p = 48.0, 52.0
+        tip_ang = math.degrees(math.atan2(ry - cy_p, rx - cx_p))
+        tip_rad = max(14.0, math.hypot(rx - cx_p, ry - cy_p))
+        if fi == 1:
+            pe.draw_sg_arc(under, 48, 75, 13, 4, -180, 180, thick=1.6, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+            pe.draw_star_glint(over, tx, ty, radius=2, theme=THEME_02)
+        elif fi == 2:
+            pe.draw_star_glint(over, tx, ty, radius=4, theme=THEME_02)
+        elif fi == 3:
+            # Meteor dive cleave sweeping high overhead -> plunging lance tip!
+            pe.draw_sg_arc(under, cx_p, cy_p, tip_rad, tip_rad, tip_ang - 135.0, tip_ang, thick=4.2, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=3, theme=THEME_02)
+        elif fi == 4:
+            # Earth Shatter ground slam shockwave & dragonflame burst!
+            gx = min(76, max(56, rx - 2))
+            pe.draw_sg_arc(under, gx, 75, 22, 6, -180, 180, thick=2.6, primary="sec", add_rim=True, theme=THEME_02)
+            pe.draw_sg_arc(over, rx - 10, ry - 6, 15, 13, -64, 38, thick=3.6, primary="pri", add_rim=True, theme=THEME_02)
+            pe.draw_star_glint(over, rx, ry, radius=4, theme=THEME_02)
+        elif fi == 5:
+            gx = min(76, max(56, rx - 2))
+            pe.draw_sg_arc(under, gx, 75, 25, 6, -180, 180, thick=1.6, primary="pri", add_rim=False, fade=True, theme=THEME_02)
+
     return pe.composite_layers(under, arr, over)
 
 
@@ -528,13 +643,16 @@ def main():
 
     s4_up_br = pe.extract_skill_strip(RAW["s4_br_uppercut"], 1, 6, 5, [0, 2, 2, 1, 0, 0], [0]*6, PAL_02, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
-    # Lock 100% FR-to-BR weapon-angle parity on S2 (F0 coil down-left, F1 45-deg uppercut up-right, F5 low down-right)
-    # and S3 (F0 braced horizontal-right across waist, F4 lowering down-right)!
+    # Lock 100% FR-to-BR weapon-angle parity on S2, S3, and S5 (true 3/4 rear view across all 54 frames!)
     raw_br_by_slug["02_scatter_blast"][0] = raw_br_by_slug["04_reverse_scale"][1].copy()
     raw_br_by_slug["02_scatter_blast"][1] = s4_up_br[1].copy()
     raw_br_by_slug["02_scatter_blast"][5] = raw_br_by_slug["01_dragonfang_thrust"][4].copy()
     raw_br_by_slug["03_wyrmstake_cannon"][0] = raw_br_by_slug["01_dragonfang_thrust"][0].copy()
     raw_br_by_slug["03_wyrmstake_cannon"][4] = raw_br_by_slug["01_dragonfang_thrust"][4].copy()
+    raw_br_by_slug["05_flame_rend"][0] = raw_br_by_slug["01_dragonfang_thrust"][0].copy()
+    raw_br_by_slug["05_flame_rend"][1] = raw_br_by_slug["01_dragonfang_thrust"][1].copy()
+    raw_br_by_slug["05_flame_rend"][2] = s4_up_br[1].copy()
+    raw_br_by_slug["07_pierce_combo"][6] = raw_br_by_slug["08_shatter_combo"][6].copy()
 
     skills_results = []
     for sk in SKILLS:
