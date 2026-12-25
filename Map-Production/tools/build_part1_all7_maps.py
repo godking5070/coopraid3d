@@ -89,10 +89,10 @@ ALL_MAPS = [
         "title": "여명의 성소",
         "en": "Sanctuary of Dawn",
         "boss_title": "원정 준비 · 4인 파티 집결지",
-        "raw_src": BRAIN_DIR / "00_lobby_v2_diamond_paths_1797910840190.jpg",
+        "raw_src": BRAIN_DIR / "00_lobby_v3_no_arch.jpg",
         "fit_mode": "crop",
-        "story": "완벽한 4꼭짓점 마름모 + 남/북 성소 다리 · 12시 원형 시계판 · I~IV시 푸른 꽃 · IX~XII시 잠든 4수정관 · 북쪽 출발문 · 조율대 · 허수아비",
-        "gimmick_desc": "남쪽 진입교 → 북쪽 출발문 & 진출교 · 북서쪽 별자리 조율대(루트/특성) · 동쪽 허수아비 전투 연습",
+        "story": "완벽한 4꼭짓점 마름모 + 남/북 성소 다리 · 12시 원형 시계판 · I~IV시 푸른 꽃 · IX~XII시 잠든 4수정관 · 북쪽 대성당 진출교 · 조율대 · 허수아비",
+        "gimmick_desc": "남쪽 진입교 → 북쪽 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대(루트/특성) · 동쪽 허수아비 전투 연습",
         "center": (480, 316),
         "bosses_normal": [],
         "bosses_hard": [],
@@ -330,6 +330,12 @@ def pil_to_data_uri(im: Image.Image) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def pil_to_webp_uri(im: Image.Image, quality: int = 92) -> str:
+    buf = io.BytesIO()
+    im.save(buf, format="WEBP", quality=quality, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def draw_ground_shadow(base: Image.Image, cx: int, cy: int, rx: int, ry: int, alpha: int = 120) -> None:
     ov = Image.new("RGBA", base.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
@@ -506,7 +512,7 @@ def build_html_gallery(
     heroes: dict[str, Image.Image],
     bosses: dict[str, tuple[Image.Image, int, int]],
 ) -> None:
-    map_uris = {mid: pil_to_data_uri(im) for mid, im in native_maps.items()}
+    map_uris = {mid: pil_to_webp_uri(im, quality=92) for mid, im in native_maps.items()}
     hero_uris = {hk: pil_to_data_uri(im) for hk, im in heroes.items()}
     boss_uris = {bk: pil_to_data_uri(im) for bk, (im, _, _) in bosses.items()}
 
