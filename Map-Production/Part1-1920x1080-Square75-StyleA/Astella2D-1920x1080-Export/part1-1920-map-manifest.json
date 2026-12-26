@@ -1,0 +1,185 @@
+{
+  "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
+  "standard": "Proposal B Ultra-Wide 10x10 75-degree True Square (No Fence, Low Step) + Expanded Arch-Free Lobby",
+  "sizePx": [
+    1920,
+    1080
+  ],
+  "maps": [
+    {
+      "id": "00_lobby_sanctuary",
+      "exportFile": "lobby.png",
+      "stageTag": "대기실 · 1920×1080",
+      "titleKo": "여명의 성소",
+      "titleEn": "Sanctuary of Dawn",
+      "projection": "2:1 Isometric Diamond (Expanded)",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 0,
+      "playableBoxPx": [
+        490,
+        340,
+        1430,
+        810
+      ],
+      "playableSizePx": [
+        940,
+        470
+      ],
+      "story": "북쪽 독립 아치 제거 완료 · 1920×1080 확대 마름모(~940px 폭) · 12시 원형 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
+      "gimmick": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 허수아비"
+    },
+    {
+      "id": "01_stage1_village_square",
+      "exportFile": "stage1.png",
+      "stageTag": "Stage 1 · 10×10 정사각",
+      "titleKo": "마을 광장",
+      "titleEn": "Village Square",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        480,
+        98,
+        1440,
+        1025
+      ],
+      "playableSizePx": [
+        960,
+        927
+      ],
+      "story": "시안 B 확정(960×927 px · 10×10) · 상단 북쪽 성문 제거(개방형 상단 단차) · 중앙 황금 수호 문양 · 단차 황금 균열 · 4코너 오벨리스크",
+      "gimmick": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽"
+    },
+    {
+      "id": "02_stage2_glasshouse",
+      "exportFile": "stage2.png",
+      "stageTag": "Stage 2 · 10×10 정사각",
+      "titleKo": "기억의 유리 온실",
+      "titleEn": "Glasshouse of Memory",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        480,
+        98,
+        1440,
+        1025
+      ],
+      "playableSizePx": [
+        960,
+        927
+      ],
+      "story": "시안 B (960×927 px · 10×10 스모크 유리 바닥) · 발광 푸른 뿌리 & 중앙 황동 태엽 나침반 · 4방향 계단 · 우상단 빈 이리스 발코니",
+      "gimmick": "시곗바늘 반면 가위질 · 기생 태엽 덩굴(12m 절단) · 50% 이리스 씨앗 청록 안전지대 2곳"
+    },
+    {
+      "id": "03_stage3_bell_tower",
+      "exportFile": "stage3.png",
+      "stageTag": "Stage 3 · 10×10 정사각",
+      "titleKo": "침묵의 종루",
+      "titleEn": "Bell Tower of Silence",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        480,
+        98,
+        1440,
+        1025
+      ],
+      "playableSizePx": [
+        960,
+        927
+      ],
+      "story": "시안 B (960×927 px · 10×10 고딕 종루 옥상) · 4사분면 황금 공명판(I~IV) · 외곽 청동 사슬 & 푸른 망토 · 북쪽 천공 아치",
+      "gimmick": "침묵의 조율(I→II→III→IV 공명판 순차 밟기) · [카운터] 사슬 폭주 · 40% 강제 타종 무력화"
+    },
+    {
+      "id": "04_stage4_opera_theater",
+      "exportFile": "stage4.png",
+      "stageTag": "Stage 4 · 10×10 정사각",
+      "titleKo": "버려진 오페라 극장",
+      "titleEn": "Abandoned Opera Theater",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        490,
+        132,
+        1430,
+        1040
+      ],
+      "playableSizePx": [
+        940,
+        908
+      ],
+      "story": "시안 B (940×908 px · 10×10 체크 대리석) · 태양 가면 중앙 문양 · 75° 내측 지향 측랑 & 하단 객석 · 북쪽 인형극 무대 · 무대 각광",
+      "gimmick": "배역 지정(등 뒤 황금 실 파괴 구출) · 추적 조명 산개 · 30% 과거 인형극 무력화 & 관리자 방화벽"
+    },
+    {
+      "id": "05_stage5_courthouse",
+      "exportFile": "stage5.png",
+      "stageTag": "Stage 5 · 10×10 정사각",
+      "titleKo": "성채 재판소",
+      "titleEn": "Citadel Courthouse",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        496,
+        144,
+        1424,
+        1040
+      ],
+      "playableSizePx": [
+        928,
+        896
+      ],
+      "story": "시안 B (928×896 px · 10×10 재판소) · 중앙 X=0 황금 경계선 & 좌/우 천칭 문양 · 북쪽 판사석 · 6인 석상 배심원 · 등가교환 법전",
+      "gimmick": "수평 심판(좌/우 천칭 질량 합계 일치 · 중앙 띠 금지) · [카운터] 집행 돌진 · 35% 판결문 무력화"
+    },
+    {
+      "id": "06_stage6_clocktower_gate",
+      "exportFile": "stage6.png",
+      "stageTag": "Stage 6 · 10×10 FINALE",
+      "titleKo": "시계탑 정문",
+      "titleEn": "Clocktower Main Gate",
+      "projection": "75° High Top-Down True Square",
+      "sizePx": [
+        1920,
+        1080
+      ],
+      "gridN": 10,
+      "playableBoxPx": [
+        520,
+        198,
+        1400,
+        1048
+      ],
+      "playableSizePx": [
+        880,
+        850
+      ],
+      "story": "시안 B (880×850 px · 10×10 광장) · 북쪽 거대 천구 아밀러리 시계탑(측면 육교 없음) · 3줄 붉은 사슬 용접 정문 · 4개 쇠말뚝 · 침잠 태엽",
+      "gimmick": "60% 네 말뚝 4인 동시 당기기(2초 겹침) · 쌍둥이 푸른 더블 카운터(서로 다른 2인 정면 차단)"
+    }
+  ]
+}
