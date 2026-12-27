@@ -858,7 +858,7 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
 <div class="wrap">
   <h1>Astella — {boss_cfg['ko']} (6번 시안 E · 21색 Party8 규격) 전투 패턴 샌드박스</h1>
   <p class="sub">
-    <span class="kbd">1</span>~<span class="kbd">9</span>·<span class="kbd">0</span>·<span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span><span class="kbd">V</span> 보스 공식 14모션 즉시 발동 ·
+    <span class="kbd">1</span>~<span class="kbd">9</span>·<span class="kbd">0</span>·<span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span> 보스 공식 {len(patterns_data)}모션 즉시 발동 ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 보스 직접 이동 ·
     <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생 · Unity 분리 레이어 (본체 / Under-VFX / Over-VFX 실시간 합성)
   </p>
@@ -1335,8 +1335,8 @@ window.addEventListener("keydown", (e) => {{
     if (state.paused) {{ state.paused = false; syncPauseUI(); }}
     if (state.mode !== "wasd") {{ state.mode = "wasd"; renderButtons(); }}
     e.preventDefault();
-  }} else if (["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","KeyZ","KeyX","KeyC","KeyV"].includes(e.code)) {{
-    const keyMap = {{ Digit1:0, Digit2:1, Digit3:2, Digit4:3, Digit5:4, Digit6:5, Digit7:6, Digit8:7, Digit9:8, Digit0:9, KeyZ:10, KeyX:11, KeyC:12, KeyV:13 }};
+  }} else if (["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","KeyZ","KeyX","KeyC"].includes(e.code)) {{
+    const keyMap = {{ Digit1:0, Digit2:1, Digit3:2, Digit4:3, Digit5:4, Digit6:5, Digit7:6, Digit8:7, Digit9:8, Digit0:9, KeyZ:10, KeyX:11, KeyC:12 }};
     const idx = keyMap[e.code];
     if (idx !== undefined && idx >= 0 && idx < DATA.patterns.length) triggerPat(idx, false);
   }} else if (e.code === "BracketLeft" || e.code === "Comma") {{ stepFrame(-1); e.preventDefault(); }}

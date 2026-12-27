@@ -483,10 +483,10 @@ def render_card6_body(
 
 
 # ---------------------------------------------------------------------------
-# 2. ALL 14 Official Stage 1 Normal Patterns — Style A (Physical Stone, Cracks & Cel-Dust!)
+# 2. ALL 13 Official Stage 1 Normal Patterns — Style A (Physical Stone, Cracks & Cel-Dust!)
 #    Strictly separated: Body/ has 0% VFX & 0% tint; VFX/ has 0% body pixels!
 # ---------------------------------------------------------------------------
-def build_all_14_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
+def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     PX, PY = bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y
     SZ = bpe.ATK_CANVAS
 
@@ -1176,45 +1176,6 @@ def build_all_14_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 14. 처치 / 석상 붕괴 (Death, 10F) — Design Doc 3.2: HP 0% 처치 모션 (비틀거림 -> 무릎 꿇기 -> 옆으로 쓰러져 광장 바닥에 안착!)
-    def p_death(rig):
-        is_f = rig["is_front"]
-        ds = 1 if is_f else -1
-        # (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, whole_rot_deg)
-        specs = [
-            (-2, 0, -1, +16,  0, -1,  -8, -2 * ds, -1, False,  -6.0),  # F0: fatal recoil
-            (-4, 0,  0,  +8,  0,  0,  -4, -1 * ds,  0, False, -11.0),  # F1: stagger back
-            (-1, 0,  2, -10,  0,  2,  +4,  0,       2, True,    0.0),  # F2: drop to knees
-            ( 1, 0,  3, -18,  1,  3,  +8,  1 * ds,  3, True,  +14.0),  # F3: slump forward-right
-            ( 2, 0,  3, -24,  1,  4, +12,  1 * ds,  4, True,  +34.0),  # F4: tipping over
-            ( 3, 0,  4, -30,  2,  4, +16,  2 * ds,  4, True,  +60.0),  # F5: falling onto plaza
-            ( 3, 1,  4, -34,  2,  4, +18,  2 * ds,  4, True,  +83.0),  # F6: CRASH DOWN★ (flat on floor!)
-            ( 3, 0,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F7: tiny settle bounce
-            ( 3, 1,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F8: settled (dust fades)
-            ( 3, 1,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F9: motionless defeated colossus
-        ]
-        bodies, unders, overs = [], [], []
-        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, wrot) in enumerate(specs):
-            body = render_card6_body(
-                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                kneel=kneel, whole_rot_deg=wrot,
-            )
-            under, over = blank(), blank()
-            if fi == 2:
-                vfx5.draw_dust_cloud(under, [(PX - 12, PY + 1, 4), (PX + 12, PY + 1, 4)], STYLE_A_DUST)
-            elif fi == 6:
-                vfx5.draw_cracks(under, PX + 4, PY + 1, 40, 181, CRACK_COOL, C_OUT, n_arms=8)
-                draw_seismic_dust_ring(under, over, PX + 3, PY, 36, 11, 12, 7, seed=182)
-                for i, (rx, ry) in enumerate([(PX - 28, PY - 14), (PX + 32, PY - 16), (PX - 12, PY - 26), (PX + 16, PY - 24)]):
-                    vfx5.draw_rubble(over, rx, ry, 4, 183 + i, STYLE_A_STONE)
-            elif fi == 7:
-                vfx5.draw_cracks(under, PX + 4, PY + 1, 42, 181, CRACK_DARK, C_OUT, n_arms=6)
-                draw_seismic_dust_ring(under, over, PX + 3, PY - 3, 44, 13, 10, 5, seed=184)
-            elif fi == 8:
-                draw_seismic_dust_ring(under, over, PX + 3, PY - 6, 48, 13, 6, 4, seed=185)
-            bodies.append(body); unders.append(under); overs.append(over)
-        return bodies, unders, overs
-
     defs = [
         {
             "slug": "01_punishment", "key": "1", "ko": "침입자 징벌", "en": "Punishment",
@@ -1294,12 +1255,6 @@ def build_all_14_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "phases": ["F0 Lift", "F1 Raise", "F2 Ch1", "F3 Ch2", "F4 Ch3", "F5 Apex", "F6 Drop", "F7 WIPE★", "F8 Ruin1", "F9 Ruin2", "F10 Dust", "F11 Ready"],
             "fn": p_enrage_collapse,
         },
-        {
-            "slug": "14_death", "key": "V", "ko": "처치 붕괴", "en": "Death",
-            "fps": 10.0, "hit_frame": 6, "air_frames": [],
-            "phases": ["F0 Recoil", "F1 Stag", "F2 Kneel", "F3 Slump", "F4 Tip", "F5 Fall", "F6 CRASH★", "F7 Down1", "F8 Down2", "F9 Dead"],
-            "fn": p_death,
-        },
     ]
 
     def mk_4dir(fr_arrs, br_arrs):
@@ -1374,10 +1329,10 @@ def main():
     save_4dir_sheet(walk_4dir, walk_dir / f"{BOSS_CFG['slug']}_walk_4dir_6f_sheet.png")
     print(f"  [WALK-6F OK] {walk_dir}")
 
-    # 3. ALL 14 Official Stage 1 Normal Patterns (Dual-Layer Unity Export)
+    # 3. ALL 13 Official Stage 1 Normal Patterns (Dual-Layer Unity Export)
     rig_fr = build_card6_rig(base_fr, is_front=True)
     rig_br = build_card6_rig(base_br, is_front=False)
-    all_results = build_all_14_patterns(rig_fr, rig_br)
+    all_results = build_all_13_patterns(rig_fr, rig_br)
 
     pat_root = OUT_DIR / "Patterns"
     # Clean legacy mixed folders so Patterns/ ONLY contains strictly separated Body/ and VFX/ trees!
@@ -1451,17 +1406,18 @@ def main():
             "vfxOverSheet4Dir": vo_rel,
             "vfxSheet4Dir": vfx_rel,
         })
-        print(f"  [PATTERN {pt['key']}/14 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Patterns/Body/ + Patterns/VFX/ (0% baked!)")
+        print(f"  [PATTERN {pt['key']}/13 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Patterns/Body/ + Patterns/VFX/ (0% baked!)")
 
     (pat_root / "patterns_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
     # 4. Inspection Contact Sheets (Composite + Pure Body Only + Pure VFX Only)
-    old_preview = OUT_DIR / "Preview-Stage1-Party8-All9Patterns.png"
-    if old_preview.exists():
-        old_preview.unlink()
-    preview_path = OUT_DIR / "Preview-Stage1-Party8-All14Patterns.png"
+    for old_name in ("Preview-Stage1-Party8-All9Patterns.png", "Preview-Stage1-Party8-All14Patterns.png"):
+        old_preview = OUT_DIR / old_name
+        if old_preview.exists():
+            old_preview.unlink()
+    preview_path = OUT_DIR / "Preview-Stage1-Party8-All13Patterns.png"
     bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, preview_path, mode="comp")
     body_preview = OUT_DIR / "Preview-Stage1-Party8-BodyOnly.png"
     bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, body_preview, mode="body")

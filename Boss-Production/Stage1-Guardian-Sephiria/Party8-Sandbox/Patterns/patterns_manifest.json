@@ -375,33 +375,6 @@
       "vfxOverSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_4dir_sheet.png",
       "hardOnly": true
-    },
-    {
-      "slug": "14_death",
-      "key": "V",
-      "ko": "처치 붕괴",
-      "en": "Death",
-      "frameCount": 10,
-      "fps": 10.0,
-      "hitFrame": 6,
-      "airFrames": [],
-      "phases": [
-        "F0 Recoil",
-        "F1 Stag",
-        "F2 Kneel",
-        "F3 Slump",
-        "F4 Tip",
-        "F5 Fall",
-        "F6 CRASH★",
-        "F7 Down1",
-        "F8 Down2",
-        "F9 Dead"
-      ],
-      "bodySheet4Dir": "Body/14_death/14_death_body_4dir_sheet.png",
-      "vfxUnderSheet4Dir": "VFX/14_death/14_death_vfx_under_4dir_sheet.png",
-      "vfxOverSheet4Dir": "VFX/14_death/14_death_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/14_death/14_death_vfx_4dir_sheet.png",
-      "hardOnly": false
     }
   ]
 }
