@@ -34,6 +34,7 @@ CHAR_CFG = {
     "ko": "쌍검 암살자",
     "en": "Dual Blade",
     "role": "근거리 딜러",
+    "face_style": pe.FACE_STYLE_LANCER,
     "eye_top": (86, 48, 186, 255),
     "eye_bot": (156, 108, 252, 255),
     "hair_bang": (238, 236, 248, 255),
@@ -344,13 +345,13 @@ def find_dualblade_silver_head(arr):
     return head_crown, h_right, best_pts
 
 
-def style_dualblade_face_bard_like(arr):
+def style_dualblade_face_lancer(arr):
     """
-    Apply the exact 05_bard / 04_chronomancer adorable curved winged-eyelash expression onto
-    07_dual_blade's canonical FR head:
-      - Lifts eyes 1px up to ey = head_crown + 9 (clears forehead gray 'xxx' bar & restores 5px chin!)
-      - Symmetrical 1px curved outer lash wings at (lx-1, ey) and (rx+2, ey)
-      - Crisp 2x2 violet 5번 eyes, soft silver side-hair, symmetrical pink blush, clean 5px chin!
+    Apply the official Lancer face preset (FACE_STYLE_LANCER · 창술사형 시크한 3px L자 아이라인)
+    onto 07_dual_blade's canonical FR head:
+      - Lifts eyes 1px up to ey = head_crown + 9 (clears forehead gray 'xxx' bar & restores clean chin!)
+      - 3px extended upper liner ('##%' / '%##') + L-corner outer eyeliner matching 08_dragon_lancer
+      - Crisp 2x2 violet 5번 eyes, soft silver side-hair, symmetrical blush, sleek tapered 4px chin!
     """
     out = arr.copy()
     info = find_dualblade_silver_head(out)
@@ -361,63 +362,31 @@ def style_dualblade_face_bard_like(arr):
     rx = h_right - 4
     lx = rx - 4
 
-    et_u8 = np.array(CHAR_CFG["eye_top"], dtype=np.uint8)
-    eb_u8 = np.array(CHAR_CFG["eye_bot"], dtype=np.uint8)
-
-    # Clean forehead bangs directly above eyes (erases old gray 'xxx' smudge on ey-1 / ey-2!)
+    # Clean forehead bangs directly above eyes (erases old gray 'xxx' smudge on ey-2!)
     for x in range(lx - 1, rx + 4):
         pe.put_px(out, x, ey - 2, COL_SIL_LT if (x % 2 == 0) else COL_SIL_MID)
-    pe.put_px(out, lx - 1, ey - 1, COL_SIL_MID)
     pe.put_px(out, lx + 2, ey - 1, COL_SIL_MID)
     pe.put_px(out, rx - 1, ey - 1, COL_SIL_MID)
-    pe.put_px(out, rx + 2, ey - 1, COL_SIL_MID)
     pe.put_px(out, rx + 3, ey - 1, COL_SIL_SH)
     pe.put_px(out, rx + 4, ey - 1, pe.COL_OUTLINE)
 
-    # Symmetrical curved winged upper lashes (exact Bard/Chronomancer arch!)
-    pe.put_px(out, lx - 1, ey,     pe.COL_OUTLINE)
-    pe.put_px(out, lx,     ey - 1, pe.COL_OUTLINE)
-    pe.put_px(out, lx + 1, ey - 1, pe.COL_SOFT_OUT)
-    pe.put_px(out, rx,     ey - 1, pe.COL_SOFT_OUT)
-    pe.put_px(out, rx + 1, ey - 1, pe.COL_OUTLINE)
-    pe.put_px(out, rx + 2, ey,     pe.COL_OUTLINE)
+    # Stamp official Lancer sharp 3px L-corner fighter expression preset!
+    pe.stamp_face_style_preset(
+        out, ey, lx, rx,
+        CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"],
+        COL_SIL_MID, COL_SIL_SH,
+        style=pe.FACE_STYLE_LANCER,
+    )
 
-    # Soft silver side-hair framing both outer cheeks
+    # Clean outer right silver hair silhouette framing cheek & chin
     pe.put_px(out, rx + 3, ey,     COL_SIL_MID)
     pe.put_px(out, rx + 4, ey,     pe.COL_OUTLINE)
-
-    pe.put_px(out, lx - 1, ey + 1, COL_SIL_MID)
-    pe.put_px(out, rx + 2, ey + 1, COL_SIL_MID)
     pe.put_px(out, rx + 3, ey + 1, COL_SIL_SH)
     pe.put_px(out, rx + 4, ey + 1, pe.COL_OUTLINE)
-
-    # Crisp 2x2 violet 5번 eyes + warm skin nose bridge
-    for x in range(lx, rx + 2):
-        pe.put_px(out, x, ey,     pe.COL_SKIN_LT)
-        pe.put_px(out, x, ey + 1, pe.COL_SKIN_LT)
-        pe.put_px(out, x, ey + 2, pe.COL_SKIN_LT)
-    pe.put_px(out, lx,     ey,     pe.COL_SCLERA)
-    pe.put_px(out, lx + 1, ey,     et_u8)
-    pe.put_px(out, lx,     ey + 1, pe.COL_SCLERA)
-    pe.put_px(out, lx + 1, ey + 1, eb_u8)
-
-    pe.put_px(out, rx,     ey,     et_u8)
-    pe.put_px(out, rx + 1, ey,     pe.COL_SCLERA)
-    pe.put_px(out, rx,     ey + 1, eb_u8)
-    pe.put_px(out, rx + 1, ey + 1, pe.COL_SCLERA)
-
-    # Symmetrical pink blush + soft silver cheek frame
-    pe.put_px(out, lx,     ey + 2, pe.COL_BLUSH)
-    pe.put_px(out, rx + 1, ey + 2, pe.COL_BLUSH)
     pe.put_px(out, rx + 2, ey + 2, COL_SIL_SH)
     pe.put_px(out, rx + 3, ey + 2, COL_SIL_DK)
     pe.put_px(out, rx + 4, ey + 2, pe.COL_OUTLINE)
-
-    # Clean 5px warm-skin chin row [lx .. rx] cleanly above her dark assassin collar!
-    for x in range(lx, rx + 1):
-        pe.put_px(out, x, ey + 3, pe.COL_SKIN_LT)
     pe.put_px(out, lx - 1, ey + 3, COL_SIL_SH)
-    pe.put_px(out, rx + 1, ey + 3, COL_SIL_SH)
     pe.put_px(out, rx + 2, ey + 3, COL_SIL_DK)
     pe.put_px(out, rx + 3, ey + 3, pe.COL_OUTLINE)
 
@@ -508,7 +477,7 @@ def main():
     # target_h=36.0 locks 1:1 onto dual_blade's native NB3 pixel grid so her slim 1px neck,
     # twin gold chest filigree buttons, and purple-gold butterfly waist brooch stay razor-sharp!
     base_fr_raw = pe.extract_single_standing_base(RAW["base_fr"], PAL_07, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=36.0)
-    canon_fr_src = style_dualblade_face_bard_like(base_fr_raw)
+    canon_fr_src = style_dualblade_face_lancer(base_fr_raw)
     canon_fr, fr_dy_min, fr_dx_min = extract_canonical_dualblade_head(canon_fr_src)
 
     base_fr = apply_canonical_dualblade_head(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min)

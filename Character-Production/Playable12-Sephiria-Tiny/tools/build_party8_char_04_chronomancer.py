@@ -34,6 +34,7 @@ CHAR_CFG = {
     "ko": "시간술사",
     "en": "Chronomancer",
     "role": "힐러/지원",
+    "face_style": pe.FACE_STYLE_HEALER,
     "eye_top": (32, 62, 148, 255),
     "eye_bot": (78, 144, 242, 255),
     "hair_bang": (214, 202, 238, 255),

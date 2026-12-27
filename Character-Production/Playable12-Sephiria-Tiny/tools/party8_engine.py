@@ -662,6 +662,87 @@ def lock_5_eyes_universal(arr, eye_top, eye_bot, hair_bang, foot_y_exclude=11):
 
 
 # ---------------------------------------------------------------------------
+# 2B. Official 2-Preset Face Style System (Healer vs Lancer)
+# ---------------------------------------------------------------------------
+# - FACE_STYLE_HEALER ("healer" · 힐러형 · 부드러운 곡선 눈매):
+#     ey-1:  H  #  %  H  H  %  #  H    (2px compact upper lash)
+#     ey+0:  #  W  E  .  .  E  W  #    (1px gentle diagonal outer lash wing)
+#     ey+3:  H  .  .  .  .  .  H  H    (soft rounded 5px chin)
+#   -> Used by: 04_chronomancer (시간술사), 05_bard (음유시인), 12_causality_mage (인과술사)
+#
+# - FACE_STYLE_LANCER ("lancer" · 창술사형 · 시크한 3px L자 아이라인):
+#     ey-1:  #  #  %  H  H  %  #  #    (3px extended upper liner -> sharp cat-eye corner!)
+#     ey+0:  #  W  E  .  .  E  W  #    (crisp L-shaped outer corner eyeliner)
+#     ey+3:  H  H  .  .  .  .  H  H    (sleek tapered 4px chin)
+#   -> Used by: 08_dragon_lancer (용창사), 07_dual_blade (쌍검 암살자),
+#               02_lance_knight (랜스 창기사), 01_guardian (수호기사), 11_nebula_mage (성운술사)
+FACE_STYLE_HEALER = "healer"
+FACE_STYLE_LANCER = "lancer"
+
+
+def stamp_face_style_preset(out, ey, lx, rx, eye_top, eye_bot, hair_mid, hair_sh, style=FACE_STYLE_HEALER):
+    """
+    Stamp either the Healer curved-arch expression ("healer") or the Lancer sharp 3px
+    L-corner fighter expression ("lancer") cleanly onto `out` at (ey, lx, rx).
+    """
+    et_u8 = np.array(eye_top, dtype=np.uint8)
+    eb_u8 = np.array(eye_bot, dtype=np.uint8)
+    hm_u8 = np.array(hair_mid, dtype=np.uint8)
+    hs_u8 = np.array(hair_sh, dtype=np.uint8)
+
+    # 1. Upper lashes (ey-1) & outer wing corners (ey)
+    put_px(out, lx,     ey - 1, COL_OUTLINE)
+    put_px(out, lx + 1, ey - 1, COL_SOFT_OUT)
+    put_px(out, rx,     ey - 1, COL_SOFT_OUT)
+    put_px(out, rx + 1, ey - 1, COL_OUTLINE)
+    put_px(out, lx - 1, ey,     COL_OUTLINE)
+    put_px(out, rx + 2, ey,     COL_OUTLINE)
+
+    if style == FACE_STYLE_LANCER:
+        # Sharp 3px extended cat-eye upper eyeliner (exact 08_dragon_lancer silhouette!)
+        put_px(out, lx - 1, ey - 1, COL_OUTLINE)
+        put_px(out, rx + 2, ey - 1, COL_OUTLINE)
+    else:
+        # Soft healer style: hair sits gently above the diagonal outer lash corners
+        put_px(out, lx - 1, ey - 1, hm_u8)
+        put_px(out, rx + 2, ey - 1, hm_u8)
+
+    # 2. Clean 2x2 5번 eyes + warm-skin bridge & cheeks
+    for x in range(lx, rx + 2):
+        put_px(out, x, ey,     COL_SKIN_LT)
+        put_px(out, x, ey + 1, COL_SKIN_LT)
+        put_px(out, x, ey + 2, COL_SKIN_LT)
+    put_px(out, lx,     ey,     COL_SCLERA)
+    put_px(out, lx + 1, ey,     et_u8)
+    put_px(out, lx,     ey + 1, COL_SCLERA)
+    put_px(out, lx + 1, ey + 1, eb_u8)
+
+    put_px(out, rx,     ey,     et_u8)
+    put_px(out, rx + 1, ey,     COL_SCLERA)
+    put_px(out, rx,     ey + 1, eb_u8)
+    put_px(out, rx + 1, ey + 1, COL_SCLERA)
+
+    # 3. Soft side-hair directly below outer corners + symmetrical blush
+    put_px(out, lx - 1, ey + 1, hm_u8)
+    put_px(out, rx + 2, ey + 1, hm_u8)
+    put_px(out, lx,     ey + 2, COL_BLUSH)
+    put_px(out, rx + 1, ey + 2, COL_BLUSH)
+
+    # 4. Chin row (ey+3): 5px soft rounded chin for Healer, sleek 4px tapered chin for Lancer
+    if style == FACE_STYLE_LANCER:
+        put_px(out, lx, ey + 3, hs_u8)
+        for x in range(lx + 1, rx + 1):
+            put_px(out, x, ey + 3, COL_SKIN_LT)
+        put_px(out, rx + 1, ey + 3, hs_u8)
+    else:
+        for x in range(lx, rx + 1):
+            put_px(out, x, ey + 3, COL_SKIN_LT)
+        put_px(out, rx + 1, ey + 3, hs_u8)
+
+    return out
+
+
+# ---------------------------------------------------------------------------
 # 3. Living 8-Frame 4-Direction Idle + 2-Stage Smooth Blink Builder
 # ---------------------------------------------------------------------------
 def build_blink_2f(fr_arr, eye_top, eye_bot, hair_bang):
@@ -705,15 +786,22 @@ def build_blink_2f(fr_arr, eye_top, eye_bot, hair_bang):
         rx = x_max
 
     # Half-Lid: lower top lashes 1px onto ey, skin replaces old ey-1 lash!
+    hb_u8 = np.array(hair_bang, dtype=np.uint8)
     for x in (lx, lx + 1, rx, rx + 1):
         put_px(half, x, ey - 1, COL_SKIN_LT)
+    # Clean any extended Lancer 3px upper liner pixel at (lx-1, ey-1) / (rx+2, ey-1) during blink
+    for ox in (lx - 1, rx + 2):
+        if 0 <= ox < W and 0 <= ey - 1 < H and half[ey - 1, ox, 3] >= 128:
+            pr, pg, pb = int(half[ey - 1, ox, 0]), int(half[ey - 1, ox, 1]), int(half[ey - 1, ox, 2])
+            if pr <= 50 and pg <= 45 and pb <= 65:
+                put_px(half, ox, ey - 1, hb_u8)
+                put_px(shut, ox, ey - 1, hb_u8)
     put_px(half, lx,     ey, COL_OUTLINE)
     put_px(half, lx + 1, ey, COL_SOFT_OUT)
     put_px(half, rx,     ey, COL_SOFT_OUT)
     put_px(half, rx + 1, ey, COL_OUTLINE)
 
     # Closed Soft Lash: clean smiling/calm lash line on ey+1, skin on ey-1 & ey!
-    hb_u8 = np.array(hair_bang, dtype=np.uint8)
     for y in (ey - 1, ey):
         for x in (lx, lx + 1, rx, rx + 1):
             put_px(shut, x, y, COL_SKIN_LT)

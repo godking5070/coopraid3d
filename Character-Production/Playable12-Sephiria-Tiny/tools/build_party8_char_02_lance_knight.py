@@ -35,6 +35,7 @@ CHAR_CFG = {
     "ko": "랜스 창기사",
     "en": "Lance Knight",
     "role": "탱커",
+    "face_style": pe.FACE_STYLE_LANCER,
     "eye_top": (24, 46, 112, 255),
     "eye_bot": (68, 128, 224, 255),
     "hair_bang": (244, 202, 130, 255),

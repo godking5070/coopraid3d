@@ -34,6 +34,7 @@ CHAR_CFG = {
     "ko": "음유시인",
     "en": "Bard",
     "role": "힐러/지원",
+    "face_style": pe.FACE_STYLE_HEALER,
     "eye_top": (38, 118, 62, 255),
     "eye_bot": (108, 204, 96, 255),
     "hair_bang": (244, 166, 158, 255),

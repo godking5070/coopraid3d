@@ -34,6 +34,7 @@ CHAR_CFG = {
     "ko": "인과술사",
     "en": "Causality Mage",
     "role": "캐스터",
+    "face_style": pe.FACE_STYLE_HEALER,
     "eye_top": (68, 52, 176, 255),
     "eye_bot": (128, 110, 248, 255),
     "hair_bang": (232, 228, 248, 255),

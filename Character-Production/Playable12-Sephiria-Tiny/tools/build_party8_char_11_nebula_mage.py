@@ -34,6 +34,7 @@ CHAR_CFG = {
     "ko": "성운술사",
     "en": "Nebula Mage",
     "role": "캐스터",
+    "face_style": pe.FACE_STYLE_LANCER,
     "eye_top": (58, 56, 178, 255),
     "eye_bot": (126, 128, 252, 255),
     "hair_bang": (68, 60, 128, 255),

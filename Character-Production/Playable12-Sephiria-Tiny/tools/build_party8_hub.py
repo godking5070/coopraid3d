@@ -16,42 +16,42 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import party8_engine as pe
 
 ROSTER = [
-    {"slug": "01_guardian",       "ko": "수호기사",    "en": "Guardian Knight", "role": "탱커 1",
+    {"slug": "01_guardian",       "ko": "수호기사",    "en": "Guardian Knight", "role": "탱커 1",        "face_style": "lancer",
      "anim_dir": os.path.join(pe.LEGACY_ROOT, "BossMatched-5Concepts", "03_compact_chunky_34px", "Animations"),
      "idle_file": "Idle/guardian_c_idle_4dir_8f_sheet.png",
      "run_file":  "Run/guardian_c_run_4dir_6f_sheet.png",
      "href": "../BossMatched-5Concepts/03_compact_chunky_34px/Animations/index.html"},
-    {"slug": "02_lance_knight",   "ko": "랜스 창기사", "en": "Lance Knight",    "role": "탱커 2",
+    {"slug": "02_lance_knight",   "ko": "랜스 창기사", "en": "Lance Knight",    "role": "탱커 2",        "face_style": "lancer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "02_lance_knight", "Animations"),
      "idle_file": "Idle/02_lance_knight_idle_4dir_8f_sheet.png",
      "run_file":  "Run/02_lance_knight_run_4dir_6f_sheet.png",
      "href": "02_lance_knight/Animations/index.html"},
-    {"slug": "04_chronomancer",   "ko": "시간술사",    "en": "Chronomancer",    "role": "힐러 1",
+    {"slug": "04_chronomancer",   "ko": "시간술사",    "en": "Chronomancer",    "role": "힐러 1",        "face_style": "healer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "04_chronomancer", "Animations"),
      "idle_file": "Idle/04_chronomancer_idle_4dir_8f_sheet.png",
      "run_file":  "Run/04_chronomancer_run_4dir_6f_sheet.png",
      "href": "04_chronomancer/Animations/index.html"},
-    {"slug": "05_bard",           "ko": "음유시인",    "en": "Bard",            "role": "힐러 2",
+    {"slug": "05_bard",           "ko": "음유시인",    "en": "Bard",            "role": "힐러 2",        "face_style": "healer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "05_bard", "Animations"),
      "idle_file": "Idle/05_bard_idle_4dir_8f_sheet.png",
      "run_file":  "Run/05_bard_run_4dir_6f_sheet.png",
      "href": "05_bard/Animations/index.html"},
-    {"slug": "11_nebula_mage",    "ko": "성운술사",    "en": "Nebula Mage",     "role": "캐스터 1",
+    {"slug": "11_nebula_mage",    "ko": "성운술사",    "en": "Nebula Mage",     "role": "캐스터 1",      "face_style": "lancer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "11_nebula_mage", "Animations"),
      "idle_file": "Idle/11_nebula_mage_idle_4dir_8f_sheet.png",
      "run_file":  "Run/11_nebula_mage_run_4dir_6f_sheet.png",
      "href": "11_nebula_mage/Animations/index.html"},
-    {"slug": "12_causality_mage", "ko": "인과술사",    "en": "Causality Mage",  "role": "캐스터 2",
+    {"slug": "12_causality_mage", "ko": "인과술사",    "en": "Causality Mage",  "role": "캐스터 2",      "face_style": "healer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "12_causality_mage", "Animations"),
      "idle_file": "Idle/12_causality_mage_idle_4dir_8f_sheet.png",
      "run_file":  "Run/12_causality_mage_run_4dir_6f_sheet.png",
      "href": "12_causality_mage/Animations/index.html"},
-    {"slug": "07_dual_blade",     "ko": "쌍검 암살자", "en": "Dual-Blade",      "role": "근거리 딜러 1",
+    {"slug": "07_dual_blade",     "ko": "쌍검 암살자", "en": "Dual-Blade",      "role": "근거리 딜러 1", "face_style": "lancer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "07_dual_blade", "Animations"),
      "idle_file": "Idle/07_dual_blade_idle_4dir_8f_sheet.png",
      "run_file":  "Run/07_dual_blade_run_4dir_6f_sheet.png",
      "href": "07_dual_blade/Animations/index.html"},
-    {"slug": "08_dragon_lancer",  "ko": "용창사",      "en": "Dragon Lancer",   "role": "근거리 딜러 2",
+    {"slug": "08_dragon_lancer",  "ko": "용창사",      "en": "Dragon Lancer",   "role": "근거리 딜러 2", "face_style": "lancer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "08_dragon_lancer", "Animations"),
      "idle_file": "Idle/08_dragon_lancer_idle_4dir_8f_sheet.png",
      "run_file":  "Run/08_dragon_lancer_run_4dir_6f_sheet.png",
@@ -80,6 +80,7 @@ def main():
         # Embed compact FR+BR 8F Idle & 6F Run (or full 4-dir!) -> check size!
         chars_data.append({
             "slug": r["slug"], "ko": r["ko"], "en": r["en"], "role": r["role"],
+            "faceStyle": r.get("face_style", "lancer"),
             "href": r["href"], "skills": skills_summary,
             "idle": pe.img_to_webp_b64(idle_im),
             "run":  pe.img_to_webp_b64(run_im),
@@ -145,6 +146,9 @@ def main():
   .char-card:hover {{ border-color:var(--gold); background:#2e2a40; transform:translateY(-2px); }}
   .char-card h3 {{ margin:0; font-size:15px; color:var(--gold); }}
   .role {{ font-size:11px; color:var(--cyan); }}
+  .fbadge {{ display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:99px; width:fit-content; font-weight:700; }}
+  .fbadge.healer {{ background:#22382f; border:1px solid #4fa87e; color:#9af0c4; }}
+  .fbadge.lancer {{ background:#2b2342; border:1px solid #7d5fc4; color:#cbb6ff; }}
   .skills {{ font-size:11.5px; color:var(--muted); line-height:1.5; }}
   .open-btn {{ margin-top:auto; display:inline-block; text-align:center; padding:7px 10px; border-radius:6px; background:#2b3650; border:1px solid #5578a8; color:#dff4ff; font-size:12px; font-weight:700; }}
   .char-card:hover .open-btn {{ border-color:var(--gold); color:var(--gold); }}
@@ -185,7 +189,12 @@ function renderGrid() {{
     const card = document.createElement("a");
     card.className = "char-card";
     card.href = c.href;
+    const isHealerFace = (c.faceStyle === "healer");
+    const badgeHtml = isHealerFace
+      ? "<span class='fbadge healer'>힐러형 얼굴 · 곡선 눈매</span>"
+      : "<span class='fbadge lancer'>창술사형 얼굴 · 3px L자 눈매</span>";
     card.innerHTML = "<h3>" + c.ko + " <span class='role'>(" + c.role + ")</span></h3>"
+      + badgeHtml
       + "<div class='skills'>" + c.skills.join("<br/>") + "</div>"
       + "<div class='open-btn'>▶ 애니메이션 샌드박스 열기</div>";
     g.appendChild(card);

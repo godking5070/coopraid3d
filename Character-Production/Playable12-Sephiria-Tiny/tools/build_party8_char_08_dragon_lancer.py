@@ -35,6 +35,7 @@ CHAR_CFG = {
     "ko": "용창사",
     "en": "Dragon Lancer",
     "role": "근거리 딜러",
+    "face_style": pe.FACE_STYLE_LANCER,
     "eye_top": (46, 82, 196, 255),
     "eye_bot": (104, 164, 252, 255),
     "hair_bang": (88, 80, 154, 255),
