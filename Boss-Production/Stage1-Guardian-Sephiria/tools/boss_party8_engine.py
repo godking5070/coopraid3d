@@ -707,7 +707,7 @@ def build_patterns_preview_png(boss_ko, all_results, out_path, mode="comp"):
     f_lbl = get_font(14, True)
     f_sm = get_font(11, False)
 
-    mode_ko = "본체+이펙트 합성 미리보기" if mode == "comp" else ("순수 본체 전용 (Unity Body · 이펙트/틴트 0%)" if mode == "body" else "순수 이펙트 전용 (Unity VFX · 본체 0%)")
+    mode_ko = "본체+이펙트 합성 미리보기 (시안 A · 물리 암석·먼지)" if mode == "comp" else ("순수 본체 전용 (Unity Body · 이펙트/틴트 0%)" if mode == "body" else "순수 이펙트 전용 (Unity VFX · 시안 A 물리 암석·먼지)")
     names = " · ".join(f"[{r['pattern']['key']}] {r['pattern']['ko']}({len(r[key_fr])}F)" for r in all_results)
     dr.text((pad + 6, 12), f"ASTELLA — {boss_ko} (6번 시안 E · 21색) 공식 패턴 {len(all_results)}종 — {mode_ko}", fill=(246, 238, 217, 255), font=f_title)
     dr.text((pad + 6, 42), f"{names[:135]}{'...' if len(names) > 135 else ''} | Unity 본체/이펙트 완전 분리 · #211b2b 외곽선", fill=(172, 166, 198, 255), font=f_sub)

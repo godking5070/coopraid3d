@@ -17,7 +17,7 @@
     "back_left"
   ],
   "separationPolicy": "STRICT: Body/ has 0% VFX & 0% baked glow tint; VFX/ has 0% body pixels (under/over/combined)",
-  "vfxStyle": "Boss-Exclusive Threat VFX (Crimson / Magma / Amber-Warn / Obsidian-Violet, #211b2b rim; zero player cyan/blue)",
+  "vfxStyle": "Style A (Confirmed): Physical Stone, Branching Fissures, Cel-Shaded Dust & Steel Kinetic Smear (#211b2b rim)",
   "patterns": [
     {
       "slug": "01_punishment",

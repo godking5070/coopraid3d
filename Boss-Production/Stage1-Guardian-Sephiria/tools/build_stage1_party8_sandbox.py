@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import shutil
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ for _p in (TOOLS_DIR, PART1_TOOLS):
 import boss_party8_engine as bpe
 import build_stage1_official_patterns as pat_mod
 import build_stage1_official_4c as p4c_mod
+import build_stage1_vfx_5styles as vfx5
 
 BASE_NATIVE = STAGE1_DIR / "01_normal" / "Native-96px"
 OUT_DIR = STAGE1_DIR / "Party8-Sandbox"
@@ -62,33 +64,59 @@ C_PEARL_HI = (221, 213, 208, 255) # #ddd5d0
 C_GOLD_DK  = (156, 115, 93, 255)  # #9c735d
 C_GOLD_HI  = (234, 191, 99, 255)  # #eabf63
 
-# Boss-Exclusive Threat VFX Themes (STRICTLY SEPARATED from Playable Party Cyan/Blue/Pastel-Gold!)
-# Zero cyan (#7ce8ff), zero sapphire blue (#4c76ec), zero aqua (#7ceed4)!
-TH_BOSS_CRIMSON = bpe.BOSS_SG_THEME  # Hot cream -> Threat Crimson #ff4d5a -> Blood Ruby #cc2a4a -> Dark Maroon #681834
-TH_BOSS_MAGMA_STONE = {
-    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 236, 212, 255], dtype=np.uint8),  # molten cream
-    "pri":  np.array([255, 126, 56, 255], dtype=np.uint8),   # lava orange
-    "sec":  np.array([216, 58, 46, 255], dtype=np.uint8),    # vermilion magma
-    "deep": np.array([108, 32, 40, 255], dtype=np.uint8),    # charred basalt shadow
-    "rose": np.array([255, 174, 72, 255], dtype=np.uint8),   # cinder spark
-}
-TH_BOSS_AMBER_WARN = {
-    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 244, 214, 255], dtype=np.uint8),  # warm warning cream
-    "pri":  np.array([255, 184, 48, 255], dtype=np.uint8),   # raid warning amber-gold
-    "sec":  np.array([232, 102, 36, 255], dtype=np.uint8),   # burnt hazard orange
-    "deep": np.array([122, 42, 30, 255], dtype=np.uint8),    # dark rust rim
-    "rose": np.array([255, 120, 68, 255], dtype=np.uint8),   # crimson-amber spark
-}
-TH_BOSS_OBSIDIAN_VIOLET = {
-    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([252, 224, 255, 255], dtype=np.uint8),  # arcane violet-white
-    "pri":  np.array([186, 76, 255, 255], dtype=np.uint8),   # abyssal amethyst
-    "sec":  np.array([224, 52, 122, 255], dtype=np.uint8),   # threat magenta-crimson
-    "deep": np.array([74, 28, 104, 255], dtype=np.uint8),    # dark obsidian violet
-    "rose": np.array([255, 104, 152, 255], dtype=np.uint8),  # magenta flare
-}
+# Style A (확정): 물리 암석 & 먼지 타격 (Physical Stone, Cracks, Cel-Dust & Steel Kinetic Smear)
+STYLE_A_DUST      = ((242, 232, 216, 255), (194, 180, 168, 255), (132, 118, 116, 255), C_OUT)
+STYLE_A_DUST_WARM = ((252, 236, 206, 255), (218, 178, 134, 255), (146, 108, 92, 255),  C_OUT)
+STYLE_A_STONE     = ((218, 210, 206, 255), (156, 146, 154, 255), (96, 86, 102, 255),   (246, 154, 86, 255), C_OUT)
+STYLE_A_SMEAR     = ((255, 252, 244, 255), (234, 226, 216, 255), (168, 156, 160, 255), (108, 96, 108, 255), C_OUT)
+STYLE_A_AMBER_ARC = ((255, 246, 222, 255), (255, 184, 72, 255),  (214, 106, 52, 255),  (124, 52, 42, 255),  C_OUT)
+CRACK_HOT         = (248, 138, 72, 255)
+CRACK_WARN        = (232, 92, 62, 255)
+CRACK_COOL        = (164, 120, 96, 255)
+CRACK_DARK        = (98, 86, 102, 255)
+
+
+def draw_stone_spike_a(canvas: np.ndarray, cx: int, gy: int, h: int = 14, half_w: int = 5):
+    """Jagged faceted stone pillar erupting from plaza floor (Style A physical rock)."""
+    tmp = Image.new("RGBA", (bpe.ATK_CANVAS, bpe.ATK_CANVAS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tmp)
+    pts = [(cx - half_w, gy), (cx - max(2, half_w // 2), gy - h + 3), (cx, gy - h), (cx + max(2, half_w // 2), gy - h + 4), (cx + half_w, gy)]
+    d.polygon(pts, fill=(96, 86, 102, 255))
+    d.polygon([(cx - half_w + 1, gy - 1), (cx - max(1, half_w // 2), gy - h + 3), (cx, gy - h + 1), (cx, gy - 1)], fill=(176, 166, 174, 255))
+    d.line([(cx, gy - h + 1), (cx - 1, gy - max(3, h // 2))], fill=(238, 230, 222, 255), width=1)
+    d.line([(cx + 1, gy - h + 5), (cx + 2, gy - 2)], fill=(246, 154, 86, 255), width=1)
+    sp = vfx5.add_1px_outline(np.array(tmp), C_OUT)
+    m = sp[:, :, 3] >= 128
+    canvas[m] = sp[m]
+
+
+def draw_wind_line_a(canvas: np.ndarray, x0: int, y0: int, x1: int, y1: int, w: int = 2, warm: bool = False):
+    """Crisp kinetic steel-white (or warm ember) wind/speed streak with 1px outline."""
+    tmp = Image.new("RGBA", (bpe.ATK_CANVAS, bpe.ATK_CANVAS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tmp)
+    c_out = (255, 198, 96, 255) if warm else (210, 202, 198, 255)
+    c_in = (255, 250, 236, 255)
+    d.line([(x0, y0), (x1, y1)], fill=c_out, width=w)
+    if w >= 2:
+        d.line([(x0, y0), (x1, y1)], fill=c_in, width=1)
+    ln = vfx5.add_1px_outline(np.array(tmp), C_OUT)
+    m = ln[:, :, 3] >= 128
+    canvas[m] = ln[m]
+
+
+def draw_seismic_dust_ring(canvas: np.ndarray, cx: int, cy: int, rx: int, ry: int, n_puffs: int, r_puff: int, seed: int, warm: bool = False):
+    """Organic ring of overlapping cel-shaded dust puffs around impact perimeter (ZERO sterile MS-Paint ovals!)."""
+    rng = random.Random(seed)
+    puffs = []
+    for k in range(n_puffs):
+        a = (k / n_puffs) * 2 * math.pi + rng.uniform(-0.14, 0.14)
+        px = int(round(cx + math.cos(a) * rx))
+        py = int(round(cy + math.sin(a) * ry))
+        rr = max(2, r_puff + rng.randint(-1, 1))
+        if 4 <= px < bpe.ATK_CANVAS - 4 and 4 <= py < bpe.ATK_CANVAS - 4:
+            puffs.append((px, py, rr))
+    if puffs:
+        vfx5.draw_dust_cloud(canvas, puffs, STYLE_A_DUST_WARM if warm else STYLE_A_DUST)
 
 
 # ---------------------------------------------------------------------------
@@ -405,45 +433,8 @@ def render_card6_body(
 
 
 # ---------------------------------------------------------------------------
-# 2. Extra Stained-Glass Faceted VFX Helpers (Crystals, Shards, Ground Cracks)
-# ---------------------------------------------------------------------------
-def draw_sg_ring(canvas, cx, cy, rx, ry, thick=2.6, primary="pri", theme=None, fade=False):
-    bpe.draw_sg_arc(canvas, cx, cy, rx, ry, 0, 360, thick=thick, primary=primary, add_rim=True, fade=fade, theme=theme)
-
-
-def draw_sg_shard(canvas, cx, cy, r=5, theme=None):
-    """Crisp faceted stained-glass stone/crystal boulder with #211b2b 1px outline."""
-    th = theme or TH_BOSS_MAGMA_STONE
-    im = Image.fromarray(canvas, "RGBA")
-    d = ImageDraw.Draw(im)
-    pts = [
-        (cx - r, cy - 1),
-        (cx - r // 2, cy - r),
-        (cx + r // 2, cy - r + 1),
-        (cx + r, cy),
-        (cx + r // 2, cy + r - 1),
-        (cx - r // 2, cy + r),
-    ]
-    d.polygon(pts, fill=tuple(int(v) for v in C_SLATE_DK), outline=C_OUT)
-    hi = [(cx - r + 2, cy - 1), (cx - r // 2 + 1, cy - r + 2), (cx + r // 2 - 1, cy - 1), (cx - 1, cy + 1)]
-    d.polygon(hi, fill=tuple(int(v) for v in th["pri"]))
-    d.point((cx - 1, cy - r // 2), fill=tuple(int(v) for v in th["core"]))
-    canvas[:] = np.array(im)
-
-
-def draw_sg_spike(canvas, cx, gy, h=14, half_w=4, theme=None):
-    """Faceted crystalline earth spike erupting upward from ground y=gy."""
-    th = theme or TH_BOSS_MAGMA_STONE
-    im = Image.fromarray(canvas, "RGBA")
-    d = ImageDraw.Draw(im)
-    d.polygon([(cx - half_w, gy), (cx, gy - h), (cx + half_w, gy)], fill=tuple(int(v) for v in th["sec"]), outline=C_OUT)
-    d.polygon([(cx - half_w + 1, gy - 1), (cx, gy - h + 2), (cx, gy - 1)], fill=tuple(int(v) for v in th["pri"]))
-    d.line([(cx, gy - h + 2), (cx, gy - max(3, h // 2))], fill=tuple(int(v) for v in th["core"]), width=1)
-    canvas[:] = np.array(im)
-
-
-# ---------------------------------------------------------------------------
-# 3. ALL 9 Official Stage 1 Normal Patterns (Dual-Layer: Body + Stained-Glass VFX)
+# 2. ALL 9 Official Stage 1 Normal Patterns — Style A (Physical Stone, Cracks & Cel-Dust!)
+#    Strictly separated: Body/ has 0% VFX & 0% tint; VFX/ has 0% body pixels!
 # ---------------------------------------------------------------------------
 def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     PX, PY = bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y
@@ -452,22 +443,21 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     def blank():
         return np.zeros((SZ, SZ, 4), dtype=np.uint8)
 
-    # 1. 침입자 징벌 (Punishment, 10F) — Smooth overhead coil -> violent forward-right slam -> heavy recovery!
+    # 1. 침입자 징벌 (Punishment, 10F) — Heavy physical overhead slam -> branching fissures, steel smear & billowing dust!
     def p_punishment(rig):
         is_f = rig["is_front"]
         if is_f:
-            # (bdx, bdy, tdy, rot_mace, mdx, mdy, sd, sdx, sdy, over_shld)
             specs = [
-                ( 0, 0,  0,  +34,  0, -1,  -3,  0, -1, False),  # F0: lift start
-                (-1, 0, -1,  +74,  1, -2,  -6,  0, -2, False),  # F1: mid raise
-                (-2, 0, -2, +106,  2, -3,  -9, -1, -2, False),  # F2: high raise (target ring)
-                (-2, 0, -2, +120,  2, -3, -11, -1, -2, False),  # F3: peak overhead tension
-                ( 4, 0,  3,  -72,  4,  3, -10, -2,  1, True),   # F4: VIOLENT FORWARD-RIGHT SLAM★
-                ( 3, 0,  4,  -76,  4,  3,  -8, -2,  2, True),   # F5: heavy shockwave follow
-                ( 2, 0,  3,  -58,  3,  2,  -6, -1,  2, True),   # F6: aftershock fade
-                ( 1, 0,  2,  -34,  2,  1,  -4,  0,  1, False),  # F7: lift 1
-                ( 0, 0,  1,  -14,  1,  0,  -2,  0,  0, False),  # F8: lift 2
-                ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),  # F9: ready
+                ( 0, 0,  0,  +34,  0, -1,  -3,  0, -1, False),
+                (-1, 0, -1,  +74,  1, -2,  -6,  0, -2, False),
+                (-2, 0, -2, +106,  2, -3,  -9, -1, -2, False),
+                (-2, 0, -2, +120,  2, -3, -11, -1, -2, False),
+                ( 4, 0,  3,  -72,  4,  3, -10, -2,  1, True),
+                ( 3, 0,  4,  -76,  4,  3,  -8, -2,  2, True),
+                ( 2, 0,  3,  -58,  3,  2,  -6, -1,  2, True),
+                ( 1, 0,  2,  -34,  2,  1,  -4,  0,  1, False),
+                ( 0, 0,  1,  -14,  1,  0,  -2,  0,  0, False),
+                ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         else:
             specs = [
@@ -492,42 +482,29 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            if fi == 2:
-                draw_sg_ring(under, ix, PY + 1, 13, 5, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-            elif fi == 3:
-                draw_sg_ring(under, ix, PY + 1, 17, 6, thick=2.4, primary="pri", theme=TH_BOSS_CRIMSON)
+            if fi == 3:
+                vfx5.draw_cracks(under, ix, PY + 1, 15, 11, CRACK_WARN, C_OUT, n_arms=4)
             elif fi == 4:
-                draw_sg_ring(under, ix, PY + 1, 22, 8, thick=3.4, primary="pri", theme=TH_BOSS_CRIMSON)
+                vfx5.draw_cracks(under, ix, PY + 1, 26, 12, CRACK_HOT, C_OUT, n_arms=7)
                 arc_cx = PX + (2 if is_f else 8)
-                arc_rx = max(26, ix - arc_cx + 3)
-                bpe.draw_sg_arc(
-                    over, arc_cx, PY - 30, arc_rx, 44,
-                    -110 if is_f else -98, 26,
-                    thick=6.0, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
-                )
-            elif fi == 5:
-                draw_sg_ring(under, ix, PY + 1, 26, 9, thick=2.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                bpe.draw_sg_line(under, max(6, ix - 20), PY + 1, min(SZ - 7, ix + 20), PY + 1, half_w=1.6, primary="pri", theme=TH_BOSS_CRIMSON)
-                arc_cx = PX + (2 if is_f else 9)
                 arc_rx = max(26, ix - arc_cx + 2)
-                bpe.draw_sg_arc(
-                    over, arc_cx, PY - 28, arc_rx, 40,
-                    -64, 26,
-                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
-                )
+                vfx5.draw_jagged_slash(over, arc_cx, PY - 30, arc_rx, 44, -108 if is_f else -96, 22, 6.2, STYLE_A_SMEAR, seed=10, jagged=0.32, sparks=10)
+                vfx5.draw_dust_cloud(over, [(ix - 11, PY - 2, 7), (ix, PY - 5, 9), (ix + 11, PY - 2, 7), (ix + 4, PY + 1, 6)], STYLE_A_DUST)
+                vfx5.draw_rubble(over, max(6, ix - 15), PY - 18, 4, 21, STYLE_A_STONE)
+                vfx5.draw_rubble(over, min(SZ - 7, ix + 14), PY - 16, 5, 22, STYLE_A_STONE)
+                vfx5.draw_rubble(over, min(SZ - 7, ix + 4), PY - 26, 3, 23, STYLE_A_STONE)
+            elif fi == 5:
+                vfx5.draw_cracks(under, ix, PY + 1, 30, 12, CRACK_COOL, C_OUT, n_arms=7)
+                vfx5.draw_dust_cloud(over, [(ix - 17, PY - 6, 8), (ix - 5, PY - 10, 7), (min(SZ - 9, ix + 13), PY - 7, 8), (min(SZ - 6, ix + 20), PY - 2, 5)], STYLE_A_DUST)
+                vfx5.draw_rubble(over, max(6, ix - 20), PY - 24, 4, 21, STYLE_A_STONE)
+                vfx5.draw_rubble(over, min(SZ - 7, ix + 19), PY - 22, 4, 22, STYLE_A_STONE)
             elif fi == 6:
-                draw_sg_ring(under, ix, PY + 1, 29, 10, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                arc_cx = PX + (2 if is_f else 9)
-                arc_rx = max(25, ix - arc_cx + 1)
-                bpe.draw_sg_arc(
-                    over, arc_cx, PY - 26, arc_rx, 36,
-                    -22, 24,
-                    thick=2.0, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON,
-                )
+                vfx5.draw_cracks(under, ix, PY + 1, 28, 12, CRACK_DARK, C_OUT, n_arms=5)
+                vfx5.draw_dust_cloud(over, [(max(6, ix - 21), PY - 10, 5), (min(SZ - 7, ix + 17), PY - 11, 5), (min(SZ - 5, ix + 23), PY - 5, 4)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 2. 돌봉 휩쓸기 (Sweep, 10F) — Smooth wide coil -> sweeping 180° cleave -> gradual arc dissipation!
+    # 2. 돌봉 휩쓸기 (Sweep, 10F) — Wide steel kinetic smear + kicking dust plumes & flying stone chips!
     def p_sweep(rig):
         is_f = rig["is_front"]
         if is_f:
@@ -564,36 +541,39 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi == 4:
-                draw_sg_ring(under, PX + 4, PY + 1, 46, 13, thick=2.6, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                bpe.draw_sg_arc(over, PX + 4, PY - 22, 50, 21, -20, 174, thick=6.4, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
+                vfx5.draw_jagged_slash(over, PX + 4, PY - 22, 50, 21, -20, 174, 7.0, STYLE_A_SMEAR, seed=31, jagged=0.36, sparks=12)
+                vfx5.draw_dust_cloud(under, [(26, PY - 1, 6), (46, PY + 2, 7), (86, PY + 2, 7), (104, PY - 2, 6)], STYLE_A_DUST)
+                vfx5.draw_rubble(over, 108, PY - 14, 4, 32, STYLE_A_STONE)
+                vfx5.draw_rubble(over, 22, PY - 10, 3, 35, STYLE_A_STONE)
             elif fi == 5:
-                draw_sg_ring(under, PX + 4, PY + 1, 50, 14, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                bpe.draw_sg_arc(over, PX + 5, PY - 21, 49, 20, 12, 172, thick=4.2, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON)
+                vfx5.draw_jagged_slash(over, PX + 5, PY - 21, 49, 19, 18, 172, 4.2, STYLE_A_SMEAR, seed=33, jagged=0.40, sparks=7)
+                vfx5.draw_dust_cloud(under, [(20, PY - 3, 5), (94, PY - 1, 6), (112, PY - 4, 5)], STYLE_A_DUST)
+                vfx5.draw_rubble(over, 114, PY - 18, 3, 32, STYLE_A_STONE)
             elif fi == 6:
-                bpe.draw_sg_arc(over, PX + 5, PY - 20, 47, 18, 52, 168, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON)
+                vfx5.draw_dust_cloud(under, [(106, PY - 5, 4), (116, PY - 7, 3)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 3. 석편 낙하 (FallingStone, 12F) — Raise arm -> HOLD through F6 wait -> Ground Zone appears (F7) -> Fall/Impact (F8-F9★) -> Lower arm AFTER landing (F10-F11)!
+    # 3. 석편 낙하 (FallingStone, 12F) — Raise arm -> HOLD through F6 wait -> Ground Cracks (F7) -> Boulders Fall/Impact (F8-F9★) -> Lower arm (F10-F11)!
     def p_falling_stone(rig):
         is_f = rig["is_front"]
         sgn = 1.0 if is_f else -1.0
         ds = 1 if is_f else -1
         specs = [
-            (0, 0,  0,  +48, ds,     -1,  -4, 0, -1),  # F0: lift arm
-            (0, 0, -1,  +98, 2 * ds, -2,  -7, 0, -2),  # F1: raise arm
-            (0, 0, -2, +124, 2 * ds, -3, -10, 0, -3),  # F2: high overhead
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F3: HOLD 1 (summon aura begins)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F4: HOLD 2 (summon ring builds)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F5: HOLD 3 (charging sky)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F6: WAIT (extra pause before drop zones appear!)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F7: ZONE (crimson landing telegraph rings appear!)
-            (0, 0, -2, +126, 2 * ds, -3,  -9, 0, -3),  # F8: FALL (boulders plunge toward zones while arm stays up!)
-            (0, 0, -1, +124, 2 * ds, -3,  -8, 0, -2),  # F9: IMPACT★ (boulders hit ground while arm stays up!)
-            (0, 0,  1,  +56, ds,     -1,  +2, 0,  1),  # F10: LOWER (boulders landed -> NOW lower arm!)
-            (0, 0,  0,    0, 0,       0,   0, 0,  0),  # F11: READY
+            (0, 0,  0,  +48, ds,     -1,  -4, 0, -1),
+            (0, 0, -1,  +98, 2 * ds, -2,  -7, 0, -2),
+            (0, 0, -2, +124, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0, -2, +126, 2 * ds, -3,  -9, 0, -3),
+            (0, 0, -1, +124, 2 * ds, -3,  -8, 0, -2),
+            (0, 0,  1,  +56, ds,     -1,  +2, 0,  1),
+            (0, 0,  0,    0, 0,       0,   0, 0,  0),
         ]
-        drop_pts = [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]
+        drop_pts = [(22, PY - 5, 7), (106, PY - 6, 8), (92, PY + 2, 6)]
         bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             r_mace = sgn * md
@@ -602,53 +582,47 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
-            if fi == 4:
-                draw_sg_ring(under, PX, PY + 1, 28, 9, thick=1.8, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-            elif fi == 5:
-                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 6:
-                # F6 Hold Wait: boss summon circle glows steadily, waiting a beat BEFORE drop zones appear!
-                draw_sg_ring(under, PX, PY + 1, 38, 12, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+            if fi in (4, 5, 6):
+                vfx5.draw_cracks(under, PX, PY + 1, 18 + (fi - 4) * 5, 40, CRACK_HOT if fi == 6 else CRACK_COOL, C_OUT, n_arms=5)
+                if fi == 6:
+                    vfx5.draw_dust_cloud(under, [(PX - 16, PY + 1, 4), (PX + 16, PY + 1, 4)], STYLE_A_DUST)
             elif fi == 7:
-                # F7 Zone: crimson drop-zone telegraph rings (장판범위) appear clearly on ground!
-                draw_sg_ring(under, PX, PY + 1, 40, 13, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 7, 4, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
+                vfx5.draw_cracks(under, PX, PY + 1, 26, 40, CRACK_COOL, C_OUT, n_arms=5)
+                for i, (bx, by, br) in enumerate(drop_pts):
+                    vfx5.draw_cracks(under, bx, by + br, 13, 50 + i, CRACK_WARN, C_OUT, n_arms=4)
             elif fi == 8:
-                # F8 Fall: boulders streak down onto the 3 active crimson drop zones (arm still held high!)
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 7, 4, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
-                for bx, by, br in [(22, 46, 6), (106, 42, 7), (92, 54, 5), (36, 30, 4)]:
-                    bpe.draw_sg_line(over, bx, max(4, by - 22), bx, by - br, half_w=1.5, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
-                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+                for i, (bx, by, br) in enumerate(drop_pts):
+                    vfx5.draw_cracks(under, bx, by + br, 13, 50 + i, CRACK_WARN, C_OUT, n_arms=4)
+                for i, (bx, by, br) in enumerate([(22, 44, 7), (106, 40, 8), (92, 54, 6), (36, 28, 5)]):
+                    vfx5.draw_dust_cloud(over, [(bx, by - br - 5, 3), (bx, by - br - 11, 2)], STYLE_A_DUST)
+                    vfx5.draw_rubble(over, bx, by, br, 60 + i, STYLE_A_STONE)
             elif fi == 9:
-                # F9 IMPACT★: all boulders crash onto the plaza while arm stays raised!
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 10, 5, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+                for i, (bx, by, br) in enumerate(drop_pts):
+                    vfx5.draw_cracks(under, bx, by + br, 16, 50 + i, CRACK_HOT, C_OUT, n_arms=5)
+                    vfx5.draw_rubble(over, bx, by, br, 60 + i, STYLE_A_STONE)
+                    vfx5.draw_dust_cloud(over, [(bx - 7, by + 2, 5), (bx + 7, by + 2, 5), (bx, by - 1, 4)], STYLE_A_DUST)
             elif fi == 10:
-                # F10 Lower: stones settled & fading as boss lowers arm!
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=1.5, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                    draw_sg_shard(over, bx, by + 1, max(4, br - 1), theme=TH_BOSS_MAGMA_STONE)
+                for i, (bx, by, br) in enumerate(drop_pts):
+                    vfx5.draw_rubble(over, bx, by + 1, br - 1, 60 + i, STYLE_A_STONE)
+                    vfx5.draw_dust_cloud(over, [(bx - 10, by - 2, 4), (bx + 10, by - 2, 4)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 4. 광장 내려찍기 (PlazaSlam, 10F) — Smooth parabolic leap (F1-F3) -> meteor slam -> 3-stage 8m shockwave!
+    # 4. 광장 내려찍기 (PlazaSlam, 10F) — Kinetic wind leap -> massive radial plaza fissure crater & billowing dust wave!
     def p_plaza_slam(rig):
         is_f = rig["is_front"]
         if is_f:
             specs = [
-                (0,   0,  3,  +38,  0, -1,  -6,  0, -2, False),  # F0: crouch coil
-                (0, -10, -1,  +86,  1, -2, -10,  0, -2, False),  # F1: ascent
-                (0, -18, -2, +122,  2, -3, -12,  0, -3, False),  # F2: AIR APEX
-                (0,  -8,  1,  +14,  2,  0,  -6, -1,  0, False),  # F3: meteor dive
-                (0,   2,  5,  -68,  4,  3,  -8, -2,  2, True),   # F4: METEOR SLAM★
-                (0,   2,  4,  -72,  4,  3,  -6, -2,  2, True),   # F5: 8m wave 1
-                (0,   1,  3,  -52,  3,  2,  -4, -1,  2, True),   # F6: 8m wave 2
-                (0,   0,  2,  -28,  2,  1,  -2,  0,  1, False),  # F7: stand 1
-                (0,   0,  1,  -10,  1,  0,  -1,  0,  0, False),  # F8: stand 2
-                (0,   0,  0,    0,  0,  0,   0,  0,  0, False),  # F9: ready
+                (0,   0,  3,  +38,  0, -1,  -6,  0, -2, False),
+                (0, -10, -1,  +86,  1, -2, -10,  0, -2, False),
+                (0, -18, -2, +122,  2, -3, -12,  0, -3, False),
+                (0,  -8,  1,  +14,  2,  0,  -6, -1,  0, False),
+                (0,   2,  5,  -68,  4,  3,  -8, -2,  2, True),
+                (0,   2,  4,  -72,  4,  3,  -6, -2,  2, True),
+                (0,   1,  3,  -52,  3,  2,  -4, -1,  2, True),
+                (0,   0,  2,  -28,  2,  1,  -2,  0,  1, False),
+                (0,   0,  1,  -10,  1,  0,  -1,  0,  0, False),
+                (0,   0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         else:
             specs = [
@@ -671,30 +645,32 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi == 1:
-                bpe.draw_sg_line(under, PX - 18, PY - 2, PX - 18, PY - 28, half_w=1.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                bpe.draw_sg_line(under, PX + 18, PY - 2, PX + 18, PY - 28, half_w=1.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                vfx5.draw_dust_cloud(under, [(PX - 14, PY + 1, 5), (PX + 14, PY + 1, 5)], STYLE_A_DUST)
+                draw_wind_line_a(under, PX - 20, PY - 2, PX - 20, PY - 30, w=2)
+                draw_wind_line_a(under, PX + 20, PY - 2, PX + 20, PY - 30, w=2)
             elif fi == 2:
-                bpe.draw_sg_line(under, PX - 22, PY - 8, PX - 22, PY - 40, half_w=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE)
-                bpe.draw_sg_line(under, PX + 22, PY - 8, PX + 22, PY - 40, half_w=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE)
+                draw_wind_line_a(under, PX - 22, PY - 10, PX - 22, PY - 42, w=2)
+                draw_wind_line_a(under, PX + 22, PY - 10, PX + 22, PY - 42, w=2)
             elif fi == 3:
-                bpe.draw_sg_line(over, PX - 24, PY - 42, PX - 24, PY - 12, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
-                bpe.draw_sg_line(over, PX + 24, PY - 42, PX + 24, PY - 12, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
+                draw_wind_line_a(over, PX - 24, PY - 44, PX - 24, PY - 12, w=2, warm=True)
+                draw_wind_line_a(over, PX + 24, PY - 44, PX + 24, PY - 12, w=2, warm=True)
             elif fi == 4:
-                draw_sg_ring(under, PX, PY + 1, 38, 13, thick=3.8, primary="pri", theme=TH_BOSS_CRIMSON)
-                draw_sg_ring(under, PX, PY + 1, 20, 7, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                for rx, ry in [(30, PY - 12), (98, PY - 14), (44, PY - 22), (84, PY - 20)]:
-                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+                vfx5.draw_cracks(under, PX, PY + 1, 44, 71, CRACK_HOT, C_OUT, n_arms=8)
+                draw_seismic_dust_ring(over, PX, PY - 1, 32, 11, 10, 7, seed=72)
+                for i, (rx, ry) in enumerate([(26, PY - 14), (102, PY - 16), (40, PY - 24), (88, PY - 22), (64, PY - 28)]):
+                    vfx5.draw_rubble(over, rx, ry, 4 if i < 4 else 3, 73 + i, STYLE_A_STONE)
             elif fi == 5:
-                draw_sg_ring(under, PX, PY + 1, 50, 16, thick=3.4, primary="sec", theme=TH_BOSS_CRIMSON)
-                draw_sg_ring(under, PX, PY + 1, 32, 10, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                for rx, ry in [(20, PY - 18), (108, PY - 20), (36, PY - 30), (92, PY - 26)]:
-                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+                vfx5.draw_cracks(under, PX, PY + 1, 50, 71, CRACK_COOL, C_OUT, n_arms=8)
+                draw_seismic_dust_ring(over, PX, PY - 3, 46, 14, 12, 6, seed=74)
+                for i, (rx, ry) in enumerate([(18, PY - 22), (110, PY - 24), (32, PY - 34), (96, PY - 30)]):
+                    vfx5.draw_rubble(over, rx, ry, 4, 73 + i, STYLE_A_STONE)
             elif fi == 6:
-                draw_sg_ring(under, PX, PY + 1, 58, 18, thick=2.0, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                vfx5.draw_cracks(under, PX, PY + 1, 46, 71, CRACK_DARK, C_OUT, n_arms=6)
+                draw_seismic_dust_ring(over, PX, PY - 6, 54, 15, 10, 4, seed=75)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 5. 성문 쇄도 (GateCharge, 10F) — Clear counter window -> accelerating crimson shield-ram -> heavy skid!
+    # 5. 성문 쇄도 (GateCharge, 10F) — Stomp counter cracks + warm amber spark -> billowing heel dust & heavy shield wind-ram!
     def p_gate_charge(rig):
         is_f = rig["is_front"]
         specs = [
@@ -716,31 +692,34 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi == 1:
-                draw_sg_ring(under, PX + bdx, PY + 1, 24, 8, thick=2.0, primary="sec", theme=TH_BOSS_AMBER_WARN, fade=True)
+                vfx5.draw_cracks(under, PX + bdx, PY + 1, 20, 81, CRACK_HOT, C_OUT, n_arms=5)
+                vfx5.draw_dust_cloud(under, [(PX + bdx - 12, PY, 4), (PX + bdx + 10, PY, 4)], STYLE_A_DUST_WARM)
             elif fi == 2:
-                draw_sg_ring(under, PX + bdx, PY + 1, 31, 10, thick=2.8, primary="pri", theme=TH_BOSS_AMBER_WARN)
-            elif fi in (3, 4, 5, 6):
-                spd_len = 36 if fi == 3 else (52 if fi in (4, 5) else 32)
-                for idx_l, ly in enumerate((PY - 46, PY - 30, PY - 16, PY - 4)):
-                    x_tail = max(4, PX + bdx - spd_len)
-                    x_head = max(4, PX + bdx - 16)
+                # Clear counter-window physical brace: glowing ember fissures + forged amber shield brace arc!
+                vfx5.draw_cracks(under, PX + bdx, PY + 1, 26, 81, (255, 190, 64, 255), C_OUT, n_arms=6)
+                vfx5.draw_jagged_slash(over, PX + bdx + (14 if is_f else -10), PY - 28, 12, 22, -60, 60, 4.2, STYLE_A_AMBER_ARC, seed=82, jagged=0.22, sparks=8)
+            elif fi in (3, 4, 5):
+                # Trailing wind streaks + billowing heel dust plumes!
+                spd = 38 if fi == 3 else 52
+                for idx_l, ly in enumerate((PY - 44, PY - 28, PY - 14)):
+                    x_tail = max(4, PX + bdx - spd + (idx_l % 2) * 8)
+                    x_head = max(8, PX + bdx - 18)
                     if x_head > x_tail + 4:
-                        bpe.draw_sg_line(
-                            under, x_tail, ly, x_head, ly,
-                            half_w=(2.0 if idx_l % 2 == 0 else 1.4) * (0.75 if fi == 6 else 1.0),
-                            primary="pri" if idx_l % 2 == 0 else "sec", add_rim=(fi != 6), theme=TH_BOSS_CRIMSON,
-                        )
-                if fi in (3, 4, 5):
-                    bpe.draw_sg_arc(
-                        over, PX + bdx + 18, PY - 28, 16, 26,
-                        -65, 65,
-                        thick=3.2 if fi == 3 else (4.2 if fi == 4 else 5.0),
-                        primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
-                    )
+                        draw_wind_line_a(under, x_tail, ly, x_head, ly, w=2 if idx_l == 1 else 1, warm=(idx_l == 1))
+                vfx5.draw_dust_cloud(under, [
+                    (max(8, PX + bdx - 24), PY - 2, 6),
+                    (max(6, PX + bdx - 36), PY - 4, 5 if fi >= 4 else 4),
+                    (max(6, PX + bdx - 14), PY + 1, 5),
+                ], STYLE_A_DUST)
+                vfx5.draw_jagged_slash(over, PX + bdx + 18, PY - 28, 16, 26, -68, 68, 4.2 if fi == 3 else 5.6, STYLE_A_SMEAR if fi == 3 else STYLE_A_AMBER_ARC, seed=85 + fi, jagged=0.28, sparks=10)
+            elif fi in (6, 7):
+                # Heavy braking skid dust & trench cracks!
+                vfx5.draw_cracks(under, PX + bdx + 4, PY + 1, 18, 89, CRACK_COOL, C_OUT, n_arms=4)
+                vfx5.draw_dust_cloud(over, [(PX + bdx - 10, PY - 2, 6 if fi == 6 else 4), (PX + bdx + 12, PY - 1, 5 if fi == 6 else 3)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 6. 방패 공명 (Resonance, 10F) — Smooth shield plant -> 4-stage concentric amber warning waves!
+    # 6. 방패 공명 (Resonance, 10F) — Heavy planted shield -> seismic shockwave dust rings & warm stone tremor cracks!
     def p_resonance(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
@@ -758,25 +737,23 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         ]
         bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
-            body = render_card6_body(
-                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-            )
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
             under, over = blank(), blank()
             if fi == 3:
-                draw_sg_ring(under, PX, PY + 1, 18, 6, thick=2.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+                vfx5.draw_cracks(under, PX + sh_side * 16, PY + 1, 18, 91, CRACK_HOT, C_OUT, n_arms=5)
+                vfx5.draw_dust_cloud(under, [(PX + sh_side * 18, PY, 5)], STYLE_A_DUST_WARM)
             elif fi in (4, 5, 6, 7):
                 r1 = 26 + (fi - 4) * 10
-                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 4 else (2.6 if fi <= 6 else 1.8), primary="pri", theme=TH_BOSS_AMBER_WARN, fade=(fi == 7))
-                if fi in (5, 6):
-                    r2 = r1 - 16
-                    draw_sg_ring(under, PX, PY + 1, r2, max(5, r2 // 3), thick=2.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+                vfx5.draw_cracks(under, PX, PY + 1, r1, 92, CRACK_HOT if fi <= 5 else CRACK_COOL, C_OUT, n_arms=7)
+                draw_seismic_dust_ring(under, PX, PY + 1, r1, max(7, r1 // 3), 10 + (fi - 4), 5 if fi <= 5 else (4 if fi == 6 else 3), seed=93 + fi, warm=(fi <= 5))
             if fi in (4, 5):
                 sx = PX + sh_side * 24
-                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 4 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+                draw_wind_line_a(over, sx, PY - 12, sx, PY - 54, w=2 if fi == 4 else 1, warm=True)
+                draw_wind_line_a(over, sx + sh_side * 6, PY - 18, sx + sh_side * 6, PY - 44, w=1, warm=True)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 7. 방패 충격파 (ShieldPush, 10F) — Smooth shield draw/charge -> Cross (+) amethyst wave surge -> settle!
+    # 7. 방패 충격파 (ShieldPush, 10F) — Heavy shield bash -> Cross (+) erupting ground fissures, dust plumes & kinetic wind blast!
     def p_shield_push(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
@@ -794,26 +771,40 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         ]
         bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
-            body = render_card6_body(
-                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-            )
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
             under, over = blank(), blank()
             if fi == 3:
-                bpe.draw_sg_arc(over, PX + bdx + 18, PY - 26, 12, 20, -60, 60, thick=2.8, primary="sec", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+                vfx5.draw_jagged_slash(over, PX + bdx + 18, PY - 26, 13, 22, -62, 62, 3.8, STYLE_A_SMEAR, seed=101, jagged=0.30, sparks=6)
             elif fi in (4, 5, 6):
-                arm = 44 if fi == 4 else (56 if fi == 5 else 58)
-                hw = 3.4 if fi == 4 else (2.4 if fi == 5 else 1.5)
+                arm = 42 if fi == 4 else (54 if fi == 5 else 56)
                 cx, cy = PX + bdx, PY + 1
-                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=(fi != 6), theme=TH_BOSS_OBSIDIAN_VIOLET)
-                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=(fi != 6), theme=TH_BOSS_OBSIDIAN_VIOLET)
+                # Cross (+) jagged ground fissure trenches!
+                col_c = CRACK_HOT if fi == 4 else (CRACK_COOL if fi == 5 else CRACK_DARK)
+                tmp = Image.new("RGBA", (SZ, SZ), (0, 0, 0, 0))
+                d = ImageDraw.Draw(tmp)
+                w_tr = 5 if fi == 4 else (4 if fi == 5 else 2)
+                d.line([(max(4, cx - arm), cy), (min(SZ - 5, cx + arm), cy)], fill=C_OUT, width=w_tr + 2)
+                d.line([(max(4, cx - arm), cy), (min(SZ - 5, cx + arm), cy)], fill=col_c, width=w_tr)
+                d.line([(cx, cy - arm // 3), (cx, min(SZ - 5, cy + arm // 3))], fill=C_OUT, width=w_tr + 1)
+                d.line([(cx, cy - arm // 3), (cx, min(SZ - 5, cy + arm // 3))], fill=col_c, width=max(1, w_tr - 1))
+                ca = np.array(tmp); under[ca[:, :, 3] >= 128] = ca[ca[:, :, 3] >= 128]
+                # Billowing dust clouds bursting along the 4 cross tips!
+                r_p = 6 if fi == 4 else (5 if fi == 5 else 3)
+                vfx5.draw_dust_cloud(under, [
+                    (max(8, cx - arm + 6), cy - 1, r_p),
+                    (min(SZ - 9, cx + arm - 6), cy - 1, r_p),
+                    (cx, cy - arm // 3 + 2, max(2, r_p - 1)),
+                    (cx, min(SZ - 6, cy + arm // 3 - 2), max(2, r_p - 1)),
+                ], STYLE_A_DUST)
                 if fi == 4:
-                    bpe.draw_sg_arc(over, PX + bdx + 22, PY - 26, 14, 24, -70, 70, thick=4.4, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+                    vfx5.draw_jagged_slash(over, PX + bdx + 22, PY - 26, 15, 25, -72, 72, 5.4, STYLE_A_SMEAR, seed=102, jagged=0.34, sparks=10)
+                    vfx5.draw_rubble(over, min(SZ - 7, cx + 34), PY - 16, 4, 103, STYLE_A_STONE)
                 elif fi == 5:
-                    bpe.draw_sg_arc(over, PX + bdx + 25, PY - 26, 16, 26, -65, 65, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+                    vfx5.draw_jagged_slash(over, PX + bdx + 26, PY - 26, 17, 27, -64, 64, 3.0, STYLE_A_SMEAR, seed=104, jagged=0.38, sparks=6)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 8. 돌봉 직선 파쇄 (LineFracture, 10F) — Aim lock laser -> downswing -> cascading magma spikes!
+    # 8. 돌봉 직선 파쇄 (LineFracture, 10F) — Straight cracking earth seam -> cascading jagged stone pillars & dust bursts!
     def p_line_fracture(rig):
         is_f = rig["is_front"]
         if is_f:
@@ -849,55 +840,69 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            if fi == 1:
-                bpe.draw_sg_line(under, PX, PY + 1, min(SZ - 5, PX + 46), PY + 1, half_w=1.2, primary="sec", add_rim=True, theme=TH_BOSS_CRIMSON)
-            elif fi == 2:
-                bpe.draw_sg_line(under, PX, PY + 1, min(SZ - 5, PX + 58), PY + 1, half_w=2.0, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
+            if fi in (1, 2):
+                x1 = min(SZ - 5, PX + (44 if fi == 1 else 58))
+                draw_wind_line_a(under, PX + 4, PY + 1, x1, PY + 1, w=2 if fi == 1 else 3, warm=True)
             elif fi in (4, 5, 6):
                 x0 = PX + 12
                 x1 = min(SZ - 5, PX + (46 if fi == 4 else 60))
-                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 4 else (2.4 if fi == 5 else 1.4), primary="pri", add_rim=(fi != 6), theme=TH_BOSS_MAGMA_STONE)
-                for step, sh in ((22, 12), (36, 16), (50, 13)):
-                    if fi == 4 and step > 36:
+                tmp = Image.new("RGBA", (SZ, SZ), (0, 0, 0, 0))
+                d = ImageDraw.Draw(tmp)
+                d.line([(x0, PY + 1), (x1, PY + 1)], fill=C_OUT, width=7 if fi <= 5 else 4)
+                d.line([(x0, PY + 1), (x1, PY + 1)], fill=CRACK_HOT if fi == 4 else CRACK_COOL, width=4 if fi <= 5 else 2)
+                ca = np.array(tmp); under[ca[:, :, 3] >= 128] = ca[ca[:, :, 3] >= 128]
+                puffs = []
+                for step, sh in ((22, 14), (37, 18), (51, 15)):
+                    if fi == 4 and step > 37:
                         continue
-                    eff_h = sh if fi <= 5 else max(6, sh // 2)
+                    eff_h = sh if fi <= 5 else max(7, sh // 2)
                     sx = min(SZ - 7, PX + step)
-                    draw_sg_spike(over, sx, PY + 2, h=eff_h, half_w=4, theme=TH_BOSS_MAGMA_STONE)
+                    draw_stone_spike_a(over, sx, PY + 2, h=eff_h, half_w=5)
+                    puffs.append((sx, PY + 1, 5 if fi <= 5 else 3))
+                if puffs:
+                    vfx5.draw_dust_cloud(over, puffs, STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy, 10F) — Pulsing overload -> break ring -> smooth orbiting groggy kneel!
+    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy, 10F) — Venting steam/cracks -> shatter dust/rubble burst -> kneeling steam & dizzy sparks!
     def p_overload_groggy(rig):
         specs = [
-            ( 0, 0, -1, +16, 0, -1,  -6, -1, -1, False, (186, 76, 255),  0.12),
-            ( 0, 0, -1, +28, 0, -2, -10, -2, -2, False, (186, 76, 255),  0.18),
-            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 64, 96),   0.26),
-            (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False, (255, 226, 232), 0.34),
-            (-1, 0,  4, -20, 0,  2, +10,  2,  3, True,  None,            0.0),
-            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None,            0.0),
-            ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True,  None,            0.0),
-            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None,            0.0),
-            ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None,            0.0),
-            ( 0, 0,  0,   0, 0,  0,   0,  0,  0, False, None,            0.0),
+            ( 0, 0, -1, +16, 0, -1,  -6, -1, -1, False),
+            ( 0, 0, -1, +28, 0, -2, -10, -2, -2, False),
+            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False),
+            (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False),
+            (-1, 0,  4, -20, 0,  2, +10,  2,  3, True),
+            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True),
+            ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True),
+            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True),
+            ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False),
+            ( 0, 0,  0,   0, 0,  0,   0,  0,  0, False),
         ]
         bodies, unders, overs = [], [], []
-        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
                 kneel=kneel,
             )
             under, over = blank(), blank()
             if fi in (0, 1, 2):
-                draw_sg_ring(under, PX, PY + 1, 26 + fi * 8, 9 + fi * 2, thick=2.2 + fi * 0.3, primary="pri" if fi < 2 else "sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+                vfx5.draw_cracks(under, PX, PY + 1, 20 + fi * 6, 120, CRACK_HOT if fi == 2 else CRACK_COOL, C_OUT, n_arms=6)
+                vfx5.draw_dust_cloud(over, [(PX - 18, PY - 34 - fi * 3, 4 + fi), (PX + 18, PY - 36 - fi * 3, 4 + fi)], STYLE_A_DUST_WARM if fi == 2 else STYLE_A_DUST)
             elif fi == 3:
-                draw_sg_ring(under, PX, PY - 22, 36, 36, thick=3.6, primary="sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+                vfx5.draw_cracks(under, PX, PY + 1, 36, 121, CRACK_HOT, C_OUT, n_arms=8)
+                draw_seismic_dust_ring(over, PX, PY - 24, 28, 24, 9, 6, seed=122, warm=True)
+                for i, (rx, ry) in enumerate([(PX - 26, PY - 40), (PX + 26, PY - 38), (PX - 18, PY - 56), (PX + 20, PY - 54)]):
+                    vfx5.draw_rubble(over, rx, ry, 4, 123 + i, STYLE_A_STONE)
             elif fi in (4, 5, 6, 7):
+                # Kneeling groggy: subtle rising steam puff + 3 crisp warm amber dizzy sparks!
+                vfx5.draw_dust_cloud(under, [(PX - 14, PY - 4, 4), (PX + 14, PY - 4, 4)], STYLE_A_DUST)
                 ang0 = (fi - 4) * 0.78
+                th_dizzy = {"core": np.array([255, 250, 224, 255], np.uint8), "pri": np.array([255, 186, 62, 255], np.uint8), "sec": np.array([218, 108, 48, 255], np.uint8)}
                 for k in range(3):
                     a = ang0 + k * 2.094
                     sx = int(PX + math.cos(a) * 17)
                     sy = int(PY - 58 + math.sin(a) * 4)
-                    bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_BOSS_AMBER_WARN)
+                    bpe.draw_star_glint(over, sx, sy, radius=3, theme=th_dizzy)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
@@ -1053,7 +1058,7 @@ def main():
         "footAnchor": [bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y],
         "dirs": bpe.DIRS,
         "separationPolicy": "STRICT: Body/ has 0% VFX & 0% baked glow tint; VFX/ has 0% body pixels (under/over/combined)",
-        "vfxStyle": "Boss-Exclusive Threat VFX (Crimson / Magma / Amber-Warn / Obsidian-Violet, #211b2b rim; zero player cyan/blue)",
+        "vfxStyle": "Style A (Confirmed): Physical Stone, Branching Fissures, Cel-Shaded Dust & Steel Kinetic Smear (#211b2b rim)",
         "patterns": [],
     }
 
