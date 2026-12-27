@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astella 2D · Stage 1 마을 수호 석상 순차 패턴 시뮬레이터</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #10131a);
+    color: var(--foreground, #edf0f7);
+    font-family: var(--font-sans, "Pretendard", "Malgun Gothic", system-ui, -apple-system, sans-serif);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #94a0b8);
+    margin-top: 2px;
+  }
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius, 10px);
+    background: var(--muted, #1c202b);
+    border: 1px solid var(--border, #2b3242);
+    gap: 3px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground, #9aa4b8);
+    padding: 6px 13px;
+    border-radius: calc(var(--radius, 10px) - 3px);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg button:hover {
+    background: var(--accent, #262d3d);
+    color: var(--accent-foreground, #fff);
+  }
+  .seg button.act-normal { background: #2563eb; color: #fff; }
+  .seg button.act-hard   { background: #dc2626; color: #fff; }
+
+  /* Playback Controls */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card, #171b24);
+    border: 1px solid var(--border, #2a3142);
+    border-radius: var(--radius, 10px);
+    padding: 10px 14px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn {
+    border: 1px solid var(--border, #2f374a);
+    background: var(--secondary, #202634);
+    color: var(--secondary-foreground, #e9edf5);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .btn:hover {
+    background: var(--accent, #2a3245);
+    color: var(--accent-foreground, #fff);
+  }
+  .btn.primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #fff;
+  }
+  .btn.primary.playing {
+    background: #d97706;
+    border-color: #f59e0b;
+  }
+  .btn.spd-act {
+    background: var(--primary, #3b82f6);
+    color: var(--primary-foreground, #fff);
+    border-color: transparent;
+  }
+  .step-counter {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--muted, #1e2330);
+    border: 1px solid var(--border, #2f374a);
+  }
+
+  /* Main Stage + Info Split */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1.15fr) minmax(260px, 0.85fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Left: Live Raid Mockup */
+  .arena-stage {
+    background: #10141f;
+    border: 1px solid #2a334a;
+    border-radius: var(--radius, 10px);
+    padding: 14px;
+    color: #eef2fa;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .boss-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .boss-hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .boss-name-tag {
+    font-weight: 800;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .phase-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .boss-time {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+  .hp-bar-wrap {
+    height: 12px;
+    border-radius: 6px;
+    background: #1e2436;
+    border: 1px solid #334155;
+    overflow: hidden;
+    position: relative;
+  }
+  .hp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    transition: width .35s ease;
+  }
+  .hp-bar-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  /* Cast Bar */
+  .cast-bar-box {
+    background: #171d2e;
+    border: 1px solid #303b57;
+    border-radius: 7px;
+    padding: 6px 10px;
+  }
+  .cast-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    margin-bottom: 4px;
+  }
+  .cast-name {
+    font-weight: 800;
+    color: #fde68a;
+  }
+  .cast-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .cast-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #0f1320;
+    overflow: hidden;
+  }
+  .cast-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width .08s linear;
+  }
+
+  /* Substep pills inside a pattern */
+  .substep-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .sub-pill {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #2b344d;
+    background: #161c2c;
+    color: #94a3b8;
+    cursor: pointer;
+  }
+  .sub-pill.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .sub-pill.danger.active {
+    background: #dc2626;
+    border-color: #f87171;
+    color: #fff;
+  }
+
+  /* Callout banner */
+  .callout-banner {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid #3b4969;
+    color: #f8fafc;
+  }
+
+  /* Right: Step Info + Roles */
+  .info-card {
+    background: var(--card, #171b24);
+    border: 1px solid var(--border, #2a3142);
+    border-radius: var(--radius, 10px);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .info-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .info-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .info-meta {
+    font-size: 12px;
+    color: var(--muted-foreground, #94a0b8);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .info-desc {
+    margin: 0;
+    font-size: 12.5px;
+  }
+  .sub-explain {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--secondary, #1f2432);
+    border-left: 3px solid #f59e0b;
+    font-size: 12px;
+  }
+  .sub-explain strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    color: #f59e0b;
+  }
+
+  .roles {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .role-row {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--secondary, #1f2432);
+  }
+  .r-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .r-t { background: #2563eb; }
+  .r-h { background: #16a34a; }
+  .r-d { background: #dc2626; }
+
+  /* Bottom: Full Sequential Timeline Strip */
+  .seq-box {
+    background: var(--card, #171b24);
+    border: 1px solid var(--border, #2a3142);
+    border-radius: var(--radius, 10px);
+    padding: 13px 15px;
+  }
+  .seq-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .seq-title {
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .seq-hint {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #94a0b8);
+  }
+  .seq-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 7px;
+  }
+  .seq-item {
+    text-align: left;
+    border: 1px solid var(--border, #2b3244);
+    background: var(--secondary, #1e2330);
+    color: var(--secondary-foreground, #e8ecf4);
+    border-radius: 8px;
+    padding: 8px 9px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color .12s, background .12s;
+  }
+  .seq-item:hover {
+    background: var(--accent, #272e40);
+    color: var(--accent-foreground, #fff);
+  }
+  .seq-item.current {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 1px #f59e0b inset;
+    background: var(--accent, #282f42);
+  }
+  .seq-item.done {
+    opacity: 0.68;
+  }
+  .seq-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground, #94a0b8);
+  }
+  .seq-hp {
+    font-weight: 800;
+    padding: 0 5px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 10px;
+  }
+  .seq-name {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .seq-mini {
+    font-size: 11px;
+    color: var(--muted-foreground, #9aa4b8);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>Stage 1 · 마을 수호 석상 순차 패턴 시뮬레이터</h1>
+      <div class="header-sub">전투 시작(100%)부터 처치(0%)까지 실제 레이드 순서대로 재생합니다 · 키보드 ← / → / Space 지원</div>
+    </div>
+    <div class="seg">
+      <button id="btnDiffNormal" type="button">노멀 전체 시퀀스 (10단계)</button>
+      <button id="btnDiffHard" type="button" class="act-hard">하드 전체 시퀀스 (14단계)</button>
+    </div>
+  </div>
+
+  <!-- Playback Controls -->
+  <div class="ctrl-bar">
+    <div class="ctrl-group">
+      <button id="btnFirst" class="btn" type="button">⏮ 처음</button>
+      <button id="btnPrev" class="btn" type="button">◀ 이전</button>
+      <button id="btnPlay" class="btn primary" type="button">▶ 순차 재생</button>
+      <button id="btnNext" class="btn" type="button">다음 ▶</button>
+      <span id="stepCounter" class="step-counter">STEP 1 / 14</span>
+    </div>
+    <div class="ctrl-group">
+      <span style="font-size:11.5px;color:var(--muted-foreground,#94a0b8);">속도</span>
+      <button class="btn" data-spd="0.7" type="button">0.7x</button>
+      <button class="btn spd-act" data-spd="1" type="button">1.0x</button>
+      <button class="btn" data-spd="1.6" type="button">1.6x</button>
+    </div>
+  </div>
+
+  <!-- Stage + Detail -->
+  <div class="stage-grid">
+    <!-- Left: Interactive Raid Simulation -->
+    <div class="arena-stage">
+      <div class="boss-hud">
+        <div class="boss-hud-top">
+          <span class="boss-name-tag">
+            <span id="bossNameLabel">마을 수호 석상</span>
+            <span id="phasePill" class="phase-pill">Phase 1</span>
+          </span>
+          <span id="timeLabel" class="boss-time">0:02</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="hpFill" class="hp-bar-fill" style="width:100%"></div>
+          <div id="hpText" class="hp-bar-text">100%</div>
+        </div>
+      </div>
+
+      <div class="cast-bar-box">
+        <div class="cast-top">
+          <span id="castName" class="cast-name">침입자 징벌</span>
+          <span id="castSub" class="cast-sub">준비 중</span>
+        </div>
+        <div class="cast-track"><div id="castFill" class="cast-fill"></div></div>
+      </div>
+
+      <svg id="simSvg" viewBox="0 0 340 200" width="100%" style="display:block;"></svg>
+
+      <div id="calloutBanner" class="callout-banner">전투 시작!</div>
+
+      <div id="substepRow" class="substep-row"></div>
+    </div>
+
+    <!-- Right: Pattern Details & Role Duties -->
+    <div class="info-card">
+      <div class="info-head">
+        <h2 id="infoTitle" class="info-title"></h2>
+        <span id="infoBadge" class="badge"></span>
+      </div>
+      <div id="infoMeta" class="info-meta"></div>
+      <p id="infoDesc" class="info-desc"></p>
+      <div class="sub-explain">
+        <strong id="subExplainTitle">현재 단계</strong>
+        <span id="subExplainBody"></span>
+      </div>
+      <div class="roles">
+        <div class="role-row"><span class="r-tag r-t">탱커</span><span id="rTank"></span></div>
+        <div class="role-row"><span class="r-tag r-h">힐러</span><span id="rHeal"></span></div>
+        <div class="role-row"><span class="r-tag r-d">딜러</span><span id="rDps"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Sequential Timeline List -->
+  <div class="seq-box">
+    <div class="seq-head">
+      <span class="seq-title">전체 전투 순차 타임라인 (클릭하여 즉시 이동)</span>
+      <span id="seqSummary" class="seq-hint"></span>
+    </div>
+    <div id="seqList" class="seq-list"></div>
+  </div>
+
+</div>
+
+<script>
+// Helper to build SVG frames cleanly in 2:1 isometric diamond space (center 170,102)
+function baseDiamond(isHardAwakened) {
+  const stroke = isHardAwakened ? "#7c3aed" : "#3b4969";
+  return `
+    <polygon points="170,16 322,102 170,188 18,102" fill="#151b2b" stroke="${stroke}" stroke-width="2"/>
+    <line x1="94" y1="59" x2="246" y2="145" stroke="#222c44" stroke-width="1" stroke-dasharray="3,4"/>
+    <line x1="246" y1="59" x2="94" y2="145" stroke="#222c44" stroke-width="1" stroke-dasharray="3,4"/>
+    <text x="170" y="12" text-anchor="middle" font-size="8.5" fill="#64748b" font-weight="700">N (북)</text>
+    <text x="170" y="198" text-anchor="middle" font-size="8.5" fill="#64748b" font-weight="700">S (남)</text>
+  `;
+}
+
+function bossNode(x, y, label, fill = "#9333ea", size = 12) {
+  return `
+    <ellipse cx="${x}" cy="${y + size * 0.55}" rx="${size + 4}" ry="${(size + 4) * 0.48}" fill="rgba(0,0,0,0.48)"/>
+    <circle cx="${x}" cy="${y}" r="${size}" fill="${fill}" stroke="#f8fafc" stroke-width="1.8"/>
+    <text x="${x}" y="${y + 3.2}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">${label}</text>
+  `;
+}
+
+function pNode(x, y, label, fill, ring = "") {
+  return `
+    ${ring ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${ring}" stroke-width="1.8" stroke-dasharray="3,2"/>` : ""}
+    <circle cx="${x}" cy="${y}" r="7" fill="${fill}" stroke="#fff" stroke-width="1.5"/>
+    <text x="${x}" y="${y + 2.6}" text-anchor="middle" font-size="6.8" font-weight="800" fill="#fff">${label}</text>
+  `;
+}
+
+function esunaMark(x, y) {
+  return `<rect x="${x-8}" y="${y-15}" width="16" height="3.5" rx="1.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.6"/>`;
+}
+
+const SEQUENCES = {
+  normal: [
+    {
+      time: "0:02", hp: 96, phase: "P1 오프닝 ①", boss: "마을 수호 석상", tag: "탱크버스터", color: "#b91c1c",
+      title: "침입자 징벌", meta: "준비 2.0초 · 단일 920 + [석화 균열]",
+      desc: "어그로 1순위 탱커를 향해 돌봉 강타. 정면 2.4u 스플래시가 있어 딜러는 후면을 유지합니다.",
+      tank: "Q 개인 뎀감(35~40%)으로 550대로 경감, 보스 북쪽 고정.",
+      heal: "피격 후 회복 + [석화 균열] 정화.",
+      dps: "보스 정면 진입 금지, 후면 백어택 유지.",
+      substeps: [
+        {
+          label: "① 진홍 링 전조 (2.0s)", cast: "침입자 징벌", pct: 45, danger: false,
+          callout: "🛡 탱커: Q 방어기 준비! 딜러는 보스 후면 유지",
+          explain: "탱커 발밑에 진홍색 이중 링이 생깁니다. 보스 정면 2.4u에 서면 같이 맞으므로 딜러·힐러는 뒤쪽을 유지합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="68" rx="30" ry="15" fill="rgba(220,38,38,0.22)" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,2"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(170, 68, "T", "#2563eb", "#60a5fa") +
+            pNode(158, 134, "D1", "#dc2626") + pNode(184, 134, "D2", "#dc2626") + pNode(124, 122, "H", "#16a34a")
+        },
+        {
+          label: "② 강타 & 정화", cast: "침입자 징벌 · 타격!", pct: 100, danger: true,
+          callout: "💥 탱커 강타! 힐러는 [석화 균열] 정화 & 회복",
+          explain: "강타 적중 후 탱커에게 청백색 가로줄(Esuna) 디버프가 붙습니다. 힐러가 정화하면 받는 피해 증가를 바로 지울 수 있습니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="68" rx="32" ry="16" fill="rgba(239,68,68,0.52)" stroke="#fca5a5" stroke-width="2.2"/>` +
+            bossNode(170, 102, "SLAM", "#dc2626") +
+            esunaMark(170, 68) + pNode(170, 68, "T", "#2563eb") +
+            pNode(158, 134, "D1", "#dc2626") + pNode(184, 134, "D2", "#dc2626") + pNode(124, 122, "H", "#16a34a", "#38bdf8")
+        }
+      ]
+    },
+    {
+      time: "0:07", hp: 90, phase: "P1 오프닝 ②", boss: "마을 수호 석상", tag: "반면 베기", color: "#dc2626",
+      title: "돌봉 휩쓸기", meta: "준비 2.0초 · 180° 반면 560 + 넉백",
+      desc: "보스 좌측 또는 우측 절반 전역을 쓸어버리는 FF14식 반면 공격입니다.",
+      tank: "보스 시선을 고정하고 안전 반쪽으로 반걸음 이동.",
+      heal: "안전 반쪽에서 원거리 안정 유지.",
+      dps: "중앙선 근처에서 최소 이동으로 백어택 유지.",
+      substeps: [
+        {
+          label: "① 좌측 반면 예고", cast: "돌봉 휩쓸기 · 좌", pct: 55, danger: false,
+          callout: "➡ 좌측 180° 위험! 전원 오른쪽으로 이동",
+          explain: "노멀에서는 준비 2초 전체 동안 붉은 반면이 미리 표시됩니다. 중앙선 바로 오른쪽에 서면 가장 안전합니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="170,16 18,102 170,188" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.8"/>` +
+            `<line x1="170" y1="20" x2="170" y2="184" stroke="#fde047" stroke-width="1.4" stroke-dasharray="4,3"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(190, 82, "T", "#2563eb") + pNode(192, 118, "D1", "#dc2626") + pNode(222, 114, "D2", "#dc2626") + pNode(214, 92, "H", "#16a34a")
+        },
+        {
+          label: "② 좌측 휩쓸기 타격", cast: "돌봉 휩쓸기 · 타격!", pct: 100, danger: true,
+          callout: "💥 좌측 180° 강타! 오른쪽 전원 무피해 프리딜",
+          explain: "좌측 전역이 타격됩니다. 보스 오른쪽에서 멈추지 않고 공격을 이어갈 수 있습니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="170,16 18,102 170,188" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2.2"/>` +
+            bossNode(170, 102, "CLEAVE", "#dc2626") +
+            pNode(190, 82, "T", "#2563eb") + pNode(192, 118, "D1", "#dc2626") + pNode(222, 114, "D2", "#dc2626") + pNode(214, 92, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:13", hp: 83, phase: "P1 오프닝 ③", boss: "마을 수호 석상", tag: "십자(+)", color: "#e11d48",
+      title: "방패 충격파 (+)", meta: "준비 2.0초 · 4방향 십자 520 + 넉백",
+      desc: "대방패를 내리쳐 앞·뒤·좌·우 십자 충격파를 방출합니다. 대각선이 근접 안전지대입니다.",
+      tank: "대각선으로 살짝 비켜 어그로 유지.",
+      heal: "대각 외곽 안전지대 대기.",
+      dps: "대각 후면에서 백어택 업타임 유지.",
+      substeps: [
+        {
+          label: "① 십자(+) 예고", cast: "방패 충격파", pct: 55, danger: false,
+          callout: "↗ 대각선 4방향이 안전지대! 십자선에서 이탈",
+          explain: "보스 시선 기준 앞뒤·좌우로 폭 2.9u 십자 충격파가 깔립니다. 대각선 포켓으로 한 걸음만 비키면 됩니다.",
+          draw: () => baseDiamond(false) +
+            `<rect x="40" y="92" width="260" height="20" rx="6" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<rect x="158" y="26" width="24" height="152" rx="6" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(206, 74, "T", "#2563eb") + pNode(134, 130, "D1", "#dc2626") + pNode(216, 132, "D2", "#dc2626") + pNode(124, 76, "H", "#16a34a")
+        },
+        {
+          label: "② 십자 충격파 폭발", cast: "방패 충격파 · 폭발!", pct: 100, danger: true,
+          callout: "💥 십자 충격파 작렬! 대각선 전원 안전",
+          explain: "두 직선의 합집합 판정이라 중앙 겹침 부위에서도 중복 피격은 발생하지 않습니다.",
+          draw: () => baseDiamond(false) +
+            `<rect x="40" y="92" width="260" height="20" rx="6" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2"/>` +
+            `<rect x="158" y="26" width="24" height="152" rx="6" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "BASH", "#e11d48") +
+            pNode(206, 74, "T", "#2563eb") + pNode(134, 130, "D1", "#dc2626") + pNode(216, 132, "D2", "#dc2626") + pNode(124, 76, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:19", hp: 76, phase: "P1 오프닝 ④", boss: "마을 수호 석상", tag: "⚔ 카운터", color: "#0891b2",
+      title: "성문 쇄도", meta: "준비 1.6초 → 카운터 창 1.8초 · 성공 시 5초 그로기",
+      desc: "로스트아크식 대표 정면 카운터 패턴. 청록/황금 섬광 시 정면에서 F 적중으로 돌진을 끊습니다.",
+      tank: "보스 정면 대기하며 F 카운터 백업.",
+      heal: "돌진 경로 옆 대기, 그로기 시 공격 버프.",
+      dps: "정면 진입해 F 카운터 적중 → 5초 그로기(×1.35) 폭딜!",
+      substeps: [
+        {
+          label: "① 청록 카운터 창 (1.8s)", cast: "성문 쇄도 · ⚔ 카운터!", pct: 60, danger: false,
+          callout: "⚔ 정면에서 F 카운터 적중! (범위 ±68°)",
+          explain: "보스가 방패를 세우고 청록·황금 섬광을 냅니다. 정면 부채꼴 안에서 F 스킬을 맞히면 즉시 저지됩니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="154,102 186,102 204,174 136,174" fill="rgba(249,115,22,0.22)" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4,2"/>` +
+            `<path d="M170,102 L140,134 A42,21 0 0,0 200,134 Z" fill="rgba(6,182,212,0.44)" stroke="#22d3ee" stroke-width="2.2"/>` +
+            bossNode(170, 102, "⚔", "#0891b2") +
+            pNode(170, 132, "D1", "#06b6d4", "#67e8f9") + pNode(152, 128, "T", "#2563eb") + pNode(116, 106, "H", "#16a34a") + pNode(222, 108, "D2", "#dc2626")
+        },
+        {
+          label: "② 카운터 성공 · 5초 그로기!", cast: "그로기 (받는 피해 +35%)", pct: 100, danger: false,
+          callout: "✨ 카운터 성공! 5초간 프리딜 + 궁극기 +12",
+          explain: "보스가 무릎을 꿇고 5초간 무방비 상태가 됩니다. 딜러들은 보스 뒤로 돌아 백어택+그로기 중첩 극딜을 넣습니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="44" ry="22" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4,3"/>` +
+            bossNode(170, 102, "STUN", "#0e7490") +
+            pNode(170, 74, "D1", "#dc2626") + pNode(194, 82, "D2", "#dc2626") + pNode(170, 130, "T", "#2563eb") + pNode(130, 108, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:28", hp: 65, phase: "P1 오프닝 ⑤", boss: "마을 수호 석상", tag: "황금 쉐어", color: "#d97706",
+      title: "방패 공명", meta: "준비 3.2초 · 반경 3.4u · 총 피해 1,520 (1/N)",
+      desc: "비탱커 1명에게 황금 화살표 쉐어 징표. 생존자 4명이 모여 피해를 1/4(각 380)로 나눠 맞습니다.",
+      tank: "보스 뒤쪽 쉐어 원으로 합류 + E 파티 방벽.",
+      heal: "집합 직후 Q/E 광역 회복.",
+      dps: "전원 노란 원 안으로 즉시 합류!",
+      substeps: [
+        {
+          label: "① 황금 쉐어 집합 (3.2s)", cast: "방패 공명", pct: 60, danger: false,
+          callout: "🟡 노란 쉐어 원으로 전원 집합! (4인 분담 각 380)",
+          explain: "혼자 맞으면 1,520으로 즉사하지만 4명이 뭉치면 각자 380만 입어 가볍게 넘깁니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="136" rx="42" ry="21" fill="rgba(245,158,11,0.34)" stroke="#fbbf24" stroke-width="2.2"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(156, 134, "T", "#2563eb") + pNode(170, 142, "H", "#16a34a") + pNode(184, 134, "D1", "#dc2626") + pNode(170, 127, "D2", "#dc2626")
+        },
+        {
+          label: "② 공명 파동 분담 완료", cast: "방패 공명 · 착탄!", pct: 100, danger: true,
+          callout: "✨ 4인 분담 성공! 힐러 광역힐로 즉시 복구",
+          explain: "파티 방벽(탱커 E)을 겹치면 1인당 ~190 피해로 거의 긁히지 않고 통과합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="136" rx="48" ry="24" fill="rgba(251,191,36,0.52)" stroke="#fef08a" stroke-width="2.5"/>` +
+            bossNode(170, 102, "PULSE", "#d97706") +
+            pNode(156, 134, "T", "#2563eb") + pNode(170, 142, "H", "#16a34a", "#4ade80") + pNode(184, 134, "D1", "#dc2626") + pNode(170, 127, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "0:37", hp: 57, phase: "P1 사이클", boss: "마을 수호 석상", tag: "산개·직선", color: "#0284c7",
+      title: "석편 낙하 & 직선 파쇄", meta: "5회 연속 낙석(420) · 추적→고정 직선(520)",
+      desc: "오프닝 이후 석편 5연속 낙하(보스 평타 병행)와 조준 고정 직선 파쇄가 순환합니다.",
+      tank: "보스 자리 안정 유지하며 작은 원 무빙.",
+      heal: "외곽 산개 회피 + 피격 시 [석화 침식] 정화.",
+      dps: "서로 겹치지 않게 외곽에 낙석·직선 유도.",
+      substeps: [
+        {
+          label: "① 5회 연속 낙석 무빙", cast: "석편 낙하 (1~5회)", pct: 55, danger: false,
+          callout: "🪨 발밑 장판이 0.85초마다 생성! 겹치지 않게 이동",
+          explain: "보스가 손을 내린 뒤에도 낙석이 계속 떨어지며 보스는 자유롭게 추적을 이어갑니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="112" cy="90" rx="22" ry="11" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<ellipse cx="228" cy="88" rx="22" ry="11" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<ellipse cx="144" cy="142" rx="22" ry="11" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<ellipse cx="204" cy="142" rx="22" ry="11" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.6"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(100, 108, "H", "#16a34a") + pNode(240, 106, "D2", "#dc2626") + pNode(152, 126, "D1", "#dc2626") + pNode(170, 76, "T", "#2563eb")
+        },
+        {
+          label: "② 돌봉 직선 파쇄 고정", cast: "돌봉 직선 파쇄", pct: 100, danger: true,
+          callout: "⚡ 금색으로 선 고정! 대상자는 옆으로 한 걸음 회피",
+          explain: "주황 추적선이 금색으로 굳으면 방향이 고정됩니다. 바로 옆으로 벗어나면 무피해입니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="164,102 176,102 288,144 274,158" fill="rgba(239,68,68,0.48)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "LINE", "#c2410c") +
+            pNode(238, 108, "D2", "#dc2626") + pNode(146, 124, "D1", "#dc2626") + pNode(170, 76, "T", "#2563eb") + pNode(116, 102, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:48", hp: 50, phase: "★ HP 50% 기믹", boss: "마을 수호 석상", tag: "50% 무력화", color: "#9333ea",
+      title: "수호핵 과부하 & 가고일 각성", meta: "제한 9.0초 · 무력화 260 요구 → 성공 시 6초 그로기",
+      desc: "HP 50% 도달 시 중앙에서 보라색 무력화 게이지 개방! 돌파 후 2페이즈 각성 폼으로 전환됩니다.",
+      tank: "Q·F 고무력화 투입 (실패 임박 시 E 방벽).",
+      heal: "연금술사 Q/R 지원, 실패 시 780 광역힐 준비.",
+      dps: "Q·F 집중 투입 → 6초 그로기(×1.35) 극딜!",
+      substeps: [
+        {
+          label: "① 보라 무력화 게이지 (9.0s)", cast: "수호핵 과부하 · 무력화 집중!", pct: 65, danger: false,
+          callout: "🟣 전원 무력화 스킬(Q·F) 집중 투입! (목표 260)",
+          explain: "제한 시간 9초 안에 보라 게이지를 0으로 깎아야 합니다. 4인 파티 일반 스킬 2사이클+Q/F면 여유롭게 돌파합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="48" ry="24" fill="rgba(168,85,247,0.30)" stroke="#c084fc" stroke-width="2.2"/>` +
+            bossNode(170, 102, "CORE", "#9333ea", 14) +
+            pNode(146, 86, "T", "#2563eb") + pNode(194, 86, "D1", "#dc2626") + pNode(146, 120, "H", "#16a34a") + pNode(194, 120, "D2", "#dc2626") +
+            `<rect x="100" y="156" width="140" height="10" rx="5" fill="#2e1065" stroke="#c084fc" stroke-width="1.2"/><rect x="100" y="156" width="96" height="10" rx="5" fill="#a855f7"/>`
+        },
+        {
+          label: "② 무력화 성공 · 6초 그로기 & 각성", cast: "각성 · 가고일 타이탄 전환!", pct: 100, danger: false,
+          callout: "✨ 무력화 돌파! 6초 그로기 후 Phase 2(각성 폼) 시작",
+          explain: "파괴 섬광과 함께 6초 대형 그로기! 이후 보스가 128px 각성 가고일 폼으로 바뀌며 패턴 속도가 +15% 빨라집니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="64" ry="32" fill="rgba(192,132,252,0.22)" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="4,3"/>` +
+            bossNode(170, 102, "P2!", "#7c3aed", 15) +
+            pNode(146, 86, "T", "#2563eb") + pNode(194, 86, "D1", "#dc2626") + pNode(146, 120, "H", "#16a34a") + pNode(194, 120, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "1:02", hp: 36, phase: "P2 각성 강화", boss: "각성 · 가고일 타이탄", tag: "안→밖 2연격", color: "#ea580c",
+      title: "광장 내려찍기 (P2 강화)", meta: "중심 원 5.2u(560) → +1.2초 외곽 도넛(520)",
+      desc: "P2부터는 중심 강타 직후 외곽 도넛 2타가 연계됩니다. 5.2u 경계선에서 밖→안 스텝!",
+      tank: "중심 원 밖으로 빠졌다가 폭발 즉시 안으로 진입.",
+      heal: "원거리도 2타 도넛 때는 반드시 안쪽(5.2u 내)으로 진입!",
+      dps: "1타 직후 보스 발밑으로 돌진해 극딜.",
+      substeps: [
+        {
+          label: "① 중심 원 5.2u (밖으로!)", cast: "광장 내려찍기 (1/2 안)", pct: 50, danger: true,
+          callout: "⬅ 1타 중심 원! 5.2u 경계선 바깥으로 이탈",
+          explain: "보스 주변 5.2u 원형이 폭발합니다. 경계선 바로 바깥에 서 있어야 2타 때 바로 들어갈 수 있습니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="54" ry="27" fill="rgba(239,68,68,0.48)" stroke="#ef4444" stroke-width="2"/>` +
+            bossNode(170, 102, "SLAM", "#dc2626", 14) +
+            pNode(232, 102, "T", "#2563eb") + pNode(108, 102, "D1", "#dc2626") + pNode(170, 140, "D2", "#dc2626") + pNode(170, 64, "H", "#16a34a")
+        },
+        {
+          label: "② 외곽 도넛 5.2~11.2u (안으로!)", cast: "광장 내려찍기 (2/2 밖)", pct: 100, danger: true,
+          callout: "➡ 2타 외곽 도넛! 전원 보스 발밑(5.2u 안)으로 진입!",
+          explain: "1타 폭발 1.2초 뒤 외곽 전체가 터집니다. 보스 발밑이 안전한 도넛 구조입니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="116" ry="58" fill="rgba(239,68,68,0.42)" stroke="#ef4444" stroke-width="2"/>` +
+            `<ellipse cx="170" cy="102" rx="52" ry="26" fill="#151b2b" stroke="#4ade80" stroke-width="2"/>` +
+            bossNode(170, 102, "RING", "#ea580c", 14) +
+            pNode(196, 98, "T", "#2563eb") + pNode(146, 102, "D1", "#dc2626") + pNode(170, 118, "D2", "#dc2626") + pNode(170, 84, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "1:18", hp: 20, phase: "P2 각성 강화", boss: "각성 · 가고일 타이탄", tag: "좌→우 2연타", color: "#dc2626",
+      title: "돌봉 휩쓸기 (P2 연속 2타)", meta: "좌 180° → +1.1초 우 180°",
+      desc: "P2에서는 한쪽 휩쓸기 직후 반대쪽 180°를 연달아 휩씁니다.",
+      tank: "보스 중앙선에서 좌→우 1스텝 왕복.",
+      heal: "미리 중앙선 부근에 서서 2타 이동 거리 최소화.",
+      dps: "중앙선 양옆을 넘나들며 끊김 없이 백어택.",
+      substeps: [
+        {
+          label: "① 1타 좌측 반면", cast: "돌봉 휩쓸기 (1/2 좌)", pct: 50, danger: true,
+          callout: "➡ 1타 좌측! 오른쪽으로 회피 후 바로 왼쪽 이동 준비",
+          explain: "1타가 터지는 순간 바로 왼쪽으로 건너갈 준비를 합니다.",
+          draw: () => baseDiamond(true) +
+            `<polygon points="170,16 18,102 170,188" fill="rgba(239,68,68,0.52)" stroke="#ef4444" stroke-width="2"/>` +
+            bossNode(170, 102, "1/2", "#dc2626", 14) +
+            pNode(194, 96, "T", "#2563eb") + pNode(194, 118, "D1", "#dc2626") + pNode(212, 106, "D2", "#dc2626") + pNode(206, 82, "H", "#16a34a")
+        },
+        {
+          label: "② 2타 우측 반면 (+1.1s)", cast: "돌봉 휩쓸기 (2/2 우)", pct: 100, danger: true,
+          callout: "⬅ 2타 우측! 전원 왼쪽으로 건너가 회피 완료",
+          explain: "반대편으로 넘어가면 2타 완벽 회피. 이후 카운터·쉐어를 한 사이클 더 넘기면 클리어입니다.",
+          draw: () => baseDiamond(true) +
+            `<polygon points="170,16 322,102 170,188" fill="rgba(239,68,68,0.52)" stroke="#ef4444" stroke-width="2"/>` +
+            bossNode(170, 102, "2/2", "#dc2626", 14) +
+            pNode(146, 96, "T", "#2563eb") + pNode(146, 118, "D1", "#dc2626") + pNode(128, 106, "D2", "#dc2626") + pNode(134, 82, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "1:50", hp: 0, phase: "클리어!", boss: "각성 · 가고일 타이탄", tag: "처치 완료", color: "#16a34a",
+      title: "Stage 1 노멀 클리어", meta: "목표 1:40 ~ 2:20 · 보상 선택 & Stage 2 이동",
+      desc: "노멀의 모든 레이드 기본 문법(탱버·반면·십자·카운터·쉐어·무력화·안밖)을 마스터했습니다!",
+      tank: "안정적 어그로·방벽 운용 완료.",
+      heal: "정화·광역힐 타이밍 숙지 완료.",
+      dps: "카운터·백어택·그로기 극딜 완료.",
+      substeps: [
+        {
+          label: "🏆 노멀 처치 & 보상", cast: "STAGE 1 CLEAR!", pct: 100, danger: false,
+          callout: "🏆 마을 수호 석상 처치! 하드 난이도로 도전해 보세요",
+          explain: "상단에서 '하드 전체 시퀀스 (15단계)'로 전환하면 75% 봉쇄·40% 힘겨루기·25% 완전 봉쇄까지 순서대로 볼 수 있습니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="70" ry="35" fill="rgba(34,197,94,0.20)" stroke="#4ade80" stroke-width="2"/>` +
+            bossNode(170, 102, "CLEAR", "#16a34a", 15) +
+            pNode(140, 102, "T", "#2563eb") + pNode(160, 122, "H", "#16a34a") + pNode(182, 122, "D1", "#dc2626") + pNode(200, 102, "D2", "#dc2626")
+        }
+      ]
+    }
+  ],
+
+  hard: [
+    {
+      time: "0:02", hp: 98, phase: "P1 오프닝 ①", boss: "마을 수호 석상 (하드)", tag: "2연타 탱버", color: "#b91c1c",
+      title: "침입자 징벌 (2연타)", meta: "1타(980+물리취약+80%) → +1.8초 2타(1,764)",
+      desc: "시작 2초 만에 탱커·힐러 생존기를 체크하는 FF14식 2연타 탱크버스터입니다.",
+      tank: "1타 Q(40%) → 2타 E 방벽(50%) 중첩! (2탱 멀티 시 1타 후 서브탱 F 스왑)",
+      heal: "1타 직후 탱커 즉시 회복·보호막 투입.",
+      dps: "탱커 정면 절대 합류 금지, 후면 오프닝 폭딜.",
+      substeps: [
+        {
+          label: "① 1/2타 + 물리취약(+80%)", cast: "침입자 징벌 (1/2)", pct: 50, danger: true,
+          callout: "🛡 1타 적중! 탱커 물리취약(+80%) 부여 → 2타 방벽/스왑 필수!",
+          explain: "1타를 Q로 받아 ~588 피해로 줄입니다. 동시에 5초간 물리 취약(+80%, 정화 불가)이 붙습니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="68" rx="30" ry="15" fill="rgba(220,38,38,0.48)" stroke="#ef4444" stroke-width="2"/>` +
+            bossNode(170, 102, "1/2", "#b91c1c") +
+            pNode(170, 68, "T", "#2563eb", "#facc15") + pNode(156, 134, "D1", "#dc2626") + pNode(184, 134, "D2", "#dc2626") + pNode(122, 122, "H", "#16a34a")
+        },
+        {
+          label: "② 2/2타 (+1.8s · E 방벽/힐)", cast: "침입자 징벌 (2/2)", pct: 100, danger: true,
+          callout: "💥 2타 강타! E 방벽 + 힐러 케어로 안전 생존",
+          explain: "방어기 없이 맞으면 1,764로 즉사하지만, E 방벽+힐 케어를 겹치면 ~705로 안정 생존합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="68" rx="36" ry="18" fill="rgba(185,28,28,0.62)" stroke="#fca5a5" stroke-width="2.4"/>` +
+            bossNode(170, 102, "2/2", "#991b1b") +
+            pNode(170, 68, "T", "#2563eb", "#4ade80") + pNode(156, 134, "D1", "#dc2626") + pNode(184, 134, "D2", "#dc2626") + pNode(122, 122, "H", "#16a34a", "#4ade80")
+        }
+      ]
+    },
+    {
+      time: "0:09", hp: 92, phase: "P1 오프닝 ②", boss: "마을 수호 석상 (하드)", tag: "⚡직전점등", color: "#dc2626",
+      title: "좌우 휩쓸기 (Late Telegraph)", meta: "준비 2.1초(바닥 숨김) → 0.45초 전 점등 → +0.85초 반대쪽",
+      desc: "하드 핵심 문법! 시전명('좌선/우선')과 보스 무기 젖힘으로 미리 피하고, 바닥은 0.45초 전에만 번쩍입니다.",
+      tank: "보스 시선 고정, 중앙선 좌↔우 0.4초 도보 왕복.",
+      heal: "시전명 보고 선이동, 바닥 보고 뛰면 늦음!",
+      dps: "중앙 경계선 바로 옆에서 최소 이동으로 백어택 유지.",
+      substeps: [
+        {
+          label: "① 시전명 리딩 (바닥 숨김!)", cast: "좌우 휩쓸기 · 좌선", pct: 45, danger: false,
+          callout: "👀 바닥 없음! 시전명 '좌선' 보고 미리 오른쪽으로 이동!",
+          explain: "준비 중에는 붉은 장판이 보이지 않습니다. 상단 시전명 '좌선'과 보스 왼쪽 무기 젖힘을 보고 미리 우측으로 피합니다.",
+          draw: () => baseDiamond(false) +
+            `<line x1="170" y1="20" x2="170" y2="184" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>` +
+            `<text x="102" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#fbbf24">← 돌봉 젖힘 (좌선)</text>` +
+            bossNode(170, 102, "좌선", "#d97706") +
+            pNode(194, 88, "T", "#2563eb") + pNode(194, 118, "D1", "#dc2626") + pNode(218, 108, "D2", "#dc2626") + pNode(212, 82, "H", "#16a34a")
+        },
+        {
+          label: "② 0.45초 전 점등 & 1타 좌측", cast: "좌우 휩쓸기 · 좌선 (타격!)", pct: 75, danger: true,
+          callout: "⚡ 0.45초 전 번쩍! 1타 좌측 타격 → 즉시 왼쪽으로 건너가기",
+          explain: "타격 0.45초 전에만 붉은 반면이 점등됩니다. 터지자마자 0.85초 안에 왼쪽으로 건너갑니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="170,16 18,102 170,188" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2.2"/>` +
+            bossNode(170, 102, "1타!", "#dc2626") +
+            pNode(190, 92, "T", "#2563eb") + pNode(190, 114, "D1", "#dc2626") + pNode(208, 106, "D2", "#dc2626") + pNode(204, 84, "H", "#16a34a")
+        },
+        {
+          label: "③ +0.85초 2타 우측 반전", cast: "좌우 휩쓸기 · 후속 우!", pct: 100, danger: true,
+          callout: "💥 2타 우측 강타! 왼쪽으로 건너간 전원 완벽 회피",
+          explain: "0.85초 간격이라 중앙선 근처에 있었다면 대시 없이 도보(0.54초)만으로 깔끔하게 왕복 가능합니다.",
+          draw: () => baseDiamond(false) +
+            `<polygon points="170,16 322,102 170,188" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2.2"/>` +
+            bossNode(170, 102, "2타!", "#dc2626") +
+            pNode(146, 92, "T", "#2563eb") + pNode(146, 114, "D1", "#dc2626") + pNode(126, 106, "D2", "#dc2626") + pNode(132, 84, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:16", hp: 86, phase: "P1 오프닝 ③", boss: "마을 수호 석상 (하드)", tag: "넉백+쉐어", color: "#d97706",
+      title: "방패 공명 · 결속 / 쌍명", meta: "시작 3.8u 넉백 → 3.0초 [4인 1,920 OR 2:2 각 960]",
+      desc: "전원 넉백 직후 '결속(4인 합류)' 또는 '쌍명(2:2 페어 분담)'으로 분기합니다.",
+      tank: "넉백 즉시 Space 대시 복귀. 쌍명 시 근딜과 북쪽 페어.",
+      heal: "쌍명 시 원딜과 남쪽 페어 + 착탄 직후 광역힐.",
+      dps: "Space로 즉시 복귀! 쌍명 시 두 노란 원이 겹치지 않게 주의.",
+      substeps: [
+        {
+          label: "① 시작 3.8u 넉백!", cast: "방패 공명 · 충격파 넉백", pct: 35, danger: true,
+          callout: "💨 전원 3.8u 외곽 넉백! Space 대시로 즉시 복귀 준비",
+          explain: "보스 중심으로 사방 밀쳐내기가 먼저 들어옵니다. 밀려난 직후 시전명(결속/쌍명)을 확인합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="88" ry="44" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5,3"/>` +
+            bossNode(170, 102, "PUSH", "#d97706") +
+            pNode(170, 42, "T", "#2563eb") + pNode(262, 102, "D1", "#dc2626") + pNode(170, 162, "D2", "#dc2626") + pNode(78, 102, "H", "#16a34a")
+        },
+        {
+          label: "② 쌍명 (2:2 페어) / 결속 (4인)", cast: "방패 공명 · 쌍명 (2:2 페어)", pct: 100, danger: true,
+          callout: "🟡 북쪽(탱+근딜) / 남쪽(힐+원딜) 2:2 페어 분담! 원 겹침 금지",
+          explain: "결속이면 중앙 4인(각 480), 쌍명이면 2:2로 나뉘어 각 480을 분담합니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="64" rx="34" ry="17" fill="rgba(245,158,11,0.40)" stroke="#fbbf24" stroke-width="2.2"/>` +
+            `<ellipse cx="170" cy="142" rx="34" ry="17" fill="rgba(245,158,11,0.40)" stroke="#fbbf24" stroke-width="2.2"/>` +
+            bossNode(170, 102, "BOSS") +
+            pNode(160, 64, "T", "#2563eb") + pNode(180, 64, "D1", "#dc2626") + pNode(160, 142, "H", "#16a34a") + pNode(180, 142, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "0:24", hp: 80, phase: "P1 오프닝 ④", boss: "마을 수호 석상 (하드)", tag: "⚡내파/외파", color: "#ea580c",
+      title: "광장 내려찍기 · 외파/내파", meta: "시전명 2지선다 · 0.45초 점등 · +0.95초 반전(680×2)",
+      desc: "시전명이 '외파'면 밖(도넛)→안(원), '내파'면 안(원)→밖(도넛) 순서로 터집니다.",
+      tank: "5.2u 경계선에서 안↔밖 1스텝 회피.",
+      heal: "'외파' 시작 시 원거리도 즉시 보스 발밑(5.2u 안) 진입!",
+      dps: "시전명 2글자만 보고 먼저 발을 옮기면 100% 업타임.",
+      substeps: [
+        {
+          label: "① 시전 '외파' → 안쪽 집합!", cast: "광장 내려찍기 · 외파 (1/2 밖)", pct: 55, danger: true,
+          callout: "⚡ '외파' 확인! 전원 보스 발밑(5.2u 안)으로 먼저 진입!",
+          explain: "1타가 외곽 도넛이므로 보스 발밑이 안전합니다. 타격 0.45초 전에 외곽이 붉게 점등됩니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="122" ry="61" fill="rgba(239,68,68,0.44)" stroke="#ef4444" stroke-width="2"/>` +
+            `<ellipse cx="170" cy="102" rx="52" ry="26" fill="#151b2b" stroke="#4ade80" stroke-width="2"/>` +
+            bossNode(170, 102, "외파", "#ea580c") +
+            pNode(192, 96, "T", "#2563eb") + pNode(148, 102, "D1", "#dc2626") + pNode(170, 118, "D2", "#dc2626") + pNode(170, 84, "H", "#16a34a")
+        },
+        {
+          label: "② +0.95초 반전 → 밖으로 이탈!", cast: "광장 내려찍기 · 외파 (2/2 안)", pct: 100, danger: true,
+          callout: "💥 2타 중심 원 폭발! 경계선 한 걸음 바깥으로 이탈",
+          explain: "1타가 터지자마자 5.2u 경계선 바깥으로 한 걸음만 나가면 2타 완벽 회피!",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="54" ry="27" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2.2"/>` +
+            bossNode(170, 102, "2타!", "#dc2626") +
+            pNode(234, 98, "T", "#2563eb") + pNode(106, 102, "D1", "#dc2626") + pNode(170, 140, "D2", "#dc2626") + pNode(170, 62, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "0:31", hp: 76, phase: "P1 오프닝 ⑤", boss: "마을 수호 석상 (하드)", tag: "⚔ 카운터+낙인", color: "#0891b2",
+      title: "성문 쇄도 & 석편 낙하(정화 낙인)", meta: "카운터 1.45초 · 6회 낙석 + 2인 [석화 낙인]",
+      desc: "75% 봉쇄 직전 구간. 정면 카운터(5.5초 그로기)와 2인 정화 낙인(Cleanse or Spread)을 처리합니다.",
+      tank: "정면 F 카운터 백업 및 보스 위치 안정.",
+      heal: "6회 낙석 후 [석화 낙인] 2인 즉시 E 정화!",
+      dps: "카운터 적중 후 그로기 폭딜, 미정화 낙인 시 외곽 산개.",
+      substeps: [
+        {
+          label: "① 성문 쇄도 (1.45s 카운터)", cast: "성문 쇄도 · ⚔ 카운터!", pct: 50, danger: false,
+          callout: "⚔ 정면 F 카운터 (1.45초)! 성공 시 5.5초 그로기",
+          explain: "실패하면 고속 돌진(780) + 벽 충돌 전장 충격파(320)가 들어오므로 꼭 끊어줍니다.",
+          draw: () => baseDiamond(false) +
+            `<path d="M170,102 L140,134 A42,21 0 0,0 200,134 Z" fill="rgba(6,182,212,0.45)" stroke="#22d3ee" stroke-width="2.2"/>` +
+            bossNode(170, 102, "⚔", "#0891b2") +
+            pNode(170, 132, "D1", "#06b6d4", "#67e8f9") + pNode(152, 128, "T", "#2563eb") + pNode(116, 106, "H", "#16a34a") + pNode(222, 108, "D2", "#dc2626")
+        },
+        {
+          label: "② 2인 [석화 낙인] → 정화 or 산개", cast: "석편 낙하 · 석화 낙인!", pct: 100, danger: true,
+          callout: "✨ 힐러 E로 청백 낙인 즉시 정화! (쿨 시 외곽 산개)",
+          explain: "정화하면 5.5초 폭발+2초 석화가 즉시 소거됩니다. 정화가 없으면 대상자 2명이 멀리 떨어져 혼자 맞습니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="238" cy="116" rx="26" ry="13" fill="rgba(56,189,248,0.26)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2"/>` +
+            `<ellipse cx="102" cy="116" rx="26" ry="13" fill="rgba(56,189,248,0.26)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2"/>` +
+            bossNode(170, 102, "BOSS") +
+            esunaMark(238, 116) + pNode(238, 116, "D2", "#dc2626") +
+            esunaMark(102, 116) + pNode(102, 116, "D1", "#dc2626") +
+            pNode(170, 74, "T", "#2563eb") + pNode(170, 136, "H", "#16a34a", "#38bdf8")
+        }
+      ]
+    },
+    {
+      time: "0:48", hp: 75, phase: "★ HP 75% 대형 기믹", boss: "마을 수호 석상 (하드)", tag: "75% 봉쇄", color: "#b45309",
+      title: "봉쇄 명령 (석벽 + 균열 탈출)", meta: "석벽 7.6u · 3균열 중 파쇄선 유도 → 전원 탈출 → 내부 소거(1,450)",
+      desc: "하드 첫 번째 대형 기믹! 7.6u 원형 석벽을 뚫고 바깥으로 탈출하지 못하면 내부 소거 폭발로 즉사합니다.",
+      tank: "파쇄선 유도 동선 비워주기 → 출구 열리면 선도 탈출.",
+      heal: "탈출 중 이동힐, 실패 시 R 궁극기 세이브.",
+      dps: "조준 대상자: 가장 가까운 황금 균열에 파쇄선 정렬 → 고정 후 회피 → 전원 탈출!",
+      substeps: [
+        {
+          label: "① 석벽 7.6u + 3균열 생성", cast: "봉쇄 명령 · 균열 조준 중", pct: 30, danger: false,
+          callout: "🧱 석벽 봉쇄! 파쇄선 대상자(D2)는 가장 가까운 황금 균열에 선 정렬!",
+          explain: "무작위 3곳에 발광 균열이 열립니다. 주황 파쇄선이 걸린 딜러가 동쪽 균열 방향으로 이동해 조준선을 맞춥니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="80" ry="40" fill="rgba(15,23,42,0.45)" stroke="#94a3b8" stroke-width="4.5"/>` +
+            `<path d="M242,83 A80,40 0 0,1 250,104" fill="none" stroke="#f59e0b" stroke-width="6"/>` +
+            `<path d="M95,118 A80,40 0 0,1 90,98" fill="none" stroke="#f59e0b" stroke-width="6"/>` +
+            `<path d="M156,62 A80,40 0 0,1 184,62" fill="none" stroke="#f59e0b" stroke-width="6"/>` +
+            `<line x1="170" y1="102" x2="262" y2="92" stroke="#fb923c" stroke-width="3" stroke-dasharray="5,3"/>` +
+            bossNode(170, 102, "75%", "#b45309") +
+            pNode(224, 96, "D2", "#dc2626", "#fb923c") + pNode(152, 82, "T", "#2563eb") + pNode(146, 118, "H", "#16a34a") + pNode(184, 120, "D1", "#dc2626")
+        },
+        {
+          label: "② 파쇄선 발사 → 출구 개방!", cast: "봉쇄 명령 · 균열 파괴!", pct: 65, danger: true,
+          callout: "💥 동쪽 석벽 파괴! 청록 출구로 4인 전원 탈출!",
+          explain: "금색 고정(1.0초) 사이 대상자는 선 옆으로 비키고, 파쇄선이 균열을 부숴 출구를 엽니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="80" ry="40" fill="rgba(239,68,68,0.18)" stroke="#94a3b8" stroke-width="4.5"/>` +
+            `<path d="M242,83 A80,40 0 0,1 250,104" fill="none" stroke="#151b2b" stroke-width="7"/>` +
+            `<path d="M242,83 A80,40 0 0,1 250,104" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="4,2"/>` +
+            `<polygon points="170,96 170,108 278,98 278,86" fill="rgba(239,68,68,0.52)"/>` +
+            bossNode(170, 102, "BREAK", "#dc2626") +
+            pNode(228, 116, "D2", "#dc2626") + pNode(220, 84, "T", "#2563eb") + pNode(204, 108, "H", "#16a34a") + pNode(214, 102, "D1", "#dc2626")
+        },
+        {
+          label: "③ 전원 탈출 → 0.6초 조기 폭발!", cast: "내부 소거 폭발 (1,450)", pct: 100, danger: true,
+          callout: "✨ 전원 7.6u 바깥 탈출 완료! 조기 폭발 후 즉시 P2 복귀",
+          explain: "생존자 전원이 석벽 바깥에 나오면 남은 타이머가 0.6초로 단축되어 템포가 쾌적하게 이어집니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="80" ry="40" fill="rgba(239,68,68,0.62)" stroke="#fca5a5" stroke-width="2.5"/>` +
+            bossNode(170, 102, "BOOM", "#991b1b") +
+            pNode(274, 88, "T", "#2563eb") + pNode(282, 102, "D1", "#dc2626") + pNode(268, 114, "H", "#16a34a") + pNode(258, 124, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "1:06", hp: 64, phase: "Phase 2", boss: "마을 수호 석상 (하드)", tag: "십자→교차", color: "#e11d48",
+      title: "방패 충격파 (+ → ×) & 3갈래 파쇄", meta: "+ → × 45° 회전 2연타(640×2) · 3갈래 바닥 DoT",
+      desc: "P2 구간은 십자(+)→X자(×) 2연타와 3갈래 직선 파쇄(4초 잔류 DoT)로 포지셔닝을 압박합니다.",
+      tank: "1타 대각 회피 후 터진 십자 자리로 즉시 1스텝 진입.",
+      heal: "3갈래 파쇄 대상 시 본진 반대편 외곽으로 유도.",
+      dps: "FF14 정석 '터진 자리로 들어가기'로 근접 딜 로스 0.",
+      substeps: [
+        {
+          label: "① 1타 십자(+) 회피", cast: "방패 충격파 · 십자→교차 (1/2)", pct: 50, danger: true,
+          callout: "↗ 1타 십자(+) 폭발! 대각선에서 대기 후 십자 자리로 이동 준비",
+          explain: "0.45초 전 점등. 대각선 4곳에서 피합니다.",
+          draw: () => baseDiamond(false) +
+            `<rect x="40" y="92" width="260" height="20" rx="6" fill="rgba(239,68,68,0.55)" stroke="#fca5a5" stroke-width="2"/>` +
+            `<rect x="158" y="26" width="24" height="152" rx="6" fill="rgba(239,68,68,0.55)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "+", "#e11d48") +
+            pNode(212, 74, "T", "#2563eb") + pNode(128, 130, "D1", "#dc2626") + pNode(214, 130, "D2", "#dc2626") + pNode(126, 74, "H", "#16a34a")
+        },
+        {
+          label: "② +0.95초 2타 X자(×) — 터진 자리로!", cast: "방패 충격파 · 십자→교차 (2/2)", pct: 100, danger: true,
+          callout: "💥 2타 X자(×) 폭발! 1타가 터진 십자 자리가 안전지대!",
+          explain: "1타가 터진 상·하·좌·우 축으로 한 걸음만 들어가면 2타를 완벽히 회피합니다.",
+          draw: () => baseDiamond(false) +
+            `<line x1="74" y1="48" x2="266" y2="156" stroke="rgba(239,68,68,0.62)" stroke-width="22" stroke-linecap="round"/>` +
+            `<line x1="266" y1="48" x2="74" y2="156" stroke="rgba(239,68,68,0.62)" stroke-width="22" stroke-linecap="round"/>` +
+            bossNode(170, 102, "×", "#e11d48") +
+            pNode(170, 62, "T", "#2563eb") + pNode(170, 142, "D1", "#dc2626") + pNode(232, 102, "D2", "#dc2626") + pNode(108, 102, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "1:28", hp: 50, phase: "★ HP 50% 대형 기믹", boss: "마을 수호 석상 (하드)", tag: "50% 무력화", color: "#9333ea",
+      title: "수호핵 과부하 (방해 낙석 동반)", meta: "제한 8.5초 · 무력화 340 + 방해 낙석 2회(420)",
+      desc: "노멀보다 높은 무력화(340)를 요구하며, 진행 중 2.5초/5.5초에 방해 낙석이 떨어집니다.",
+      tank: "고무력화(Q·F) 집중 투입 + 낙석만 살짝 피하며 딜.",
+      heal: "낙석 피해 복구, 실패 시 1,150 광역 + [균열 약화] 정화.",
+      dps: "낙석 2회만 옆으로 피하고 즉시 무력화 집중 → 7초 그로기!",
+      substeps: [
+        {
+          label: "① 방해 낙석 피하며 무력화 (340)", cast: "수호핵 과부하 · 방해 낙석!", pct: 60, danger: true,
+          callout: "🟣 보라 무력화 340! 2.5초/5.5초 방해 낙석 피하며 스킬 집중",
+          explain: "낙석을 맞으면 밀려나거나 체력이 깎여 딜 로스가 생기니 한 걸음만 비키며 무력화를 넣습니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="48" ry="24" fill="rgba(168,85,247,0.30)" stroke="#c084fc" stroke-width="2"/>` +
+            `<ellipse cx="122" cy="118" rx="20" ry="10" fill="rgba(239,68,68,0.45)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<ellipse cx="218" cy="88" rx="20" ry="10" fill="rgba(239,68,68,0.45)" stroke="#ef4444" stroke-width="1.6"/>` +
+            bossNode(170, 102, "340", "#9333ea", 14) +
+            pNode(152, 82, "T", "#2563eb") + pNode(194, 118, "D1", "#dc2626") + pNode(146, 134, "H", "#16a34a") + pNode(206, 114, "D2", "#dc2626") +
+            `<rect x="100" y="158" width="140" height="9" rx="5" fill="#2e1065" stroke="#c084fc"/><rect x="100" y="158" width="104" height="9" rx="5" fill="#a855f7"/>`
+        },
+        {
+          label: "② 돌파 성공 · 7초 대형 그로기!", cast: "그로기 (7.0초 · 피해 ×1.35)", pct: 100, danger: false,
+          callout: "✨ 무력화 돌파! 7초 극딜로 바로 40% 변신 구간 진입!",
+          explain: "7초 그로기 동안 HP를 40%까지 빠르게 밀어 넣으면 클라이맥스 힘겨루기가 시작됩니다.",
+          draw: () => baseDiamond(false) +
+            `<ellipse cx="170" cy="102" rx="56" ry="28" fill="rgba(192,132,252,0.22)" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="4,3"/>` +
+            bossNode(170, 102, "7s STUN", "#7c3aed", 14) +
+            pNode(152, 82, "T", "#2563eb") + pNode(190, 116, "D1", "#dc2626") + pNode(146, 120, "H", "#16a34a") + pNode(194, 86, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "1:50", hp: 40, phase: "★ HP 40% 클라이맥스", boss: "거대 가고일 타이탄", tag: "40% 힘겨루기", color: "#2563eb",
+      title: "거대 가고일 변신 & 탱커 힘겨루기 격돌", meta: "4초 변신 → 파란 원 3.6u 탱커 F(2.0초) → 6초 격돌(맥동3회+충격파)",
+      desc: "Stage 1 하드의 하이라이트! 탱커가 보스를 정면에서 받아내 6초간 버티고, 힐러는 맥동을 살려내며, 딜러는 후면 극딜!",
+      tank: "파란 원(3.6u) 진입 → 정면 F 카운터 → 6초 버티기(Q·E 방어기 + F 연타 뎀감 -15%).",
+      heal: "2초/4초/6초마다 380 맥동 집중 치유 + 종료 1.5초 전 해제 충격파(540) 광역힐!",
+      dps: "6초간 보스 무방비(+25% 취약) 백어택 폭딜 → 종료 충격파 방벽 합류.",
+      substeps: [
+        {
+          label: "① 가고일 변신 & 파란 원 개방", cast: "힘겨루기 준비 · 🛡 탱커 카운터!", pct: 35, danger: false,
+          callout: "🛡 탱커! 중앙 파란 원(3.6u) 안에서 정면 F 카운터 (2.0초)!",
+          explain: "128px 각성 가고일 폼 전환 후 파란 원이 열립니다. 탱커가 원 안에서 정면 F를 적중시켜야 격돌이 성립합니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="122" rx="38" ry="19" fill="rgba(59,130,246,0.38)" stroke="#60a5fa" stroke-width="2.4"/>` +
+            bossNode(170, 96, "40%", "#7c3aed", 16) +
+            pNode(170, 124, "T", "#2563eb", "#93c5fd") + pNode(152, 72, "D1", "#dc2626") + pNode(188, 72, "D2", "#dc2626") + pNode(116, 122, "H", "#16a34a")
+        },
+        {
+          label: "② 6초 힘겨루기 (맥동 힐체크 + 극딜)", cast: "힘겨루기 유지 (2s/4s/6s 맥동 380)", pct: 70, danger: false,
+          callout: "🔥 탱커 버티기(Q/E) · 힐러 탱커 집중힐 · 딜러 후면 +25% 폭딜!",
+          explain: "6초 동안 보스가 완전히 묶입니다. 힐러는 2초마다 들어오는 380 맥동을 살리고, 딜러는 뒤에서 극딜을 쏟아붓습니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="120" rx="36" ry="18" fill="rgba(37,99,235,0.45)" stroke="#93c5fd" stroke-width="2.2"/>` +
+            `<line x1="116" y1="122" x2="163" y2="120" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="4,2"/>` +
+            bossNode(170, 96, "CLASH", "#6d28d9", 16) +
+            pNode(170, 120, "T", "#2563eb", "#4ade80") + pNode(154, 72, "D1", "#dc2626", "#f87171") + pNode(186, 72, "D2", "#dc2626", "#f87171") + pNode(116, 122, "H", "#16a34a")
+        },
+        {
+          label: "③ 해제 충격파(540) → 3.5초 그로기", cast: "해제 충격파 · 1.5초 재예고!", pct: 100, danger: true,
+          callout: "💥 탱커 밀어내기 성공! 충격파(540) 방벽 대응 후 3.5초 그로기!",
+          explain: "종료 1.5초 전에 파란/노란 링으로 충격파가 예고됩니다. 파티 방벽+광역힐로 넘기면 3.5초 탈진 그로기가 열립니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="112" ry="56" fill="rgba(59,130,246,0.28)" stroke="#93c5fd" stroke-width="2.5"/>` +
+            bossNode(170, 96, "STUN", "#4f46e5", 16) +
+            pNode(170, 124, "T", "#2563eb") + pNode(152, 74, "D1", "#dc2626") + pNode(188, 74, "D2", "#dc2626") + pNode(122, 118, "H", "#16a34a", "#4ade80")
+        }
+      ]
+    },
+    {
+      time: "2:12", hp: 35, phase: "Phase 3 고정 ①", boss: "거대 가고일 타이탄", tag: "⚡4연격 댄스", color: "#dc2626",
+      title: "뒤틀린 집행 (4연격)", meta: "시전명 '좌우내외 / 우좌외내' · 0.45초 전 점등 · 각 650~680",
+      desc: "각성 가고일의 시그니처! 좌→우 반면 2타 직후 바로 중심 원→외곽 도넛 2타가 4박자로 몰아칩니다.",
+      tank: "중앙선 좌↔우 왕복 후 5.2u 경계선 안↔밖 스텝.",
+      heal: "시전명 4글자 순서대로 선이동하며 파티 케어.",
+      dps: "4타 종료 후 1.4초 확정 후딜레이에 집중 폭딜!",
+      substeps: [
+        {
+          label: "① 좌 (우측 안전)", cast: "뒤틀린 집행 · 좌우내외 (1/4 좌)", pct: 25, danger: true,
+          callout: "1박자 [좌] → 오른쪽 회피! 바로 왼쪽 이동 준비",
+          explain: "시전명 '좌우내외' 4글자를 읽고 리듬을 잡습니다. 1타는 좌측 반면입니다.",
+          draw: () => baseDiamond(true) +
+            `<polygon points="170,16 18,102 170,188" fill="rgba(239,68,68,0.56)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "1/4", "#dc2626", 15) +
+            pNode(196, 94, "T", "#2563eb") + pNode(196, 114, "D1", "#dc2626") + pNode(214, 104, "D2", "#dc2626") + pNode(210, 82, "H", "#16a34a")
+        },
+        {
+          label: "② 우 (+0.85s · 좌측 안전)", cast: "뒤틀린 집행 · 좌우내외 (2/4 우)", pct: 50, danger: true,
+          callout: "2박자 [우] → 왼쪽 회피! 동시에 5.2u 바깥으로 물러나기",
+          explain: "0.85초 만에 반대편 우측 반면! 왼쪽으로 넘어가면서 다음 '내(중심 원)'를 대비해 5.2u 밖으로 빠집니다.",
+          draw: () => baseDiamond(true) +
+            `<polygon points="170,16 322,102 170,188" fill="rgba(239,68,68,0.56)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "2/4", "#dc2626", 15) +
+            pNode(110, 94, "T", "#2563eb") + pNode(110, 114, "D1", "#dc2626") + pNode(96, 104, "D2", "#dc2626") + pNode(114, 78, "H", "#16a34a")
+        },
+        {
+          label: "③ 내 (+0.95s · 중심 원)", cast: "뒤틀린 집행 · 좌우내외 (3/4 안)", pct: 75, danger: true,
+          callout: "3박자 [내] → 중심 5.2u 폭발! 터지자마자 안으로 진입!",
+          explain: "5.2u 중심 원이 터집니다. 폭발 직후 즉시 보스 발밑으로 걸어 들어갑니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="54" ry="27" fill="rgba(239,68,68,0.58)" stroke="#fca5a5" stroke-width="2"/>` +
+            bossNode(170, 102, "3/4", "#ea580c", 15) +
+            pNode(106, 102, "T", "#2563eb") + pNode(234, 102, "D1", "#dc2626") + pNode(170, 142, "D2", "#dc2626") + pNode(170, 62, "H", "#16a34a")
+        },
+        {
+          label: "④ 외 (+0.95s · 도넛 & 극딜)", cast: "뒤틀린 집행 · 좌우내외 (4/4 밖)", pct: 100, danger: true,
+          callout: "4박자 [외] → 전원 발밑 안전! 직후 1.4초 프리딜!",
+          explain: "4박자 댄스 완주! 직후 1.4초 후딜레이 동안 보스 발밑에서 편하게 극딜합니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="122" ry="61" fill="rgba(239,68,68,0.48)" stroke="#ef4444" stroke-width="2"/>` +
+            `<ellipse cx="170" cy="102" rx="52" ry="26" fill="#151b2b" stroke="#4ade80" stroke-width="2"/>` +
+            bossNode(170, 102, "4/4", "#ea580c", 15) +
+            pNode(194, 96, "T", "#2563eb") + pNode(146, 102, "D1", "#dc2626") + pNode(170, 118, "D2", "#dc2626") + pNode(170, 84, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "2:28", hp: 29, phase: "Phase 3 고정 ②", boss: "거대 가고일 타이탄", tag: "공중+타워", color: "#d97706",
+      title: "공중 3연속 급강하 (+소크 타워 2개)", meta: "대각 돌진 3회(660) + 황금 타워 2개 + 3타 ⚔ 카운터(1.4초)",
+      desc: "가고일이 공중에서 3연속 급강하하는 동안 비대상자 2명이 황금 타워 2개를 밟고, 3타를 카운터로 끊습니다!",
+      tank: "3타 중앙 착지 각도에서 F 카운터(또는 빈 타워 소크).",
+      heal: "비대상 시 대각 황금 타워(1.7u) 밟아 420 폭발 방지.",
+      dps: "돌진 대상자는 타워 없는 쪽으로 빼기, 3타 정면 F 카운터!",
+      substeps: [
+        {
+          label: "① 1·2차 급강하 + 타워 2개 밟기", cast: "공중 급강하 (1~2/3) + 수호의 쐐기", pct: 55, danger: true,
+          callout: "🟡 비대상자 2명은 황금 타워 밟기! 대상자는 돌진선 외곽 빼기!",
+          explain: "타워를 밟지 않으면 1개당 파티 전체 420 폭발 피해가 들어옵니다. 돌진 대상자는 타워에 선이 겹치지 않게 빼줍니다.",
+          draw: () => baseDiamond(true) +
+            `<line x1="72" y1="66" x2="268" y2="138" stroke="rgba(239,68,68,0.52)" stroke-width="20" stroke-linecap="round"/>` +
+            `<ellipse cx="170" cy="54" rx="20" ry="10" fill="rgba(245,158,11,0.40)" stroke="#fbbf24" stroke-width="2"/>` +
+            `<ellipse cx="170" cy="150" rx="20" ry="10" fill="rgba(245,158,11,0.40)" stroke="#fbbf24" stroke-width="2"/>` +
+            bossNode(266, 136, "AIR", "#dc2626", 14) +
+            pNode(170, 54, "H", "#16a34a", "#fbbf24") + pNode(170, 150, "T", "#2563eb", "#fbbf24") + pNode(226, 90, "D2", "#dc2626") + pNode(114, 120, "D1", "#dc2626")
+        },
+        {
+          label: "② 3차 중앙 급강하 · ⚔ 카운터!", cast: "공중 급강하 (3/3) · ⚔ 카운터!", pct: 100, danger: false,
+          callout: "⚔ 3차 중앙 착지 F 카운터(1.4초)! 성공 시 4.5초 그로기 + 타워 즉시 완료",
+          explain: "3차 급강하를 카운터로 끊으면 보스가 추락하며 4.5초 그로기, 남은 타워도 즉시 완료 처리됩니다.",
+          draw: () => baseDiamond(true) +
+            `<path d="M170,102 L140,134 A42,21 0 0,0 200,134 Z" fill="rgba(6,182,212,0.48)" stroke="#22d3ee" stroke-width="2.4"/>` +
+            bossNode(170, 102, "⚔", "#0891b2", 15) +
+            pNode(170, 132, "D1", "#06b6d4", "#67e8f9") + pNode(152, 128, "T", "#2563eb") + pNode(170, 62, "H", "#16a34a") + pNode(216, 102, "D2", "#dc2626")
+        }
+      ]
+    },
+    {
+      time: "2:52", hp: 25, phase: "★ HP 25% 최종 기믹", boss: "거대 가고일 타이탄", tag: "25% 완전봉쇄", color: "#7e22ce",
+      title: "완전 봉쇄 (종합 파이널 기믹)", meta: "붉은 석벽 탈출 → 쇄도 ⚔ 카운터 → 최종 무력화 360(290) → 8초 그로기!",
+      desc: "Stage 1의 모든 기믹(봉쇄 탈출 → 카운터 → 무력화)을 하나로 엮은 최종 종합 시험입니다!",
+      tank: "출구 선도 탈출 → 직후 쇄도 F 카운터 → 최종 무력화 올인.",
+      heal: "탈출·카운터 구간 케어, 실패 시 1,200 대비 R 궁극기 세이브.",
+      dps: "균열 파괴 → 카운터(무력화 -20% 보너스!) → 8초 그로기 피니시 폭딜!",
+      substeps: [
+        {
+          label: "① 붉은 석벽 균열 파괴 & 탈출", cast: "완전 봉쇄 (1/3 탈출)", pct: 35, danger: true,
+          callout: "🧱 붉은 봉쇄! 쌍날개 교차 파쇄로 균열 파괴 후 전원 탈출!",
+          explain: "75% 봉쇄보다 조준 시간이 짧습니다(2.2초 추적→0.9초 고정). 빠르게 출구를 뚫고 7.6u 바깥으로 나옵니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="80" ry="40" fill="rgba(185,28,28,0.34)" stroke="#f87171" stroke-width="4.5"/>` +
+            `<path d="M242,83 A80,40 0 0,1 250,104" fill="none" stroke="#22d3ee" stroke-width="5"/>` +
+            bossNode(170, 102, "25%", "#991b1b", 15) +
+            pNode(274, 92, "T", "#2563eb") + pNode(282, 104, "D1", "#dc2626") + pNode(266, 114, "H", "#16a34a") + pNode(260, 82, "D2", "#dc2626")
+        },
+        {
+          label: "② 탈출 직후 쇄도 ⚔ 카운터 (1.5s)", cast: "완전 봉쇄 (2/3 쇄도 카운터!)", pct: 68, danger: false,
+          callout: "⚔ 탈출한 파티 향해 돌진! 정면 F 카운터 성공 시 무력화 -20%!",
+          explain: "석벽이 사라지자마자 보스가 탈출 방향으로 돌진합니다. F 카운터에 성공하면 다음 무력화 요구치가 360→290으로 줄어듭니다.",
+          draw: () => baseDiamond(true) +
+            `<path d="M170,102 L222,82 A44,24 0 0,1 222,122 Z" fill="rgba(6,182,212,0.48)" stroke="#22d3ee" stroke-width="2.2"/>` +
+            bossNode(170, 102, "⚔", "#0891b2", 15) +
+            pNode(214, 102, "T", "#06b6d4", "#67e8f9") + pNode(228, 92, "D1", "#dc2626") + pNode(248, 116, "H", "#16a34a") + pNode(244, 84, "D2", "#dc2626")
+        },
+        {
+          label: "③ 최종 무력화 → 8초 피니시 그로기!", cast: "완전 봉쇄 (3/3 최종 무력화)", pct: 100, danger: false,
+          callout: "🟣 최종 무력화 돌파! 8초 대형 그로기(×1.35)에 궁극기 총동원!",
+          explain: "돌파에 성공하면 8초 동안 보스가 완전히 쓰러집니다. 남은 궁극기를 모두 쏟아 사실상 클리어를 확정합니다!",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="56" ry="28" fill="rgba(168,85,247,0.34)" stroke="#e9d5ff" stroke-width="2.2"/>` +
+            bossNode(170, 102, "8s STUN", "#7e22ce", 16) +
+            pNode(146, 86, "T", "#2563eb") + pNode(194, 86, "D1", "#dc2626") + pNode(146, 118, "H", "#16a34a") + pNode(194, 118, "D2", "#dc2626") +
+            `<rect x="100" y="158" width="140" height="9" rx="5" fill="#2e1065" stroke="#e9d5ff"/><rect x="100" y="158" width="140" height="9" rx="5" fill="#4ade80"/>`
+        }
+      ]
+    },
+    {
+      time: "3:25", hp: 10, phase: "Final Burn", boss: "거대 가고일 타이탄", tag: "최종 극딜", color: "#dc2626",
+      title: "최종 번 구간 (뒤틀린 집행 + 낙석 + 쇄도)", meta: "HP 15% ~ 0% · 고템포 반복",
+      desc: "완전 봉쇄 이후 남은 체력을 빠르게 깎는 파이널 번 구간. 5:00 전멸기 전에 마무리해야 합니다.",
+      tank: "어그로 고정 + 파티 방벽으로 막판 생존 유지.",
+      heal: "공버프·광역힐로 풀업타임 지원.",
+      dps: "뒤틀린 집행 4연격만 실수 없이 넘기며 막판 극딜!",
+      substeps: [
+        {
+          label: "① 고템포 총력전", cast: "뒤틀린 집행 + 석편 낙하", pct: 100, danger: true,
+          callout: "🔥 Final Burn! 5:00 광장 붕괴 전 마무리 총력전!",
+          explain: "뒤틀린 집행·석편 낙하·성문 쇄도가 빠르게 순환합니다.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="54" ry="27" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,3"/>` +
+            `<ellipse cx="116" cy="126" rx="20" ry="10" fill="rgba(239,68,68,0.44)" stroke="#ef4444" stroke-width="1.6"/>` +
+            `<ellipse cx="224" cy="84" rx="20" ry="10" fill="rgba(239,68,68,0.44)" stroke="#ef4444" stroke-width="1.6"/>` +
+            bossNode(170, 102, "10%", "#dc2626", 15) +
+            pNode(146, 82, "T", "#2563eb") + pNode(196, 122, "D1", "#dc2626") + pNode(226, 118, "D2", "#dc2626") + pNode(132, 98, "H", "#16a34a")
+        }
+      ]
+    },
+    {
+      time: "3:45", hp: 0, phase: "하드 클리어!", boss: "거대 가고일 타이탄", tag: "처치 / 5:00 광폭", color: "#16a34a",
+      title: "Stage 1 하드 클리어 (미처치 시 5:00 광장 붕괴)", meta: "목표 3:00 ~ 4:15 · 5:00 하드 전멸기(10초 시전)",
+      desc: "5:00 내에 처치하면 하드 클리어! 시간이 초과되면 10초 시전 후 전장 완전 소거 전멸기 '광장 붕괴'가 발동합니다.",
+      tank: "75% 봉쇄·40% 힘겨루기·25% 완전 봉쇄 완수!",
+      heal: "정화·맥동 힐체크·충격파 방어 완수!",
+      dps: "Late Telegraph 4연격·카운터·무력화 완수!",
+      substeps: [
+        {
+          label: "🏆 3:45 하드 클리어!", cast: "STAGE 1 HARD CLEAR!", pct: 100, danger: false,
+          callout: "🏆 거대 가고일 타이탄 격파! Stage 1 하드 정복 완료!",
+          explain: "정상 딜링 시 3분~4분 15초 사이 처치됩니다. 5:00 초과 시 전멸기 '광장 붕괴'를 확인하려면 오른쪽 서브스텝을 눌러보세요.",
+          draw: () => baseDiamond(true) +
+            `<ellipse cx="170" cy="102" rx="76" ry="38" fill="rgba(34,197,94,0.22)" stroke="#4ade80" stroke-width="2.2"/>` +
+            bossNode(170, 102, "CLEAR", "#16a34a", 16) +
+            pNode(140, 102, "T", "#2563eb") + pNode(160, 124, "H", "#16a34a") + pNode(182, 124, "D1", "#dc2626") + pNode(202, 102, "D2", "#dc2626")
+        },
+        {
+          label: "💀 (참고) 5:00 하드 전멸기", cast: "광장 붕괴 · 10초 시전 (전멸기)", pct: 100, danger: true,
+          callout: "💀 5:00 타임오버! 전장 완전 소거(전원 즉사)",
+          explain: "DPS 체크용 하드 광폭화입니다. 10초 시전바가 끝날 때까지 처치하지 못하면 방벽을 뚫고 전원 즉사합니다.",
+          draw: () => baseDiamond(true) +
+            `<polygon points="170,16 322,102 170,188 18,102" fill="rgba(185,28,28,0.58)" stroke="#fca5a5" stroke-width="2.5"/>` +
+            bossNode(170, 102, "WIPE", "#7f1d1d", 17)
+        }
+      ]
+    }
+  ]
+};
+
+let diff = "hard";
+let stepIdx = 0;
+let subIdx = 0;
+let playing = false;
+let speed = 1;
+let timerId = null;
+
+function currentList() { return SEQUENCES[diff]; }
+function currentStep() { return currentList()[stepIdx]; }
+function currentSub()  { return currentStep().substeps[subIdx] || currentStep().substeps[0]; }
+
+function stopPlay() {
+  playing = false;
+  if (timerId) { clearTimeout(timerId); timerId = null; }
+  updatePlayBtn();
+}
+
+function scheduleNext() {
+  if (!playing) return;
+  const ms = Math.round(2400 / speed);
+  timerId = setTimeout(() => {
+    if (!playing) return;
+    const step = currentStep();
+    if (subIdx + 1 < step.substeps.length) {
+      subIdx++;
+    } else if (stepIdx + 1 < currentList().length) {
+      stepIdx++;
+      subIdx = 0;
+    } else {
+      stopPlay();
+      return;
+    }
+    render();
+    scheduleNext();
+  }, ms);
+}
+
+function togglePlay() {
+  if (playing) {
+    stopPlay();
+  } else {
+    if (stepIdx === currentList().length - 1 && subIdx === currentStep().substeps.length - 1) {
+      stepIdx = 0;
+      subIdx = 0;
+    }
+    playing = true;
+    render();
+    scheduleNext();
+  }
+}
+
+function updatePlayBtn() {
+  const b = document.getElementById("btnPlay");
+  b.textContent = playing ? "⏸ 일시정지" : "▶ 순차 재생";
+  b.className = "btn primary" + (playing ? " playing" : "");
+}
+
+function render() {
+  const list = currentList();
+  const step = currentStep();
+  const sub  = currentSub();
+
+  // Difficulty buttons
+  document.getElementById("btnDiffNormal").className = diff === "normal" ? "act-normal" : "";
+  document.getElementById("btnDiffHard").className   = diff === "hard"   ? "act-hard"   : "";
+  updatePlayBtn();
+
+  // Counter
+  document.getElementById("stepCounter").textContent = `STEP ${stepIdx + 1} / ${list.length}`;
+
+  // Boss HUD
+  document.getElementById("bossNameLabel").textContent = step.boss;
+  document.getElementById("phasePill").textContent = step.phase;
+  document.getElementById("timeLabel").textContent = step.time;
+  document.getElementById("hpFill").style.width = step.hp + "%";
+  document.getElementById("hpText").textContent = `HP ${step.hp}%`;
+
+  // Cast bar
+  document.getElementById("castName").textContent = sub.cast;
+  document.getElementById("castSub").textContent = `${subIdx + 1} / ${step.substeps.length} 단계`;
+  document.getElementById("castFill").style.width = sub.pct + "%";
+
+  // SVG & Callout
+  document.getElementById("simSvg").innerHTML = sub.draw();
+  document.getElementById("calloutBanner").textContent = sub.callout;
+
+  // Substep buttons
+  document.getElementById("substepRow").innerHTML = step.substeps.map((s, i) => `
+    <button type="button" class="sub-pill ${s.danger ? 'danger' : ''} ${i === subIdx ? 'active' : ''}" data-sub="${i}">${s.label}</button>
+  `).join("");
+
+  // Right Info Card
+  document.getElementById("infoTitle").textContent = `${stepIdx + 1}. ${step.title}`;
+  const badge = document.getElementById("infoBadge");
+  badge.textContent = step.tag;
+  badge.style.background = step.color;
+  document.getElementById("infoMeta").textContent = `${step.time} · HP ${step.hp}% · ${step.meta}`;
+  document.getElementById("infoDesc").textContent = step.desc;
+  document.getElementById("subExplainTitle").textContent = `지금 화면: ${sub.label}`;
+  document.getElementById("subExplainBody").textContent = sub.explain;
+  document.getElementById("rTank").textContent = step.tank;
+  document.getElementById("rHeal").textContent = step.heal;
+  document.getElementById("rDps").textContent  = step.dps;
+
+  // Timeline Strip
+  document.getElementById("seqSummary").textContent = diff === "hard"
+    ? "하드 68,000 HP · 75% 봉쇄 → 50% 과부하 → 40% 힘겨루기 → 25% 완전 봉쇄"
+    : "노멀 36,000 HP · 오프닝 5수 → 50% 과부하 & 각성 → P2 강화";
+
+  document.getElementById("seqList").innerHTML = list.map((item, idx) => `
+    <button type="button" class="seq-item ${idx === stepIdx ? 'current' : ''} ${idx < stepIdx ? 'done' : ''}" data-step="${idx}">
+      <div class="seq-top">
+        <span>#${idx + 1} · ${item.time}</span>
+        <span class="seq-hp" style="background:${item.color}">HP ${item.hp}%</span>
+      </div>
+      <div class="seq-name">${item.title}</div>
+      <div class="seq-mini">${item.phase}</div>
+    </button>
+  `).join("");
+
+  // Bind clicks
+  document.querySelectorAll("[data-sub]").forEach(b => {
+    b.onclick = () => {
+      stopPlay();
+      subIdx = Number(b.dataset.sub);
+      render();
+    };
+  });
+  document.querySelectorAll("[data-step]").forEach(b => {
+    b.onclick = () => {
+      stopPlay();
+      stepIdx = Number(b.dataset.step);
+      subIdx = 0;
+      render();
+    };
+  });
+}
+
+document.getElementById("btnDiffNormal").onclick = () => { stopPlay(); diff = "normal"; stepIdx = 0; subIdx = 0; render(); };
+document.getElementById("btnDiffHard").onclick   = () => { stopPlay(); diff = "hard";   stepIdx = 0; subIdx = 0; render(); };
+document.getElementById("btnFirst").onclick      = () => { stopPlay(); stepIdx = 0; subIdx = 0; render(); };
+document.getElementById("btnPrev").onclick       = () => {
+  stopPlay();
+  if (subIdx > 0) subIdx--;
+  else if (stepIdx > 0) { stepIdx--; subIdx = currentStep().substeps.length - 1; }
+  render();
+};
+document.getElementById("btnNext").onclick       = () => {
+  stopPlay();
+  if (subIdx + 1 < currentStep().substeps.length) subIdx++;
+  else if (stepIdx + 1 < currentList().length) { stepIdx++; subIdx = 0; }
+  render();
+};
+document.getElementById("btnPlay").onclick = togglePlay;
+
+document.querySelectorAll("[data-spd]").forEach(b => {
+  b.onclick = () => {
+    speed = Number(b.dataset.spd);
+    document.querySelectorAll("[data-spd]").forEach(x => x.classList.remove("spd-act"));
+    b.classList.add("spd-act");
+    if (playing) { clearTimeout(timerId); scheduleNext(); }
+  };
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { e.preventDefault(); document.getElementById("btnNext").click(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); document.getElementById("btnPrev").click(); }
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+});
+
+render();
+</script>
+</body>
+</html>
