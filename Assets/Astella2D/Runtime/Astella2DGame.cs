@@ -13,7 +13,7 @@ namespace Astella.TwoD
 {
     // A separate 2:1 isometric pixel-art FF14 x Lost Ark boss raid game.
     // No 3D raid scene, saved campaign or network owner is modified.
-    public sealed class Astella2DGame : MonoBehaviour
+    public sealed partial class Astella2DGame : MonoBehaviour
     {
         public static Astella2DGame Instance { get; private set; }
         public bool Running { get; private set; }
@@ -71,13 +71,18 @@ namespace Astella.TwoD
         {
             public int Character;
             public RoleKit Kit;
+            public bool IsHuman;
+            public readonly float[] Cooldowns = new float[6];
+            public readonly float[] Durations = { .5f, 5f, 12f, 1f, Astella2DKits.DashCooldown, 6f };
             public float Hp, MaxHp, HitTimer, AttackTimer, HealTimer, CounterCooldown, Guard, GuardTime, AnimTime;
+            public float Ultimate = 25f, DashTime, HurtTime, Invulnerable, DownTime, Empower, EmpowerTime;
             public Rigidbody2D Body;
             public SpriteRenderer Art;
             public Transform Visual;
             public Mesh Marker;
             public int MarkerState = -1;
-            public Vector2 Facing = Vector2.down, Target;
+            public Vector2 Facing = Vector2.down, Target, MoveInput, AimDir = Vector2.right, DashDir;
+            public bool Moving;
         }
         enum Shape { Circle, Donut, Line, Cone, HalfPlane }
         sealed class Hazard
@@ -249,6 +254,7 @@ namespace Astella.TwoD
         {
             string smoke = CommandLine("--astella2d-smoke=");
             if (smoke != null) StartCoroutine(SmokeRun(smoke));
+            else CheckMultiplayerCliArgs();
         }
 
         void CreateWorld()
@@ -399,9 +405,24 @@ namespace Astella.TwoD
             }
 
             _player = Spawn(SelectedCharacter, new Vector2(0f, -2.0f), true);
+            _player.IsHuman = true;
             Vector2[] allySpawns = { new Vector2(-3.4f, -1.2f), new Vector2(3.4f, -1.2f), new Vector2(0f, -3.1f) };
-            foreach (int candidate in PartyFor(SelectedCharacter))
-                Spawn(candidate, allySpawns[_party.Count - 1], false);
+            var aiCandidates = new List<int>(PartyFor(SelectedCharacter));
+            int aiCursor = 0;
+            for (int slot = 1; slot < 4; slot++)
+            {
+                if (_net.Mode == Astella2DNetMode.Host && _net.Peers.TryGetValue(slot, out var peer))
+                {
+                    int charIdx = Mathf.Clamp(peer.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
+                    var human = Spawn(charIdx, allySpawns[slot - 1], false);
+                    ConfigureHumanFighter(human);
+                }
+                else
+                {
+                    int candidate = aiCursor < aiCandidates.Count ? aiCandidates[aiCursor++] : slot % Astella2DRoster.All.Count;
+                    Spawn(candidate, allySpawns[slot - 1], false);
+                }
+            }
             _selectedParty = 0;
             _aggroIndex = FindInitialTankIndex();
             _cameraFocus = ClampCamera(Vector2.Lerp(_bossPos, _player.Body.position, .55f) + new Vector2(0f, .82f));
@@ -504,6 +525,7 @@ namespace Astella.TwoD
             _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
             SelectCharacter(SelectedCharacter);
             SelectStage(SelectedStage);
+            if (IsNetHost) _hostBroadcastTimer = 1f;
         }
 
         void ClearBattle()
@@ -544,14 +566,20 @@ namespace Astella.TwoD
 
         void Update()
         {
-            if (!_automation) ReadInput();
             float dt = Time.deltaTime;
+            PollMultiplayer(dt);
+            if (IsNetClient)
+            {
+                UpdateNetClient(dt);
+                return;
+            }
+            if (!_automation) ReadInput();
             if (Running && !_paused)
             {
                 _elapsed += dt; _runTime += dt;
                 if (_autopilot) Autopilot();
                 TickPlayer(dt);
-                if (!Running) { RefreshHud(); return; }
+                if (!Running) { RefreshHud(); BroadcastMultiplayer(dt); return; }
                 for (int i = 0; i < _cooldowns.Length; i++) _cooldowns[i] = Mathf.Max(0, _cooldowns[i] - dt);
                 if (_player.Hp > 0) _ultimate = Mathf.Min(Astella2DKits.UltimateCost, _ultimate + dt * Astella2DKits.UltimatePerSecond * _mods.UltimateGain);
                 UpdateScheduled(dt);
@@ -564,13 +592,17 @@ namespace Astella.TwoD
             if (!_paused) { UpdateCamera(dt); UpdateEffects(dt); _feedback.Tick(dt); }
             if (_noticeTime > 0) { _noticeTime -= dt; if (_noticeTime <= 0) _notice = ""; }
             RefreshHud();
+            BroadcastMultiplayer(dt);
         }
 
         void UpdateCamera(float dt)
         {
             if (_camera == null) return;
-            Vector2 desired = Running && _player != null
-                ? ClampCamera(Vector2.Lerp(_bossPos, PlayerPosition, .55f) + new Vector2(0f, .82f))
+            Vector2 focusPos = PlayerPosition;
+            if (IsNetClient && _net.LocalSlot >= 0 && _net.LocalSlot < _party.Count && _party[_net.LocalSlot].Body != null)
+                focusPos = _party[_net.LocalSlot].Body.position;
+            Vector2 desired = Running && (_player != null || IsNetClient)
+                ? ClampCamera(Vector2.Lerp(_bossPos, focusPos, .55f) + new Vector2(0f, .82f))
                 : new Vector2(0f, .25f);
             float blend = 1f - Mathf.Exp(-Mathf.Max(0f, dt) * 7f);
             _cameraFocus = Vector2.Lerp(_cameraFocus, desired, blend);
@@ -622,6 +654,7 @@ namespace Astella.TwoD
 
         void FixedUpdate()
         {
+            if (IsNetClient) return;
             if (!Running || _paused || _player == null)
             {
                 foreach (var fighter in _party) if (fighter.Body != null) fighter.Body.linearVelocity = Vector2.zero;
@@ -635,17 +668,32 @@ namespace Astella.TwoD
                 if (_dashTime > 0) _dashTime = Mathf.Max(0, _dashTime - dt);
                 var clamped = ClampDiamond(_player.Body.position + movement * dt);
                 _player.Body.MovePosition(clamped);
-                UpdateVisual(_player, movement.sqrMagnitude > .01f ? movement : _aim, movement.sqrMagnitude > .01f, dt);
+                _player.Moving = movement.sqrMagnitude > .01f;
+                UpdateVisual(_player, _player.Moving ? movement : _aim, _player.Moving, dt);
             }
-            else { _player.Body.linearVelocity = Vector2.zero; UpdateVisual(_player, _player.Facing, false, dt); }
+            else { _player.Body.linearVelocity = Vector2.zero; _player.Moving = false; UpdateVisual(_player, _player.Facing, false, dt); }
             for (int i = 1; i < _party.Count; i++)
             {
                 var fighter = _party[i];
-                if (fighter.Hp <= 0) { fighter.Body.linearVelocity = Vector2.zero; continue; }
-                Vector2 direction = fighter.Target - fighter.Body.position;
-                float allySpeed = (_safeZoneActive || _towers.Count > 0 || _stackActive || _scaleActive) ? 4.4f : 3.2f;
-                fighter.Body.MovePosition(Vector2.MoveTowards(fighter.Body.position, fighter.Target, dt * allySpeed));
-                UpdateVisual(fighter, direction.sqrMagnitude > .02f ? direction : _bossPos - fighter.Body.position, direction.sqrMagnitude > .02f, dt);
+                if (fighter.Hp <= 0) { fighter.Body.linearVelocity = Vector2.zero; fighter.Moving = false; continue; }
+                if (fighter.IsHuman)
+                {
+                    Vector2 raw = fighter.DashTime > 0 ? fighter.DashDir * Astella2DKits.DashSpeed : fighter.MoveInput * Astella2DKits.MoveSpeed;
+                    Vector2 movement = new Vector2(raw.x, raw.y * IsoYScale);
+                    if (fighter.DashTime > 0) fighter.DashTime = Mathf.Max(0, fighter.DashTime - dt);
+                    var clamped = ClampDiamond(fighter.Body.position + movement * dt);
+                    fighter.Body.MovePosition(clamped);
+                    fighter.Moving = movement.sqrMagnitude > .01f;
+                    UpdateVisual(fighter, fighter.Moving ? movement : fighter.AimDir, fighter.Moving, dt);
+                }
+                else
+                {
+                    Vector2 direction = fighter.Target - fighter.Body.position;
+                    float allySpeed = (_safeZoneActive || _towers.Count > 0 || _stackActive || _scaleActive) ? 4.4f : 3.2f;
+                    fighter.Body.MovePosition(Vector2.MoveTowards(fighter.Body.position, fighter.Target, dt * allySpeed));
+                    fighter.Moving = direction.sqrMagnitude > .02f;
+                    UpdateVisual(fighter, fighter.Moving ? direction : _bossPos - fighter.Body.position, fighter.Moving, dt);
+                }
             }
             if (_bossBody != null) _bossBody.MovePosition(_bossPos);
             if (_twinBody != null) _twinBody.MovePosition(_twinPos);
@@ -710,6 +758,7 @@ namespace Astella.TwoD
 
         bool TryUseSkill(int slot, bool quiet)
         {
+            if (IsNetClient) { QueueClientSkill(slot); return false; }
             if (!Running || _paused || _player == null || _player.Hp <= 0 || slot < 0 || slot >= _cooldowns.Length || _cooldowns[slot] > 0) return false;
             if (slot == 4)
             {
@@ -914,19 +963,61 @@ namespace Astella.TwoD
         void DamageAlly(Fighter fighter, float amount)
         {
             if (fighter == null || fighter == _player || fighter.Hp <= 0 || amount <= 0) return;
-            float dealt = Astella2DDamage.Incoming(amount, fighter.GuardTime > 0 ? fighter.Guard : 0f, 1f);
+            if (fighter.IsHuman)
+            {
+                if (fighter.DashTime > 0f)
+                {
+                    _feedback.Number(fighter.Body.position + Vector2.up * 1.4f, "회피", new Color(.55f, .9f, 1), 24);
+                    return;
+                }
+                if (fighter.HurtTime > 0f || fighter.Invulnerable > 0f) return;
+                fighter.HurtTime = .45f;
+            }
+            float dealt = Astella2DDamage.Incoming(amount, fighter.GuardTime > 0 ? fighter.Guard : 0f, fighter.IsHuman ? _mods.DamageTaken : 1f);
             fighter.Hp = Mathf.Max(0, fighter.Hp - dealt); fighter.HitTimer = .3f;
+            if (fighter.IsHuman)
+                _feedback.Number(fighter.Body.position + Vector2.up * 1.3f, "-" + Mathf.RoundToInt(dealt), new Color(1, .5f, .55f), 24);
             if (fighter.Hp <= 0)
             {
                 fighter.MarkerState = -1;
+                if (fighter.IsHuman)
+                {
+                    if (_revivesLeft > 0)
+                    {
+                        _revivesLeft--; _revivesUsed++; fighter.DownTime = 2.5f;
+                        Notice(Astella2DRoster.All[fighter.Character].Name + " 쓰러짐 · 2.5초 뒤 부활 (남은 부활 " + _revivesLeft + "회)", 2.2f);
+                    }
+                    else if (AllHumanFightersDown())
+                    {
+                        EndEncounter(false);
+                        return;
+                    }
+                }
                 _feedback.Number(fighter.Body.position + Vector2.up * 1.3f, "쓰러짐", new Color(.8f, .7f, .9f), 22);
             }
+        }
+
+        bool AllHumanFightersDown()
+        {
+            for (int i = 0; i < _party.Count; i++)
+            {
+                var f = _party[i];
+                if (!f.IsHuman) continue;
+                float downTimer = i == 0 ? _downTime : f.DownTime;
+                if (f.Hp > 0f || downTimer > 0f) return false;
+            }
+            return true;
         }
 
         void PlayerDown()
         {
             _dashTime = 0; _move = Vector2.zero; _player.MarkerState = -1;
-            if (_revivesLeft <= 0) { EndEncounter(false); return; }
+            if (_revivesLeft <= 0)
+            {
+                if (AllHumanFightersDown()) EndEncounter(false);
+                else Notice("쓰러졌습니다 · 남은 멀티 동료가 전투 중입니다 (힐러 소생 가능)", 3.0f);
+                return;
+            }
             _revivesLeft--; _revivesUsed++; _downTime = 2.5f;
             _feedback.Play("down");
             Notice("쓰러졌습니다 · 2.5초 뒤 부활합니다 (남은 부활 " + _revivesLeft + "회)", 2.5f);
@@ -959,7 +1050,14 @@ namespace Astella.TwoD
             for (int i = 0; i < _party.Count; i++)
             {
                 var fighter = _party[i]; fighter.HitTimer = Mathf.Max(0, fighter.HitTimer - dt);
-                if (i == 0 || fighter.Hp <= 0) { if (fighter.Hp <= 0 && i != 0) UpdateVisual(fighter, fighter.Facing, false, dt); continue; }
+                if (i == 0) continue;
+                if (fighter.IsHuman)
+                {
+                    TickRemoteHuman(fighter, i, dt);
+                    if (!Running) return;
+                    continue;
+                }
+                if (fighter.Hp <= 0) { UpdateVisual(fighter, fighter.Facing, false, dt); continue; }
                 var kit = fighter.Kit;
                 Vector2 target = ComputeAllyRaidTarget(fighter, i, targetLeftAllies, ref assignedLeft);
                 fighter.Target = ClampDiamond(target, IsoHalfWidth - .7f, IsoHalfHeight - .35f);
@@ -2324,10 +2422,11 @@ namespace Astella.TwoD
             _stageDetailText = Label(_menu.transform, "", new Vector2(640, 130), topLeft, new Vector2(1182, -800), 17);
             _stageDetailText.alignment = TextAnchor.UpperLeft; _stageDetailText.lineSpacing = 1.15f;
 
-            // Bottom Launch Buttons & Raid Guide
-            Button(_menu.transform, "1~6 연전 원정 시작", new Vector2(360, 68), topLeft, new Vector2(94, -856), () => BeginRun(SelectedCharacter), 26);
-            Button(_menu.transform, "선택 레이드 바로 출격", new Vector2(360, 68), topLeft, new Vector2(474, -856), () => BeginStage(SelectedCharacter, SelectedStage), 26);
-            Label(_menu.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 40), topLeft, new Vector2(94, -956), 18).color = new Color(.70f, .76f, .90f);
+            // Bottom Launch Buttons & Test Multiplayer Panel
+            _startExpeditionBtn = Button(_menu.transform, "1~6 연전 원정 시작", new Vector2(280, 62), topLeft, new Vector2(94, -844), () => { if (!IsNetClient) BeginRun(SelectedCharacter); }, 22);
+            _startStageBtn = Button(_menu.transform, "선택 레이드 바로 출격", new Vector2(280, 62), topLeft, new Vector2(388, -844), () => { if (!IsNetClient) BeginStage(SelectedCharacter, SelectedStage); }, 22);
+            CreateMultiplayerLobbyPanel(_menu.transform, topLeft);
+            Label(_menu.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 36), topLeft, new Vector2(94, -996), 17).color = new Color(.70f, .76f, .90f);
 
             // ---- Combat HUD ----
             _battleHud = new GameObject("Combat HUD", typeof(RectTransform)); _battleHud.transform.SetParent(canvasGo.transform, false);
@@ -2363,12 +2462,12 @@ namespace Astella.TwoD
             _statusText = Label(_battleHud.transform, "", new Vector2(540, 96), new Vector2(0, 1), new Vector2(34, -330), 18);
             _statusText.alignment = TextAnchor.UpperLeft;
             Button(_battleHud.transform, "ESC  메뉴", new Vector2(150, 43), Vector2.one, new Vector2(-30, -25), () => SetPaused(true), 19);
-            _outcome = Astella2DPrismMenu.CreateOutcome(ui, ChooseReward, () => { if (_singleStageMode) BeginStage(SelectedCharacter, SelectedStage); else BeginRun(SelectedCharacter); }, ReturnToMenu);
+            _outcome = Astella2DPrismMenu.CreateOutcome(ui, ChooseReward, () => { if (IsNetClient) return; if (_singleStageMode) BeginStage(SelectedCharacter, SelectedStage); else BeginRun(SelectedCharacter); }, () => { if (IsNetClient) StopMultiplayer(); else ReturnToMenu(); });
             _pause = Panel(ui, "Paused", new Vector2(600, 440), new Vector2(.5f, .5f), Vector2.zero, Ink).gameObject;
             Label(_pause.transform, "잠시 쉬어가기", new Vector2(500, 90), new Vector2(.5f, 1), new Vector2(0, -30), 36, true).alignment = TextAnchor.MiddleCenter;
             Button(_pause.transform, "계속", new Vector2(400, 65), new Vector2(.5f, .5f), new Vector2(0, 35), () => SetPaused(false));
-            Button(_pause.transform, "다시 도전", new Vector2(400, 65), new Vector2(.5f, .5f), new Vector2(0, -45), () => { if (_singleStageMode) BeginStage(SelectedCharacter, SelectedStage); else BeginRun(SelectedCharacter); });
-            Button(_pause.transform, "레이드 로비", new Vector2(400, 65), new Vector2(.5f, .5f), new Vector2(0, -125), ReturnToMenu);
+            Button(_pause.transform, "다시 도전", new Vector2(400, 65), new Vector2(.5f, .5f), new Vector2(0, -45), () => { if (IsNetClient) return; if (_singleStageMode) BeginStage(SelectedCharacter, SelectedStage); else BeginRun(SelectedCharacter); });
+            Button(_pause.transform, "레이드 로비", new Vector2(400, 65), new Vector2(.5f, .5f), new Vector2(0, -125), () => { if (IsNetClient) StopMultiplayer(); else ReturnToMenu(); });
             _help = Panel(ui, "Controls Help", new Vector2(640, 290), Vector2.one, new Vector2(-30, -145), Ink).gameObject;
             Label(_help.transform, "WASD 이동 · 마우스 조준 · LMB/J 기본 공격\nQ 직업 주력기 · E 직업 지원기 · F ⚔ 정면 카운터 · R 궁극기\nSPACE 무적 대시 · ESC 메뉴 · F1 닫기\n[푸른 카운터] 보스 정면에서 F 적중 → 5초 그로기(+35% 피해)\n[보라 무력화] 스킬 집중 · [황금 쉐어/타워/천칭] 파티 협동 · [청록] 안전지대", new Vector2(610, 270), new Vector2(.5f, .5f), Vector2.zero, 19); _help.SetActive(false);
             Astella2DPrismMenu.Apply(_menu, _pause);
@@ -2388,6 +2487,7 @@ namespace Astella.TwoD
                 "R  " + kit.Ultimate.Name + " · " + kit.Ultimate.Description;
             _selectedPortrait.sprite = Astella2DRoster.Frame(SelectedCharacter, Vector2.down);
             for (int i = 0; i < _characterButtons.Count; i++) Astella2DPrismMenu.SetSelected(_characterButtons[i], i == SelectedCharacter);
+            OnLocalLobbySelectionChanged();
         }
 
         void SelectStage(int stageIndex)
@@ -2405,6 +2505,7 @@ namespace Astella.TwoD
                 _arenaArt.sprite = LoadArenaSprite(spec.ArenaResource);
                 if (_camera != null) _camera.backgroundColor = StageBackground(SelectedStage);
             }
+            if (!IsNetClient) OnLocalLobbySelectionChanged();
         }
 
         void RefreshHud()
@@ -2480,7 +2581,8 @@ namespace Astella.TwoD
                 var fighter = i < _party.Count ? _party[i] : null;
                 if (fighter == null) { _prism.UpdateParty(i, "", 0, 0, null, false); _prism.UpdatePartyExtras(i, 0f, false); continue; }
                 var character = Astella2DRoster.All[fighter.Character];
-                _prism.UpdateParty(i, character.Name, fighter.Hp, fighter.MaxHp, Astella2DRoster.Frame(fighter.Character, Vector2.down), i == _selectedParty);
+                string partyName = (IsNetHost && fighter.IsHuman) ? (character.Name + " (P" + (i + 1) + ")") : character.Name;
+                _prism.UpdateParty(i, partyName, fighter.Hp, fighter.MaxHp, Astella2DRoster.Frame(fighter.Character, Vector2.down), i == _selectedParty);
                 _prism.UpdatePartyExtras(i, fighter.GuardTime > 0 ? fighter.Guard : 0f, fighter.Hp > 0 && i == _aggroIndex);
             }
         }
@@ -2540,6 +2642,7 @@ namespace Astella.TwoD
         void OnDestroy()
         {
             if (Instance != this) return;
+            _net.Dispose();
             ClearBattle(); Astella2DRoster.Release();
             _feedback?.Release();
             foreach (var item in _owned) if (item != null) Destroy(item);

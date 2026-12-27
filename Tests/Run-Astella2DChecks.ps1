@@ -25,3 +25,12 @@ $taskRulesExe = Join-Path $taskOutput 'Astella2DRulesTests.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Astella 2D rules checks failed to compile.' }
 & $taskRulesExe
 if ($LASTEXITCODE -ne 0) { throw 'Astella 2D rules checks failed.' }
+
+$taskNetExe = Join-Path $taskOutput 'Astella2DNetTests.exe'
+& $Compiler /nologo /langversion:9.0 /target:exe "/out:$taskNetExe" `
+    (Join-Path $taskRoot 'Assets/Astella2D/Runtime/Astella2DNetProtocol.cs') `
+    (Join-Path $taskRoot 'Assets/Astella2D/Runtime/Astella2DNetTransport.cs') `
+    (Join-Path $PSScriptRoot 'Astella2DNetTests.cs')
+if ($LASTEXITCODE -ne 0) { throw 'Astella 2D multiplayer net checks failed to compile.' }
+& $taskNetExe
+if ($LASTEXITCODE -ne 0) { throw 'Astella 2D multiplayer net checks failed.' }
