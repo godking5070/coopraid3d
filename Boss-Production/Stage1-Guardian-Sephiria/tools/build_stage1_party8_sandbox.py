@@ -104,19 +104,28 @@ def draw_wind_line_a(canvas: np.ndarray, x0: int, y0: int, x1: int, y1: int, w: 
     canvas[m] = ln[m]
 
 
-def draw_seismic_dust_ring(canvas: np.ndarray, cx: int, cy: int, rx: int, ry: int, n_puffs: int, r_puff: int, seed: int, warm: bool = False):
-    """Organic ring of overlapping cel-shaded dust puffs around impact perimeter (ZERO sterile MS-Paint ovals!)."""
+def draw_seismic_dust_ring(
+    under: np.ndarray, over: np.ndarray,
+    cx: int, cy: int, rx: int, ry: int, n_puffs: int, r_puff: int, seed: int, warm: bool = False,
+):
+    """Organic 3D-sorted ring of overlapping cel-shaded dust puffs (back half -> under, front half -> over!)."""
     rng = random.Random(seed)
-    puffs = []
+    puffs_back, puffs_front = [], []
     for k in range(n_puffs):
         a = (k / n_puffs) * 2 * math.pi + rng.uniform(-0.14, 0.14)
         px = int(round(cx + math.cos(a) * rx))
         py = int(round(cy + math.sin(a) * ry))
         rr = max(2, r_puff + rng.randint(-1, 1))
         if 4 <= px < bpe.ATK_CANVAS - 4 and 4 <= py < bpe.ATK_CANVAS - 4:
-            puffs.append((px, py, rr))
-    if puffs:
-        vfx5.draw_dust_cloud(canvas, puffs, STYLE_A_DUST_WARM if warm else STYLE_A_DUST)
+            if math.sin(a) < 0:
+                puffs_back.append((px, py, rr))
+            else:
+                puffs_front.append((px, py, rr))
+    pal = STYLE_A_DUST_WARM if warm else STYLE_A_DUST
+    if puffs_back:
+        vfx5.draw_dust_cloud(under, puffs_back, pal)
+    if puffs_front:
+        vfx5.draw_dust_cloud(over, puffs_front, pal)
 
 
 # ---------------------------------------------------------------------------
@@ -506,25 +515,27 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
+            # Front view (FR/FL): attack hits in front of boss -> over; Back view (BR/BL): attack hits far side -> under!
+            hit_lyr = over if is_f else under
             if fi == 3:
                 vfx5.draw_cracks(under, ix, PY + 1, 15, 11, CRACK_WARN, C_OUT, n_arms=4)
             elif fi == 4:
                 vfx5.draw_cracks(under, ix, PY + 1, 26, 12, CRACK_HOT, C_OUT, n_arms=7)
                 arc_cx = PX + (2 if is_f else 8)
                 arc_rx = max(26, ix - arc_cx + 2)
-                vfx5.draw_jagged_slash(over, arc_cx, PY - 30, arc_rx, 44, -108 if is_f else -96, 22, 6.2, STYLE_A_SMEAR, seed=10, jagged=0.32, sparks=10)
-                vfx5.draw_dust_cloud(over, [(ix - 11, PY - 2, 7), (ix, PY - 5, 9), (ix + 11, PY - 2, 7), (ix + 4, PY + 1, 6)], STYLE_A_DUST)
-                vfx5.draw_rubble(over, max(6, ix - 15), PY - 18, 4, 21, STYLE_A_STONE)
-                vfx5.draw_rubble(over, min(SZ - 7, ix + 14), PY - 16, 5, 22, STYLE_A_STONE)
-                vfx5.draw_rubble(over, min(SZ - 7, ix + 4), PY - 26, 3, 23, STYLE_A_STONE)
+                vfx5.draw_jagged_slash(hit_lyr, arc_cx, PY - 30, arc_rx, 44, -108 if is_f else -96, 22, 6.2, STYLE_A_SMEAR, seed=10, jagged=0.32, sparks=10)
+                vfx5.draw_dust_cloud(hit_lyr, [(ix - 11, PY - 2, 7), (ix, PY - 5, 9), (ix + 11, PY - 2, 7), (ix + 4, PY + 1, 6)], STYLE_A_DUST)
+                vfx5.draw_rubble(hit_lyr, max(6, ix - 15), PY - 18, 4, 21, STYLE_A_STONE)
+                vfx5.draw_rubble(hit_lyr, min(SZ - 7, ix + 14), PY - 16, 5, 22, STYLE_A_STONE)
+                vfx5.draw_rubble(hit_lyr, min(SZ - 7, ix + 4), PY - 26, 3, 23, STYLE_A_STONE)
             elif fi == 5:
                 vfx5.draw_cracks(under, ix, PY + 1, 30, 12, CRACK_COOL, C_OUT, n_arms=7)
-                vfx5.draw_dust_cloud(over, [(ix - 17, PY - 6, 8), (ix - 5, PY - 10, 7), (min(SZ - 9, ix + 13), PY - 7, 8), (min(SZ - 6, ix + 20), PY - 2, 5)], STYLE_A_DUST)
-                vfx5.draw_rubble(over, max(6, ix - 20), PY - 24, 4, 21, STYLE_A_STONE)
-                vfx5.draw_rubble(over, min(SZ - 7, ix + 19), PY - 22, 4, 22, STYLE_A_STONE)
+                vfx5.draw_dust_cloud(hit_lyr, [(ix - 17, PY - 6, 8), (ix - 5, PY - 10, 7), (min(SZ - 9, ix + 13), PY - 7, 8), (min(SZ - 6, ix + 20), PY - 2, 5)], STYLE_A_DUST)
+                vfx5.draw_rubble(hit_lyr, max(6, ix - 20), PY - 24, 4, 21, STYLE_A_STONE)
+                vfx5.draw_rubble(hit_lyr, min(SZ - 7, ix + 19), PY - 22, 4, 22, STYLE_A_STONE)
             elif fi == 6:
                 vfx5.draw_cracks(under, ix, PY + 1, 28, 12, CRACK_DARK, C_OUT, n_arms=5)
-                vfx5.draw_dust_cloud(over, [(max(6, ix - 21), PY - 10, 5), (min(SZ - 7, ix + 17), PY - 11, 5), (min(SZ - 5, ix + 23), PY - 5, 4)], STYLE_A_DUST)
+                vfx5.draw_dust_cloud(hit_lyr, [(max(6, ix - 21), PY - 10, 5), (min(SZ - 7, ix + 17), PY - 11, 5), (min(SZ - 5, ix + 23), PY - 5, 4)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
@@ -564,17 +575,32 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            if fi == 4:
-                vfx5.draw_jagged_slash(over, PX + 4, PY - 22, 50, 21, -20, 174, 7.0, STYLE_A_SMEAR, seed=31, jagged=0.36, sparks=12)
-                vfx5.draw_dust_cloud(under, [(26, PY - 1, 6), (46, PY + 2, 7), (86, PY + 2, 7), (104, PY - 2, 6)], STYLE_A_DUST)
-                vfx5.draw_rubble(over, 108, PY - 14, 4, 32, STYLE_A_STONE)
-                vfx5.draw_rubble(over, 22, PY - 10, 3, 35, STYLE_A_STONE)
-            elif fi == 5:
-                vfx5.draw_jagged_slash(over, PX + 5, PY - 21, 49, 19, 18, 172, 4.2, STYLE_A_SMEAR, seed=33, jagged=0.40, sparks=7)
-                vfx5.draw_dust_cloud(under, [(20, PY - 3, 5), (94, PY - 1, 6), (112, PY - 4, 5)], STYLE_A_DUST)
-                vfx5.draw_rubble(over, 114, PY - 18, 3, 32, STYLE_A_STONE)
-            elif fi == 6:
-                vfx5.draw_dust_cloud(under, [(106, PY - 5, 4), (116, PY - 7, 3)], STYLE_A_DUST)
+            if is_f:
+                # FR/FL (정면): 180° front cleave sweeps IN FRONT of legs (over layer, lower-front curve -20..174 deg)
+                if fi == 4:
+                    vfx5.draw_jagged_slash(over, PX + 4, PY - 22, 50, 21, -20, 174, 7.0, STYLE_A_SMEAR, seed=31, jagged=0.36, sparks=12)
+                    vfx5.draw_dust_cloud(under, [(26, PY - 1, 6), (46, PY + 2, 7), (86, PY + 2, 7), (104, PY - 2, 6)], STYLE_A_DUST)
+                    vfx5.draw_rubble(over, 108, PY - 14, 4, 32, STYLE_A_STONE)
+                    vfx5.draw_rubble(over, 22, PY - 10, 3, 35, STYLE_A_STONE)
+                elif fi == 5:
+                    vfx5.draw_jagged_slash(over, PX + 5, PY - 21, 49, 19, 18, 172, 4.2, STYLE_A_SMEAR, seed=33, jagged=0.40, sparks=7)
+                    vfx5.draw_dust_cloud(under, [(20, PY - 3, 5), (94, PY - 1, 6), (112, PY - 4, 5)], STYLE_A_DUST)
+                    vfx5.draw_rubble(over, 114, PY - 18, 3, 32, STYLE_A_STONE)
+                elif fi == 6:
+                    vfx5.draw_dust_cloud(under, [(106, PY - 5, 4), (116, PY - 7, 3)], STYLE_A_DUST)
+            else:
+                # BR/BL (후면): 180° front cleave sweeps BEHIND the boss on the far side (under layer, far curve 182..365 deg!)
+                if fi == 4:
+                    vfx5.draw_jagged_slash(under, PX + 4, PY - 24, 52, 20, 182, 366, 7.0, STYLE_A_SMEAR, seed=31, jagged=0.36, sparks=12)
+                    vfx5.draw_dust_cloud(under, [(18, PY - 14, 6), (34, PY - 22, 5), (96, PY - 22, 6), (110, PY - 14, 6)], STYLE_A_DUST)
+                    vfx5.draw_rubble(under, 112, PY - 26, 4, 32, STYLE_A_STONE)
+                    vfx5.draw_rubble(under, 16, PY - 22, 3, 35, STYLE_A_STONE)
+                elif fi == 5:
+                    vfx5.draw_jagged_slash(under, PX + 5, PY - 25, 51, 19, 210, 364, 4.4, STYLE_A_SMEAR, seed=33, jagged=0.40, sparks=7)
+                    vfx5.draw_dust_cloud(under, [(16, PY - 18, 4), (100, PY - 24, 5), (114, PY - 16, 5)], STYLE_A_DUST)
+                    vfx5.draw_rubble(under, 116, PY - 30, 3, 32, STYLE_A_STONE)
+                elif fi == 6:
+                    vfx5.draw_dust_cloud(under, [(106, PY - 26, 4), (116, PY - 20, 3)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
@@ -680,17 +706,17 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 draw_wind_line_a(over, PX + 24, PY - 44, PX + 24, PY - 12, w=2, warm=True)
             elif fi == 4:
                 vfx5.draw_cracks(under, PX, PY + 1, 44, 71, CRACK_HOT, C_OUT, n_arms=8)
-                draw_seismic_dust_ring(over, PX, PY - 1, 32, 11, 10, 7, seed=72)
+                draw_seismic_dust_ring(under, over, PX, PY - 1, 32, 11, 10, 7, seed=72)
                 for i, (rx, ry) in enumerate([(26, PY - 14), (102, PY - 16), (40, PY - 24), (88, PY - 22), (64, PY - 28)]):
                     vfx5.draw_rubble(over, rx, ry, 4 if i < 4 else 3, 73 + i, STYLE_A_STONE)
             elif fi == 5:
                 vfx5.draw_cracks(under, PX, PY + 1, 50, 71, CRACK_COOL, C_OUT, n_arms=8)
-                draw_seismic_dust_ring(over, PX, PY - 3, 46, 14, 12, 6, seed=74)
+                draw_seismic_dust_ring(under, over, PX, PY - 3, 46, 14, 12, 6, seed=74)
                 for i, (rx, ry) in enumerate([(18, PY - 22), (110, PY - 24), (32, PY - 34), (96, PY - 30)]):
                     vfx5.draw_rubble(over, rx, ry, 4, 73 + i, STYLE_A_STONE)
             elif fi == 6:
                 vfx5.draw_cracks(under, PX, PY + 1, 46, 71, CRACK_DARK, C_OUT, n_arms=6)
-                draw_seismic_dust_ring(over, PX, PY - 6, 54, 15, 10, 4, seed=75)
+                draw_seismic_dust_ring(under, over, PX, PY - 6, 54, 15, 10, 4, seed=75)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
@@ -715,15 +741,14 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
             )
             under, over = blank(), blank()
+            fwd_lyr = over if is_f else under
             if fi == 1:
                 vfx5.draw_cracks(under, PX + bdx, PY + 1, 20, 81, CRACK_HOT, C_OUT, n_arms=5)
                 vfx5.draw_dust_cloud(under, [(PX + bdx - 12, PY, 4), (PX + bdx + 10, PY, 4)], STYLE_A_DUST_WARM)
             elif fi == 2:
-                # Clear counter-window physical brace: glowing ember fissures + forged amber shield brace arc!
                 vfx5.draw_cracks(under, PX + bdx, PY + 1, 26, 81, (255, 190, 64, 255), C_OUT, n_arms=6)
-                vfx5.draw_jagged_slash(over, PX + bdx + (14 if is_f else -10), PY - 28, 12, 22, -60, 60, 4.2, STYLE_A_AMBER_ARC, seed=82, jagged=0.22, sparks=8)
+                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + (14 if is_f else -10), PY - 28, 12, 22, -60, 60, 4.2, STYLE_A_AMBER_ARC, seed=82, jagged=0.22, sparks=8)
             elif fi in (3, 4, 5):
-                # Trailing wind streaks + billowing heel dust plumes!
                 spd = 38 if fi == 3 else 52
                 for idx_l, ly in enumerate((PY - 44, PY - 28, PY - 14)):
                     x_tail = max(4, PX + bdx - spd + (idx_l % 2) * 8)
@@ -735,9 +760,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     (max(6, PX + bdx - 36), PY - 4, 5 if fi >= 4 else 4),
                     (max(6, PX + bdx - 14), PY + 1, 5),
                 ], STYLE_A_DUST)
-                vfx5.draw_jagged_slash(over, PX + bdx + 18, PY - 28, 16, 26, -68, 68, 4.2 if fi == 3 else 5.6, STYLE_A_SMEAR if fi == 3 else STYLE_A_AMBER_ARC, seed=85 + fi, jagged=0.28, sparks=10)
+                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 18, PY - 28, 16, 26, -68, 68, 4.2 if fi == 3 else 5.6, STYLE_A_SMEAR if fi == 3 else STYLE_A_AMBER_ARC, seed=85 + fi, jagged=0.28, sparks=10)
             elif fi in (6, 7):
-                # Heavy braking skid dust & trench cracks!
                 vfx5.draw_cracks(under, PX + bdx + 4, PY + 1, 18, 89, CRACK_COOL, C_OUT, n_arms=4)
                 vfx5.draw_dust_cloud(over, [(PX + bdx - 10, PY - 2, 6 if fi == 6 else 4), (PX + bdx + 12, PY - 1, 5 if fi == 6 else 3)], STYLE_A_DUST)
             bodies.append(body); unders.append(under); overs.append(over)
@@ -769,7 +793,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             elif fi in (4, 5, 6, 7):
                 r1 = 26 + (fi - 4) * 10
                 vfx5.draw_cracks(under, PX, PY + 1, r1, 92, CRACK_HOT if fi <= 5 else CRACK_COOL, C_OUT, n_arms=7)
-                draw_seismic_dust_ring(under, PX, PY + 1, r1, max(7, r1 // 3), 10 + (fi - 4), 5 if fi <= 5 else (4 if fi == 6 else 3), seed=93 + fi, warm=(fi <= 5))
+                draw_seismic_dust_ring(under, over, PX, PY + 1, r1, max(7, r1 // 3), 10 + (fi - 4), 5 if fi <= 5 else (4 if fi == 6 else 3), seed=93 + fi, warm=(fi <= 5))
             if fi in (4, 5):
                 sx = PX + sh_side * 24
                 draw_wind_line_a(over, sx, PY - 12, sx, PY - 54, w=2 if fi == 4 else 1, warm=True)
@@ -797,8 +821,9 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
             under, over = blank(), blank()
+            fwd_lyr = over if is_f else under
             if fi == 3:
-                vfx5.draw_jagged_slash(over, PX + bdx + 18, PY - 26, 13, 22, -62, 62, 3.8, STYLE_A_SMEAR, seed=101, jagged=0.30, sparks=6)
+                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 18, PY - 26, 13, 22, -62, 62, 3.8, STYLE_A_SMEAR, seed=101, jagged=0.30, sparks=6)
             elif fi in (4, 5, 6):
                 arm = 42 if fi == 4 else (54 if fi == 5 else 56)
                 cx, cy = PX + bdx, PY + 1
@@ -821,10 +846,10 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     (cx, min(SZ - 6, cy + arm // 3 - 2), max(2, r_p - 1)),
                 ], STYLE_A_DUST)
                 if fi == 4:
-                    vfx5.draw_jagged_slash(over, PX + bdx + 22, PY - 26, 15, 25, -72, 72, 5.4, STYLE_A_SMEAR, seed=102, jagged=0.34, sparks=10)
-                    vfx5.draw_rubble(over, min(SZ - 7, cx + 34), PY - 16, 4, 103, STYLE_A_STONE)
+                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 22, PY - 26, 15, 25, -72, 72, 5.4, STYLE_A_SMEAR, seed=102, jagged=0.34, sparks=10)
+                    vfx5.draw_rubble(fwd_lyr, min(SZ - 7, cx + 34), PY - 16, 4, 103, STYLE_A_STONE)
                 elif fi == 5:
-                    vfx5.draw_jagged_slash(over, PX + bdx + 26, PY - 26, 17, 27, -64, 64, 3.0, STYLE_A_SMEAR, seed=104, jagged=0.38, sparks=6)
+                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 26, PY - 26, 17, 27, -64, 64, 3.0, STYLE_A_SMEAR, seed=104, jagged=0.38, sparks=6)
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
@@ -914,7 +939,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 vfx5.draw_dust_cloud(over, [(PX - 18, PY - 34 - fi * 3, 4 + fi), (PX + 18, PY - 36 - fi * 3, 4 + fi)], STYLE_A_DUST_WARM if fi == 2 else STYLE_A_DUST)
             elif fi == 3:
                 vfx5.draw_cracks(under, PX, PY + 1, 36, 121, CRACK_HOT, C_OUT, n_arms=8)
-                draw_seismic_dust_ring(over, PX, PY - 24, 28, 24, 9, 6, seed=122, warm=True)
+                draw_seismic_dust_ring(under, over, PX, PY - 24, 28, 24, 9, 6, seed=122, warm=True)
                 for i, (rx, ry) in enumerate([(PX - 26, PY - 40), (PX + 26, PY - 38), (PX - 18, PY - 56), (PX + 20, PY - 54)]):
                     vfx5.draw_rubble(over, rx, ry, 4, 123 + i, STYLE_A_STONE)
             elif fi in (4, 5, 6, 7):
