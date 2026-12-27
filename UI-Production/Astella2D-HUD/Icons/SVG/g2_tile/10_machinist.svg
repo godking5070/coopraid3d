@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_10_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4732c"/>
+      <stop offset="56%" stop-color="#8e4416"/>
+      <stop offset="100%" stop-color="#54250a"/>
+    </linearGradient>
+    <linearGradient id="rim_10_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe2b0"/>
+      <stop offset="50%" stop-color="#ffb45e"/>
+      <stop offset="100%" stop-color="#c96a24"/>
+    </linearGradient>
+    <linearGradient id="sheen_10_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_10_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_10_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_10_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_10_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Muzzle Energy Star Flash (Top-Right) -->
+        <polygon points="51.5,13.5 53.0,17.2 56.8,18.7 53.0,20.2 51.5,24.0 50.0,20.2 46.2,18.7 50.0,17.2" fill="#040712"/>
+        <!-- Heavy Magitech Hand-Cannon Receiver & Flared Barrel (angled ~24deg up-right) -->
+        <path d="M13 28.5 L41.5 18.2 L46.5 31.2 L18 41.5 Z" fill="#040712"/>
+        <!-- Flared Muzzle Ring -->
+        <path d="M40.5 16.5 L44.8 15.0 L50.6 30.8 L46.3 32.3 Z" fill="#040712"/>
+        <!-- Distinct Downward Pistol Grip & Trigger Guard -->
+        <path d="M18.2 39.2 L26.2 36.6 L24.5 52.5 L15.2 52.5 Z" fill="#040712"/>
+        <path d="M25.5 38.5 L33.5 35.8 L32.2 42.5 L25.2 44.5 Z" fill="none" stroke="#040712" stroke-width="2.3" stroke-linejoin="round"/>
+        <!-- Clockwork Energy Drum Core on Receiver -->
+        <circle cx="26.5" cy="30.5" r="6.5" fill="#040712"/>
+        <circle cx="26.5" cy="30.5" r="4.5" fill="none" stroke="#040712" stroke-width="2.1"/>
+        <circle cx="26.5" cy="30.5" r="2.0" fill="#040712"/>
+        <!-- Barrel Cooling Vent Slots -->
+        <line x1="34.8" y1="24.2" x2="36.8" y2="29.6" stroke="#040712" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="38.8" y1="22.8" x2="40.8" y2="28.2" stroke="#040712" stroke-width="2.2" stroke-linecap="round"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Muzzle Energy Star Flash (Top-Right) -->
+        <polygon points="51.5,13.5 53.0,17.2 56.8,18.7 53.0,20.2 51.5,24.0 50.0,20.2 46.2,18.7 50.0,17.2" fill="#ffd99c"/>
+        <!-- Heavy Magitech Hand-Cannon Receiver & Flared Barrel (angled ~24deg up-right) -->
+        <path d="M13 28.5 L41.5 18.2 L46.5 31.2 L18 41.5 Z" fill="url(#em_10_g2_tile)"/>
+        <!-- Flared Muzzle Ring -->
+        <path d="M40.5 16.5 L44.8 15.0 L50.6 30.8 L46.3 32.3 Z" fill="#ffd99c"/>
+        <!-- Distinct Downward Pistol Grip & Trigger Guard -->
+        <path d="M18.2 39.2 L26.2 36.6 L24.5 52.5 L15.2 52.5 Z" fill="url(#em_10_g2_tile)"/>
+        <path d="M25.5 38.5 L33.5 35.8 L32.2 42.5 L25.2 44.5 Z" fill="none" stroke="#ffd99c" stroke-width="2.3" stroke-linejoin="round"/>
+        <!-- Clockwork Energy Drum Core on Receiver -->
+        <circle cx="26.5" cy="30.5" r="6.5" fill="#331405"/>
+        <circle cx="26.5" cy="30.5" r="4.5" fill="none" stroke="#ffd99c" stroke-width="2.1"/>
+        <circle cx="26.5" cy="30.5" r="2.0" fill="url(#em_10_g2_tile)"/>
+        <!-- Barrel Cooling Vent Slots -->
+        <line x1="34.8" y1="24.2" x2="36.8" y2="29.6" stroke="#331405" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="38.8" y1="22.8" x2="40.8" y2="28.2" stroke="#331405" stroke-width="2.2" stroke-linecap="round"/>
+        
+  </g>
+</svg>

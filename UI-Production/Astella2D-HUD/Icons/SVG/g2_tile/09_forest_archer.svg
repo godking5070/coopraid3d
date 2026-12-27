@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_09_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4732c"/>
+      <stop offset="56%" stop-color="#8e4416"/>
+      <stop offset="100%" stop-color="#54250a"/>
+    </linearGradient>
+    <linearGradient id="rim_09_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe2b0"/>
+      <stop offset="50%" stop-color="#ffb45e"/>
+      <stop offset="100%" stop-color="#c96a24"/>
+    </linearGradient>
+    <linearGradient id="sheen_09_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_09_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_09_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_09_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_09_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Taut Pulled Bowstring (pulled slightly toward bottom-left nock at 21,43) -->
+        <path d="M18.5 15.5 L21.5 42.5 L48.5 45.5" fill="none" stroke="#040712" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Graceful Recurve Wood Bow Limbs curving OUT toward Top-Right -->
+        <path d="M16.5 15 C25.5 13.5 35.5 17 42.2 23.8 C49 30.5 52.5 40.5 51 49.5 L46.8 46.8 C47.6 39.8 44.8 31.8 39.2 26.2 C33.6 20.6 25.6 17.8 18.6 18.6 Z" fill="#040712"/>
+        <!-- Golden Leaf-Tip Flares on Bow Tips -->
+        <path d="M12.5 14.5 L20 13.5 L18 19.5 Z" fill="#040712"/>
+        <path d="M50.5 52.5 L45.5 46 L51.5 44 Z" fill="#040712"/>
+        <!-- Drawn Arrow Shaft from bottom-left nock to top-right broadhead -->
+        <path d="M15.5 46 L44.5 17 L47.2 19.7 L18.2 48.7 Z" fill="#040712"/>
+        <!-- Broadhead Star Arrowhead -->
+        <polygon points="52.5,11.5 47.4,24 44,20 40,16.6" fill="#040712"/>
+        <!-- Crisp Arrow Fletching Feathers -->
+        <path d="M13 42.5 L20.5 42.5 L17.5 45.8 L11.5 45.8 Z M21.5 51 L21.5 43.5 L18.2 46.5 L18.2 52.5 Z" fill="#040712"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Taut Pulled Bowstring (pulled slightly toward bottom-left nock at 21,43) -->
+        <path d="M18.5 15.5 L21.5 42.5 L48.5 45.5" fill="none" stroke="#ffd99c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Graceful Recurve Wood Bow Limbs curving OUT toward Top-Right -->
+        <path d="M16.5 15 C25.5 13.5 35.5 17 42.2 23.8 C49 30.5 52.5 40.5 51 49.5 L46.8 46.8 C47.6 39.8 44.8 31.8 39.2 26.2 C33.6 20.6 25.6 17.8 18.6 18.6 Z" fill="url(#em_09_g2_tile)"/>
+        <!-- Golden Leaf-Tip Flares on Bow Tips -->
+        <path d="M12.5 14.5 L20 13.5 L18 19.5 Z" fill="#ffd99c"/>
+        <path d="M50.5 52.5 L45.5 46 L51.5 44 Z" fill="#ffd99c"/>
+        <!-- Drawn Arrow Shaft from bottom-left nock to top-right broadhead -->
+        <path d="M15.5 46 L44.5 17 L47.2 19.7 L18.2 48.7 Z" fill="url(#em_09_g2_tile)"/>
+        <!-- Broadhead Star Arrowhead -->
+        <polygon points="52.5,11.5 47.4,24 44,20 40,16.6" fill="#ffd99c"/>
+        <!-- Crisp Arrow Fletching Feathers -->
+        <path d="M13 42.5 L20.5 42.5 L17.5 45.8 L11.5 45.8 Z M21.5 51 L21.5 43.5 L18.2 46.5 L18.2 52.5 Z" fill="#ffd99c"/>
+        
+  </g>
+</svg>

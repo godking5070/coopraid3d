@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_07_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cc3d50"/>
+      <stop offset="56%" stop-color="#852030"/>
+      <stop offset="100%" stop-color="#4e111c"/>
+    </linearGradient>
+    <linearGradient id="rim_07_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffc2cc"/>
+      <stop offset="50%" stop-color="#ff7a8d"/>
+      <stop offset="100%" stop-color="#c9384e"/>
+    </linearGradient>
+    <linearGradient id="sheen_07_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_07_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_07_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_07_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_07_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Top Prism Spark Diamond -->
+        <polygon points="32,10.5 35.2,16 32,21.5 28.8,16" fill="#040712"/>
+        <!-- Left-to-Right Sweeping Curved Blade -->
+        <path d="M13 15 C22 18.5 30 25.5 41.5 38.5 L37.2 42.6 C26.5 32.5 18 24.5 13 15 Z" fill="#040712"/>
+        <!-- Right-to-Left Sweeping Curved Blade -->
+        <path d="M51 15 C42 18.5 34 25.5 22.5 38.5 L26.8 42.6 C37.5 32.5 46 24.5 51 15 Z" fill="#040712"/>
+        <!-- Center Cross Accent -->
+        <polygon points="32,26.8 36,30.8 32,34.8 28,30.8" fill="#040712" opacity="0.55"/>
+        <!-- Butterfly-Wing Crossguards -->
+        <path d="M18.5 35.5 L29.5 44 L25.5 46.8 L16.2 39.5 Z" fill="#040712"/>
+        <path d="M45.5 35.5 L34.5 44 L38.5 46.8 L47.8 39.5 Z" fill="#040712"/>
+        <!-- Twin Hilts -->
+        <path d="M21.2 43.2 L24.6 46.2 L18.2 52.5 L14.8 49.5 Z" fill="#040712"/>
+        <path d="M42.8 43.2 L39.4 46.2 L45.8 52.5 L49.2 49.5 Z" fill="#040712"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Top Prism Spark Diamond -->
+        <polygon points="32,10.5 35.2,16 32,21.5 28.8,16" fill="#ffb3bf"/>
+        <!-- Left-to-Right Sweeping Curved Blade -->
+        <path d="M13 15 C22 18.5 30 25.5 41.5 38.5 L37.2 42.6 C26.5 32.5 18 24.5 13 15 Z" fill="url(#em_07_g2_tile)"/>
+        <!-- Right-to-Left Sweeping Curved Blade -->
+        <path d="M51 15 C42 18.5 34 25.5 22.5 38.5 L26.8 42.6 C37.5 32.5 46 24.5 51 15 Z" fill="url(#em_07_g2_tile)"/>
+        <!-- Center Cross Accent -->
+        <polygon points="32,26.8 36,30.8 32,34.8 28,30.8" fill="#300911" opacity="0.55"/>
+        <!-- Butterfly-Wing Crossguards -->
+        <path d="M18.5 35.5 L29.5 44 L25.5 46.8 L16.2 39.5 Z" fill="#ffb3bf"/>
+        <path d="M45.5 35.5 L34.5 44 L38.5 46.8 L47.8 39.5 Z" fill="#ffb3bf"/>
+        <!-- Twin Hilts -->
+        <path d="M21.2 43.2 L24.6 46.2 L18.2 52.5 L14.8 49.5 Z" fill="url(#em_07_g2_tile)"/>
+        <path d="M42.8 43.2 L39.4 46.2 L45.8 52.5 L49.2 49.5 Z" fill="url(#em_07_g2_tile)"/>
+        
+  </g>
+</svg>

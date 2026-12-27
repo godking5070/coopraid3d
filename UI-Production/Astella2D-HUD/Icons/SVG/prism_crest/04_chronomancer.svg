@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_04_prism_crest" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#2fa16b"/>
+      <stop offset="65%" stop-color="#1a6843"/>
+      <stop offset="100%" stop-color="#082618"/>
+    </radialGradient>
+    <linearGradient id="gold_04_prism_crest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_04_prism_crest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Prism Octagon Metallic Rim -->
+  <polygon points="32,2 53,11 62,32 53,53 32,62 11,53 2,32 11,11" fill="url(#gold_04_prism_crest)"/>
+  <!-- Deep Dark Channel -->
+  <polygon points="32,5 50.8,13.2 59,32 50.8,50.8 32,59 13.2,50.8 5,32 13.2,13.2" fill="#0d1122"/>
+  <!-- Inner Role Faceted Gem -->
+  <polygon points="32,7.2 49.2,14.8 56.8,32 49.2,49.2 32,56.8 14.8,49.2 7.2,32 14.8,14.8" fill="url(#pbg_04_prism_crest)" stroke="#bdffd9" stroke-width="0.9" stroke-opacity="0.72"/>
+  <!-- Top Facet Highlight -->
+  <polygon points="32,7.2 49.2,14.8 32,32 14.8,14.8" fill="#ffffff" opacity="0.11"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+      
+        <!-- Top Pocket Watch Crown Loop & Stem -->
+        <circle cx="32" cy="14" r="4.2" fill="none" stroke="#050814" stroke-width="2.6"/>
+        <rect x="29" y="17.5" width="6" height="3.8" rx="1" fill="#050814"/>
+        <!-- Outer Watch Casing Ring -->
+        <circle cx="32" cy="36.5" r="16.5" fill="#050814"/>
+        <circle cx="32" cy="36.5" r="12.2" fill="#050814"/>
+        <!-- 4 Cardinal Celestial Hour Ticks -->
+        <rect x="30.8" y="25.5" width="2.4" height="3.8" rx="0.8" fill="#050814"/>
+        <rect x="30.8" y="43.7" width="2.4" height="3.8" rx="0.8" fill="#050814"/>
+        <rect x="21.0" y="35.3" width="3.8" height="2.4" rx="0.8" fill="#050814"/>
+        <rect x="39.2" y="35.3" width="3.8" height="2.4" rx="0.8" fill="#050814"/>
+        <!-- Crisp Clock Hands (10:15) -->
+        <path d="M24.8 30.8 L32.2 37.8 L33.8 35.4 L26.6 29.2 Z" fill="#050814"/>
+        <path d="M31.2 35.5 L40.6 31.4 L41.5 33.8 L32.6 38.2 Z" fill="#050814"/>
+        <circle cx="32" cy="36.5" r="2.8" fill="#050814"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+    
+        <!-- Top Pocket Watch Crown Loop & Stem -->
+        <circle cx="32" cy="14" r="4.2" fill="none" stroke="#ffe8a8" stroke-width="2.6"/>
+        <rect x="29" y="17.5" width="6" height="3.8" rx="1" fill="url(#em_04_prism_crest)"/>
+        <!-- Outer Watch Casing Ring -->
+        <circle cx="32" cy="36.5" r="16.5" fill="url(#em_04_prism_crest)"/>
+        <circle cx="32" cy="36.5" r="12.2" fill="#082618"/>
+        <!-- 4 Cardinal Celestial Hour Ticks -->
+        <rect x="30.8" y="25.5" width="2.4" height="3.8" rx="0.8" fill="#ffe8a8"/>
+        <rect x="30.8" y="43.7" width="2.4" height="3.8" rx="0.8" fill="#ffe8a8"/>
+        <rect x="21.0" y="35.3" width="3.8" height="2.4" rx="0.8" fill="#ffe8a8"/>
+        <rect x="39.2" y="35.3" width="3.8" height="2.4" rx="0.8" fill="#ffe8a8"/>
+        <!-- Crisp Clock Hands (10:15) -->
+        <path d="M24.8 30.8 L32.2 37.8 L33.8 35.4 L26.6 29.2 Z" fill="url(#em_04_prism_crest)"/>
+        <path d="M31.2 35.5 L40.6 31.4 L41.5 33.8 L32.6 38.2 Z" fill="#ffe8a8"/>
+        <circle cx="32" cy="36.5" r="2.8" fill="url(#em_04_prism_crest)"/>
+        
+  </g>
+</svg>

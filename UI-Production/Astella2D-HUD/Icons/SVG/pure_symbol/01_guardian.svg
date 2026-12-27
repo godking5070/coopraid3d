@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="em_01_pure_symbol" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#e8f3ff"/>
+      <stop offset="100%" stop-color="#66b8ff"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp dark halo for visibility over any raid arena -->
+  <g transform="translate(0, 1.5)" opacity="0.65">
+    <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+      
+        <!-- Upper wing flares -->
+        <path d="M12 19 L21 15 L22 25 L14 27 Z M52 19 L43 15 L42 25 L50 27 Z" fill="#050814" opacity="0.95"/>
+        <!-- Main Kite Shield -->
+        <path d="M32 11 L47 16.5 L45.5 34 C44.5 41.5 39 47.5 32 52.5 C25 47.5 19.5 41.5 18.5 34 L17 16.5 Z" fill="#050814"/>
+        <!-- Inner shield bevel cutout -->
+        <path d="M32 15.5 L43 19.5 L41.8 33.2 C41 39 36.8 43.8 32 47.6 C27.2 43.8 23 39 22.2 33.2 L21 19.5 Z" fill="#050814" opacity="0.88"/>
+        <!-- Upright Dawn Cross-Sword inside shield -->
+        <path d="M32 16.5 L35 20.5 L34 45.5 L32 48 L30 45.5 L29 20.5 Z" fill="#050814"/>
+        <path d="M22.5 25 L41.5 25 L39.5 29.2 L24.5 29.2 Z" fill="#050814"/>
+        <polygon points="32,23.2 35.8,27.1 32,31 28.2,27.1" fill="#050814"/>
+        
+    </g>
+  </g>
+  <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+    
+        <!-- Upper wing flares -->
+        <path d="M12 19 L21 15 L22 25 L14 27 Z M52 19 L43 15 L42 25 L50 27 Z" fill="#8ae8ff" opacity="0.95"/>
+        <!-- Main Kite Shield -->
+        <path d="M32 11 L47 16.5 L45.5 34 C44.5 41.5 39 47.5 32 52.5 C25 47.5 19.5 41.5 18.5 34 L17 16.5 Z" fill="url(#em_01_pure_symbol)"/>
+        <!-- Inner shield bevel cutout -->
+        <path d="M32 15.5 L43 19.5 L41.8 33.2 C41 39 36.8 43.8 32 47.6 C27.2 43.8 23 39 22.2 33.2 L21 19.5 Z" fill="#091a38" opacity="0.88"/>
+        <!-- Upright Dawn Cross-Sword inside shield -->
+        <path d="M32 16.5 L35 20.5 L34 45.5 L32 48 L30 45.5 L29 20.5 Z" fill="url(#em_01_pure_symbol)"/>
+        <path d="M22.5 25 L41.5 25 L39.5 29.2 L24.5 29.2 Z" fill="url(#em_01_pure_symbol)"/>
+        <polygon points="32,23.2 35.8,27.1 32,31 28.2,27.1" fill="#8ae8ff"/>
+        
+  </g>
+</svg>

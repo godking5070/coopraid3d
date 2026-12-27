@@ -1,0 +1,352 @@
+{
+  "project": "Astella 2D Combat HUD & Character Icons",
+  "version": "1.0.0",
+  "hudSpec": {
+    "style": "Lost Ark x FF14 Modern Raid HUD with Astella Prism Craft",
+    "gaugeFamily": "G2 Sharp 45-degree Slash Cut (unified across Boss HP, Cast, ToT, Party, Player HP, Overhead)",
+    "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
+    "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
+    "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
+    "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC, both wings skewed -9deg) + X Potion offset right",
+    "playerHpBar": "Upper HP bar spanning exact width of 3/1 to F/SPC, crisp subtle-shadow numbers (no outline/box)",
+    "buffTimers": "Compact timer chip lowered below square border (bottom: -8.5px) for 100% icon art readability"
+  },
+  "icons": [
+    {
+      "num": "01",
+      "slug": "01_guardian",
+      "key": "guardian",
+      "ko": "수호기사",
+      "en": "Guardian Knight",
+      "roleKey": "tank",
+      "roleKo": "탱커",
+      "roleCode": "T",
+      "party8": true,
+      "weaponKo": "성광의 검 & 날개 방패",
+      "motif": "날개 견장 카이트 방패 + 중앙 성광 십자검 음각",
+      "palette": {
+        "top": "#3176cc",
+        "mid": "#1b4785",
+        "bot": "#0f2954",
+        "accent": "#8ae8ff"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/01_guardian.svg",
+        "svgPrism": "Icons/SVG/prism_crest/01_guardian.svg",
+        "svgPure": "Icons/SVG/pure_symbol/01_guardian.svg",
+        "png128": "Icons/PNG/128/01_guardian.png",
+        "png48": "Icons/PNG/48/01_guardian.png",
+        "pngPrism128": "Icons/PNG/prism_128/01_guardian.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/01_guardian.png"
+      }
+    },
+    {
+      "num": "02",
+      "slug": "02_lance_knight",
+      "key": "lance",
+      "ko": "랜스 창기사",
+      "en": "Lance Knight",
+      "roleKey": "tank",
+      "roleKo": "탱커",
+      "roleCode": "T",
+      "party8": true,
+      "weaponKo": "성전 콘 랜스 & 방패",
+      "motif": "사선 돌격 콘 랜스 + 원형 핸드가드 + 기사 방패",
+      "palette": {
+        "top": "#3176cc",
+        "mid": "#1b4785",
+        "bot": "#0f2954",
+        "accent": "#8ae8ff"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/02_lance_knight.svg",
+        "svgPrism": "Icons/SVG/prism_crest/02_lance_knight.svg",
+        "svgPure": "Icons/SVG/pure_symbol/02_lance_knight.svg",
+        "png128": "Icons/PNG/128/02_lance_knight.png",
+        "png48": "Icons/PNG/48/02_lance_knight.png",
+        "pngPrism128": "Icons/PNG/prism_128/02_lance_knight.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/02_lance_knight.png"
+      }
+    },
+    {
+      "num": "03",
+      "slug": "03_hammer_knight",
+      "key": "hammer",
+      "ko": "성전 망치 기사",
+      "en": "Hammer Knight",
+      "roleKey": "tank",
+      "roleKo": "탱커",
+      "roleCode": "T",
+      "party8": false,
+      "weaponKo": "성전 대망치",
+      "motif": "쌍면 중장 전투자 망치 + 상단 성광 다이아 왕관",
+      "palette": {
+        "top": "#3176cc",
+        "mid": "#1b4785",
+        "bot": "#0f2954",
+        "accent": "#8ae8ff"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/03_hammer_knight.svg",
+        "svgPrism": "Icons/SVG/prism_crest/03_hammer_knight.svg",
+        "svgPure": "Icons/SVG/pure_symbol/03_hammer_knight.svg",
+        "png128": "Icons/PNG/128/03_hammer_knight.png",
+        "png48": "Icons/PNG/48/03_hammer_knight.png",
+        "pngPrism128": "Icons/PNG/prism_128/03_hammer_knight.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/03_hammer_knight.png"
+      }
+    },
+    {
+      "num": "04",
+      "slug": "04_chronomancer",
+      "key": "chrono",
+      "ko": "시간술사",
+      "en": "Chronomancer",
+      "roleKey": "healer",
+      "roleKo": "힐러/지원",
+      "roleCode": "H",
+      "party8": true,
+      "weaponKo": "황금 회중시계 & 천체 마법진",
+      "motif": "상단 용두 고리 회중시계 + 4방위 눈금 + 시간 바늘",
+      "palette": {
+        "top": "#2fa16b",
+        "mid": "#1a6843",
+        "bot": "#0e3d28",
+        "accent": "#98ffd0"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/04_chronomancer.svg",
+        "svgPrism": "Icons/SVG/prism_crest/04_chronomancer.svg",
+        "svgPure": "Icons/SVG/pure_symbol/04_chronomancer.svg",
+        "png128": "Icons/PNG/128/04_chronomancer.png",
+        "png48": "Icons/PNG/48/04_chronomancer.png",
+        "pngPrism128": "Icons/PNG/prism_128/04_chronomancer.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/04_chronomancer.png"
+      }
+    },
+    {
+      "num": "05",
+      "slug": "05_bard",
+      "key": "bard",
+      "ko": "음유시인",
+      "en": "Bard",
+      "roleKey": "healer",
+      "roleKo": "힐러/지원",
+      "roleCode": "H",
+      "party8": true,
+      "weaponKo": "꽃장식 황금 하프",
+      "motif": "비대칭 곡선 황금 하프 + 3현 + 상단 별꽃 장식",
+      "palette": {
+        "top": "#2fa16b",
+        "mid": "#1a6843",
+        "bot": "#0e3d28",
+        "accent": "#98ffd0"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/05_bard.svg",
+        "svgPrism": "Icons/SVG/prism_crest/05_bard.svg",
+        "svgPure": "Icons/SVG/pure_symbol/05_bard.svg",
+        "png128": "Icons/PNG/128/05_bard.png",
+        "png48": "Icons/PNG/48/05_bard.png",
+        "pngPrism128": "Icons/PNG/prism_128/05_bard.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/05_bard.png"
+      }
+    },
+    {
+      "num": "06",
+      "slug": "06_alchemist",
+      "key": "alchemist",
+      "ko": "연금술사",
+      "en": "Alchemist",
+      "roleKey": "healer",
+      "roleKo": "힐러/지원",
+      "roleCode": "H",
+      "party8": false,
+      "weaponKo": "연금술 플라스크 & 포션",
+      "motif": "둥근 연금 플라스크 + 사선 비약 수면 + 발광 기포",
+      "palette": {
+        "top": "#2fa16b",
+        "mid": "#1a6843",
+        "bot": "#0e3d28",
+        "accent": "#98ffd0"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/06_alchemist.svg",
+        "svgPrism": "Icons/SVG/prism_crest/06_alchemist.svg",
+        "svgPure": "Icons/SVG/pure_symbol/06_alchemist.svg",
+        "png128": "Icons/PNG/128/06_alchemist.png",
+        "png48": "Icons/PNG/48/06_alchemist.png",
+        "pngPrism128": "Icons/PNG/prism_128/06_alchemist.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/06_alchemist.png"
+      }
+    },
+    {
+      "num": "07",
+      "slug": "07_dual_blade",
+      "key": "dual",
+      "ko": "쌍검 암살자",
+      "en": "Dual-Blade",
+      "roleKey": "melee",
+      "roleKo": "근접 딜러",
+      "roleCode": "D",
+      "party8": true,
+      "weaponKo": "자수정 나비 쌍검 (교차)",
+      "motif": "교차 쌍곡도 + 나비 날개 코등이 + 상단 프리즘 파편",
+      "palette": {
+        "top": "#cc3d50",
+        "mid": "#852030",
+        "bot": "#4e111c",
+        "accent": "#ffb3bf"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/07_dual_blade.svg",
+        "svgPrism": "Icons/SVG/prism_crest/07_dual_blade.svg",
+        "svgPure": "Icons/SVG/pure_symbol/07_dual_blade.svg",
+        "png128": "Icons/PNG/128/07_dual_blade.png",
+        "png48": "Icons/PNG/48/07_dual_blade.png",
+        "pngPrism128": "Icons/PNG/prism_128/07_dual_blade.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/07_dual_blade.png"
+      }
+    },
+    {
+      "num": "08",
+      "slug": "08_dragon_lancer",
+      "key": "dragon",
+      "ko": "용창사",
+      "en": "Dragon Lancer",
+      "roleKey": "melee",
+      "roleKo": "근접 딜러",
+      "roleCode": "D",
+      "party8": true,
+      "weaponKo": "장대 백익 용창",
+      "motif": "사선 장창 날 + 쌍 백익 용뿔 측면 날개 가드",
+      "palette": {
+        "top": "#cc3d50",
+        "mid": "#852030",
+        "bot": "#4e111c",
+        "accent": "#ffb3bf"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/08_dragon_lancer.svg",
+        "svgPrism": "Icons/SVG/prism_crest/08_dragon_lancer.svg",
+        "svgPure": "Icons/SVG/pure_symbol/08_dragon_lancer.svg",
+        "png128": "Icons/PNG/128/08_dragon_lancer.png",
+        "png48": "Icons/PNG/48/08_dragon_lancer.png",
+        "pngPrism128": "Icons/PNG/prism_128/08_dragon_lancer.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/08_dragon_lancer.png"
+      }
+    },
+    {
+      "num": "09",
+      "slug": "09_forest_archer",
+      "key": "archer",
+      "ko": "숲의 궁수",
+      "en": "Forest Archer",
+      "roleKey": "ranged",
+      "roleKo": "원거리 딜러",
+      "roleCode": "R",
+      "party8": false,
+      "weaponKo": "황금 잎 장궁 & 화살",
+      "motif": "나뭇잎 끝단 리커브 장궁 + 당겨진 시위 + 사선 별화살",
+      "palette": {
+        "top": "#d4732c",
+        "mid": "#8e4416",
+        "bot": "#54250a",
+        "accent": "#ffd99c"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/09_forest_archer.svg",
+        "svgPrism": "Icons/SVG/prism_crest/09_forest_archer.svg",
+        "svgPure": "Icons/SVG/pure_symbol/09_forest_archer.svg",
+        "png128": "Icons/PNG/128/09_forest_archer.png",
+        "png48": "Icons/PNG/48/09_forest_archer.png",
+        "pngPrism128": "Icons/PNG/prism_128/09_forest_archer.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/09_forest_archer.png"
+      }
+    },
+    {
+      "num": "10",
+      "slug": "10_machinist",
+      "key": "machinist",
+      "ko": "기공사",
+      "en": "Machinist",
+      "roleKey": "ranged",
+      "roleKo": "원거리 딜러",
+      "roleCode": "R",
+      "party8": false,
+      "weaponKo": "마도 핸드캐논",
+      "motif": "사선 마도 핸드캐논 포신 + 톱니 탄창 코어 + 포구 섬광",
+      "palette": {
+        "top": "#d4732c",
+        "mid": "#8e4416",
+        "bot": "#54250a",
+        "accent": "#ffd99c"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/10_machinist.svg",
+        "svgPrism": "Icons/SVG/prism_crest/10_machinist.svg",
+        "svgPure": "Icons/SVG/pure_symbol/10_machinist.svg",
+        "png128": "Icons/PNG/128/10_machinist.png",
+        "png48": "Icons/PNG/48/10_machinist.png",
+        "pngPrism128": "Icons/PNG/prism_128/10_machinist.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/10_machinist.png"
+      }
+    },
+    {
+      "num": "11",
+      "slug": "11_nebula_mage",
+      "key": "nebula",
+      "ko": "성운술사",
+      "en": "Nebula Mage",
+      "roleKey": "caster",
+      "roleKo": "캐스터",
+      "roleCode": "C",
+      "party8": true,
+      "weaponKo": "대형 성운 혼천의",
+      "motif": "교차 천체 혼천의 궤도 고리 + 중앙 8각 성운 별",
+      "palette": {
+        "top": "#8252d6",
+        "mid": "#512c96",
+        "bot": "#2e165e",
+        "accent": "#dcc4ff"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/11_nebula_mage.svg",
+        "svgPrism": "Icons/SVG/prism_crest/11_nebula_mage.svg",
+        "svgPure": "Icons/SVG/pure_symbol/11_nebula_mage.svg",
+        "png128": "Icons/PNG/128/11_nebula_mage.png",
+        "png48": "Icons/PNG/48/11_nebula_mage.png",
+        "pngPrism128": "Icons/PNG/prism_128/11_nebula_mage.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/11_nebula_mage.png"
+      }
+    },
+    {
+      "num": "12",
+      "slug": "12_causality_mage",
+      "key": "causality",
+      "ko": "인과술사",
+      "en": "Causality Mage",
+      "roleKey": "caster",
+      "roleKo": "캐스터",
+      "roleCode": "C",
+      "party8": true,
+      "weaponKo": "인과의 황금 시계 고리",
+      "motif": "인과율 분할 궤도 고리 + 예리한 초승달 낫 호 + 시간 다이아",
+      "palette": {
+        "top": "#8252d6",
+        "mid": "#512c96",
+        "bot": "#2e165e",
+        "accent": "#dcc4ff"
+      },
+      "files": {
+        "svgG2": "Icons/SVG/g2_tile/12_causality_mage.svg",
+        "svgPrism": "Icons/SVG/prism_crest/12_causality_mage.svg",
+        "svgPure": "Icons/SVG/pure_symbol/12_causality_mage.svg",
+        "png128": "Icons/PNG/128/12_causality_mage.png",
+        "png48": "Icons/PNG/48/12_causality_mage.png",
+        "pngPrism128": "Icons/PNG/prism_128/12_causality_mage.png",
+        "pngSymbol128": "Icons/PNG/symbol_128/12_causality_mage.png"
+      }
+    }
+  ]
+}

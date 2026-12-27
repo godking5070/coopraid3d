@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_09_prism_crest" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#d4732c"/>
+      <stop offset="65%" stop-color="#8e4416"/>
+      <stop offset="100%" stop-color="#331405"/>
+    </radialGradient>
+    <linearGradient id="gold_09_prism_crest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_09_prism_crest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Prism Octagon Metallic Rim -->
+  <polygon points="32,2 53,11 62,32 53,53 32,62 11,53 2,32 11,11" fill="url(#gold_09_prism_crest)"/>
+  <!-- Deep Dark Channel -->
+  <polygon points="32,5 50.8,13.2 59,32 50.8,50.8 32,59 13.2,50.8 5,32 13.2,13.2" fill="#0d1122"/>
+  <!-- Inner Role Faceted Gem -->
+  <polygon points="32,7.2 49.2,14.8 56.8,32 49.2,49.2 32,56.8 14.8,49.2 7.2,32 14.8,14.8" fill="url(#pbg_09_prism_crest)" stroke="#ffe2b0" stroke-width="0.9" stroke-opacity="0.72"/>
+  <!-- Top Facet Highlight -->
+  <polygon points="32,7.2 49.2,14.8 32,32 14.8,14.8" fill="#ffffff" opacity="0.11"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+      
+        <!-- Taut Pulled Bowstring (pulled slightly toward bottom-left nock at 21,43) -->
+        <path d="M18.5 15.5 L21.5 42.5 L48.5 45.5" fill="none" stroke="#050814" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Graceful Recurve Wood Bow Limbs curving OUT toward Top-Right -->
+        <path d="M16.5 15 C25.5 13.5 35.5 17 42.2 23.8 C49 30.5 52.5 40.5 51 49.5 L46.8 46.8 C47.6 39.8 44.8 31.8 39.2 26.2 C33.6 20.6 25.6 17.8 18.6 18.6 Z" fill="#050814"/>
+        <!-- Golden Leaf-Tip Flares on Bow Tips -->
+        <path d="M12.5 14.5 L20 13.5 L18 19.5 Z" fill="#050814"/>
+        <path d="M50.5 52.5 L45.5 46 L51.5 44 Z" fill="#050814"/>
+        <!-- Drawn Arrow Shaft from bottom-left nock to top-right broadhead -->
+        <path d="M15.5 46 L44.5 17 L47.2 19.7 L18.2 48.7 Z" fill="#050814"/>
+        <!-- Broadhead Star Arrowhead -->
+        <polygon points="52.5,11.5 47.4,24 44,20 40,16.6" fill="#050814"/>
+        <!-- Crisp Arrow Fletching Feathers -->
+        <path d="M13 42.5 L20.5 42.5 L17.5 45.8 L11.5 45.8 Z M21.5 51 L21.5 43.5 L18.2 46.5 L18.2 52.5 Z" fill="#050814"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+    
+        <!-- Taut Pulled Bowstring (pulled slightly toward bottom-left nock at 21,43) -->
+        <path d="M18.5 15.5 L21.5 42.5 L48.5 45.5" fill="none" stroke="#ffe8a8" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Graceful Recurve Wood Bow Limbs curving OUT toward Top-Right -->
+        <path d="M16.5 15 C25.5 13.5 35.5 17 42.2 23.8 C49 30.5 52.5 40.5 51 49.5 L46.8 46.8 C47.6 39.8 44.8 31.8 39.2 26.2 C33.6 20.6 25.6 17.8 18.6 18.6 Z" fill="url(#em_09_prism_crest)"/>
+        <!-- Golden Leaf-Tip Flares on Bow Tips -->
+        <path d="M12.5 14.5 L20 13.5 L18 19.5 Z" fill="#ffe8a8"/>
+        <path d="M50.5 52.5 L45.5 46 L51.5 44 Z" fill="#ffe8a8"/>
+        <!-- Drawn Arrow Shaft from bottom-left nock to top-right broadhead -->
+        <path d="M15.5 46 L44.5 17 L47.2 19.7 L18.2 48.7 Z" fill="url(#em_09_prism_crest)"/>
+        <!-- Broadhead Star Arrowhead -->
+        <polygon points="52.5,11.5 47.4,24 44,20 40,16.6" fill="#ffe8a8"/>
+        <!-- Crisp Arrow Fletching Feathers -->
+        <path d="M13 42.5 L20.5 42.5 L17.5 45.8 L11.5 45.8 Z M21.5 51 L21.5 43.5 L18.2 46.5 L18.2 52.5 Z" fill="#ffe8a8"/>
+        
+  </g>
+</svg>

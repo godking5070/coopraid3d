@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_11_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8252d6"/>
+      <stop offset="56%" stop-color="#512c96"/>
+      <stop offset="100%" stop-color="#2e165e"/>
+    </linearGradient>
+    <linearGradient id="rim_11_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5d1ff"/>
+      <stop offset="50%" stop-color="#b88cff"/>
+      <stop offset="100%" stop-color="#7d4ce0"/>
+    </linearGradient>
+    <linearGradient id="sheen_11_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_11_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_11_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_11_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_11_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Two Tilted Armillary Orbital Rings -->
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(-32 32 32)" fill="none" stroke="#040712" stroke-width="3.0"/>
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(32 32 32)" fill="none" stroke="#040712" stroke-width="2.6" opacity="0.9"/>
+        <!-- Minor Diagonal Star Rays -->
+        <polygon points="32,20 35.5,28.5 44,32 35.5,35.5 32,44 28.5,35.5 20,32 28.5,28.5" transform="rotate(45 32 32)" fill="#040712" opacity="0.88"/>
+        <!-- Major 4-Point Nebula Star Core -->
+        <polygon points="32,12 36.2,27.8 52,32 36.2,36.2 32,52 27.8,36.2 12,32 27.8,27.8" fill="#040712"/>
+        <!-- Inner Star Core Cutout -->
+        <polygon points="32,27.2 36.8,32 32,36.8 27.2,32" fill="#040712" opacity="0.72"/>
+        <circle cx="32" cy="32" r="2.1" fill="#040712"/>
+        <!-- Orbiting Star Beads -->
+        <circle cx="48.5" cy="19.5" r="2.4" fill="#040712"/>
+        <circle cx="15.5" cy="44.5" r="2.1" fill="#040712"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Two Tilted Armillary Orbital Rings -->
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(-32 32 32)" fill="none" stroke="#dcc4ff" stroke-width="3.0"/>
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(32 32 32)" fill="none" stroke="url(#em_11_g2_tile)" stroke-width="2.6" opacity="0.9"/>
+        <!-- Minor Diagonal Star Rays -->
+        <polygon points="32,20 35.5,28.5 44,32 35.5,35.5 32,44 28.5,35.5 20,32 28.5,28.5" transform="rotate(45 32 32)" fill="#dcc4ff" opacity="0.88"/>
+        <!-- Major 4-Point Nebula Star Core -->
+        <polygon points="32,12 36.2,27.8 52,32 36.2,36.2 32,52 27.8,36.2 12,32 27.8,27.8" fill="url(#em_11_g2_tile)"/>
+        <!-- Inner Star Core Cutout -->
+        <polygon points="32,27.2 36.8,32 32,36.8 27.2,32" fill="#1a0b3a" opacity="0.72"/>
+        <circle cx="32" cy="32" r="2.1" fill="#dcc4ff"/>
+        <!-- Orbiting Star Beads -->
+        <circle cx="48.5" cy="19.5" r="2.4" fill="url(#em_11_g2_tile)"/>
+        <circle cx="15.5" cy="44.5" r="2.1" fill="#dcc4ff"/>
+        
+  </g>
+</svg>

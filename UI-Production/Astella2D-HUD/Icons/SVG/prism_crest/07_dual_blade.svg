@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_07_prism_crest" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#cc3d50"/>
+      <stop offset="65%" stop-color="#852030"/>
+      <stop offset="100%" stop-color="#300911"/>
+    </radialGradient>
+    <linearGradient id="gold_07_prism_crest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_07_prism_crest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Prism Octagon Metallic Rim -->
+  <polygon points="32,2 53,11 62,32 53,53 32,62 11,53 2,32 11,11" fill="url(#gold_07_prism_crest)"/>
+  <!-- Deep Dark Channel -->
+  <polygon points="32,5 50.8,13.2 59,32 50.8,50.8 32,59 13.2,50.8 5,32 13.2,13.2" fill="#0d1122"/>
+  <!-- Inner Role Faceted Gem -->
+  <polygon points="32,7.2 49.2,14.8 56.8,32 49.2,49.2 32,56.8 14.8,49.2 7.2,32 14.8,14.8" fill="url(#pbg_07_prism_crest)" stroke="#ffc2cc" stroke-width="0.9" stroke-opacity="0.72"/>
+  <!-- Top Facet Highlight -->
+  <polygon points="32,7.2 49.2,14.8 32,32 14.8,14.8" fill="#ffffff" opacity="0.11"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+      
+        <!-- Top Prism Spark Diamond -->
+        <polygon points="32,10.5 35.2,16 32,21.5 28.8,16" fill="#050814"/>
+        <!-- Left-to-Right Sweeping Curved Blade -->
+        <path d="M13 15 C22 18.5 30 25.5 41.5 38.5 L37.2 42.6 C26.5 32.5 18 24.5 13 15 Z" fill="#050814"/>
+        <!-- Right-to-Left Sweeping Curved Blade -->
+        <path d="M51 15 C42 18.5 34 25.5 22.5 38.5 L26.8 42.6 C37.5 32.5 46 24.5 51 15 Z" fill="#050814"/>
+        <!-- Center Cross Accent -->
+        <polygon points="32,26.8 36,30.8 32,34.8 28,30.8" fill="#050814" opacity="0.55"/>
+        <!-- Butterfly-Wing Crossguards -->
+        <path d="M18.5 35.5 L29.5 44 L25.5 46.8 L16.2 39.5 Z" fill="#050814"/>
+        <path d="M45.5 35.5 L34.5 44 L38.5 46.8 L47.8 39.5 Z" fill="#050814"/>
+        <!-- Twin Hilts -->
+        <path d="M21.2 43.2 L24.6 46.2 L18.2 52.5 L14.8 49.5 Z" fill="#050814"/>
+        <path d="M42.8 43.2 L39.4 46.2 L45.8 52.5 L49.2 49.5 Z" fill="#050814"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.78) translate(-32,-32)">
+    
+        <!-- Top Prism Spark Diamond -->
+        <polygon points="32,10.5 35.2,16 32,21.5 28.8,16" fill="#ffe8a8"/>
+        <!-- Left-to-Right Sweeping Curved Blade -->
+        <path d="M13 15 C22 18.5 30 25.5 41.5 38.5 L37.2 42.6 C26.5 32.5 18 24.5 13 15 Z" fill="url(#em_07_prism_crest)"/>
+        <!-- Right-to-Left Sweeping Curved Blade -->
+        <path d="M51 15 C42 18.5 34 25.5 22.5 38.5 L26.8 42.6 C37.5 32.5 46 24.5 51 15 Z" fill="url(#em_07_prism_crest)"/>
+        <!-- Center Cross Accent -->
+        <polygon points="32,26.8 36,30.8 32,34.8 28,30.8" fill="#300911" opacity="0.55"/>
+        <!-- Butterfly-Wing Crossguards -->
+        <path d="M18.5 35.5 L29.5 44 L25.5 46.8 L16.2 39.5 Z" fill="#ffe8a8"/>
+        <path d="M45.5 35.5 L34.5 44 L38.5 46.8 L47.8 39.5 Z" fill="#ffe8a8"/>
+        <!-- Twin Hilts -->
+        <path d="M21.2 43.2 L24.6 46.2 L18.2 52.5 L14.8 49.5 Z" fill="url(#em_07_prism_crest)"/>
+        <path d="M42.8 43.2 L39.4 46.2 L45.8 52.5 L49.2 49.5 Z" fill="url(#em_07_prism_crest)"/>
+        
+  </g>
+</svg>

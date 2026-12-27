@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="em_11_pure_symbol" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#e8f3ff"/>
+      <stop offset="100%" stop-color="#b88cff"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp dark halo for visibility over any raid arena -->
+  <g transform="translate(0, 1.5)" opacity="0.65">
+    <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+      
+        <!-- Two Tilted Armillary Orbital Rings -->
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(-32 32 32)" fill="none" stroke="#050814" stroke-width="3.0"/>
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(32 32 32)" fill="none" stroke="#050814" stroke-width="2.6" opacity="0.9"/>
+        <!-- Minor Diagonal Star Rays -->
+        <polygon points="32,20 35.5,28.5 44,32 35.5,35.5 32,44 28.5,35.5 20,32 28.5,28.5" transform="rotate(45 32 32)" fill="#050814" opacity="0.88"/>
+        <!-- Major 4-Point Nebula Star Core -->
+        <polygon points="32,12 36.2,27.8 52,32 36.2,36.2 32,52 27.8,36.2 12,32 27.8,27.8" fill="#050814"/>
+        <!-- Inner Star Core Cutout -->
+        <polygon points="32,27.2 36.8,32 32,36.8 27.2,32" fill="#050814" opacity="0.72"/>
+        <circle cx="32" cy="32" r="2.1" fill="#050814"/>
+        <!-- Orbiting Star Beads -->
+        <circle cx="48.5" cy="19.5" r="2.4" fill="#050814"/>
+        <circle cx="15.5" cy="44.5" r="2.1" fill="#050814"/>
+        
+    </g>
+  </g>
+  <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+    
+        <!-- Two Tilted Armillary Orbital Rings -->
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(-32 32 32)" fill="none" stroke="#dcc4ff" stroke-width="3.0"/>
+        <ellipse cx="32" cy="32" rx="21.5" ry="9.2" transform="rotate(32 32 32)" fill="none" stroke="url(#em_11_pure_symbol)" stroke-width="2.6" opacity="0.9"/>
+        <!-- Minor Diagonal Star Rays -->
+        <polygon points="32,20 35.5,28.5 44,32 35.5,35.5 32,44 28.5,35.5 20,32 28.5,28.5" transform="rotate(45 32 32)" fill="#dcc4ff" opacity="0.88"/>
+        <!-- Major 4-Point Nebula Star Core -->
+        <polygon points="32,12 36.2,27.8 52,32 36.2,36.2 32,52 27.8,36.2 12,32 27.8,27.8" fill="url(#em_11_pure_symbol)"/>
+        <!-- Inner Star Core Cutout -->
+        <polygon points="32,27.2 36.8,32 32,36.8 27.2,32" fill="#1a0b3a" opacity="0.72"/>
+        <circle cx="32" cy="32" r="2.1" fill="#dcc4ff"/>
+        <!-- Orbiting Star Beads -->
+        <circle cx="48.5" cy="19.5" r="2.4" fill="url(#em_11_pure_symbol)"/>
+        <circle cx="15.5" cy="44.5" r="2.1" fill="#dcc4ff"/>
+        
+  </g>
+</svg>

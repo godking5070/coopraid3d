@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_12_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8252d6"/>
+      <stop offset="56%" stop-color="#512c96"/>
+      <stop offset="100%" stop-color="#2e165e"/>
+    </linearGradient>
+    <linearGradient id="rim_12_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e5d1ff"/>
+      <stop offset="50%" stop-color="#b88cff"/>
+      <stop offset="100%" stop-color="#7d4ce0"/>
+    </linearGradient>
+    <linearGradient id="sheen_12_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_12_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_12_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_12_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_12_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Outer Broken Causality Halo Ring -->
+        <path d="M21 15.5 A19.5 19.5 0 1 1 14 40" fill="none" stroke="#040712" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Sweeping Razor Crescent Arc (Phantom Scythe / Time Rift) -->
+        <path d="M46.5 14 C31 12.5 15.5 22 14 37.5 C13.2 44.5 17.5 50 24.5 51.5 C19.5 45.5 19.8 36 25.5 28.5 C31.5 20.5 39.5 17.2 46.5 14 Z" fill="#040712"/>
+        <!-- Inner Causality Hourglass / Diamond Core -->
+        <polygon points="35.5,24 44.5,33 35.5,42 26.5,33" fill="#040712"/>
+        <polygon points="35.5,27.8 40.7,33 35.5,38.2 30.3,33" fill="#040712"/>
+        <polygon points="35.5,30.2 38.3,33 35.5,35.8 32.7,33" fill="#040712"/>
+        <!-- Floating Prism Shards -->
+        <polygon points="48.5,36 52,40.5 48.5,45 45,40.5" fill="#040712"/>
+        <polygon points="15,17 17.8,20.2 15,23.4 12.2,20.2" fill="#040712"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Outer Broken Causality Halo Ring -->
+        <path d="M21 15.5 A19.5 19.5 0 1 1 14 40" fill="none" stroke="#dcc4ff" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Sweeping Razor Crescent Arc (Phantom Scythe / Time Rift) -->
+        <path d="M46.5 14 C31 12.5 15.5 22 14 37.5 C13.2 44.5 17.5 50 24.5 51.5 C19.5 45.5 19.8 36 25.5 28.5 C31.5 20.5 39.5 17.2 46.5 14 Z" fill="url(#em_12_g2_tile)"/>
+        <!-- Inner Causality Hourglass / Diamond Core -->
+        <polygon points="35.5,24 44.5,33 35.5,42 26.5,33" fill="url(#em_12_g2_tile)"/>
+        <polygon points="35.5,27.8 40.7,33 35.5,38.2 30.3,33" fill="#1a0b3a"/>
+        <polygon points="35.5,30.2 38.3,33 35.5,35.8 32.7,33" fill="#dcc4ff"/>
+        <!-- Floating Prism Shards -->
+        <polygon points="48.5,36 52,40.5 48.5,45 45,40.5" fill="#dcc4ff"/>
+        <polygon points="15,17 17.8,20.2 15,23.4 12.2,20.2" fill="url(#em_12_g2_tile)"/>
+        
+  </g>
+</svg>

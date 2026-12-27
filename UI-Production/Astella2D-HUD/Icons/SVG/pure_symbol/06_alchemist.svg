@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="em_06_pure_symbol" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#e8f3ff"/>
+      <stop offset="100%" stop-color="#6ae3a5"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp dark halo for visibility over any raid arena -->
+  <g transform="translate(0, 1.5)" opacity="0.65">
+    <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+      
+        <!-- Cork / Stopper -->
+        <path d="M27.5 11.5 L36.5 11.5 L35.5 16 L28.5 16 Z" fill="#050814"/>
+        <!-- Flask Lip, Neck & Round Bulb -->
+        <path d="M24.5 16.5 L39.5 16.5 L39.5 20 L36.5 20 L36.5 26.2 C43 28.4 47.5 34.4 47.5 41 C47.5 47.8 41.8 52.5 32 52.5 C22.2 52.5 16.5 47.8 16.5 41 C16.5 34.4 21 28.4 27.5 26.2 L27.5 20 L24.5 20 Z" fill="#050814"/>
+        <!-- Hollow Upper Glass Interior -->
+        <path d="M30.4 20.5 L33.6 20.5 L33.6 28.4 C39.2 30 43.4 34.8 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 34.8 24.8 30 30.4 28.4 Z" fill="#050814"/>
+        <!-- Tilted Bubbling Elixir Fill -->
+        <path d="M21.2 38.2 C25.5 36.2 29.8 39.2 34.2 38.2 C38 37.3 41 35.8 43 37.2 C43.4 38.4 43.4 39.6 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 39.8 20.8 39 21.2 38.2 Z" fill="#050814"/>
+        <!-- Alchemy Bubbles & Spark -->
+        <circle cx="28.5" cy="33.5" r="2.2" fill="#050814"/>
+        <circle cx="35.2" cy="31.5" r="1.6" fill="#050814"/>
+        <circle cx="31.5" cy="43.0" r="2.1" fill="#050814" opacity="0.9"/>
+        
+    </g>
+  </g>
+  <g transform="translate(32,32) scale(0.96) translate(-32,-32)">
+    
+        <!-- Cork / Stopper -->
+        <path d="M27.5 11.5 L36.5 11.5 L35.5 16 L28.5 16 Z" fill="#98ffd0"/>
+        <!-- Flask Lip, Neck & Round Bulb -->
+        <path d="M24.5 16.5 L39.5 16.5 L39.5 20 L36.5 20 L36.5 26.2 C43 28.4 47.5 34.4 47.5 41 C47.5 47.8 41.8 52.5 32 52.5 C22.2 52.5 16.5 47.8 16.5 41 C16.5 34.4 21 28.4 27.5 26.2 L27.5 20 L24.5 20 Z" fill="url(#em_06_pure_symbol)"/>
+        <!-- Hollow Upper Glass Interior -->
+        <path d="M30.4 20.5 L33.6 20.5 L33.6 28.4 C39.2 30 43.4 34.8 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 34.8 24.8 30 30.4 28.4 Z" fill="#082618"/>
+        <!-- Tilted Bubbling Elixir Fill -->
+        <path d="M21.2 38.2 C25.5 36.2 29.8 39.2 34.2 38.2 C38 37.3 41 35.8 43 37.2 C43.4 38.4 43.4 39.6 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 39.8 20.8 39 21.2 38.2 Z" fill="#98ffd0"/>
+        <!-- Alchemy Bubbles & Spark -->
+        <circle cx="28.5" cy="33.5" r="2.2" fill="url(#em_06_pure_symbol)"/>
+        <circle cx="35.2" cy="31.5" r="1.6" fill="#98ffd0"/>
+        <circle cx="31.5" cy="43.0" r="2.1" fill="url(#em_06_pure_symbol)" opacity="0.9"/>
+        
+  </g>
+</svg>

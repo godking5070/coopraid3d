@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg_08_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cc3d50"/>
+      <stop offset="56%" stop-color="#852030"/>
+      <stop offset="100%" stop-color="#4e111c"/>
+    </linearGradient>
+    <linearGradient id="rim_08_g2_tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffc2cc"/>
+      <stop offset="50%" stop-color="#ff7a8d"/>
+      <stop offset="100%" stop-color="#c9384e"/>
+    </linearGradient>
+    <linearGradient id="sheen_08_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="em_08_g2_tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#edf5ff"/>
+      <stop offset="100%" stop-color="#c9ddf7"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer G2 Bevel Border (chamfered top-left & bottom-right to match G2 45deg slash!) -->
+  <polygon points="10,2 62,2 62,54 54,62 2,62 2,10" fill="url(#rim_08_g2_tile)"/>
+  <!-- Inner Role Jewel Plate -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#bg_08_g2_tile)"/>
+  <!-- Glass Specular & Subtle Diagonal Slash Sheen -->
+  <polygon points="11.5,4.5 59.5,4.5 59.5,52.5 52.5,59.5 4.5,59.5 4.5,11.5" fill="url(#sheen_08_g2_tile)"/>
+  <polygon points="11.5,4.5 34,4.5 4.5,34 4.5,11.5" fill="#ffffff" opacity="0.09"/>
+  <!-- Subtle dark shadow behind emblem -->
+  <g transform="translate(0, 1.4)" opacity="0.42" fill="#040712">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Diagonal Spear Shaft with butt cap -->
+        <path d="M12.5 48.2 L33.8 26.9 L37.1 30.2 L15.8 51.5 Z" fill="#040712"/>
+        <polygon points="12,52 15.5,46.8 17.2,48.5" fill="#040712"/>
+        <!-- Swept Ornate White-Dragon Wing Halberd Fins flanking spear collar -->
+        <path d="M35.2 28.8 C29.5 23.5 24 20.5 17 20 C22.5 16.5 30.2 17.5 38.2 23.5 Z" fill="#040712"/>
+        <path d="M35.2 28.8 C40.5 34.5 43.5 40 44 47 C47.5 41.5 46.5 33.8 40.5 25.8 Z" fill="#040712"/>
+        <!-- Long Piercing Dragon Spearhead -->
+        <path d="M52.5 11.5 L44.8 29.2 L36.8 27.2 L34.8 19.2 Z" fill="#040712"/>
+        <!-- Crisp Central Spear Fuller Cutout -->
+        <polygon points="48.5,15.5 42.2,24.8 39.2,21.8" fill="#040712" opacity="0.7"/>
+        <!-- Collar Crest Diamond -->
+        <polygon points="35.8,24.4 39.6,28.2 35.8,32.0 32.0,28.2" fill="#040712"/>
+        <polygon points="35.8,26.2 37.8,28.2 35.8,30.2 33.8,28.2" fill="#040712" opacity="0.65"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Diagonal Spear Shaft with butt cap -->
+        <path d="M12.5 48.2 L33.8 26.9 L37.1 30.2 L15.8 51.5 Z" fill="url(#em_08_g2_tile)"/>
+        <polygon points="12,52 15.5,46.8 17.2,48.5" fill="#ffb3bf"/>
+        <!-- Swept Ornate White-Dragon Wing Halberd Fins flanking spear collar -->
+        <path d="M35.2 28.8 C29.5 23.5 24 20.5 17 20 C22.5 16.5 30.2 17.5 38.2 23.5 Z" fill="#ffb3bf"/>
+        <path d="M35.2 28.8 C40.5 34.5 43.5 40 44 47 C47.5 41.5 46.5 33.8 40.5 25.8 Z" fill="#ffb3bf"/>
+        <!-- Long Piercing Dragon Spearhead -->
+        <path d="M52.5 11.5 L44.8 29.2 L36.8 27.2 L34.8 19.2 Z" fill="url(#em_08_g2_tile)"/>
+        <!-- Crisp Central Spear Fuller Cutout -->
+        <polygon points="48.5,15.5 42.2,24.8 39.2,21.8" fill="#300911" opacity="0.7"/>
+        <!-- Collar Crest Diamond -->
+        <polygon points="35.8,24.4 39.6,28.2 35.8,32.0 32.0,28.2" fill="url(#em_08_g2_tile)"/>
+        <polygon points="35.8,26.2 37.8,28.2 35.8,30.2 33.8,28.2" fill="#300911" opacity="0.65"/>
+        
+  </g>
+</svg>
