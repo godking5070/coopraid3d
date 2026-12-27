@@ -68,14 +68,14 @@ PAL_S1_NORMAL_E = np.array([
     [251, 245, 233], # #fbf5e9 pure luminous pearl highlight
 ], dtype=np.float32)
 
-# Stage 1 Village Guardian Stained-Glass Tier-2 VFX Palette (Celestial Gold + Astral Cyan/Violet!)
+# Stage 1 Village Guardian Boss-Exclusive Threat VFX Palette (Zero overlap with Playable Party Cyan/Blue!)
 BOSS_SG_THEME = {
     "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([248, 206, 86, 255], dtype=np.uint8),   # celestial gold
-    "sec":  np.array([124, 232, 255, 255], dtype=np.uint8),  # cathedral cyan
-    "deep": np.array([76, 118, 236, 255], dtype=np.uint8),   # royal sapphire
-    "rose": np.array([196, 148, 255, 255], dtype=np.uint8),  # astral lavender accent
+    "core": np.array([255, 232, 220, 255], dtype=np.uint8),  # hot ember cream
+    "pri":  np.array([255, 77, 90, 255], dtype=np.uint8),    # boss threat crimson
+    "sec":  np.array([204, 42, 74, 255], dtype=np.uint8),    # blood ruby glass
+    "deep": np.array([104, 24, 52, 255], dtype=np.uint8),    # dark crimson shadow
+    "rose": np.array([255, 138, 76, 255], dtype=np.uint8),   # magma ember accent
 }
 
 
@@ -706,20 +706,20 @@ def build_patterns_preview_png(boss_ko, all_results, out_path):
     f_sm = get_font(11, False)
 
     names = " · ".join(f"[{r['pattern']['key']}] {r['pattern']['ko']}({len(r['fr_vfx'])}F)" for r in all_results)
-    dr.text((pad + 6, 12), f"ASTELLA — {boss_ko} (6번 시안 E · 21색) 공식 패턴 {len(all_results)}종 (128×128 · 2단계 클린 스테인드글라스)", fill=(246, 238, 217, 255), font=f_title)
-    dr.text((pad + 6, 42), f"{names[:145]}{'...' if len(names) > 145 else ''} | 고정 21색 + #211b2b 외곽선 · FR/BR 대칭 (1.5× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
+    dr.text((pad + 6, 12), f"ASTELLA — {boss_ko} (6번 시안 E · 21색) 공식 패턴 {len(all_results)}종 (보스 전용 적혈·용암·자수정 VFX)", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad + 6, 42), f"{names[:135]}{'...' if len(names) > 135 else ''} | 아군 시안/블루 분리 · #211b2b 외곽선 (1.5× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
 
     row_i = 0
     accents = [
-        (255, 118, 128, 255),  # 1 Punishment (Crimson-Gold)
-        (248, 206, 86, 255),   # 2 Sweep (Celestial Gold)
-        (234, 191, 99, 255),   # 3 FallingStone (Amber-Gold)
-        (124, 232, 255, 255),  # 4 PlazaSlam (Cathedral Cyan)
-        (255, 224, 108, 255),  # 5 GateCharge (Counter Gold)
-        (148, 238, 212, 255),  # 6 Resonance (Aqua-Gold)
-        (104, 178, 255, 255),  # 7 ShieldPush (Royal Sapphire)
-        (255, 146, 102, 255),  # 8 LineFracture (Solar Ember)
-        (196, 148, 255, 255),  # 9 Overload/Groggy (Astral Lavender)
+        (255, 86, 98, 255),    # 1 Punishment (Boss Crimson)
+        (255, 108, 84, 255),   # 2 Sweep (Crimson-Ember)
+        (255, 142, 68, 255),   # 3 FallingStone (Magma Stone)
+        (255, 116, 62, 255),   # 4 PlazaSlam (Volcanic Slam)
+        (255, 184, 58, 255),   # 5 GateCharge (Counter Amber + Crimson Ram)
+        (255, 174, 52, 255),   # 6 Resonance (Amber Warning Stack)
+        (196, 92, 255, 255),   # 7 ShieldPush (Obsidian Amethyst Cross)
+        (255, 118, 72, 255),   # 8 LineFracture (Magma Fissure)
+        (212, 82, 196, 255),   # 9 Overload/Groggy (Abyssal Magenta)
     ]
     for si, res in enumerate(all_results):
         pt = res["pattern"]

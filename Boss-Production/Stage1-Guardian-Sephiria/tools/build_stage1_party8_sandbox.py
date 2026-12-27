@@ -61,47 +61,32 @@ C_PEARL_HI = (221, 213, 208, 255) # #ddd5d0
 C_GOLD_DK  = (156, 115, 93, 255)  # #9c735d
 C_GOLD_HI  = (234, 191, 99, 255)  # #eabf63
 
-# Pattern-specific 2단계 클린 스테인드글라스 VFX themes (all locked to #211b2b rim!)
-TH_CRIMSON_GOLD = {
+# Boss-Exclusive Threat VFX Themes (STRICTLY SEPARATED from Playable Party Cyan/Blue/Pastel-Gold!)
+# Zero cyan (#7ce8ff), zero sapphire blue (#4c76ec), zero aqua (#7ceed4)!
+TH_BOSS_CRIMSON = bpe.BOSS_SG_THEME  # Hot cream -> Threat Crimson #ff4d5a -> Blood Ruby #cc2a4a -> Dark Maroon #681834
+TH_BOSS_MAGMA_STONE = {
     "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([248, 206, 86, 255], dtype=np.uint8),   # celestial gold
-    "sec":  np.array([255, 102, 118, 255], dtype=np.uint8),  # crimson glass
-    "deep": np.array([186, 52, 84, 255], dtype=np.uint8),    # deep ruby
-    "rose": np.array([255, 174, 132, 255], dtype=np.uint8),
+    "core": np.array([255, 236, 212, 255], dtype=np.uint8),  # molten cream
+    "pri":  np.array([255, 126, 56, 255], dtype=np.uint8),   # lava orange
+    "sec":  np.array([216, 58, 46, 255], dtype=np.uint8),    # vermilion magma
+    "deep": np.array([108, 32, 40, 255], dtype=np.uint8),    # charred basalt shadow
+    "rose": np.array([255, 174, 72, 255], dtype=np.uint8),   # cinder spark
 }
-TH_GOLD_CYAN = bpe.BOSS_SG_THEME
-TH_SAPPHIRE_CYAN = {
+TH_BOSS_AMBER_WARN = {
     "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([124, 232, 255, 255], dtype=np.uint8),  # cathedral cyan
-    "sec":  np.array([82, 146, 248, 255], dtype=np.uint8),   # royal sapphire
-    "deep": np.array([56, 78, 178, 255], dtype=np.uint8),    # deep cathedral blue
-    "rose": np.array([248, 206, 86, 255], dtype=np.uint8),   # gold sparkle
+    "core": np.array([255, 244, 214, 255], dtype=np.uint8),  # warm warning cream
+    "pri":  np.array([255, 184, 48, 255], dtype=np.uint8),   # raid warning amber-gold
+    "sec":  np.array([232, 102, 36, 255], dtype=np.uint8),   # burnt hazard orange
+    "deep": np.array([122, 42, 30, 255], dtype=np.uint8),    # dark rust rim
+    "rose": np.array([255, 120, 68, 255], dtype=np.uint8),   # crimson-amber spark
 }
-TH_AQUA_GOLD = {
+TH_BOSS_OBSIDIAN_VIOLET = {
     "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([248, 206, 86, 255], dtype=np.uint8),   # celestial gold
-    "sec":  np.array([124, 238, 212, 255], dtype=np.uint8),  # sanctuary aqua
-    "deep": np.array([72, 166, 178, 255], dtype=np.uint8),   # deep teal
-    "rose": np.array([255, 232, 142, 255], dtype=np.uint8),
-}
-TH_EMBER_GOLD = {
-    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([255, 198, 84, 255], dtype=np.uint8),   # solar gold
-    "sec":  np.array([248, 118, 82, 255], dtype=np.uint8),   # ember glass
-    "deep": np.array([178, 56, 68, 255], dtype=np.uint8),    # deep magma
-    "rose": np.array([255, 224, 148, 255], dtype=np.uint8),
-}
-TH_ASTRAL_VIOLET = {
-    "rim":  np.array([33, 27, 43, 255], dtype=np.uint8),
-    "core": np.array([255, 253, 242, 255], dtype=np.uint8),
-    "pri":  np.array([204, 152, 255, 255], dtype=np.uint8),  # astral lavender
-    "sec":  np.array([248, 206, 86, 255], dtype=np.uint8),   # gold spark
-    "deep": np.array([108, 74, 196, 255], dtype=np.uint8),   # deep violet
-    "rose": np.array([255, 116, 156, 255], dtype=np.uint8),
+    "core": np.array([252, 224, 255, 255], dtype=np.uint8),  # arcane violet-white
+    "pri":  np.array([186, 76, 255, 255], dtype=np.uint8),   # abyssal amethyst
+    "sec":  np.array([224, 52, 122, 255], dtype=np.uint8),   # threat magenta-crimson
+    "deep": np.array([74, 28, 104, 255], dtype=np.uint8),    # dark obsidian violet
+    "rose": np.array([255, 104, 152, 255], dtype=np.uint8),  # magenta flare
 }
 
 
@@ -359,7 +344,7 @@ def draw_sg_ring(canvas, cx, cy, rx, ry, thick=2.6, primary="pri", theme=None, f
 
 def draw_sg_shard(canvas, cx, cy, r=5, theme=None):
     """Crisp faceted stained-glass stone/crystal boulder with #211b2b 1px outline."""
-    th = theme or TH_GOLD_CYAN
+    th = theme or TH_BOSS_MAGMA_STONE
     im = Image.fromarray(canvas, "RGBA")
     d = ImageDraw.Draw(im)
     pts = [
@@ -370,7 +355,7 @@ def draw_sg_shard(canvas, cx, cy, r=5, theme=None):
         (cx + r // 2, cy + r - 1),
         (cx - r // 2, cy + r),
     ]
-    d.polygon(pts, fill=tuple(int(v) for v in C_SLATE_MD), outline=C_OUT)
+    d.polygon(pts, fill=tuple(int(v) for v in C_SLATE_DK), outline=C_OUT)
     hi = [(cx - r + 2, cy - 1), (cx - r // 2 + 1, cy - r + 2), (cx + r // 2 - 1, cy - 1), (cx - 1, cy + 1)]
     d.polygon(hi, fill=tuple(int(v) for v in th["pri"]))
     d.point((cx - 1, cy - r // 2), fill=tuple(int(v) for v in th["core"]))
@@ -379,7 +364,7 @@ def draw_sg_shard(canvas, cx, cy, r=5, theme=None):
 
 def draw_sg_spike(canvas, cx, gy, h=14, half_w=4, theme=None):
     """Faceted crystalline earth spike erupting upward from ground y=gy."""
-    th = theme or TH_EMBER_GOLD
+    th = theme or TH_BOSS_MAGMA_STONE
     im = Image.fromarray(canvas, "RGBA")
     d = ImageDraw.Draw(im)
     d.polygon([(cx - half_w, gy), (cx, gy - h), (cx + half_w, gy)], fill=tuple(int(v) for v in th["sec"]), outline=C_OUT)
@@ -389,8 +374,8 @@ def draw_sg_spike(canvas, cx, gy, h=14, half_w=4, theme=None):
 
 
 def draw_big_star(canvas, cx, cy, r=9, theme=None):
-    """Crisp 8-point Party8 stained-glass counter/impact starburst."""
-    th = theme or TH_GOLD_CYAN
+    """Crisp 8-point Boss stained-glass counter/impact starburst."""
+    th = theme or TH_BOSS_CRIMSON
     bpe.draw_sg_line(canvas, cx - r, cy, cx + r, cy, half_w=1.6, primary="pri", add_rim=True, theme=th)
     bpe.draw_sg_line(canvas, cx, cy - r, cx, cy + r, half_w=1.6, primary="pri", add_rim=True, theme=th)
     dr = int(round(r * 0.58))
@@ -426,29 +411,29 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 110, 120) if fi == 1 else None, glow_amt=0.14 if fi == 1 else 0.0,
+                core_glow=(255, 77, 90) if fi == 1 else None, glow_amt=0.16 if fi == 1 else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
-                draw_sg_ring(under, ix, PY + 1, 17, 6, thick=2.2, primary="sec", theme=TH_CRIMSON_GOLD)
-                draw_big_star(over, PX + (-14 if is_f else 14), PY - 64, r=8, theme=TH_CRIMSON_GOLD)
+                draw_sg_ring(under, ix, PY + 1, 17, 6, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
+                draw_big_star(over, PX + (-14 if is_f else 14), PY - 64, r=8, theme=TH_BOSS_CRIMSON)
             elif fi == 2:
-                draw_sg_ring(under, ix, PY + 1, 26, 9, thick=3.2, primary="pri", theme=TH_CRIMSON_GOLD)
+                draw_sg_ring(under, ix, PY + 1, 26, 9, thick=3.2, primary="pri", theme=TH_BOSS_CRIMSON)
                 bpe.draw_sg_arc(
                     over, PX + (6 if is_f else -6), PY - 30, 38, 42,
                     -95 if is_f else -205, 22 if is_f else -85,
-                    thick=5.8, primary="pri", add_rim=True, theme=TH_CRIMSON_GOLD,
+                    thick=5.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-                draw_big_star(over, ix, PY - 2, r=10, theme=TH_CRIMSON_GOLD)
+                draw_big_star(over, ix, PY - 2, r=10, theme=TH_BOSS_CRIMSON)
             elif fi == 3:
-                draw_sg_ring(under, ix, PY + 1, 34, 11, thick=2.6, primary="sec", theme=TH_CRIMSON_GOLD, fade=True)
-                bpe.draw_sg_line(under, ix - 22, PY + 1, ix + 22, PY + 1, half_w=1.5, primary="pri", theme=TH_CRIMSON_GOLD)
+                draw_sg_ring(under, ix, PY + 1, 34, 11, thick=2.6, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                bpe.draw_sg_line(under, ix - 22, PY + 1, ix + 22, PY + 1, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
                 bpe.draw_sg_arc(
                     over, PX + (6 if is_f else -6), PY - 28, 36, 38,
                     -50 if is_f else -195, 22 if is_f else -130,
-                    thick=3.4, primary="sec", add_rim=True, fade=True, theme=TH_CRIMSON_GOLD,
+                    thick=3.4, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
                 )
-                bpe.draw_star_glint(over, ix + 10 * fwd, PY - 10, radius=4, theme=TH_CRIMSON_GOLD)
+                bpe.draw_star_glint(over, ix + 10 * fwd, PY - 10, radius=4, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -470,20 +455,20 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
             under, over = blank(), blank()
             if fi == 1:
-                draw_big_star(over, PX + (-28 if is_f else 28), PY - 26, r=8, theme=TH_GOLD_CYAN)
+                draw_big_star(over, PX + (-28 if is_f else 28), PY - 26, r=8, theme=TH_BOSS_CRIMSON)
             elif fi == 2:
-                draw_sg_ring(under, PX + 4 * fwd, PY + 1, 46, 13, thick=2.4, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+                draw_sg_ring(under, PX + 4 * fwd, PY + 1, 46, 13, thick=2.4, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
                 bpe.draw_sg_arc(
                     over, PX + 4 * fwd, PY - 22, 50, 21,
                     -18 if is_f else 8, 172 if is_f else 198,
-                    thick=6.2, primary="pri", add_rim=True, theme=TH_GOLD_CYAN,
+                    thick=6.2, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-                bpe.draw_star_glint(over, PX + 44 * fwd, PY - 18, radius=5, theme=TH_GOLD_CYAN)
+                bpe.draw_star_glint(over, PX + 44 * fwd, PY - 18, radius=5, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
                 bpe.draw_sg_arc(
                     over, PX + 5 * fwd, PY - 20, 48, 19,
                     20 if is_f else 10, 170 if is_f else 160,
-                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_GOLD_CYAN,
+                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
                 )
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
@@ -504,25 +489,25 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(248, 206, 86) if fi in (1, 2) else None, glow_amt=0.14 if fi in (1, 2) else 0.0,
+                core_glow=(255, 126, 56) if fi in (1, 2) else None, glow_amt=0.14 if fi in (1, 2) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
-                draw_sg_ring(under, PX, PY + 1, 36, 12, thick=2.4, primary="pri", theme=TH_GOLD_CYAN)
-                draw_big_star(over, PX + (-10 if is_f else 10), PY - 74, r=9, theme=TH_GOLD_CYAN)
+                draw_sg_ring(under, PX, PY + 1, 36, 12, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                draw_big_star(over, PX + (-10 if is_f else 10), PY - 74, r=9, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 2:
-                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.2, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
                 for bx, by, br in [(22, 34, 6), (106, 28, 7), (36, 18, 5), (92, 46, 6)]:
-                    bpe.draw_sg_line(over, bx, max(4, by - 18), bx, by - br, half_w=1.4, primary="pri", add_rim=True, theme=TH_GOLD_CYAN)
-                    draw_sg_shard(over, bx, by, br, theme=TH_GOLD_CYAN)
+                    bpe.draw_sg_line(over, bx, max(4, by - 18), bx, by - br, half_w=1.4, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
+                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
                 for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
-                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.2, primary="pri", theme=TH_GOLD_CYAN)
-                    draw_sg_shard(over, bx, by, br, theme=TH_GOLD_CYAN)
-                    bpe.draw_star_glint(over, bx, by - br - 2, radius=4, theme=TH_GOLD_CYAN)
+                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+                    bpe.draw_star_glint(over, bx, by - br - 2, radius=4, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 4:
                 for bx, by in [(22, PY), (106, PY - 1)]:
-                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.6, primary="sec", theme=TH_GOLD_CYAN, fade=True)
+                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.6, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -544,23 +529,23 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
             under, over = blank(), blank()
             if fi == 1:
-                bpe.draw_sg_line(under, PX - 20, PY - 4, PX - 20, PY - 36, half_w=1.4, primary="sec", theme=TH_GOLD_CYAN)
-                bpe.draw_sg_line(under, PX + 20, PY - 4, PX + 20, PY - 36, half_w=1.4, primary="sec", theme=TH_GOLD_CYAN)
-                draw_big_star(over, PX, PY - 82, r=8, theme=TH_GOLD_CYAN)
+                bpe.draw_sg_line(under, PX - 20, PY - 4, PX - 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
+                bpe.draw_sg_line(under, PX + 20, PY - 4, PX + 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
+                draw_big_star(over, PX, PY - 82, r=8, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 2:
-                draw_sg_ring(under, PX, PY + 1, 44, 15, thick=3.8, primary="pri", theme=TH_GOLD_CYAN)
-                draw_sg_ring(under, PX, PY + 1, 24, 8, thick=2.4, primary="sec", theme=TH_GOLD_CYAN)
+                draw_sg_ring(under, PX, PY + 1, 44, 15, thick=3.8, primary="pri", theme=TH_BOSS_CRIMSON)
+                draw_sg_ring(under, PX, PY + 1, 24, 8, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
                 for rx, ry in [(26, PY - 14), (102, PY - 16), (40, PY - 26), (88, PY - 22)]:
-                    draw_sg_shard(over, rx, ry, 4, theme=TH_GOLD_CYAN)
-                draw_big_star(over, PX + 6 * fwd, PY - 4, r=10, theme=TH_GOLD_CYAN)
+                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+                draw_big_star(over, PX + 6 * fwd, PY - 4, r=10, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
-                draw_sg_ring(under, PX, PY + 1, 56, 17, thick=3.2, primary="sec", theme=TH_GOLD_CYAN)
-                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.0, primary="pri", theme=TH_GOLD_CYAN, fade=True)
+                draw_sg_ring(under, PX, PY + 1, 56, 17, thick=3.2, primary="sec", theme=TH_BOSS_CRIMSON)
+                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.0, primary="pri", theme=TH_BOSS_MAGMA_STONE, fade=True)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 5. 성문 쇄도 (GateCharge) — Iconic Golden Counter Window on F1!
+    # 5. 성문 쇄도 (GateCharge) — Amber Warning Counter Window (F1) + Boss Crimson Ram (F2-F3)!
     def p_gate_charge(rig):
         is_f = rig["is_front"]
         fwd = 1 if is_f else -1
@@ -576,13 +561,13 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 224, 100) if fi == 1 else None, glow_amt=0.22 if fi == 1 else 0.0,
+                core_glow=(255, 174, 48) if fi == 1 else None, glow_amt=0.22 if fi == 1 else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
-                # Iconic Golden Counter-Window Glint!
-                draw_sg_ring(under, PX + bdx, PY + 1, 30, 10, thick=2.4, primary="pri", theme=TH_GOLD_CYAN)
-                draw_big_star(over, PX + bdx + fwd * 12, PY - 34, r=12, theme=TH_GOLD_CYAN)
+                # Iconic Raid Amber-Orange Counter-Window Glint (ZERO player cyan!)
+                draw_sg_ring(under, PX + bdx, PY + 1, 30, 10, thick=2.4, primary="pri", theme=TH_BOSS_AMBER_WARN)
+                draw_big_star(over, PX + bdx + fwd * 12, PY - 34, r=12, theme=TH_BOSS_AMBER_WARN)
             elif fi in (2, 3):
                 for idx_l, ly in enumerate((PY - 46, PY - 30, PY - 16, PY - 4)):
                     x_tail = max(4, min(SZ - 5, PX + bdx - fwd * 54))
@@ -590,21 +575,21 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     bpe.draw_sg_line(
                         under, x_tail, ly, x_head, ly,
                         half_w=2.0 if idx_l % 2 == 0 else 1.4,
-                        primary="pri" if idx_l % 2 == 0 else "sec", add_rim=True, theme=TH_GOLD_CYAN,
+                        primary="pri" if idx_l % 2 == 0 else "sec", add_rim=True, theme=TH_BOSS_CRIMSON,
                     )
-                # Leading stained-glass ramming crescent in front of shield!
+                # Leading threat-crimson ramming crescent in front of shield!
                 bpe.draw_sg_arc(
                     over, PX + bdx + fwd * 18, PY - 28, 16, 26,
                     -65 if is_f else 115, 65 if is_f else 245,
-                    thick=4.6 if fi == 3 else 3.6, primary="pri", add_rim=True, theme=TH_GOLD_CYAN,
+                    thick=4.6 if fi == 3 else 3.6, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
                 if fi == 3:
-                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=9, theme=TH_GOLD_CYAN)
+                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=9, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 6. 방패 공명 (Resonance)
+    # 6. 방패 공명 (Resonance) — Amber-Orange Warning Stack Rings (Zero player aqua/cyan!)
     def p_resonance(rig):
         is_f = rig["is_front"]
         fwd = 1 if is_f else -1
@@ -620,24 +605,24 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(148, 238, 212) if fi in (2, 3) else None, glow_amt=0.16 if fi in (2, 3) else 0.0,
+                core_glow=(255, 168, 48) if fi in (2, 3) else None, glow_amt=0.16 if fi in (2, 3) else 0.0,
             )
             under, over = blank(), blank()
             if fi in (2, 3, 4):
                 r1 = 24 + (fi - 2) * 15
-                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 2 else 2.6, primary="pri", theme=TH_AQUA_GOLD, fade=(fi == 4))
+                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 2 else 2.6, primary="pri", theme=TH_BOSS_AMBER_WARN, fade=(fi == 4))
                 if fi >= 3:
                     r2 = r1 - 16
-                    draw_sg_ring(under, PX, PY + 1, r2, max(5, r2 // 3), thick=2.2, primary="sec", theme=TH_AQUA_GOLD)
+                    draw_sg_ring(under, PX, PY + 1, r2, max(5, r2 // 3), thick=2.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
             if fi in (2, 3):
                 sx = PX + fwd * 22
-                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 2 else 1.2, primary="sec", theme=TH_AQUA_GOLD)
-                draw_big_star(over, sx, PY - 30, r=9 if fi == 2 else 6, theme=TH_AQUA_GOLD)
+                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 2 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+                draw_big_star(over, sx, PY - 30, r=9 if fi == 2 else 6, theme=TH_BOSS_AMBER_WARN)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 7. 방패 충격파 (ShieldPush) — Cross (+) Ground Shockwave!
+    # 7. 방패 충격파 (ShieldPush) — Obsidian-Amethyst + Crimson Cross (+) Shockwave (Zero player blue/cyan!)
     def p_shield_push(rig):
         is_f = rig["is_front"]
         fwd = 1 if is_f else -1
@@ -653,29 +638,29 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(110, 195, 255) if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0.0,
+                core_glow=(186, 76, 255) if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
-                draw_big_star(over, PX + bdx + fwd * 20, PY - 30, r=8, theme=TH_SAPPHIRE_CYAN)
+                draw_big_star(over, PX + bdx + fwd * 20, PY - 30, r=8, theme=TH_BOSS_OBSIDIAN_VIOLET)
             elif fi in (2, 3):
                 arm = 48 if fi == 2 else 56
                 hw = 3.2 if fi == 2 else 2.2
                 cx, cy = PX + bdx, PY + 1
-                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=True, theme=TH_SAPPHIRE_CYAN)
-                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=True, theme=TH_SAPPHIRE_CYAN)
+                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
                 if fi == 2:
                     bpe.draw_sg_arc(
                         over, PX + bdx + fwd * 22, PY - 26, 14, 24,
                         -70 if is_f else 110, 70 if is_f else 250,
-                        thick=4.2, primary="pri", add_rim=True, theme=TH_SAPPHIRE_CYAN,
+                        thick=4.2, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET,
                     )
-                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=10, theme=TH_SAPPHIRE_CYAN)
+                    draw_big_star(over, PX + bdx + fwd * 30, PY - 26, r=10, theme=TH_BOSS_OBSIDIAN_VIOLET)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 8. 돌봉 직선 파쇄 (LineFracture)
+    # 8. 돌봉 직선 파쇄 (LineFracture) — Crimson Aim Laser + Molten Magma Fissure Spikes
     def p_line_fracture(rig):
         is_f = rig["is_front"]
         fwd = 1 if is_f else -1
@@ -693,29 +678,29 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             under, over = blank(), blank()
             if fi == 1:
                 x1 = max(4, min(SZ - 5, PX + fwd * 58))
-                bpe.draw_sg_line(under, PX, PY + 1, x1, PY + 1, half_w=1.8, primary="sec", add_rim=True, theme=TH_EMBER_GOLD)
-                draw_big_star(over, PX + (-12 if is_f else 12), PY - 60, r=7, theme=TH_EMBER_GOLD)
+                bpe.draw_sg_line(under, PX, PY + 1, x1, PY + 1, half_w=1.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
+                draw_big_star(over, PX + (-12 if is_f else 12), PY - 60, r=7, theme=TH_BOSS_CRIMSON)
             elif fi in (2, 3):
                 x0 = PX + fwd * 10
                 x1 = max(4, min(SZ - 5, PX + fwd * (46 if fi == 2 else 60)))
-                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 2 else 2.4, primary="pri", add_rim=True, theme=TH_EMBER_GOLD)
+                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 2 else 2.4, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                 for step, sh in ((22, 12), (36, 16), (50, 13)):
                     if fi == 2 and step > 36:
                         continue
                     sx = max(6, min(SZ - 7, PX + fwd * step))
-                    draw_sg_spike(over, sx, PY + 2, h=sh, half_w=4, theme=TH_EMBER_GOLD)
+                    draw_sg_spike(over, sx, PY + 2, h=sh, half_w=4, theme=TH_BOSS_MAGMA_STONE)
                 if fi == 2:
-                    draw_big_star(over, PX + fwd * 22, PY - 2, r=8, theme=TH_EMBER_GOLD)
+                    draw_big_star(over, PX + fwd * 22, PY - 2, r=8, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy)
+    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy) — Obsidian-Violet & Crimson Overload + Amber Stun Stars
     def p_overload_groggy(rig):
         specs = [
-            ( 0, 0, -1, +25, 0, -2, -10, -2, -2, False, (204, 152, 255), 0.16),
-            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 116, 156), 0.24),
-            (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False, (255, 253, 242), 0.34),
+            ( 0, 0, -1, +25, 0, -2, -10, -2, -2, False, (186, 76, 255), 0.16),
+            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 64, 96),  0.24),
+            (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False, (255, 226, 232), 0.34),
             ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None, 0.0),
             ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True,  None, 0.0),
             ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None, 0.0),
@@ -728,18 +713,18 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi in (0, 1):
-                draw_sg_ring(under, PX, PY + 1, 30 + fi * 9, 10 + fi * 3, thick=2.6, primary="pri", theme=TH_ASTRAL_VIOLET)
-                draw_big_star(over, PX, PY - 36, r=7 + fi * 3, theme=TH_ASTRAL_VIOLET)
+                draw_sg_ring(under, PX, PY + 1, 30 + fi * 9, 10 + fi * 3, thick=2.6, primary="pri" if fi == 0 else "sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+                draw_big_star(over, PX, PY - 36, r=7 + fi * 3, theme=TH_BOSS_OBSIDIAN_VIOLET)
             elif fi == 2:
-                draw_sg_ring(under, PX, PY - 22, 34, 34, thick=3.4, primary="sec", theme=TH_ASTRAL_VIOLET)
-                draw_big_star(over, PX, PY - 26, r=12, theme=TH_ASTRAL_VIOLET)
+                draw_sg_ring(under, PX, PY - 22, 34, 34, thick=3.4, primary="sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+                draw_big_star(over, PX, PY - 26, r=12, theme=TH_BOSS_CRIMSON)
             elif fi in (3, 4):
                 ang0 = 0.0 if fi == 3 else 1.1
                 for k in range(3):
                     a = ang0 + k * 2.09
                     sx = int(PX + math.cos(a) * 17)
                     sy = int(PY - 58 + math.sin(a) * 4)
-                    bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_GOLD_CYAN)
+                    bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_BOSS_AMBER_WARN)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -877,7 +862,7 @@ def main():
         "canvas": [bpe.ATK_CANVAS, bpe.ATK_CANVAS],
         "footAnchor": [bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y],
         "dirs": bpe.DIRS,
-        "vfxStyle": "Party8 2-Step Clean Stained-Glass (#211b2b rim)",
+        "vfxStyle": "Boss-Exclusive Threat VFX (Crimson / Magma / Amber-Warn / Obsidian-Violet, #211b2b rim; zero player cyan/blue)",
         "patterns": [],
     }
 

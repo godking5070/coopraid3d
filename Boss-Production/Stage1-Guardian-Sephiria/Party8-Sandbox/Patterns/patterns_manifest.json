@@ -16,7 +16,7 @@
     "back_right",
     "back_left"
   ],
-  "vfxStyle": "Party8 2-Step Clean Stained-Glass (#211b2b rim)",
+  "vfxStyle": "Boss-Exclusive Threat VFX (Crimson / Magma / Amber-Warn / Obsidian-Violet, #211b2b rim; zero player cyan/blue)",
   "patterns": [
     {
       "slug": "01_punishment",
