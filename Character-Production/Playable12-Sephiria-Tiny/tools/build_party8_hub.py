@@ -141,18 +141,19 @@ def main():
   .stage {{ border:1px solid var(--border); border-radius:8px; overflow-x:auto; background:#181622; display:flex; justify-content:center; }}
   canvas {{ image-rendering:pixelated; image-rendering:crisp-edges; display:block; flex-shrink:0; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:10px; }}
-  .char-card {{ background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; }}
+  .char-card {{ background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; text-decoration:none; color:inherit; cursor:pointer; transition:border-color 0.12s, transform 0.12s, background 0.12s; }}
+  .char-card:hover {{ border-color:var(--gold); background:#2e2a40; transform:translateY(-2px); }}
   .char-card h3 {{ margin:0; font-size:15px; color:var(--gold); }}
   .role {{ font-size:11px; color:var(--cyan); }}
   .skills {{ font-size:11.5px; color:var(--muted); line-height:1.5; }}
-  a.open-btn {{ margin-top:auto; display:inline-block; text-align:center; padding:7px 10px; border-radius:6px; background:#2b3650; border:1px solid #5578a8; color:#dff4ff; text-decoration:none; font-size:12px; font-weight:700; }}
-  a.open-btn:hover {{ border-color:var(--gold); color:var(--gold); }}
+  .open-btn {{ margin-top:auto; display:inline-block; text-align:center; padding:7px 10px; border-radius:6px; background:#2b3650; border:1px solid #5578a8; color:#dff4ff; font-size:12px; font-weight:700; }}
+  .char-card:hover .open-btn {{ border-color:var(--gold); color:var(--gold); }}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Astella — 37px 플레이어블 파티 애니메이션 통합 허브 ({n}/8 완성)</h1>
-  <p class="sub">3번 수호기사 규격(37px · 5번 눈 · 1px 외곽선 · 대기 8F + 눈깜빡임 · 달리기 6F · 핵심 스킬 + 2단계 클린 스테인드글라스)으로 통일된 파티 라인업 · 각 카드를 클릭해 개별 전투 샌드박스로 이동</p>
+  <p class="sub">3번 수호기사 규격(37px · 5번 눈 · 1px 외곽선 · 대기 8F + 눈깜빡임 · 달리기 6F · 핵심 스킬 + 2단계 클린 스테인드글라스)으로 통일된 파티 라인업 · <strong>위 무대의 캐릭터 또는 아래 카드를 클릭</strong>하면 해당 캐릭터 애니메이션 샌드박스가 열립니다.</p>
   <div class="card">
     <div class="controls">
       <button class="btn active" id="animIdleBtn">대기 8F</button>
@@ -171,20 +172,23 @@ def main():
 </div>
 <script>
 const HUB = {hub_json};
-const st = {{ anim: "idle", dir: 0, bgMode: "dungeon", idleF: 0, runF: 0, acc: 0 }};
+const st = {{ anim: "idle", dir: 0, bgMode: "dungeon", idleF: 0, runF: 0, acc: 0, hoverIdx: -1 }};
 const imgs = {{}};
 let bossImg = null, lastT = 0;
+let charHitBoxes = [];
 
 function loadImg(src) {{ return new Promise((r) => {{ const im = new Image(); im.onload = () => r(im); im.src = src; }}); }}
 
 function renderGrid() {{
   const g = document.getElementById("rosterGrid"); g.innerHTML = "";
   HUB.chars.forEach((c) => {{
-    const div = document.createElement("div"); div.className = "char-card";
-    div.innerHTML = "<h3>" + c.ko + " <span class='role'>(" + c.role + ")</span></h3>"
+    const card = document.createElement("a");
+    card.className = "char-card";
+    card.href = c.href;
+    card.innerHTML = "<h3>" + c.ko + " <span class='role'>(" + c.role + ")</span></h3>"
       + "<div class='skills'>" + c.skills.join("<br/>") + "</div>"
-      + "<a class='open-btn' href='" + c.href + "'>▶ 개별 전투 샌드박스 열기</a>";
-    g.appendChild(div);
+      + "<div class='open-btn'>▶ 애니메이션 샌드박스 열기</div>";
+    g.appendChild(card);
   }});
 }}
 
@@ -233,18 +237,39 @@ function loop(ts) {{
 
   const n = HUB.chars.length;
   const stepX = Math.floor((c.width * 0.78) / Math.max(1, n));
+  charHitBoxes = [];
   HUB.chars.forEach((ch, idx) => {{
     const im = imgs[ch.slug + "_" + st.anim];
     if (!im) return;
     const cx = Math.round(stepX * (idx + 0.55));
     const f = (st.anim === "idle") ? st.idleF : st.runF;
+    const isHov = (st.hoverIdx === idx);
+    const bx0 = cx - Math.round(stepX * 0.44);
+    const by0 = groundY - 46 * z;
+    const bw = Math.round(stepX * 0.88);
+    const bh = 46 * z + Math.round(28 * dpr);
+    charHitBoxes.push({{ idx, x0: bx0 / dpr, y0: by0 / dpr, x1: (bx0 + bw) / dpr, y1: (by0 + bh) / dpr, href: ch.href }});
+    if (isHov) {{
+      ctx.save();
+      ctx.fillStyle = (st.bgMode === "white") ? "rgba(230,190,88,0.16)" : "rgba(230,190,88,0.14)";
+      ctx.strokeStyle = "#e6be58";
+      ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
+      ctx.fillRect(bx0, by0, bw, bh);
+      ctx.strokeRect(bx0 + 0.5, by0 + 0.5, bw - 1, bh - 1);
+      ctx.restore();
+    }}
     ctx.fillStyle = (st.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.45)";
     ctx.beginPath(); ctx.ellipse(cx, groundY, 10 * z, 3.5 * z, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(im, f * 64, st.dir * 64, 64, 64, cx - 32 * z, groundY - 60 * z, 64 * z, 64 * z);
-    ctx.fillStyle = (st.bgMode === "white") ? "#2a2638" : "#e6be58";
-    ctx.font = Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = isHov ? "#7ae6ff" : ((st.bgMode === "white") ? "#2a2638" : "#e6be58");
+    ctx.font = (isHov ? "bold " : "") + Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(ch.ko, cx, groundY + Math.round(18 * dpr));
+    if (isHov) {{
+      ctx.fillStyle = (st.bgMode === "white") ? "#1d4ed8" : "#e6be58";
+      ctx.font = Math.round(10 * dpr) + "px 'Malgun Gothic', sans-serif";
+      ctx.fillText("▶ 클릭", cx, by0 - Math.round(5 * dpr));
+    }}
   }});
 
   if (bossImg) {{
@@ -262,6 +287,26 @@ function loop(ts) {{
   }}
   requestAnimationFrame(loop);
 }}
+
+const arenaCanvas = document.getElementById("partyArena");
+function findHitChar(e) {{
+  const rect = arenaCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  return charHitBoxes.find((b) => mx >= b.x0 && mx <= b.x1 && my >= b.y0 && my <= b.y1) || null;
+}}
+arenaCanvas.addEventListener("mousemove", (e) => {{
+  const hit = findHitChar(e);
+  st.hoverIdx = hit ? hit.idx : -1;
+  arenaCanvas.style.cursor = hit ? "pointer" : "default";
+}});
+arenaCanvas.addEventListener("mouseleave", () => {{
+  st.hoverIdx = -1;
+  arenaCanvas.style.cursor = "default";
+}});
+arenaCanvas.addEventListener("click", (e) => {{
+  const hit = findHitChar(e);
+  if (hit) window.location.href = hit.href;
+}});
 
 async function boot() {{
   bossImg = await loadImg(HUB.boss.src);

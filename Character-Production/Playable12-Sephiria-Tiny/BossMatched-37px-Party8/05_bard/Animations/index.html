@@ -15,7 +15,16 @@
     font-family: "Malgun Gothic", "Segoe UI", sans-serif;
   }
   .wrap { max-width: 1120px; margin: 0 auto; }
-  h1 { margin: 0 0 6px; font-size: 19px; }
+  .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 7px;
+    background: #252f46; border: 1px solid #5578a8;
+    color: #dff4ff; text-decoration: none; font-size: 12.5px; font-weight: 700;
+    transition: border-color 0.12s, color 0.12s, background 0.12s;
+  }
+  .back-btn:hover { border-color: var(--gold); color: var(--gold); background: #312c42; }
+  h1 { margin: 0; font-size: 19px; }
   .sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
   .card {
     background: var(--panel); border: 1px solid var(--border);
@@ -50,7 +59,10 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Astella — 음유시인 (힐러/지원 · 37px) 통합 전투 샌드박스 <a class="hub" href="../../index.html">← 8인 파티 전체 허브</a></h1>
+  <div class="top-bar">
+    <a class="back-btn" href="../../index.html">← 전체 캐릭터</a>
+    <h1>Astella — 음유시인 (힐러/지원 · 37px) 통합 전투 샌드박스</h1>
+  </div>
   <p class="sub">
     <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 8종 즉시 발동(연타 시 콤보 전환) ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
