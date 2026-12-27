@@ -260,15 +260,182 @@ def apply_trails_05(arr, slug, fi, is_back):
     return pe.composite_layers(under, arr, over)
 
 
+def lock_05_bard_face(arr):
+    """
+    Surgical, pink-hair-anchored 5번 face lock strictly for 05_bard FR frames.
+    Unifies Idle, Run, and all 8 skills to exact Run & 05_choir_melody expression parity:
+      - Locates head crown from pastel pink hair cluster (skipping 1-2px top ahoge tuft!)
+      - Anchors exact eye row ey = head_crown + 9 and exact horizontal rx = h_right - 4 (lx = rx - 4)
+      - Keeps symmetrical 2px lashes, crisp 2x2 emerald 5번 eyes, clean cheeks/blush,
+        guaranteed 4px warm-skin chin row (ey+3), and zero stray white/dark dots beside the eyes!
+    """
+    out = arr.copy()
+    H, W = out.shape[:2]
+    a = out[:, :, 3] >= 128
+    if not a.any():
+        return out
+
+    rgb = out[:, :, :3].astype(np.int32)
+    ys_all = np.where(a)[0]
+    foot_y = int(ys_all.max())
+    # Restrict pink hair search to anatomical head band above waist (y <= foot_y - 17)
+    # so skirt roses are excluded AND raised overhead harp (e.g. 04_dissonance_burst F1) never clips the head!
+    head_y_max = max(1, foot_y - 13)
+    head_y_min = max(0, foot_y - 38)
+
+    # 1. Locate head via pastel pink hair colors in anatomical head band
+    is_pink = a & (
+        ((rgb[:, :, 0] == 255) & (rgb[:, :, 1] == 212) & (rgb[:, :, 2] == 200)) |
+        ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 166) & (rgb[:, :, 2] == 158)) |
+        ((rgb[:, :, 0] == 206) & (rgb[:, :, 1] == 118) & (rgb[:, :, 2] == 114)) |
+        ((rgb[:, :, 0] == 158) & (rgb[:, :, 1] == 78) & (rgb[:, :, 2] == 82))
+    )
+    is_pink[:head_y_min, :] = False
+    is_pink[min(H, head_y_max):, :] = False
+
+    from collections import deque
+    vis = np.zeros_like(is_pink)
+    best_pts = []
+    for y in range(head_y_min, min(H, head_y_max)):
+        for x in range(W):
+            if is_pink[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cy, cx))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            if dy == 0 and dx == 0:
+                                continue
+                            ny, nx = cy + dy, cx + dx
+                            if head_y_min <= ny < min(H, head_y_max) and 0 <= nx < W and is_pink[ny, nx] and not vis[ny, nx]:
+                                vis[ny, nx] = True
+                                q.append((ny, nx))
+                if len(pts) > len(best_pts):
+                    best_pts = pts
+
+    if len(best_pts) < 12:
+        return out
+
+    # Skip the 1-2px ahoge spike by finding the first row with >= 4 pink hair pixels
+    row_cnt = {}
+    for py, px in best_pts:
+        row_cnt[py] = row_cnt.get(py, 0) + 1
+    head_crown = min(row_cnt.keys())
+    for yy in sorted(row_cnt.keys()):
+        if row_cnt[yy] >= 4:
+            head_crown = max(1, yy - 1)
+            break
+
+    # Rightmost >=2-row pink hair column in crown rows [head_crown+4 .. head_crown+8]
+    cr_cols = {}
+    for py, px in best_pts:
+        if head_crown + 4 <= py <= head_crown + 8:
+            cr_cols[px] = cr_cols.get(px, 0) + 1
+    solid_cr = [x for x, c in cr_cols.items() if c >= 2]
+    h_right = max(solid_cr) if solid_cr else max(cr_cols.keys())
+
+    # Exact Run & 05_choir_melody coordinates: ey = head_crown + 9, rx = h_right - 4, lx = rx - 4
+    ey = head_crown + 9
+    rx = h_right - 4
+    lx = rx - 4
+
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    is_skin = a & (np.abs(r - 248) <= 8) & (np.abs(g - 222) <= 8) & (np.abs(b - 198) <= 8)
+    is_blush = a & (np.abs(r - 240) <= 8) & (np.abs(g - 174) <= 8) & (np.abs(b - 162) <= 8)
+    is_eye_c = a & (
+        ((np.abs(r - 38) <= 32) & (np.abs(g - 118) <= 38) & (np.abs(b - 62) <= 38)) |
+        ((np.abs(r - 108) <= 36) & (np.abs(g - 204) <= 38) & (np.abs(b - 96) <= 38))
+    )
+    is_pale_white = a & (r >= 220) & (g >= 210) & (b >= 200)
+
+    hb = np.array(CHAR_CFG["hair_bang"], dtype=np.uint8)
+    et_u8 = np.array(CHAR_CFG["eye_top"], dtype=np.uint8)
+    eb_u8 = np.array(CHAR_CFG["eye_bot"], dtype=np.uint8)
+
+    # 2. Clean old stray lashes / green iris / wide white sclera / mouth dots / gray AA in [ey-2 .. ey+3]
+    for y in range(max(0, ey - 2), min(H, ey + 4)):
+        for x in range(max(0, lx - 2), min(W, rx + 4)):
+            if out[y, x, 3] < 128:
+                continue
+            pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
+            is_dark = (pr <= 68 and pg <= 58 and pb <= 85)
+            is_iris_res = bool(is_eye_c[y, x])
+            is_gray_aa = (abs(pr - 138) <= 12 and abs(pg - 122) <= 12 and abs(pb - 128) <= 12) or \
+                         (abs(pr - 186) <= 12 and abs(pg - 172) <= 12 and abs(pb - 172) <= 12)
+            if y == ey - 2:
+                if lx <= x <= rx + 1 and (is_dark or is_iris_res or is_gray_aa):
+                    out[y, x] = hb
+            elif y == ey - 1:
+                if lx + 2 <= x <= rx - 1:
+                    if is_dark or is_iris_res or is_gray_aa or bool(is_skin[y, x]):
+                        out[y, x] = hb
+                elif x in (lx - 2, lx - 1, rx + 2, rx + 3):
+                    if is_iris_res or is_gray_aa or (is_dark and x in (lx - 1, rx + 2)):
+                        out[y, x] = hb
+            elif y in (ey, ey + 1):
+                if lx <= x <= rx + 1:
+                    out[y, x] = pe.COL_SKIN_LT
+                elif x in (lx - 1, rx + 2):
+                    # Clean stray wide sclera / green eye / gray AA right next to outer eyes into pink side-hair!
+                    if is_iris_res or bool(is_pale_white[y, x]) or is_gray_aa or bool(is_skin[y, x]):
+                        out[y, x] = hb
+                elif x == rx + 3 and y == ey and is_dark:
+                    # Clean stray floating dark dot inside right side-hair lock (e.g. Idle F0 mole dot!)
+                    # Only if pixel immediately to the right is NOT transparent (i.e. inside hair, not outer silhouette)
+                    if (rx + 4 < W and out[y, rx + 4, 3] >= 128):
+                        out[y, x] = hb
+            elif y == ey + 2:
+                if lx <= x <= rx + 1:
+                    out[y, x] = pe.COL_SKIN_LT
+                elif x in (lx - 1, rx + 2) and (is_iris_res or bool(is_blush[y, x]) or bool(is_pale_white[y, x])):
+                    out[y, x] = hb
+            elif y == ey + 3:
+                # Guaranteed clean 4px warm-skin chin row [lx+1 .. rx] matching Run & 05_choir_melody!
+                if lx + 1 <= x <= rx:
+                    out[y, x] = pe.COL_SKIN_LT
+                elif x in (lx, rx + 1) and (is_iris_res or bool(is_blush[y, x]) or is_dark):
+                    out[y, x] = hb
+
+    # 3. Stamp symmetrical 2px upper lashes
+    pe.put_px(out, lx,     ey - 1, pe.COL_OUTLINE)
+    pe.put_px(out, lx + 1, ey - 1, pe.COL_SOFT_OUT)
+    pe.put_px(out, rx,     ey - 1, pe.COL_SOFT_OUT)
+    pe.put_px(out, rx + 1, ey - 1, pe.COL_OUTLINE)
+
+    # 4. Stamp crisp 5번 2x2 emerald eyes
+    pe.put_px(out, lx,     ey,     pe.COL_SCLERA)
+    pe.put_px(out, lx + 1, ey,     et_u8)
+    pe.put_px(out, lx,     ey + 1, pe.COL_SCLERA)
+    pe.put_px(out, lx + 1, ey + 1, eb_u8)
+
+    pe.put_px(out, rx,     ey,     et_u8)
+    pe.put_px(out, rx + 1, ey,     pe.COL_SCLERA)
+    pe.put_px(out, rx,     ey + 1, eb_u8)
+    pe.put_px(out, rx + 1, ey + 1, pe.COL_SCLERA)
+
+    # 5. Stamp symmetrical pink cheek blush on ey+2 outer corners (lx & rx+1)
+    pe.put_px(out, lx,     ey + 2, pe.COL_BLUSH)
+    pe.put_px(out, rx + 1, ey + 2, pe.COL_BLUSH)
+
+    return out
+
+
 def main():
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
+    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    base_fr = lock_05_bard_face(base_fr)
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
+
+    run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    run_fr = [Image.fromarray(lock_05_bard_face(np.array(im)), "RGBA") for im in run_fr_raw]
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
     skills_results = []
     for sk in SKILLS:
-        fr_b = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
+        fr_b_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+        fr_b = [lock_05_bard_face(a) for a in fr_b_raw]
         br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
         fr_v = [Image.fromarray(apply_trails_05(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_05(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
