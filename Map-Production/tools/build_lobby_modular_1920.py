@@ -111,8 +111,9 @@ def extract_all_lobby_props(raw_im: Image.Image) -> dict[str, Image.Image]:
 
     props_raw: dict[str, Image.Image] = {}
 
-    # 1) Single Spotless Blue Memorial Flowerbed (NW-aligned, Flowerbed #2: x=440..506, y=324..386)
-    x0, y0, x1, y1 = 440, 324, 506, 386
+    # 1) Single Spotless Blue Memorial Flowerbed (NW-aligned, Flowerbed #2: x=440..500, y=324..386)
+    #    Tighten right bound & coping exclusion so ZERO gray coping fleck remains on top-right!
+    x0, y0, x1, y1 = 440, 324, 500, 386
     patch = orig[y0:y1, x0:x1]
     h, w, _ = patch.shape
     yy, xx = np.mgrid[:h, :w]
@@ -120,13 +121,13 @@ def extract_all_lobby_props(raw_im: Image.Image) -> dict[str, Image.Image]:
     lum = patch.mean(axis=2)
     b_ex = patch[:, :, 2] - patch[:, :, 0]
     wx, wy = x0 + xx, y0 + yy
-    # Pure dark moat water or pure dark slate floor (NEVER exclude bright teal/cyan flowers where G > 85!)
-    is_flower = (patch[:, :, 1] > 88) & (patch[:, :, 2] > 95)
+    is_flower = (patch[:, :, 1] > 94) & (patch[:, :, 2] > 105) & ((patch[:, :, 2] - patch[:, :, 0]) > 14)
     is_water = (lum < 68) & (b_ex > 18) & (patch[:, :, 1] < 65) & (~is_flower)
     is_sl = ((d_sl < 18.0) | ((lum < 66) & (b_ex > 12) & (patch[:, :, 1] < 72))) & (~is_flower)
-    # Cut ONLY Flowerbed #1 on far bottom-left (wx < 450 & wy > 362) and tiny NW coping bar strictly outside planter (wx > 496 & wy < 346)
-    cut_nb = ((wx < 450) & (wy > 364)) | ((wx > 496) & (wy < 348)) | ((wx - 486) > 2.0 * (wy - 332) + 8.0) & (~is_flower)
-    flw_nw = _keep_center_component(patch, is_water | is_sl | cut_nb, seed_xy=(34, 34), dilate_px=1, fill_holes=True)
+    # Strictly exclude Flowerbed #1 on bottom-left AND entire NW coping stone bar behind upper-right of flowerbed!
+    is_gray_cop = (wx > 476) & (wy < 356) & (~is_flower) & (patch[:, :, 1] < 138) & (np.abs(patch[:, :, 0] - patch[:, :, 2]) < 32)
+    cut_nb = ((wx < 452) & (wy > 362)) | ((wx > 493) & (wy < 354)) | is_gray_cop
+    flw_nw = _keep_center_component(patch, is_water | is_sl | cut_nb, seed_xy=(30, 34), dilate_px=1, fill_holes=True)
     props_raw["prop_flowerbed_nw"] = _trim_rgba(flw_nw, pad=2)
     props_raw["prop_flowerbed_ne"] = props_raw["prop_flowerbed_nw"].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
@@ -341,12 +342,49 @@ def extract_all_lobby_props(raw_im: Image.Image) -> dict[str, Image.Image]:
     sd.ellipse([21, 32, 25, 36], fill=(238, 252, 255, 255))
     props_raw["prop_memorial_stele"] = stele
 
-    # Scale ALL extracted props cleanly to exact 1920x1080 map scale (PROP_SC = 1.24)!
+    # 8) Wooden Plank Barricade (나무판자 바리케이드 — compact 94x136, nails cleanly into NE stone arch jambs!)
+    bw_p, bh_p = 96, 136
+    bar = Image.new("RGBA", (bw_p, bh_p), (0, 0, 0, 0))
+    bd_p = ImageDraw.Draw(bar)
+
+    def draw_wood_plank(p0: tuple[float, float], p1: tuple[float, float], half_t: float = 7.5, shade: float = 1.0) -> None:
+        dxp, dyp = p1[0] - p0[0], p1[1] - p0[1]
+        ln = max(1.0, (dxp * dxp + dyp * dyp) ** 0.5)
+        nx, ny = -dyp / ln * half_t, dxp / ln * half_t
+        sh_pts = [(p0[0] + nx + 2, p0[1] + ny + 4), (p1[0] + nx + 2, p1[1] + ny + 4),
+                  (p1[0] - nx + 2, p1[1] - ny + 4), (p0[0] - nx + 2, p0[1] - ny + 4)]
+        bd_p.polygon(sh_pts, fill=(14, 12, 24, 155))
+        pts = [(p0[0] - nx, p0[1] - ny), (p1[0] - nx, p1[1] - ny),
+               (p1[0] + nx, p1[1] + ny), (p0[0] + nx, p0[1] + ny)]
+        base_c = (int(128 * shade), int(90 * shade), int(60 * shade), 255)
+        hi_c = (int(158 * shade), int(116 * shade), int(80 * shade), 255)
+        lo_c = (int(88 * shade), int(60 * shade), int(40 * shade), 255)
+        bd_p.polygon(pts, fill=base_c, outline=(33, 27, 43, 255))
+        bd_p.line([(p0[0] - nx * 0.70, p0[1] - ny * 0.70), (p1[0] - nx * 0.70, p1[1] - ny * 0.70)], fill=hi_c, width=2)
+        bd_p.line([(p0[0] + nx * 0.68, p0[1] + ny * 0.68), (p1[0] + nx * 0.68, p1[1] + ny * 0.68)], fill=lo_c, width=2)
+        bd_p.line([(p0[0] + dxp * 0.14, p0[1] + dyp * 0.14), (p0[0] + dxp * 0.82, p0[1] + dyp * 0.82)], fill=lo_c, width=1)
+        bd_p.polygon(pts, outline=(33, 27, 43, 255))
+        for frac in (0.10, 0.90):
+            ex, ey = p0[0] + dxp * frac, p0[1] + dyp * frac
+            for side in (-0.34, 0.34):
+                rx, ry = ex + nx * side, ey + ny * side
+                bd_p.ellipse([rx - 2.2, ry - 2.2, rx + 2.2, ry + 2.2], fill=(72, 76, 98, 255), outline=(33, 27, 43, 255))
+                bd_p.point((rx - 0.5, ry - 0.5), fill=(158, 164, 192, 255))
+
+    # 4 weathered oak planks nailed cleanly across the NE stone arch opening
+    draw_wood_plank((26, 22), (68, 118), half_t=6.8, shade=0.80)
+    draw_wood_plank((8, 96), (88, 118), half_t=7.8, shade=0.94)
+    draw_wood_plank((8, 76), (88, 36), half_t=8.0, shade=1.00)
+    draw_wood_plank((8, 32), (88, 82), half_t=8.0, shade=1.06)
+
+    # Scale raw-extracted props cleanly to exact 1920x1080 map scale (PROP_SC = 1.24);
+    # prop_wooden_barricade_ne is already built at crisp 1:1 1920x1080 resolution!
     props_hd: dict[str, Image.Image] = {}
     for k, im in props_raw.items():
         nw = int(round(im.width * PROP_SC))
         nh = int(round(im.height * PROP_SC))
         props_hd[k] = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    props_hd["prop_wooden_barricade_ne"] = bar
     return props_hd
 
 
@@ -398,43 +436,54 @@ def build_lobby_clean_base(raw_im: Image.Image) -> Image.Image:
         for sv in (0, 1):
             fl_rgb[(su_idx == su) & (sv_idx == sv)] *= q_scale[(su, sv)]
 
-    # Subtle ambient lighting: bright inviting center + gentle warm lantern kiss near North & South bridge entrances!
+    # Subtle ambient lighting: bright inviting center + gentle warm lantern glow near NW & NE bridge entrances!
     r_norm = np.sqrt((dx / float(RX)) ** 2 + (dy / float(RY)) ** 2)
     vig = 1.04 - 0.08 * np.clip(r_norm, 0.0, 1.0)
     fl_rgb = fl_rgb * vig[:, :, None]
 
-    # Subtle warm stone glow spilling softly from North bridge (dx=0, dy=-RY) & South bridge (dx=0, dy=+RY)
-    d_north = np.sqrt((dx / 150.0) ** 2 + ((dy + RY) / 95.0) ** 2)
-    d_south = np.sqrt((dx / 150.0) ** 2 + ((dy - RY) / 95.0) ** 2)
-    warm_kiss = np.clip(1.0 - d_north, 0.0, 1.0) ** 2 * 0.22 + np.clip(1.0 - d_south, 0.0, 1.0) ** 2 * 0.16
-    warm_tint = np.array([112.0, 104.0, 108.0], dtype=np.float32)
+    # Soft welcoming lantern glow near NW Boss Departure Bridge (local ~330, 174) & NE Bridge (local ~1030, 174)
+    d_nw = np.sqrt(((dx + 350.0) / 145.0) ** 2 + ((dy + 166.0) / 85.0) ** 2)
+    d_ne = np.sqrt(((dx - 350.0) / 145.0) ** 2 + ((dy + 166.0) / 85.0) ** 2)
+    warm_kiss = np.clip(1.0 - d_nw, 0.0, 1.0) ** 2 * 0.20 + np.clip(1.0 - d_ne, 0.0, 1.0) ** 2 * 0.14
+    warm_tint = np.array([116.0, 110.0, 118.0], dtype=np.float32)
     fl_rgb = fl_rgb * (1.0 - warm_kiss[:, :, None]) + warm_tint * warm_kiss[:, :, None]
 
     fl_rgb = np.clip(fl_rgb, 0, 255).astype(np.uint8)
     floor_rgba = Image.fromarray(np.dstack([fl_rgb, (in_diam.astype(np.uint8) * 255)]), mode="RGBA")
 
-    # 2b. Subtle Inlaid Stone & Gold Cathedral Floor Mosaic Paths (100% flat, fills empty floor gracefully!)
-    #     - North-South ceremonial runner carpet (connecting North bridge gold rails -> Clockface -> South bridge gold rails!)
-    #     - West-East subtle inlaid runner line + outer concentric sanctuary ring!
+    # 2b. Diagonal 2:1 Inlaid Stone & Gold Ceremonial Walkways leading from the Central Clockface
+    #     straight to the NW Boss Departure Bridge & NE Sealed-Door Bridge (NO North/South vertical runners!)
     mos = Image.new("RGBA", (fl_w, fl_h), (0, 0, 0, 0))
     md = ImageDraw.Draw(mos)
-    # Subtle lighter slate-stone North-South ceremonial aisle (half-width = 55px -> x=905 & 1015, exact 0.0px match to bridge gold rails!)
-    aisle_hw = 55
-    md.rectangle([RX - aisle_hw, 36, RX + aisle_hw, fl_h - 36], fill=(92, 95, 122, 68))
-    # Antique gold inlaid runner lines continuing straight from North & South bridge gold rails (x=905 & 1015)!
-    for gx in (RX - aisle_hw, RX + aisle_hw):
-        md.line([(gx, 36), (gx, fl_h - 36)], fill=(198, 170, 102, 175), width=3)
-        md.line([(gx + (4 if gx < RX else -4), 38), (gx + (4 if gx < RX else -4), fl_h - 38)], fill=(33, 27, 43, 130), width=1)
-    # Subtle West-East inlaid cross aisle (narrower 76px)
-    we_hh = 32
-    md.rectangle([38, RY - we_hh, fl_w - 38, RY + we_hh], fill=(92, 95, 122, 54))
-    for gy in (RY - we_hh, RY + we_hh):
-        md.line([(72, gy), (fl_w - 72, gy)], fill=(186, 160, 96, 125), width=2)
-    # Subtle inlaid outer sanctuary octagonal/elliptical gold accent ring around the clockface (radius 270x135)
-    md.ellipse([RX - 270, RY - 135, RX + 270, RY + 135], outline=(184, 158, 96, 110), width=2)
-    # Subtle inlaid training-circle ring on East courtyard around the Practice Dummy (center at local (1410-280, 595-255) = (1130, 340))
+    # Diagonal NW ceremonial walkway (centerline from Clockface (RX, RY) up-left along 2:1 slope (-2, -1) to NW bridge!)
+    # NW bridge entry midpoint on NW diamond edge: world (610, 429) -> local (330, 174)
+    # Wait: (RX - 330) = 350, (RY - 174) = 166 -> almost exact 2:1 line (350 : 175)!
+    # Use exact 2:1 isometric diagonal runner from (RX, RY) -> (RX - 350, RY - 175) (NW) & (RX + 350, RY - 175) (NE)!
+    def draw_iso_runner(c_start: tuple[float, float], c_end: tuple[float, float], half_span_u: float = 54.0) -> None:
+        # Perpendicular along NW/NE edge has direction (+2, -1) for NW path and (+2, +1) for NE path
+        dx_r, dy_r = c_end[0] - c_start[0], c_end[1] - c_start[1]
+        # Unit-ish 2:1 edge offset vector: if going up-left (-2,-1), edge goes up-right (+2,-1)
+        if dx_r < 0:
+            ex, ey = half_span_u, -half_span_u * 0.5
+        else:
+            ex, ey = half_span_u, half_span_u * 0.5
+        poly = [
+            (c_start[0] - ex, c_start[1] - ey),
+            (c_start[0] + ex, c_start[1] + ey),
+            (c_end[0] + ex, c_end[1] + ey),
+            (c_end[0] - ex, c_end[1] - ey),
+        ]
+        md.polygon(poly, fill=(94, 98, 126, 66))
+        # Crisp antique-gold inlaid border rails along both sides of the ceremonial path!
+        md.line([(c_start[0] - ex, c_start[1] - ey), (c_end[0] - ex, c_end[1] - ey)], fill=(202, 174, 106, 175), width=3)
+        md.line([(c_start[0] + ex, c_start[1] + ey), (c_end[0] + ex, c_end[1] + ey)], fill=(202, 174, 106, 175), width=3)
+
+    draw_iso_runner((RX, RY), (RX - 350, RY - 175), half_span_u=54.0)  # Clockface -> NW Boss Departure Bridge!
+    draw_iso_runner((RX, RY), (RX + 350, RY - 175), half_span_u=54.0)  # Clockface -> NE Sealed Door Bridge!
+
+    # Subtle inlaid outer sanctuary gold accent ring around clockface + East training circle
+    md.ellipse([RX - 270, RY - 135, RX + 270, RY + 135], outline=(184, 158, 96, 115), width=2)
     md.ellipse([1130 - 92, 340 - 46, 1130 + 92, 340 + 46], fill=(104, 96, 86, 42), outline=(188, 158, 96, 130), width=2)
-    # Clip mosaic strictly inside diamond
     m_arr = np.array(mos, dtype=np.uint8)
     m_arr[~in_diam, 3] = 0
     floor_rgba.alpha_composite(Image.fromarray(m_arr, mode="RGBA"))
@@ -484,85 +533,185 @@ def build_lobby_clean_base(raw_im: Image.Image) -> Image.Image:
         wd.line([(p_w[0] - 14 + s, p_w[1] + s // 2), (p_w[0] + s, p_w[1] + s // 2 - 4)], fill=(33, 27, 43, 210), width=2)
         wd.line([(p_e[0] + 14 - s, p_e[1] + s // 2), (p_e[0] - s, p_e[1] + s // 2 - 4)], fill=(33, 27, 43, 210), width=2)
 
+    # ------------------------------------------------------------------
+    # 2c-pre. REMOVE OLD NORTH & SOUTH BRIDGES CLEANLY (STRICTLY CLIPPED TO BRIDGE GAP!)
+    #         Fill with pure uniform starry dark-indigo moat water (NO balustrade clipping!)
+    #         and seamlessly join the outer North & South balustrades between the flanking lanterns!
+    # ------------------------------------------------------------------
+    def paint_starry_moat_rect(img_rgba: Image.Image, box: tuple[int, int, int, int], seed: int = 42) -> None:
+        rx0, ry0, rx1, ry1 = box
+        # Sample exact ambient starry moat color gradient from clean open left moat (x=150..240, y=545..640)
+        m_arr = np.array(base_im.crop((150, 545, 240, 640)), dtype=np.float32)
+        base_col = m_arr.mean(axis=(0, 1))  # ~[28, 36, 72]
+        rng = np.random.default_rng(seed)
+        h_b, w_b = ry1 - ry0, rx1 - rx0
+        yy_b, xx_b = np.mgrid[:h_b, :w_b]
+        # Gentle vertical twilight water gradient + subtle horizontal ripples
+        grad = 0.88 + 0.22 * (yy_b / max(1.0, h_b - 1.0)) + 0.03 * np.sin(yy_b * 0.45 + xx_b * 0.04)
+        water_rgb = np.clip(base_col[None, None, :] * grad[:, :, None], 0, 255).astype(np.uint8)
+        w_im = Image.fromarray(water_rgb, mode="RGB")
+        wd_b = ImageDraw.Draw(w_im)
+        # Subtle twinkling star reflections matching the Sanctuary moat
+        for _ in range(max(4, (w_b * h_b) // 2600)):
+            sx_s = int(rng.integers(6, max(7, w_b - 6)))
+            sy_s = int(rng.integers(6, max(7, h_b - 6)))
+            br = int(rng.integers(145, 225))
+            wd_b.rectangle([sx_s, sy_s, sx_s + 1, sy_s + 1], fill=(br, br + 10, min(255, br + 35)))
+        img_rgba.paste(w_im, (rx0, ry0))
+
+    # 1) Clean North bridge removal:
+    #    - Fill water strictly below North terrace wall across full old bridge width (x=862..1058, y=206..288)
+    #      so the old bridge's two vertical parapet legs in the water vanish 100% while both upper lanterns stay intact!
+    paint_starry_moat_rect(canvas, (882, 166, 1038, 288), seed=101)
+    paint_starry_moat_rect(canvas, (862, 206, 1058, 288), seed=103)
+    bd_c = ImageDraw.Draw(canvas)
+    # Closed North upper terrace stone wall dipping cleanly into starry moat (x=864..1056, y=166..208)
+    bd_c.rectangle([864, 166, 1056, 208], fill=(54, 58, 82, 255), outline=(33, 27, 43, 255), width=2)
+    for wy_c in (179, 193):
+        bd_c.line([(866, wy_c), (1054, wy_c)], fill=(33, 27, 43, 220), width=2)
+    for wx_c in range(882, 1050, 26):
+        bd_c.line([(wx_c, 168), (wx_c, 179)], fill=(33, 27, 43, 195), width=2)
+        bd_c.line([(wx_c + 13, 179), (wx_c + 13, 193)], fill=(33, 27, 43, 195), width=2)
+        bd_c.line([(wx_c, 193), (wx_c, 206)], fill=(33, 27, 43, 195), width=2)
+    # Subtle water contact ripples at base of closed North terrace wall
+    bd_c.line([(876, 211), (948, 211)], fill=(116, 158, 208, 110), width=2)
+    bd_c.line([(972, 211), (1044, 211)], fill=(116, 158, 208, 110), width=2)
+    # Clean stone balustrade railing flush between the two North lantern pedestals (x=878..1042, y=148..168)
+    bd_c.rectangle([878, 148, 1042, 168], fill=(122, 124, 146, 255), outline=(33, 27, 43, 255), width=2)
+    bd_c.rectangle([880, 150, 1040, 155], fill=(166, 168, 190, 255))
+    for bx in range(890, 1034, 16):
+        bd_c.rectangle([bx, 157, bx + 7, 165], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
+
+    # 2) Clean South bridge removal:
+    #    - Erase old bridge deck & upper parapet legs above the two South lanterns (x=864..1056, y=910..958)
+    #      and between the two South lanterns (x=884..1036, y=910..1080) — preserves BOTH glowing South lanterns 100%!
+    paint_starry_moat_rect(canvas, (864, 910, 1056, 962), seed=201)
+    paint_starry_moat_rect(canvas, (884, 910, 1036, 1080), seed=202)
+    # Seamlessly close the bottom outer balustrade in a natural 2:1 V-corner between the two South lanterns!
+    sw_bal_top = [(884, 1006), (960, 1044), (1036, 1006), (1036, 1028), (960, 1066), (884, 1028)]
+    bd_c.polygon([(884, 1026), (960, 1064), (1036, 1026), (1036, 1080), (884, 1080)], fill=(66, 70, 94, 255))
+    bd_c.polygon(sw_bal_top, fill=(122, 124, 146, 255), outline=(33, 27, 43, 255))
+    bd_c.line([(886, 1008), (960, 1045), (1034, 1008)], fill=(166, 168, 190, 255), width=3)
+    bd_c.line([(886, 1006), (960, 1043), (1034, 1006)], fill=(33, 27, 43, 255), width=2)
+    for step_b in range(12, 74, 15):
+        bx1, by1 = 884 + step_b, 1013 + step_b // 2
+        bd_c.rectangle([bx1, by1, bx1 + 6, by1 + 9], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
+        bx2, by2 = 1036 - step_b - 6, 1013 + step_b // 2
+        bd_c.rectangle([bx2, by2, bx2 + 6, by2 + 9], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
+
     canvas.alpha_composite(wall_layer)
     canvas.alpha_composite(floor_rgba, (CX - RX, CY - RY))
     ImageDraw.Draw(canvas).polygon([p_n, p_e, p_s, p_w], outline=(33, 27, 43, 255), width=2)
 
     # ------------------------------------------------------------------
-    # 2d. SEAMLESS FLAT HORIZONTAL NORTH & SOUTH BRIDGE LANDINGS!
-    #     Fixes [Image #1] & [Image #3]:
-    #     - Replaces awkward pointy V-triangles with clean STRAIGHT HORIZONTAL stone threshold slabs
-    #       connecting directly between the left & right bridge pier caps (y=288..298 top, y=892..902 bottom)!
-    #     - Bridge gold rails (x=905, 1015) flow 0.0px straight into the Sanctuary's inlaid gold floor runners!
-    #     - Smooth warm-to-cool stone color grading across the bridge -> diamond transition!
+    # 2d. BUILD SEAMLESS 2:1 ISOMETRIC NW BOSS-DEPARTURE BRIDGE & NE SEALED-DOOR BRIDGE!
+    #     - Bridge underside side-wall stops STRICTLY at the outer coping moat edge (NEVER cuts onto floor!)
+    #     - Bridge gold rails match draw_iso_runner(half_span_u=54.0) to 0.000px!
+    #     - Bridge deck uses exact Sanctuary 2:1 slate tiles for 100% seamless floor harmony!
     # ------------------------------------------------------------------
-    # 1) NORTH BRIDGE: straight paving descending all the way to horizontal threshold y=292 (NO pointy V-cut!)
-    nb_x0, nb_x1, nb_y0, nb_y1 = 866, 1054, 165, 294
-    nb_arr = np.array(base_im.crop((nb_x0, nb_y0, nb_x1, nb_y1)), dtype=np.float32)
-    nby, nbx = np.mgrid[:nb_arr.shape[0], :nb_arr.shape[1]]
-    wx = nb_x0 + nbx
-    wy = nb_y0 + nby
+    def draw_diagonal_bridge(is_nw: bool) -> None:
+        # Exact bridge center on diamond edge:
+        # NW center on diamond edge = (CX - 350, CY - 175) = (610, 420) -> check y_NW(610) = 255 + 0.5*350 = 430!
+        # Let's anchor Q_mid EXACTLY on the diamond edge (610, 430) for NW and (1310, 430) for NE!
+        # Staircase base center is shifted up-left by (-74, -37) -> (536, 393) for NW, (1384, 393) for NE!
+        half_w_x = 72.0   # total bridge width along edge = 144px in x (72px in y)
+        if is_nw:
+            Q_mid = (610.0, 430.0)
+            P_mid = (534.0, 392.0)
+            ex, ey = 1.0, -0.5    # along NW edge (up-right)
+            dx_s, dy_s = 1.0, 0.5 # along bridge travel (down-right from stairs to diamond)
+        else:
+            Q_mid = (1310.0, 430.0)
+            P_mid = (1386.0, 392.0)
+            ex, ey = -1.0, -0.5   # along NE edge (up-left)
+            dx_s, dy_s = -1.0, 0.5
 
-    # Smooth warm-to-cool color grading down to y=292
-    t_cool = np.clip((wy - 180.0) / (292.0 - 180.0), 0.0, 1.0)
-    t_cool = t_cool * t_cool * (3.0 - 2.0 * t_cool)
-    is_inner = (wx >= 885) & (wx <= 1035)
-    is_gold = (nb_arr[:, :, 0] - nb_arr[:, :, 2]) > 22.0
-    cool_mult = np.stack([1.0 - 0.25 * t_cool, 1.0 - 0.15 * t_cool, 1.0 + 0.15 * t_cool], axis=2)
-    gold_mult = 0.72 + 0.28 * cool_mult
-    eff_mult = np.where((is_inner & ~is_gold)[:, :, None], cool_mult, np.where(is_inner[:, :, None], gold_mult, 1.0))
-    nb_graded = np.clip(nb_arr * eff_mult, 0, 255).astype(np.uint8)
-    canvas.paste(Image.fromarray(nb_graded, mode="RGB"), (nb_x0, nb_y0))
+        P1 = (P_mid[0] - ex * half_w_x, P_mid[1] - ey * half_w_x)
+        P2 = (P_mid[0] + ex * half_w_x, P_mid[1] + ey * half_w_x)
+        # Outer coping edge (strictly outside diamond coping, right over moat water!)
+        Q1_moat = (Q_mid[0] - ex * half_w_x - dx_s * 10, Q_mid[1] - ey * half_w_x - dy_s * 10)
+        Q1 = (Q_mid[0] - ex * half_w_x, Q_mid[1] - ey * half_w_x)
+        Q2 = (Q_mid[0] + ex * half_w_x, Q_mid[1] + ey * half_w_x)
+        # Extend deck 4px onto diamond floor to erase coping bar cleanly
+        Q1_in = (Q1[0] + dx_s * 4, Q1[1] + dy_s * 4)
+        Q2_in = (Q2[0] + dx_s * 4, Q2[1] + dy_s * 4)
 
-    # Crisp horizontal pearl-stone threshold landing bar at North junction (y=287..297, x=885..1035)
-    cd = ImageDraw.Draw(canvas)
-    cd.rectangle([885, 287, 1035, 297], fill=(104, 108, 134, 255), outline=(33, 27, 43, 255), width=2)
-    cd.line([(887, 289), (1033, 289)], fill=(136, 140, 166, 255), width=2)
-    cd.line([(887, 295), (1033, 295)], fill=(72, 76, 102, 255), width=1)
-    # Continuous gold runner segments bridging right across the North threshold slab (x=905 & 1015)!
-    for gx in (CX - 55, CX + 55):
-        cd.rectangle([gx - 3, 287, gx + 3, 297], fill=(198, 170, 102, 255), outline=(33, 27, 43, 200), width=1)
-    # Stone slab mortar ticks on horizontal threshold
-    for sx_m in (930, 960, 990):
-        cd.line([(sx_m, 288), (sx_m, 296)], fill=(45, 42, 62, 200), width=2)
+        br = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(br)
 
-    # Flush North bridge pier caps cleanly anchoring the NW/NE coping ends into the horizontal threshold!
-    for px0, px1 in [(866, 886), (1034, 1054)]:
-        cap_y0, cap_y1 = 278, 304
-        cd.rectangle([px0 - 2, cap_y0, px1 + 2, cap_y1], fill=(128, 132, 156, 255), outline=(33, 27, 43, 255), width=2)
-        cd.rectangle([px0, cap_y0 + 2, px1, cap_y0 + 10], fill=(168, 170, 192, 255))
-        cd.line([(px0 - 1, cap_y0 + 12), (px1 + 1, cap_y0 + 12)], fill=(45, 42, 62, 220), width=2)
-        cd.rectangle([px0, cap_y0 + 14, px1, cap_y1 - 2], fill=(92, 96, 122, 255))
+        # 1) Bridge masonry underside wall strictly over moat water — 3D-occluded BEHIND the Sanctuary diamond coping!
+        side_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sd_b = ImageDraw.Draw(side_layer)
+        wall_d = 30
+        sd_b.line([(P1[0], P1[1] + wall_d + 3), (Q1[0], Q1[1] + wall_d + 3)], fill=(12, 16, 38, 160), width=9)
+        side_poly = [
+            (P1[0], P1[1] + 2),
+            (Q1[0], Q1[1] + 2),
+            (Q1[0], Q1[1] + wall_d),
+            (P1[0], P1[1] + wall_d),
+        ]
+        side_col = (68, 72, 98, 255) if is_nw else (56, 60, 84, 255)
+        sd_b.polygon(side_poly, fill=side_col, outline=(33, 27, 43, 255))
+        for dy_m in (11, 21):
+            sd_b.line([(P1[0], P1[1] + dy_m), (Q1[0], Q1[1] + dy_m)], fill=(33, 27, 43, 220), width=2)
+        sd_b.line([(P1[0] + dx_s * 8, P1[1] + wall_d + 1), (Q1[0] - dx_s * 6, Q1[1] + wall_d + 1)], fill=(120, 165, 215, 130), width=2)
+        # Clip side_layer STRICTLY outside the Sanctuary diamond coping (y < y_outer_coping(x))!
+        sl_arr = np.array(side_layer, dtype=np.uint8)
+        yy_s, xx_s = np.mgrid[:H, :W]
+        # Outer coping line sits 8px above inner diamond edge: y_cop(x) = CY - RY - 8 + 0.5*|x - CX|
+        y_cop = (CY - RY - 8.0) + 0.5 * np.abs(xx_s - CX)
+        sl_arr[yy_s >= y_cop, 3] = 0
+        br.alpha_composite(Image.fromarray(sl_arr, mode="RGBA"))
 
-    # 2) SOUTH BRIDGE: straight paving starting cleanly below horizontal threshold y=893 (NO pointy V-cut!)
-    sb_x0, sb_x1, sb_y0, sb_y1 = 866, 1054, 896, 1080
-    sb_arr = np.array(base_im.crop((sb_x0, sb_y0, sb_x1, sb_y1)), dtype=np.float32)
-    sby, sbx = np.mgrid[:sb_arr.shape[0], :sb_arr.shape[1]]
-    swx, swy = sb_x0 + sbx, sb_y0 + sby
-    ts_cool = np.clip(1.0 - (swy - 896.0) / 72.0, 0.0, 1.0)
-    ts_cool = ts_cool * ts_cool * (3.0 - 2.0 * ts_cool)
-    s_inner = (swx >= 885) & (swx <= 1035)
-    s_gold = (sb_arr[:, :, 0] - sb_arr[:, :, 2]) > 20.0
-    smult = np.stack([1.0 - 0.16 * ts_cool, 1.0 - 0.09 * ts_cool, 1.0 + 0.11 * ts_cool], axis=2)
-    sb_graded = np.clip(sb_arr * np.where((s_inner & ~s_gold)[:, :, None], smult, 1.0), 0, 255).astype(np.uint8)
-    canvas.paste(Image.fromarray(sb_graded, mode="RGB"), (sb_x0, sb_y0))
+        # 2) Main 2:1 stone bridge deck (matching calm Sanctuary slate stone tone!)
+        deck_poly = [P1, P2, Q2_in, Q1_in]
+        bd.polygon(deck_poly, fill=(82, 86, 114, 255))
 
-    # Crisp horizontal pearl-stone threshold landing bar at South junction (y=888..898, x=885..1035)
-    cd.rectangle([885, 888, 1035, 898], fill=(104, 108, 134, 255), outline=(33, 27, 43, 255), width=2)
-    cd.line([(887, 890), (1033, 890)], fill=(136, 140, 166, 255), width=2)
-    cd.line([(887, 896), (1033, 896)], fill=(72, 76, 102, 255), width=1)
-    for gx in (CX - 55, CX + 55):
-        cd.rectangle([gx - 3, 888, gx + 3, 898], fill=(198, 170, 102, 255), outline=(33, 27, 43, 200), width=1)
-    for sx_m in (930, 960, 990):
-        cd.line([(sx_m, 889), (sx_m, 897)], fill=(45, 42, 62, 200), width=2)
+        # Crisp 2:1 stone paving grid matching the Sanctuary diamond tile rhythm!
+        for i in range(1, 4):
+            t = i / 4.0
+            a = (P1[0] + (Q1_in[0] - P1[0]) * t, P1[1] + (Q1_in[1] - P1[1]) * t)
+            b = (P2[0] + (Q2_in[0] - P2[0]) * t, P2[1] + (Q2_in[1] - P2[1]) * t)
+            bd.line([a, b], fill=(42, 40, 60, 210), width=2)
+            bd.line([(a[0] + dx_s * 2, a[1] + dy_s * 2), (b[0] + dx_s * 2, b[1] + dy_s * 2)], fill=(104, 108, 136, 110), width=1)
+        for j in range(1, 5):
+            s = j / 5.0
+            a = (P1[0] + (P2[0] - P1[0]) * s, P1[1] + (P2[1] - P1[1]) * s)
+            b = (Q1_in[0] + (Q2_in[0] - Q1_in[0]) * s, Q1_in[1] + (Q2_in[1] - Q1_in[1]) * s)
+            bd.line([a, b], fill=(42, 40, 60, 195), width=2)
 
-    # Flush South bridge pier caps cleanly anchoring the SW/SE coping ends into the horizontal threshold!
-    for px0, px1 in [(866, 886), (1034, 1054)]:
-        cap_y0, cap_y1 = 880, 908
-        cd.rectangle([px0 - 2, cap_y0, px1 + 2, cap_y1], fill=(128, 132, 156, 255), outline=(33, 27, 43, 255), width=2)
-        cd.rectangle([px0, cap_y0 + 2, px1, cap_y0 + 11], fill=(168, 170, 192, 255))
-        cd.line([(px0 - 1, cap_y0 + 13), (px1 + 1, cap_y0 + 13)], fill=(45, 42, 62, 220), width=2)
-        cd.rectangle([px0, cap_y0 + 15, px1, cap_y1 - 2], fill=(92, 96, 122, 255))
+        # 3) Exact 0.0px aligned Antique-Gold Runner Rails (offset = ±54px along edge = EXACT match to floor mosaic!)
+        for sign in (-1.0, 1.0):
+            ra = (P_mid[0] + sign * ex * 54.0, P_mid[1] + sign * ey * 54.0)
+            rb = (Q_mid[0] + sign * ex * 54.0 + dx_s * 5, Q_mid[1] + sign * ey * 54.0 + dy_s * 5)
+            bd.line([ra, rb], fill=(202, 174, 106, 225), width=3)
+
+        # 4) Low Beveled Pearl-Stone Side Curbs stopping cleanly at outer coping (Q1_moat / Q2_moat)!
+        curb_w = 11.0
+        Q2_moat = (Q_mid[0] + ex * half_w_x - dx_s * 10, Q_mid[1] + ey * half_w_x - dy_s * 10)
+        c1_poly = [
+            (P1[0] - ex * 2, P1[1] - ey * 2),
+            (P1[0] + ex * curb_w, P1[1] + ey * curb_w),
+            (Q1_moat[0] + ex * curb_w + dx_s * 6, Q1_moat[1] + ey * curb_w + dy_s * 6),
+            (Q1_moat[0] - ex * 2 + dx_s * 6, Q1_moat[1] - ey * 2 + dy_s * 6),
+        ]
+        c2_poly = [
+            (P2[0] - ex * curb_w, P2[1] - ey * curb_w),
+            (P2[0] + ex * 2, P2[1] + ey * 2),
+            (Q2_moat[0] + ex * 2 + dx_s * 6, Q2_moat[1] + ey * 2 + dy_s * 6),
+            (Q2_moat[0] - ex * curb_w + dx_s * 6, Q2_moat[1] - ey * curb_w + dy_s * 6),
+        ]
+        for cp in (c1_poly, c2_poly):
+            bd.polygon(cp, fill=(134, 138, 164, 255), outline=(33, 27, 43, 255))
+            bd.line([cp[0], cp[3]], fill=(166, 170, 196, 255), width=2)
+            bd.polygon(cp, outline=(33, 27, 43, 255))
+
+        bd.line([P1, P2], fill=(33, 27, 43, 220), width=2)
+        bd.line([Q1_in, Q2_in], fill=(45, 42, 64, 120), width=2)
+        canvas.alpha_composite(br)
+
+    draw_diagonal_bridge(is_nw=True)   # NW Boss Departure Bridge!
+    draw_diagonal_bridge(is_nw=False)  # NE Sealed-Door Bridge!
 
     # 2e. Enlarged Regal Central 12-Hour Golden Clockface (440x245, baked cleanly on flat floor!)
     clk_raw = raw_im.crop((550, 336, 794, 472))
@@ -614,16 +763,13 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
             "pivotY": foot_y,
         })
 
-    # NW Wing: 4 individual Blue Memorial Flowerbeds (I~IV시 — 4 fallen heroes)
-    # Neatly spaced along the NW 2:1 diagonal parallel to NW coping!
-    nw_flower_pts = [
-        (468, 560),
-        (536, 526),
-        (604, 492),
-        (672, 458),
-    ]
-    for i, (fx, fy) in enumerate(nw_flower_pts, 1):
-        add(f"flowerbed_{i}", "prop_flowerbed_nw", fx, fy, "memorial", f"푸른 헌화 화단 {i} (잠든 선배 영웅)")
+    # North Sacred Apex: Constellation Pedestal Orb centered at North vertex, flanked symmetrically by
+    # 4 spotless Blue Memorial Flowerbeds (2 upper-NW + 2 upper-NE — completely clearing the NW & NE bridges!)
+    add("constellation_orb", "prop_constellation_orb", 960, 366, "station", "별자리 조율대 (루트/특성 변경)", interactable=True)
+    add("flowerbed_1", "prop_flowerbed_nw", 796, 386, "memorial", "푸른 헌화 화단 1 (잠든 선배 영웅)")
+    add("flowerbed_2", "prop_flowerbed_nw", 860, 354, "memorial", "푸른 헌화 화단 2 (잠든 선배 영웅)")
+    add("flowerbed_3", "prop_flowerbed_ne", 1060, 354, "memorial", "푸른 헌화 화단 3 (잠든 선배 영웅)")
+    add("flowerbed_4", "prop_flowerbed_ne", 1124, 386, "memorial", "푸른 헌화 화단 4 (잠든 선배 영웅)")
 
     # SW Wing: 4 OPEN Stasis Coffins (V~VIII시 — 4 awakened players!)
     sw_open_pts = [
@@ -645,13 +791,11 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
     for i, (cx_c, cy_c) in enumerate(se_closed_pts, 1):
         add(f"coffin_closed_{i}", "prop_coffin_closed_se", cx_c, cy_c, "coffin_closed", f"천 덮인 닫힌 수정관 {i} (잠든 4영웅)")
 
-    # Upper-NW & Upper-NE Symmetry: Constellation Pedestal Orb (interactable) + Dawn Memorial Stele
-    add("constellation_orb", "prop_constellation_orb", 786, 424, "station", "별자리 조율대 (루트/특성 변경)", interactable=True)
-    add("memorial_stele_ne", "prop_memorial_stele", 1134, 424, "landmark", "여명의 성소 기념 비석")
-
     # East Training Courtyard: Straw Practice Dummy (interactable)
-    # (Extra floor pedestal lanterns removed per user request — outer moat walls already provide rich lantern light!)
     add("practice_dummy", "prop_practice_dummy", 1410, 614, "station", "전투 연습 허수아비", interactable=True)
+
+    # NE Sealed Archway: Removable Wooden Plank Barricade nailed cleanly into NE stone arch jambs!
+    add("wooden_barricade_ne", "prop_wooden_barricade_ne", 1508, 314, "barricade", "막힌 동북쪽 문 (나무판자 바리케이드)")
 
     # Sort by pivotY (Unity 2D Y-sorting order!)
     items.sort(key=lambda it: (it["pivotY"], it["centerX"]))

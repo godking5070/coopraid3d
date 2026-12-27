@@ -1172,8 +1172,8 @@ MAPS_META = [
         "projection": "2:1 Isometric Diamond (20x20 Expanded)",
         "grid_n": 0,
         "playable_box": [280, 255, 1640, 935],  # massive 1360x680 (20x20 tiles!)
-        "story": "북쪽·남쪽 다리 색조 자연 연결 + 모자이크 회랑 + 오브젝트 10종 투명 PNG 완전 분리(lobby_clean_base + Lobby-Props/) · 헌화 4 + 열린관 4 + 닫힌관 4",
-        "gimmick_desc": "남쪽 진입교 → 북쪽 개방 진출교 · 별자리 조율대 & 기념 비석 · 동쪽 허수아비 원형 연습장 · 개별 투명 PNG Y-정렬 배치",
+        "story": "남/북 다리 제거 · 왼쪽 위(NW) 보스 출격 다리 & 오른쪽 위(NE) 나무판자 봉쇄 문 연결 · 12영웅 구성(헌화 4 + 열린관 4 + 천 덮인 닫힌관 4) · 오브젝트 11종 투명 PNG 분리",
+        "gimmick_desc": "북서(NW) 보스 출격 아치문 · 북동(NE) 나무판자 막힌 문(분리 PNG) · 북쪽 별자리 조율대 · 동쪽 허수아비 연습장",
         "bosses_normal": [],
         "bosses_hard": [],
         "heroes": [
@@ -1694,8 +1694,8 @@ function drawTelegraphs(ctx, m) {{
   const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
   ctx.save();
   if (m.key === 'lobby') {{
-    drawEllipse(ctx, 960, 295, 92, 46, 'rgba(109,242,180,0.22)', 'rgba(109,242,180,0.92)', 3);
-    drawEllipse(ctx, 786, 424, 62, 31, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
+    drawEllipse(ctx, 575, 412, 86, 43, 'rgba(109,242,180,0.24)', 'rgba(109,242,180,0.95)', 3);
+    drawEllipse(ctx, 960, 366, 62, 31, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
     drawEllipse(ctx, 1410, 595, 86, 43, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
   }} else if (m.key === 'stage1') {{
     const cw = sw * 0.055;
