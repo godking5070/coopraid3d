@@ -33,7 +33,7 @@ RX, RY = 675, 340
 BRAIN_DIR = Path(
     r"C:\Users\godki\AppData\Roaming\orca\agy-sessions\7f3cfa38064d5661cce265d404fc7790\brain\0b5e5ce1-1e73-4843-8ec1-2004391b9562"
 )
-UNIFIED_BASE_SRC = BRAIN_DIR / "lobby_unified_base_crypt_terraces_1798378692948.jpg"
+UNIFIED_BASE_SRC = BRAIN_DIR / "lobby_unified_base_4bridges_1798379199768.jpg"
 UNIFIED_PROPS_SRC = BRAIN_DIR / "lobby_unified_props_sheet_v2_1798377688857.jpg"
 
 
@@ -244,24 +244,24 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
         interactable=True,
     )
 
-    # SW Background Crypt Terrace (across moat, bottom-left): 4 OPEN Awakened Stasis Coffins
-    # Aligned cleanly in a sweeping 2:1 diagonal row behind the SW moat balustrade (central floor stays wide open!)
+    # SW Background Crypt Terrace (connected via SW arched stone bridge): 4 OPEN Awakened Stasis Coffins
+    # Placed cleanly one walkway tile down-left of the SW bridge landing so players step right up to the row!
     sw_open_pts = [
-        (86, 928),
-        (182, 976),
-        (278, 1024),
-        (374, 1072),
+        (76, 934),
+        (170, 981),
+        (264, 1028),
+        (358, 1074),
     ]
     for i, (ox, oy) in enumerate(sw_open_pts, 1):
-        add(f"coffin_open_{i}", "prop_coffin_open_sw", ox, oy, "coffin_open_bg", f"열린 수정관 {i} (좌하단 안치 배경 · 각성 4인)")
+        add(f"coffin_open_{i}", "prop_coffin_open_sw", ox, oy, "coffin_open_bg", f"열린 수정관 {i} (좌하단 안치 공간 · 각성 4인)")
 
-    # SE Background Crypt Terrace (across moat, bottom-right): 4 Silk-Veil Draped CLOSED Stasis Coffins
-    # Exact mirror diagonal row behind the SE moat balustrade!
+    # SE Background Crypt Terrace (connected via SE arched stone bridge): 4 Silk-Veil Draped CLOSED Stasis Coffins
+    # Exact mirror diagonal row cleanly facing the SE bridge landing!
     se_closed_pts = [
-        (1834, 928),
-        (1738, 976),
-        (1642, 1024),
-        (1546, 1072),
+        (1844, 934),
+        (1750, 981),
+        (1656, 1028),
+        (1562, 1074),
     ]
     for i, (cx_c, cy_c) in enumerate(se_closed_pts, 1):
         add(
@@ -270,7 +270,7 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
             cx_c,
             cy_c,
             "coffin_closed_bg",
-            f"천 덮인 닫힌 수정관 {i} (우하단 안치 배경 · 잠든 4인)",
+            f"천 덮인 닫힌 수정관 {i} (우하단 안치 공간 · 잠든 4인)",
         )
 
     # Strict Unity 2D Y-sorting order
@@ -351,7 +351,7 @@ def export_lobby_modular_assets(
         "baseImage": "lobby_clean_base.png",
         "sizePx": [W, H],
         "playableDiamond": {"center": [CX, CY], "rx": RX, "ry": RY, "tiles": [20, 20]},
-        "loreSummary": "12영웅 여명의 성소 (단일 Style A · 배경 안치 테라스 구성): 북서 보스출격 다리 · 북동 나무판자 봉쇄 아치 · 좌하단(SW) 배경 테라스 열린 관 4기 · 우하단(SE) 배경 테라스 천 덮인 닫힌 관 4기 · 북측 별자리 조율대+헌화 4 · 동측 허수아비",
+        "loreSummary": "12영웅 여명의 성소 (단일 Style A · 4방향 아치 다리 & 좌/우 하단 안치 공간): 북서 보스출격 다리 · 북동 나무판자 봉쇄 다리 · 남서 다리→열린 관 4기 안치 테라스 · 남동 다리→천 덮인 닫힌 관 4기 안치 테라스 · 북측 별자리 조율대+헌화 4 · 동측 허수아비",
         "propsDir": "Lobby-Props",
         "propSprites": {k: {"file": f"{k}.png", "sizePx": [im.width, im.height]} for k, im in props.items()},
         "instances": layout,
