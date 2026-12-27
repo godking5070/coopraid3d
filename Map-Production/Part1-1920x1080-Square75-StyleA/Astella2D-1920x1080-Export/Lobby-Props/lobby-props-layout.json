@@ -17,7 +17,7 @@
       20
     ]
   },
-  "loreSummary": "12영웅 여명의 성소 (단일 Style A 통일 리빌드): 4방향 석재 다리(NW 보스출격 · NE 봉쇄아치 · SW/SE 회랑) + 푸른 헌화 4 + 열린 수정관 4 + 천 덮인 닫힌 수정관 4 + 별자리 조율대 + 허수아비",
+  "loreSummary": "12영웅 여명의 성소 (단일 Style A · 배경 안치 테라스 구성): 북서 보스출격 다리 · 북동 나무판자 봉쇄 아치 · 좌하단(SW) 배경 테라스 열린 관 4기 · 우하단(SE) 배경 테라스 천 덮인 닫힌 관 4기 · 북측 별자리 조율대+헌화 4 · 동측 허수아비",
   "propsDir": "Lobby-Props",
   "propSprites": {
     "prop_flowerbed_nw": {
@@ -51,29 +51,29 @@
     "prop_coffin_open_sw": {
       "file": "prop_coffin_open_sw.png",
       "sizePx": [
-        98,
-        67
+        100,
+        69
       ]
     },
     "prop_coffin_open_se": {
       "file": "prop_coffin_open_se.png",
       "sizePx": [
-        98,
-        67
+        100,
+        69
       ]
     },
     "prop_coffin_closed_se": {
       "file": "prop_coffin_closed_se.png",
       "sizePx": [
-        94,
-        75
+        96,
+        77
       ]
     },
     "prop_coffin_closed_sw": {
       "file": "prop_coffin_closed_sw.png",
       "sizePx": [
-        94,
-        75
+        96,
+        77
       ]
     },
     "prop_wooden_barricade_ne": {
@@ -187,113 +187,113 @@
       "id": "coffin_open_1",
       "propKey": "prop_coffin_open_sw",
       "propFile": "prop_coffin_open_sw.png",
-      "category": "coffin_open",
-      "labelKo": "열린 수정관 1 (각성한 원정대)",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 1 (좌하단 안치 배경 · 각성 4인)",
       "interactable": false,
-      "x": 757,
-      "y": 671,
-      "width": 98,
-      "height": 67,
-      "centerX": 806,
-      "pivotY": 738
+      "x": 36,
+      "y": 859,
+      "width": 100,
+      "height": 69,
+      "centerX": 86,
+      "pivotY": 928
     },
     {
       "id": "coffin_closed_1",
       "propKey": "prop_coffin_closed_se",
       "propFile": "prop_coffin_closed_se.png",
-      "category": "coffin_closed",
-      "labelKo": "천 덮인 닫힌 수정관 1 (잠든 4영웅)",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 1 (우하단 안치 배경 · 잠든 4인)",
       "interactable": false,
-      "x": 1067,
-      "y": 663,
-      "width": 94,
-      "height": 75,
-      "centerX": 1114,
-      "pivotY": 738
+      "x": 1786,
+      "y": 851,
+      "width": 96,
+      "height": 77,
+      "centerX": 1834,
+      "pivotY": 928
     },
     {
       "id": "coffin_open_2",
       "propKey": "prop_coffin_open_sw",
       "propFile": "prop_coffin_open_sw.png",
-      "category": "coffin_open",
-      "labelKo": "열린 수정관 2 (각성한 원정대)",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 2 (좌하단 안치 배경 · 각성 4인)",
       "interactable": false,
-      "x": 837,
-      "y": 711,
-      "width": 98,
-      "height": 67,
-      "centerX": 886,
-      "pivotY": 778
+      "x": 132,
+      "y": 907,
+      "width": 100,
+      "height": 69,
+      "centerX": 182,
+      "pivotY": 976
     },
     {
       "id": "coffin_closed_2",
       "propKey": "prop_coffin_closed_se",
       "propFile": "prop_coffin_closed_se.png",
-      "category": "coffin_closed",
-      "labelKo": "천 덮인 닫힌 수정관 2 (잠든 4영웅)",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 2 (우하단 안치 배경 · 잠든 4인)",
       "interactable": false,
-      "x": 987,
-      "y": 703,
-      "width": 94,
-      "height": 75,
-      "centerX": 1034,
-      "pivotY": 778
+      "x": 1690,
+      "y": 899,
+      "width": 96,
+      "height": 77,
+      "centerX": 1738,
+      "pivotY": 976
     },
     {
       "id": "coffin_open_3",
       "propKey": "prop_coffin_open_sw",
       "propFile": "prop_coffin_open_sw.png",
-      "category": "coffin_open",
-      "labelKo": "열린 수정관 3 (각성한 원정대)",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 3 (좌하단 안치 배경 · 각성 4인)",
       "interactable": false,
-      "x": 699,
-      "y": 727,
-      "width": 98,
-      "height": 67,
-      "centerX": 748,
-      "pivotY": 794
+      "x": 228,
+      "y": 955,
+      "width": 100,
+      "height": 69,
+      "centerX": 278,
+      "pivotY": 1024
     },
     {
       "id": "coffin_closed_3",
       "propKey": "prop_coffin_closed_se",
       "propFile": "prop_coffin_closed_se.png",
-      "category": "coffin_closed",
-      "labelKo": "천 덮인 닫힌 수정관 3 (잠든 4영웅)",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 3 (우하단 안치 배경 · 잠든 4인)",
       "interactable": false,
-      "x": 1125,
-      "y": 719,
-      "width": 94,
-      "height": 75,
-      "centerX": 1172,
-      "pivotY": 794
+      "x": 1594,
+      "y": 947,
+      "width": 96,
+      "height": 77,
+      "centerX": 1642,
+      "pivotY": 1024
     },
     {
       "id": "coffin_open_4",
       "propKey": "prop_coffin_open_sw",
       "propFile": "prop_coffin_open_sw.png",
-      "category": "coffin_open",
-      "labelKo": "열린 수정관 4 (각성한 원정대)",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 4 (좌하단 안치 배경 · 각성 4인)",
       "interactable": false,
-      "x": 779,
-      "y": 767,
-      "width": 98,
-      "height": 67,
-      "centerX": 828,
-      "pivotY": 834
+      "x": 324,
+      "y": 1003,
+      "width": 100,
+      "height": 69,
+      "centerX": 374,
+      "pivotY": 1072
     },
     {
       "id": "coffin_closed_4",
       "propKey": "prop_coffin_closed_se",
       "propFile": "prop_coffin_closed_se.png",
-      "category": "coffin_closed",
-      "labelKo": "천 덮인 닫힌 수정관 4 (잠든 4영웅)",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 4 (우하단 안치 배경 · 잠든 4인)",
       "interactable": false,
-      "x": 1045,
-      "y": 759,
-      "width": 94,
-      "height": 75,
-      "centerX": 1092,
-      "pivotY": 834
+      "x": 1498,
+      "y": 995,
+      "width": 96,
+      "height": 77,
+      "centerX": 1546,
+      "pivotY": 1072
     }
   ]
 }

@@ -33,7 +33,7 @@ RX, RY = 675, 340
 BRAIN_DIR = Path(
     r"C:\Users\godki\AppData\Roaming\orca\agy-sessions\7f3cfa38064d5661cce265d404fc7790\brain\0b5e5ce1-1e73-4843-8ec1-2004391b9562"
 )
-UNIFIED_BASE_SRC = BRAIN_DIR / "lobby_unified_base_v3_1798377702383.jpg"
+UNIFIED_BASE_SRC = BRAIN_DIR / "lobby_unified_base_crypt_terraces_1798378692948.jpg"
 UNIFIED_PROPS_SRC = BRAIN_DIR / "lobby_unified_props_sheet_v2_1798377688857.jpg"
 
 
@@ -147,10 +147,10 @@ def extract_all_lobby_props(raw_im: Image.Image | None = None) -> dict[str, Imag
         "prop_flowerbed_ne": _grade_and_scale_prop(raw_fl, target_w=104, flip_x=True, brightness=0.89),
         "prop_constellation_orb": _grade_and_scale_prop(raw_orb, target_w=92, flip_x=False, brightness=0.90),
         "prop_practice_dummy": _grade_and_scale_prop(raw_dum, target_w=110, flip_x=False, brightness=0.88),
-        "prop_coffin_open_sw": _grade_and_scale_prop(raw_open, target_w=98, flip_x=True, brightness=0.85),
-        "prop_coffin_open_se": _grade_and_scale_prop(raw_open, target_w=98, flip_x=False, brightness=0.85),
-        "prop_coffin_closed_se": _grade_and_scale_prop(raw_clsd, target_w=94, flip_x=False, brightness=0.85),
-        "prop_coffin_closed_sw": _grade_and_scale_prop(raw_clsd, target_w=94, flip_x=True, brightness=0.85),
+        "prop_coffin_open_sw": _grade_and_scale_prop(raw_open, target_w=100, flip_x=True, brightness=0.84),
+        "prop_coffin_open_se": _grade_and_scale_prop(raw_open, target_w=100, flip_x=False, brightness=0.84),
+        "prop_coffin_closed_se": _grade_and_scale_prop(raw_clsd, target_w=96, flip_x=False, brightness=0.84),
+        "prop_coffin_closed_sw": _grade_and_scale_prop(raw_clsd, target_w=96, flip_x=True, brightness=0.84),
         "prop_wooden_barricade_ne": _grade_and_scale_prop(
             raw_bar, target_w=108, flip_x=False, brightness=0.80, cool_tint=(0.94, 0.94, 1.00)
         ),
@@ -244,22 +244,24 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
         interactable=True,
     )
 
-    # SW Wing: 4 OPEN Awakened Stasis Coffins (2x2 ceremonial crypt, 100% clear of all 4 bridges & lanterns!)
+    # SW Background Crypt Terrace (across moat, bottom-left): 4 OPEN Awakened Stasis Coffins
+    # Aligned cleanly in a sweeping 2:1 diagonal row behind the SW moat balustrade (central floor stays wide open!)
     sw_open_pts = [
-        (806, 738),  # inner-left
-        (886, 778),  # inner-right
-        (748, 794),  # outer-left
-        (828, 834),  # outer-right
+        (86, 928),
+        (182, 976),
+        (278, 1024),
+        (374, 1072),
     ]
     for i, (ox, oy) in enumerate(sw_open_pts, 1):
-        add(f"coffin_open_{i}", "prop_coffin_open_sw", ox, oy, "coffin_open", f"열린 수정관 {i} (각성한 원정대)")
+        add(f"coffin_open_{i}", "prop_coffin_open_sw", ox, oy, "coffin_open_bg", f"열린 수정관 {i} (좌하단 안치 배경 · 각성 4인)")
 
-    # SE Wing: 4 Silk-Veil Draped CLOSED Stasis Coffins (exact mirror 2x2 ceremonial crypt!)
+    # SE Background Crypt Terrace (across moat, bottom-right): 4 Silk-Veil Draped CLOSED Stasis Coffins
+    # Exact mirror diagonal row behind the SE moat balustrade!
     se_closed_pts = [
-        (1114, 738),  # inner-right
-        (1034, 778),  # inner-left
-        (1172, 794),  # outer-right
-        (1092, 834),  # outer-left
+        (1834, 928),
+        (1738, 976),
+        (1642, 1024),
+        (1546, 1072),
     ]
     for i, (cx_c, cy_c) in enumerate(se_closed_pts, 1):
         add(
@@ -267,8 +269,8 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
             "prop_coffin_closed_se",
             cx_c,
             cy_c,
-            "coffin_closed",
-            f"천 덮인 닫힌 수정관 {i} (잠든 4영웅)",
+            "coffin_closed_bg",
+            f"천 덮인 닫힌 수정관 {i} (우하단 안치 배경 · 잠든 4인)",
         )
 
     # Strict Unity 2D Y-sorting order
@@ -349,7 +351,7 @@ def export_lobby_modular_assets(
         "baseImage": "lobby_clean_base.png",
         "sizePx": [W, H],
         "playableDiamond": {"center": [CX, CY], "rx": RX, "ry": RY, "tiles": [20, 20]},
-        "loreSummary": "12영웅 여명의 성소 (단일 Style A 통일 리빌드): 4방향 석재 다리(NW 보스출격 · NE 봉쇄아치 · SW/SE 회랑) + 푸른 헌화 4 + 열린 수정관 4 + 천 덮인 닫힌 수정관 4 + 별자리 조율대 + 허수아비",
+        "loreSummary": "12영웅 여명의 성소 (단일 Style A · 배경 안치 테라스 구성): 북서 보스출격 다리 · 북동 나무판자 봉쇄 아치 · 좌하단(SW) 배경 테라스 열린 관 4기 · 우하단(SE) 배경 테라스 천 덮인 닫힌 관 4기 · 북측 별자리 조율대+헌화 4 · 동측 허수아비",
         "propsDir": "Lobby-Props",
         "propSprites": {k: {"file": f"{k}.png", "sizePx": [im.width, im.height]} for k, im in props.items()},
         "instances": layout,
