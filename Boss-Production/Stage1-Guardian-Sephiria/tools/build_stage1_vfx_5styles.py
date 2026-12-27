@@ -155,9 +155,9 @@ def draw_jagged_slash(
                 ang += 2 * math.pi
             if ang > a1 + 1e-6:
                 continue
-            u = (ang - a0) / span
+            u = max(0.0, min(1.0, (ang - a0) / span))
             # Asymmetric whip taper: razor sharp leading tip (u->1), wispy torn tail (u->0)
-            taper = (math.sin(u * math.pi) ** 0.55) * (0.45 + 0.65 * u)
+            taper = (max(0.0, math.sin(u * math.pi)) ** 0.55) * (0.45 + 0.65 * u)
             bi = min(nb - 1, int(u * nb))
             serr = 1.0 + noise[bi] * (1.2 - 0.5 * u)
             local_w = max(1.2, max_w * taper * serr)

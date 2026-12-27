@@ -714,15 +714,20 @@ def build_patterns_preview_png(boss_ko, all_results, out_path, mode="comp"):
 
     row_i = 0
     accents = [
-        (255, 86, 98, 255),    # 1 Punishment (Boss Crimson)
-        (255, 108, 84, 255),   # 2 Sweep (Crimson-Ember)
-        (255, 142, 68, 255),   # 3 FallingStone (Magma Stone)
-        (255, 116, 62, 255),   # 4 PlazaSlam (Volcanic Slam)
-        (255, 184, 58, 255),   # 5 GateCharge (Counter Amber + Crimson Ram)
-        (255, 174, 52, 255),   # 6 Resonance (Amber Warning Stack)
-        (196, 92, 255, 255),   # 7 ShieldPush (Obsidian Amethyst Cross)
-        (255, 118, 72, 255),   # 8 LineFracture (Magma Fissure)
-        (212, 82, 196, 255),   # 9 Overload/Groggy (Abyssal Magenta)
+        (255, 86, 98, 255),    # 1 Punishment
+        (255, 108, 84, 255),   # 2 Sweep
+        (255, 142, 68, 255),   # 3 FallingStone
+        (255, 116, 62, 255),   # 4 PlazaSlam
+        (255, 184, 58, 255),   # 5 GateCharge
+        (255, 174, 52, 255),   # 6 Resonance
+        (196, 92, 255, 255),   # 7 ShieldPush (+)
+        (255, 118, 72, 255),   # 8 LineFracture
+        (212, 82, 196, 255),   # 9 Overload/Groggy
+        (224, 212, 194, 255),  # 10 AutoAttack
+        (255, 152, 76, 255),   # 11 PlazaDonut (외파)
+        (178, 118, 255, 255),  # 12 ShieldPushX (교차 ×)
+        (255, 74, 74, 255),    # 13 EnrageCollapse (광장 붕괴)
+        (164, 156, 184, 255),  # 14 Death (처치 붕괴)
     ]
     for si, res in enumerate(all_results):
         pt = res["pattern"]
@@ -853,7 +858,7 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
 <div class="wrap">
   <h1>Astella — {boss_cfg['ko']} (6번 시안 E · 21색 Party8 규격) 전투 패턴 샌드박스</h1>
   <p class="sub">
-    <span class="kbd">1</span>~<span class="kbd">9</span> 보스 공식 패턴 즉시 발동 ·
+    <span class="kbd">1</span>~<span class="kbd">9</span>·<span class="kbd">0</span>·<span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span><span class="kbd">V</span> 보스 공식 14모션 즉시 발동 ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 보스 직접 이동 ·
     <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생 · Unity 분리 레이어 (본체 / Under-VFX / Over-VFX 실시간 합성)
   </p>
@@ -1330,9 +1335,10 @@ window.addEventListener("keydown", (e) => {{
     if (state.paused) {{ state.paused = false; syncPauseUI(); }}
     if (state.mode !== "wasd") {{ state.mode = "wasd"; renderButtons(); }}
     e.preventDefault();
-  }} else if (["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9"].includes(e.code)) {{
-    const idx = Number(e.code.slice(-1)) - 1;
-    if (idx >= 0 && idx < DATA.patterns.length) triggerPat(idx, false);
+  }} else if (["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","KeyZ","KeyX","KeyC","KeyV"].includes(e.code)) {{
+    const keyMap = {{ Digit1:0, Digit2:1, Digit3:2, Digit4:3, Digit5:4, Digit6:5, Digit7:6, Digit8:7, Digit9:8, Digit0:9, KeyZ:10, KeyX:11, KeyC:12, KeyV:13 }};
+    const idx = keyMap[e.code];
+    if (idx !== undefined && idx >= 0 && idx < DATA.patterns.length) triggerPat(idx, false);
   }} else if (e.code === "BracketLeft" || e.code === "Comma") {{ stepFrame(-1); e.preventDefault(); }}
   else if (e.code === "BracketRight" || e.code === "Period") {{ stepFrame(1); e.preventDefault(); }}
   else if (e.code === "Space") {{ state.paused = !state.paused; syncPauseUI(); e.preventDefault(); }}

@@ -314,10 +314,10 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
 
 
 def _clamp_offsets(mace_dx: int, mace_dy: int, shld_dx: int, shld_dy: int, torso_dy: int, kneel: bool):
-    mace_dx = max(-3, min(5, mace_dx))
-    mace_dy = max(-4, min(4, mace_dy))
-    shld_dx = max(-4, min(6, shld_dx))
-    shld_dy = max(-3, min(4, shld_dy))
+    mace_dx = max(-5, min(6, mace_dx))
+    mace_dy = max(-4, min(14, mace_dy))
+    shld_dx = max(-5, min(7, shld_dx))
+    shld_dy = max(-4, min(14, shld_dy))
     eff_tdy = torso_dy + (5 if kneel else 0)
     return mace_dx, mace_dy, shld_dx, shld_dy, eff_tdy
 
@@ -361,6 +361,7 @@ def render_card6_body(
     glow_amt: float = 0.0,
     mace_rot_override: float | None = None,
     mace_over_shield: bool = False,
+    whole_rot_deg: float = 0.0,
 ) -> np.ndarray:
     """Render clean 128x128 RGBA body-only frame (foot at x=64, y=106; ZERO shadow or VFX baked in)."""
     is_f = rig["is_front"]
@@ -461,15 +462,31 @@ def render_card6_body(
         c = pat_mod.composite_over(c, pauldron_s)
 
     c = ensure_1px_outline(pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(c, 12)))
-    placed = pat_mod.place_on_pat(c, 48, 85, bpe.ATK_CANVAS, bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y, body_dx, body_dy)
+    if abs(whole_rot_deg) >= 0.5:
+        # Center on 128x128 at (64, 64) before rotation so max radius (~47px) NEVER clips at any angle!
+        ys0, xs0 = np.where(c[:, :, 3] >= 128)
+        cx0 = int(round((int(xs0.min()) + int(xs0.max())) / 2.0))
+        cy0 = int(round((int(ys0.min()) + int(ys0.max())) / 2.0))
+        centered = pat_mod.place_on_pat(c, cx0, cy0, bpe.ATK_CANVAS, 64, 64, 0, 0)
+        rot = pat_mod.rotate_nearest(centered, 64, 64, whole_rot_deg, 0, 0)
+        rot = ensure_1px_outline(pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(rot, 12)))
+        ys, xs = np.where(rot[:, :, 3] >= 128)
+        if len(ys) > 0:
+            cur_cx = int(round((int(xs.min()) + int(xs.max())) / 2.0))
+            cur_bot = int(ys.max())
+            placed = pat_mod.shift_part(rot, (bpe.ATK_CENTER_X + body_dx) - cur_cx, (bpe.ATK_FOOT_Y + body_dy) - cur_bot)
+        else:
+            placed = rot
+    else:
+        placed = pat_mod.place_on_pat(c, 48, 85, bpe.ATK_CANVAS, bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y, body_dx, body_dy)
     return bpe.seal_outline(placed)
 
 
 # ---------------------------------------------------------------------------
-# 2. ALL 9 Official Stage 1 Normal Patterns — Style A (Physical Stone, Cracks & Cel-Dust!)
+# 2. ALL 14 Official Stage 1 Normal Patterns — Style A (Physical Stone, Cracks & Cel-Dust!)
 #    Strictly separated: Body/ has 0% VFX & 0% tint; VFX/ has 0% body pixels!
 # ---------------------------------------------------------------------------
-def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
+def build_all_14_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     PX, PY = bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y
     SZ = bpe.ATK_CANVAS
 
@@ -955,6 +972,249 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
+    # 10. 기본 평타 (AutoAttack, 8F) — Design Doc 3.1: 어그로 1순위 전방 좁은 부채꼴 빠른 돌봉 타격
+    def p_auto_attack(rig):
+        is_f = rig["is_front"]
+        if is_f:
+            specs = [
+                ( 0, 0,  0, +30,  0, -1, -3,  0, 0, False),  # F0: quick pull
+                (-1, 0, -1, +56,  1, -2, -5, -1, 0, False),  # F1: compact windup
+                ( 2, 0,  1, -18,  2,  0, -4, -1, 0, True),   # F2: fast snap
+                ( 4, 0,  2, -64,  4,  2, -6, -2, 1, True),   # F3: HIT★ (narrow front cleave)
+                ( 3, 0,  2, -54,  3,  2, -5, -1, 1, True),   # F4: follow
+                ( 2, 0,  1, -30,  2,  1, -3,  0, 0, False),  # F5: recover 1
+                ( 1, 0,  0, -12,  1,  0, -1,  0, 0, False),  # F6: recover 2
+                ( 0, 0,  0,   0,  0,  0,  0,  0, 0, False),  # F7: ready
+            ]
+        else:
+            specs = [
+                ( 0, 0,  0, -30,  0, -1, -3,  0, 0, False),
+                (-1, 0, -1, -56, -1, -2, -5,  1, 0, False),
+                ( 2, 0,  1, -34,  2,  0, +2,  1, 0, False),
+                ( 4, 0,  2, -16,  3,  2, +5,  2, 1, False),
+                ( 3, 0,  2, -12,  2,  2, +4,  1, 1, False),
+                ( 2, 0,  1,  -8,  1,  1, +2,  0, 0, False),
+                ( 1, 0,  0,  -4,  0,  0, +1,  0, 0, False),
+                ( 0, 0,  0,   0,  0,  0,  0,  0, 0, False),
+            ]
+        bodies, unders, overs = [], [], []
+        for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
+                mace_rot_override=r_mace, mace_over_shield=ov_s,
+            )
+            under, over = blank(), blank()
+            if fi == 3:
+                if is_f:
+                    vfx5.draw_jagged_slash(over, PX + 10, PY - 22, 34, 18, -32, 86, 5.2, STYLE_A_SMEAR, seed=131, jagged=0.30, sparks=8)
+                else:
+                    vfx5.draw_jagged_slash(under, PX + 12, PY - 24, 34, 18, 250, 366, 5.2, STYLE_A_SMEAR, seed=131, jagged=0.30, sparks=8)
+            elif fi == 4:
+                if is_f:
+                    vfx5.draw_jagged_slash(over, PX + 11, PY - 21, 32, 16, 10, 84, 2.8, STYLE_A_SMEAR, seed=132, jagged=0.34, sparks=4)
+                else:
+                    vfx5.draw_jagged_slash(under, PX + 13, PY - 24, 32, 16, 286, 364, 2.8, STYLE_A_SMEAR, seed=132, jagged=0.34, sparks=4)
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
+
+    # 11. 광장 내려찍기 · 외파 (PlazaDonut, 10F) — Design Doc N4 P2/Hard: Grounded wide brace -> OUTER DONUT shockwave (center safe!)
+    def p_plaza_donut(rig):
+        is_f = rig["is_front"]
+        sh_side = 1 if is_f else -1
+        # Distinct grounded wide-arms silhouette so players can read '외파(Outer Donut)' vs '내파(Airborne Leap)' in Hard Late Telegraph!
+        specs = [
+            (0, 0,  1,  +24, -1 * sh_side,  0,  -4,  1 * sh_side, -1),  # F0: wide coil 1
+            (0, 0,  2,  +48, -2 * sh_side, -1,  -8,  3 * sh_side, -2),  # F1: wide brace 2
+            (0, 0,  3,  +64, -2 * sh_side, -1, -12,  4 * sh_side, -2),  # F2: wide peak (outer ring telegraph!)
+            (0, 0,  3,  +68, -2 * sh_side, -1, -14,  4 * sh_side, -2),  # F3: tension hold
+            (0, 0,  4,  -12,  0,            2,  +8,  5 * sh_side,  3),  # F4: OUTER DONUT BLAST★ (grounded stomp!)
+            (0, 0,  4,  -14,  0,            2,  +8,  5 * sh_side,  3),  # F5: outer dust & rubble ring 1
+            (0, 0,  3,  -10,  0,            1,  +6,  4 * sh_side,  2),  # F6: outer dust ring fade
+            (0, 0,  2,   -6,  0,            1,  +4,  2 * sh_side,  1),  # F7: rise 1
+            (0, 0,  1,   -2,  0,            0,  +2,  1 * sh_side,  0),  # F8: rise 2
+            (0, 0,  0,    0,  0,            0,   0,  0,            0),  # F9: ready
+        ]
+        bodies, unders, overs = [], [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            under, over = blank(), blank()
+            if fi in (2, 3):
+                # Outer perimeter warning cracks ONLY (center around boss stays clean & safe!)
+                for k in range(6):
+                    a = (k / 6) * 2 * math.pi + 0.3
+                    ox = int(PX + math.cos(a) * 46)
+                    oy = int(PY + 1 + math.sin(a) * 14)
+                    if 8 <= ox < SZ - 8 and 8 <= oy < SZ - 8:
+                        vfx5.draw_cracks(under, ox, oy, 10 if fi == 2 else 13, 140 + k, CRACK_WARN, C_OUT, n_arms=3)
+            elif fi == 4:
+                # Massive hollow-center OUTER DONUT ring of erupting stone pillars + cel-dust!
+                draw_seismic_dust_ring(under, over, PX, PY + 1, 50, 16, 14, 6, seed=145, warm=True)
+                for k in range(6):
+                    a = (k / 6) * 2 * math.pi + 0.25
+                    ox = int(PX + math.cos(a) * 52)
+                    oy = int(PY + 2 + math.sin(a) * 16)
+                    if 8 <= ox < SZ - 8 and 18 <= oy < SZ - 6:
+                        tgt = under if math.sin(a) < 0 else over
+                        draw_stone_spike_a(tgt, ox, oy, h=14, half_w=4)
+                        vfx5.draw_rubble(tgt, ox, max(8, oy - 16), 3, 146 + k, STYLE_A_STONE)
+            elif fi == 5:
+                draw_seismic_dust_ring(under, over, PX, PY - 1, 54, 17, 14, 5, seed=147)
+                for k in range(6):
+                    a = (k / 6) * 2 * math.pi + 0.25
+                    ox = int(PX + math.cos(a) * 55)
+                    oy = int(PY + 1 + math.sin(a) * 17)
+                    if 8 <= ox < SZ - 8 and 18 <= oy < SZ - 6:
+                        tgt = under if math.sin(a) < 0 else over
+                        draw_stone_spike_a(tgt, ox, oy, h=9, half_w=4)
+            elif fi == 6:
+                draw_seismic_dust_ring(under, over, PX, PY - 4, 56, 17, 10, 4, seed=148)
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
+
+    # 12. 방패 충격파 · 교차(×) (ShieldPushX, 10F) — Design Doc N7 Hard: 45° diagonal X-shaped shockwave trenches!
+    def p_shield_push_x(rig):
+        is_f = rig["is_front"]
+        sh_side = 1 if is_f else -1
+        specs = [
+            (-1, 0, 0,  +6, 0, 0,  -6, -1 * sh_side, -1),
+            (-2, 0, 1, +14, 0, 0, -10, -2 * sh_side, -2),
+            (-3, 0, 2, +22, 0, 0, -14, -3 * sh_side, -3),
+            ( 2, 0, 2,  -8, 0, 1,  +4,  2 * sh_side, -1),
+            ( 4, 0, 2, -20, 0, 1, +12,  5 * sh_side,  0),
+            ( 4, 0, 2, -16, 0, 1, +10,  5 * sh_side,  1),
+            ( 3, 0, 2, -10, 0, 1,  +6,  3 * sh_side,  1),
+            ( 2, 0, 1,  -6, 0, 0,  +4,  2 * sh_side,  0),
+            ( 1, 0, 0,  -3, 0, 0,  +2,  1 * sh_side,  0),
+            ( 0, 0, 0,   0, 0, 0,   0,  0,            0),
+        ]
+        bodies, unders, overs = [], [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
+            body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
+            under, over = blank(), blank()
+            fwd_lyr = over if is_f else under
+            if fi == 3:
+                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 16, PY - 26, 14, 22, -62, 62, 3.6, STYLE_A_SMEAR, seed=151, jagged=0.30, sparks=6)
+            elif fi in (4, 5, 6):
+                dx_a = 38 if fi == 4 else (48 if fi == 5 else 50)
+                dy_a = 15 if fi == 4 else (18 if fi == 5 else 19)
+                cx, cy = PX + bdx, PY + 1
+                col_c = CRACK_HOT if fi == 4 else (CRACK_COOL if fi == 5 else CRACK_DARK)
+                tmp = Image.new("RGBA", (SZ, SZ), (0, 0, 0, 0))
+                d = ImageDraw.Draw(tmp)
+                w_tr = 5 if fi == 4 else (4 if fi == 5 else 2)
+                p_tl = (max(4, cx - dx_a), max(4, cy - dy_a))
+                p_br = (min(SZ - 5, cx + dx_a), min(SZ - 5, cy + dy_a))
+                p_bl = (max(4, cx - dx_a), min(SZ - 5, cy + dy_a))
+                p_tr = (min(SZ - 5, cx + dx_a), max(4, cy - dy_a))
+                d.line([p_tl, p_br], fill=C_OUT, width=w_tr + 2)
+                d.line([p_tl, p_br], fill=col_c, width=w_tr)
+                d.line([p_bl, p_tr], fill=C_OUT, width=w_tr + 2)
+                d.line([p_bl, p_tr], fill=col_c, width=w_tr)
+                ca = np.array(tmp); under[ca[:, :, 3] >= 128] = ca[ca[:, :, 3] >= 128]
+                r_p = 6 if fi == 4 else (5 if fi == 5 else 3)
+                vfx5.draw_dust_cloud(under, [p_tl + (r_p,), p_tr + (r_p,)], STYLE_A_DUST)
+                vfx5.draw_dust_cloud(over, [p_bl + (r_p,), p_br + (r_p,)], STYLE_A_DUST)
+                if fi == 4:
+                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 20, PY - 26, 16, 25, -70, 70, 5.2, STYLE_A_AMBER_ARC, seed=152, jagged=0.34, sparks=10)
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
+
+    # 13. 광장 붕괴 (EnrageCollapse, 12F) — Design Doc 3.1 & 7.1: 5:00 하드 전멸기 (10초 시전 -> 전장 대붕괴!)
+    def p_enrage_collapse(rig):
+        is_f = rig["is_front"]
+        sgn = 1.0 if is_f else -1.0
+        ds = 1 if is_f else -1
+        specs = [
+            (0, 0,  0,  +45, ds,     -1,  -5,  1 * ds, -1, False),  # F0: gather 1
+            (0, 0, -1,  +92, 2 * ds, -2, -10,  2 * ds, -2, False),  # F1: raise 2
+            (0, 0, -2, +124, 2 * ds, -3, -14,  3 * ds, -3, False),  # F2: channel 1
+            (0, 0, -2, +128, 2 * ds, -3, -15,  3 * ds, -3, False),  # F3: channel 2 (tremors build!)
+            (0, 0, -2, +128, 2 * ds, -3, -15,  3 * ds, -3, False),  # F4: channel 3 (plaza splits!)
+            (0, 0, -1, +126, 2 * ds, -3, -12,  3 * ds, -2, False),  # F5: apex tension
+            (0, 0,  2,  -20 if not is_f else -36, 3 * ds, 2, +4, 2 * ds, 2, is_f),   # F6: violent downward plunge
+            (0, 0,  5,  -20 if not is_f else -72, 4 * ds, 3, +10, 3 * ds, 3, is_f),  # F7: CATACLYSM WIPE★
+            (0, 0,  5,  -18 if not is_f else -74, 4 * ds, 3, +10, 3 * ds, 3, is_f),  # F8: plaza collapse wave 1
+            (0, 0,  4,  -14 if not is_f else -56, 3 * ds, 2, +8, 2 * ds, 2, is_f),   # F9: collapse wave 2
+            (0, 0,  2,   -8 if not is_f else -28, 2 * ds, 1, +4, 1 * ds, 1, False),  # F10: dust settle
+            (0, 0,  0,    0, 0,       0,   0,  0,       0, False),                   # F11: ready
+        ]
+        bodies, unders, overs = [], [], []
+        for fi, (bdx, bdy, tdy, r_mace_raw, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
+            r_mace = (sgn * r_mace_raw) if fi <= 5 else r_mace_raw
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
+                mace_rot_override=r_mace, mace_over_shield=ov_s,
+            )
+            under, over = blank(), blank()
+            if fi in (2, 3, 4, 5):
+                rad = 22 + (fi - 2) * 10
+                vfx5.draw_cracks(under, PX, PY + 1, rad, 160, CRACK_WARN if fi >= 4 else CRACK_HOT, C_OUT, n_arms=8)
+                if fi >= 4:
+                    vfx5.draw_dust_cloud(under, [(PX - rad + 8, PY, 5), (PX + rad - 8, PY, 5)], STYLE_A_DUST_WARM)
+                    draw_wind_line_a(under, PX - 26, PY - 6, PX - 26, PY - 46, w=2, warm=True)
+                    draw_wind_line_a(under, PX + 26, PY - 6, PX + 26, PY - 46, w=2, warm=True)
+            elif fi == 7:
+                # CATACLYSM: full-canvas 10-arm cracks + erupting perimeter stone spikes + massive dust blast!
+                vfx5.draw_cracks(under, PX, PY + 1, 58, 161, CRACK_WARN, C_OUT, n_arms=10)
+                draw_seismic_dust_ring(under, over, PX, PY, 42, 14, 14, 8, seed=162, warm=True)
+                for sx, sy, sh in [(16, PY + 2, 20), (34, PY - 2, 16), (94, PY - 2, 16), (112, PY + 2, 20)]:
+                    draw_stone_spike_a(over, sx, sy, h=sh, half_w=5)
+                for i, (rx, ry) in enumerate([(22, PY - 36), (106, PY - 38), (44, PY - 50), (84, PY - 48), (64, PY - 60)]):
+                    vfx5.draw_rubble(over, rx, ry, 5 if i < 2 else 4, 163 + i, STYLE_A_STONE)
+            elif fi == 8:
+                vfx5.draw_cracks(under, PX, PY + 1, 60, 161, CRACK_HOT, C_OUT, n_arms=10)
+                draw_seismic_dust_ring(under, over, PX, PY - 4, 54, 17, 16, 7, seed=168, warm=True)
+                for sx, sy, sh in [(14, PY + 2, 16), (34, PY - 2, 12), (94, PY - 2, 12), (114, PY + 2, 16)]:
+                    draw_stone_spike_a(over, sx, sy, h=sh, half_w=5)
+                for i, (rx, ry) in enumerate([(14, PY - 46), (114, PY - 48), (38, PY - 60), (90, PY - 58)]):
+                    vfx5.draw_rubble(over, rx, ry, 4, 163 + i, STYLE_A_STONE)
+            elif fi == 9:
+                vfx5.draw_cracks(under, PX, PY + 1, 56, 161, CRACK_COOL, C_OUT, n_arms=8)
+                draw_seismic_dust_ring(under, over, PX, PY - 8, 56, 18, 12, 5, seed=169)
+            elif fi == 10:
+                draw_seismic_dust_ring(under, over, PX, PY - 12, 54, 16, 8, 4, seed=170)
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
+
+    # 14. 처치 / 석상 붕괴 (Death, 10F) — Design Doc 3.2: HP 0% 처치 모션 (비틀거림 -> 무릎 꿇기 -> 옆으로 쓰러져 광장 바닥에 안착!)
+    def p_death(rig):
+        is_f = rig["is_front"]
+        ds = 1 if is_f else -1
+        # (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, whole_rot_deg)
+        specs = [
+            (-2, 0, -1, +16,  0, -1,  -8, -2 * ds, -1, False,  -6.0),  # F0: fatal recoil
+            (-4, 0,  0,  +8,  0,  0,  -4, -1 * ds,  0, False, -11.0),  # F1: stagger back
+            (-1, 0,  2, -10,  0,  2,  +4,  0,       2, True,    0.0),  # F2: drop to knees
+            ( 1, 0,  3, -18,  1,  3,  +8,  1 * ds,  3, True,  +14.0),  # F3: slump forward-right
+            ( 2, 0,  3, -24,  1,  4, +12,  1 * ds,  4, True,  +34.0),  # F4: tipping over
+            ( 3, 0,  4, -30,  2,  4, +16,  2 * ds,  4, True,  +60.0),  # F5: falling onto plaza
+            ( 3, 1,  4, -34,  2,  4, +18,  2 * ds,  4, True,  +83.0),  # F6: CRASH DOWN★ (flat on floor!)
+            ( 3, 0,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F7: tiny settle bounce
+            ( 3, 1,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F8: settled (dust fades)
+            ( 3, 1,  4, -36,  2,  4, +20,  2 * ds,  4, True,  +86.0),  # F9: motionless defeated colossus
+        ]
+        bodies, unders, overs = [], [], []
+        for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, wrot) in enumerate(specs):
+            body = render_card6_body(
+                rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
+                kneel=kneel, whole_rot_deg=wrot,
+            )
+            under, over = blank(), blank()
+            if fi == 2:
+                vfx5.draw_dust_cloud(under, [(PX - 12, PY + 1, 4), (PX + 12, PY + 1, 4)], STYLE_A_DUST)
+            elif fi == 6:
+                vfx5.draw_cracks(under, PX + 4, PY + 1, 40, 181, CRACK_COOL, C_OUT, n_arms=8)
+                draw_seismic_dust_ring(under, over, PX + 3, PY, 36, 11, 12, 7, seed=182)
+                for i, (rx, ry) in enumerate([(PX - 28, PY - 14), (PX + 32, PY - 16), (PX - 12, PY - 26), (PX + 16, PY - 24)]):
+                    vfx5.draw_rubble(over, rx, ry, 4, 183 + i, STYLE_A_STONE)
+            elif fi == 7:
+                vfx5.draw_cracks(under, PX + 4, PY + 1, 42, 181, CRACK_DARK, C_OUT, n_arms=6)
+                draw_seismic_dust_ring(under, over, PX + 3, PY - 3, 44, 13, 10, 5, seed=184)
+            elif fi == 8:
+                draw_seismic_dust_ring(under, over, PX + 3, PY - 6, 48, 13, 6, 4, seed=185)
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
+
     defs = [
         {
             "slug": "01_punishment", "key": "1", "ko": "침입자 징벌", "en": "Punishment",
@@ -975,7 +1235,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fn": p_falling_stone,
         },
         {
-            "slug": "04_plaza_slam", "key": "4", "ko": "광장 내려찍기", "en": "PlazaSlam",
+            "slug": "04_plaza_slam", "key": "4", "ko": "광장 내려찍기·내파", "en": "PlazaSlamIn",
             "fps": 13.0, "hit_frame": 4, "air_frames": [1, 2, 3],
             "phases": ["F0 Coil", "F1 Jump", "F2 APEX", "F3 Dive", "F4 METEOR★", "F5 Wave1", "F6 Wave2", "F7 Rise1", "F8 Rise2", "F9 Ready"],
             "fn": p_plaza_slam,
@@ -993,7 +1253,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fn": p_resonance,
         },
         {
-            "slug": "07_shield_push", "key": "7", "ko": "방패 충격파", "en": "ShieldPush",
+            "slug": "07_shield_push", "key": "7", "ko": "방패 충격파(+)", "en": "ShieldPushPlus",
             "fps": 13.0, "hit_frame": 4, "air_frames": [],
             "phases": ["F0 Draw", "F1 Coil", "F2 Charge", "F3 Bash", "F4 CROSS+★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
             "fn": p_shield_push,
@@ -1009,6 +1269,36 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fps": 11.0, "hit_frame": 3, "air_frames": [],
             "phases": ["F0 Pulse1", "F1 Pulse2", "F2 Peak", "F3 BREAK★", "F4 Kneel", "F5 Groggy1", "F6 Groggy2", "F7 Groggy3", "F8 Rise", "F9 Ready"],
             "fn": p_overload_groggy,
+        },
+        {
+            "slug": "10_auto_attack", "key": "0", "ko": "기본 평타", "en": "AutoAttack",
+            "fps": 14.0, "hit_frame": 3, "air_frames": [],
+            "phases": ["F0 Pull", "F1 Wind", "F2 Snap", "F3 HIT★", "F4 Follow", "F5 Rec1", "F6 Rec2", "F7 Ready"],
+            "fn": p_auto_attack,
+        },
+        {
+            "slug": "11_plaza_donut", "key": "Z", "ko": "광장 내려찍기·외파", "en": "PlazaDonutOut",
+            "fps": 13.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Wide1", "F1 Wide2", "F2 Warn", "F3 Hold", "F4 DONUT★", "F5 Outer1", "F6 Fade", "F7 Rise1", "F8 Rise2", "F9 Ready"],
+            "fn": p_plaza_donut,
+        },
+        {
+            "slug": "12_shield_push_x", "key": "X", "ko": "방패 충격파(×)", "en": "ShieldPushX",
+            "fps": 13.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Draw", "F1 Twist", "F2 Charge", "F3 Bash", "F4 CROSS×★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
+            "fn": p_shield_push_x,
+        },
+        {
+            "slug": "13_enrage_collapse", "key": "C", "ko": "광장 붕괴(전멸기)", "en": "EnrageCollapse",
+            "fps": 11.0, "hit_frame": 7, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Raise", "F2 Ch1", "F3 Ch2", "F4 Ch3", "F5 Apex", "F6 Drop", "F7 WIPE★", "F8 Ruin1", "F9 Ruin2", "F10 Dust", "F11 Ready"],
+            "fn": p_enrage_collapse,
+        },
+        {
+            "slug": "14_death", "key": "V", "ko": "처치 붕괴", "en": "Death",
+            "fps": 10.0, "hit_frame": 6, "air_frames": [],
+            "phases": ["F0 Recoil", "F1 Stag", "F2 Kneel", "F3 Slump", "F4 Tip", "F5 Fall", "F6 CRASH★", "F7 Down1", "F8 Down2", "F9 Dead"],
+            "fn": p_death,
         },
     ]
 
@@ -1084,10 +1374,10 @@ def main():
     save_4dir_sheet(walk_4dir, walk_dir / f"{BOSS_CFG['slug']}_walk_4dir_6f_sheet.png")
     print(f"  [WALK-6F OK] {walk_dir}")
 
-    # 3. ALL 9 Official Stage 1 Normal Patterns (Dual-Layer Unity Export)
+    # 3. ALL 14 Official Stage 1 Normal Patterns (Dual-Layer Unity Export)
     rig_fr = build_card6_rig(base_fr, is_front=True)
     rig_br = build_card6_rig(base_br, is_front=False)
-    all_results = build_all_9_patterns(rig_fr, rig_br)
+    all_results = build_all_14_patterns(rig_fr, rig_br)
 
     pat_root = OUT_DIR / "Patterns"
     # Clean legacy mixed folders so Patterns/ ONLY contains strictly separated Body/ and VFX/ trees!
@@ -1160,14 +1450,17 @@ def main():
             "vfxOverSheet4Dir": vo_rel,
             "vfxSheet4Dir": vfx_rel,
         })
-        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Patterns/Body/ + Patterns/VFX/ (0% baked!)")
+        print(f"  [PATTERN {pt['key']}/14 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Patterns/Body/ + Patterns/VFX/ (0% baked!)")
 
     (pat_root / "patterns_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
     # 4. Inspection Contact Sheets (Composite + Pure Body Only + Pure VFX Only)
-    preview_path = OUT_DIR / "Preview-Stage1-Party8-All9Patterns.png"
+    old_preview = OUT_DIR / "Preview-Stage1-Party8-All9Patterns.png"
+    if old_preview.exists():
+        old_preview.unlink()
+    preview_path = OUT_DIR / "Preview-Stage1-Party8-All14Patterns.png"
     bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, preview_path, mode="comp")
     body_preview = OUT_DIR / "Preview-Stage1-Party8-BodyOnly.png"
     bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, body_preview, mode="body")
