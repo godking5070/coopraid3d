@@ -130,12 +130,34 @@ def snap_outline_to_party8(arr: np.ndarray) -> np.ndarray:
     return out
 
 
-def add_party8_outline(arr: np.ndarray) -> np.ndarray:
-    return snap_outline_to_party8(pat_mod.add_outline(arr))
-
-
-def add_party8_limb_outline(arr: np.ndarray, skip_center=None, skip_r: float = 4.0) -> np.ndarray:
-    return snap_outline_to_party8(pat_mod.add_limb_outline(arr, skip_center=skip_center, skip_r=skip_r))
+def ensure_1px_outline(
+    arr: np.ndarray,
+    skip_center: tuple[float, float] | None = None,
+    skip_r: float = 0.0,
+    col=C_OUT,
+) -> np.ndarray:
+    """
+    Seals ONLY exposed bright/non-outline pixels touching transparency with a crisp 1px #211b2b outline.
+    NEVER thickens an existing 1px dark outline into 2px/3px!
+    """
+    out = arr.copy()
+    a = out[:, :, 3] >= 128
+    lum = 0.299 * out[:, :, 0] + 0.587 * out[:, :, 1] + 0.114 * out[:, :, 2]
+    # Only pixels that are NOT already dark outline (#211b2b / #2f283e, lum < 62) need an outer outline neighbor
+    bright = a & (lum >= 62.0)
+    dil = np.zeros_like(a)
+    dil[1:, :] |= bright[:-1, :]
+    dil[:-1, :] |= bright[1:, :]
+    dil[:, 1:] |= bright[:, :-1]
+    dil[:, :-1] |= bright[:, 1:]
+    ring = dil & (~a)
+    if skip_center is not None and skip_r > 0:
+        h, w = a.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        near = ((xx - skip_center[0]) ** 2 + (yy - skip_center[1]) ** 2) <= (skip_r ** 2)
+        ring &= ~near
+    out[ring] = col
+    return out
 
 
 def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
@@ -177,10 +199,10 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         shld_sh  = (35, 49)
         tabard_m = pat_mod.poly_mask((H, W), [(40, 60), (50, 60), (50, 77), (40, 77)])
 
-    # Shield layer
+    # Shield layer (preserve exact native 1px outline, seal ONLY cut seam!)
     shield_arr = np.zeros_like(arr)
     shield_arr[shield_m] = arr[shield_m]
-    shield_arr = add_party8_outline(pat_mod.remove_small_components(shield_arr, 18))
+    shield_arr = ensure_1px_outline(pat_mod.remove_small_components(shield_arr, 18))
 
     # Mace + Arm layer + solid outline-free core for crisp RotSprite rotation
     mace_arr = np.zeros_like(arr)
@@ -363,10 +385,10 @@ def render_card6_body(
 
     if abs(rot_mace) >= 0.5:
         mace = pat_mod.rotate_nearest(rig["mace_core"], mx, my, rot_mace, mace_dx, mace_dy + eff_tdy)
-        mace = add_party8_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
+        mace = ensure_1px_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
     else:
         mace = pat_mod.shift_part(rig["mace"], mace_dx, mace_dy + eff_tdy)
-        mace = add_party8_limb_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
+        mace = ensure_1px_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
 
     # Solid armored deltoid/shoulder socket ball bridging raised bicep cleanly beneath the fortress pauldron!
     shoulder_cap = np.zeros_like(rig["full"])
@@ -381,11 +403,13 @@ def render_card6_body(
         shoulder_cap = np.array(sc_im)
 
     if abs(pm_deg) >= 0.5:
-        pauldron_m = add_party8_limb_outline(pauldron_m, skip_center=(pmx + pm_dx + (2 if is_f else -2), pmy + eff_tdy + pm_dy), skip_r=3.5)
+        pauldron_m = ensure_1px_outline(pauldron_m, skip_center=(pmx + pm_dx + (2 if is_f else -2), pmy + eff_tdy + pm_dy), skip_r=3.5)
     if abs(ps_deg) >= 0.5:
-        pauldron_s = add_party8_limb_outline(pauldron_s, skip_center=(psx + (-2 if is_f else 2), psy + eff_tdy + ps_dy), skip_r=3.5)
+        pauldron_s = ensure_1px_outline(pauldron_s, skip_center=(psx + (-2 if is_f else 2), psy + eff_tdy + ps_dy), skip_r=3.5)
 
     shld = pat_mod.rotate_nearest(rig["shield"], sx, sy, sgn * shld_deg, shld_dx, shld_dy + eff_tdy)
+    if abs(shld_deg) >= 0.5:
+        shld = ensure_1px_outline(shld)
 
     if core_glow is not None and glow_amt > 0:
         torso = pat_mod.tint_glow(torso, core_glow, glow_amt)
@@ -427,7 +451,7 @@ def render_card6_body(
         c = pat_mod.composite_over(c, pauldron_m)
         c = pat_mod.composite_over(c, pauldron_s)
 
-    c = add_party8_outline(pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(c, 12)))
+    c = ensure_1px_outline(pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(c, 12)))
     placed = pat_mod.place_on_pat(c, 48, 85, bpe.ATK_CANVAS, bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y, body_dx, body_dy)
     return bpe.seal_outline(placed)
 
