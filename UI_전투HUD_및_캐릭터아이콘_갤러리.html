@@ -395,7 +395,7 @@
   .wing-2x2 { display: grid; grid-template-columns: repeat(2, auto); gap: clamp(7px, 0.9cqw, 10px) clamp(7px, 0.9cqw, 10px); }
   .potion-anchor { position: absolute; left: calc(100% + clamp(18px, 2.5cqw, 30px)); top: 50%; transform: translateY(-50%); }
 
-  /* 9-KEY SKILL SLOTS & POTION: UNIFIED S3 PRISM GOLD DOUBLE-CHANNEL OR SILVER G2 */
+  /* 9-KEY SKILL SLOTS & POTION: UNIFIED S3 UPRIGHT TOP-LEFT/BOTTOM-RIGHT CHAMFERED SQUARE (NO SKEW!) */
   .k9-slot {
     position: relative; width: clamp(38px, 4.7cqw, 51px); height: clamp(35px, 4.3cqw, 47px);
     transform: skewX(-9deg);
@@ -403,6 +403,15 @@
   }
   .k9-slot.potion {
     width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
+  }
+  /* S3 Mode: Upright true square (NO parallelogram skew!), matching S3 Character Icons 1:1 */
+  .hud.theme-s3 .k9-slot {
+    width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
+    transform: none;
+  }
+  .hud.theme-s3 .k9-slot.potion {
+    width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
+    transform: none;
   }
   /* Default Silver G2 skin (comparison mode) */
   .k9-card {
@@ -417,21 +426,21 @@
   .k9-rim { width: 100%; height: 100%; }
   .k9-in  { position: relative; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; background: #0c1020; }
 
-  /* S3 PRISM GOLD DOUBLE-CHANNEL SKILL SLOT SKIN (top-left & bottom-right 45deg G2 cut!) */
+  /* S3 PRISM GOLD DOUBLE-CHANNEL UPRIGHT SQUARE (ONLY top-left & bottom-right 45deg cut!) */
   .hud.theme-s3 .k9-card {
-    padding: 2px; border-radius: 0; box-shadow: none;
+    padding: 2.1px; border-radius: 0; box-shadow: none;
     background: linear-gradient(135deg, #fff5d6 0%, #dfc280 46%, #886b36 100%);
-    clip-path: polygon(7.5px 0, 100% 0, 100% calc(100% - 7.5px), calc(100% - 7.5px) 100%, 0 100%, 0 7.5px);
+    clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
   }
   .hud.theme-s3 .k9-slot.potion .k9-card {
     background: linear-gradient(135deg, #ffecd6 0%, #e4a478 46%, #94394d 100%);
   }
   .hud.theme-s3 .k9-ch {
-    padding: 1.7px; background: #0b0f1e; clip-path: inherit;
+    padding: 1.8px; background: #0b0f1e; clip-path: inherit;
   }
   .hud.theme-s3 .k9-rim {
     padding: 0.9px; clip-path: inherit;
-    background: linear-gradient(135deg, rgba(226,244,255,0.85), rgba(255,238,192,0.52) 52%, rgba(154,198,255,0.72));
+    background: linear-gradient(135deg, rgba(226,244,255,0.88), rgba(255,238,192,0.55) 52%, rgba(154,198,255,0.72));
   }
   .hud.theme-s3 .k9-slot.potion .k9-rim {
     background: linear-gradient(135deg, rgba(255,222,226,0.9), rgba(255,212,152,0.65) 55%, rgba(232,102,130,0.8));
@@ -447,6 +456,8 @@
 
   .k9-in img { transform: scale(1.18) skewX(9deg); }
   .k9-in .cd-num { transform: skewX(9deg); }
+  .hud.theme-s3 .k9-in img { transform: scale(1.06); }
+  .hud.theme-s3 .k9-in .cd-num { transform: none; }
   .k9-key {
     position: absolute; bottom: -5.5px; left: 50%; transform: translateX(-50%) skewX(9deg);
     padding: 0 5.5px; min-width: 19px; text-align: center;
@@ -456,6 +467,7 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.92); z-index: 5; white-space: nowrap;
   }
   .hud.theme-s3 .k9-key {
+    transform: translateX(-50%);
     background: linear-gradient(180deg, #1b2036, #0a0d1a);
     border: 1px solid #d9be82;
     color: #fff6df;
@@ -469,10 +481,12 @@
     font-family: 'Rajdhani', sans-serif; font-size: clamp(9.5px, 1.15cqw, 12.5px); font-weight: 700; color: #fff6d6;
     transform: skewX(9deg); text-shadow: 0 1px 2px #000, 0 0 4px #000;
   }
+  .hud.theme-s3 .pot-cnt { transform: none; top: 2px; right: 4px; }
   .combo-dots {
     position: absolute; top: 2.5px; left: 50%; transform: translateX(-50%) skewX(9deg);
     display: flex; gap: 2.5px; z-index: 3; padding: 1.5px 3.5px; background: rgba(7,10,20,0.72); border-radius: 999px;
   }
+  .hud.theme-s3 .combo-dots { transform: translateX(-50%); top: 3px; }
   .cdot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.28); }
   .cdot.on { background: #ffe48c; box-shadow: 0 0 4px #ffd464; }
 
@@ -628,7 +642,7 @@
     </div>
     <div class="spec-box">
       <h4>하단 9키 도크 · 플레이어 HP · 포션(X)</h4>
-      <p>플레이어 HP바는 3/1 좌측 끝부터 F/SPC 우측 끝까지 정확히 일치하며 텍스트 외곽선·검은 박스를 제거했습니다. 좌우 2×2 스킬 모두 우상향(-9°) 기울기로 통일하고 포션(X)은 우측에 독립 배치합니다.</p>
+      <p>플레이어 HP바는 3/1 좌측 끝부터 F/SPC 우측 끝까지 정확히 일치하며 텍스트 외곽선·검은 박스를 제거했습니다. 좌우 2×2 스킬창과 포션(X)은 평행사변형 기울기 없이 정사각 S3(좌상·우하 사선 컷 + 골드 이중 채널) 프레임으로 통일했습니다.</p>
     </div>
     <div class="spec-box">
       <h4>캐릭터 전용 아이콘 3스타일 규격</h4>
