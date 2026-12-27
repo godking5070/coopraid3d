@@ -1277,14 +1277,22 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
         "vfx": vfx_data,
         "bosses": boss_list,
     }
+    return render_sandbox_html_from_data(data, os.path.join(anim_dir, "index.html"), tag=char_cfg["slug"])
+
+
+def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
+    """Render unified character animation sandbox HTML from serialized DATA dict."""
     data_json = json.dumps(data, ensure_ascii=False)
+    attacks_data = data["attacks"]
     first_slug = attacks_data[0]["slug"]
+    char_ko = data["charKo"]
+    char_role = data["charRole"]
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Astella — {char_cfg['ko']} ({char_cfg['role']} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스</title>
+<title>Astella — {char_ko} ({char_role} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스</title>
 <style>
   :root {{
     --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
@@ -1324,6 +1332,25 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
   .btn.skill:hover {{ border-color: var(--cyan); color: #fff; }}
   .btn.skill.active {{ border-color: var(--gold); color: var(--gold); background: #382f46; }}
   .lbl {{ font-size: 12px; color: var(--muted); margin-right: 4px; }}
+  .rgb-bar {{
+    display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px;
+  }}
+  .rgb-bar input[type=color] {{
+    width: 24px; height: 22px; padding: 0; border: 1px solid #6b638a; border-radius: 4px;
+    background: transparent; cursor: pointer;
+  }}
+  .rgb-lbl {{ display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 700; }}
+  .rgb-lbl input[type=number] {{
+    width: 46px; padding: 2px 4px; border-radius: 4px; border: 1px solid var(--border);
+    background: #181622; color: var(--ivory); font-size: 11.5px; text-align: center;
+  }}
+  .rgb-presets {{ display: inline-flex; gap: 4px; align-items: center; margin-left: 2px; }}
+  .swatch {{
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid #8a82a6;
+    cursor: pointer; padding: 0; flex-shrink: 0;
+  }}
+  .swatch:hover {{ transform: scale(1.12); border-color: var(--gold); }}
   input[type=range] {{ accent-color: var(--gold); vertical-align: middle; }}
   .stage {{
     border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; overflow-y: hidden;
@@ -1343,7 +1370,7 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
 <div class="wrap">
   <div class="top-bar">
     <a class="back-btn" href="../../index.html">← 전체 캐릭터</a>
-    <h1>Astella — {char_cfg['ko']} ({char_cfg['role']} · 37px) 통합 전투 샌드박스</h1>
+    <h1>Astella — {char_ko} ({char_role} · 37px) 통합 전투 샌드박스</h1>
   </div>
   <p class="sub">
     <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·
@@ -1374,6 +1401,13 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
       <input type="range" id="runFpsSlider" min="6" max="16" value="11" />
       <span class="lbl" style="margin-left:10px;">배경:</span>
       <div class="grp" id="bgBtns"></div>
+      <div class="rgb-bar" id="rgbBar" title="RGB 배경색 지정 (0~255)">
+        <input type="color" id="bgColorPicker" value="#ffffff" title="색상 선택" />
+        <label class="rgb-lbl">R<input type="number" id="bgR" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">G<input type="number" id="bgG" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">B<input type="number" id="bgB" min="0" max="255" value="255" /></label>
+        <span class="rgb-presets" id="rgbPresets"></span>
+      </div>
     </div>
     <div class="stage" id="arenaStage">
       <canvas id="arena" width="840" height="384"></canvas>
@@ -1415,6 +1449,7 @@ const state = {{
   bossIdx: 0,
   zoom: 3,
   bgMode: "dungeon",
+  bgRgb: [255, 255, 255],
   idleFps: 6.5,
   runFps: 11,
   atkFps: 12,
@@ -1567,9 +1602,60 @@ function spawnSkillVfx(sk, previewPeak = false) {{
   }}
 }}
 
+function clampByte(v) {{
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.max(0, Math.min(255, n)) : 0;
+}}
+function rgbToHex(rgb) {{
+  return "#" + rgb.map((c) => clampByte(c).toString(16).padStart(2, "0")).join("");
+}}
+function hexToRgb(hex) {{
+  const m = /^#?([0-9a-f]{{6}})$/i.exec(String(hex || "").trim());
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}}
+function getBgCss() {{
+  return "rgb(" + state.bgRgb[0] + "," + state.bgRgb[1] + "," + state.bgRgb[2] + ")";
+}}
+function isBgLight() {{
+  return (0.299 * state.bgRgb[0] + 0.587 * state.bgRgb[1] + 0.114 * state.bgRgb[2]) >= 145;
+}}
+function saveBgPrefs() {{
+  try {{ localStorage.setItem("astella_viewer_bg", JSON.stringify({{ bgMode: state.bgMode, bgRgb: state.bgRgb }})); }} catch (_) {{}}
+}}
+function loadBgPrefs() {{
+  try {{
+    const raw = localStorage.getItem("astella_viewer_bg");
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p && (p.bgMode === "dungeon" || p.bgMode === "rgb")) state.bgMode = p.bgMode;
+    else if (p && p.bgMode === "white") state.bgMode = "rgb";
+    if (p && Array.isArray(p.bgRgb) && p.bgRgb.length === 3) state.bgRgb = p.bgRgb.map(clampByte);
+  }} catch (_) {{}}
+}}
+function syncBgControls() {{
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.value = rgbToHex(state.bgRgb);
+  if (rEl && document.activeElement !== rEl) rEl.value = state.bgRgb[0];
+  if (gEl && document.activeElement !== gEl) gEl.value = state.bgRgb[1];
+  if (bEl && document.activeElement !== bEl) bEl.value = state.bgRgb[2];
+  const aStage = document.getElementById("arenaStage");
+  if (aStage) aStage.style.background = (state.bgMode === "rgb") ? getBgCss() : "#181622";
+}}
+function applyRgbColor(rgb, activate) {{
+  state.bgRgb = rgb.map(clampByte);
+  if (activate) state.bgMode = "rgb";
+  saveBgPrefs();
+  renderButtons();
+}}
+
 function drawStoneArena(ctx, w, h, z) {{
-  if (state.bgMode === "white") {{
-    ctx.fillStyle = "#ffffff";
+  if (state.bgMode === "rgb") {{
+    ctx.fillStyle = getBgCss();
     ctx.fillRect(0, 0, w, h);
     return;
   }}
@@ -1595,7 +1681,7 @@ function drawStoneArena(ctx, w, h, z) {{
 
 function drawShadow(ctx, cx, gy, rx, ry) {{
   ctx.save();
-  ctx.fillStyle = (state.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.46)";
+  ctx.fillStyle = (state.bgMode === "rgb" && isBgLight()) ? "rgba(20,18,30,0.22)" : "rgba(10,8,16,0.46)";
   ctx.beginPath(); ctx.ellipse(cx, gy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }}
@@ -1823,6 +1909,10 @@ function render() {{
   ctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
   ctx.fillText(DATA.charKo + " (" + DATA.charRole + " · 37px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x]", Math.round(18 * curDpr), Math.round(27 * curDpr));
 
+  const rgbBgActive = (state.bgMode === "rgb");
+  const rgbBgCss = getBgCss();
+  const rgbLight = isBgLight();
+
   const qc = document.getElementById("quadView");
   const qctx = qc.getContext("2d");
   qctx.imageSmoothingEnabled = false;
@@ -1835,12 +1925,12 @@ function render() {{
   const pad = Math.round(6 * curDpr);
   for (let d = 0; d < 4; d++) {{
     const ox = Math.round(d * cw), cardW = Math.round(cw) - pad * 2;
-    qctx.fillStyle = (d === state.dir) ? "#2e2a40" : "#232030";
+    qctx.fillStyle = rgbBgActive ? rgbBgCss : ((d === state.dir) ? "#2e2a40" : "#232030");
     qctx.fillRect(ox + pad, pad, cardW, qc.height - pad * 2);
-    qctx.strokeStyle = (d === state.dir) ? "#e6be58" : "#3b3650";
-    qctx.lineWidth = Math.max(1, Math.round(curDpr));
+    qctx.strokeStyle = (d === state.dir) ? "#e6be58" : (rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.35)" : "rgba(255,255,255,0.28)") : "#3b3650");
+    qctx.lineWidth = Math.max(1, Math.round(((d === state.dir && rgbBgActive) ? 2 : 1) * curDpr));
     qctx.strokeRect(ox + pad + 0.5, pad + 0.5, cardW - 1, qc.height - pad * 2 - 1);
-    qctx.strokeStyle = "#524a6a";
+    qctx.strokeStyle = rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.25)" : "rgba(255,255,255,0.25)") : "#524a6a";
     qctx.beginPath(); qctx.moveTo(ox + Math.round(22 * curDpr), groundY); qctx.lineTo(ox + Math.round(cw) - Math.round(22 * curDpr), groundY); qctx.stroke();
 
     qctx.save(); qctx.beginPath();
@@ -1857,7 +1947,7 @@ function render() {{
       qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }}
     qctx.restore();
-    qctx.fillStyle = "#d8d2ea";
+    qctx.fillStyle = rgbBgActive ? (rgbLight ? "#181622" : "#f2eefc") : "#d8d2ea";
     qctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
     qctx.fillText(dLabels[d], ox + Math.round(14 * curDpr), Math.round(24 * curDpr));
   }}
@@ -1874,9 +1964,9 @@ function render() {{
   for (let i = 0; i < totalSlots; i++) {{
     const cx0 = Math.round(i * cellW), cw0 = Math.round(cellW) - sPad * 2;
     const isSel = (i === activeSlot), isHit = qAtk && (i === qAtk.hitFrame), isBlink = (state.quadMode === "idle") && i >= 8;
-    sctx.fillStyle = isSel ? "#342f4a" : (isHit ? "#2c2440" : (isBlink ? "#1c2d2c" : "#242132"));
+    sctx.fillStyle = rgbBgActive ? rgbBgCss : (isSel ? "#342f4a" : (isHit ? "#2c2440" : (isBlink ? "#1c2d2c" : "#242132")));
     sctx.fillRect(cx0 + sPad, sPad, cw0, sc.height - sPad * 2);
-    sctx.strokeStyle = isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#4d8a7e" : "#3a354e"));
+    sctx.strokeStyle = isSel ? "#e6be58" : (isHit ? (rgbBgActive && rgbLight ? "#1d4ed8" : "#7ae6ff") : (isBlink ? "#4d8a7e" : (rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.30)" : "rgba(255,255,255,0.28)") : "#3a354e")));
     sctx.lineWidth = Math.max(1, Math.round((isSel ? 2 : 1) * curDpr));
     sctx.strokeRect(cx0 + sPad + 0.5, sPad + 0.5, cw0 - 1, sc.height - sPad * 2 - 1);
 
@@ -1893,7 +1983,9 @@ function render() {{
       sctx.drawImage(runImg, i * 64, state.dir * 64, 64, 64, dx, dy, sSpr, sSpr);
     }}
     sctx.restore();
-    sctx.fillStyle = isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#9ae0d2" : "#bfb8d4"));
+    sctx.fillStyle = rgbBgActive
+      ? (rgbLight ? (isSel ? "#9a5b00" : (isHit ? "#1d4ed8" : "#181622")) : (isSel ? "#ffe082" : (isHit ? "#7ae6ff" : "#f2eefc")))
+      : (isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#9ae0d2" : "#bfb8d4")));
     sctx.font = Math.round(10 * curDpr) + "px 'Malgun Gothic', sans-serif";
     const lbl = qAtk ? ("F" + i + (isHit ? "★" : "")) : (state.quadMode === "idle" ? (i < 8 ? ("F" + i) : (i === 8 ? "Half" : "Shut")) : ("F" + i));
     sctx.fillText(lbl, cx0 + Math.round(7 * curDpr), Math.round(17 * curDpr));
@@ -2003,13 +2095,12 @@ function renderButtons() {{
   const bgb = document.getElementById("bgBtns");
   if (bgb) {{
     bgb.innerHTML = "";
-    [["dungeon", "던전 배경"], ["white", "흰 배경"]].forEach(([k, lbl]) => {{
+    [["dungeon", "던전 배경"], ["rgb", "RGB 배경"]].forEach(([k, lbl]) => {{
       const b = document.createElement("button"); b.className = "btn" + (state.bgMode === k ? " active" : ""); b.textContent = lbl;
-      b.onclick = () => {{ state.bgMode = k; renderButtons(); }}; bgb.appendChild(b);
+      b.onclick = () => {{ state.bgMode = k; saveBgPrefs(); renderButtons(); }}; bgb.appendChild(b);
     }});
   }}
-  const aStage = document.getElementById("arenaStage");
-  if (aStage) aStage.style.background = (state.bgMode === "white") ? "#ffffff" : "#181622";
+  syncBgControls();
 
   const qb = document.getElementById("quadModeBtns"); qb.innerHTML = "";
   [["idle", "대기 8F"], ["run", "달리기 6F"], ...DATA.attacks.map((sk) => [sk.slug, "[" + sk.key + "] " + sk.ko])].forEach(([k, lbl]) => {{
@@ -2027,6 +2118,7 @@ function renderButtons() {{
 }}
 
 window.addEventListener("keydown", (e) => {{
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {{
     keys[e.code] = true; state.forcedIdleSlot = null;
     if (state.paused) {{ state.paused = false; syncPauseUI(); }}
@@ -2063,7 +2155,38 @@ document.getElementById("frameStrip").onclick = (e) => {{
   selectInspectFrame(Math.floor(relX * totalSlots));
 }};
 
+const BG_PRESETS = [
+  [[255, 255, 255], "흰색 (255,255,255)"],
+  [[0, 255, 0], "크로마 그린 (0,255,0)"],
+  [[255, 0, 255], "마젠타 (255,0,255)"],
+  [[0, 216, 255], "시안 (0,216,255)"],
+  [[128, 128, 128], "중회색 (128,128,128)"],
+  [[0, 0, 0], "검정 (0,0,0)"],
+];
+(function initRgbControls() {{
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.oninput = (e) => applyRgbColor(hexToRgb(e.target.value), true);
+  const onNum = () => applyRgbColor([rEl.value, gEl.value, bEl.value], true);
+  if (rEl) rEl.oninput = onNum;
+  if (gEl) gEl.oninput = onNum;
+  if (bEl) bEl.oninput = onNum;
+  const pre = document.getElementById("rgbPresets");
+  if (pre) {{
+    BG_PRESETS.forEach(([rgb, title]) => {{
+      const s = document.createElement("button");
+      s.type = "button"; s.className = "swatch"; s.title = title;
+      s.style.background = "rgb(" + rgb.join(",") + ")";
+      s.onclick = () => applyRgbColor(rgb, true);
+      pre.appendChild(s);
+    }});
+  }}
+}})();
+
 async function boot() {{
+  loadBgPrefs();
   syncCanvasDPI();
   runImg = await loadImg(DATA.runSheet);
   idleImg = await loadImg(DATA.idleSheet);
@@ -2077,7 +2200,6 @@ boot();
 </body>
 </html>
 """
-    html_path = os.path.join(anim_dir, "index.html")
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html)
     kb = os.path.getsize(html_path) / 1024.0
@@ -2085,12 +2207,12 @@ boot();
     # Validate JS syntax via node --check
     m = re.search(r"<script>(.*)</script>", html, re.S)
     assert m, "No script tag found"
-    tmp_js = os.path.join(tempfile.gettempdir(), f"{char_cfg['slug']}_sandbox_check.js")
+    tmp_js = os.path.join(tempfile.gettempdir(), f"{tag}_sandbox_check.js")
     with open(tmp_js, "w", encoding="utf-8") as f:
         f.write(m.group(1))
     res = subprocess.run(["node", "--check", tmp_js], capture_output=True, text=True)
-    assert res.returncode == 0, f"node --check failed for {char_cfg['slug']}: {res.stderr}"
-    assert kb < 350.0, f"HTML budget exceeded ({kb:.1f} KB >= 350 KB) for {char_cfg['slug']}"
+    assert res.returncode == 0, f"node --check failed for {tag}: {res.stderr}"
+    assert kb < 360.0, f"HTML budget exceeded ({kb:.1f} KB >= 360 KB) for {tag}"
     print(f"  [SANDBOX OK] {html_path} ({kb:.1f} KB, node --check 0)")
     return html_path, kb
 

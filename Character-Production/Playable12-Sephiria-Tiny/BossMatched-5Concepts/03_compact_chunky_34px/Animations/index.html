@@ -42,6 +42,25 @@
   .btn.skill:hover { border-color: var(--cyan); color: #fff; }
   .btn.skill.active { border-color: var(--gold); color: var(--gold); background: #382f46; }
   .lbl { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .rgb-bar {
+    display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px;
+  }
+  .rgb-bar input[type=color] {
+    width: 24px; height: 22px; padding: 0; border: 1px solid #6b638a; border-radius: 4px;
+    background: transparent; cursor: pointer;
+  }
+  .rgb-lbl { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .rgb-lbl input[type=number] {
+    width: 46px; padding: 2px 4px; border-radius: 4px; border: 1px solid var(--border);
+    background: #181622; color: var(--ivory); font-size: 11.5px; text-align: center;
+  }
+  .rgb-presets { display: inline-flex; gap: 4px; align-items: center; margin-left: 2px; }
+  .swatch {
+    width: 16px; height: 16px; border-radius: 4px; border: 1px solid #8a82a6;
+    cursor: pointer; padding: 0; flex-shrink: 0;
+  }
+  .swatch:hover { transform: scale(1.12); border-color: var(--gold); }
   input[type=range] { accent-color: var(--gold); vertical-align: middle; }
   .stage {
     border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; overflow-y: hidden;
@@ -93,6 +112,13 @@
       <input type="range" id="runFpsSlider" min="6" max="16" value="11" />
       <span class="lbl" style="margin-left:10px;">배경:</span>
       <div class="grp" id="bgBtns"></div>
+      <div class="rgb-bar" id="rgbBar" title="RGB 배경색 지정 (0~255)">
+        <input type="color" id="bgColorPicker" value="#ffffff" title="색상 선택" />
+        <label class="rgb-lbl">R<input type="number" id="bgR" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">G<input type="number" id="bgG" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">B<input type="number" id="bgB" min="0" max="255" value="255" /></label>
+        <span class="rgb-presets" id="rgbPresets"></span>
+      </div>
     </div>
     <div class="stage" id="arenaStage">
       <canvas id="arena" width="840" height="384"></canvas>
@@ -134,6 +160,7 @@ const state = {
   bossIdx: 0,
   zoom: 3,
   bgMode: "dungeon",
+  bgRgb: [255, 255, 255],
   idleFps: 6.5,
   runFps: 11,
   atkFps: 12,
@@ -298,10 +325,61 @@ function spawnBossHitVfx(sk, previewPeak = false) {
   }
 }
 
+function clampByte(v) {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.max(0, Math.min(255, n)) : 0;
+}
+function rgbToHex(rgb) {
+  return "#" + rgb.map((c) => clampByte(c).toString(16).padStart(2, "0")).join("");
+}
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function getBgCss() {
+  return "rgb(" + state.bgRgb[0] + "," + state.bgRgb[1] + "," + state.bgRgb[2] + ")";
+}
+function isBgLight() {
+  return (0.299 * state.bgRgb[0] + 0.587 * state.bgRgb[1] + 0.114 * state.bgRgb[2]) >= 145;
+}
+function saveBgPrefs() {
+  try { localStorage.setItem("astella_viewer_bg", JSON.stringify({ bgMode: state.bgMode, bgRgb: state.bgRgb })); } catch (_) {}
+}
+function loadBgPrefs() {
+  try {
+    const raw = localStorage.getItem("astella_viewer_bg");
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p && (p.bgMode === "dungeon" || p.bgMode === "rgb")) state.bgMode = p.bgMode;
+    else if (p && p.bgMode === "white") state.bgMode = "rgb";
+    if (p && Array.isArray(p.bgRgb) && p.bgRgb.length === 3) state.bgRgb = p.bgRgb.map(clampByte);
+  } catch (_) {}
+}
+function syncBgControls() {
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.value = rgbToHex(state.bgRgb);
+  if (rEl && document.activeElement !== rEl) rEl.value = state.bgRgb[0];
+  if (gEl && document.activeElement !== gEl) gEl.value = state.bgRgb[1];
+  if (bEl && document.activeElement !== bEl) bEl.value = state.bgRgb[2];
+  const aStage = document.getElementById("arenaStage");
+  if (aStage) aStage.style.background = (state.bgMode === "rgb") ? getBgCss() : "#181622";
+}
+function applyRgbColor(rgb, activate) {
+  state.bgRgb = rgb.map(clampByte);
+  if (activate) state.bgMode = "rgb";
+  saveBgPrefs();
+  renderButtons();
+}
+
 function drawStoneArena(ctx, w, h, z) {
   const wallH = Math.floor(h * 0.30 / z) * z;
-  if (state.bgMode === "white") {
-    ctx.fillStyle = "#ffffff";
+  if (state.bgMode === "rgb") {
+    ctx.fillStyle = getBgCss();
     ctx.fillRect(0, 0, w, h);
     return;
   }
@@ -326,7 +404,7 @@ function drawStoneArena(ctx, w, h, z) {
 
 function drawShadow(ctx, cx, gy, rx, ry) {
   ctx.save();
-  ctx.fillStyle = (state.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.46)";
+  ctx.fillStyle = (state.bgMode === "rgb" && isBgLight()) ? "rgba(20,18,30,0.22)" : "rgba(10,8,16,0.46)";
   ctx.beginPath(); ctx.ellipse(cx, gy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
@@ -605,6 +683,9 @@ function render() {
   ctx.fillText("3번 수호기사 (37px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x · 1:" + z + "px]", Math.round(18 * curDpr), Math.round(27 * curDpr));
 
   // 4-Direction Simultaneous Quad View (Exact Integer Physical Pixels!)
+  const rgbBgActive = (state.bgMode === "rgb");
+  const rgbBgCss = getBgCss();
+  const rgbLight = isBgLight();
   const qc = document.getElementById("quadView");
   const qctx = qc.getContext("2d");
   qctx.imageSmoothingEnabled = false;
@@ -619,12 +700,12 @@ function render() {
   for (let d = 0; d < 4; d++) {
     const ox = Math.round(d * cw);
     const cardW = Math.round(cw) - pad * 2;
-    qctx.fillStyle = (d === state.dir) ? "#2e2a40" : "#232030";
+    qctx.fillStyle = rgbBgActive ? rgbBgCss : ((d === state.dir) ? "#2e2a40" : "#232030");
     qctx.fillRect(ox + pad, pad, cardW, qc.height - pad * 2);
-    qctx.strokeStyle = (d === state.dir) ? "#e6be58" : "#3b3650";
-    qctx.lineWidth = Math.max(1, Math.round(curDpr));
+    qctx.strokeStyle = (d === state.dir) ? "#e6be58" : (rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.35)" : "rgba(255,255,255,0.28)") : "#3b3650");
+    qctx.lineWidth = Math.max(1, Math.round(((d === state.dir && rgbBgActive) ? 2 : 1) * curDpr));
     qctx.strokeRect(ox + pad + 0.5, pad + 0.5, cardW - 1, qc.height - pad * 2 - 1);
-    qctx.strokeStyle = "#524a6a";
+    qctx.strokeStyle = rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.25)" : "rgba(255,255,255,0.25)") : "#524a6a";
     qctx.beginPath(); qctx.moveTo(ox + Math.round(22 * curDpr), groundY); qctx.lineTo(ox + Math.round(cw) - Math.round(22 * curDpr), groundY); qctx.stroke();
 
     qctx.save();
@@ -650,7 +731,7 @@ function render() {
       qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }
     qctx.restore();
-    qctx.fillStyle = "#d8d2ea";
+    qctx.fillStyle = rgbBgActive ? (rgbLight ? "#181622" : "#f2eefc") : "#d8d2ea";
     qctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
     qctx.fillText(dLabels[d], ox + Math.round(14 * curDpr), Math.round(24 * curDpr));
   }
@@ -672,9 +753,9 @@ function render() {
     const isSel = (i === activeSlot);
     const isHit = qAtk && (i === qAtk.hitFrame);
     const isBlink = (state.quadMode === "idle") && i >= 8;
-    sctx.fillStyle = isSel ? "#342f4a" : (isHit ? "#2c2440" : (isBlink ? "#1c2d2c" : "#242132"));
+    sctx.fillStyle = rgbBgActive ? rgbBgCss : (isSel ? "#342f4a" : (isHit ? "#2c2440" : (isBlink ? "#1c2d2c" : "#242132")));
     sctx.fillRect(cx0 + sPad, sPad, cw0, sc.height - sPad * 2);
-    sctx.strokeStyle = isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#4d8a7e" : "#3a354e"));
+    sctx.strokeStyle = isSel ? "#e6be58" : (isHit ? (rgbBgActive && rgbLight ? "#1d4ed8" : "#7ae6ff") : (isBlink ? "#4d8a7e" : (rgbBgActive ? (rgbLight ? "rgba(24,22,34,0.30)" : "rgba(255,255,255,0.28)") : "#3a354e")));
     sctx.lineWidth = Math.max(1, Math.round((isSel ? 2 : 1) * curDpr));
     sctx.strokeRect(cx0 + sPad + 0.5, sPad + 0.5, cw0 - 1, sc.height - sPad * 2 - 1);
 
@@ -699,7 +780,9 @@ function render() {
       sctx.drawImage(runImg, i * 64, state.dir * 64, 64, 64, dx, dy, sSpr, sSpr);
     }
     sctx.restore();
-    sctx.fillStyle = isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#9ae0d2" : "#bfb8d4"));
+    sctx.fillStyle = rgbBgActive
+      ? (rgbLight ? (isSel ? "#9a5b00" : (isHit ? "#1d4ed8" : "#181622")) : (isSel ? "#ffe082" : (isHit ? "#7ae6ff" : "#f2eefc")))
+      : (isSel ? "#e6be58" : (isHit ? "#7ae6ff" : (isBlink ? "#9ae0d2" : "#bfb8d4")));
     sctx.font = Math.round(10 * curDpr) + "px 'Malgun Gothic', sans-serif";
     const lbl = qAtk ? ("F" + i + (isHit ? "★" : "")) : (state.quadMode === "idle" ? (i < 8 ? ("F" + i) : (i === 8 ? "Half" : "Shut")) : ("F" + i));
     sctx.fillText(lbl, cx0 + Math.round(7 * curDpr), Math.round(17 * curDpr));
@@ -858,16 +941,15 @@ function renderButtons() {
   const bgb = document.getElementById("bgBtns");
   if (bgb) {
     bgb.innerHTML = "";
-    [["dungeon", "던전 배경"], ["white", "흰 배경"]].forEach(([k, lbl]) => {
+    [["dungeon", "던전 배경"], ["rgb", "RGB 배경"]].forEach(([k, lbl]) => {
       const b = document.createElement("button");
       b.className = "btn" + (state.bgMode === k ? " active" : "");
       b.textContent = lbl;
-      b.onclick = () => { state.bgMode = k; renderButtons(); };
+      b.onclick = () => { state.bgMode = k; saveBgPrefs(); renderButtons(); };
       bgb.appendChild(b);
     });
   }
-  const aStage = document.getElementById("arenaStage");
-  if (aStage) aStage.style.background = (state.bgMode === "white") ? "#ffffff" : "#181622";
+  syncBgControls();
 
   const qb = document.getElementById("quadModeBtns");
   qb.innerHTML = "";
@@ -901,6 +983,7 @@ function renderButtons() {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   if (["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)) {
     keys[e.code] = true;
     state.forcedIdleSlot = null;
@@ -979,7 +1062,38 @@ document.getElementById("frameStrip").onclick = (e) => {
   selectInspectFrame(Math.floor(relX * totalSlots));
 };
 
+const BG_PRESETS = [
+  [[255, 255, 255], "흰색 (255,255,255)"],
+  [[0, 255, 0], "크로마 그린 (0,255,0)"],
+  [[255, 0, 255], "마젠타 (255,0,255)"],
+  [[0, 216, 255], "시안 (0,216,255)"],
+  [[128, 128, 128], "중회색 (128,128,128)"],
+  [[0, 0, 0], "검정 (0,0,0)"],
+];
+(function initRgbControls() {
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.oninput = (e) => applyRgbColor(hexToRgb(e.target.value), true);
+  const onNum = () => applyRgbColor([rEl.value, gEl.value, bEl.value], true);
+  if (rEl) rEl.oninput = onNum;
+  if (gEl) gEl.oninput = onNum;
+  if (bEl) bEl.oninput = onNum;
+  const pre = document.getElementById("rgbPresets");
+  if (pre) {
+    BG_PRESETS.forEach(([rgb, title]) => {
+      const s = document.createElement("button");
+      s.type = "button"; s.className = "swatch"; s.title = title;
+      s.style.background = "rgb(" + rgb.join(",") + ")";
+      s.onclick = () => applyRgbColor(rgb, true);
+      pre.appendChild(s);
+    });
+  }
+})();
+
 async function boot() {
+  loadBgPrefs();
   syncCanvasDPI();
   runImg = await loadImg(DATA.runSheet);
   idleImg = await loadImg(DATA.idleSheet);

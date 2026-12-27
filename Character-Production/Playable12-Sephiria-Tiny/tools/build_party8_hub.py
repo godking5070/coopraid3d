@@ -139,6 +139,13 @@ def main():
   .controls {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; }}
   .btn {{ background:var(--panel2); color:var(--ivory); border:1px solid var(--border); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer; }}
   .btn.active {{ border-color:var(--gold); color:var(--gold); background:#312c42; }}
+  .rgb-bar {{ display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; background:var(--panel2); border:1px solid var(--border); border-radius:6px; padding:3px 7px; }}
+  .rgb-bar input[type=color] {{ width:24px; height:22px; padding:0; border:1px solid #6b638a; border-radius:4px; background:transparent; cursor:pointer; }}
+  .rgb-lbl {{ display:inline-flex; align-items:center; gap:2px; font-size:11px; color:var(--muted); font-weight:700; }}
+  .rgb-lbl input[type=number] {{ width:46px; padding:2px 4px; border-radius:4px; border:1px solid var(--border); background:#181622; color:var(--ivory); font-size:11.5px; text-align:center; }}
+  .rgb-presets {{ display:inline-flex; gap:4px; align-items:center; margin-left:2px; }}
+  .swatch {{ width:16px; height:16px; border-radius:4px; border:1px solid #8a82a6; cursor:pointer; padding:0; flex-shrink:0; }}
+  .swatch:hover {{ transform:scale(1.12); border-color:var(--gold); }}
   .stage {{ border:1px solid var(--border); border-radius:8px; overflow-x:auto; background:#181622; display:flex; justify-content:center; }}
   canvas {{ image-rendering:pixelated; image-rendering:crisp-edges; display:block; flex-shrink:0; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:10px; }}
@@ -168,7 +175,14 @@ def main():
       <button class="btn" id="dir3">↖ BL</button>
       <span style="margin-left:10px;font-size:12px;color:var(--muted);">배경:</span>
       <button class="btn active" id="bgDungeonBtn">던전 배경</button>
-      <button class="btn" id="bgWhiteBtn">흰 배경</button>
+      <button class="btn" id="bgRgbBtn">RGB 배경</button>
+      <div class="rgb-bar" id="rgbBar" title="RGB 배경색 지정 (0~255)">
+        <input type="color" id="bgColorPicker" value="#ffffff" title="색상 선택" />
+        <label class="rgb-lbl">R<input type="number" id="bgR" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">G<input type="number" id="bgG" min="0" max="255" value="255" /></label>
+        <label class="rgb-lbl">B<input type="number" id="bgB" min="0" max="255" value="255" /></label>
+        <span class="rgb-presets" id="rgbPresets"></span>
+      </div>
     </div>
     <div class="stage" id="hubStage"><canvas id="partyArena" width="840" height="270"></canvas></div>
   </div>
@@ -176,7 +190,7 @@ def main():
 </div>
 <script>
 const HUB = {hub_json};
-const st = {{ anim: "idle", dir: 0, bgMode: "dungeon", idleF: 0, runF: 0, acc: 0, hoverIdx: -1 }};
+const st = {{ anim: "idle", dir: 0, bgMode: "dungeon", bgRgb: [255, 255, 255], idleF: 0, runF: 0, acc: 0, hoverIdx: -1 }};
 const imgs = {{}};
 let bossImg = null, lastT = 0;
 let charHitBoxes = [];
@@ -201,21 +215,94 @@ function renderGrid() {{
   }});
 }}
 
+function clampByte(v) {{
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.max(0, Math.min(255, n)) : 0;
+}}
+function rgbToHex(rgb) {{
+  return "#" + rgb.map((c) => clampByte(c).toString(16).padStart(2, "0")).join("");
+}}
+function hexToRgb(hex) {{
+  const m = /^#?([0-9a-f]{{6}})$/i.exec(String(hex || "").trim());
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}}
+function getBgCss() {{ return "rgb(" + st.bgRgb[0] + "," + st.bgRgb[1] + "," + st.bgRgb[2] + ")"; }}
+function isBgLight() {{ return (0.299 * st.bgRgb[0] + 0.587 * st.bgRgb[1] + 0.114 * st.bgRgb[2]) >= 145; }}
+function saveBgPrefs() {{
+  try {{ localStorage.setItem("astella_viewer_bg", JSON.stringify({{ bgMode: st.bgMode, bgRgb: st.bgRgb }})); }} catch (_) {{}}
+}}
+function loadBgPrefs() {{
+  try {{
+    const raw = localStorage.getItem("astella_viewer_bg");
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p && (p.bgMode === "dungeon" || p.bgMode === "rgb")) st.bgMode = p.bgMode;
+    else if (p && p.bgMode === "white") st.bgMode = "rgb";
+    if (p && Array.isArray(p.bgRgb) && p.bgRgb.length === 3) st.bgRgb = p.bgRgb.map(clampByte);
+  }} catch (_) {{}}
+}}
+
 function syncBtns() {{
   document.getElementById("animIdleBtn").classList.toggle("active", st.anim === "idle");
   document.getElementById("animRunBtn").classList.toggle("active", st.anim === "run");
   for (let d = 0; d < 4; d++) document.getElementById("dir" + d).classList.toggle("active", st.dir === d);
   document.getElementById("bgDungeonBtn").classList.toggle("active", st.bgMode === "dungeon");
-  document.getElementById("bgWhiteBtn").classList.toggle("active", st.bgMode === "white");
+  document.getElementById("bgRgbBtn").classList.toggle("active", st.bgMode === "rgb");
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.value = rgbToHex(st.bgRgb);
+  if (rEl && document.activeElement !== rEl) rEl.value = st.bgRgb[0];
+  if (gEl && document.activeElement !== gEl) gEl.value = st.bgRgb[1];
+  if (bEl && document.activeElement !== bEl) bEl.value = st.bgRgb[2];
   const hs = document.getElementById("hubStage");
-  if (hs) hs.style.background = (st.bgMode === "white") ? "#ffffff" : "#181622";
+  if (hs) hs.style.background = (st.bgMode === "rgb") ? getBgCss() : "#181622";
+}}
+function applyRgbColor(rgb, activate) {{
+  st.bgRgb = rgb.map(clampByte);
+  if (activate) st.bgMode = "rgb";
+  saveBgPrefs();
+  syncBtns();
 }}
 
 document.getElementById("animIdleBtn").onclick = () => {{ st.anim = "idle"; syncBtns(); }};
 document.getElementById("animRunBtn").onclick = () => {{ st.anim = "run"; syncBtns(); }};
 for (let d = 0; d < 4; d++) document.getElementById("dir" + d).onclick = () => {{ st.dir = d; syncBtns(); }};
-document.getElementById("bgDungeonBtn").onclick = () => {{ st.bgMode = "dungeon"; syncBtns(); }};
-document.getElementById("bgWhiteBtn").onclick = () => {{ st.bgMode = "white"; syncBtns(); }};
+document.getElementById("bgDungeonBtn").onclick = () => {{ st.bgMode = "dungeon"; saveBgPrefs(); syncBtns(); }};
+document.getElementById("bgRgbBtn").onclick = () => {{ st.bgMode = "rgb"; saveBgPrefs(); syncBtns(); }};
+(function initRgbControls() {{
+  const pk = document.getElementById("bgColorPicker");
+  const rEl = document.getElementById("bgR");
+  const gEl = document.getElementById("bgG");
+  const bEl = document.getElementById("bgB");
+  if (pk) pk.oninput = (e) => applyRgbColor(hexToRgb(e.target.value), true);
+  const onNum = () => applyRgbColor([rEl.value, gEl.value, bEl.value], true);
+  if (rEl) rEl.oninput = onNum;
+  if (gEl) gEl.oninput = onNum;
+  if (bEl) bEl.oninput = onNum;
+  const presets = [
+    [[255, 255, 255], "흰색 (255,255,255)"],
+    [[0, 255, 0], "크로마 그린 (0,255,0)"],
+    [[255, 0, 255], "마젠타 (255,0,255)"],
+    [[0, 216, 255], "시안 (0,216,255)"],
+    [[128, 128, 128], "중회색 (128,128,128)"],
+    [[0, 0, 0], "검정 (0,0,0)"],
+  ];
+  const pre = document.getElementById("rgbPresets");
+  if (pre) {{
+    presets.forEach(([rgb, title]) => {{
+      const s = document.createElement("button");
+      s.type = "button"; s.className = "swatch"; s.title = title;
+      s.style.background = "rgb(" + rgb.join(",") + ")";
+      s.onclick = () => applyRgbColor(rgb, true);
+      pre.appendChild(s);
+    }});
+  }}
+}})();
+loadBgPrefs(); syncBtns();
 
 function loop(ts) {{
   if (!lastT) lastT = ts;
@@ -236,8 +323,9 @@ function loop(ts) {{
   ctx.imageSmoothingEnabled = false;
   const z = Math.max(1, Math.round(2 * dpr));
   const groundY = Math.round(220 * dpr);
-  if (st.bgMode === "white") {{
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+  const rgbLight = (st.bgMode === "rgb") && isBgLight();
+  if (st.bgMode === "rgb") {{
+    ctx.fillStyle = getBgCss(); ctx.fillRect(0, 0, c.width, c.height);
   }} else {{
     ctx.fillStyle = "#1d1b28"; ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = "#2d293b"; ctx.fillRect(0, groundY - 20 * z, c.width, c.height);
@@ -260,22 +348,22 @@ function loop(ts) {{
     charHitBoxes.push({{ idx, x0: bx0 / dpr, y0: by0 / dpr, x1: (bx0 + bw) / dpr, y1: (by0 + bh) / dpr, href: ch.href }});
     if (isHov) {{
       ctx.save();
-      ctx.fillStyle = (st.bgMode === "white") ? "rgba(230,190,88,0.16)" : "rgba(230,190,88,0.14)";
+      ctx.fillStyle = rgbLight ? "rgba(230,190,88,0.18)" : "rgba(230,190,88,0.14)";
       ctx.strokeStyle = "#e6be58";
       ctx.lineWidth = Math.max(1.5, 1.5 * dpr);
       ctx.fillRect(bx0, by0, bw, bh);
       ctx.strokeRect(bx0 + 0.5, by0 + 0.5, bw - 1, bh - 1);
       ctx.restore();
     }}
-    ctx.fillStyle = (st.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.45)";
+    ctx.fillStyle = rgbLight ? "rgba(20,18,30,0.22)" : "rgba(10,8,16,0.45)";
     ctx.beginPath(); ctx.ellipse(cx, groundY, 10 * z, 3.5 * z, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(im, f * 64, st.dir * 64, 64, 64, cx - 32 * z, groundY - 60 * z, 64 * z, 64 * z);
-    ctx.fillStyle = isHov ? "#7ae6ff" : ((st.bgMode === "white") ? "#2a2638" : "#e6be58");
+    ctx.fillStyle = isHov ? (rgbLight ? "#1d4ed8" : "#7ae6ff") : (rgbLight ? "#181622" : "#e6be58");
     ctx.font = (isHov ? "bold " : "") + Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(ch.ko, cx, groundY + Math.round(18 * dpr));
     if (isHov) {{
-      ctx.fillStyle = (st.bgMode === "white") ? "#1d4ed8" : "#e6be58";
+      ctx.fillStyle = rgbLight ? "#1d4ed8" : "#e6be58";
       ctx.font = Math.round(10 * dpr) + "px 'Malgun Gothic', sans-serif";
       ctx.fillText("▶ 클릭", cx, by0 - Math.round(5 * dpr));
     }}
@@ -283,14 +371,14 @@ function loop(ts) {{
 
   if (bossImg) {{
     const bx = Math.round(c.width * 0.89);
-    ctx.fillStyle = (st.bgMode === "white") ? "rgba(20,18,30,0.20)" : "rgba(10,8,16,0.45)";
+    ctx.fillStyle = rgbLight ? "rgba(20,18,30,0.22)" : "rgba(10,8,16,0.45)";
     ctx.beginPath(); ctx.ellipse(bx, groundY, 26 * z, 5 * z, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(bx + Math.floor(HUB.boss.w / 2) * z, groundY - HUB.boss.footY * z);
     ctx.scale(-1, 1);
     ctx.drawImage(bossImg, 0, 0, HUB.boss.w, HUB.boss.h, 0, 0, HUB.boss.w * z, HUB.boss.h * z);
     ctx.restore();
-    ctx.fillStyle = (st.bgMode === "white") ? "#4a4460" : "#a6a0bc"; ctx.textAlign = "center";
+    ctx.fillStyle = rgbLight ? "#2a2638" : "#a6a0bc"; ctx.textAlign = "center";
     ctx.font = Math.round(11 * dpr) + "px 'Malgun Gothic', sans-serif";
     ctx.fillText("Stage 1 보스 (62px)", bx, groundY + Math.round(18 * dpr));
   }}
