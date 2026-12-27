@@ -534,70 +534,233 @@ def build_lobby_clean_base(raw_im: Image.Image) -> Image.Image:
         wd.line([(p_e[0] + 14 - s, p_e[1] + s // 2), (p_e[0] - s, p_e[1] + s // 2 - 4)], fill=(33, 27, 43, 210), width=2)
 
     # ------------------------------------------------------------------
-    # 2c-pre. REMOVE OLD NORTH & SOUTH BRIDGES CLEANLY (STRICTLY CLIPPED TO BRIDGE GAP!)
-    #         Fill with pure uniform starry dark-indigo moat water (NO balustrade clipping!)
-    #         and seamlessly join the outer North & South balustrades between the flanking lanterns!
+    # 2c-pre. REMOVE 12 O'CLOCK DOORWAY + OLD NORTH & SOUTH BRIDGES CLEANLY
+    #         Zero flat procedural vector bricks! 100% authentic pixel-art
+    #         diagonal shift-cloning from `base_im` along exact 2:1 isometric slopes
+    #         + seamless ambient starry moat water + cloned stone corner post!
     # ------------------------------------------------------------------
-    def paint_starry_moat_rect(img_rgba: Image.Image, box: tuple[int, int, int, int], seed: int = 42) -> None:
-        rx0, ry0, rx1, ry1 = box
-        # Sample exact ambient starry moat color gradient from clean open left moat (x=150..240, y=545..640)
-        m_arr = np.array(base_im.crop((150, 545, 240, 640)), dtype=np.float32)
-        base_col = m_arr.mean(axis=(0, 1))  # ~[28, 36, 72]
+    def paste_diag_layer(
+        dst_im: Image.Image,
+        src_im: Image.Image,
+        src_x0: int,
+        src_x1: int,
+        dx: float,
+        dy: float,
+        y_top_fn,
+        y_bot_fn,
+        feather_l: int = 4,
+        feather_r: int = 4,
+        feather_y: int = 3,
+        clip_x: tuple[int, int] | None = None,
+    ) -> None:
+        """Bilinear-sampled 2:1 diagonal shift-clone from authentic `base_im` pixels."""
+        dw, dh = dst_im.size
+        tx0 = max(0, int(np.floor(src_x0 + dx)))
+        tx1 = min(dw, int(np.ceil(src_x1 + dx)))
+        if clip_x is not None:
+            tx0 = max(tx0, clip_x[0])
+            tx1 = min(tx1, clip_x[1])
+        if tx1 <= tx0:
+            return
+        dst_arr = np.array(dst_im.convert("RGB"), dtype=np.float32)
+        src_arr = np.array(src_im.convert("RGB"), dtype=np.float32)
+        for x in range(tx0, tx1):
+            sx_f = x - dx
+            if sx_f < 0 or sx_f >= dw - 1:
+                continue
+            sx0 = int(np.floor(sx_f))
+            fx = sx_f - sx0
+            yt = int(round(y_top_fn(x)))
+            yb = int(round(y_bot_fn(x)))
+            ax = 1.0
+            if feather_l > 0 and x < src_x0 + dx + feather_l:
+                ax = min(ax, (x - (src_x0 + dx) + 0.5) / feather_l)
+            if feather_r > 0 and x >= src_x1 + dx - feather_r:
+                ax = min(ax, ((src_x1 + dx) - x - 0.5) / feather_r)
+            ax = float(np.clip(ax, 0.0, 1.0))
+            y0 = max(0, yt)
+            y1 = min(dh, yb)
+            for y in range(y0, y1):
+                sy_f = y - dy
+                if sy_f < 0 or sy_f >= dh - 1:
+                    continue
+                sy0 = int(np.floor(sy_f))
+                fy = sy_f - sy0
+                c00 = src_arr[sy0, sx0]
+                c10 = src_arr[sy0, sx0 + 1]
+                c01 = src_arr[sy0 + 1, sx0]
+                c11 = src_arr[sy0 + 1, sx0 + 1]
+                sample = (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
+                ay = 1.0
+                if feather_y > 0 and y < yt + feather_y and yt > 0:
+                    ay = min(ay, (y - yt + 0.5) / feather_y)
+                if feather_y > 0 and y >= yb - feather_y and yb < dh:
+                    ay = min(ay, (yb - y - 0.5) / feather_y)
+                a = ax * float(np.clip(ay, 0.0, 1.0))
+                dst_arr[y, x] = dst_arr[y, x] * (1.0 - a) + sample * a
+        dst_im.paste(Image.fromarray(np.clip(dst_arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA"))
+
+    def fill_seamless_moat(
+        dst_im: Image.Image,
+        src_im: Image.Image,
+        x0: int,
+        x1: int,
+        y_min_fn,
+        y_max_fn,
+        ref_boxes: list[tuple[int, int, int, int]],
+        seed: int = 101,
+        wall_shadow_top: bool = False,
+        n_stars: int = 5,
+    ) -> None:
+        """Blend ambient starry dark-indigo moat water matched directly to flanking moat pixels."""
+        ref_cols = [np.array(src_im.crop(bx), dtype=np.float32).reshape(-1, 3) for bx in ref_boxes]
+        base_col = np.median(np.concatenate(ref_cols, axis=0), axis=0)
         rng = np.random.default_rng(seed)
-        h_b, w_b = ry1 - ry0, rx1 - rx0
-        yy_b, xx_b = np.mgrid[:h_b, :w_b]
-        # Gentle vertical twilight water gradient + subtle horizontal ripples
-        grad = 0.88 + 0.22 * (yy_b / max(1.0, h_b - 1.0)) + 0.03 * np.sin(yy_b * 0.45 + xx_b * 0.04)
-        water_rgb = np.clip(base_col[None, None, :] * grad[:, :, None], 0, 255).astype(np.uint8)
-        w_im = Image.fromarray(water_rgb, mode="RGB")
-        wd_b = ImageDraw.Draw(w_im)
-        # Subtle twinkling star reflections matching the Sanctuary moat
-        for _ in range(max(4, (w_b * h_b) // 2600)):
-            sx_s = int(rng.integers(6, max(7, w_b - 6)))
-            sy_s = int(rng.integers(6, max(7, h_b - 6)))
-            br = int(rng.integers(145, 225))
-            wd_b.rectangle([sx_s, sy_s, sx_s + 1, sy_s + 1], fill=(br, br + 10, min(255, br + 35)))
-        img_rgba.paste(w_im, (rx0, ry0))
+        dst_arr = np.array(dst_im.convert("RGB"), dtype=np.float32)
+        dh, dw, _ = dst_arr.shape
+        for x in range(x0, x1):
+            yt = max(0, int(round(y_min_fn(x))))
+            yb = min(dh, int(round(y_max_fn(x))))
+            if yb <= yt:
+                continue
+            ax = 1.0
+            if x < x0 + 12:
+                ax = min(ax, (x - x0 + 0.5) / 12.0)
+            if x >= x1 - 12:
+                ax = min(ax, (x1 - x - 0.5) / 12.0)
+            for y in range(yt, yb):
+                if wall_shadow_top:
+                    shad = 0.76 + 0.24 * min(1.0, (y - yt) / 16.0)
+                else:
+                    shad = 0.96 + 0.04 * ((y - yt) / max(1.0, yb - yt))
+                rip = 1.0 + 0.02 * np.sin(y * 0.48 + x * 0.05)
+                col = base_col * shad * rip
+                ay = 1.0
+                if y < yt + 4 and yt > 0:
+                    ay = min(ay, (y - yt + 0.5) / 4.0)
+                if y >= yb - 2 and yb < dh:
+                    ay = min(ay, (yb - y - 0.5) / 2.0)
+                a = ax * ay
+                dst_arr[y, x] = dst_arr[y, x] * (1.0 - a) + col * a
+        for _ in range(n_stars):
+            sx = int(rng.integers(x0 + 20, x1 - 20))
+            yt = int(round(y_min_fn(sx))) + 18
+            yb = int(round(y_max_fn(sx))) - 10
+            if yb > yt + 4:
+                sy = int(rng.integers(yt, yb))
+                br = float(rng.integers(110, 155))
+                dst_arr[sy, sx] = dst_arr[sy, sx] * 0.35 + np.array([br, br + 8, min(255.0, br + 28)]) * 0.65
+        dst_im.paste(Image.fromarray(np.clip(dst_arr, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA"))
 
-    # 1) Clean North bridge removal:
-    #    - Fill water strictly below North terrace wall across full old bridge width (x=862..1058, y=206..288)
-    #      so the old bridge's two vertical parapet legs in the water vanish 100% while both upper lanterns stay intact!
-    paint_starry_moat_rect(canvas, (882, 166, 1038, 288), seed=101)
-    paint_starry_moat_rect(canvas, (862, 206, 1058, 288), seed=103)
+    # 1) NORTH 12 O'CLOCK: Completely remove golden doorway + old bridge + old flanking lanterns
+    #    and join real cathedral brick wall, mossy planter, cool slate terrace, carved stone balustrade,
+    #    and masonry moat wall in a true 2:1 isometric Sanctuary V-corner!
+    y_n_planter_bot = lambda x: 53.0 + 0.5 * abs(x - 960.0)
+    y_n_bal_top     = lambda x: 105.0 + 0.5 * abs(x - 960.0)
+    y_n_wall_bot    = lambda x: 189.0 + 0.5 * abs(x - 960.0)
+
+    # 1a) Upper dark-brick cathedral wall + straight mossy planter curb (x=814..850 & x=1070..1106)
+    for step in range(1, 5):
+        dx = 28.0 * step
+        dy = -14.0 * step
+        paste_diag_layer(
+            canvas, base_im, 814, 850, dx, dy,
+            lambda x: 0, lambda x: y_n_planter_bot(x) + 7,
+            feather_l=6, feather_r=0, feather_y=2, clip_x=(842, 960),
+        )
+        paste_diag_layer(
+            canvas, base_im, 1070, 1106, -dx, dy,
+            lambda x: 0, lambda x: y_n_planter_bot(x) + 7,
+            feather_l=0, feather_r=6, feather_y=2, clip_x=(960, 1078),
+        )
+
+    # 1b) Cool-slate diamond-tiled upper terrace walkway (pure cool donor x=776..816, zero lantern glow!)
+    for step in range(1, 6):
+        dx = 30.0 * step
+        dy = -15.0 * step
+        paste_diag_layer(
+            canvas, base_im, 776, 816, dx, dy,
+            lambda x: y_n_planter_bot(x) + 4, lambda x: y_n_bal_top(x) + 2,
+            feather_l=8, feather_r=0, feather_y=3, clip_x=(808, 960),
+        )
+        paste_diag_layer(
+            canvas, base_im, 1104, 1144, -dx, dy,
+            lambda x: y_n_planter_bot(x) + 4, lambda x: y_n_bal_top(x) + 2,
+            feather_l=0, feather_r=8, feather_y=3, clip_x=(960, 1112),
+        )
+
+    # 1c) Authentic carved stone balustrade + beveled molding + stone masonry moat wall
+    paste_diag_layer(
+        canvas, base_im, 720, 820, 100.0, -50.0,
+        lambda x: y_n_bal_top(x) - 2, lambda x: y_n_wall_bot(x) + 4,
+        feather_l=6, feather_r=0, feather_y=2, clip_x=(818, 920),
+    )
+    paste_diag_layer(
+        canvas, base_im, 752, 820, 160.0, -80.0,
+        lambda x: y_n_bal_top(x) - 2, lambda x: y_n_wall_bot(x) + 4,
+        feather_l=8, feather_r=0, feather_y=2, clip_x=(912, 960),
+    )
+    paste_diag_layer(
+        canvas, base_im, 1100, 1200, -100.0, -50.0,
+        lambda x: y_n_bal_top(x) - 2, lambda x: y_n_wall_bot(x) + 4,
+        feather_l=0, feather_r=6, feather_y=2, clip_x=(1000, 1102),
+    )
+    paste_diag_layer(
+        canvas, base_im, 1100, 1168, -160.0, -80.0,
+        lambda x: y_n_bal_top(x) - 2, lambda x: y_n_wall_bot(x) + 4,
+        feather_l=0, feather_r=8, feather_y=2, clip_x=(960, 1008),
+    )
+
+    # Crisp 2px architectural miter corner edge at x=960
     bd_c = ImageDraw.Draw(canvas)
-    # Closed North upper terrace stone wall dipping cleanly into starry moat (x=864..1056, y=166..208)
-    bd_c.rectangle([864, 166, 1056, 208], fill=(54, 58, 82, 255), outline=(33, 27, 43, 255), width=2)
-    for wy_c in (179, 193):
-        bd_c.line([(866, wy_c), (1054, wy_c)], fill=(33, 27, 43, 220), width=2)
-    for wx_c in range(882, 1050, 26):
-        bd_c.line([(wx_c, 168), (wx_c, 179)], fill=(33, 27, 43, 195), width=2)
-        bd_c.line([(wx_c + 13, 179), (wx_c + 13, 193)], fill=(33, 27, 43, 195), width=2)
-        bd_c.line([(wx_c, 193), (wx_c, 206)], fill=(33, 27, 43, 195), width=2)
-    # Subtle water contact ripples at base of closed North terrace wall
-    bd_c.line([(876, 211), (948, 211)], fill=(116, 158, 208, 110), width=2)
-    bd_c.line([(972, 211), (1044, 211)], fill=(116, 158, 208, 110), width=2)
-    # Clean stone balustrade railing flush between the two North lantern pedestals (x=878..1042, y=148..168)
-    bd_c.rectangle([878, 148, 1042, 168], fill=(122, 124, 146, 255), outline=(33, 27, 43, 255), width=2)
-    bd_c.rectangle([880, 150, 1040, 155], fill=(166, 168, 190, 255))
-    for bx in range(890, 1034, 16):
-        bd_c.rectangle([bx, 157, bx + 7, 165], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
+    bd_c.line([(960, 106), (960, 189)], fill=(33, 27, 43, 255), width=2)
+    bd_c.line([(960, 0), (960, 14)], fill=(33, 27, 43, 255), width=2)
 
-    # 2) Clean South bridge removal:
-    #    - Erase old bridge deck & upper parapet legs above the two South lanterns (x=864..1056, y=910..958)
-    #      and between the two South lanterns (x=884..1036, y=910..1080) — preserves BOTH glowing South lanterns 100%!
-    paint_starry_moat_rect(canvas, (864, 910, 1056, 962), seed=201)
-    paint_starry_moat_rect(canvas, (884, 910, 1036, 1080), seed=202)
-    # Seamlessly close the bottom outer balustrade in a natural 2:1 V-corner between the two South lanterns!
-    sw_bal_top = [(884, 1006), (960, 1044), (1036, 1006), (1036, 1028), (960, 1066), (884, 1028)]
-    bd_c.polygon([(884, 1026), (960, 1064), (1036, 1026), (1036, 1080), (884, 1080)], fill=(66, 70, 94, 255))
-    bd_c.polygon(sw_bal_top, fill=(122, 124, 146, 255), outline=(33, 27, 43, 255))
-    bd_c.line([(886, 1008), (960, 1045), (1034, 1008)], fill=(166, 168, 190, 255), width=3)
-    bd_c.line([(886, 1006), (960, 1043), (1034, 1006)], fill=(33, 27, 43, 255), width=2)
-    for step_b in range(12, 74, 15):
-        bx1, by1 = 884 + step_b, 1013 + step_b // 2
-        bd_c.rectangle([bx1, by1, bx1 + 6, by1 + 9], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
-        bx2, by2 = 1036 - step_b - 6, 1013 + step_b // 2
-        bd_c.rectangle([bx2, by2, bx2 + 6, by2 + 9], fill=(64, 68, 92, 255), outline=(33, 27, 43, 200), width=1)
+    # 1d) Seamless starry dark-indigo moat water below the new North V-wall down to North diamond apex
+    fill_seamless_moat(
+        canvas, base_im, 818, 1102,
+        lambda x: y_n_wall_bot(x) - 1,
+        lambda x: 288,
+        [(780, 265, 830, 286), (1090, 265, 1140, 286)],
+        seed=101, wall_shadow_top=True, n_stars=5,
+    )
+
+    # 2) SOUTH 6 O'CLOCK: Remove old bridge + old flanking lanterns, extend real SW & SE balustrades
+    #    and outer diamond-tiled terrace seamlessly to a mitered 2:1 V-corner crowned by a cloned stone post!
+    y_s_bal_top = lambda x: 1051.0 - 0.5 * abs(x - 960.0)
+
+    for step in range(1, 7):
+        dx = 26.0 * step
+        dy = 13.0 * step
+        paste_diag_layer(
+            canvas, base_im, 774, 808, dx, dy,
+            lambda x: y_s_bal_top(x) - 2, lambda x: 1080,
+            feather_l=6, feather_r=0, feather_y=2, clip_x=(800, 960),
+        )
+        paste_diag_layer(
+            canvas, base_im, 1112, 1146, -dx, dy,
+            lambda x: y_s_bal_top(x) - 2, lambda x: 1080,
+            feather_l=0, feather_r=6, feather_y=2, clip_x=(960, 1120),
+        )
+
+    fill_seamless_moat(
+        canvas, base_im, 800, 1120,
+        lambda x: 900,
+        lambda x: y_s_bal_top(x) + 1,
+        [(780, 912, 830, 952), (1090, 912, 1140, 952)],
+        seed=202, wall_shadow_top=False, n_stars=5,
+    )
+
+    # Authentic hand-drawn stone corner post at South V-apex (x=960, exact 200px rhythm with x=760 & x=1160!)
+    s_post = base_im.crop((744, 946, 778, 1002)).convert("RGBA")
+    sp_w, sp_h = s_post.size
+    sp_mask = Image.new("L", (sp_w, sp_h), 0)
+    ImageDraw.Draw(sp_mask).polygon([
+        (17, 1), (32, 8), (32, 15), (29, 17), (29, 52),
+        (17, 55), (5, 52), (5, 17), (2, 15), (2, 8),
+    ], fill=255)
+    s_post.putalpha(sp_mask)
+    canvas.alpha_composite(s_post, (960 - sp_w // 2, 1041))
 
     canvas.alpha_composite(wall_layer)
     canvas.alpha_composite(floor_rgba, (CX - RX, CY - RY))
