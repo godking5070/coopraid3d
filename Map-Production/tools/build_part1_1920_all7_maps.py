@@ -243,6 +243,131 @@ def _extract_lobby_prop_alpha(
     return rgba
 
 
+def _extract_single_closed_coffin(src_arr: np.ndarray) -> Image.Image:
+    """Extract 100% unclipped, strictly single-component Master Closed Coffin (Coffin #3)."""
+    x0, y0, x1, y1 = 774, 414, 852, 480
+    patch = src_arr[y0:y1, x0:x1].copy()
+    h, w, _ = patch.shape
+    bg = np.array([64.0, 69.0, 96.0], dtype=np.float32)
+
+    d_floor = np.linalg.norm(patch - bg, axis=2)
+    lum = patch.mean(axis=2)
+    blue_excess = patch[:, :, 2] - patch[:, :, 0]
+    is_slate = (d_floor < 16.0) | ((lum < 64.0) & (blue_excess > 14.0))
+
+    # Strict 2:1 diagonal aisle fences isolating Coffin #3 cleanly from Coffin #4 (top-right) & Coffin #2 (bottom-left)
+    yy_m, xx_m = np.mgrid[:h, :w]
+    aisle_tr = (xx_m - 2.0 * yy_m) > 15.0
+    aisle_bl = (2.0 * yy_m - xx_m) > 84.0
+    is_slate = is_slate | aisle_tr | aisle_bl
+
+    fg_cand = ~is_slate
+    visited = np.zeros((h, w), dtype=bool)
+    cy0, cx0 = h // 2, w // 2
+    stack = [(cy0, cx0)]
+    visited[cy0, cx0] = True
+    while stack:
+        cy, cx = stack.pop()
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and fg_cand[ny, nx]:
+                visited[ny, nx] = True
+                stack.append((ny, nx))
+
+    mask_im = Image.fromarray((visited.astype(np.uint8) * 255), mode="L").filter(ImageFilter.MaxFilter(3))
+    m_arr = np.array(mask_im, dtype=bool)
+    # Fill any tiny interior 1px holes
+    ext = np.zeros((h, w), dtype=bool)
+    st = []
+    for x in range(w):
+        for y in (0, h - 1):
+            if not m_arr[y, x] and not ext[y, x]:
+                ext[y, x] = True
+                st.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not m_arr[y, x] and not ext[y, x]:
+                ext[y, x] = True
+                st.append((y, x))
+    while st:
+        cy, cx = st.pop()
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not ext[ny, nx] and not m_arr[ny, nx]:
+                ext[ny, nx] = True
+                st.append((ny, nx))
+
+    solid_mask = Image.fromarray(((~ext).astype(np.uint8) * 255), mode="L")
+    rgba = Image.fromarray(patch.astype(np.uint8), mode="RGB").convert("RGBA")
+    rgba.putalpha(solid_mask)
+    return rgba
+
+
+def _build_open_coffin(closed_rgba: Image.Image) -> Image.Image:
+    """
+    Craft a matching Style A OPEN Stasis Coffin from the intact Master Closed Coffin:
+    - Exact same marble plinth & walls, carved deep hollow recessed interior trough with
+      subtle pale cyan-blue awakened stasis glow, plus carved marble lid slid neatly open behind!
+    """
+    cw, ch = closed_rgba.size
+    ow, oh = 96, 80
+    ox, oy = 6, 12
+
+    c_arr = np.array(closed_rgba, dtype=np.uint8)
+    yy, xx = np.mgrid[:ch, :cw]
+    dx, dy = xx - 38.0, yy - 22.0
+    inv = 1.0 / (1.0 + 0.25) ** 0.5
+    u = (dx + 0.5 * dy) * inv
+    v = (-0.5 * dx + dy) * inv
+
+    def capsule_pts(u_half: float, v_rad: float, u_off: float = 0.0, v_off: float = 0.0, n: int = 36):
+        pts = []
+        for i in range(n):
+            ang = 2.0 * np.pi * i / n
+            ca, sa = np.cos(ang), np.sin(ang)
+            uu = u_off + (u_half if ca >= 0 else -u_half) + (v_rad * 1.15) * ca
+            vv = v_off + v_rad * sa
+            pts.append((38.0 + (uu - 0.5 * vv) * inv, 22.0 + (0.5 * uu + vv) * inv))
+        return pts
+
+    cap_d = (np.maximum(0.0, np.abs(u) - 13.5) / 11.0) ** 2 + (v / 8.8) ** 2
+    in_lid = (cap_d <= 1.0) & (c_arr[:, :, 3] > 128)
+    lid_arr = c_arr.copy()
+    lid_arr[~in_lid, 3] = 0
+    lid_im = Image.fromarray(lid_arr, mode="RGBA")
+    lid_dil = lid_im.split()[3].filter(ImageFilter.MaxFilter(3))
+    lid_out = Image.new("RGBA", (cw, ch), (33, 27, 43, 255))
+    lid_out.putalpha(lid_dil)
+    lid_out.alpha_composite(lid_im)
+
+    body = closed_rgba.copy()
+    bd = ImageDraw.Draw(body)
+    bd.polygon(capsule_pts(14.0, 9.2, -0.5, -0.2), fill=(178, 174, 196, 255), outline=(33, 27, 43, 255))
+    bd.polygon(capsule_pts(13.2, 8.3, -0.5, -0.4), fill=(216, 214, 228, 255), outline=(142, 138, 164, 255))
+
+    hole_pts = capsule_pts(11.4, 5.8, -0.5, 0.0)
+    hole_mask = Image.new("L", (cw, ch), 0)
+    ImageDraw.Draw(hole_mask).polygon(hole_pts, fill=255)
+
+    trough = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    td = ImageDraw.Draw(trough)
+    td.polygon(hole_pts, fill=(72, 74, 102, 255))
+    td.polygon([(px, py + 4.0) for (px, py) in hole_pts], fill=(26, 28, 52, 255), outline=(33, 27, 43, 255))
+    td.polygon([(px, py + 4.6) for (px, py) in capsule_pts(8.8, 3.6, -0.5, 0.0)], fill=(58, 128, 176, 165))
+    td.polygon([(px, py + 5.2) for (px, py) in capsule_pts(6.2, 2.0, -0.5, 0.0)], fill=(124, 214, 244, 145))
+
+    body.paste(trough, (0, 0), hole_mask)
+    ImageDraw.Draw(body).polygon(hole_pts, outline=(33, 27, 43, 255))
+
+    out = Image.new("RGBA", (ow, oh), (0, 0, 0, 0))
+    lid_dx, lid_dy = ox + 11, oy - 8
+    sh_alpha = lid_out.split()[3].point(lambda a: int(a * 0.45))
+    sh_fill = Image.new("RGBA", (cw, ch), (14, 12, 26, 255))
+    sh_fill.putalpha(sh_alpha)
+    out.alpha_composite(sh_fill, (lid_dx, lid_dy + 4))
+    out.alpha_composite(lid_out, (lid_dx, lid_dy))
+    out.alpha_composite(body, (ox, oy))
+    return out
+
+
 def build_lobby_1920(src: Image.Image) -> Image.Image:
     """
     Build the MASSIVE expanded 1920x1080 Sanctuary of Dawn Lobby:
@@ -405,24 +530,34 @@ def build_lobby_1920(src: Image.Image) -> Image.Image:
     ow, oh = int(round(orb_rgba.width * prop_sc)), int(round(orb_rgba.height * prop_sc))
     canvas.alpha_composite(orb_rgba.resize((ow, oh), Image.Resampling.LANCZOS), (685, 382))
 
-    # 3) 4 Blue Memorial Flowerbeds (far West-NW edge)
+    # 3) 4 Blue Memorial Flowerbeds (NW edge — I~IV시 4 fallen heroes!)
     flw_rgba = _extract_lobby_prop_alpha(
         orig, (392, 322, 516, 454), slate_bg, thresh=22.0, pad=1,
         extra_bg_fn=lambda wx, wy: wy > (404.0 + 0.5 * (wx - 360.0) - 6.0),
     )
     fw, fh = int(round(flw_rgba.width * prop_sc)), int(round(flw_rgba.height * prop_sc))
-    canvas.alpha_composite(flw_rgba.resize((fw, fh), Image.Resampling.LANCZOS), (415, 505))
+    canvas.alpha_composite(flw_rgba.resize((fw, fh), Image.Resampling.LANCZOS), (425, 472))
 
-    # 4) 4 Pearl-Amethyst Stasis Coffins (far SE edge, trimmed right=898 to exclude dummy mat corner!)
-    cof_rgba = _extract_lobby_prop_alpha(
-        orig, (678, 406, 898, 544), slate_bg, thresh=22.0, pad=1,
-        extra_bg_fn=lambda wx, wy: (
-            (((wx - 672.0) / 118.0) ** 2 + ((wy - 405.0) / 69.0) ** 2 < 1.0)
-            | (wy > (560.0 - 0.5 * (wx - 672.0) - 4.0))
-        ),
-    )
-    cfw, cfh = int(round(cof_rgba.width * prop_sc)), int(round(cof_rgba.height * prop_sc))
-    canvas.alpha_composite(cof_rgba.resize((cfw, cfh), Image.Resampling.LANCZOS), (1092, 636))
+    # 4) 8 Pearl-Amethyst Stasis Coffins (Lore: 4 OPEN awakened heroes on SW wing + 4 CLOSED sleeping heroes on SE wing!)
+    closed_master = _extract_single_closed_coffin(orig)
+    open_master_se = _build_open_coffin(closed_master)
+    open_master_sw = open_master_se.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+
+    cl_w, cl_h = int(round(closed_master.width * prop_sc)), int(round(closed_master.height * prop_sc))
+    op_w, op_h = int(round(open_master_sw.width * prop_sc)), int(round(open_master_sw.height * prop_sc))
+    closed_r = closed_master.resize((cl_w, cl_h), Image.Resampling.LANCZOS)
+    open_sw_r = open_master_sw.resize((op_w, op_h), Image.Resampling.LANCZOS)
+
+    # 4 CLOSED sleeping coffins cleanly aligned along SE wing (back-to-front painter's order: top-right -> bottom-left)
+    se_closed_pos = [(1234, 636), (1164, 671), (1094, 706), (1024, 741)]
+    for cx_c, cy_c in se_closed_pos:
+        canvas.alpha_composite(closed_r, (cx_c, cy_c))
+
+    # 4 OPEN awakened coffins cleanly mirrored along SW wing (back-to-front painter's order: top-left -> bottom-right)
+    # Note: open_sw_r has lid behind-left and base anchor offset at (15px, 15px) inside (op_w, op_h)
+    sw_open_pos = [(578, 621), (648, 656), (718, 691), (788, 726)]
+    for cx_o, cy_o in sw_open_pos:
+        canvas.alpha_composite(open_sw_r, (cx_o, cy_o))
 
     # 5) Straw Practice Dummy on Woven Mat (spacious East training corner, strictly exclude East coping!)
     dum_rgba = _extract_lobby_prop_alpha(
@@ -1232,7 +1367,7 @@ MAPS_META = [
         "projection": "2:1 Isometric Diamond (20x20 Expanded)",
         "grid_n": 0,
         "playable_box": [280, 255, 1640, 935],  # massive 1360x680 (20x20 tiles!)
-        "story": "북쪽 독립 아치 제거 · 중앙 성소 마름모 대확장(1360×680 px · 20×20 타일 · 여유 공간 ~3.8배) · 12시 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
+        "story": "북쪽 독립 아치 제거 · 중앙 마름모 대확장(1360×680 · 20×20) · 12시 시계판 · 4푸른 헌화 + 열린 4수정관(각성 4인) + 닫힌 4수정관(잠든 4인) = 12영웅 구성",
         "gimmick_desc": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 넓은 허수아비 전투 연습장",
         "bosses_normal": [],
         "bosses_hard": [],
