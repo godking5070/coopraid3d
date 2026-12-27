@@ -279,30 +279,25 @@ def apply_trails_04(arr, slug, fi, is_back):
     return pe.composite_layers(under, arr, over)
 
 
-def lock_04_chronomancer_face(arr, expected_ey_offset=10):
-    """
-    Surgical, lavender-hair-anchored 5번 face lock strictly for 04_chronomancer FR frames.
-    Guarantees 100% parity with Idle F0 & 05_morning_dew across Run and all 8 skills:
-      - Anchors head crown from unique lavender hair cluster (never misfires onto hands or skirt!)
-      - Locks ey to head_crown + 10 (or +11 only on deeply bowed kneel frames), preserving the
-        exact 1px warm-skin chin row (ey+3) below the blush row (ey+2)
-      - Keeps symmetrical 2px lashes, 2x2 blue 5번 eyes, clean cheeks/blush, and zero stray dots.
-    """
-    out = arr.copy()
-    H, W = out.shape[:2]
-    a = out[:, :, 3] >= 128
-    if not a.any():
-        return out
+COL_LAV_LT  = np.array([244, 236, 252, 255], dtype=np.uint8)
+COL_LAV_MID = np.array([214, 202, 238, 255], dtype=np.uint8)
+COL_LAV_SH  = np.array([176, 160, 212, 255], dtype=np.uint8)
+COL_LAV_DK  = np.array([134, 118, 174, 255], dtype=np.uint8)
 
-    rgb = out[:, :, :3].astype(np.int32)
-    # 1. Locate head via unique lavender hair colors (PAL_04 indices 11..14)
+
+def find_chrono_lavender_head(arr):
+    """Find largest lavender hair component; return (head_crown, h_right, best_pts)."""
+    H, W = arr.shape[:2]
+    a = arr[:, :, 3] >= 128
+    if not a.any():
+        return None
+    rgb = arr[:, :, :3].astype(np.int32)
     is_lav = a & (
         ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 236) & (rgb[:, :, 2] == 252)) |
         ((rgb[:, :, 0] == 214) & (rgb[:, :, 1] == 202) & (rgb[:, :, 2] == 238)) |
         ((rgb[:, :, 0] == 176) & (rgb[:, :, 1] == 160) & (rgb[:, :, 2] == 212)) |
         ((rgb[:, :, 0] == 134) & (rgb[:, :, 1] == 118) & (rgb[:, :, 2] == 174))
     )
-    # Largest connected component of lavender hair = her head
     from collections import deque
     vis = np.zeros_like(is_lav)
     best_pts = []
@@ -325,110 +320,69 @@ def lock_04_chronomancer_face(arr, expected_ey_offset=10):
                                 q.append((ny, nx))
                 if len(pts) > len(best_pts):
                     best_pts = pts
-
     if len(best_pts) < 12:
-        return out
-
+        return None
     hys = [p[0] for p in best_pts]
-    hxs = [p[1] for p in best_pts]
     head_crown = max(1, min(hys) - 1)
-
-    # 2. Universal horizontal face anchor strictly from her round lavender hair crown [head_crown+4 .. +8]!
-    # Across Idle F0 & 05_morning_dew, rightmost >=2-row hair crown column `h_right` satisfies `rx = h_right - 4`
-    # with +-0px precision even when arms/hands/watch are raised right beside her head!
     cr_cols = {}
     for py, px in best_pts:
         if head_crown + 4 <= py <= head_crown + 8:
             cr_cols[px] = cr_cols.get(px, 0) + 1
     solid_cr_xs = [x for x, cnt in cr_cols.items() if cnt >= 2]
     h_right = max(solid_cr_xs) if solid_cr_xs else max(cr_cols.keys())
+    return head_crown, h_right, best_pts
 
+
+def style_chrono_face_bard_like(arr):
+    """
+    Apply the exact 05_bard adorable curved winged-eyelash expression onto 04_chronomancer's
+    canonical FR head:
+      - Symmetrical curved outer lash wings at (lx-1, ey) and (rx+2, ey)
+      - Replaces the heavy 2px black wall ('##') on the right eye/cheek with soft lavender side-hair
+        and a clean 1px dark outer silhouette
+      - Crisp 2x2 blue 5번 eyes, symmetrical pink blush, and clean 5px warm-skin chin [lx..rx]!
+    """
+    out = arr.copy()
+    info = find_chrono_lavender_head(out)
+    if info is None:
+        return out
+    head_crown, h_right, _ = info
+    ey = head_crown + 10
     rx = h_right - 4
     lx = rx - 4
 
-    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
-    is_skin = a & (np.abs(r - 248) <= 8) & (np.abs(g - 222) <= 8) & (np.abs(b - 198) <= 8)
-    is_blush = a & (np.abs(r - 240) <= 8) & (np.abs(g - 174) <= 8) & (np.abs(b - 162) <= 8)
-    # Broad blue/navy eye residual mask (covers eye_top, eye_bot, and PAL_04 blues 34/58/96)
-    is_eye_c = a & (
-        ((np.abs(r - 32) <= 32) & (np.abs(g - 62) <= 36) & (np.abs(b - 148) <= 48)) |
-        ((np.abs(r - 78) <= 36) & (np.abs(g - 144) <= 42) & (np.abs(b - 242) <= 48)) |
-        ((r == 34) & (g == 58) & (b == 122)) |
-        ((r == 58) & (g == 92) & (b == 168)) |
-        ((r == 96) & (g == 134) & (b == 206))
-    )
-    is_sclera = a & (r >= 242) & (g >= 240) & (b >= 236)
-
-    # Exact vertical eye row: ALWAYS head_crown + 10 (matches Idle F0 & 05_morning_dew!)
-    # Exception: if head is visibly bowed so skin extends down to head_crown + 14 AND no skin at head_crown + 10,
-    # allow +11 so eyes still sit cleanly above the 1px chin row!
-    skin_at_14 = int(is_skin[min(H - 1, head_crown + 14), max(0, lx):min(W, rx + 2)].sum())
-    skin_at_10 = int((is_skin | is_eye_c | is_sclera)[min(H - 1, head_crown + 10), max(0, lx):min(W, rx + 2)].sum())
-    if expected_ey_offset is not None:
-        ey = head_crown + expected_ey_offset
-    elif skin_at_14 >= 3 and skin_at_10 <= 2:
-        ey = head_crown + 11
-    else:
-        ey = head_crown + 10
-
-    hb = np.array(CHAR_CFG["hair_bang"], dtype=np.uint8)
     et_u8 = np.array(CHAR_CFG["eye_top"], dtype=np.uint8)
     eb_u8 = np.array(CHAR_CFG["eye_bot"], dtype=np.uint8)
 
-    # 3. Clean old stray dark-lash / blue-iris / blush / gray-AA pixels in the entire face window [ey-2 .. ey+3]
-    for y in range(max(0, ey - 2), min(H, ey + 4)):
-        for x in range(max(0, lx - 2), min(W, rx + 4)):
-            if out[y, x, 3] < 128:
-                continue
-            pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
-            is_dark = (pr <= 68 and pg <= 58 and pb <= 85)
-            is_iris_res = bool(is_eye_c[y, x])
-            is_gray_aa = (abs(pr - 122) <= 10 and abs(pg - 114) <= 10 and abs(pb - 134) <= 10) or \
-                         (abs(pr - 172) <= 10 and abs(pg - 164) <= 10 and abs(pb - 178) <= 10)
-            if y == ey - 2:
-                if lx <= x <= rx + 1 and (is_dark or is_iris_res or is_gray_aa):
-                    out[y, x] = hb
-            elif y == ey - 1:
-                if lx + 2 <= x <= rx - 1:
-                    if is_dark or is_iris_res or is_gray_aa or bool(is_skin[y, x]):
-                        out[y, x] = hb
-                elif x in (lx - 2, lx - 1, rx + 2, rx + 3):
-                    if is_iris_res or is_gray_aa:
-                        out[y, x] = hb
-                    elif is_dark and x == rx + 2:
-                        below_dark = (ey < H and out[ey, x, 3] >= 128 and int(out[ey, x, 0]) <= 68 and int(out[ey, x, 1]) <= 58)
-                        if not below_dark:
-                            out[y, x] = hb
-            elif y in (ey, ey + 1):
-                if lx <= x <= rx + 1:
-                    out[y, x] = pe.COL_SKIN_LT
-                elif x in (lx - 2, lx - 1, rx + 2, rx + 3) and (is_iris_res or is_gray_aa):
-                    out[y, x] = hb if x < lx else pe.COL_OUTLINE
-            elif y == ey + 2:
-                if lx <= x <= rx + 1:
-                    out[y, x] = pe.COL_SKIN_LT
-                elif x in (lx - 2, lx - 1) and (is_iris_res or bool(is_blush[y, x])):
-                    out[y, x] = hb
-                elif x in (rx + 2, rx + 3) and (is_iris_res or bool(is_blush[y, x])):
-                    out[y, x] = pe.COL_OUTLINE if x == rx + 2 else hb
-            elif y == ey + 3:
-                if lx <= x <= rx:
-                    is_gold = (pr >= 180 and pg >= 130 and pb <= 110)
-                    if not is_gold:
-                        out[y, x] = pe.COL_SKIN_LT
-                elif x == rx + 1:
-                    out[y, x] = pe.COL_OUTLINE
-                elif x == lx - 1:
-                    if is_iris_res or bool(is_blush[y, x]) or bool(is_skin[y, x]):
-                        out[y, x] = pe.COL_OUTLINE
+    # Clean forehead bangs directly above eyes & between lashes
+    pe.put_px(out, lx + 2, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx - 1, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx + 2, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx + 3, ey - 1, COL_LAV_LT)
+    pe.put_px(out, rx + 4, ey - 1, pe.COL_OUTLINE)
 
-    # 4. Stamp symmetrical 2px upper lashes
+    # Symmetrical curved winged upper lashes (exact 05_bard arch!)
+    pe.put_px(out, lx - 1, ey,     pe.COL_OUTLINE)
     pe.put_px(out, lx,     ey - 1, pe.COL_OUTLINE)
     pe.put_px(out, lx + 1, ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx,     ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx + 1, ey - 1, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 2, ey,     pe.COL_OUTLINE)
 
-    # 5. Stamp crisp 5번 2x2 blue eyes
+    # Soft lavender side-hair framing right eye/cheek (replaces old thick 2px '##' wall!)
+    pe.put_px(out, rx + 3, ey,     COL_LAV_MID)
+    pe.put_px(out, rx + 4, ey,     pe.COL_OUTLINE)
+
+    pe.put_px(out, lx - 1, ey + 1, COL_LAV_MID)
+    pe.put_px(out, rx + 2, ey + 1, COL_LAV_MID)
+    pe.put_px(out, rx + 3, ey + 1, COL_LAV_SH)
+    pe.put_px(out, rx + 4, ey + 1, pe.COL_OUTLINE)
+
+    # Crisp 2x2 blue 5번 eyes + warm skin nose bridge
+    for x in range(lx, rx + 2):
+        pe.put_px(out, x, ey,     pe.COL_SKIN_LT)
+        pe.put_px(out, x, ey + 1, pe.COL_SKIN_LT)
+        pe.put_px(out, x, ey + 2, pe.COL_SKIN_LT)
     pe.put_px(out, lx,     ey,     pe.COL_SCLERA)
     pe.put_px(out, lx + 1, ey,     et_u8)
     pe.put_px(out, lx,     ey + 1, pe.COL_SCLERA)
@@ -439,38 +393,145 @@ def lock_04_chronomancer_face(arr, expected_ey_offset=10):
     pe.put_px(out, rx,     ey + 1, eb_u8)
     pe.put_px(out, rx + 1, ey + 1, pe.COL_SCLERA)
 
-    # 6. Stamp symmetrical pink cheek blush on ey+2 outer corners (lx & rx+1)
+    # Symmetrical pink blush + soft lavender cheek frame
     pe.put_px(out, lx,     ey + 2, pe.COL_BLUSH)
     pe.put_px(out, rx + 1, ey + 2, pe.COL_BLUSH)
+    pe.put_px(out, rx + 2, ey + 2, COL_LAV_SH)
+    pe.put_px(out, rx + 3, ey + 2, COL_LAV_MID)
+    pe.put_px(out, rx + 4, ey + 2, pe.COL_OUTLINE)
 
-    # 7. Guarantee crisp right cheek outline at (rx+2, ey..ey+2) so right sclera never blends into background
-    for oy in (ey, ey + 1, ey + 2):
-        if 0 <= oy < H and 0 <= rx + 2 < W:
-            if out[oy, rx + 2, 3] < 128:
-                out[oy, rx + 2] = pe.COL_OUTLINE
-            else:
-                pr, pg, pb = int(out[oy, rx + 2, 0]), int(out[oy, rx + 2, 1]), int(out[oy, rx + 2, 2])
-                if (pr >= 235 and pg >= 235 and pb >= 230) or (abs(pr - 248) <= 8 and abs(pg - 222) <= 8):
-                    out[oy, rx + 2] = pe.COL_OUTLINE
+    # Clean 5px warm-skin chin row [lx .. rx] + soft lavender right-chin lock
+    for x in range(lx, rx + 1):
+        pe.put_px(out, x, ey + 3, pe.COL_SKIN_LT)
+    pe.put_px(out, lx - 1, ey + 3, COL_LAV_LT)
+    pe.put_px(out, rx + 1, ey + 3, COL_LAV_SH)
+    pe.put_px(out, rx + 2, ey + 3, COL_LAV_MID)
+    pe.put_px(out, rx + 3, ey + 3, pe.COL_OUTLINE)
+
+    return out
+
+
+def extract_canonical_chrono_head(arr):
+    """
+    Extract canonical FR head patch (crown, bangs, gold hairpin, Bard-style winged eyes,
+    blush, 5px chin, right side-hair) anchored at (head_crown, h_right), preserving each
+    frame's dynamic flowing left ponytail outside dx < -14!
+    """
+    info = find_chrono_lavender_head(arr)
+    assert info is not None, "Could not locate canonical Chronomancer head"
+    head_crown, h_right, _ = info
+    H, W = arr.shape[:2]
+
+    dy_min, dy_max = 0, 13
+    dx_min, dx_max = -15, 1
+    ph = dy_max - dy_min + 1
+    pw = dx_max - dx_min + 1
+    patch = np.zeros((ph, pw, 4), dtype=np.uint8)
+
+    for dy in range(dy_min, dy_max + 1):
+        sy = head_crown + dy
+        if not (0 <= sy < H):
+            continue
+        for dx in range(dx_min, dx_max + 1):
+            sx = h_right + dx
+            if not (0 <= sx < W) or arr[sy, sx, 3] < 128:
+                continue
+            # Leave lower-left ponytail free (dy >= 11 and dx <= -12) so dynamic ponytail blends naturally!
+            if dy >= 11 and dx <= -12:
+                continue
+            patch[dy - dy_min, dx - dx_min] = arr[sy, sx]
+
+    return patch, dy_min, dx_min
+
+
+def apply_canonical_chrono_head(arr, canon_patch, dy_min, dx_min):
+    """
+    Stamp the unified Bard-style canonical FR head onto every 04_chronomancer FR frame,
+    anchored cleanly to the frame's own (head_crown, h_right) while preserving flowing
+    left ponytail hair and any raised foreground golden pocket-watch/arm!
+    """
+    out = arr.copy()
+    info = find_chrono_lavender_head(out)
+    if info is None:
+        return out
+    head_crown, h_right, _ = info
+    H, W = out.shape[:2]
+    ph, pw = canon_patch.shape[:2]
+
+    # Save any foreground raised golden pocket-watch pixels on the far right (e.g. 04_forest_pulse F2/F3)
+    rgb = out[:, :, :3].astype(np.int32)
+    a = out[:, :, 3] >= 128
+    is_gold = a & (
+        ((rgb[:, :, 0] == 138) & (rgb[:, :, 1] == 96) & (rgb[:, :, 2] == 44)) |
+        ((rgb[:, :, 0] == 192) & (rgb[:, :, 1] == 144) & (rgb[:, :, 2] == 62)) |
+        ((rgb[:, :, 0] == 234) & (rgb[:, :, 1] == 192) & (rgb[:, :, 2] == 92)) |
+        ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 228) & (rgb[:, :, 2] == 146))
+    )
+    watch_seed = is_gold.copy()
+    watch_seed[:, :max(0, h_right - 1)] = False
+    watch_seed[min(H, head_crown + 15):, :] = False
+    watch_keep = watch_seed.copy()
+    if watch_seed.any():
+        wy, wx = np.where(watch_seed)
+        for y, x in zip(wy, wx):
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    ny, nx = y + oy, x + ox
+                    if 0 <= ny < H and max(0, h_right - 1) <= nx < W and a[ny, nx]:
+                        watch_keep[ny, nx] = True
+    saved_watch = np.zeros_like(out)
+    saved_watch[watch_keep] = out[watch_keep]
+
+    # Clear old jittery forehead/face/right-cheek pixels inside canonical head zone
+    for dy in range(-1, 14):
+        ty = head_crown + dy
+        if not (0 <= ty < H):
+            continue
+        for dx in range(-11, 3):
+            tx = h_right + dx
+            if not (0 <= tx < W) or watch_keep[ty, tx]:
+                continue
+            if dy >= 13 and dx <= -9:
+                continue
+            # Keep collar gold/navy below chin if outside canonical patch
+            if dy >= 13 and (dx >= 1):
+                continue
+            out[ty, tx] = (0, 0, 0, 0)
+
+    # Stamp canonical Bard-style FR head
+    oy = head_crown + dy_min
+    ox = h_right + dx_min
+    for py in range(ph):
+        ty = oy + py
+        if not (0 <= ty < H):
+            continue
+        for px in range(pw):
+            tx = ox + px
+            if 0 <= tx < W and canon_patch[py, px, 3] >= 128:
+                out[ty, tx] = canon_patch[py, px]
+
+    if watch_keep.any():
+        out[watch_keep] = saved_watch[watch_keep]
 
     return out
 
 
 def main():
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    base_fr = lock_04_chronomancer_face(base_fr, expected_ey_offset=10)
+    base_fr_raw = pe.extract_single_standing_base(RAW["base_fr"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    canon_fr_src = style_chrono_face_bard_like(base_fr_raw)
+    canon_fr, fr_dy_min, fr_dx_min = extract_canonical_chrono_head(canon_fr_src)
+
+    base_fr = apply_canonical_chrono_head(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min)
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
     run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_fr = [Image.fromarray(lock_04_chronomancer_face(np.array(im), expected_ey_offset=10), "RGBA") for im in run_fr_raw]
+    run_fr = [Image.fromarray(apply_canonical_chrono_head(np.array(im), canon_fr, fr_dy_min, fr_dx_min), "RGBA") for im in run_fr_raw]
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
     skills_results = []
     for sk in SKILLS:
         fr_b_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-        # Allow bowed head (+11) on kneeling frames of 06_life_sapling; lock exact +10 everywhere else!
-        ey_off = None if sk["slug"] == "06_life_sapling" else 10
-        fr_b = [lock_04_chronomancer_face(a, expected_ey_offset=ey_off) for a in fr_b_raw]
+        fr_b = [apply_canonical_chrono_head(a, canon_fr, fr_dy_min, fr_dx_min) for a in fr_b_raw]
         br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_04, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
         fr_v = [Image.fromarray(apply_trails_04(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_04(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
