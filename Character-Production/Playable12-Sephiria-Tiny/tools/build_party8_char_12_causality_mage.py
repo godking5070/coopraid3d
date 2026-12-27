@@ -396,13 +396,114 @@ def find_causality_fr_face_anchor(arr):
     return ey, lx, rx
 
 
+def clean_halo_and_ring_white(arr):
+    """
+    Universally punch out trapped white/cream JPEG background pixels inside:
+      1) Her floating tilted golden halo (원반) at the top of the sprite (FR & BR!)
+      2) Her two small floating golden magic rings near her hands (FR & BR!)
+    Safe for white dress & lavender hair because it strictly requires golden-ring boundary dominance!
+    """
+    out = arr.copy()
+    H, W = out.shape[:2]
+    a = out[:, :, 3] >= 128
+    if not a.any():
+        return out
+    ys_all = np.where(a)[0]
+    top_y = int(ys_all.min())
+    rgb = out[:, :, :3].astype(np.int32)
+
+    is_gold = a & (
+        ((rgb[:, :, 0] == 152) & (rgb[:, :, 1] == 106) & (rgb[:, :, 2] == 44)) |
+        ((rgb[:, :, 0] == 208) & (rgb[:, :, 1] == 156) & (rgb[:, :, 2] == 62)) |
+        ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 202) & (rgb[:, :, 2] == 96)) |
+        ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 154))
+    )
+    is_outline = a & (
+        ((rgb[:, :, 0] == 33) & (rgb[:, :, 1] == 27) & (rgb[:, :, 2] == 43)) |
+        ((rgb[:, :, 0] == 56) & (rgb[:, :, 1] == 46) & (rgb[:, :, 2] == 62))
+    )
+    # Candidate trapped background tones (pure white, warm cream, pale ivory, faint lavender bleed)
+    is_cand = a & (
+        ((rgb[:, :, 0] == 252) & (rgb[:, :, 1] == 250) & (rgb[:, :, 2] == 246)) |
+        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 246) & (rgb[:, :, 2] == 240)) |
+        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 246) & (rgb[:, :, 2] == 254)) |
+        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 222) & (rgb[:, :, 2] == 198)) |
+        ((rgb[:, :, 0] == 232) & (rgb[:, :, 1] == 228) & (rgb[:, :, 2] == 248))
+    )
+
+    vis = np.zeros_like(is_cand)
+    for y in range(H):
+        for x in range(W):
+            if not is_cand[y, x] or vis[y, x]:
+                continue
+            q = deque([(y, x)])
+            vis[y, x] = True
+            pts = []
+            bdr = set()
+            touches_ext = False
+            while q:
+                cy, cx = q.popleft()
+                pts.append((cy, cx))
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    ny, nx = cy + dy, cx + dx
+                    if not (0 <= ny < H and 0 <= nx < W) or not a[ny, nx]:
+                        touches_ext = True
+                    elif is_cand[ny, nx] and not vis[ny, nx]:
+                        vis[ny, nx] = True
+                        q.append((ny, nx))
+                    elif not is_cand[ny, nx]:
+                        bdr.add((ny, nx))
+            if not bdr:
+                continue
+            gold_cnt = sum(1 for by, bx in bdr if is_gold[by, bx])
+            g_or_o = sum(1 for by, bx in bdr if (is_gold[by, bx] or is_outline[by, bx]))
+            gold_frac = gold_cnt / float(len(bdr))
+            go_frac = g_or_o / float(len(bdr))
+            min_py = min(p[0] for p in pts)
+            max_py = max(p[0] for p in pts)
+
+            # Case 1: Trapped white/cream pocket inside the floating golden halo (원반) at top of sprite!
+            in_halo_zone = (min_py <= top_y + 4) and (max_py <= top_y + 9) and (len(pts) <= 45)
+            # Case 2: Trapped tiny white/cream hole inside a floating golden magic ring!
+            in_small_ring = (not touches_ext) and (len(pts) <= 10) and (gold_frac >= 0.45) and (go_frac >= 0.72)
+
+            if (in_halo_zone and gold_frac >= 0.42 and go_frac >= 0.62) or in_small_ring:
+                for py, px in pts:
+                    out[py, px] = (0, 0, 0, 0)
+
+    # Extra direct check: any single/small pale-cream/white pixel strictly INSIDE top 6 rows of halo
+    # that has gold directly above AND gold/outline below within 4px (catches halo pockets touching hair crown!)
+    a2 = out[:, :, 3] >= 128
+    rgb2 = out[:, :, :3].astype(np.int32)
+    is_gold2 = a2 & (
+        ((rgb2[:, :, 0] == 152) & (rgb2[:, :, 1] == 106) & (rgb2[:, :, 2] == 44)) |
+        ((rgb2[:, :, 0] == 208) & (rgb2[:, :, 1] == 156) & (rgb2[:, :, 2] == 62)) |
+        ((rgb2[:, :, 0] == 244) & (rgb2[:, :, 1] == 202) & (rgb2[:, :, 2] == 96)) |
+        ((rgb2[:, :, 0] == 254) & (rgb2[:, :, 1] == 232) & (rgb2[:, :, 2] == 154))
+    )
+    for py in range(top_y + 1, min(H, top_y + 7)):
+        for px in range(W):
+            if not a2[py, px]:
+                continue
+            r_, g_, b_ = int(rgb2[py, px, 0]), int(rgb2[py, px, 1]), int(rgb2[py, px, 2])
+            if (r_, g_, b_) in ((252, 250, 246), (248, 246, 240), (248, 222, 198)):
+                has_gold_above = any(is_gold2[yy, px] for yy in range(max(0, top_y), py))
+                has_gold_or_out_below = any(
+                    (is_gold2[yy, px] or (a2[yy, px] and int(rgb2[yy, px, 0]) <= 60))
+                    for yy in range(py + 1, min(H, py + 5))
+                )
+                if has_gold_above and has_gold_or_out_below:
+                    out[py, px] = (0, 0, 0, 0)
+
+    return out
+
+
 def style_causality_face_healer(arr):
     """
-    Apply the official Healer face preset (FACE_STYLE_HEALER · 부드러운 곡선 눈매 + 1px 날개 + 5px 둥근 턱)
-    onto 12_causality_mage's canonical FR base head:
-      - Cleans stray forehead skin/blush pixels on ey-2 into crisp pale-lavender bangs
-      - Stamps 2px compact upper lash + gentle diagonal 1px outer lash wing + 5번 violet eyes
-      - Soft pale-lavender side-hair framing cheeks + crisp 5px chin & neck outline!
+    Sculpt 12_causality_mage's canonical FR head to match 04_chronomancer & her official concept art:
+      - Wispy, shaded pale-lavender forehead bangs (soft depth, NOT a flat white brick!)
+      - Official FACE_STYLE_HEALER curved winged lashes + 5번 violet-blue eyes + symmetrical blush
+      - Smooth tapering pale-lavender side-hair & delicate 5px rounded chin (NO heavy 5px black chin bar!)
     """
     out = arr.copy()
     anc = find_causality_fr_face_anchor(out)
@@ -410,15 +511,30 @@ def style_causality_face_healer(arr):
         return out
     ey, lx, rx = anc  # base_fr: ey=34, lx=30, rx=34
 
-    # Clean forehead bangs directly above eyes (erases uneven skin/blush specks on ey-2!)
-    for x in range(lx - 1, rx + 3):
-        pe.put_px(out, x, ey - 2, COL_LAV_LT if (x in (lx, lx + 2, rx + 1)) else COL_LAV_MID)
+    # Sculpt natural wispy parted pale-lavender bangs on ey-3 & ey-2 (matching 04_chronomancer depth!)
+    pe.put_px(out, lx - 1, ey - 3, COL_LAV_MID)
+    pe.put_px(out, lx,     ey - 3, COL_LAV_LT)
+    pe.put_px(out, lx + 1, ey - 3, COL_LAV_SH)
+    pe.put_px(out, lx + 2, ey - 3, COL_LAV_LT)
+    pe.put_px(out, rx - 1, ey - 3, COL_LAV_LT)
+    pe.put_px(out, rx,     ey - 3, COL_LAV_SH)
+    pe.put_px(out, rx + 1, ey - 3, COL_LAV_LT)
+    pe.put_px(out, rx + 2, ey - 3, COL_LAV_MID)
+
     pe.put_px(out, lx - 2, ey - 2, COL_LAV_SH)
+    pe.put_px(out, lx - 1, ey - 2, COL_LAV_MID)
+    pe.put_px(out, lx,     ey - 2, COL_LAV_LT)
+    pe.put_px(out, lx + 1, ey - 2, COL_LAV_SH)
+    pe.put_px(out, lx + 2, ey - 2, COL_LAV_LT)
+    pe.put_px(out, rx - 1, ey - 2, COL_LAV_MID)
+    pe.put_px(out, rx,     ey - 2, COL_LAV_SH)
+    pe.put_px(out, rx + 1, ey - 2, COL_LAV_LT)
+    pe.put_px(out, rx + 2, ey - 2, COL_LAV_MID)
     pe.put_px(out, rx + 3, ey - 2, COL_LAV_SH)
 
-    # Bangs center bridge on ey-1
-    pe.put_px(out, lx + 2, ey - 1, COL_LAV_LT)
-    pe.put_px(out, rx - 1, ey - 1, COL_LAV_MID)
+    # Soft lavender bangs wisps between eyes on ey-1
+    pe.put_px(out, lx + 2, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx - 1, ey - 1, COL_LAV_SH)
 
     # Stamp official Healer soft curved winged-lash expression preset!
     pe.stamp_face_style_preset(
@@ -428,43 +544,41 @@ def style_causality_face_healer(arr):
         style=pe.FACE_STYLE_HEALER,
     )
 
-    # Clean pale-lavender side-hair & crisp 1px #211b2b outline framing cheeks & 5px rounded chin
+    # Soft pale-lavender side-hair gently framing cheeks & tapering smoothly to chin (exact 04_chronomancer curve!)
     pe.put_px(out, lx - 2, ey - 1, COL_LAV_SH)
     pe.put_px(out, lx - 2, ey,     COL_LAV_MID)
-    pe.put_px(out, lx - 2, ey + 1, COL_LAV_SH)
+    pe.put_px(out, lx - 2, ey + 1, COL_LAV_MID)
     pe.put_px(out, lx - 2, ey + 2, COL_LAV_SH)
-    pe.put_px(out, lx - 1, ey + 3, COL_LAV_SH)
+    pe.put_px(out, lx - 1, ey + 3, COL_LAV_MID)
 
-    pe.put_px(out, rx + 3, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx + 3, ey - 1, COL_LAV_LT)
     pe.put_px(out, rx + 4, ey - 1, pe.COL_OUTLINE)
-    pe.put_px(out, rx + 3, ey,     COL_LAV_SH)
+    pe.put_px(out, rx + 3, ey,     COL_LAV_MID)
     pe.put_px(out, rx + 4, ey,     pe.COL_OUTLINE)
     pe.put_px(out, rx + 3, ey + 1, COL_LAV_SH)
     pe.put_px(out, rx + 4, ey + 1, pe.COL_OUTLINE)
     pe.put_px(out, rx + 2, ey + 2, COL_LAV_SH)
-    pe.put_px(out, rx + 3, ey + 2, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 3, ey + 2, COL_LAV_MID)
+    pe.put_px(out, rx + 4, ey + 2, pe.COL_OUTLINE)
     pe.put_px(out, rx + 1, ey + 3, COL_LAV_SH)
-    pe.put_px(out, rx + 2, ey + 3, pe.COL_OUTLINE)
-
-    # Crisp 5px rounded chin bottom outline on ey+4 (y=38)
-    for x in range(lx, rx + 1):
-        pe.put_px(out, x, ey + 4, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 2, ey + 3, COL_LAV_MID)
+    pe.put_px(out, rx + 3, ey + 3, pe.COL_OUTLINE)
 
     return out
 
 
 def extract_canonical_causality_face(arr):
     """
-    Extract COMPLETE rigid FR head patch (lavender hair crown + bangs + Healer curved eyes +
-    blush + 5px rounded chin + right side-hair) anchored strictly at (ey, lx), excluding gold halo
-    pixels so the halo stays crisp above the crown while the entire head+face moves as ONE rock-solid unit!
+    Extract COMPLETE rigid FR head patch (lavender hair crown + wispy bangs + Healer curved eyes +
+    blush + 5px rounded chin + tapering right side-hair) stopping cleanly at dy_max=3 (ey+3)
+    so each frame's natural slim neck & gold collar sit gently underneath (NO solid 5px black chin bar!).
     """
     anc = find_causality_fr_face_anchor(arr)
     assert anc is not None, "Could not locate canonical Causality Mage face"
     ey, lx, rx = anc
     H, W = arr.shape[:2]
 
-    dy_min, dy_max = -8, 4
+    dy_min, dy_max = -8, 3
     dx_min, dx_max = -3, 8
     ph = dy_max - dy_min + 1
     pw = dx_max - dx_min + 1
@@ -479,16 +593,11 @@ def extract_canonical_causality_face(arr):
             if not (0 <= sx < W) or arr[sy, sx, 3] < 128:
                 continue
             r_, g_, b_ = int(arr[sy, sx, 0]), int(arr[sy, sx, 1]), int(arr[sy, sx, 2])
-            # Exclude floating golden halo pixels from the head patch so the frame's own halo stays clean!
             if dy <= -5 and (r_, g_, b_) in ((152, 106, 44), (208, 156, 62), (244, 202, 96), (254, 232, 154)):
                 continue
             if dy <= -7 and (dx <= -2 or dx >= 6):
                 continue
-            if dy >= 2 and dx >= 8:
-                continue
-            if dy >= 3 and dx >= 7:
-                continue
-            if dy >= 4 and (dx <= -1 or dx >= 6):
+            if dy == 3 and dx >= 8:
                 continue
             patch[dy - dy_min, dx - dx_min] = arr[sy, sx]
 
@@ -498,8 +607,8 @@ def extract_canonical_causality_face(arr):
 def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_scythe=False):
     """
     Stamp complete rigid Healer-style FR head+face onto every 12_causality_mage FR frame.
-    Preserves floating golden halo, floating golden rings, dynamic back-left hair flow, and any
-    foreground cyan crystal scythe pixels crossing in front of the head!
+    Clears stray old hair pixels protruding past the right hair outline (eliminating double-outline seams!)
+    while preserving floating golden halo, floating golden rings, dynamic back-left hair, and cyan scythe!
     """
     out = arr.copy()
     anc = find_causality_fr_face_anchor(out)
@@ -509,7 +618,6 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
     H, W = out.shape[:2]
     ph, pw = canon_patch.shape[:2]
 
-    # Save golden halo pixels strictly above forehead (y <= ey - 5) so halo is never clipped by crown
     rgb = out[:, :, :3].astype(np.int32)
     a = out[:, :, 3] >= 128
     is_gold = a & (
@@ -518,9 +626,12 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
         ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 202) & (rgb[:, :, 2] == 96)) |
         ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 154))
     )
-    saved_halo = np.zeros_like(out)
+    # Save golden halo pixels strictly above forehead (y <= ey - 5) AND any floating golden ring on far right (x >= lx + 8)
+    saved_gold = np.zeros_like(out)
     halo_cut = max(0, ey - 5)
-    saved_halo[:halo_cut, :][is_gold[:halo_cut, :]] = out[:halo_cut, :][is_gold[:halo_cut, :]]
+    saved_gold[:halo_cut, :][is_gold[:halo_cut, :]] = out[:halo_cut, :][is_gold[:halo_cut, :]]
+    ring_x = min(W, lx + 8)
+    saved_gold[:, ring_x:][is_gold[:, ring_x:]] = out[:, ring_x:][is_gold[:, ring_x:]]
 
     # Optionally save foreground cyan crystal scythe blade/shaft crossing in front of head
     saved_fg = None
@@ -545,6 +656,22 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
             saved_fg = np.zeros_like(out)
             saved_fg[fg_mask] = out[fg_mask]
 
+    # Clear old head silhouette pixels inside dx in [-2 .. +10], dy in [-8 .. +3] so NO stray old hair
+    # sticks out to the right of the canonical 1px #211b2b hair outline (fixes S5 F0 double-outline seam!)
+    for dy in range(-8, 4):
+        ty = ey + dy
+        if not (0 <= ty < H):
+            continue
+        for dx in range(-2, 11):
+            tx = lx + dx
+            if not (0 <= tx < W):
+                continue
+            # Don't erase raised gloves/sleeves or floating rings at dy >= 1, dx >= 9
+            if dy >= 1 and dx >= 9:
+                continue
+            if not is_gold[ty, tx]:
+                out[ty, tx] = (0, 0, 0, 0)
+
     oy = ey + dy_min
     ox = lx + dx_min
     for py in range(ph):
@@ -556,8 +683,8 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
             if 0 <= tx < W and canon_patch[py, px, 3] >= 128:
                 out[ty, tx] = canon_patch[py, px]
 
-    m_halo = saved_halo[:, :, 3] >= 128
-    out[m_halo] = saved_halo[m_halo]
+    m_gold = saved_gold[:, :, 3] >= 128
+    out[m_gold] = saved_gold[m_gold]
 
     if saved_fg is not None:
         m = saved_fg[:, :, 3] >= 128
@@ -639,22 +766,22 @@ def extract_s5_fr_clean(path, sk, target_h=39.0):
 def main():
     # 12_causality_mage has a floating golden halo above her crown, so target_h=39.0 locks her
     # eyes, chin, and standing body to the exact same height as Guardian (37px + 2px halo crown)!
-    base_fr_raw = pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    base_fr_raw = clean_halo_and_ring_white(pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0))
     canon_fr_src = style_causality_face_healer(base_fr_raw)
     canon_fr, fr_dy_min, fr_dx_min = extract_canonical_causality_face(canon_fr_src)
 
-    base_fr = apply_canonical_causality_face(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min)
-    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    base_fr = clean_halo_and_ring_white(apply_canonical_causality_face(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min))
+    base_br = clean_halo_and_ring_white(pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0))
 
     run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
     # Smooth Run vertical bob from jarring 4px hop (top_y 20..24) to silky 2px chibi bob (21..23)!
     run_dy = [0, -1, +1, 0, -1, +1]
     run_fr = [
-        Image.fromarray(shift_rgba(apply_canonical_causality_face(np.array(im), canon_fr, fr_dy_min, fr_dx_min), 0, run_dy[fi]), "RGBA")
+        Image.fromarray(shift_rgba(clean_halo_and_ring_white(apply_canonical_causality_face(clean_halo_and_ring_white(np.array(im)), canon_fr, fr_dy_min, fr_dx_min)), 0, run_dy[fi]), "RGBA")
         for fi, im in enumerate(run_fr_raw)
     ]
     run_br_raw = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
-    run_br = [Image.fromarray(shift_rgba(np.array(im), 0, run_dy[fi]), "RGBA") for fi, im in enumerate(run_br_raw)]
+    run_br = [Image.fromarray(shift_rgba(clean_halo_and_ring_white(np.array(im)), 0, run_dy[fi]), "RGBA") for fi, im in enumerate(run_br_raw)]
 
     skills_results = []
     for sk in SKILLS:
@@ -664,15 +791,17 @@ def main():
             fr_raw[2] = shift_rgba(fr_raw[2], -3, 0)
         else:
             fr_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+        fr_raw = [clean_halo_and_ring_white(a) for a in fr_raw]
         is_scythe = sk["slug"] in ("02_phantom_scythe", "07_reaper_behead")
         # On 08_kaleidoscope_end F3, both dark-gloved hands are clasped directly in front of her right eye —
         # keep the authentic raised-hands charge frame cleanly intact instead of stamping over her hands!
         fr_b = [
             a if (sk["slug"] == "08_kaleidoscope_end" and fi == 3)
-            else apply_canonical_causality_face(a, canon_fr, fr_dy_min, fr_dx_min, preserve_scythe=is_scythe)
+            else clean_halo_and_ring_white(apply_canonical_causality_face(a, canon_fr, fr_dy_min, fr_dx_min, preserve_scythe=is_scythe))
             for fi, a in enumerate(fr_raw)
         ]
-        br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+        br_raw = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+        br_b = [clean_halo_and_ring_white(a) for a in br_raw]
         fr_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
