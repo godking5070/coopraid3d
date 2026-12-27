@@ -427,6 +427,18 @@
     color: #fff;
     font-size: 10px;
   }
+  .h-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #dc2626;
+    color: #fff;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
   .seq-name {
     font-size: 12.5px;
     font-weight: 700;
@@ -842,7 +854,7 @@ const SEQUENCES = {
         {
           label: "🏆 노멀 처치 & 보상", cast: "STAGE 1 CLEAR!", pct: 100, danger: false,
           callout: "🏆 마을 수호 석상 처치! 하드 난이도로 도전해 보세요",
-          explain: "상단에서 '하드 전체 시퀀스 (15단계)'로 전환하면 75% 봉쇄·40% 힘겨루기·25% 완전 봉쇄까지 순서대로 볼 수 있습니다.",
+          explain: "상단에서 '하드 전체 시퀀스 (14단계)'로 전환하면 75% 봉쇄 명령 H · 40% 힘겨루기 H · 25% 완전 봉쇄 H까지 순서대로 볼 수 있습니다.",
           draw: () => baseDiamond(true) +
             `<ellipse cx="170" cy="102" rx="70" ry="35" fill="rgba(34,197,94,0.20)" stroke="#4ade80" stroke-width="2"/>` +
             bossNode(170, 102, "CLEAR", "#16a34a", 15) +
@@ -1009,15 +1021,15 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "0:48", hp: 75, phase: "★ HP 75% 대형 기믹", boss: "마을 수호 석상 (하드)", tag: "75% 봉쇄", color: "#b45309",
-      title: "봉쇄 명령 (석벽 + 균열 탈출)", meta: "석벽 7.6u · 3균열 중 파쇄선 유도 → 전원 탈출 → 내부 소거(1,450)",
+      time: "0:48", hp: 75, phase: "★ HP 75% 대형 기믹", boss: "마을 수호 석상 (하드)", tag: "75% 봉쇄 H", color: "#b45309", hardOnly: true,
+      title: "봉쇄 명령 (석벽 + 균열 탈출) H", meta: "석벽 7.6u · 3균열 중 파쇄선 유도 → 전원 탈출 → 내부 소거(1,450)",
       desc: "하드 첫 번째 대형 기믹! 7.6u 원형 석벽을 뚫고 바깥으로 탈출하지 못하면 내부 소거 폭발로 즉사합니다.",
       tank: "파쇄선 유도 동선 비워주기 → 출구 열리면 선도 탈출.",
       heal: "탈출 중 이동힐, 실패 시 R 궁극기 세이브.",
       dps: "조준 대상자: 가장 가까운 황금 균열에 파쇄선 정렬 → 고정 후 회피 → 전원 탈출!",
       substeps: [
         {
-          label: "① 석벽 7.6u + 3균열 생성", cast: "봉쇄 명령 · 균열 조준 중", pct: 30, danger: false,
+          label: "① 석벽 7.6u + 3균열 생성", cast: "봉쇄 명령 H · 균열 조준 중", pct: 30, danger: false,
           callout: "🧱 석벽 봉쇄! 파쇄선 대상자(D2)는 가장 가까운 황금 균열에 선 정렬!",
           explain: "무작위 3곳에 발광 균열이 열립니다. 주황 파쇄선이 걸린 딜러가 동쪽 균열 방향으로 이동해 조준선을 맞춥니다.",
           draw: () => baseDiamond(false) +
@@ -1030,7 +1042,7 @@ const SEQUENCES = {
             pNode(224, 96, "D2", "#dc2626", "#fb923c") + pNode(152, 82, "T", "#2563eb") + pNode(146, 118, "H", "#16a34a") + pNode(184, 120, "D1", "#dc2626")
         },
         {
-          label: "② 파쇄선 발사 → 출구 개방!", cast: "봉쇄 명령 · 균열 파괴!", pct: 65, danger: true,
+          label: "② 파쇄선 발사 → 출구 개방!", cast: "봉쇄 명령 H · 균열 파괴!", pct: 65, danger: true,
           callout: "💥 동쪽 석벽 파괴! 청록 출구로 4인 전원 탈출!",
           explain: "금색 고정(1.0초) 사이 대상자는 선 옆으로 비키고, 파쇄선이 균열을 부숴 출구를 엽니다.",
           draw: () => baseDiamond(false) +
@@ -1114,15 +1126,15 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "1:50", hp: 40, phase: "★ HP 40% 클라이맥스", boss: "거대 가고일 타이탄", tag: "40% 힘겨루기", color: "#2563eb",
-      title: "거대 가고일 변신 & 탱커 힘겨루기 격돌", meta: "4초 변신 → 파란 원 3.6u 탱커 F(2.0초) → 6초 격돌(맥동3회+충격파)",
+      time: "1:50", hp: 40, phase: "★ HP 40% 클라이맥스", boss: "거대 가고일 타이탄", tag: "40% 힘겨루기 H", color: "#2563eb", hardOnly: true,
+      title: "거대 가고일 변신 & 탱커 힘겨루기 격돌 H", meta: "4초 변신 → 파란 원 3.6u 탱커 F(2.0초) → 6초 격돌(맥동3회+충격파)",
       desc: "Stage 1 하드의 하이라이트! 탱커가 보스를 정면에서 받아내 6초간 버티고, 힐러는 맥동을 살려내며, 딜러는 후면 극딜!",
       tank: "파란 원(3.6u) 진입 → 정면 F 카운터 → 6초 버티기(Q·E 방어기 + F 연타 뎀감 -15%).",
       heal: "2초/4초/6초마다 380 맥동 집중 치유 + 종료 1.5초 전 해제 충격파(540) 광역힐!",
       dps: "6초간 보스 무방비(+25% 취약) 백어택 폭딜 → 종료 충격파 방벽 합류.",
       substeps: [
         {
-          label: "① 가고일 변신 & 파란 원 개방", cast: "힘겨루기 준비 · 🛡 탱커 카운터!", pct: 35, danger: false,
+          label: "① 가고일 변신 & 파란 원 개방", cast: "힘겨루기 H 준비 · 🛡 탱커 카운터!", pct: 35, danger: false,
           callout: "🛡 탱커! 중앙 파란 원(3.6u) 안에서 정면 F 카운터 (2.0초)!",
           explain: "128px 각성 가고일 폼 전환 후 파란 원이 열립니다. 탱커가 원 안에서 정면 F를 적중시켜야 격돌이 성립합니다.",
           draw: () => baseDiamond(true) +
@@ -1131,7 +1143,7 @@ const SEQUENCES = {
             pNode(170, 124, "T", "#2563eb", "#93c5fd") + pNode(152, 72, "D1", "#dc2626") + pNode(188, 72, "D2", "#dc2626") + pNode(116, 122, "H", "#16a34a")
         },
         {
-          label: "② 6초 힘겨루기 (맥동 힐체크 + 극딜)", cast: "힘겨루기 유지 (2s/4s/6s 맥동 380)", pct: 70, danger: false,
+          label: "② 6초 힘겨루기 (맥동 힐체크 + 극딜)", cast: "힘겨루기 H 유지 (2s/4s/6s 맥동 380)", pct: 70, danger: false,
           callout: "🔥 탱커 버티기(Q/E) · 힐러 탱커 집중힐 · 딜러 후면 +25% 폭딜!",
           explain: "6초 동안 보스가 완전히 묶입니다. 힐러는 2초마다 들어오는 380 맥동을 살리고, 딜러는 뒤에서 극딜을 쏟아붓습니다.",
           draw: () => baseDiamond(true) +
@@ -1152,15 +1164,15 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "2:12", hp: 35, phase: "Phase 3 고정 ①", boss: "거대 가고일 타이탄", tag: "⚡4연격 댄스", color: "#dc2626",
-      title: "뒤틀린 집행 (4연격)", meta: "시전명 '좌우내외 / 우좌외내' · 0.45초 전 점등 · 각 650~680",
+      time: "2:12", hp: 35, phase: "Phase 3 고정 ①", boss: "거대 가고일 타이탄", tag: "⚡4연격 H", color: "#dc2626", hardOnly: true,
+      title: "뒤틀린 집행 (4연격) H", meta: "시전명 '좌우내외 / 우좌외내' · 0.45초 전 점등 · 각 650~680",
       desc: "각성 가고일의 시그니처! 좌→우 반면 2타 직후 바로 중심 원→외곽 도넛 2타가 4박자로 몰아칩니다.",
       tank: "중앙선 좌↔우 왕복 후 5.2u 경계선 안↔밖 스텝.",
       heal: "시전명 4글자 순서대로 선이동하며 파티 케어.",
       dps: "4타 종료 후 1.4초 확정 후딜레이에 집중 폭딜!",
       substeps: [
         {
-          label: "① 좌 (우측 안전)", cast: "뒤틀린 집행 · 좌우내외 (1/4 좌)", pct: 25, danger: true,
+          label: "① 좌 (우측 안전)", cast: "뒤틀린 집행 H · 좌우내외 (1/4 좌)", pct: 25, danger: true,
           callout: "1박자 [좌] → 오른쪽 회피! 바로 왼쪽 이동 준비",
           explain: "시전명 '좌우내외' 4글자를 읽고 리듬을 잡습니다. 1타는 좌측 반면입니다.",
           draw: () => baseDiamond(true) +
@@ -1169,7 +1181,7 @@ const SEQUENCES = {
             pNode(196, 94, "T", "#2563eb") + pNode(196, 114, "D1", "#dc2626") + pNode(214, 104, "D2", "#dc2626") + pNode(210, 82, "H", "#16a34a")
         },
         {
-          label: "② 우 (+0.85s · 좌측 안전)", cast: "뒤틀린 집행 · 좌우내외 (2/4 우)", pct: 50, danger: true,
+          label: "② 우 (+0.85s · 좌측 안전)", cast: "뒤틀린 집행 H · 좌우내외 (2/4 우)", pct: 50, danger: true,
           callout: "2박자 [우] → 왼쪽 회피! 동시에 5.2u 바깥으로 물러나기",
           explain: "0.85초 만에 반대편 우측 반면! 왼쪽으로 넘어가면서 다음 '내(중심 원)'를 대비해 5.2u 밖으로 빠집니다.",
           draw: () => baseDiamond(true) +
@@ -1178,7 +1190,7 @@ const SEQUENCES = {
             pNode(110, 94, "T", "#2563eb") + pNode(110, 114, "D1", "#dc2626") + pNode(96, 104, "D2", "#dc2626") + pNode(114, 78, "H", "#16a34a")
         },
         {
-          label: "③ 내 (+0.95s · 중심 원)", cast: "뒤틀린 집행 · 좌우내외 (3/4 안)", pct: 75, danger: true,
+          label: "③ 내 (+0.95s · 중심 원)", cast: "뒤틀린 집행 H · 좌우내외 (3/4 안)", pct: 75, danger: true,
           callout: "3박자 [내] → 중심 5.2u 폭발! 터지자마자 안으로 진입!",
           explain: "5.2u 중심 원이 터집니다. 폭발 직후 즉시 보스 발밑으로 걸어 들어갑니다.",
           draw: () => baseDiamond(true) +
@@ -1187,7 +1199,7 @@ const SEQUENCES = {
             pNode(106, 102, "T", "#2563eb") + pNode(234, 102, "D1", "#dc2626") + pNode(170, 142, "D2", "#dc2626") + pNode(170, 62, "H", "#16a34a")
         },
         {
-          label: "④ 외 (+0.95s · 도넛 & 극딜)", cast: "뒤틀린 집행 · 좌우내외 (4/4 밖)", pct: 100, danger: true,
+          label: "④ 외 (+0.95s · 도넛 & 극딜)", cast: "뒤틀린 집행 H · 좌우내외 (4/4 밖)", pct: 100, danger: true,
           callout: "4박자 [외] → 전원 발밑 안전! 직후 1.4초 프리딜!",
           explain: "4박자 댄스 완주! 직후 1.4초 후딜레이 동안 보스 발밑에서 편하게 극딜합니다.",
           draw: () => baseDiamond(true) +
@@ -1199,15 +1211,15 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "2:28", hp: 29, phase: "Phase 3 고정 ②", boss: "거대 가고일 타이탄", tag: "공중+타워", color: "#d97706",
-      title: "공중 3연속 급강하 (+소크 타워 2개)", meta: "대각 돌진 3회(660) + 황금 타워 2개 + 3타 ⚔ 카운터(1.4초)",
+      time: "2:28", hp: 29, phase: "Phase 3 고정 ②", boss: "거대 가고일 타이탄", tag: "공중+타워 H", color: "#d97706", hardOnly: true,
+      title: "공중 3연속 급강하 (+소크 타워 2개) H", meta: "대각 돌진 3회(660) + 황금 타워 2개 + 3타 ⚔ 카운터(1.4초)",
       desc: "가고일이 공중에서 3연속 급강하하는 동안 비대상자 2명이 황금 타워 2개를 밟고, 3타를 카운터로 끊습니다!",
       tank: "3타 중앙 착지 각도에서 F 카운터(또는 빈 타워 소크).",
       heal: "비대상 시 대각 황금 타워(1.7u) 밟아 420 폭발 방지.",
       dps: "돌진 대상자는 타워 없는 쪽으로 빼기, 3타 정면 F 카운터!",
       substeps: [
         {
-          label: "① 1·2차 급강하 + 타워 2개 밟기", cast: "공중 급강하 (1~2/3) + 수호의 쐐기", pct: 55, danger: true,
+          label: "① 1·2차 급강하 + 타워 2개 밟기", cast: "공중 급강하 H (1~2/3) + 수호의 쐐기", pct: 55, danger: true,
           callout: "🟡 비대상자 2명은 황금 타워 밟기! 대상자는 돌진선 외곽 빼기!",
           explain: "타워를 밟지 않으면 1개당 파티 전체 420 폭발 피해가 들어옵니다. 돌진 대상자는 타워에 선이 겹치지 않게 빼줍니다.",
           draw: () => baseDiamond(true) +
@@ -1218,7 +1230,7 @@ const SEQUENCES = {
             pNode(170, 54, "H", "#16a34a", "#fbbf24") + pNode(170, 150, "T", "#2563eb", "#fbbf24") + pNode(226, 90, "D2", "#dc2626") + pNode(114, 120, "D1", "#dc2626")
         },
         {
-          label: "② 3차 중앙 급강하 · ⚔ 카운터!", cast: "공중 급강하 (3/3) · ⚔ 카운터!", pct: 100, danger: false,
+          label: "② 3차 중앙 급강하 · ⚔ 카운터!", cast: "공중 급강하 H (3/3) · ⚔ 카운터!", pct: 100, danger: false,
           callout: "⚔ 3차 중앙 착지 F 카운터(1.4초)! 성공 시 4.5초 그로기 + 타워 즉시 완료",
           explain: "3차 급강하를 카운터로 끊으면 보스가 추락하며 4.5초 그로기, 남은 타워도 즉시 완료 처리됩니다.",
           draw: () => baseDiamond(true) +
@@ -1229,15 +1241,15 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "2:52", hp: 25, phase: "★ HP 25% 최종 기믹", boss: "거대 가고일 타이탄", tag: "25% 완전봉쇄", color: "#7e22ce",
-      title: "완전 봉쇄 (종합 파이널 기믹)", meta: "붉은 석벽 탈출 → 쇄도 ⚔ 카운터 → 최종 무력화 360(290) → 8초 그로기!",
+      time: "2:52", hp: 25, phase: "★ HP 25% 최종 기믹", boss: "거대 가고일 타이탄", tag: "25% 완전봉쇄 H", color: "#7e22ce", hardOnly: true,
+      title: "완전 봉쇄 (종합 파이널 기믹) H", meta: "붉은 석벽 탈출 → 쇄도 ⚔ 카운터 → 최종 무력화 360(290) → 8초 그로기!",
       desc: "Stage 1의 모든 기믹(봉쇄 탈출 → 카운터 → 무력화)을 하나로 엮은 최종 종합 시험입니다!",
       tank: "출구 선도 탈출 → 직후 쇄도 F 카운터 → 최종 무력화 올인.",
       heal: "탈출·카운터 구간 케어, 실패 시 1,200 대비 R 궁극기 세이브.",
       dps: "균열 파괴 → 카운터(무력화 -20% 보너스!) → 8초 그로기 피니시 폭딜!",
       substeps: [
         {
-          label: "① 붉은 석벽 균열 파괴 & 탈출", cast: "완전 봉쇄 (1/3 탈출)", pct: 35, danger: true,
+          label: "① 붉은 석벽 균열 파괴 & 탈출", cast: "완전 봉쇄 H (1/3 탈출)", pct: 35, danger: true,
           callout: "🧱 붉은 봉쇄! 쌍날개 교차 파쇄로 균열 파괴 후 전원 탈출!",
           explain: "75% 봉쇄보다 조준 시간이 짧습니다(2.2초 추적→0.9초 고정). 빠르게 출구를 뚫고 7.6u 바깥으로 나옵니다.",
           draw: () => baseDiamond(true) +
@@ -1247,7 +1259,7 @@ const SEQUENCES = {
             pNode(274, 92, "T", "#2563eb") + pNode(282, 104, "D1", "#dc2626") + pNode(266, 114, "H", "#16a34a") + pNode(260, 82, "D2", "#dc2626")
         },
         {
-          label: "② 탈출 직후 쇄도 ⚔ 카운터 (1.5s)", cast: "완전 봉쇄 (2/3 쇄도 카운터!)", pct: 68, danger: false,
+          label: "② 탈출 직후 쇄도 ⚔ 카운터 (1.5s)", cast: "완전 봉쇄 H (2/3 쇄도 카운터!)", pct: 68, danger: false,
           callout: "⚔ 탈출한 파티 향해 돌진! 정면 F 카운터 성공 시 무력화 -20%!",
           explain: "석벽이 사라지자마자 보스가 탈출 방향으로 돌진합니다. F 카운터에 성공하면 다음 무력화 요구치가 360→290으로 줄어듭니다.",
           draw: () => baseDiamond(true) +
@@ -1256,7 +1268,7 @@ const SEQUENCES = {
             pNode(214, 102, "T", "#06b6d4", "#67e8f9") + pNode(228, 92, "D1", "#dc2626") + pNode(248, 116, "H", "#16a34a") + pNode(244, 84, "D2", "#dc2626")
         },
         {
-          label: "③ 최종 무력화 → 8초 피니시 그로기!", cast: "완전 봉쇄 (3/3 최종 무력화)", pct: 100, danger: false,
+          label: "③ 최종 무력화 → 8초 피니시 그로기!", cast: "완전 봉쇄 H (3/3 최종 무력화)", pct: 100, danger: false,
           callout: "🟣 최종 무력화 돌파! 8초 대형 그로기(×1.35)에 궁극기 총동원!",
           explain: "돌파에 성공하면 8초 동안 보스가 완전히 쓰러집니다. 남은 궁극기를 모두 쏟아 사실상 클리어를 확정합니다!",
           draw: () => baseDiamond(true) +
@@ -1268,16 +1280,16 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "3:25", hp: 10, phase: "Final Burn", boss: "거대 가고일 타이탄", tag: "최종 극딜", color: "#dc2626",
-      title: "최종 번 구간 (뒤틀린 집행 + 낙석 + 쇄도)", meta: "HP 15% ~ 0% · 고템포 반복",
+      time: "3:25", hp: 10, phase: "Final Burn", boss: "거대 가고일 타이탄", tag: "최종 극딜 H", color: "#dc2626", hardOnly: true,
+      title: "최종 번 구간 (뒤틀린 집행 H + 낙석 + 쇄도)", meta: "HP 15% ~ 0% · 고템포 반복",
       desc: "완전 봉쇄 이후 남은 체력을 빠르게 깎는 파이널 번 구간. 5:00 전멸기 전에 마무리해야 합니다.",
       tank: "어그로 고정 + 파티 방벽으로 막판 생존 유지.",
       heal: "공버프·광역힐로 풀업타임 지원.",
       dps: "뒤틀린 집행 4연격만 실수 없이 넘기며 막판 극딜!",
       substeps: [
         {
-          label: "① 고템포 총력전", cast: "뒤틀린 집행 + 석편 낙하", pct: 100, danger: true,
-          callout: "🔥 Final Burn! 5:00 광장 붕괴 전 마무리 총력전!",
+          label: "① 고템포 총력전", cast: "뒤틀린 집행 H + 석편 낙하", pct: 100, danger: true,
+          callout: "🔥 Final Burn! 5:00 광장 붕괴 H 전 마무리 총력전!",
           explain: "뒤틀린 집행·석편 낙하·성문 쇄도가 빠르게 순환합니다.",
           draw: () => baseDiamond(true) +
             `<ellipse cx="170" cy="102" rx="54" ry="27" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,3"/>` +
@@ -1289,8 +1301,8 @@ const SEQUENCES = {
       ]
     },
     {
-      time: "3:45", hp: 0, phase: "하드 클리어!", boss: "거대 가고일 타이탄", tag: "처치 / 5:00 광폭", color: "#16a34a",
-      title: "Stage 1 하드 클리어 (미처치 시 5:00 광장 붕괴)", meta: "목표 3:00 ~ 4:15 · 5:00 하드 전멸기(10초 시전)",
+      time: "3:45", hp: 0, phase: "하드 클리어!", boss: "거대 가고일 타이탄", tag: "광장 붕괴 H", color: "#16a34a", hardOnly: true,
+      title: "Stage 1 하드 클리어 (미처치 시 5:00 광장 붕괴 H)", meta: "목표 3:00 ~ 4:15 · 5:00 하드 전멸기(10초 시전)",
       desc: "5:00 내에 처치하면 하드 클리어! 시간이 초과되면 10초 시전 후 전장 완전 소거 전멸기 '광장 붕괴'가 발동합니다.",
       tank: "75% 봉쇄·40% 힘겨루기·25% 완전 봉쇄 완수!",
       heal: "정화·맥동 힐체크·충격파 방어 완수!",
@@ -1306,7 +1318,7 @@ const SEQUENCES = {
             pNode(140, 102, "T", "#2563eb") + pNode(160, 124, "H", "#16a34a") + pNode(182, 124, "D1", "#dc2626") + pNode(202, 102, "D2", "#dc2626")
         },
         {
-          label: "💀 (참고) 5:00 하드 전멸기", cast: "광장 붕괴 · 10초 시전 (전멸기)", pct: 100, danger: true,
+          label: "💀 (참고) 5:00 광장 붕괴 H", cast: "광장 붕괴 H · 10초 시전 (전멸기)", pct: 100, danger: true,
           callout: "💀 5:00 타임오버! 전장 완전 소거(전원 즉사)",
           explain: "DPS 체크용 하드 광폭화입니다. 10초 시전바가 끝날 때까지 처치하지 못하면 방벽을 뚫고 전원 즉사합니다.",
           draw: () => baseDiamond(true) +
@@ -1424,7 +1436,7 @@ function render() {
 
   // Timeline Strip
   document.getElementById("seqSummary").textContent = diff === "hard"
-    ? "하드 68,000 HP · 75% 봉쇄 → 50% 과부하 → 40% 힘겨루기 → 25% 완전 봉쇄"
+    ? "하드 68,000 HP · 75% 봉쇄 명령 H → 50% 과부하 → 40% 힘겨루기 H → 25% 완전 봉쇄 H (H = 하드 전용)"
     : "노멀 36,000 HP · 오프닝 5수 → 50% 과부하 & 각성 → P2 강화";
 
   document.getElementById("seqList").innerHTML = list.map((item, idx) => `
@@ -1433,7 +1445,7 @@ function render() {
         <span>#${idx + 1} · ${item.time}</span>
         <span class="seq-hp" style="background:${item.color}">HP ${item.hp}%</span>
       </div>
-      <div class="seq-name">${item.title}</div>
+      <div class="seq-name">${item.title.replace(/ H$/, '')}${item.hardOnly ? '<span class="h-badge">H</span>' : ''}</div>
       <div class="seq-mini">${item.phase}</div>
     </button>
   `).join("");
