@@ -441,17 +441,6 @@ def draw_sg_spike(canvas, cx, gy, h=14, half_w=4, theme=None):
     canvas[:] = np.array(im)
 
 
-def draw_big_star(canvas, cx, cy, r=9, theme=None):
-    """Crisp 8-point Boss stained-glass counter/impact starburst."""
-    th = theme or TH_BOSS_CRIMSON
-    bpe.draw_sg_line(canvas, cx - r, cy, cx + r, cy, half_w=1.6, primary="pri", add_rim=True, theme=th)
-    bpe.draw_sg_line(canvas, cx, cy - r, cx, cy + r, half_w=1.6, primary="pri", add_rim=True, theme=th)
-    dr = int(round(r * 0.58))
-    bpe.draw_sg_line(canvas, cx - dr, cy - dr, cx + dr, cy + dr, half_w=1.1, primary="sec", add_rim=False, theme=th)
-    bpe.draw_sg_line(canvas, cx - dr, cy + dr, cx + dr, cy - dr, half_w=1.1, primary="sec", add_rim=False, theme=th)
-    bpe.draw_star_glint(canvas, cx, cy, radius=max(3, r // 2), theme=th)
-
-
 # ---------------------------------------------------------------------------
 # 3. ALL 9 Official Stage 1 Normal Patterns (Dual-Layer: Body + Stained-Glass VFX)
 # ---------------------------------------------------------------------------
@@ -498,11 +487,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            hx, hy = get_mace_xy(rig, bdx, bdy, tdy, 0, mdx, mdy, use_tip=False, mace_rot_override=r_mace)
             if fi == 1:
                 draw_sg_ring(under, ix, PY + 1, 16, 6, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
-                # Starburst locked DEAD-CENTER onto the raised mace head!
-                draw_big_star(over, hx, hy, r=8, theme=TH_BOSS_CRIMSON)
             elif fi == 2:
                 draw_sg_ring(under, ix, PY + 1, 22, 8, thick=3.2, primary="pri", theme=TH_BOSS_CRIMSON)
                 # Overhead-to-ground cleave arc sweeping RIGHT into the slammed mace head!
@@ -513,7 +499,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     -108 if is_f else -96, 26,
                     thick=5.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-                draw_big_star(over, ix, PY - 3, r=10, theme=TH_BOSS_CRIMSON)
             elif fi == 3:
                 draw_sg_ring(under, ix, PY + 1, 27, 9, thick=2.6, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
                 bpe.draw_sg_line(under, max(6, ix - 20), PY + 1, min(SZ - 7, ix + 20), PY + 1, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
@@ -524,7 +509,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     -58, 26,
                     thick=3.4, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
                 )
-                bpe.draw_star_glint(over, min(SZ - 8, ix + 8), PY - 10, radius=4, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -558,19 +542,13 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            tx, ty = get_mace_xy(rig, bdx, bdy, tdy, 0, mdx, mdy, use_tip=False, mace_rot_override=r_mace)
-            if fi == 1:
-                # Starburst locked DEAD-CENTER onto the backswung mace head!
-                draw_big_star(over, tx, ty, r=8, theme=TH_BOSS_CRIMSON)
-            elif fi == 2:
+            if fi == 2:
                 draw_sg_ring(under, PX + 4, PY + 1, 46, 13, thick=2.4, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
                 bpe.draw_sg_arc(
                     over, PX + 4, PY - 22, 50, 21,
                     -18, 172,
                     thick=6.2, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-                # Leading tip glint right at the forward-cleaved mace head!
-                bpe.draw_star_glint(over, tx, ty, radius=6, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
                 bpe.draw_sg_arc(
                     over, PX + 5, PY - 20, 48, 19,
@@ -602,14 +580,10 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
-            hx, hy = get_mace_xy(rig, bdx, bdy, tdy, 0, mdx, mdy, use_tip=False, mace_rot_override=r_mace)
             if fi == 1:
                 draw_sg_ring(under, PX, PY + 1, 36, 12, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                # Starburst locked DEAD-CENTER onto the skyward-raised mace head!
-                draw_big_star(over, hx, hy, r=9, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 2:
                 draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                bpe.draw_star_glint(over, hx, hy, radius=5, theme=TH_BOSS_MAGMA_STONE)
                 for bx, by, br in [(22, 34, 6), (106, 28, 7), (36, 18, 5), (92, 46, 6)]:
                     bpe.draw_sg_line(over, bx, max(4, by - 18), bx, by - br, half_w=1.4, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
@@ -617,7 +591,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
                     draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
-                    bpe.draw_star_glint(over, bx, by - br - 2, radius=4, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 4:
                 for bx, by in [(22, PY), (106, PY - 1)]:
                     draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.6, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
@@ -653,17 +626,14 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            hx, hy = get_mace_xy(rig, bdx, bdy, tdy, 0, mdx, mdy, use_tip=False, mace_rot_override=r_mace)
             if fi == 1:
                 bpe.draw_sg_line(under, PX - 20, PY - 4, PX - 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
                 bpe.draw_sg_line(under, PX + 20, PY - 4, PX + 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
-                draw_big_star(over, hx, hy, r=8, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 2:
                 draw_sg_ring(under, PX, PY + 1, 44, 15, thick=3.8, primary="pri", theme=TH_BOSS_CRIMSON)
                 draw_sg_ring(under, PX, PY + 1, 24, 8, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
                 for rx, ry in [(26, PY - 14), (102, PY - 16), (40, PY - 26), (88, PY - 22)]:
                     draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
-                draw_big_star(over, hx, min(PY, hy + 4), r=10, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
                 draw_sg_ring(under, PX, PY + 1, 56, 17, thick=3.2, primary="sec", theme=TH_BOSS_CRIMSON)
                 draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.0, primary="pri", theme=TH_BOSS_MAGMA_STONE, fade=True)
@@ -691,7 +661,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             under, over = blank(), blank()
             if fi == 1:
                 draw_sg_ring(under, PX + bdx, PY + 1, 30, 10, thick=2.4, primary="pri", theme=TH_BOSS_AMBER_WARN)
-                draw_big_star(over, PX + bdx + (14 if is_f else -10), PY - 34, r=12, theme=TH_BOSS_AMBER_WARN)
             elif fi in (2, 3):
                 # Speedlines ALWAYS trail behind on LEFT as boss charges RIGHT (+X)!
                 for idx_l, ly in enumerate((PY - 46, PY - 30, PY - 16, PY - 4)):
@@ -708,8 +677,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     -65, 65,
                     thick=4.6 if fi == 3 else 3.6, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-                if fi == 3:
-                    draw_big_star(over, min(SZ - 8, PX + bdx + 30), PY - 26, r=9, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -742,7 +709,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             if fi in (2, 3):
                 sx = PX + sh_side * 24
                 bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 2 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
-                draw_big_star(over, sx, PY - 30, r=9 if fi == 2 else 6, theme=TH_BOSS_AMBER_WARN)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -766,9 +732,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 core_glow=(186, 76, 255) if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0.0,
             )
             under, over = blank(), blank()
-            if fi == 1:
-                draw_big_star(over, PX + bdx + sh_side * 22, PY - 30, r=8, theme=TH_BOSS_OBSIDIAN_VIOLET)
-            elif fi in (2, 3):
+            if fi in (2, 3):
                 arm = 48 if fi == 2 else 56
                 hw = 3.2 if fi == 2 else 2.2
                 cx, cy = PX + bdx, PY + 1
@@ -780,7 +744,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                         -70, 70,
                         thick=4.2, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET,
                     )
-                    draw_big_star(over, PX + bdx + 30, PY - 26, r=10, theme=TH_BOSS_OBSIDIAN_VIOLET)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -813,12 +776,9 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            hx, hy = get_mace_xy(rig, bdx, bdy, tdy, 0, mdx, mdy, use_tip=False, mace_rot_override=r_mace)
             if fi == 1:
                 x1 = min(SZ - 5, PX + 58)
                 bpe.draw_sg_line(under, PX, PY + 1, x1, PY + 1, half_w=1.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
-                # Lock starburst DEAD-CENTER onto the raised mace head!
-                draw_big_star(over, hx, hy, r=7, theme=TH_BOSS_CRIMSON)
             elif fi in (2, 3):
                 x0 = PX + 12
                 x1 = min(SZ - 5, PX + (48 if fi == 2 else 60))
@@ -828,8 +788,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                         continue
                     sx = min(SZ - 7, PX + step)
                     draw_sg_spike(over, sx, PY + 2, h=sh, half_w=4, theme=TH_BOSS_MAGMA_STONE)
-                if fi == 2:
-                    draw_big_star(over, min(SZ - 8, hx), PY - 2, r=8, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -853,10 +811,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             under, over = blank(), blank()
             if fi in (0, 1):
                 draw_sg_ring(under, PX, PY + 1, 30 + fi * 9, 10 + fi * 3, thick=2.6, primary="pri" if fi == 0 else "sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
-                draw_big_star(over, PX, PY - 36, r=7 + fi * 3, theme=TH_BOSS_OBSIDIAN_VIOLET)
             elif fi == 2:
                 draw_sg_ring(under, PX, PY - 22, 34, 34, thick=3.4, primary="sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
-                draw_big_star(over, PX, PY - 26, r=12, theme=TH_BOSS_CRIMSON)
             elif fi in (3, 4):
                 ang0 = 0.0 if fi == 3 else 1.1
                 for k in range(3):
