@@ -278,10 +278,11 @@ COL_LAV_DK  = np.array([162, 152, 198, 255], dtype=np.uint8)
 
 def find_causality_fr_face_anchor(arr):
     """
-    Locate 12_causality_mage's FR face anchor (ey, lx, rx) using her lavender-hair crown
-    (strictly immune to her warm-cream dress/sleeves below y = head_crown + 12 and
-    strictly immune to her gold halo & cyan crystal scythe!).
-      - On base_fr: head_crown = 26, ey = head_crown + 8 = 34, lx = 30, rx = 34.
+    Locate 12_causality_mage's FR face anchor (ey, lx, rx) using her floating golden halo
+    + exact raw violet eye / face-skin cluster strictly beneath the halo.
+      - Immune to floating back-left hair (fixes S8 F3!)
+      - Immune to warm-cream chest dress below ey+3 (fixes Run/S6/S7!)
+      - Anchors to the frame's ACTUAL raw eye row ey (eliminates 2px forehead jitter!)
     """
     H, W = arr.shape[:2]
     a = arr[:, :, 3] >= 128
@@ -289,25 +290,41 @@ def find_causality_fr_face_anchor(arr):
         return None
     ys_all = np.where(a)[0]
     foot_y = int(ys_all.max())
-    y_min = max(0, foot_y - 38)
-    y_max = max(1, foot_y - 20)
-
     rgb = arr[:, :, :3].astype(np.int32)
-    is_lav = a & (
-        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 246) & (rgb[:, :, 2] == 254)) |
-        ((rgb[:, :, 0] == 232) & (rgb[:, :, 1] == 228) & (rgb[:, :, 2] == 248)) |
-        ((rgb[:, :, 0] == 204) & (rgb[:, :, 1] == 196) & (rgb[:, :, 2] == 232)) |
-        ((rgb[:, :, 0] == 162) & (rgb[:, :, 1] == 152) & (rgb[:, :, 2] == 198))
-    )
-    is_lav[:y_min, :] = False
-    is_lav[min(H, y_max):, :] = False
 
-    # Find largest connected lavender-hair component in upper head band
-    vis = np.zeros_like(is_lav)
-    best_pts = []
-    for y in range(y_min, min(H, y_max)):
+    # 1. Locate floating golden halo in upper band [foot_y - 42 .. foot_y - 28]
+    y_h0 = max(0, foot_y - 42)
+    y_h1 = max(1, foot_y - 28)
+    is_gold = a & (
+        ((rgb[:, :, 0] == 152) & (rgb[:, :, 1] == 106) & (rgb[:, :, 2] == 44)) |
+        ((rgb[:, :, 0] == 208) & (rgb[:, :, 1] == 156) & (rgb[:, :, 2] == 62)) |
+        ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 202) & (rgb[:, :, 2] == 96)) |
+        ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 154))
+    )
+    halo_mask = is_gold.copy()
+    halo_mask[:y_h0, :] = False
+    halo_mask[min(H, y_h1):, :] = False
+    # Exclude scythe gold trim directly adjacent to cyan crystal blade (e.g. S7 F0) without clipping the halo!
+    is_cyan_h = a & (
+        ((rgb[:, :, 0] == 112) & (rgb[:, :, 1] == 204) & (rgb[:, :, 2] == 248)) |
+        ((rgb[:, :, 0] == 178) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 254))
+    )
+    if is_cyan_h.any():
+        cy_dil = is_cyan_h.copy()
+        for _ in range(2):
+            nxt = cy_dil.copy()
+            nxt[1:, :] |= cy_dil[:-1, :]; nxt[:-1, :] |= cy_dil[1:, :]
+            nxt[:, 1:] |= cy_dil[:, :-1]; nxt[:, :-1] |= cy_dil[:, 1:]
+            cy_dil = nxt
+        halo_mask &= ~cy_dil
+
+    # Pick widest golden component in halo band (wide oval halo beats any narrow scythe gold trim)
+    vis = np.zeros_like(halo_mask)
+    best_halo = []
+    best_span = 0
+    for y in range(y_h0, min(H, y_h1)):
         for x in range(W):
-            if is_lav[y, x] and not vis[y, x]:
+            if halo_mask[y, x] and not vis[y, x]:
                 q = deque([(y, x)])
                 vis[y, x] = True
                 pts = []
@@ -319,32 +336,26 @@ def find_causality_fr_face_anchor(arr):
                             if dy == 0 and dx == 0:
                                 continue
                             ny, nx = cy + dy, cx + dx
-                            if y_min <= ny < min(H, y_max) and 0 <= nx < W and is_lav[ny, nx] and not vis[ny, nx]:
+                            if y_h0 <= ny < min(H, y_h1) and 0 <= nx < W and halo_mask[ny, nx] and not vis[ny, nx]:
                                 vis[ny, nx] = True
                                 q.append((ny, nx))
-                if len(pts) > len(best_pts):
-                    best_pts = pts
+                xs_p = [p[1] for p in pts]
+                span = (max(xs_p) - min(xs_p) + 1) if xs_p else 0
+                if span > best_span or (span == best_span and len(pts) > len(best_halo)):
+                    best_span = span
+                    best_halo = pts
 
-    if len(best_pts) < 12:
-        return None
+    if best_halo and best_span >= 8:
+        halo_top = min(p[0] for p in best_halo)
+        halo_x0 = min(p[1] for p in best_halo)
+        halo_x1 = max(p[1] for p in best_halo)
+        halo_cx = 0.5 * (halo_x0 + halo_x1)
+    else:
+        halo_top = max(0, foot_y - 38)
+        halo_cx = float(W // 2 - 2)
 
-    # First row with >= 5 lavender hair pixels is the main crown row (y=27 on base_fr -> head_crown = 26)
-    row_xs = {}
-    for py, px in best_pts:
-        row_xs.setdefault(py, []).append(px)
-    head_crown = min(row_xs.keys()) - 1
-    for yy in sorted(row_xs.keys()):
-        if len(row_xs[yy]) >= 5:
-            head_crown = max(1, yy - 1)
-            break
-
-    # Right hair edge inside forehead/bangs band [head_crown+3 .. head_crown+7]
-    bang_xs = [px for py, px in best_pts if head_crown + 3 <= py <= head_crown + 7]
-    h_right = max(bang_xs) if bang_xs else max(px for _, px in best_pts)
-
-    ey = head_crown + 8
-
-    # Refine ey by +/-1px if clear violet eye pixels sit inside [ey-1 .. ey+2] and [h_right-9 .. h_right]
+    # 2. Search for exact raw violet eyes & face skin strictly inside head zone under the halo
+    # On base_fr: halo_top=22, halo_cx=30.0, ey=34 (halo_top+12), lx=30, rx=34 (eyes at x=31..35)
     is_eye = a & (
         ((rgb[:, :, 0] == 68) & (rgb[:, :, 1] == 52) & (rgb[:, :, 2] == 176)) |
         ((rgb[:, :, 0] == 128) & (rgb[:, :, 1] == 110) & (rgb[:, :, 2] == 248))
@@ -354,25 +365,32 @@ def find_causality_fr_face_anchor(arr):
         ((rgb[:, :, 0] == 224) & (rgb[:, :, 1] == 184) & (rgb[:, :, 2] == 158)) |
         ((rgb[:, :, 0] == 240) & (rgb[:, :, 1] == 174) & (rgb[:, :, 2] == 162))
     )
-    x_lo = max(0, h_right - 9)
-    x_hi = min(W, h_right + 1)
-    y_lo = max(0, ey - 1)
-    y_hi = min(H, ey + 4)
 
-    sub_eye_y, sub_eye_x = np.where(is_eye[y_lo:min(H, ey + 3), x_lo:x_hi])
-    if len(sub_eye_y) >= 2:
-        ey_meas = y_lo + int(sub_eye_y.min())
-        if abs(ey_meas - ey) <= 1:
-            ey = ey_meas
+    x_lo = max(0, int(round(halo_cx - 1)))
+    x_hi_eye = min(W, int(round(halo_cx + 11)))
+    x_hi_skin = min(W, int(round(halo_cx + 8)))
+    y_e0 = max(0, halo_top + 10)
+    y_e1 = min(H, halo_top + 17)
 
-    # Measure horizontal face center strictly inside the 4px face band [ey .. ey+3] (NEVER touches cream dress!)
-    sub_face_y, sub_face_x = np.where((is_skin | is_eye)[max(0, ey):min(H, ey + 4), x_lo:x_hi])
-    if len(sub_face_x) >= 6:
-        cx = x_lo + float(np.median(sub_face_x))
-        lx = int(round(cx - 2.5))
+    sub_ey, sub_ex = np.where(is_eye[y_e0:y_e1, x_lo:x_hi_eye])
+    if len(sub_ey) >= 1:
+        ey = y_e0 + int(sub_ey.min())
+        ey = max(halo_top + 11, min(halo_top + 15, ey))
     else:
-        # Fallback directly from right bangs edge (on base_fr: h_right=37 -> lx=30)
-        lx = h_right - 7
+        ey = halo_top + 13
+
+    # Horizontal face center: trust actual both-eye midpoint when visible; otherwise use tight face-skin box!
+    sub_fy, sub_fx = np.where((is_skin | is_eye)[max(0, ey):min(H, ey + 4), x_lo:x_hi_skin])
+    if len(sub_ex) >= 2 and (int(sub_ex.max()) - int(sub_ex.min())) >= 3:
+        cx = x_lo + 0.5 * (int(sub_ex.min()) + int(sub_ex.max()))
+        lx = int(round(cx - 2.5))
+        lx = max(int(round(halo_cx - 1)), min(int(round(halo_cx + 4)), lx))
+    elif len(sub_fx) >= 5:
+        cx = x_lo + float(np.median(sub_fx))
+        lx = int(round(cx - 2.5))
+        lx = max(int(round(halo_cx - 1)), min(int(round(halo_cx + 2)), lx))
+    else:
+        lx = int(round(halo_cx))
     rx = lx + 4
     return ey, lx, rx
 
@@ -436,17 +454,17 @@ def style_causality_face_healer(arr):
 
 def extract_canonical_causality_face(arr):
     """
-    Extract canonical FR face + forehead bangs + lower-crown patch anchored strictly at (ey, lx).
-    Leaves the floating golden halo (above ey-8) and flowing left hair/ribbon dynamic so
-    halo bobbing and hair wind feel alive while the face & eyes stay 100% locked with ZERO wobble!
+    Extract COMPLETE rigid FR head patch (lavender hair crown + bangs + Healer curved eyes +
+    blush + 5px rounded chin + right side-hair) anchored strictly at (ey, lx), excluding gold halo
+    pixels so the halo stays crisp above the crown while the entire head+face moves as ONE rock-solid unit!
     """
     anc = find_causality_fr_face_anchor(arr)
     assert anc is not None, "Could not locate canonical Causality Mage face"
     ey, lx, rx = anc
     H, W = arr.shape[:2]
 
-    dy_min, dy_max = -6, 4
-    dx_min, dx_max = -2, 8
+    dy_min, dy_max = -8, 4
+    dx_min, dx_max = -3, 8
     ph = dy_max - dy_min + 1
     pw = dx_max - dx_min + 1
     patch = np.zeros((ph, pw, 4), dtype=np.uint8)
@@ -459,8 +477,11 @@ def extract_canonical_causality_face(arr):
             sx = lx + dx
             if not (0 <= sx < W) or arr[sy, sx, 3] < 128:
                 continue
-            # Trim extreme bottom-right & top corners so patch blends seamlessly into any hair/halo frame!
-            if dy <= -5 and (dx <= -2 or dx >= 7):
+            r_, g_, b_ = int(arr[sy, sx, 0]), int(arr[sy, sx, 1]), int(arr[sy, sx, 2])
+            # Exclude floating golden halo pixels from the head patch so the frame's own halo stays clean!
+            if dy <= -5 and (r_, g_, b_) in ((152, 106, 44), (208, 156, 62), (244, 202, 96), (254, 232, 154)):
+                continue
+            if dy <= -7 and (dx <= -2 or dx >= 6):
                 continue
             if dy >= 2 and dx >= 8:
                 continue
@@ -475,8 +496,8 @@ def extract_canonical_causality_face(arr):
 
 def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_scythe=False):
     """
-    Stamp canonical Healer-style FR face + bangs onto every 12_causality_mage FR frame.
-    Preserves floating golden halo, floating golden rings, dynamic hair flow, and any
+    Stamp complete rigid Healer-style FR head+face onto every 12_causality_mage FR frame.
+    Preserves floating golden halo, floating golden rings, dynamic back-left hair flow, and any
     foreground cyan crystal scythe pixels crossing in front of the head!
     """
     out = arr.copy()
@@ -487,17 +508,27 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
     H, W = out.shape[:2]
     ph, pw = canon_patch.shape[:2]
 
-    # Optionally save foreground cyan crystal scythe blade/shaft & dark-purple gloved hands raised over face
+    # Save golden halo pixels strictly above forehead (y <= ey - 5) so halo is never clipped by crown
+    rgb = out[:, :, :3].astype(np.int32)
+    a = out[:, :, 3] >= 128
+    is_gold = a & (
+        ((rgb[:, :, 0] == 152) & (rgb[:, :, 1] == 106) & (rgb[:, :, 2] == 44)) |
+        ((rgb[:, :, 0] == 208) & (rgb[:, :, 1] == 156) & (rgb[:, :, 2] == 62)) |
+        ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 202) & (rgb[:, :, 2] == 96)) |
+        ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 154))
+    )
+    saved_halo = np.zeros_like(out)
+    halo_cut = max(0, ey - 5)
+    saved_halo[:halo_cut, :][is_gold[:halo_cut, :]] = out[:halo_cut, :][is_gold[:halo_cut, :]]
+
+    # Optionally save foreground cyan crystal scythe blade/shaft crossing in front of head
     saved_fg = None
     if preserve_scythe:
-        rgb = out[:, :, :3].astype(np.int32)
-        a = out[:, :, 3] >= 128
         is_cyan = a & (
             ((rgb[:, :, 0] == 112) & (rgb[:, :, 1] == 204) & (rgb[:, :, 2] == 248)) |
             ((rgb[:, :, 0] == 178) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 254))
         )
         if is_cyan.any():
-            # Dilate cyan scythe mask by 1px to keep its crisp dark outline intact where blade overlaps hair
             fg_mask = is_cyan.copy()
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
@@ -524,10 +555,27 @@ def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_sc
             if 0 <= tx < W and canon_patch[py, px, 3] >= 128:
                 out[ty, tx] = canon_patch[py, px]
 
+    m_halo = saved_halo[:, :, 3] >= 128
+    out[m_halo] = saved_halo[m_halo]
+
     if saved_fg is not None:
         m = saved_fg[:, :, 3] >= 128
         out[m] = saved_fg[m]
 
+    return out
+
+
+def shift_rgba(arr, dx, dy):
+    if dx == 0 and dy == 0:
+        return arr.copy()
+    H, W = arr.shape[:2]
+    out = np.zeros_like(arr)
+    sx0, sx1 = max(0, -dx), min(W, W - dx)
+    sy0, sy1 = max(0, -dy), min(H, H - dy)
+    dx0, dx1 = max(0, dx), min(W, W + dx)
+    dy0, dy1 = max(0, dy), min(H, H + dy)
+    if sx1 > sx0 and sy1 > sy0:
+        out[dy0:dy1, dx0:dx1] = arr[sy0:sy1, sx0:sx1]
     return out
 
 
@@ -598,17 +646,31 @@ def main():
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
 
     run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
-    run_fr = [Image.fromarray(apply_canonical_causality_face(np.array(im), canon_fr, fr_dy_min, fr_dx_min), "RGBA") for im in run_fr_raw]
-    run_br = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    # Smooth Run vertical bob from jarring 4px hop (top_y 20..24) to silky 2px chibi bob (21..23)!
+    run_dy = [0, -1, +1, 0, -1, +1]
+    run_fr = [
+        Image.fromarray(shift_rgba(apply_canonical_causality_face(np.array(im), canon_fr, fr_dy_min, fr_dx_min), 0, run_dy[fi]), "RGBA")
+        for fi, im in enumerate(run_fr_raw)
+    ]
+    run_br_raw = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    run_br = [Image.fromarray(shift_rgba(np.array(im), 0, run_dy[fi]), "RGBA") for fi, im in enumerate(run_br_raw)]
 
     skills_results = []
     for sk in SKILLS:
         if sk["slug"] == "05_prism_beam":
             fr_raw = extract_s5_fr_clean(RAW[sk["fr_key"]], sk, target_h=39.0)
+            # Re-center F2 wide lunge slightly (-3px) so head moves smoothly instead of jumping +5px!
+            fr_raw[2] = shift_rgba(fr_raw[2], -3, 0)
         else:
             fr_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
         is_scythe = sk["slug"] in ("02_phantom_scythe", "07_reaper_behead")
-        fr_b = [apply_canonical_causality_face(a, canon_fr, fr_dy_min, fr_dx_min, preserve_scythe=is_scythe) for a in fr_raw]
+        # On 08_kaleidoscope_end F3, both dark-gloved hands are clasped directly in front of her right eye —
+        # keep the authentic raised-hands charge frame cleanly intact instead of stamping over her hands!
+        fr_b = [
+            a if (sk["slug"] == "08_kaleidoscope_end" and fi == 3)
+            else apply_canonical_causality_face(a, canon_fr, fr_dy_min, fr_dx_min, preserve_scythe=is_scythe)
+            for fi, a in enumerate(fr_raw)
+        ]
         br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
         fr_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
