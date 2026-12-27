@@ -1283,13 +1283,13 @@ def build_all_14_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fn": p_plaza_donut,
         },
         {
-            "slug": "12_shield_push_x", "key": "X", "ko": "방패 충격파(×)", "en": "ShieldPushX",
+            "slug": "12_shield_push_x", "key": "X", "ko": "방패 충격파(×) H", "en": "ShieldPushX H", "hard_only": True,
             "fps": 13.0, "hit_frame": 4, "air_frames": [],
             "phases": ["F0 Draw", "F1 Twist", "F2 Charge", "F3 Bash", "F4 CROSS×★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
             "fn": p_shield_push_x,
         },
         {
-            "slug": "13_enrage_collapse", "key": "C", "ko": "광장 붕괴(전멸기)", "en": "EnrageCollapse",
+            "slug": "13_enrage_collapse", "key": "C", "ko": "광장 붕괴(전멸기) H", "en": "EnrageCollapse H", "hard_only": True,
             "fps": 11.0, "hit_frame": 7, "air_frames": [],
             "phases": ["F0 Lift", "F1 Raise", "F2 Ch1", "F3 Ch2", "F4 Ch3", "F5 Apex", "F6 Drop", "F7 WIPE★", "F8 Ruin1", "F9 Ruin2", "F10 Dust", "F11 Ready"],
             "fn": p_enrage_collapse,
@@ -1440,6 +1440,7 @@ def main():
             "key": pt["key"],
             "ko": pt["ko"],
             "en": pt["en"],
+            "hardOnly": bool(pt.get("hard_only", False)),
             "frameCount": len(res["fr_vfx"]),
             "fps": pt["fps"],
             "hitFrame": pt["hit_frame"],
