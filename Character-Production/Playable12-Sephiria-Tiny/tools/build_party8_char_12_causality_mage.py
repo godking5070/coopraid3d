@@ -354,8 +354,8 @@ def find_causality_fr_face_anchor(arr):
         halo_top = max(0, foot_y - 38)
         halo_cx = float(W // 2 - 2)
 
-    # 2. Search for exact raw violet eyes & face skin strictly inside head zone under the halo
-    # On base_fr: halo_top=22, halo_cx=30.0, ey=34 (halo_top+12), lx=30, rx=34 (eyes at x=31..35)
+    # 2. Search for exact raw violet eyes strictly inside head eye-band [halo_top+10 .. halo_top+17]
+    # across the full upper-body x span (so scythe tilt on the halo never clips the right eye, e.g. S2 F1!).
     is_eye = a & (
         ((rgb[:, :, 0] == 68) & (rgb[:, :, 1] == 52) & (rgb[:, :, 2] == 176)) |
         ((rgb[:, :, 0] == 128) & (rgb[:, :, 1] == 110) & (rgb[:, :, 2] == 248))
@@ -366,31 +366,32 @@ def find_causality_fr_face_anchor(arr):
         ((rgb[:, :, 0] == 240) & (rgb[:, :, 1] == 174) & (rgb[:, :, 2] == 162))
     )
 
-    x_lo = max(0, int(round(halo_cx - 1)))
-    x_hi_eye = min(W, int(round(halo_cx + 11)))
-    x_hi_skin = min(W, int(round(halo_cx + 8)))
     y_e0 = max(0, halo_top + 10)
     y_e1 = min(H, halo_top + 17)
+    x_body_lo = max(0, W // 2 - 10)
+    x_body_hi = min(W, W // 2 + 14)
 
-    sub_ey, sub_ex = np.where(is_eye[y_e0:y_e1, x_lo:x_hi_eye])
+    sub_ey, sub_ex = np.where(is_eye[y_e0:y_e1, x_body_lo:x_body_hi])
     if len(sub_ey) >= 1:
         ey = y_e0 + int(sub_ey.min())
         ey = max(halo_top + 11, min(halo_top + 15, ey))
     else:
         ey = halo_top + 13
 
-    # Horizontal face center: trust actual both-eye midpoint when visible; otherwise use tight face-skin box!
-    sub_fy, sub_fx = np.where((is_skin | is_eye)[max(0, ey):min(H, ey + 4), x_lo:x_hi_skin])
-    if len(sub_ex) >= 2 and (int(sub_ex.max()) - int(sub_ex.min())) >= 3:
-        cx = x_lo + 0.5 * (int(sub_ex.min()) + int(sub_ex.max()))
+    # Trust actual both-eye midpoint directly whenever both eyes are visible (zero halo-tilt drift!)
+    if len(sub_ex) >= 2 and 3 <= (int(sub_ex.max()) - int(sub_ex.min())) <= 6:
+        cx = x_body_lo + 0.5 * (int(sub_ex.min()) + int(sub_ex.max()))
         lx = int(round(cx - 2.5))
-        lx = max(int(round(halo_cx - 1)), min(int(round(halo_cx + 4)), lx))
-    elif len(sub_fx) >= 5:
-        cx = x_lo + float(np.median(sub_fx))
-        lx = int(round(cx - 2.5))
-        lx = max(int(round(halo_cx - 1)), min(int(round(halo_cx + 2)), lx))
     else:
-        lx = int(round(halo_cx))
+        x_lo = max(0, int(round(halo_cx - 1)))
+        x_hi_skin = min(W, int(round(halo_cx + 8)))
+        sub_fy, sub_fx = np.where((is_skin | is_eye)[max(0, ey):min(H, ey + 4), x_lo:x_hi_skin])
+        if len(sub_fx) >= 5:
+            cx = x_lo + float(np.median(sub_fx))
+            lx = int(round(cx - 2.5))
+            lx = max(int(round(halo_cx - 1)), min(int(round(halo_cx + 2)), lx))
+        else:
+            lx = int(round(halo_cx))
     rx = lx + 4
     return ey, lx, rx
 
