@@ -190,12 +190,12 @@
       "category": "station",
       "labelKo": "전투 연습 허수아비",
       "interactable": true,
-      "x": 1370,
-      "y": 515,
+      "x": 1482,
+      "y": 485,
       "width": 81,
       "height": 99,
-      "centerX": 1410,
-      "pivotY": 614
+      "centerX": 1522,
+      "pivotY": 584
     },
     {
       "id": "coffin_open_1",
@@ -204,12 +204,12 @@
       "category": "coffin_open",
       "labelKo": "열린 수정관 1 (각성한 원정대)",
       "interactable": false,
-      "x": 549,
-      "y": 606,
+      "x": 425,
+      "y": 562,
       "width": 94,
       "height": 88,
-      "centerX": 596,
-      "pivotY": 694
+      "centerX": 472,
+      "pivotY": 650
     },
     {
       "id": "coffin_closed_1",
@@ -218,12 +218,12 @@
       "category": "coffin_closed",
       "labelKo": "천 덮인 닫힌 수정관 1 (잠든 4영웅)",
       "interactable": false,
-      "x": 1277,
-      "y": 617,
+      "x": 1401,
+      "y": 573,
       "width": 94,
       "height": 77,
-      "centerX": 1324,
-      "pivotY": 694
+      "centerX": 1448,
+      "pivotY": 650
     },
     {
       "id": "coffin_open_2",
@@ -232,12 +232,12 @@
       "category": "coffin_open",
       "labelKo": "열린 수정관 2 (각성한 원정대)",
       "interactable": false,
-      "x": 619,
-      "y": 641,
+      "x": 487,
+      "y": 593,
       "width": 94,
       "height": 88,
-      "centerX": 666,
-      "pivotY": 729
+      "centerX": 534,
+      "pivotY": 681
     },
     {
       "id": "coffin_closed_2",
@@ -246,12 +246,12 @@
       "category": "coffin_closed",
       "labelKo": "천 덮인 닫힌 수정관 2 (잠든 4영웅)",
       "interactable": false,
-      "x": 1207,
-      "y": 652,
+      "x": 1339,
+      "y": 604,
       "width": 94,
       "height": 77,
-      "centerX": 1254,
-      "pivotY": 729
+      "centerX": 1386,
+      "pivotY": 681
     },
     {
       "id": "coffin_open_3",
@@ -260,12 +260,12 @@
       "category": "coffin_open",
       "labelKo": "열린 수정관 3 (각성한 원정대)",
       "interactable": false,
-      "x": 689,
-      "y": 676,
+      "x": 705,
+      "y": 702,
       "width": 94,
       "height": 88,
-      "centerX": 736,
-      "pivotY": 764
+      "centerX": 752,
+      "pivotY": 790
     },
     {
       "id": "coffin_closed_3",
@@ -274,12 +274,12 @@
       "category": "coffin_closed",
       "labelKo": "천 덮인 닫힌 수정관 3 (잠든 4영웅)",
       "interactable": false,
-      "x": 1137,
-      "y": 687,
+      "x": 1121,
+      "y": 713,
       "width": 94,
       "height": 77,
-      "centerX": 1184,
-      "pivotY": 764
+      "centerX": 1168,
+      "pivotY": 790
     },
     {
       "id": "coffin_open_4",
@@ -288,12 +288,12 @@
       "category": "coffin_open",
       "labelKo": "열린 수정관 4 (각성한 원정대)",
       "interactable": false,
-      "x": 759,
-      "y": 711,
+      "x": 771,
+      "y": 735,
       "width": 94,
       "height": 88,
-      "centerX": 806,
-      "pivotY": 799
+      "centerX": 818,
+      "pivotY": 823
     },
     {
       "id": "coffin_closed_4",
@@ -302,12 +302,12 @@
       "category": "coffin_closed",
       "labelKo": "천 덮인 닫힌 수정관 4 (잠든 4영웅)",
       "interactable": false,
-      "x": 1067,
-      "y": 722,
+      "x": 1055,
+      "y": 746,
       "width": 94,
       "height": 77,
-      "centerX": 1114,
-      "pivotY": 799
+      "centerX": 1102,
+      "pivotY": 823
     }
   ]
 }
