@@ -687,9 +687,11 @@ def extract_boss_pattern_strip(
     return frames_body
 
 
-def build_patterns_preview_png(boss_ko, all_results, out_path):
-    """Build crisp inspection sheet identical in clarity to Party8 Core4Skills PNG (FR + BR rows)."""
-    max_cols = max(len(r["fr_vfx"]) for r in all_results)
+def build_patterns_preview_png(boss_ko, all_results, out_path, mode="comp"):
+    """Build crisp inspection sheet (mode: 'comp' | 'body' | 'vfx') with FR + BR rows."""
+    key_fr = "fr_vfx" if mode == "comp" else ("fr_body" if mode == "body" else "fr_vfx_only")
+    key_br = "br_vfx" if mode == "comp" else ("br_body" if mode == "body" else "br_vfx_only")
+    max_cols = max(len(r[key_fr]) for r in all_results)
     cell_w, cell_h = (144, 144) if max_cols >= 11 else ((160, 160) if max_cols >= 9 else (192, 192))
     lbl_w = 216
     pad = 14
@@ -705,9 +707,10 @@ def build_patterns_preview_png(boss_ko, all_results, out_path):
     f_lbl = get_font(14, True)
     f_sm = get_font(11, False)
 
-    names = " · ".join(f"[{r['pattern']['key']}] {r['pattern']['ko']}({len(r['fr_vfx'])}F)" for r in all_results)
-    dr.text((pad + 6, 12), f"ASTELLA — {boss_ko} (6번 시안 E · 21색) 공식 패턴 {len(all_results)}종 (보스 전용 적혈·용암·자수정 VFX)", fill=(246, 238, 217, 255), font=f_title)
-    dr.text((pad + 6, 42), f"{names[:135]}{'...' if len(names) > 135 else ''} | 아군 시안/블루 분리 · #211b2b 외곽선 (1.5× NEAREST)", fill=(172, 166, 198, 255), font=f_sub)
+    mode_ko = "본체+이펙트 합성 미리보기" if mode == "comp" else ("순수 본체 전용 (Unity Body · 이펙트/틴트 0%)" if mode == "body" else "순수 이펙트 전용 (Unity VFX · 본체 0%)")
+    names = " · ".join(f"[{r['pattern']['key']}] {r['pattern']['ko']}({len(r[key_fr])}F)" for r in all_results)
+    dr.text((pad + 6, 12), f"ASTELLA — {boss_ko} (6번 시안 E · 21색) 공식 패턴 {len(all_results)}종 — {mode_ko}", fill=(246, 238, 217, 255), font=f_title)
+    dr.text((pad + 6, 42), f"{names[:135]}{'...' if len(names) > 135 else ''} | Unity 본체/이펙트 완전 분리 · #211b2b 외곽선", fill=(172, 166, 198, 255), font=f_sub)
 
     row_i = 0
     accents = [
@@ -724,7 +727,7 @@ def build_patterns_preview_png(boss_ko, all_results, out_path):
     for si, res in enumerate(all_results):
         pt = res["pattern"]
         acc = accents[si % len(accents)]
-        for dir_tag, frames in [("FR 정면-우 →", res["fr_vfx"]), ("BR 후면-우 ↗", res["br_vfx"])]:
+        for dir_tag, frames in [("FR 정면-우 →", res[key_fr]), ("BR 후면-우 ↗", res[key_br])]:
             ry = header_h + row_i * (cell_h + 10)
             dr.rounded_rectangle([pad, ry, pad + lbl_w - 10, ry + cell_h], radius=8, fill=(32, 29, 44, 255), outline=(64, 58, 86, 255))
             dr.rectangle([pad + 8, ry + 14, pad + 14, ry + 52], fill=acc)
@@ -860,9 +863,10 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
       <span class="lbl">보스 패턴:</span>
       <div class="grp" id="patActionBtns"></div>
       <button class="btn active" id="loopPatBtn">패턴 반복 ON</button>
-      <button class="btn active" id="vfxLayerBtn">레이어: 본체+이펙트</button>
     </div>
     <div class="controls">
+      <span class="lbl">Unity 분리 레이어:</span>
+      <div class="grp" id="layerBtns"></div>
       <div class="grp" id="modeBtns"></div>
       <div class="grp" id="dirBtns"></div>
       <div class="grp" id="zoomBtns"></div>
@@ -1228,11 +1232,6 @@ function syncPauseUI() {{
   rb.classList.toggle("active", !state.paused); rb.textContent = state.paused ? "▶ 자동 재생" : "⏸ 재생 중";
   const lb = document.getElementById("loopPatBtn");
   lb.classList.toggle("active", state.loopPat); lb.textContent = state.loopPat ? "패턴 반복 ON" : "패턴 반복 OFF";
-  const vb = document.getElementById("vfxLayerBtn");
-  if (vb) {{
-    vb.classList.toggle("active", state.layerMode === "both");
-    vb.textContent = state.layerMode === "both" ? "레이어: 본체+이펙트" : (state.layerMode === "body" ? "레이어: 본체 전용 (Unity)" : "레이어: 이펙트 전용 (Unity)");
-  }}
 }}
 
 function selectInspectFrame(slot) {{
@@ -1275,6 +1274,13 @@ function renderButtons() {{
     b.className = "btn skill" + (!state.comboLoop && state.attacking && state.patIdx === idx ? " active" : "");
     b.textContent = "[" + pt.key + "] " + pt.ko;
     b.onclick = () => triggerPat(idx, false); pb.appendChild(b);
+  }});
+
+  const lyb = document.getElementById("layerBtns"); lyb.innerHTML = "";
+  [["both", "본체+이펙트 (합성)"], ["body", "본체 전용 (Body)"], ["vfx", "이펙트 전용 (VFX)"]].forEach(([k, lbl]) => {{
+    const b = document.createElement("button"); b.className = "btn" + (state.layerMode === k ? " active" : ""); b.textContent = lbl;
+    b.onclick = () => {{ state.layerMode = k; renderButtons(); }};
+    lyb.appendChild(b);
   }});
 
   const mb = document.getElementById("modeBtns"); mb.innerHTML = "";
@@ -1337,10 +1343,6 @@ document.getElementById("atkFpsSlider").oninput = (e) => {{ state.atkFps = Numbe
 document.getElementById("idleFpsSlider").oninput = (e) => {{ state.idleFps = Number(e.target.value); document.getElementById("idleFpsVal").textContent = state.idleFps; }};
 document.getElementById("walkFpsSlider").oninput = (e) => {{ state.walkFps = Number(e.target.value); document.getElementById("walkFpsVal").textContent = state.walkFps; }};
 document.getElementById("loopPatBtn").onclick = () => {{ state.loopPat = !state.loopPat; syncPauseUI(); }};
-document.getElementById("vfxLayerBtn").onclick = () => {{
-  state.layerMode = (state.layerMode === "both") ? "body" : ((state.layerMode === "body") ? "vfx" : "both");
-  syncPauseUI();
-}};
 document.getElementById("pauseBtn").onclick = () => {{ state.paused = !state.paused; syncPauseUI(); }};
 document.getElementById("prevFrameBtn").onclick = () => stepFrame(-1);
 document.getElementById("nextFrameBtn").onclick = () => stepFrame(1);

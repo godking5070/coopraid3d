@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -488,8 +489,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 77, 90) if fi in (2, 3) else None,
-                glow_amt=(0.10 if fi == 2 else 0.18) if fi in (2, 3) else 0.0,
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
@@ -600,8 +599,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             r_mace = sgn * md
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 126, 56) if fi in (4, 5, 6, 7) else None,
-                glow_amt=(0.08 if fi == 4 else (0.14 if fi in (5, 6) else 0.16)) if fi in (4, 5, 6, 7) else 0.0,
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
@@ -716,8 +713,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 174, 48) if fi in (1, 2) else None,
-                glow_amt=(0.14 if fi == 1 else 0.24) if fi in (1, 2) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
@@ -765,8 +760,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 168, 48) if fi in (3, 4, 5) else None,
-                glow_amt=(0.12 if fi == 3 else (0.18 if fi == 4 else 0.14)) if fi in (3, 4, 5) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 3:
@@ -803,8 +796,6 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(186, 76, 255) if fi in (1, 2, 3, 4) else None,
-                glow_amt=(0.10 if fi == 1 else (0.18 if fi in (2, 4) else 0.15)) if fi in (1, 2, 3, 4) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 3:
@@ -893,7 +884,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                kneel=kneel, core_glow=cg, glow_amt=ga,
+                kneel=kneel,
             )
             under, over = blank(), blank()
             if fi in (0, 1, 2):
@@ -985,14 +976,20 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         br_vonly = [bpe.composite_layers(u, blank(), o) for u, o in zip(br_u, br_o)]
         fr_comp = [bpe.composite_layers(u, b, o) for u, b, o in zip(fr_u, fr_b, fr_o)]
         br_comp = [bpe.composite_layers(u, b, o) for u, b, o in zip(br_u, br_b, br_o)]
+        body_4dir = mk_4dir(fr_b, br_b)
+        vfx_only_4dir = mk_4dir(fr_vonly, br_vonly)
         comp_4dir = mk_4dir(fr_comp, br_comp)
         results.append({
             "pattern": d,
-            "body_4dir": mk_4dir(fr_b, br_b),
+            "body_4dir": body_4dir,
             "vfx_under_4dir": mk_4dir(fr_u, br_u),
             "vfx_over_4dir": mk_4dir(fr_o, br_o),
-            "vfx_only_4dir": mk_4dir(fr_vonly, br_vonly),
+            "vfx_only_4dir": vfx_only_4dir,
             "comp_4dir": comp_4dir,
+            "fr_body": body_4dir["front_right"],
+            "br_body": body_4dir["back_right"],
+            "fr_vfx_only": vfx_only_4dir["front_right"],
+            "br_vfx_only": vfx_only_4dir["back_right"],
             "fr_vfx": comp_4dir["front_right"],
             "br_vfx": comp_4dir["back_right"],
         })
@@ -1039,7 +1036,15 @@ def main():
     all_results = build_all_9_patterns(rig_fr, rig_br)
 
     pat_root = OUT_DIR / "Patterns"
-    pat_root.mkdir(parents=True, exist_ok=True)
+    # Clean legacy mixed folders so Patterns/ ONLY contains strictly separated Body/ and VFX/ trees!
+    if pat_root.exists():
+        for child in list(pat_root.iterdir()):
+            if child.is_dir():
+                shutil.rmtree(child)
+    body_root = pat_root / "Body"
+    vfx_root = pat_root / "VFX"
+    body_root.mkdir(parents=True, exist_ok=True)
+    vfx_root.mkdir(parents=True, exist_ok=True)
     manifest = {
         "boss": BOSS_CFG["slug"],
         "bossKo": BOSS_CFG["ko"],
@@ -1047,6 +1052,7 @@ def main():
         "canvas": [bpe.ATK_CANVAS, bpe.ATK_CANVAS],
         "footAnchor": [bpe.ATK_CENTER_X, bpe.ATK_FOOT_Y],
         "dirs": bpe.DIRS,
+        "separationPolicy": "STRICT: Body/ has 0% VFX & 0% baked glow tint; VFX/ has 0% body pixels (under/over/combined)",
         "vfxStyle": "Boss-Exclusive Threat VFX (Crimson / Magma / Amber-Warn / Obsidian-Violet, #211b2b rim; zero player cyan/blue)",
         "patterns": [],
     }
@@ -1054,28 +1060,37 @@ def main():
     for res in all_results:
         pt = res["pattern"]
         slug = pt["slug"]
-        pdir = pat_root / slug
-        pdir.mkdir(parents=True, exist_ok=True)
+        bdir = body_root / slug
+        vdir = vfx_root / slug
+        bdir.mkdir(parents=True, exist_ok=True)
+        vdir.mkdir(parents=True, exist_ok=True)
+
         for dk in bpe.DIRS:
-            bpe.make_strip(res["comp_4dir"][dk]).save(pdir / f"{slug}_{dk}.png", "PNG")
-            bpe.make_strip(res["body_4dir"][dk]).save(pdir / f"{slug}_body_{dk}.png", "PNG")
-            bpe.make_strip(res["vfx_only_4dir"][dk]).save(pdir / f"{slug}_vfx_{dk}.png", "PNG")
-            bpe.make_strip(res["vfx_under_4dir"][dk]).save(pdir / f"{slug}_vfx_under_{dk}.png", "PNG")
-            bpe.make_strip(res["vfx_over_4dir"][dk]).save(pdir / f"{slug}_vfx_over_{dk}.png", "PNG")
-            fdir = pdir / dk
-            fdir.mkdir(parents=True, exist_ok=True)
-            for fi, im in enumerate(res["comp_4dir"][dk]):
-                im.save(fdir / f"{slug}_{dk}_f{fi:02d}.png", "PNG")
-        sheet_rel = f"{slug}/{slug}_4dir_sheet.png"
-        body_rel  = f"{slug}/{slug}_body_4dir_sheet.png"
-        vfx_rel   = f"{slug}/{slug}_vfx_4dir_sheet.png"
-        vu_rel    = f"{slug}/{slug}_vfx_under_4dir_sheet.png"
-        vo_rel    = f"{slug}/{slug}_vfx_over_4dir_sheet.png"
-        save_4dir_sheet(res["comp_4dir"], pat_root / sheet_rel)
+            # Pure Body strips + per-frame PNGs (ZERO VFX, ZERO glow tint!)
+            bpe.make_strip(res["body_4dir"][dk]).save(bdir / f"{slug}_body_{dk}.png", "PNG")
+            bfdir = bdir / dk
+            bfdir.mkdir(parents=True, exist_ok=True)
+            for fi, im in enumerate(res["body_4dir"][dk]):
+                im.save(bfdir / f"{slug}_body_{dk}_f{fi:02d}.png", "PNG")
+
+            # Pure Separated VFX strips (Under / Over / Combined, ZERO body pixels!)
+            bpe.make_strip(res["vfx_under_4dir"][dk]).save(vdir / f"{slug}_vfx_under_{dk}.png", "PNG")
+            bpe.make_strip(res["vfx_over_4dir"][dk]).save(vdir / f"{slug}_vfx_over_{dk}.png", "PNG")
+            bpe.make_strip(res["vfx_only_4dir"][dk]).save(vdir / f"{slug}_vfx_{dk}.png", "PNG")
+            vfdir = vdir / dk
+            vfdir.mkdir(parents=True, exist_ok=True)
+            for fi, im in enumerate(res["vfx_only_4dir"][dk]):
+                im.save(vfdir / f"{slug}_vfx_{dk}_f{fi:02d}.png", "PNG")
+
+        body_rel = f"Body/{slug}/{slug}_body_4dir_sheet.png"
+        vu_rel   = f"VFX/{slug}/{slug}_vfx_under_4dir_sheet.png"
+        vo_rel   = f"VFX/{slug}/{slug}_vfx_over_4dir_sheet.png"
+        vfx_rel  = f"VFX/{slug}/{slug}_vfx_4dir_sheet.png"
         save_4dir_sheet(res["body_4dir"], pat_root / body_rel)
-        save_4dir_sheet(res["vfx_only_4dir"], pat_root / vfx_rel)
         save_4dir_sheet(res["vfx_under_4dir"], pat_root / vu_rel)
         save_4dir_sheet(res["vfx_over_4dir"], pat_root / vo_rel)
+        save_4dir_sheet(res["vfx_only_4dir"], pat_root / vfx_rel)
+
         manifest["patterns"].append({
             "slug": slug,
             "key": pt["key"],
@@ -1086,22 +1101,25 @@ def main():
             "hitFrame": pt["hit_frame"],
             "airFrames": pt["air_frames"],
             "phases": pt["phases"],
-            "sheet4Dir": sheet_rel,
             "bodySheet4Dir": body_rel,
-            "vfxSheet4Dir": vfx_rel,
             "vfxUnderSheet4Dir": vu_rel,
             "vfxOverSheet4Dir": vo_rel,
+            "vfxSheet4Dir": vfx_rel,
         })
-        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Body + Separated VFX (Under/Over/Combined) sheets")
+        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Patterns/Body/ + Patterns/VFX/ (0% baked!)")
 
     (pat_root / "patterns_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
-    # 4. 1.5x Inspection Contact Sheet (FR + BR 18 rows)
+    # 4. Inspection Contact Sheets (Composite + Pure Body Only + Pure VFX Only)
     preview_path = OUT_DIR / "Preview-Stage1-Party8-All9Patterns.png"
-    bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, preview_path)
-    print(f"  [PREVIEW PNG OK] {preview_path}")
+    bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, preview_path, mode="comp")
+    body_preview = OUT_DIR / "Preview-Stage1-Party8-BodyOnly.png"
+    bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, body_preview, mode="body")
+    vfx_preview = OUT_DIR / "Preview-Stage1-Party8-VFXOnly.png"
+    bpe.build_patterns_preview_png(BOSS_CFG["ko"], all_results, vfx_preview, mode="vfx")
+    print(f"  [PREVIEW PNGs OK] {preview_path.name}, {body_preview.name}, {vfx_preview.name}")
 
     # 5. Playable Boss Combat Sandbox HTML + identical root copy
     html_path, kb = bpe.build_boss_sandbox_html(BOSS_CFG, OUT_DIR, root_copy=ROOT_HTML)
