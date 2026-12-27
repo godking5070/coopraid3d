@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_stardust_orb",
-      "key": "1",
+      "key": "1-1",
       "ko": "별가루",
       "en": "Stardust Orb",
       "frameCount": 6,
@@ -41,8 +41,38 @@
       "sheetBody4Dir": "01_stardust_orb/01_stardust_orb_body_4dir_sheet.png"
     },
     {
+      "slug": "05_pulsar_burst",
+      "key": "1-2",
+      "ko": "맥동성 방출",
+      "en": "Pulsar Burst",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_02_pulsar_burst",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Wind-Up",
+        "F2 Pulsar Burst!",
+        "F3 Follow",
+        "F4 Ease",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_pulsar_burst/05_pulsar_burst_4dir_sheet.png",
+      "sheetBody4Dir": "05_pulsar_burst/05_pulsar_burst_body_4dir_sheet.png"
+    },
+    {
       "slug": "02_stellar_pierce",
-      "key": "2",
+      "key": "2-1",
       "ko": "항성 관통",
       "en": "Stellar Pierce",
       "frameCount": 6,
@@ -72,7 +102,7 @@
     },
     {
       "slug": "03_nebula_collapse",
-      "key": "3",
+      "key": "2-2",
       "ko": "성운 붕괴",
       "en": "Nebula Collapse",
       "frameCount": 8,
@@ -107,7 +137,7 @@
     },
     {
       "slug": "04_gravity_reverse",
-      "key": "4",
+      "key": "3-1",
       "ko": "중력 반전",
       "en": "Gravity Reverse",
       "frameCount": 6,
@@ -134,6 +164,102 @@
       ],
       "sheet4Dir": "04_gravity_reverse/04_gravity_reverse_4dir_sheet.png",
       "sheetBody4Dir": "04_gravity_reverse/04_gravity_reverse_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_starlight_ward",
+      "key": "3-2",
+      "ko": "성진 보호",
+      "en": "Starlight Ward",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_06_starlight_ward",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Pray",
+        "F2 Ward Unfurl!",
+        "F3 Hold Ward",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_starlight_ward/06_starlight_ward_4dir_sheet.png",
+      "sheetBody4Dir": "06_starlight_ward/06_starlight_ward_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_doom_meteor",
+      "key": "4-1",
+      "ko": "종말의 영창",
+      "en": "Doomsday Meteor",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_07_doom_meteor",
+      "vfxMode": "ranged_summon",
+      "airFrames": [],
+      "phases": [
+        "F0 Chant",
+        "F1 Sky Call",
+        "F2 Meteor Drop!",
+        "F3 Hold",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_doom_meteor/07_doom_meteor_4dir_sheet.png",
+      "sheetBody4Dir": "07_doom_meteor/07_doom_meteor_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_constellation_end",
+      "key": "4-2",
+      "ko": "성좌의 종언",
+      "en": "Constellation End",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_09_constellation_end",
+      "vfxMode": "ranged_summon",
+      "airFrames": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Gather",
+        "F1 Ascend",
+        "F2 Cosmic Apex!",
+        "F3 Charge",
+        "F4 Cataclysm!",
+        "F5 Hold",
+        "F6 Settle",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_constellation_end/08_constellation_end_4dir_sheet.png",
+      "sheetBody4Dir": "08_constellation_end/08_constellation_end_body_4dir_sheet.png"
     }
   ]
 }
