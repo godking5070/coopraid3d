@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Build complete 37px Party8 package for 12_causality_mage (인과술사 · Caster 2)."""
+"""Build complete 37px Party8 package for 12_causality_mage (인과술사 · Caster 2 · 8 Skills + Healer Face Lock)."""
 import os
 import sys
+from collections import deque
 import numpy as np
 from PIL import Image
 
@@ -53,19 +54,31 @@ RAW = {
     "s3_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_crystal_break_1x6_v2_1797558773615.jpg"),
     "s4_fr":   os.path.join(pe.BRAIN_DIR, "causality_mage_mirror_wall_1x6_1797558771564.jpg"),
     "s4_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_mirror_wall_sheet_1797558813312.jpg"),
+    "s5_fr":   os.path.join(pe.BRAIN_DIR, "causality_mage_prism_spear_1x6_v3_1798366631612.jpg"),
+    "s5_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_prism_spear_sheet_v2_1798366983437.jpg"),
+    "s6_fr":   os.path.join(pe.BRAIN_DIR, "causality_mage_skill6_mirror_shield_sheet_v2_1798366699561.jpg"),
+    "s6_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_skill6_mirror_shield_1798367025411.jpg"),
+    "s7_fr":   os.path.join(pe.BRAIN_DIR, "causality_mage_skill7_reaper_projection_1x6_1798366818004.jpg"),
+    "s7_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_reaper_projection_1x6_1798367076541.jpg"),
+    "s8_fr":   os.path.join(pe.BRAIN_DIR, "causality_mage_skill8_kaleidoscope_end_sheet_1798366899686.jpg"),
+    "s8_br":   os.path.join(pe.BRAIN_DIR, "causality_mage_br_kaleidoscope_end_sheet_v2_1798367148902.jpg"),
 }
 
 VFX_DIR = os.path.join(pe.LEGACY_ROOT, "12_causality_mage", "Skills", "VFX")
 VFX_SPECS = {
     "vfx_01_glass_shard":      {"path": os.path.join(VFX_DIR, "vfx_01_glass_shard", "vfx_01_glass_shard_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48, "projFlyFrames": 8, "impactStart": 8, "speed": 235},
+    "vfx_02_prism_beam":       {"path": os.path.join(VFX_DIR, "vfx_02_prism_beam", "vfx_02_prism_beam_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 48, "projFlyFrames": 8, "impactStart": 8, "speed": 265},
     "vfx_03_phantom_scythe_x": {"path": os.path.join(VFX_DIR, "vfx_03_phantom_scythe_x", "vfx_03_phantom_scythe_x_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 54},
     "vfx_04_crystal_shatter":  {"path": os.path.join(VFX_DIR, "vfx_04_crystal_shatter", "vfx_04_crystal_shatter_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 62, "impactTriggerFrame": 6},
     "vfx_05_mirror_counter":   {"path": os.path.join(VFX_DIR, "vfx_05_mirror_counter", "vfx_05_mirror_counter_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_06_mirror_shield":    {"path": os.path.join(VFX_DIR, "vfx_06_mirror_shield", "vfx_06_mirror_shield_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 72},
+    "vfx_07_reaper_behead":    {"path": os.path.join(VFX_DIR, "vfx_07_reaper_behead", "vfx_07_reaper_behead_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 54},
+    "vfx_09_kaleidoscope_end": {"path": os.path.join(VFX_DIR, "vfx_09_kaleidoscope_end", "vfx_09_kaleidoscope_end_Sheet.png"), "frames": 24, "fps": 24, "size": 96, "pivotX": 48, "pivotY": 66, "impactTriggerFrame": 6},
 }
 
 SKILLS = [
     dict(
-        slug="01_glass_shard", key="1", ko="유리 파편", en="Glass Shard",
+        slug="01_glass_shard", key="1-1", ko="유리 파편", en="Glass Shard",
         fps=12.0, hit_frame=2, vfx_id="vfx_01_glass_shard", vfx_mode="projectile",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Draw", "F1 Aim", "F2 Flick!", "F3 Hold", "F4 Ease", "F5 Recover"],
@@ -73,7 +86,15 @@ SKILLS = [
         fr_key="s1_fr", br_key="s1_br",
     ),
     dict(
-        slug="02_phantom_scythe", key="2", ko="환영 대낫", en="Phantom Scythe",
+        slug="05_prism_beam", key="1-2", ko="프리즘 수정창", en="Prism Spear",
+        fps=12.0, hit_frame=2, vfx_id="vfx_02_prism_beam", vfx_mode="projectile",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Draw", "F1 Align", "F2 Spear Launch!", "F3 Recoil", "F4 Ease", "F5 Recover"],
+        lunge_x=[0, -1, 2, 2, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s5_fr", br_key="s5_br",
+    ),
+    dict(
+        slug="02_phantom_scythe", key="2-1", ko="환영 대낫", en="Phantom Scythe",
         fps=12.0, hit_frame=3, vfx_id="vfx_03_phantom_scythe_x", vfx_mode="target_hitbox",
         rows=2, cols=4, recover_idx=7,
         phases=["F0 Summon", "F1 Backswing", "F2 Apex", "F3 Reap Cleave!", "F4 Follow", "F5 Rebound", "F6 Dismiss", "F7 Recover"],
@@ -81,7 +102,7 @@ SKILLS = [
         fr_key="s2_fr", br_key="s2_br",
     ),
     dict(
-        slug="03_crystal_break", key="3", ko="결정 파쇄", en="Crystal Break",
+        slug="03_crystal_break", key="2-2", ko="결정 파쇄", en="Crystal Break",
         fps=12.0, hit_frame=2, vfx_id="vfx_04_crystal_shatter", vfx_mode="ranged_summon",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Gather", "F1 Rise", "F2 Snap!", "F3 Poise", "F4 Settle", "F5 Recover"],
@@ -89,12 +110,37 @@ SKILLS = [
         fr_key="s3_fr", br_key="s3_br",
     ),
     dict(
-        slug="04_mirror_wall", key="4", ko="반사의 거울벽", en="Mirror Wall",
+        slug="04_mirror_wall", key="3-1", ko="반사의 거울벽", en="Mirror Wall",
         fps=12.0, hit_frame=2, vfx_id="vfx_05_mirror_counter", vfx_mode="self_feet",
         rows=1, cols=6, recover_idx=5,
         phases=["F0 Guard", "F1 Brace", "F2 Cube Wall!", "F3 Hold", "F4 Release", "F5 Recover"],
         lunge_x=[0, 0, 0, 0, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
         fr_key="s4_fr", br_key="s4_br",
+    ),
+    dict(
+        slug="06_mirror_shield", key="3-2", ko="반사 보호막", en="Mirror Shield",
+        fps=12.0, hit_frame=2, vfx_id="vfx_06_mirror_shield", vfx_mode="self_feet",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Gather", "F1 Pray", "F2 Project Shield!", "F3 Hold Ward", "F4 Lower", "F5 Recover"],
+        lunge_x=[0, 0, 0, 0, 0, 0], jump_y=[0, 0, -2, -2, 0, 0],
+        fr_key="s6_fr", br_key="s6_br",
+    ),
+    dict(
+        slug="07_reaper_behead", key="4-1", ko="사신 투영", en="Reaper Projection",
+        fps=12.0, hit_frame=2, vfx_id="vfx_07_reaper_behead", vfx_mode="target_hitbox",
+        rows=1, cols=6, recover_idx=5,
+        phases=["F0 Manifest", "F1 Overhead", "F2 Reaper Cleave!", "F3 Follow", "F4 Dismiss", "F5 Recover"],
+        lunge_x=[0, -1, 4, 3, 0, 0], jump_y=[0, 0, 0, 0, 0, 0],
+        fr_key="s7_fr", br_key="s7_br",
+    ),
+    dict(
+        slug="08_kaleidoscope_end", key="4-2", ko="만화경 종막", en="Kaleidoscope End",
+        fps=12.0, hit_frame=4, vfx_id="vfx_09_kaleidoscope_end", vfx_mode="ranged_summon",
+        air_frames=[1, 2, 3],
+        rows=2, cols=4, recover_idx=7,
+        phases=["F0 Gather", "F1 Ascend", "F2 Prism Apex!", "F3 Charge", "F4 Cataclysm!", "F5 Release", "F6 Settle", "F7 Recover"],
+        lunge_x=[0, 0, 0, 0, 4, 3, 1, 0], jump_y=[0, -4, -7, -8, 0, 0, 0, 0],
+        fr_key="s8_fr", br_key="s8_br",
     ),
 ]
 
@@ -132,19 +178,27 @@ def apply_trails_12(arr, slug, fi, is_back):
         elif fi == 3:
             pe.draw_sg_arc(over, rx + 3, ry, 6, 12, -180, 180, thick=1.3, primary="sec", add_rim=False, fade=True, theme=THEME_12)
 
+    elif slug == "05_prism_beam":
+        if fi == 1:
+            pe.draw_star_glint(over, min(90, rx), ry, radius=3, theme=THEME_12)
+        elif fi == 2:
+            # Twin-ring focused prismatic spear beam firing cleanly from aligned golden rings!
+            pe.draw_sg_arc(over, min(86, rx + 1), ry, 5, 13, -180, 180, thick=2.2, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_sg_line(over, min(84, rx + 1), ry, min(93, rx + 19), ry, half_w=2.2, primary="pri", add_rim=True, theme=THEME_12)
+            pe.draw_star_glint(over, min(91, rx + 2), ry, radius=3, theme=THEME_12)
+        elif fi == 3:
+            pe.draw_sg_arc(over, min(88, rx + 3), ry, 6, 14, -180, 180, thick=1.4, primary="pri", add_rim=False, fade=True, theme=THEME_12)
+
     elif slug == "02_phantom_scythe":
         if fi == 2:
             pe.draw_star_glint(over, min(90, tx + 4), max(10, ty + 2), radius=3, theme=THEME_12)
         elif fi == 3:
-            # Wide sweeping stained-glass phantom scythe reaping arc hugging the crystal blade tip!
-            cx = 50
-            cy = 55
+            cx, cy = 50, 55
             rad_x = max(20, min(32, (rx - cx) + 5))
             pe.draw_sg_arc(over, cx, cy, rad_x, 22, -98, 46, thick=4.0, primary="pri", add_rim=True, theme=THEME_12)
             pe.draw_star_glint(over, min(91, rx + 1), min(86, ry), radius=3, theme=THEME_12)
         elif fi == 4:
-            cx = 50
-            cy = 58
+            cx, cy = 50, 58
             rad_x = max(18, min(30, (rx - cx) + 4))
             pe.draw_sg_arc(over, cx, cy, rad_x, 18, -32, 82, thick=2.4, primary="sec", add_rim=False, fade=True, theme=THEME_12)
             pe.draw_star_glint(over, min(91, rx), min(88, ry), radius=2, theme=THEME_12)
@@ -159,27 +213,402 @@ def apply_trails_12(arr, slug, fi, is_back):
 
     elif slug == "04_mirror_wall":
         if fi == 2:
-            # Self-centered clockwork mirror floor ring + twin prism glints flanking self!
             pe.draw_sg_arc(under, 48, 76, 20, 5, -180, 180, thick=2.2, primary="sec", add_rim=True, theme=THEME_12)
             pe.draw_star_glint(over, 28, 54, radius=3, theme=THEME_12)
             pe.draw_star_glint(over, 68, 54, radius=3, theme=THEME_12)
         elif fi == 3:
             pe.draw_sg_arc(under, 48, 76, 22, 6, -180, 180, thick=1.4, primary="pri", add_rim=False, fade=True, theme=THEME_12)
 
+    elif slug == "06_mirror_shield":
+        if fi == 1:
+            pe.draw_star_glint(over, 48, 58, radius=2, theme=THEME_12)
+        elif fi == 2:
+            # Golden prism projection floor ring + twin radiant prism ward glints flanking lifted hands!
+            pe.draw_sg_arc(under, 48, 76, 21, 5, -180, 180, thick=2.4, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_sg_arc(over, 48, 54, 24, 18, -180, 180, thick=1.8, primary="pri", add_rim=True, theme=THEME_12)
+            pe.draw_star_glint(over, 25, 50, radius=3, theme=THEME_12)
+            pe.draw_star_glint(over, 71, 50, radius=3, theme=THEME_12)
+        elif fi == 3:
+            pe.draw_sg_arc(under, 48, 76, 24, 6, -180, 180, thick=1.5, primary="pri", add_rim=False, fade=True, theme=THEME_12)
+            pe.draw_sg_arc(over, 48, 54, 27, 20, -180, 180, thick=1.3, primary="sec", add_rim=False, fade=True, theme=THEME_12)
+
+    elif slug == "07_reaper_behead":
+        if fi == 1:
+            pe.draw_star_glint(over, max(18, tx - 4), max(10, ty + 2), radius=3, theme=THEME_12)
+        elif fi == 2:
+            # Giant sweeping cyan-gold reaper scythe execution crescent + ground shock!
+            cx, cy = 50, 56
+            rad_x = max(22, min(33, (rx - cx) + 4))
+            pe.draw_sg_arc(under, 50, 76, 21, 5, -180, 180, thick=2.2, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_sg_arc(over, cx, cy, rad_x, 22, -106, 48, thick=4.0, primary="pri", add_rim=True, theme=THEME_12)
+            pe.draw_star_glint(over, min(91, rx), min(86, ry), radius=4, theme=THEME_12)
+        elif fi == 3:
+            cx, cy = 50, 59
+            rad_x = max(20, min(31, (rx - cx) + 3))
+            pe.draw_sg_arc(over, cx, cy, rad_x, 18, -30, 82, thick=2.2, primary="sec", add_rim=False, fade=True, theme=THEME_12)
+            pe.draw_star_glint(over, min(91, rx), min(88, ry), radius=2, theme=THEME_12)
+
+    elif slug == "08_kaleidoscope_end":
+        if fi == 1:
+            pe.draw_sg_arc(under, 48, 76, 17, 4, -180, 180, thick=1.8, primary="pri", add_rim=True, theme=THEME_12)
+        elif fi in (2, 3):
+            # Majestic levitating twin kaleidoscope prism rings + golden resonance stars!
+            pe.draw_sg_arc(under, 48, 75, 21, 5, -180, 180, thick=2.2, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_sg_arc(under, 48, 46, 25, 19, -180, 180, thick=2.0, primary="pri", add_rim=True, theme=THEME_12)
+            pe.draw_star_glint(over, 24, 42, radius=3, theme=THEME_12)
+            pe.draw_star_glint(over, 72, 42, radius=3, theme=THEME_12)
+        elif fi == 4:
+            # Grand Kaleidoscope Cataclysm burst: refraction shockwave + twin prismatic arcs!
+            pe.draw_sg_arc(under, 52, 76, 25, 6, -180, 180, thick=2.6, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_sg_arc(over, 52, 55, 26, 21, -108, 48, thick=3.8, primary="pri", add_rim=True, theme=THEME_12)
+            pe.draw_sg_arc(over, 52, 58, 23, 18, -24, 112, thick=2.8, primary="sec", add_rim=True, theme=THEME_12)
+            pe.draw_star_glint(over, min(91, rx + 2), ry, radius=4, theme=THEME_12)
+        elif fi == 5:
+            pe.draw_sg_arc(under, 52, 76, 28, 7, -180, 180, thick=1.5, primary="pri", add_rim=False, fade=True, theme=THEME_12)
+            pe.draw_sg_arc(over, 52, 56, 27, 20, -64, 54, thick=1.8, primary="sec", add_rim=False, fade=True, theme=THEME_12)
+
     return pe.composite_layers(under, arr, over)
+
+
+COL_LAV_LT  = np.array([248, 246, 254, 255], dtype=np.uint8)
+COL_LAV_MID = np.array([232, 228, 248, 255], dtype=np.uint8)
+COL_LAV_SH  = np.array([204, 196, 232, 255], dtype=np.uint8)
+COL_LAV_DK  = np.array([162, 152, 198, 255], dtype=np.uint8)
+
+
+def find_causality_fr_face_anchor(arr):
+    """
+    Locate 12_causality_mage's FR face anchor (ey, lx, rx) using her lavender-hair crown
+    (strictly immune to her warm-cream dress/sleeves below y = head_crown + 12 and
+    strictly immune to her gold halo & cyan crystal scythe!).
+      - On base_fr: head_crown = 26, ey = head_crown + 8 = 34, lx = 30, rx = 34.
+    """
+    H, W = arr.shape[:2]
+    a = arr[:, :, 3] >= 128
+    if not a.any():
+        return None
+    ys_all = np.where(a)[0]
+    foot_y = int(ys_all.max())
+    y_min = max(0, foot_y - 38)
+    y_max = max(1, foot_y - 20)
+
+    rgb = arr[:, :, :3].astype(np.int32)
+    is_lav = a & (
+        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 246) & (rgb[:, :, 2] == 254)) |
+        ((rgb[:, :, 0] == 232) & (rgb[:, :, 1] == 228) & (rgb[:, :, 2] == 248)) |
+        ((rgb[:, :, 0] == 204) & (rgb[:, :, 1] == 196) & (rgb[:, :, 2] == 232)) |
+        ((rgb[:, :, 0] == 162) & (rgb[:, :, 1] == 152) & (rgb[:, :, 2] == 198))
+    )
+    is_lav[:y_min, :] = False
+    is_lav[min(H, y_max):, :] = False
+
+    # Find largest connected lavender-hair component in upper head band
+    vis = np.zeros_like(is_lav)
+    best_pts = []
+    for y in range(y_min, min(H, y_max)):
+        for x in range(W):
+            if is_lav[y, x] and not vis[y, x]:
+                q = deque([(y, x)])
+                vis[y, x] = True
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cy, cx))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            if dy == 0 and dx == 0:
+                                continue
+                            ny, nx = cy + dy, cx + dx
+                            if y_min <= ny < min(H, y_max) and 0 <= nx < W and is_lav[ny, nx] and not vis[ny, nx]:
+                                vis[ny, nx] = True
+                                q.append((ny, nx))
+                if len(pts) > len(best_pts):
+                    best_pts = pts
+
+    if len(best_pts) < 12:
+        return None
+
+    # First row with >= 5 lavender hair pixels is the main crown row (y=27 on base_fr -> head_crown = 26)
+    row_xs = {}
+    for py, px in best_pts:
+        row_xs.setdefault(py, []).append(px)
+    head_crown = min(row_xs.keys()) - 1
+    for yy in sorted(row_xs.keys()):
+        if len(row_xs[yy]) >= 5:
+            head_crown = max(1, yy - 1)
+            break
+
+    # Right hair edge inside forehead/bangs band [head_crown+3 .. head_crown+7]
+    bang_xs = [px for py, px in best_pts if head_crown + 3 <= py <= head_crown + 7]
+    h_right = max(bang_xs) if bang_xs else max(px for _, px in best_pts)
+
+    ey = head_crown + 8
+
+    # Refine ey by +/-1px if clear violet eye pixels sit inside [ey-1 .. ey+2] and [h_right-9 .. h_right]
+    is_eye = a & (
+        ((rgb[:, :, 0] == 68) & (rgb[:, :, 1] == 52) & (rgb[:, :, 2] == 176)) |
+        ((rgb[:, :, 0] == 128) & (rgb[:, :, 1] == 110) & (rgb[:, :, 2] == 248))
+    )
+    is_skin = a & (
+        ((rgb[:, :, 0] == 248) & (rgb[:, :, 1] == 222) & (rgb[:, :, 2] == 198)) |
+        ((rgb[:, :, 0] == 224) & (rgb[:, :, 1] == 184) & (rgb[:, :, 2] == 158)) |
+        ((rgb[:, :, 0] == 240) & (rgb[:, :, 1] == 174) & (rgb[:, :, 2] == 162))
+    )
+    x_lo = max(0, h_right - 9)
+    x_hi = min(W, h_right + 1)
+    y_lo = max(0, ey - 1)
+    y_hi = min(H, ey + 4)
+
+    sub_eye_y, sub_eye_x = np.where(is_eye[y_lo:min(H, ey + 3), x_lo:x_hi])
+    if len(sub_eye_y) >= 2:
+        ey_meas = y_lo + int(sub_eye_y.min())
+        if abs(ey_meas - ey) <= 1:
+            ey = ey_meas
+
+    # Measure horizontal face center strictly inside the 4px face band [ey .. ey+3] (NEVER touches cream dress!)
+    sub_face_y, sub_face_x = np.where((is_skin | is_eye)[max(0, ey):min(H, ey + 4), x_lo:x_hi])
+    if len(sub_face_x) >= 6:
+        cx = x_lo + float(np.median(sub_face_x))
+        lx = int(round(cx - 2.5))
+    else:
+        # Fallback directly from right bangs edge (on base_fr: h_right=37 -> lx=30)
+        lx = h_right - 7
+    rx = lx + 4
+    return ey, lx, rx
+
+
+def style_causality_face_healer(arr):
+    """
+    Apply the official Healer face preset (FACE_STYLE_HEALER · 부드러운 곡선 눈매 + 1px 날개 + 5px 둥근 턱)
+    onto 12_causality_mage's canonical FR base head:
+      - Cleans stray forehead skin/blush pixels on ey-2 into crisp pale-lavender bangs
+      - Stamps 2px compact upper lash + gentle diagonal 1px outer lash wing + 5번 violet eyes
+      - Soft pale-lavender side-hair framing cheeks + crisp 5px chin & neck outline!
+    """
+    out = arr.copy()
+    anc = find_causality_fr_face_anchor(out)
+    if anc is None:
+        return out
+    ey, lx, rx = anc  # base_fr: ey=34, lx=30, rx=34
+
+    # Clean forehead bangs directly above eyes (erases uneven skin/blush specks on ey-2!)
+    for x in range(lx - 1, rx + 3):
+        pe.put_px(out, x, ey - 2, COL_LAV_LT if (x in (lx, lx + 2, rx + 1)) else COL_LAV_MID)
+    pe.put_px(out, lx - 2, ey - 2, COL_LAV_SH)
+    pe.put_px(out, rx + 3, ey - 2, COL_LAV_SH)
+
+    # Bangs center bridge on ey-1
+    pe.put_px(out, lx + 2, ey - 1, COL_LAV_LT)
+    pe.put_px(out, rx - 1, ey - 1, COL_LAV_MID)
+
+    # Stamp official Healer soft curved winged-lash expression preset!
+    pe.stamp_face_style_preset(
+        out, ey, lx, rx,
+        CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"],
+        COL_LAV_MID, COL_LAV_SH,
+        style=pe.FACE_STYLE_HEALER,
+    )
+
+    # Clean pale-lavender side-hair & crisp 1px #211b2b outline framing cheeks & 5px rounded chin
+    pe.put_px(out, lx - 2, ey - 1, COL_LAV_SH)
+    pe.put_px(out, lx - 2, ey,     COL_LAV_MID)
+    pe.put_px(out, lx - 2, ey + 1, COL_LAV_SH)
+    pe.put_px(out, lx - 2, ey + 2, COL_LAV_SH)
+    pe.put_px(out, lx - 1, ey + 3, COL_LAV_SH)
+
+    pe.put_px(out, rx + 3, ey - 1, COL_LAV_MID)
+    pe.put_px(out, rx + 4, ey - 1, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 3, ey,     COL_LAV_SH)
+    pe.put_px(out, rx + 4, ey,     pe.COL_OUTLINE)
+    pe.put_px(out, rx + 3, ey + 1, COL_LAV_SH)
+    pe.put_px(out, rx + 4, ey + 1, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 2, ey + 2, COL_LAV_SH)
+    pe.put_px(out, rx + 3, ey + 2, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 1, ey + 3, COL_LAV_SH)
+    pe.put_px(out, rx + 2, ey + 3, pe.COL_OUTLINE)
+
+    # Crisp 5px rounded chin bottom outline on ey+4 (y=38)
+    for x in range(lx, rx + 1):
+        pe.put_px(out, x, ey + 4, pe.COL_OUTLINE)
+
+    return out
+
+
+def extract_canonical_causality_face(arr):
+    """
+    Extract canonical FR face + forehead bangs + lower-crown patch anchored strictly at (ey, lx).
+    Leaves the floating golden halo (above ey-8) and flowing left hair/ribbon dynamic so
+    halo bobbing and hair wind feel alive while the face & eyes stay 100% locked with ZERO wobble!
+    """
+    anc = find_causality_fr_face_anchor(arr)
+    assert anc is not None, "Could not locate canonical Causality Mage face"
+    ey, lx, rx = anc
+    H, W = arr.shape[:2]
+
+    dy_min, dy_max = -6, 4
+    dx_min, dx_max = -2, 8
+    ph = dy_max - dy_min + 1
+    pw = dx_max - dx_min + 1
+    patch = np.zeros((ph, pw, 4), dtype=np.uint8)
+
+    for dy in range(dy_min, dy_max + 1):
+        sy = ey + dy
+        if not (0 <= sy < H):
+            continue
+        for dx in range(dx_min, dx_max + 1):
+            sx = lx + dx
+            if not (0 <= sx < W) or arr[sy, sx, 3] < 128:
+                continue
+            # Trim extreme bottom-right & top corners so patch blends seamlessly into any hair/halo frame!
+            if dy <= -5 and (dx <= -2 or dx >= 7):
+                continue
+            if dy >= 2 and dx >= 8:
+                continue
+            if dy >= 3 and dx >= 7:
+                continue
+            if dy >= 4 and (dx <= -1 or dx >= 6):
+                continue
+            patch[dy - dy_min, dx - dx_min] = arr[sy, sx]
+
+    return patch, dy_min, dx_min
+
+
+def apply_canonical_causality_face(arr, canon_patch, dy_min, dx_min, preserve_scythe=False):
+    """
+    Stamp canonical Healer-style FR face + bangs onto every 12_causality_mage FR frame.
+    Preserves floating golden halo, floating golden rings, dynamic hair flow, and any
+    foreground cyan crystal scythe pixels crossing in front of the head!
+    """
+    out = arr.copy()
+    anc = find_causality_fr_face_anchor(out)
+    if anc is None:
+        return out
+    ey, lx, rx = anc
+    H, W = out.shape[:2]
+    ph, pw = canon_patch.shape[:2]
+
+    # Optionally save foreground cyan crystal scythe blade/shaft & dark-purple gloved hands raised over face
+    saved_fg = None
+    if preserve_scythe:
+        rgb = out[:, :, :3].astype(np.int32)
+        a = out[:, :, 3] >= 128
+        is_cyan = a & (
+            ((rgb[:, :, 0] == 112) & (rgb[:, :, 1] == 204) & (rgb[:, :, 2] == 248)) |
+            ((rgb[:, :, 0] == 178) & (rgb[:, :, 1] == 232) & (rgb[:, :, 2] == 254))
+        )
+        if is_cyan.any():
+            # Dilate cyan scythe mask by 1px to keep its crisp dark outline intact where blade overlaps hair
+            fg_mask = is_cyan.copy()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dy == 0 and dx == 0:
+                        continue
+                    shifted = np.zeros_like(is_cyan)
+                    sy0, sy1 = max(0, -dy), min(H, H - dy)
+                    sx0, sx1 = max(0, -dx), min(W, W - dx)
+                    dy0, dy1 = max(0, dy), min(H, H + dy)
+                    dx0, dx1 = max(0, dx), min(W, W + dx)
+                    shifted[dy0:dy1, dx0:dx1] = is_cyan[sy0:sy1, sx0:sx1]
+                    fg_mask |= (shifted & a)
+            saved_fg = np.zeros_like(out)
+            saved_fg[fg_mask] = out[fg_mask]
+
+    oy = ey + dy_min
+    ox = lx + dx_min
+    for py in range(ph):
+        ty = oy + py
+        if not (0 <= ty < H):
+            continue
+        for px in range(pw):
+            tx = ox + px
+            if 0 <= tx < W and canon_patch[py, px, 3] >= 128:
+                out[ty, tx] = canon_patch[py, px]
+
+    if saved_fg is not None:
+        m = saved_fg[:, :, 3] >= 128
+        out[m] = saved_fg[m]
+
+    return out
+
+
+def extract_s5_fr_clean(path, sk, target_h=39.0):
+    """
+    Clean explicit 6-column slice extractor for s5_fr (where F2 & F3 touch by 1px and F5's
+    floating golden ring sits detached on the right, which confused generic CC slicing).
+    Uses exact valley cuts [0, 214, 439, 675, 910, 1120, W] + pe.extract_ordered_components(..., 1, 1)
+    so golden halo & floating ring interior holes are punched out identically to all other skills!
+    """
+    im = Image.open(path).convert("RGB")
+    rgb = np.array(im)
+    cuts = [0, 214, 439, 675, 910, 1120, rgb.shape[1]]
+    cells = []
+    for i in range(6):
+        gx0, gx1 = cuts[i], cuts[i + 1]
+        sub_rgb, sub_mask, _ = pe.extract_ordered_components(rgb[:, gx0:gx1].copy(), 1, 1)[0]
+        cells.append((sub_rgb, sub_mask))
+
+    # Measure native pixel step from recover frame (F5) height = target_h
+    rec_h = cells[sk["recover_idx"]][1].shape[0]
+    step = float(rec_h) / float(target_h)
+
+    frames = []
+    for fi, (sub_rgb, sub_mask) in enumerate(cells):
+        sp = pe.resample_native_block_grid(sub_rgb, sub_mask, step, PAL_12)
+        # Clear any trapped warm-white JPEG fill strictly inside the floating golden halo (top 7 rows of sprite)
+        if fi == 2:
+            sh, sw = sp.shape[:2]
+            for py in range(min(8, sh)):
+                for px in range(sw):
+                    if sp[py, px, 3] >= 128:
+                        r_, g_, b_ = int(sp[py, px, 0]), int(sp[py, px, 1]), int(sp[py, px, 2])
+                        if (r_, g_, b_) in ((248, 246, 240), (252, 250, 246), (248, 246, 254), (248, 222, 198), (232, 228, 248)):
+                            # Only erase if surrounded above/below by halo (not connected to hair below py>=6)
+                            if py <= 5:
+                                sp[py, px] = (0, 0, 0, 0)
+        # Anchor horizontally by center of feet/lower-body mass, vertically to ground y=76
+        canvas = np.zeros((96, 96, 4), dtype=np.uint8)
+        a = sp[:, :, 3] >= 128
+        ys, xs = np.where(a)
+        if len(ys) > 0:
+            foot_y = int(ys.max())
+            low_xs = xs[ys >= foot_y - 6]
+            cx = int(round(float(np.median(low_xs)))) if len(low_xs) else int(round(float(xs.mean())))
+            ox = 48 + sk["lunge_x"][fi] - cx
+            oy = 76 + sk["jump_y"][fi] - foot_y
+            sh, sw = sp.shape[:2]
+            for py in range(sh):
+                ty = oy + py
+                if 0 <= ty < 96:
+                    for px in range(sw):
+                        tx = ox + px
+                        if 0 <= tx < 96 and sp[py, px, 3] >= 128:
+                            canvas[ty, tx] = sp[py, px]
+        frames.append(canvas)
+    return frames
 
 
 def main():
     # 12_causality_mage has a floating golden halo above her crown, so target_h=39.0 locks her
     # eyes, chin, and standing body to the exact same height as Guardian (37px + 2px halo crown)!
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=39.0)
+    base_fr_raw = pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    canon_fr_src = style_causality_face_healer(base_fr_raw)
+    canon_fr, fr_dy_min, fr_dx_min = extract_canonical_causality_face(canon_fr_src)
+
+    base_fr = apply_canonical_causality_face(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min)
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
-    run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=39.0)
+
+    run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+    run_fr = [Image.fromarray(apply_canonical_causality_face(np.array(im), canon_fr, fr_dy_min, fr_dx_min), "RGBA") for im in run_fr_raw]
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
 
     skills_results = []
     for sk in SKILLS:
-        fr_b = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False, target_h=39.0)
+        if sk["slug"] == "05_prism_beam":
+            fr_raw = extract_s5_fr_clean(RAW[sk["fr_key"]], sk, target_h=39.0)
+        else:
+            fr_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
+        is_scythe = sk["slug"] in ("02_phantom_scythe", "07_reaper_behead")
+        fr_b = [apply_canonical_causality_face(a, canon_fr, fr_dy_min, fr_dx_min, preserve_scythe=is_scythe) for a in fr_raw]
         br_b = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
         fr_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_12(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
