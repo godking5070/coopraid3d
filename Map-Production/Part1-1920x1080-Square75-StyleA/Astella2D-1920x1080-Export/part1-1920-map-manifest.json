@@ -12,24 +12,24 @@
       "stageTag": "대기실 · 1920×1080",
       "titleKo": "여명의 성소",
       "titleEn": "Sanctuary of Dawn",
-      "projection": "2:1 Isometric Diamond (Expanded)",
+      "projection": "2:1 Isometric Diamond (20x20 Expanded)",
       "sizePx": [
         1920,
         1080
       ],
       "gridN": 0,
       "playableBoxPx": [
-        490,
-        340,
-        1430,
-        810
+        280,
+        255,
+        1640,
+        935
       ],
       "playableSizePx": [
-        940,
-        470
+        1360,
+        680
       ],
-      "story": "북쪽 독립 아치 제거 완료 · 1920×1080 확대 마름모(~940px 폭) · 12시 원형 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
-      "gimmick": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 허수아비"
+      "story": "북쪽 독립 아치 제거 · 중앙 성소 마름모 대확장(1360×680 px · 20×20 타일 · 여유 공간 ~3.8배) · 12시 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
+      "gimmick": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 넓은 허수아비 전투 연습장"
     },
     {
       "id": "01_stage1_village_square",

@@ -178,19 +178,261 @@ def assemble_stone_rim(
 
 
 # ==============================================================================
-# 0. LOBBY — Sanctuary of Dawn (1920x1080, Arch-Free, Expanded Playable Diamond)
+# 0. LOBBY — Sanctuary of Dawn (1920x1080, Arch-Free, MASSIVE Expanded 1360x680 20x20 Diamond!)
 # ==============================================================================
+def _extract_lobby_prop_alpha(
+    src_arr: np.ndarray,
+    box: tuple[int, int, int, int],
+    bg_rgb: tuple[float, float, float] = (64.0, 69.0, 96.0),
+    thresh: float = 22.0,
+    pad: int = 1,
+    extra_bg_fn=None,
+) -> Image.Image:
+    x0, y0, x1, y1 = box
+    patch = src_arr[y0:y1, x0:x1].copy()
+    h, w, _ = patch.shape
+    bg = np.array(bg_rgb, dtype=np.float32)
+
+    d_floor = np.linalg.norm(patch - bg, axis=2)
+    lum = patch.mean(axis=2)
+    is_bg = (d_floor < thresh) | ((lum < 68) & ((patch[:, :, 2] - patch[:, :, 0]) > 10) & (lum > 24))
+
+    forced = None
+    if extra_bg_fn is not None:
+        yy, xx = np.mgrid[:h, :w]
+        forced = extra_bg_fn(x0 + xx, y0 + yy)
+        is_bg = is_bg | forced
+
+    visited = np.zeros((h, w), dtype=bool)
+    stack: list[tuple[int, int]] = []
+    for x in range(w):
+        for y in (0, h - 1):
+            if is_bg[y, x] and not visited[y, x]:
+                visited[y, x] = True
+                stack.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if is_bg[y, x] and not visited[y, x]:
+                visited[y, x] = True
+                stack.append((y, x))
+    if forced is not None:
+        fy, fx = np.where(forced)
+        for y, x in zip(fy, fx):
+            if not visited[y, x]:
+                visited[y, x] = True
+                stack.append((int(y), int(x)))
+
+    while stack:
+        cy, cx = stack.pop()
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg[ny, nx]:
+                visited[ny, nx] = True
+                stack.append((ny, nx))
+
+    fg = (~visited).astype(np.uint8) * 255
+    mask = Image.fromarray(fg, mode="L")
+    if pad > 0:
+        mask = mask.filter(ImageFilter.MaxFilter(pad * 2 + 1))
+    if forced is not None:
+        m_arr = np.array(mask, dtype=np.uint8)
+        m_arr[forced] = 0
+        mask = Image.fromarray(m_arr, mode="L")
+
+    rgba = Image.fromarray(patch.astype(np.uint8), mode="RGB").convert("RGBA")
+    rgba.putalpha(mask)
+    return rgba
+
+
 def build_lobby_1920(src: Image.Image) -> Image.Image:
-    # Smart 1.22x centered crop (exact 16:9: 1104x621 -> 1920x1080) centered on the Sanctuary diamond!
-    # Preserves upper golden cathedral doorway, upper waterfalls, arch-free North bridge, South bridge,
-    # Constellation Pedestal, 4 blue flowerbeds, 12-hour gold clockface, 4 stasis coffins, and East dummy,
-    # while expanding playable diamond width to ~940px (matching Proposal B scale!).
-    cw, ch = 1104, 621
-    cx0 = (src.width - cw) // 2   # 120
-    cy0 = 14                      # 14..635 -> keeps golden cathedral doorway at top & full South bridge below!
-    crop = src.crop((cx0, cy0, cx0 + cw, cy0 + ch))
-    up = crop.resize((W, H), Image.Resampling.LANCZOS)
-    return finalize_pixel_hd(up, colors=144, sharp=1.18)
+    """
+    Build the MASSIVE expanded 1920x1080 Sanctuary of Dawn Lobby:
+      - Expands playable 2:1 Sanctuary diamond from cramped ~890x445 -> spacious 1360x680 (20x20 tiles, ~3.8x free walkable space!)
+      - Preserves arch-free North bridge, upper golden cathedral doorway, all 4 big waterfalls + 4 small spouts,
+        South bridge, and continuous starry reflection moat around all 4 sides!
+      - Places all 5 authentic Lobby landmarks at crisp natural scale with generous walking room around each!
+    """
+    orig = np.array(src, dtype=np.float32)
+
+    cw, ch = 1180, 664
+    cx0 = (src.width - cw) // 2   # 82
+    cy0 = 38                      # diamond center (672, 404) -> (960, 595)
+    scale = W / cw                # 1.62712
+    base_im = src.crop((cx0, cy0, cx0 + cw, cy0 + ch)).resize((W, H), Image.Resampling.LANCZOS)
+    canvas = base_im.convert("RGBA")
+
+    CX, CY = 960, int(round((404 - cy0) * scale))  # (960, 595)
+    RX, RY = 680, 340                              # 1360 x 680 px playable diamond (20x20 tiles!)
+    WALL_H = 44
+
+    # Equalized 2x2 spotless slate tile swatch -> uniform 20x20 diamond floor (zero diagonal stripe!)
+    ux, uy = 21.583, 10.917
+    vx, vy = -21.625, 10.875
+    ox, oy = 801.5, 335.3
+    q_means = {}
+    for su in (0, 1):
+        for sv in (0, 1):
+            pts = [
+                orig[int(round(oy + iu * uy + iv * vy)), int(round(ox + iu * ux + iv * vx))]
+                for iu in np.linspace(su + 0.15, su + 0.85, 12)
+                for iv in np.linspace(sv + 0.15, sv + 0.85, 12)
+            ]
+            q_means[(su, sv)] = np.mean(pts, axis=0)
+    g_tile_mean = np.mean(list(q_means.values()), axis=0)
+    q_scale = {k: g_tile_mean / np.maximum(v, 1.0) for k, v in q_means.items()}
+
+    fl_w, fl_h = RX * 2, RY * 2
+    yy_f, xx_f = np.mgrid[:fl_h, :fl_w]
+    dx = xx_f - RX
+    dy = yy_f - RY
+    in_diam = (np.abs(dx) / float(RX) + np.abs(dy) / float(RY)) <= 1.0
+
+    dx_n, dy_n = dx, dy + RY
+    u = 10.0 * (dx_n / float(RX) + dy_n / float(RY))
+    v = 10.0 * (-dx_n / float(RX) + dy_n / float(RY))
+    u_mod, v_mod = u % 2.0, v % 2.0
+    su_idx, sv_idx = (u_mod >= 1.0).astype(int), (v_mod >= 1.0).astype(int)
+
+    sx = np.clip(np.round(ox + u_mod * ux + v_mod * vx).astype(int), 0, orig.shape[1] - 1)
+    sy = np.clip(np.round(oy + u_mod * uy + v_mod * vy).astype(int), 0, orig.shape[0] - 1)
+    fl_rgb = orig[sy, sx].copy()
+    for su in (0, 1):
+        for sv in (0, 1):
+            fl_rgb[(su_idx == su) & (sv_idx == sv)] *= q_scale[(su, sv)]
+
+    r_norm = np.sqrt((dx / float(RX)) ** 2 + (dy / float(RY)) ** 2)
+    vig = 1.03 - 0.08 * np.clip(r_norm, 0.0, 1.0)
+    fl_rgb = np.clip(fl_rgb * vig[:, :, None], 0, 255).astype(np.uint8)
+    floor_rgba = Image.fromarray(np.dstack([fl_rgb, (in_diam.astype(np.uint8) * 255)]), mode="RGBA")
+
+    # SW/SE stone masonry walls + water ripples + beveled pearl-stone coping
+    wall_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(wall_layer)
+    p_w, p_n, p_e, p_s = (CX - RX, CY), (CX, CY - RY), (CX + RX, CY), (CX, CY + RY)
+
+    for off, col in [(WALL_H + 14, (14, 18, 40, 130)), (WALL_H + 7, (18, 24, 50, 175))]:
+        wd.line([(p_w[0] - 8, p_w[1] + off), (p_s[0], p_s[1] + off)], fill=col, width=10)
+        wd.line([(p_s[0], p_s[1] + off), (p_e[0] + 8, p_e[1] + off)], fill=col, width=10)
+
+    sw_poly = [(p_w[0] - 10, p_w[1] + 2), (p_s[0], p_s[1] + 8), (p_s[0], p_s[1] + 8 + WALL_H), (p_w[0] - 10, p_w[1] + 2 + WALL_H)]
+    se_poly = [(p_s[0], p_s[1] + 8), (p_e[0] + 10, p_e[1] + 2), (p_e[0] + 10, p_e[1] + 2 + WALL_H), (p_s[0], p_s[1] + 8 + WALL_H)]
+    wd.polygon(sw_poly, fill=(70, 74, 98, 255), outline=(33, 27, 43, 255))
+    wd.polygon(se_poly, fill=(58, 62, 86, 255), outline=(33, 27, 43, 255))
+
+    for course_i, dy_c in enumerate([13, 26, 39]):
+        wd.line([(p_w[0] - 9, p_w[1] + 2 + dy_c), (p_s[0], p_s[1] + 8 + dy_c)], fill=(33, 27, 43, 235), width=2)
+        wd.line([(p_w[0] - 9, p_w[1] + 4 + dy_c), (p_s[0], p_s[1] + 10 + dy_c)], fill=(86, 92, 118, 120), width=1)
+        wd.line([(p_s[0], p_s[1] + 8 + dy_c), (p_e[0] + 9, p_e[1] + 2 + dy_c)], fill=(33, 27, 43, 235), width=2)
+        wd.line([(p_s[0], p_s[1] + 10 + dy_c), (p_e[0] + 9, p_e[1] + 4 + dy_c)], fill=(74, 78, 104, 120), width=1)
+        y_top_c, y_bot_c = 2 + (dy_c - 13), 2 + dy_c
+        stagger = (course_i % 2) * 20
+        for step_x in range(28 + stagger, RX - 10, 42):
+            jx = p_w[0] + step_x
+            jy_base = p_w[1] + int(round(0.5 * step_x))
+            wd.line([(jx, jy_base + y_top_c), (jx, jy_base + y_bot_c)], fill=(33, 27, 43, 220), width=2)
+            jx2 = p_e[0] - step_x
+            wd.line([(jx2, jy_base + y_top_c), (jx2, jy_base + y_bot_c)], fill=(33, 27, 43, 220), width=2)
+
+    for step_x in range(10, RX - 6, 48):
+        jx = p_w[0] + step_x
+        jy = p_w[1] + int(round(0.5 * step_x)) + WALL_H + 5
+        wd.line([(jx, jy), (jx + 26, jy + 13)], fill=(120, 165, 215, 130), width=2)
+        jx2 = p_e[0] - step_x
+        wd.line([(jx2, jy), (jx2 - 26, jy + 13)], fill=(120, 165, 215, 130), width=2)
+
+    cop_out = [(p_n[0], p_n[1] - 9), (p_e[0] + 16, p_e[1]), (p_s[0], p_s[1] + 9), (p_w[0] - 16, p_w[1])]
+    wd.polygon(cop_out, fill=(116, 120, 146, 255), outline=(33, 27, 43, 255))
+    wd.line([(p_w[0] - 14, p_w[1]), (p_n[0], p_n[1] - 8), (p_e[0] + 14, p_e[1])], fill=(154, 158, 184, 255), width=3)
+    wd.line([(p_w[0] - 14, p_w[1] + 1), (p_s[0], p_s[1] + 8), (p_e[0] + 14, p_e[1] + 1)], fill=(96, 100, 126, 255), width=3)
+    for s in range(34, RX, 34):
+        wd.line([(p_w[0] - 14 + s, p_w[1] - s // 2), (p_w[0] + s, p_w[1] - s // 2 + 5)], fill=(33, 27, 43, 210), width=2)
+        wd.line([(p_e[0] + 14 - s, p_e[1] - s // 2), (p_e[0] - s, p_e[1] - s // 2 + 5)], fill=(33, 27, 43, 210), width=2)
+        wd.line([(p_w[0] - 14 + s, p_w[1] + s // 2), (p_w[0] + s, p_w[1] + s // 2 - 4)], fill=(33, 27, 43, 210), width=2)
+        wd.line([(p_e[0] + 14 - s, p_e[1] + s // 2), (p_e[0] - s, p_e[1] + s // 2 - 4)], fill=(33, 27, 43, 210), width=2)
+
+    canvas.alpha_composite(wall_layer)
+    canvas.alpha_composite(floor_rgba, (CX - RX, CY - RY))
+    ImageDraw.Draw(canvas).polygon([p_n, p_e, p_s, p_w], outline=(33, 27, 43, 255), width=2)
+
+    # Seamless North & South bridge docks
+    nb_strip = base_im.crop((868, 175, 1052, 305))
+    nb_arr = np.array(nb_strip, dtype=np.uint8)
+    nby, nbx = np.mgrid[:nb_arr.shape[0], :nb_arr.shape[1]]
+    above_nv = (175 + nby) <= (CY - RY + 0.5 * np.abs((868 + nbx) - CX))
+    canvas.alpha_composite(Image.fromarray(np.dstack([nb_arr, (above_nv.astype(np.uint8) * 255)]), mode="RGBA"), (868, 175))
+
+    water_bg = (28.0, 38.0, 74.0)
+    nl_pier = _extract_lobby_prop_alpha(orig, (610, 238, 628, 274), bg_rgb=water_bg, thresh=26.0, pad=1)
+    nr_pier = _extract_lobby_prop_alpha(orig, (716, 238, 734, 274), bg_rgb=water_bg, thresh=26.0, pad=1)
+    pw, ph = int(round(nl_pier.width * scale)), int(round(nl_pier.height * scale))
+    canvas.alpha_composite(nl_pier.resize((pw, ph), Image.Resampling.LANCZOS), (850, 303 - ph + 4))
+    canvas.alpha_composite(nr_pier.resize((pw, ph), Image.Resampling.LANCZOS), (1070 - pw, 303 - ph + 4))
+
+    sb_strip = base_im.crop((868, 886, 1052, 1080))
+    sb_arr = np.array(sb_strip, dtype=np.uint8)
+    sby, sbx = np.mgrid[:sb_arr.shape[0], :sb_arr.shape[1]]
+    below_sv = (886 + sby) >= (CY + RY - 0.5 * np.abs((868 + sbx) - CX))
+    canvas.alpha_composite(Image.fromarray(np.dstack([sb_arr, (below_sv.astype(np.uint8) * 255)]), mode="RGBA"), (868, 886))
+
+    sl_post = _extract_lobby_prop_alpha(orig, (611, 521, 631, 558), bg_rgb=(64.0, 69.0, 96.0), thresh=22.0, pad=1)
+    sr_post = _extract_lobby_prop_alpha(orig, (713, 521, 733, 558), bg_rgb=(64.0, 69.0, 96.0), thresh=22.0, pad=1)
+    spw, sph = int(round(sl_post.width * scale)), int(round(sl_post.height * scale))
+    canvas.alpha_composite(sl_post.resize((spw, sph), Image.Resampling.LANCZOS), (851, 876))
+    canvas.alpha_composite(sr_post.resize((spw, sph), Image.Resampling.LANCZOS), (1069 - spw, 876))
+
+    cd = ImageDraw.Draw(canvas)
+    cd.line([(868, 301), (960, 255), (1052, 301)], fill=(33, 27, 43, 255), width=3)
+    cd.line([(868, 889), (960, 935), (1052, 889)], fill=(33, 27, 43, 255), width=3)
+
+    # All 5 Authentic Lobby Prop Groups placed spaciously at crisp natural scale!
+    prop_sc = 1.24
+    slate_bg = (64.0, 69.0, 96.0)
+
+    # 1) Central 12-Hour Golden Clockface (322x180)
+    clk_raw = src.crop((550, 336, 794, 472))
+    clk_w, clk_h = int(round(clk_raw.width * 1.32)), int(round(clk_raw.height * 1.32))
+    clk_r = clk_raw.resize((clk_w, clk_h), Image.Resampling.LANCZOS)
+    ey, ex = np.ogrid[:clk_h, :clk_w]
+    rad = np.sqrt(((ex - clk_w / 2.0) / (clk_w * 0.47)) ** 2 + ((ey - clk_h / 2.0) / (clk_h * 0.47)) ** 2)
+    clk_rgba = clk_r.convert("RGBA")
+    clk_rgba.putalpha(Image.fromarray((np.clip((1.00 - rad) / 0.08, 0.0, 1.0) * 255).astype(np.uint8), mode="L"))
+    canvas.alpha_composite(clk_rgba, (CX - clk_w // 2, CY - clk_h // 2))
+
+    # 2) Constellation Pedestal Orb (NW quadrant)
+    orb_rgba = _extract_lobby_prop_alpha(
+        orig, (546, 250, 616, 338), slate_bg, thresh=22.0, pad=1,
+        extra_bg_fn=lambda wx, wy: (wx < 566) & (wy < 306),
+    )
+    ow, oh = int(round(orb_rgba.width * prop_sc)), int(round(orb_rgba.height * prop_sc))
+    canvas.alpha_composite(orb_rgba.resize((ow, oh), Image.Resampling.LANCZOS), (685, 382))
+
+    # 3) 4 Blue Memorial Flowerbeds (far West-NW edge)
+    flw_rgba = _extract_lobby_prop_alpha(
+        orig, (392, 322, 516, 454), slate_bg, thresh=22.0, pad=1,
+        extra_bg_fn=lambda wx, wy: wy > (404.0 + 0.5 * (wx - 360.0) - 6.0),
+    )
+    fw, fh = int(round(flw_rgba.width * prop_sc)), int(round(flw_rgba.height * prop_sc))
+    canvas.alpha_composite(flw_rgba.resize((fw, fh), Image.Resampling.LANCZOS), (415, 505))
+
+    # 4) 4 Pearl-Amethyst Stasis Coffins (far SE edge, trimmed right=898 to exclude dummy mat corner!)
+    cof_rgba = _extract_lobby_prop_alpha(
+        orig, (678, 406, 898, 544), slate_bg, thresh=22.0, pad=1,
+        extra_bg_fn=lambda wx, wy: (
+            (((wx - 672.0) / 118.0) ** 2 + ((wy - 405.0) / 69.0) ** 2 < 1.0)
+            | (wy > (560.0 - 0.5 * (wx - 672.0) - 4.0))
+        ),
+    )
+    cfw, cfh = int(round(cof_rgba.width * prop_sc)), int(round(cof_rgba.height * prop_sc))
+    canvas.alpha_composite(cof_rgba.resize((cfw, cfh), Image.Resampling.LANCZOS), (1092, 636))
+
+    # 5) Straw Practice Dummy on Woven Mat (spacious East training corner, strictly exclude East coping!)
+    dum_rgba = _extract_lobby_prop_alpha(
+        orig, (894, 342, 966, 438), slate_bg, thresh=22.0, pad=1,
+        extra_bg_fn=lambda wx, wy: wy > (560.0 - 0.5 * (wx - 672.0) - 10.0),
+    )
+    dw, dh = int(round(dum_rgba.width * prop_sc)), int(round(dum_rgba.height * prop_sc))
+    canvas.alpha_composite(dum_rgba.resize((dw, dh), Image.Resampling.LANCZOS), (1440, 535))
+
+    return finalize_pixel_hd(canvas, colors=144, sharp=1.16)
 
 
 # ==============================================================================
@@ -987,18 +1229,18 @@ MAPS_META = [
         "title": "여명의 성소",
         "en": "Sanctuary of Dawn",
         "boss_title": "원정 준비 · 4인 파티 집결지",
-        "projection": "2:1 Isometric Diamond (Expanded)",
+        "projection": "2:1 Isometric Diamond (20x20 Expanded)",
         "grid_n": 0,
-        "playable_box": [490, 340, 1430, 810],  # approx diamond bounding box (~940x470)
-        "story": "북쪽 독립 아치 제거 완료 · 1920×1080 확대 마름모(~940px 폭) · 12시 원형 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
-        "gimmick_desc": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 허수아비",
+        "playable_box": [280, 255, 1640, 935],  # massive 1360x680 (20x20 tiles!)
+        "story": "북쪽 독립 아치 제거 · 중앙 성소 마름모 대확장(1360×680 px · 20×20 타일 · 여유 공간 ~3.8배) · 12시 시계판 · 푸른 헌화 · 잠든 4수정관 · 조율대 · 허수아비",
+        "gimmick_desc": "남쪽 진입교 → 북쪽 개방 진출교 & 상단 대성당 아치문 · 북서쪽 별자리 조율대 · 동쪽 넓은 허수아비 전투 연습장",
         "bosses_normal": [],
         "bosses_hard": [],
         "heroes": [
-            ("guardian", 820, 585, False),
-            ("lance", 910, 640, False),
-            ("chrono", 1020, 625, True),
-            ("nebula", 1095, 555, True),
+            ("guardian", 740, 565, False),
+            ("lance", 895, 650, False),
+            ("chrono", 1045, 625, True),
+            ("nebula", 1220, 535, True),
         ],
     },
     {
@@ -1233,11 +1475,11 @@ def build_master_sheet(
         ("플레이 영역", "시안 B 확정 — 75° 1:1 정사각형 10×10 대형 타일 (880~960px, 화면 세로 79~86%)"),
         ("경계 디자인", "울타리·난간 전면 제거 · 낮은 석재/황동/대리석 단차 · 4모서리 직각 100% 보존"),
         ("Stage 1 반영", "요청 사항 반영 — 북쪽 상단 쌍탑 성문 완전 제거, 개방형 상단 단차 적용"),
-        ("대기실 반영", "북쪽 독립 아치 제거 완료 + 플레이 마름모 폭 ~940px로 확대 (1920×1080)"),
+        ("대기실 반영", "북쪽 아치 제거 + 성소 마름모 1360×680(20×20) 대확장 · 실제 이동 공간 ~3.8배"),
         ("화풍 통일", "확정 시안 A (클린 스테인드글라스 · #211b2b 외곽선 · Party8 신캐/보스 통일)"),
         ("", ""),
         ("스테이지별 실제 이동 영역 (1920×1080 기준)", ""),
-        ("  대기실", "여명의 성소 — ~940×470 px 2:1 마름모 (개방형 북/남 성소 다리)"),
+        ("  대기실", "여명의 성소 — 1360×680 px 2:1 마름모 (20×20 타일 · 개방형 북/남 성소 다리)"),
         ("  Stage 1~3", "마을 광장 · 유리 온실 · 침묵의 종루 — 960×927 px (10×10 · 세로 85.8%)"),
         ("  Stage 4", "버려진 오페라 극장 — 940×908 px (10×10 · 세로 84.1% · 인형극 무대 보존)"),
         ("  Stage 5", "성채 재판소 — 928×896 px (10×10 · 세로 83.0% · 판사석 & 천칭 보존)"),
@@ -1507,9 +1749,9 @@ function drawTelegraphs(ctx, m) {{
   const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
   ctx.save();
   if (m.key === 'lobby') {{
-    drawEllipse(ctx, 960, 395, 76, 38, 'rgba(109,242,180,0.22)', 'rgba(109,242,180,0.92)', 3);
-    drawEllipse(ctx, 800, 480, 56, 28, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
-    drawEllipse(ctx, 1295, 585, 54, 27, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
+    drawEllipse(ctx, 960, 295, 92, 46, 'rgba(109,242,180,0.22)', 'rgba(109,242,180,0.92)', 3);
+    drawEllipse(ctx, 728, 468, 66, 33, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
+    drawEllipse(ctx, 1485, 615, 76, 38, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
   }} else if (m.key === 'stage1') {{
     const cw = sw * 0.055;
     ctx.fillStyle = 'rgba(235,52,68,0.22)'; ctx.strokeStyle = 'rgba(255,108,116,0.90)'; ctx.lineWidth = 2.5;
