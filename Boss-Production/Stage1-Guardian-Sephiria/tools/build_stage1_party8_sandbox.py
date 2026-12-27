@@ -451,88 +451,111 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     def blank():
         return np.zeros((SZ, SZ, 4), dtype=np.uint8)
 
-    # 1. 침입자 징벌 (Punishment) — Exact weapon-tip glint (F1) + TRUE forward-right slam in BOTH FR (→) and BR (↗)!
+    # 1. 침입자 징벌 (Punishment, 10F) — Smooth overhead coil -> violent forward-right slam -> heavy recovery!
     def p_punishment(rig):
         is_f = rig["is_front"]
-        # Both FR (→) and BR (↗) face RIGHT (+X)!
         if is_f:
             # (bdx, bdy, tdy, rot_mace, mdx, mdy, sd, sdx, sdy, over_shld)
             specs = [
-                ( 0, 0, -1,  +62,  1, -2,  -6,  0, -2, False),  # F0: windup raise
-                (-2, 0, -2, +118,  2, -3, -10, -1, -2, False),  # F1: high overhead raise
-                ( 4, 0,  3,  -72,  4,  3, -10, -2,  1, True),   # F2: VIOLENT FORWARD-RIGHT SLAM (mace in front of shield!)
-                ( 3, 0,  4,  -76,  4,  3,  -8, -2,  2, True),   # F3: impact shockwave
-                ( 1, 0,  2,  -26,  2,  1,  -2,  0,  1, False),  # F4: lift mace
-                ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),  # F5: ready
+                ( 0, 0,  0,  +34,  0, -1,  -3,  0, -1, False),  # F0: lift start
+                (-1, 0, -1,  +74,  1, -2,  -6,  0, -2, False),  # F1: mid raise
+                (-2, 0, -2, +106,  2, -3,  -9, -1, -2, False),  # F2: high raise (target ring)
+                (-2, 0, -2, +120,  2, -3, -11, -1, -2, False),  # F3: peak overhead tension
+                ( 4, 0,  3,  -72,  4,  3, -10, -2,  1, True),   # F4: VIOLENT FORWARD-RIGHT SLAM★
+                ( 3, 0,  4,  -76,  4,  3,  -8, -2,  2, True),   # F5: heavy shockwave follow
+                ( 2, 0,  3,  -58,  3,  2,  -6, -1,  2, True),   # F6: aftershock fade
+                ( 1, 0,  2,  -34,  2,  1,  -4,  0,  1, False),  # F7: lift 1
+                ( 0, 0,  1,  -14,  1,  0,  -2,  0,  0, False),  # F8: lift 2
+                ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),  # F9: ready
             ]
         else:
-            # BR (후면-우 ↗): right-hand mace raises high (-122°) then slams FORWARD-RIGHT (-22°)!
             specs = [
-                ( 0, 0, -1,  -62, -1, -2,  -6,  0, -2, False),
-                (-2, 0, -2, -122, -2, -3, -10,  1, -2, False),
+                ( 0, 0,  0,  -34,  0, -1,  -3,  0, -1, False),
+                (-1, 0, -1,  -74, -1, -2,  -6,  0, -2, False),
+                (-2, 0, -2, -108, -2, -3,  -9,  1, -2, False),
+                (-2, 0, -2, -122, -2, -3, -11,  1, -2, False),
                 ( 2, 0,  3,  -20,  2,  3,  +6,  2,  2, False),
                 ( 1, 0,  4,  -16,  2,  3,  +4,  2,  2, False),
-                ( 1, 0,  2,   -8,  1,  1,  +2,  0,  1, False),
+                ( 1, 0,  3,  -13,  2,  2,  +3,  1,  1, False),
+                ( 1, 0,  2,   -9,  1,  1,  +2,  0,  1, False),
+                ( 0, 0,  1,   -4,  0,  0,  +1,  0,  0, False),
                 ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         bodies, vfx = [], []
-        # Compute exact slam landing point on F2 so F1 target ring & F2/F3 shockwave match the mace head 100%!
-        s2 = specs[2]
-        slam_x, slam_y = get_mace_xy(rig, s2[0], s2[1], s2[2], 0, s2[4], s2[5], use_tip=True, mace_rot_override=s2[3])
+        s4 = specs[4]
+        slam_x, _ = get_mace_xy(rig, s4[0], s4[1], s4[2], 0, s4[4], s4[5], use_tip=True, mace_rot_override=s4[3])
         ix = max(30, min(SZ - 30, slam_x))
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 77, 90) if fi == 1 else None, glow_amt=0.16 if fi == 1 else 0.0,
+                core_glow=(255, 77, 90) if fi in (2, 3) else None,
+                glow_amt=(0.10 if fi == 2 else 0.18) if fi in (2, 3) else 0.0,
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            if fi == 1:
-                draw_sg_ring(under, ix, PY + 1, 16, 6, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
-            elif fi == 2:
-                draw_sg_ring(under, ix, PY + 1, 22, 8, thick=3.2, primary="pri", theme=TH_BOSS_CRIMSON)
-                # Overhead-to-ground cleave arc sweeping RIGHT into the slammed mace head!
+            if fi == 2:
+                draw_sg_ring(under, ix, PY + 1, 13, 5, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+            elif fi == 3:
+                draw_sg_ring(under, ix, PY + 1, 17, 6, thick=2.4, primary="pri", theme=TH_BOSS_CRIMSON)
+            elif fi == 4:
+                draw_sg_ring(under, ix, PY + 1, 22, 8, thick=3.4, primary="pri", theme=TH_BOSS_CRIMSON)
                 arc_cx = PX + (2 if is_f else 8)
                 arc_rx = max(26, ix - arc_cx + 3)
                 bpe.draw_sg_arc(
                     over, arc_cx, PY - 30, arc_rx, 44,
-                    -108 if is_f else -96, 26,
-                    thick=5.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
+                    -110 if is_f else -98, 26,
+                    thick=6.0, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                 )
-            elif fi == 3:
-                draw_sg_ring(under, ix, PY + 1, 27, 9, thick=2.6, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                bpe.draw_sg_line(under, max(6, ix - 20), PY + 1, min(SZ - 7, ix + 20), PY + 1, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
-                arc_cx = PX + (2 if is_f else 10)
+            elif fi == 5:
+                draw_sg_ring(under, ix, PY + 1, 26, 9, thick=2.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                bpe.draw_sg_line(under, max(6, ix - 20), PY + 1, min(SZ - 7, ix + 20), PY + 1, half_w=1.6, primary="pri", theme=TH_BOSS_CRIMSON)
+                arc_cx = PX + (2 if is_f else 9)
                 arc_rx = max(26, ix - arc_cx + 2)
                 bpe.draw_sg_arc(
                     over, arc_cx, PY - 28, arc_rx, 40,
-                    -58, 26,
-                    thick=3.4, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
+                    -64, 26,
+                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
+                )
+            elif fi == 6:
+                draw_sg_ring(under, ix, PY + 1, 29, 10, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                arc_cx = PX + (2 if is_f else 9)
+                arc_rx = max(25, ix - arc_cx + 1)
+                bpe.draw_sg_arc(
+                    over, arc_cx, PY - 26, arc_rx, 36,
+                    -22, 24,
+                    thick=2.0, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON,
                 )
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 2. 돌봉 휩쓸기 (Sweep) — Exact mace-tip starburst on F1 + full-front horizontal cleave in FR (→) & BR (↗)!
+    # 2. 돌봉 휩쓸기 (Sweep, 10F) — Smooth wide coil -> sweeping 180° cleave -> gradual arc dissipation!
     def p_sweep(rig):
         is_f = rig["is_front"]
         if is_f:
             specs = [
-                (-1, 0, 0, +42, -1, -1,  -6, -1, 0, False),
-                (-1, 0, 1, +66,  0, -2, -10, -2, 0, False),  # F1: wide backswing cleanly inside canvas!
-                ( 5, 0, 2, -78,  4,  1, -12, -3, 1, True),   # F2: massive horizontal cleave in front of shield!
-                ( 4, 0, 2, -52,  3,  1,  -8, -2, 1, True),
-                ( 1, 0, 1, -16,  1,  0,  -2,  0, 0, False),
+                ( 0, 0, 0, +24,  0, -1,  -3,  0, 0, False),
+                (-1, 0, 0, +46, -1, -1,  -6, -1, 0, False),
+                (-1, 0, 1, +62,  0, -2,  -9, -2, 0, False),
+                (-1, 0, 1, +68,  0, -2, -11, -2, 0, False),
+                ( 5, 0, 2, -78,  4,  1, -12, -3, 1, True),
+                ( 4, 0, 2, -64,  3,  1, -10, -2, 1, True),
+                ( 3, 0, 2, -46,  3,  1,  -7, -2, 1, True),
+                ( 2, 0, 1, -26,  2,  0,  -4, -1, 0, False),
+                ( 1, 0, 0, -10,  1,  0,  -2,  0, 0, False),
                 ( 0, 0, 0,   0,  0,  0,   0,  0, 0, False),
             ]
         else:
-            # BR (후면-우 ↗): cock right-hand mace wide (-72°), sweep strongly forward-right!
             specs = [
-                (-1, 0, 0, -44, -1, -1,  -6, -1, 0, False),
-                (-2, 0, 1, -70, -1, -2, -10, -2, 0, False),
+                ( 0, 0, 0, -24,  0, -1,  -3,  0, 0, False),
+                (-1, 0, 0, -48, -1, -1,  -6, -1, 0, False),
+                (-2, 0, 1, -64, -1, -2,  -9, -2, 0, False),
+                (-2, 0, 1, -72, -1, -2, -11, -2, 0, False),
                 ( 5, 0, 2, -18,  4,  1, +10,  3, 1, False),
-                ( 4, 0, 2,  -8,  3,  1,  +6,  2, 1, False),
-                ( 1, 0, 1,  -4,  1,  0,  +2,  0, 0, False),
+                ( 4, 0, 2, -12,  3,  1,  +8,  2, 1, False),
+                ( 3, 0, 2,  -8,  2,  1,  +5,  2, 1, False),
+                ( 2, 0, 1,  -5,  1,  0,  +3,  1, 0, False),
+                ( 1, 0, 0,  -2,  0,  0,  +1,  0, 0, False),
                 ( 0, 0, 0,   0,  0,  0,   0,  0, 0, False),
             ]
         bodies, vfx = [], []
@@ -542,81 +565,99 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 mace_rot_override=r_mace, mace_over_shield=ov_s,
             )
             under, over = blank(), blank()
-            if fi == 2:
-                draw_sg_ring(under, PX + 4, PY + 1, 46, 13, thick=2.4, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-                bpe.draw_sg_arc(
-                    over, PX + 4, PY - 22, 50, 21,
-                    -18, 172,
-                    thick=6.2, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
-                )
-            elif fi == 3:
-                bpe.draw_sg_arc(
-                    over, PX + 5, PY - 20, 48, 19,
-                    20, 170,
-                    thick=3.8, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON,
-                )
+            if fi == 4:
+                draw_sg_ring(under, PX + 4, PY + 1, 46, 13, thick=2.6, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                bpe.draw_sg_arc(over, PX + 4, PY - 22, 50, 21, -20, 174, thick=6.4, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
+            elif fi == 5:
+                draw_sg_ring(under, PX + 4, PY + 1, 50, 14, thick=1.8, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
+                bpe.draw_sg_arc(over, PX + 5, PY - 21, 49, 20, 12, 172, thick=4.2, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON)
+            elif fi == 6:
+                bpe.draw_sg_arc(over, PX + 5, PY - 20, 47, 18, 52, 168, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 3. 석편 낙하 (FallingStone) — Natural high overhead raise + starburst DEAD-CENTER on mace head!
+    # 3. 석편 낙하 (FallingStone, 10F) — Smooth skyward summon -> continuous boulder descent -> multi-stage impact!
     def p_falling_stone(rig):
         is_f = rig["is_front"]
         sgn = 1.0 if is_f else -1.0
+        ds = 1 if is_f else -1
         specs = [
-            (0, 0, -1,  +68,  1 if is_f else -1, -2,  -6, 0, -2),
-            (0, 0, -2, +126,  2 if is_f else -2, -3, -10, 0, -3),  # F1: high skyward summon raise (natural shoulder!)
-            (0, 0,  2, +104,  2 if is_f else -2, -2,  +4, 0,  2),
-            (0, 0,  3,  +22,  0,                  0,  +4, 0,  2),
-            (0, 0,  1,   +6,  0,                  0,  +1, 0,  0),
-            (0, 0,  0,    0,  0,                  0,   0, 0,  0),
+            (0, 0,  0,  +40, 0,      -1,  -3, 0, -1),
+            (0, 0, -1,  +86, ds,     -2,  -6, 0, -2),
+            (0, 0, -2, +118, 2 * ds, -3,  -9, 0, -3),
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
+            (0, 0,  1, +106, 2 * ds, -2,  +2, 0,  1),
+            (0, 0,  3,  +56, ds,      0,  +5, 0,  2),
+            (0, 0,  3,  +24, 0,       0,  +4, 0,  2),
+            (0, 0,  2,  +12, 0,       0,  +2, 0,  1),
+            (0, 0,  1,   +4, 0,       0,  +1, 0,  0),
+            (0, 0,  0,    0, 0,       0,   0, 0,  0),
         ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             r_mace = sgn * md
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 126, 56) if fi in (1, 2) else None, glow_amt=0.14 if fi in (1, 2) else 0.0,
+                core_glow=(255, 126, 56) if fi in (2, 3, 4) else None,
+                glow_amt=(0.10 if fi == 2 else (0.16 if fi == 3 else 0.12)) if fi in (2, 3, 4) else 0.0,
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
-            if fi == 1:
-                draw_sg_ring(under, PX, PY + 1, 36, 12, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 2:
-                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                for bx, by, br in [(22, 34, 6), (106, 28, 7), (36, 18, 5), (92, 46, 6)]:
-                    bpe.draw_sg_line(over, bx, max(4, by - 18), bx, by - br, half_w=1.4, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
-                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+            if fi == 2:
+                draw_sg_ring(under, PX, PY + 1, 30, 10, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             elif fi == 3:
-                for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
-                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                draw_sg_ring(under, PX, PY + 1, 38, 12, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                for bx, by, br in [(22, 18, 5), (106, 14, 6), (36, 10, 4), (92, 24, 5)]:
+                    bpe.draw_sg_line(over, bx, max(3, by - 10), bx, by - br, half_w=1.2, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 4:
+                draw_sg_ring(under, PX, PY + 1, 44, 14, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                for bx, by, br in [(22, 54, 6), (106, 48, 7), (36, 36, 5), (92, 62, 6)]:
+                    bpe.draw_sg_line(over, bx, max(4, by - 20), bx, by - br, half_w=1.5, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
+                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 5:
+                for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
+                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 6:
+                for bx, by, br in [(22, PY - 4, 6), (106, PY - 5, 6), (92, PY + 2, 5)]:
+                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 7:
                 for bx, by in [(22, PY), (106, PY - 1)]:
-                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.6, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                    draw_sg_ring(under, bx, by + 2, 14, 5, thick=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 4. 광장 내려찍기 (PlazaSlam) — Airborne overhead mace glint + center meteor slam!
+    # 4. 광장 내려찍기 (PlazaSlam, 10F) — Smooth parabolic leap (F1-F3) -> meteor slam -> 3-stage 8m shockwave!
     def p_plaza_slam(rig):
         is_f = rig["is_front"]
         if is_f:
             specs = [
-                (0,   0,  3,  +38,  0, -2,  -6,  0, -2, False),
-                (0, -16, -2, +120,  2, -3, -12,  0, -3, False),
-                (0,   2,  5,  -68,  4,  3,  -8, -2,  2, True),
-                (0,   2,  4,  -72,  4,  3,  -6, -2,  2, True),
-                (0,   0,  2,  -16,  1,  1,  -2,  0,  1, False),
-                (0,   0,  0,    0,  0,  0,   0,  0,  0, False),
+                (0,   0,  3,  +38,  0, -1,  -6,  0, -2, False),  # F0: crouch coil
+                (0, -10, -1,  +86,  1, -2, -10,  0, -2, False),  # F1: ascent
+                (0, -18, -2, +122,  2, -3, -12,  0, -3, False),  # F2: AIR APEX
+                (0,  -8,  1,  +14,  2,  0,  -6, -1,  0, False),  # F3: meteor dive
+                (0,   2,  5,  -68,  4,  3,  -8, -2,  2, True),   # F4: METEOR SLAM★
+                (0,   2,  4,  -72,  4,  3,  -6, -2,  2, True),   # F5: 8m wave 1
+                (0,   1,  3,  -52,  3,  2,  -4, -1,  2, True),   # F6: 8m wave 2
+                (0,   0,  2,  -28,  2,  1,  -2,  0,  1, False),  # F7: stand 1
+                (0,   0,  1,  -10,  1,  0,  -1,  0,  0, False),  # F8: stand 2
+                (0,   0,  0,    0,  0,  0,   0,  0,  0, False),  # F9: ready
             ]
         else:
             specs = [
-                (0,   0,  3,  -38,  0, -2,  -6,  0, -2, False),
-                (0, -16, -2, -120, -2, -3, -12,  0, -3, False),
+                (0,   0,  3,  -38,  0, -1,  -6,  0, -2, False),
+                (0, -10, -1,  -86, -1, -2, -10,  0, -2, False),
+                (0, -18, -2, -122, -2, -3, -12,  0, -3, False),
+                (0,  -8,  1,  -58,  1,  0,  -4,  0,  0, False),
                 (0,   2,  5,  -22,  4,  3,  +8,  0,  2, False),
                 (0,   2,  4,  -18,  4,  3,  +6,  0,  2, False),
-                (0,   0,  2,   -6,  1,  1,  +2,  0,  1, False),
+                (0,   1,  3,  -14,  3,  2,  +4,  0,  2, False),
+                (0,   0,  2,   -8,  1,  1,  +2,  0,  1, False),
+                (0,   0,  1,   -3,  0,  0,  +1,  0,  0, False),
                 (0,   0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         bodies, vfx = [], []
@@ -627,147 +668,186 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi == 1:
-                bpe.draw_sg_line(under, PX - 20, PY - 4, PX - 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
-                bpe.draw_sg_line(under, PX + 20, PY - 4, PX + 20, PY - 36, half_w=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE)
+                bpe.draw_sg_line(under, PX - 18, PY - 2, PX - 18, PY - 28, half_w=1.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                bpe.draw_sg_line(under, PX + 18, PY - 2, PX + 18, PY - 28, half_w=1.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
             elif fi == 2:
-                draw_sg_ring(under, PX, PY + 1, 44, 15, thick=3.8, primary="pri", theme=TH_BOSS_CRIMSON)
-                draw_sg_ring(under, PX, PY + 1, 24, 8, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                for rx, ry in [(26, PY - 14), (102, PY - 16), (40, PY - 26), (88, PY - 22)]:
-                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+                bpe.draw_sg_line(under, PX - 22, PY - 8, PX - 22, PY - 40, half_w=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE)
+                bpe.draw_sg_line(under, PX + 22, PY - 8, PX + 22, PY - 40, half_w=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE)
             elif fi == 3:
-                draw_sg_ring(under, PX, PY + 1, 56, 17, thick=3.2, primary="sec", theme=TH_BOSS_CRIMSON)
-                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.0, primary="pri", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                bpe.draw_sg_line(over, PX - 24, PY - 42, PX - 24, PY - 12, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
+                bpe.draw_sg_line(over, PX + 24, PY - 42, PX + 24, PY - 12, half_w=1.5, primary="pri", theme=TH_BOSS_CRIMSON)
+            elif fi == 4:
+                draw_sg_ring(under, PX, PY + 1, 38, 13, thick=3.8, primary="pri", theme=TH_BOSS_CRIMSON)
+                draw_sg_ring(under, PX, PY + 1, 20, 7, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                for rx, ry in [(30, PY - 12), (98, PY - 14), (44, PY - 22), (84, PY - 20)]:
+                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 5:
+                draw_sg_ring(under, PX, PY + 1, 50, 16, thick=3.4, primary="sec", theme=TH_BOSS_CRIMSON)
+                draw_sg_ring(under, PX, PY + 1, 32, 10, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                for rx, ry in [(20, PY - 18), (108, PY - 20), (36, PY - 30), (92, PY - 26)]:
+                    draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 6:
+                draw_sg_ring(under, PX, PY + 1, 58, 18, thick=2.0, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 5. 성문 쇄도 (GateCharge) — Both FR (→) and BR (↗) charge FORWARD RIGHT (+X)!
+    # 5. 성문 쇄도 (GateCharge, 10F) — Clear counter window -> accelerating crimson shield-ram -> heavy skid!
     def p_gate_charge(rig):
         is_f = rig["is_front"]
         specs = [
-            (-4,  0, 2, -16, -2, 1, -6,  3 if is_f else -2, -2),
+            (-3,  0, 1, -12, -1, 1, -4,  2 if is_f else -1, -1),
+            (-5,  0, 2, -20, -2, 2, -7,  3 if is_f else -2, -2),
             (-6,  0, 3, -24, -2, 2, -8,  4 if is_f else -3, -3),
+            ( 4, -1, 3, -28, -2, 2, +2,  5 if is_f else -2, -2),
             (10, -1, 3, -30, -2, 2, +6,  6 if is_f else -1, -1),
-            (14,  0, 3, -32, -2, 2, +8,  6 if is_f else  0,  0),
+            (15,  0, 3, -32, -2, 2, +8,  6 if is_f else  0,  0),
+            (11,  0, 3, -22, -2, 2, +6,  5 if is_f else  0,  1),
             ( 6,  0, 2, -12, -1, 1, +4,  3 if is_f else  0,  1),
+            ( 2,  0, 1,  -5,  0, 0, +1,  1 if is_f else  0,  0),
             ( 0,  0, 0,   0,  0, 0,  0,  0,                  0),
         ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 174, 48) if fi == 1 else None, glow_amt=0.22 if fi == 1 else 0.0,
+                core_glow=(255, 174, 48) if fi in (1, 2) else None,
+                glow_amt=(0.14 if fi == 1 else 0.24) if fi in (1, 2) else 0.0,
             )
             under, over = blank(), blank()
             if fi == 1:
-                draw_sg_ring(under, PX + bdx, PY + 1, 30, 10, thick=2.4, primary="pri", theme=TH_BOSS_AMBER_WARN)
-            elif fi in (2, 3):
-                # Speedlines ALWAYS trail behind on LEFT as boss charges RIGHT (+X)!
+                draw_sg_ring(under, PX + bdx, PY + 1, 24, 8, thick=2.0, primary="sec", theme=TH_BOSS_AMBER_WARN, fade=True)
+            elif fi == 2:
+                draw_sg_ring(under, PX + bdx, PY + 1, 31, 10, thick=2.8, primary="pri", theme=TH_BOSS_AMBER_WARN)
+            elif fi in (3, 4, 5, 6):
+                spd_len = 36 if fi == 3 else (52 if fi in (4, 5) else 32)
                 for idx_l, ly in enumerate((PY - 46, PY - 30, PY - 16, PY - 4)):
-                    x_tail = max(4, PX + bdx - 54)
+                    x_tail = max(4, PX + bdx - spd_len)
                     x_head = max(4, PX + bdx - 16)
-                    bpe.draw_sg_line(
-                        under, x_tail, ly, x_head, ly,
-                        half_w=2.0 if idx_l % 2 == 0 else 1.4,
-                        primary="pri" if idx_l % 2 == 0 else "sec", add_rim=True, theme=TH_BOSS_CRIMSON,
+                    if x_head > x_tail + 4:
+                        bpe.draw_sg_line(
+                            under, x_tail, ly, x_head, ly,
+                            half_w=(2.0 if idx_l % 2 == 0 else 1.4) * (0.75 if fi == 6 else 1.0),
+                            primary="pri" if idx_l % 2 == 0 else "sec", add_rim=(fi != 6), theme=TH_BOSS_CRIMSON,
+                        )
+                if fi in (3, 4, 5):
+                    bpe.draw_sg_arc(
+                        over, PX + bdx + 18, PY - 28, 16, 26,
+                        -65, 65,
+                        thick=3.2 if fi == 3 else (4.2 if fi == 4 else 5.0),
+                        primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                     )
-                # Leading threat-crimson ramming crescent in front on RIGHT (+X)!
-                bpe.draw_sg_arc(
-                    over, PX + bdx + 18, PY - 28, 16, 26,
-                    -65, 65,
-                    thick=4.6 if fi == 3 else 3.6, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
-                )
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 6. 방패 공명 (Resonance) — Amber-Orange Warning Stack Rings anchored right on shield face!
+    # 6. 방패 공명 (Resonance, 10F) — Smooth shield plant -> 4-stage concentric amber warning waves!
     def p_resonance(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
         specs = [
+            (0, 0, 0,  +6, 0, 0, -5, 1 * sh_side, -1),
             (0, 0, 0, +10, 0, 0, -8, 2 * sh_side, -2),
-            (0, 0, 2,  +5, 0, 1, +2, 4 * sh_side,  3),
+            (0, 0, 2,  +6, 0, 1, +1, 4 * sh_side,  2),
+            (0, 0, 2,  +5, 0, 1, +2, 4 * sh_side,  4),
             (0, 0, 2,  +5, 0, 1, +2, 4 * sh_side,  4),
             (0, 0, 1,  +5, 0, 1, +2, 4 * sh_side,  4),
-            (0, 0, 1,  +4, 0, 0,  0, 2 * sh_side,  2),
+            (0, 0, 1,  +4, 0, 1, +1, 3 * sh_side,  3),
+            (0, 0, 1,  +3, 0, 0,  0, 2 * sh_side,  2),
+            (0, 0, 0,  +2, 0, 0,  0, 1 * sh_side,  1),
             (0, 0, 0,   0, 0, 0,  0, 0,            0),
         ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 168, 48) if fi in (2, 3) else None, glow_amt=0.16 if fi in (2, 3) else 0.0,
+                core_glow=(255, 168, 48) if fi in (3, 4, 5) else None,
+                glow_amt=(0.12 if fi == 3 else (0.18 if fi == 4 else 0.14)) if fi in (3, 4, 5) else 0.0,
             )
             under, over = blank(), blank()
-            if fi in (2, 3, 4):
-                r1 = 24 + (fi - 2) * 15
-                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 2 else 2.6, primary="pri", theme=TH_BOSS_AMBER_WARN, fade=(fi == 4))
-                if fi >= 3:
+            if fi == 3:
+                draw_sg_ring(under, PX, PY + 1, 18, 6, thick=2.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+            elif fi in (4, 5, 6, 7):
+                r1 = 26 + (fi - 4) * 10
+                draw_sg_ring(under, PX, PY + 1, r1, max(7, r1 // 3), thick=3.2 if fi == 4 else (2.6 if fi <= 6 else 1.8), primary="pri", theme=TH_BOSS_AMBER_WARN, fade=(fi == 7))
+                if fi in (5, 6):
                     r2 = r1 - 16
                     draw_sg_ring(under, PX, PY + 1, r2, max(5, r2 // 3), thick=2.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
-            if fi in (2, 3):
+            if fi in (4, 5):
                 sx = PX + sh_side * 24
-                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 2 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
+                bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 4 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 7. 방패 충격파 (ShieldPush) — Obsidian-Amethyst + Crimson Cross (+) Shockwave (FR → & BR ↗!)
+    # 7. 방패 충격파 (ShieldPush, 10F) — Smooth shield draw/charge -> Cross (+) amethyst wave surge -> settle!
     def p_shield_push(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
         specs = [
-            (-2, 0, 1, -8,  0, 0, -10, -2 * sh_side, -2),
+            (-1, 0, 0,  -4, 0, 0,  -5, -1 * sh_side, -1),
+            (-2, 0, 1,  -8, 0, 0,  -9, -2 * sh_side, -2),
             (-3, 0, 2, -12, 0, 0, -12, -3 * sh_side, -3),
+            ( 2, 0, 2, -15, 0, 1,  +2,  2 * sh_side, -1),
             ( 5, 0, 2, -18, 0, 1,  +8,  5 * sh_side,  0),
-            ( 4, 0, 2, -14, 0, 1,  +6,  4 * sh_side,  1),
-            ( 1, 0, 1,  -6, 0, 0,  +2,  2 * sh_side,  0),
+            ( 5, 0, 2, -16, 0, 1,  +7,  5 * sh_side,  1),
+            ( 3, 0, 2, -12, 0, 1,  +5,  3 * sh_side,  1),
+            ( 2, 0, 1,  -8, 0, 0,  +3,  2 * sh_side,  0),
+            ( 1, 0, 0,  -4, 0, 0,  +1,  1 * sh_side,  0),
             ( 0, 0, 0,   0, 0, 0,   0,  0,            0),
         ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
-                core_glow=(186, 76, 255) if fi in (1, 2) else None, glow_amt=0.18 if fi in (1, 2) else 0.0,
+                core_glow=(186, 76, 255) if fi in (1, 2, 3, 4) else None,
+                glow_amt=(0.10 if fi == 1 else (0.18 if fi in (2, 4) else 0.15)) if fi in (1, 2, 3, 4) else 0.0,
             )
             under, over = blank(), blank()
-            if fi in (2, 3):
-                arm = 48 if fi == 2 else 56
-                hw = 3.2 if fi == 2 else 2.2
+            if fi == 3:
+                bpe.draw_sg_arc(over, PX + bdx + 18, PY - 26, 12, 20, -60, 60, thick=2.8, primary="sec", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+            elif fi in (4, 5, 6):
+                arm = 44 if fi == 4 else (56 if fi == 5 else 58)
+                hw = 3.4 if fi == 4 else (2.4 if fi == 5 else 1.5)
                 cx, cy = PX + bdx, PY + 1
-                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
-                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
-                if fi == 2:
-                    bpe.draw_sg_arc(
-                        over, PX + bdx + 22, PY - 26, 14, 24,
-                        -70, 70,
-                        thick=4.2, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET,
-                    )
+                bpe.draw_sg_line(under, max(4, cx - arm), cy, min(SZ - 5, cx + arm), cy, half_w=hw, primary="pri", add_rim=(fi != 6), theme=TH_BOSS_OBSIDIAN_VIOLET)
+                bpe.draw_sg_line(under, cx, cy - arm // 3, cx, min(SZ - 5, cy + arm // 3), half_w=hw * 0.85, primary="sec", add_rim=(fi != 6), theme=TH_BOSS_OBSIDIAN_VIOLET)
+                if fi == 4:
+                    bpe.draw_sg_arc(over, PX + bdx + 22, PY - 26, 14, 24, -70, 70, thick=4.4, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
+                elif fi == 5:
+                    bpe.draw_sg_arc(over, PX + bdx + 25, PY - 26, 16, 26, -65, 65, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 8. 돌봉 직선 파쇄 (LineFracture) — Exact weapon-tip lock glint + forward-right magma spikes in FR (→) & BR (↗)!
+    # 8. 돌봉 직선 파쇄 (LineFracture, 10F) — Aim lock laser -> downswing -> cascading magma spikes!
     def p_line_fracture(rig):
         is_f = rig["is_front"]
         if is_f:
             specs = [
-                (-1, 0, -1,  +54,  0, -2, -4,  0, 0, False),
-                (-2, 0, -2, +112,  2, -3, -8, -1, -2, False),
-                ( 4, 0,  3,  -72,  4,  3, -8, -2, 1, True),
-                ( 3, 0,  3,  -74,  4,  3, -6, -2, 2, True),
-                ( 1, 0,  1,  -20,  2,  1, -2,  0, 1, False),
-                ( 0, 0,  0,    0,  0,  0,  0,  0, 0, False),
+                (-1, 0,  0,  +36,  0, -1, -2,  0,  0, False),
+                (-1, 0, -1,  +80,  1, -2, -5,  0, -1, False),
+                (-2, 0, -2, +114,  2, -3, -8, -1, -2, False),
+                ( 1, 0,  1,  -14,  2,  0, -6, -1,  0, True),
+                ( 4, 0,  3,  -72,  4,  3, -8, -2,  1, True),
+                ( 3, 0,  3,  -74,  4,  3, -6, -2,  2, True),
+                ( 2, 0,  2,  -56,  3,  2, -4, -1,  1, True),
+                ( 1, 0,  1,  -32,  2,  1, -2,  0,  1, False),
+                ( 0, 0,  0,  -12,  1,  0, -1,  0,  0, False),
+                ( 0, 0,  0,    0,  0,  0,  0,  0,  0, False),
             ]
         else:
             specs = [
-                (-1, 0, -1,  -54,  0, -2, -4,  0, 0, False),
-                (-2, 0, -2, -112, -2, -3, -8,  1, -2, False),
-                ( 4, 0,  3,  -22,  4,  3, +6,  2, 2, False),
-                ( 3, 0,  3,  -18,  4,  3, +4,  1, 2, False),
-                ( 1, 0,  1,   -8,  2,  1, +2,  0, 1, False),
-                ( 0, 0,  0,    0,  0,  0,  0,  0, 0, False),
+                (-1, 0,  0,  -36,  0, -1, -2,  0,  0, False),
+                (-1, 0, -1,  -80, -1, -2, -5,  0, -1, False),
+                (-2, 0, -2, -114, -2, -3, -8,  1, -2, False),
+                ( 1, 0,  1,  -56,  2,  0, +2,  1,  0, False),
+                ( 4, 0,  3,  -22,  4,  3, +6,  2,  2, False),
+                ( 3, 0,  3,  -18,  4,  3, +4,  1,  2, False),
+                ( 2, 0,  2,  -14,  3,  2, +3,  1,  1, False),
+                ( 1, 0,  1,   -8,  2,  1, +2,  0,  1, False),
+                ( 0, 0,  0,   -4,  1,  0, +1,  0,  0, False),
+                ( 0, 0,  0,    0,  0,  0,  0,  0,  0, False),
             ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
@@ -777,30 +857,36 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             )
             under, over = blank(), blank()
             if fi == 1:
-                x1 = min(SZ - 5, PX + 58)
-                bpe.draw_sg_line(under, PX, PY + 1, x1, PY + 1, half_w=1.8, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
-            elif fi in (2, 3):
+                bpe.draw_sg_line(under, PX, PY + 1, min(SZ - 5, PX + 46), PY + 1, half_w=1.2, primary="sec", add_rim=True, theme=TH_BOSS_CRIMSON)
+            elif fi == 2:
+                bpe.draw_sg_line(under, PX, PY + 1, min(SZ - 5, PX + 58), PY + 1, half_w=2.0, primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON)
+            elif fi in (4, 5, 6):
                 x0 = PX + 12
-                x1 = min(SZ - 5, PX + (48 if fi == 2 else 60))
-                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 2 else 2.4, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
+                x1 = min(SZ - 5, PX + (46 if fi == 4 else 60))
+                bpe.draw_sg_line(under, x0, PY + 1, x1, PY + 1, half_w=3.0 if fi == 4 else (2.4 if fi == 5 else 1.4), primary="pri", add_rim=(fi != 6), theme=TH_BOSS_MAGMA_STONE)
                 for step, sh in ((22, 12), (36, 16), (50, 13)):
-                    if fi == 2 and step > 36:
+                    if fi == 4 and step > 36:
                         continue
+                    eff_h = sh if fi <= 5 else max(6, sh // 2)
                     sx = min(SZ - 7, PX + step)
-                    draw_sg_spike(over, sx, PY + 2, h=sh, half_w=4, theme=TH_BOSS_MAGMA_STONE)
+                    draw_sg_spike(over, sx, PY + 2, h=eff_h, half_w=4, theme=TH_BOSS_MAGMA_STONE)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy) — Obsidian-Violet & Crimson Overload + Amber Stun Stars
+    # 9. 수호핵 과부하 / 그로기 (Overload / Groggy, 10F) — Pulsing overload -> break ring -> smooth orbiting groggy kneel!
     def p_overload_groggy(rig):
         specs = [
-            ( 0, 0, -1, +25, 0, -2, -10, -2, -2, False, (186, 76, 255), 0.16),
-            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 64, 96),  0.24),
+            ( 0, 0, -1, +16, 0, -1,  -6, -1, -1, False, (186, 76, 255),  0.12),
+            ( 0, 0, -1, +28, 0, -2, -10, -2, -2, False, (186, 76, 255),  0.18),
+            ( 0, 0, -2, +38, 0, -3, -14, -3, -3, False, (255, 64, 96),   0.26),
             (-3, 0,  2, -18, 0,  2,  +8,  2,  2, False, (255, 226, 232), 0.34),
-            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None, 0.0),
-            ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True,  None, 0.0),
-            ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None, 0.0),
+            (-1, 0,  4, -20, 0,  2, +10,  2,  3, True,  None,            0.0),
+            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None,            0.0),
+            ( 0, 0,  5, -24, 0,  2, +14,  2,  3, True,  None,            0.0),
+            ( 0, 0,  4, -22, 0,  2, +12,  2,  3, True,  None,            0.0),
+            ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None,            0.0),
+            ( 0, 0,  0,   0, 0,  0,   0,  0,  0, False, None,            0.0),
         ]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
@@ -809,14 +895,14 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 kneel=kneel, core_glow=cg, glow_amt=ga,
             )
             under, over = blank(), blank()
-            if fi in (0, 1):
-                draw_sg_ring(under, PX, PY + 1, 30 + fi * 9, 10 + fi * 3, thick=2.6, primary="pri" if fi == 0 else "sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
-            elif fi == 2:
-                draw_sg_ring(under, PX, PY - 22, 34, 34, thick=3.4, primary="sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
-            elif fi in (3, 4):
-                ang0 = 0.0 if fi == 3 else 1.1
+            if fi in (0, 1, 2):
+                draw_sg_ring(under, PX, PY + 1, 26 + fi * 8, 9 + fi * 2, thick=2.2 + fi * 0.3, primary="pri" if fi < 2 else "sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+            elif fi == 3:
+                draw_sg_ring(under, PX, PY - 22, 36, 36, thick=3.6, primary="sec", theme=TH_BOSS_OBSIDIAN_VIOLET)
+            elif fi in (4, 5, 6, 7):
+                ang0 = (fi - 4) * 0.78
                 for k in range(3):
-                    a = ang0 + k * 2.09
+                    a = ang0 + k * 2.094
                     sx = int(PX + math.cos(a) * 17)
                     sy = int(PY - 58 + math.sin(a) * 4)
                     bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_BOSS_AMBER_WARN)
@@ -827,56 +913,56 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
     defs = [
         {
             "slug": "01_punishment", "key": "1", "ko": "침입자 징벌", "en": "Punishment",
-            "fps": 9.0, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Windup", "F1 Overhead", "F2 SLAM★", "F3 Shock", "F4 Lift", "F5 Ready"],
+            "fps": 13.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Raise", "F2 High", "F3 Peak", "F4 SLAM★", "F5 Shock", "F6 Fade", "F7 Pull1", "F8 Pull2", "F9 Ready"],
             "fn": p_punishment,
         },
         {
             "slug": "02_sweep", "key": "2", "ko": "돌봉 휩쓸기", "en": "Sweep",
-            "fps": 9.5, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Coil", "F1 Backswing", "F2 CLEAVE★", "F3 Follow", "F4 Pull", "F5 Ready"],
+            "fps": 13.5, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Coil", "F1 Wind", "F2 Wide", "F3 Peak", "F4 CLEAVE★", "F5 Follow", "F6 Trail", "F7 Pull1", "F8 Pull2", "F9 Ready"],
             "fn": p_sweep,
         },
         {
             "slug": "03_falling_stone", "key": "3", "ko": "석편 낙하", "en": "FallingStone",
-            "fps": 8.5, "hit_frame": 3, "air_frames": [],
-            "phases": ["F0 Raise", "F1 Summon", "F2 Fall", "F3 IMPACT★", "F4 Dust", "F5 Ready"],
+            "fps": 12.5, "hit_frame": 5, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Raise", "F2 Ring", "F3 Sky", "F4 Fall", "F5 IMPACT★", "F6 Shock", "F7 Dust", "F8 Calm", "F9 Ready"],
             "fn": p_falling_stone,
         },
         {
             "slug": "04_plaza_slam", "key": "4", "ko": "광장 내려찍기", "en": "PlazaSlam",
-            "fps": 9.0, "hit_frame": 2, "air_frames": [1],
-            "phases": ["F0 Crouch", "F1 LEAP", "F2 METEOR★", "F3 8m Wave", "F4 Stand", "F5 Ready"],
+            "fps": 13.0, "hit_frame": 4, "air_frames": [1, 2, 3],
+            "phases": ["F0 Coil", "F1 Jump", "F2 APEX", "F3 Dive", "F4 METEOR★", "F5 Wave1", "F6 Wave2", "F7 Rise1", "F8 Rise2", "F9 Ready"],
             "fn": p_plaza_slam,
         },
         {
             "slug": "05_gate_charge", "key": "5", "ko": "성문 쇄도", "en": "GateCharge",
-            "fps": 9.5, "hit_frame": 3, "air_frames": [],
-            "phases": ["F0 Brace", "F1 COUNTER★", "F2 Charge", "F3 RAM★", "F4 Skid", "F5 Ready"],
+            "fps": 14.0, "hit_frame": 5, "air_frames": [],
+            "phases": ["F0 Brace", "F1 Warn", "F2 COUNTER★", "F3 Dash", "F4 Charge", "F5 RAM★", "F6 Skid1", "F7 Skid2", "F8 Halt", "F9 Ready"],
             "fn": p_gate_charge,
         },
         {
             "slug": "06_resonance", "key": "6", "ko": "방패 공명", "en": "Resonance",
-            "fps": 8.0, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Lift", "F1 Plant", "F2 PULSE1★", "F3 Pulse2", "F4 Pulse3", "F5 Ready"],
+            "fps": 12.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Aim", "F2 Plant", "F3 Glow", "F4 PULSE1★", "F5 Pulse2", "F6 Pulse3", "F7 Fade", "F8 Rise", "F9 Ready"],
             "fn": p_resonance,
         },
         {
             "slug": "07_shield_push", "key": "7", "ko": "방패 충격파", "en": "ShieldPush",
-            "fps": 9.0, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Draw", "F1 Charge", "F2 CROSS+★", "F3 Surge", "F4 Recover", "F5 Ready"],
+            "fps": 13.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Draw", "F1 Coil", "F2 Charge", "F3 Bash", "F4 CROSS+★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
             "fn": p_shield_push,
         },
         {
             "slug": "08_line_fracture", "key": "8", "ko": "돌봉 직선 파쇄", "en": "LineFracture",
-            "fps": 9.0, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Aim", "F1 Lock", "F2 FRACTURE★", "F3 Spikes", "F4 Lift", "F5 Ready"],
+            "fps": 13.0, "hit_frame": 4, "air_frames": [],
+            "phases": ["F0 Aim", "F1 Line", "F2 Lock", "F3 Drop", "F4 FRACTURE★", "F5 Spikes", "F6 Fade", "F7 Lift1", "F8 Lift2", "F9 Ready"],
             "fn": p_line_fracture,
         },
         {
             "slug": "09_overload_groggy", "key": "9", "ko": "수호핵 과부하", "en": "OverloadGroggy",
-            "fps": 7.5, "hit_frame": 2, "air_frames": [],
-            "phases": ["F0 Pulse", "F1 Overload", "F2 BREAK★", "F3 Groggy1", "F4 Groggy2", "F5 Stand"],
+            "fps": 11.0, "hit_frame": 3, "air_frames": [],
+            "phases": ["F0 Pulse1", "F1 Pulse2", "F2 Peak", "F3 BREAK★", "F4 Kneel", "F5 Groggy1", "F6 Groggy2", "F7 Groggy3", "F8 Rise", "F9 Ready"],
             "fn": p_overload_groggy,
         },
     ]

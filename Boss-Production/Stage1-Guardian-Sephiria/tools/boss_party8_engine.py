@@ -688,14 +688,14 @@ def extract_boss_pattern_strip(
 
 
 def build_patterns_preview_png(boss_ko, all_results, out_path):
-    """Build crisp 2x inspection sheet identical in clarity to Party8 Core4Skills PNG (FR + BR rows)."""
-    cell_w, cell_h = 192, 192
+    """Build crisp inspection sheet identical in clarity to Party8 Core4Skills PNG (FR + BR rows)."""
     max_cols = max(len(r["fr_vfx"]) for r in all_results)
+    cell_w, cell_h = (160, 160) if max_cols >= 9 else (192, 192)
     lbl_w = 216
     pad = 14
     header_h = 70
     n_rows = len(all_results) * 2
-    W = lbl_w + max_cols * (cell_w + 8) + pad * 2
+    W = lbl_w + max_cols * (cell_w + 6) + pad * 2
     H = header_h + n_rows * (cell_h + 10) + pad * 2
 
     im = Image.new("RGBA", (W, H), (22, 20, 30, 255))
@@ -735,7 +735,7 @@ def build_patterns_preview_png(boss_ko, all_results, out_path):
             dr.text((pad + 22, ry + 104), pt["en"], fill=(146, 142, 174, 255), font=f_sm)
 
             for fi, fimg in enumerate(frames):
-                cx = pad + lbl_w + fi * (cell_w + 8)
+                cx = pad + lbl_w + fi * (cell_w + 6)
                 is_hit = (fi == pt["hit_frame"])
                 bg = (42, 36, 60, 255) if is_hit else (30, 28, 42, 255)
                 bd = acc if is_hit else (58, 54, 78, 255)
@@ -868,8 +868,8 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
       <button class="btn" id="pauseBtn">일시정지</button>
     </div>
     <div class="controls">
-      <span class="lbl">패턴 FPS: <strong id="atkFpsVal">10</strong></span>
-      <input type="range" id="atkFpsSlider" min="5" max="16" value="10" />
+      <span class="lbl">패턴 FPS: <strong id="atkFpsVal">13</strong></span>
+      <input type="range" id="atkFpsSlider" min="6" max="20" value="13" />
       <span class="lbl" style="margin-left:10px;">대기 8F FPS: <strong id="idleFpsVal">6.5</strong></span>
       <input type="range" id="idleFpsSlider" min="3" max="10" step="0.5" value="6.5" />
       <span class="lbl" style="margin-left:10px;">행진 6F FPS: <strong id="walkFpsVal">8</strong></span>
@@ -916,7 +916,7 @@ const state = {{
   bgMode: "map",
   idleFps: 6.5,
   walkFps: 8,
-  atkFps: 10,
+  atkFps: 13,
   paused: false,
   loopPat: true,
   showVfx: true,
@@ -1179,7 +1179,8 @@ function render() {{
     sctx.strokeRect(cx0 + sPad + 0.5, sPad + 0.5, cw0 - 1, sc.height - sPad * 2 - 1);
     sctx.save(); sctx.beginPath(); sctx.rect(cx0 + sPad + 1, sPad + 1, cw0 - 2, sc.height - sPad * 2 - 2); sctx.clip();
     if (qPat && curPatImg(qPat.slug)) {{
-      const s = Math.round(128 * curDpr * 1.15), dx = Math.round(cx0 + (cellW - s) / 2), dy = sG - Math.round(106 * curDpr * 1.15);
+      const scF = (total >= 9) ? 0.90 : 1.15;
+      const s = Math.round(128 * curDpr * scF), dx = Math.round(cx0 + (cellW - s) / 2), dy = sG - Math.round(106 * curDpr * scF);
       sctx.drawImage(curPatImg(qPat.slug), i * 128, state.dir * 128, 128, 128, dx, dy, s, s);
     }} else if (state.quadMode === "idle" && idleImg) {{
       const s = Math.round(96 * curDpr * 1.35), dx = Math.round(cx0 + (cellW - s) / 2), dy = sG - Math.round(86 * curDpr * 1.35);
