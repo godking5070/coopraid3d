@@ -481,7 +481,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 ( 0, 0,  1,   -4,  0,  0,  +1,  0,  0, False),
                 ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         s4 = specs[4]
         slam_x, _ = get_mace_xy(rig, s4[0], s4[1], s4[2], 0, s4[4], s4[5], use_tip=True, mace_rot_override=s4[3])
         ix = max(30, min(SZ - 30, slam_x))
@@ -525,9 +525,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     -22, 24,
                     thick=2.0, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON,
                 )
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 2. 돌봉 휩쓸기 (Sweep, 10F) — Smooth wide coil -> sweeping 180° cleave -> gradual arc dissipation!
     def p_sweep(rig):
@@ -558,7 +557,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 ( 1, 0, 0,  -2,  0,  0,  +1,  0, 0, False),
                 ( 0, 0, 0,   0,  0,  0,   0,  0, 0, False),
             ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
@@ -573,77 +572,70 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 bpe.draw_sg_arc(over, PX + 5, PY - 21, 49, 20, 12, 172, thick=4.2, primary="sec", add_rim=True, fade=True, theme=TH_BOSS_CRIMSON)
             elif fi == 6:
                 bpe.draw_sg_arc(over, PX + 5, PY - 20, 47, 18, 52, 168, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_CRIMSON)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
-    # 3. 석편 낙하 (FallingStone, 10F) — Raise arm -> HOLD arm high while telegraph ring appears & stones fall/impact -> lower arm AFTER landing!
+    # 3. 석편 낙하 (FallingStone, 12F) — Raise arm -> HOLD through F6 wait -> Ground Zone appears (F7) -> Fall/Impact (F8-F9★) -> Lower arm AFTER landing (F10-F11)!
     def p_falling_stone(rig):
         is_f = rig["is_front"]
         sgn = 1.0 if is_f else -1.0
         ds = 1 if is_f else -1
         specs = [
-            (0, 0,  0,  +58, ds,     -1,  -4, 0, -1),  # F0: lift arm
-            (0, 0, -1, +116, 2 * ds, -3,  -8, 0, -2),  # F1: raise high
-            (0, 0, -2, +126, 2 * ds, -3, -10, 0, -3),  # F2: HOLD high (summon ground ring appears)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F3: HOLD high (ground telegraph zones brighten)
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F4: HOLD high (stones appear at top of sky)
-            (0, 0, -2, +126, 2 * ds, -3,  -9, 0, -3),  # F5: HOLD high (stones streak downward)
-            (0, 0, -1, +124, 2 * ds, -3,  -8, 0, -2),  # F6: HOLD high on IMPACT★ (stones crash onto plaza!)
-            (0, 0,  1,  +80, ds,     -1,  +2, 0,  1),  # F7: NOW lower arm 1 (dust fades)
-            (0, 0,  1,  +32, 0,       0,  +1, 0,  0),  # F8: lower arm 2
-            (0, 0,  0,    0, 0,       0,   0, 0,  0),  # F9: ready
+            (0, 0,  0,  +48, ds,     -1,  -4, 0, -1),  # F0: lift arm
+            (0, 0, -1,  +98, 2 * ds, -2,  -7, 0, -2),  # F1: raise arm
+            (0, 0, -2, +124, 2 * ds, -3, -10, 0, -3),  # F2: high overhead
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F3: HOLD 1 (summon aura begins)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F4: HOLD 2 (summon ring builds)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F5: HOLD 3 (charging sky)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F6: WAIT (extra pause before drop zones appear!)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F7: ZONE (crimson landing telegraph rings appear!)
+            (0, 0, -2, +126, 2 * ds, -3,  -9, 0, -3),  # F8: FALL (boulders plunge toward zones while arm stays up!)
+            (0, 0, -1, +124, 2 * ds, -3,  -8, 0, -2),  # F9: IMPACT★ (boulders hit ground while arm stays up!)
+            (0, 0,  1,  +56, ds,     -1,  +2, 0,  1),  # F10: LOWER (boulders landed -> NOW lower arm!)
+            (0, 0,  0,    0, 0,       0,   0, 0,  0),  # F11: READY
         ]
         drop_pts = [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             r_mace = sgn * md
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 126, 56) if fi in (2, 3, 4, 5) else None,
-                glow_amt=(0.10 if fi == 2 else (0.16 if fi in (3, 4) else 0.12)) if fi in (2, 3, 4, 5) else 0.0,
+                core_glow=(255, 126, 56) if fi in (4, 5, 6, 7) else None,
+                glow_amt=(0.08 if fi == 4 else (0.14 if fi in (5, 6) else 0.16)) if fi in (4, 5, 6, 7) else 0.0,
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
-            if fi == 2:
-                # Summon ground ring forms while arm is held high
-                draw_sg_ring(under, PX, PY + 1, 32, 10, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-            elif fi == 3:
-                # Full summon ring + target ground telegraph rings (장판!)
-                draw_sg_ring(under, PX, PY + 1, 40, 13, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 6, 4, thick=1.8, primary="pri", theme=TH_BOSS_CRIMSON)
-            elif fi == 4:
-                # Ground telegraph stays active; stones emerge from top of sky while arm stays raised!
-                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 6, 4, thick=2.0, primary="pri", theme=TH_BOSS_CRIMSON)
-                for bx, by, br in [(22, 18, 5), (106, 14, 6), (92, 24, 5), (36, 12, 4)]:
-                    bpe.draw_sg_line(over, bx, max(3, by - 10), bx, by - br, half_w=1.2, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
-                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
+            if fi == 4:
+                draw_sg_ring(under, PX, PY + 1, 28, 9, thick=1.8, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             elif fi == 5:
-                # Stones plunge halfway down onto the telegraph zones (arm still raised!)
+                draw_sg_ring(under, PX, PY + 1, 34, 11, thick=2.2, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 6:
+                # F6 Hold Wait: boss summon circle glows steadily, waiting a beat BEFORE drop zones appear!
+                draw_sg_ring(under, PX, PY + 1, 38, 12, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 7:
+                # F7 Zone: crimson drop-zone telegraph rings (장판범위) appear clearly on ground!
+                draw_sg_ring(under, PX, PY + 1, 40, 13, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
                 for bx, by, br in drop_pts:
                     draw_sg_ring(under, bx, by + br, br + 7, 4, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
-                for bx, by, br in [(22, 56, 6), (106, 52, 7), (92, 64, 5), (36, 42, 4)]:
-                    bpe.draw_sg_line(over, bx, max(4, by - 20), bx, by - br, half_w=1.5, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 8:
+                # F8 Fall: boulders streak down onto the 3 active crimson drop zones (arm still held high!)
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 7, 4, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
+                for bx, by, br in [(22, 46, 6), (106, 42, 7), (92, 54, 5), (36, 30, 4)]:
+                    bpe.draw_sg_line(over, bx, max(4, by - 22), bx, by - br, half_w=1.5, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 6:
-                # IMPACT★ while arm finishes holding skyward!
+            elif fi == 9:
+                # F9 IMPACT★: all boulders crash onto the plaza while arm stays raised!
                 for bx, by, br in drop_pts:
                     draw_sg_ring(under, bx, by + br, br + 10, 5, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 7:
-                # Stones settled & dust rings fade as boss lowers arm!
+            elif fi == 10:
+                # F10 Lower: stones settled & fading as boss lowers arm!
                 for bx, by, br in drop_pts:
-                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=1.6, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=1.5, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
                     draw_sg_shard(over, bx, by + 1, max(4, br - 1), theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 8:
-                for bx, by in [(22, PY), (106, PY - 1)]:
-                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 4. 광장 내려찍기 (PlazaSlam, 10F) — Smooth parabolic leap (F1-F3) -> meteor slam -> 3-stage 8m shockwave!
     def p_plaza_slam(rig):
@@ -674,7 +666,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 (0,   0,  1,   -3,  0,  0,  +1,  0,  0, False),
                 (0,   0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
@@ -702,9 +694,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     draw_sg_shard(over, rx, ry, 4, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 6:
                 draw_sg_ring(under, PX, PY + 1, 58, 18, thick=2.0, primary="sec", theme=TH_BOSS_CRIMSON, fade=True)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 5. 성문 쇄도 (GateCharge, 10F) — Clear counter window -> accelerating crimson shield-ram -> heavy skid!
     def p_gate_charge(rig):
@@ -721,7 +712,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             ( 2,  0, 1,  -5,  0, 0, +1,  1 if is_f else  0,  0),
             ( 0,  0, 0,   0,  0, 0,  0,  0,                  0),
         ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
@@ -751,9 +742,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                         thick=3.2 if fi == 3 else (4.2 if fi == 4 else 5.0),
                         primary="pri", add_rim=True, theme=TH_BOSS_CRIMSON,
                     )
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 6. 방패 공명 (Resonance, 10F) — Smooth shield plant -> 4-stage concentric amber warning waves!
     def p_resonance(rig):
@@ -771,7 +761,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             (0, 0, 0,  +2, 0, 0,  0, 1 * sh_side,  1),
             (0, 0, 0,   0, 0, 0,  0, 0,            0),
         ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
@@ -790,9 +780,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             if fi in (4, 5):
                 sx = PX + sh_side * 24
                 bpe.draw_sg_line(over, sx, PY - 12, sx, PY - 56, half_w=1.8 if fi == 4 else 1.2, primary="sec", theme=TH_BOSS_AMBER_WARN)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 7. 방패 충격파 (ShieldPush, 10F) — Smooth shield draw/charge -> Cross (+) amethyst wave surge -> settle!
     def p_shield_push(rig):
@@ -810,7 +799,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             ( 1, 0, 0,  -4, 0, 0,  +1,  1 * sh_side,  0),
             ( 0, 0, 0,   0, 0, 0,   0,  0,            0),
         ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
@@ -830,9 +819,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     bpe.draw_sg_arc(over, PX + bdx + 22, PY - 26, 14, 24, -70, 70, thick=4.4, primary="pri", add_rim=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
                 elif fi == 5:
                     bpe.draw_sg_arc(over, PX + bdx + 25, PY - 26, 16, 26, -65, 65, thick=2.4, primary="sec", add_rim=False, fade=True, theme=TH_BOSS_OBSIDIAN_VIOLET)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 8. 돌봉 직선 파쇄 (LineFracture, 10F) — Aim lock laser -> downswing -> cascading magma spikes!
     def p_line_fracture(rig):
@@ -863,7 +851,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 ( 0, 0,  0,   -4,  1,  0, +1,  0,  0, False),
                 ( 0, 0,  0,    0,  0,  0,  0,  0,  0, False),
             ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, r_mace, mdx, mdy, sd, sdx, sdy, ov_s) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
@@ -884,9 +872,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     eff_h = sh if fi <= 5 else max(6, sh // 2)
                     sx = min(SZ - 7, PX + step)
                     draw_sg_spike(over, sx, PY + 2, h=eff_h, half_w=4, theme=TH_BOSS_MAGMA_STONE)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     # 9. 수호핵 과부하 / 그로기 (Overload / Groggy, 10F) — Pulsing overload -> break ring -> smooth orbiting groggy kneel!
     def p_overload_groggy(rig):
@@ -902,7 +889,7 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             ( 0, 0,  2,  -8, 0,  1,  +4,  0,  2, False, None,            0.0),
             ( 0, 0,  0,   0, 0,  0,   0,  0,  0, False, None,            0.0),
         ]
-        bodies, vfx = [], []
+        bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy, kneel, cg, ga) in enumerate(specs):
             body = render_card6_body(
                 rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy,
@@ -920,9 +907,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                     sx = int(PX + math.cos(a) * 17)
                     sy = int(PY - 58 + math.sin(a) * 4)
                     bpe.draw_star_glint(over, sx, sy, radius=4, theme=TH_BOSS_AMBER_WARN)
-            bodies.append(body)
-            vfx.append(bpe.composite_layers(under, body, over))
-        return bodies, vfx
+            bodies.append(body); unders.append(under); overs.append(over)
+        return bodies, unders, overs
 
     defs = [
         {
@@ -939,8 +925,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         },
         {
             "slug": "03_falling_stone", "key": "3", "ko": "석편 낙하", "en": "FallingStone",
-            "fps": 12.5, "hit_frame": 6, "air_frames": [],
-            "phases": ["F0 Lift", "F1 Raise", "F2 Hold1", "F3 Zone", "F4 Sky", "F5 Fall", "F6 IMPACT★", "F7 Lower1", "F8 Lower2", "F9 Ready"],
+            "fps": 12.5, "hit_frame": 9, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Raise", "F2 High", "F3 Hold1", "F4 Hold2", "F5 Hold3", "F6 Wait", "F7 Zone", "F8 Fall", "F9 IMPACT★", "F10 Lower", "F11 Ready"],
             "fn": p_falling_stone,
         },
         {
@@ -981,30 +967,34 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         },
     ]
 
+    def mk_4dir(fr_arrs, br_arrs):
+        fr_im = [Image.fromarray(a, "RGBA") for a in fr_arrs]
+        br_im = [Image.fromarray(a, "RGBA") for a in br_arrs]
+        return {
+            "front_right": fr_im,
+            "front_left":  [ImageOps.mirror(x) for x in fr_im],
+            "back_right":  br_im,
+            "back_left":   [ImageOps.mirror(x) for x in br_im],
+        }
+
     results = []
     for d in defs:
-        fr_b, fr_v = d["fn"](rig_fr)
-        br_b, br_v = d["fn"](rig_br)
-        fr_b_im = [Image.fromarray(a, "RGBA") for a in fr_b]
-        fr_v_im = [Image.fromarray(a, "RGBA") for a in fr_v]
-        br_b_im = [Image.fromarray(a, "RGBA") for a in br_b]
-        br_v_im = [Image.fromarray(a, "RGBA") for a in br_v]
+        fr_b, fr_u, fr_o = d["fn"](rig_fr)
+        br_b, br_u, br_o = d["fn"](rig_br)
+        fr_vonly = [bpe.composite_layers(u, blank(), o) for u, o in zip(fr_u, fr_o)]
+        br_vonly = [bpe.composite_layers(u, blank(), o) for u, o in zip(br_u, br_o)]
+        fr_comp = [bpe.composite_layers(u, b, o) for u, b, o in zip(fr_u, fr_b, fr_o)]
+        br_comp = [bpe.composite_layers(u, b, o) for u, b, o in zip(br_u, br_b, br_o)]
+        comp_4dir = mk_4dir(fr_comp, br_comp)
         results.append({
             "pattern": d,
-            "body_4dir": {
-                "front_right": fr_b_im,
-                "front_left":  [ImageOps.mirror(x) for x in fr_b_im],
-                "back_right":  br_b_im,
-                "back_left":   [ImageOps.mirror(x) for x in br_b_im],
-            },
-            "vfx_4dir": {
-                "front_right": fr_v_im,
-                "front_left":  [ImageOps.mirror(x) for x in fr_v_im],
-                "back_right":  br_v_im,
-                "back_left":   [ImageOps.mirror(x) for x in br_v_im],
-            },
-            "fr_vfx": fr_v_im,
-            "br_vfx": br_v_im,
+            "body_4dir": mk_4dir(fr_b, br_b),
+            "vfx_under_4dir": mk_4dir(fr_u, br_u),
+            "vfx_over_4dir": mk_4dir(fr_o, br_o),
+            "vfx_only_4dir": mk_4dir(fr_vonly, br_vonly),
+            "comp_4dir": comp_4dir,
+            "fr_vfx": comp_4dir["front_right"],
+            "br_vfx": comp_4dir["back_right"],
         })
     return results
 
@@ -1067,16 +1057,25 @@ def main():
         pdir = pat_root / slug
         pdir.mkdir(parents=True, exist_ok=True)
         for dk in bpe.DIRS:
-            bpe.make_strip(res["vfx_4dir"][dk]).save(pdir / f"{slug}_{dk}.png", "PNG")
+            bpe.make_strip(res["comp_4dir"][dk]).save(pdir / f"{slug}_{dk}.png", "PNG")
             bpe.make_strip(res["body_4dir"][dk]).save(pdir / f"{slug}_body_{dk}.png", "PNG")
+            bpe.make_strip(res["vfx_only_4dir"][dk]).save(pdir / f"{slug}_vfx_{dk}.png", "PNG")
+            bpe.make_strip(res["vfx_under_4dir"][dk]).save(pdir / f"{slug}_vfx_under_{dk}.png", "PNG")
+            bpe.make_strip(res["vfx_over_4dir"][dk]).save(pdir / f"{slug}_vfx_over_{dk}.png", "PNG")
             fdir = pdir / dk
             fdir.mkdir(parents=True, exist_ok=True)
-            for fi, im in enumerate(res["vfx_4dir"][dk]):
+            for fi, im in enumerate(res["comp_4dir"][dk]):
                 im.save(fdir / f"{slug}_{dk}_f{fi:02d}.png", "PNG")
         sheet_rel = f"{slug}/{slug}_4dir_sheet.png"
         body_rel  = f"{slug}/{slug}_body_4dir_sheet.png"
-        save_4dir_sheet(res["vfx_4dir"], pat_root / sheet_rel)
+        vfx_rel   = f"{slug}/{slug}_vfx_4dir_sheet.png"
+        vu_rel    = f"{slug}/{slug}_vfx_under_4dir_sheet.png"
+        vo_rel    = f"{slug}/{slug}_vfx_over_4dir_sheet.png"
+        save_4dir_sheet(res["comp_4dir"], pat_root / sheet_rel)
         save_4dir_sheet(res["body_4dir"], pat_root / body_rel)
+        save_4dir_sheet(res["vfx_only_4dir"], pat_root / vfx_rel)
+        save_4dir_sheet(res["vfx_under_4dir"], pat_root / vu_rel)
+        save_4dir_sheet(res["vfx_over_4dir"], pat_root / vo_rel)
         manifest["patterns"].append({
             "slug": slug,
             "key": pt["key"],
@@ -1089,8 +1088,11 @@ def main():
             "phases": pt["phases"],
             "sheet4Dir": sheet_rel,
             "bodySheet4Dir": body_rel,
+            "vfxSheet4Dir": vfx_rel,
+            "vfxUnderSheet4Dir": vu_rel,
+            "vfxOverSheet4Dir": vo_rel,
         })
-        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}) -> 4dir VFX + Body sheets")
+        print(f"  [PATTERN {pt['key']}/9 OK] {slug} ({pt['ko']}, {len(res['fr_vfx'])}F) -> Body + Separated VFX (Under/Over/Combined) sheets")
 
     (pat_root / "patterns_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"

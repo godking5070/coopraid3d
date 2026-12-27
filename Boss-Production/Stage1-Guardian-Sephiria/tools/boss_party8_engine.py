@@ -690,7 +690,7 @@ def extract_boss_pattern_strip(
 def build_patterns_preview_png(boss_ko, all_results, out_path):
     """Build crisp inspection sheet identical in clarity to Party8 Core4Skills PNG (FR + BR rows)."""
     max_cols = max(len(r["fr_vfx"]) for r in all_results)
-    cell_w, cell_h = (160, 160) if max_cols >= 9 else (192, 192)
+    cell_w, cell_h = (144, 144) if max_cols >= 11 else ((160, 160) if max_cols >= 9 else (192, 192))
     lbl_w = 216
     pad = 14
     header_h = 70
@@ -760,14 +760,16 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
 
     patterns_data = []
     for pt in man["patterns"]:
-        sh_im = Image.open(pat_dir / pt["sheet4Dir"]).convert("RGBA")
-        body_im = Image.open(pat_dir / pt["bodySheet4Dir"]).convert("RGBA") if pt.get("bodySheet4Dir") and (pat_dir / pt["bodySheet4Dir"]).exists() else sh_im
+        body_im = Image.open(pat_dir / pt["bodySheet4Dir"]).convert("RGBA")
+        vu_im = Image.open(pat_dir / pt["vfxUnderSheet4Dir"]).convert("RGBA")
+        vo_im = Image.open(pat_dir / pt["vfxOverSheet4Dir"]).convert("RGBA")
         patterns_data.append({
             "slug": pt["slug"], "key": pt["key"], "ko": pt["ko"], "en": pt["en"],
             "frameCount": pt["frameCount"], "fps": pt["fps"], "hitFrame": pt["hitFrame"],
             "airFrames": pt.get("airFrames", []), "phases": pt["phases"],
-            "sheet": img_to_webp_b64(sh_im),
             "bodySheet": img_to_webp_b64(body_im),
+            "vfxUnderSheet": img_to_webp_b64(vu_im),
+            "vfxOverSheet": img_to_webp_b64(vo_im),
         })
 
     # Load 37px Party8 sparring heroes (Guardian Knight + Lance Knight + Chronomancer + Nebula Mage)
@@ -850,7 +852,7 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
   <p class="sub">
     <span class="kbd">1</span>~<span class="kbd">9</span> 보스 공식 패턴 즉시 발동 ·
     <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 보스 직접 이동 ·
-    <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생 · 실제 1맵 배경 & 37px 파티 8인 1:1 대치 · Unity 듀얼 레이어(VFX/본체) 전환
+    <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생 · Unity 분리 레이어 (본체 / Under-VFX / Over-VFX 실시간 합성)
   </p>
 
   <div class="card">
@@ -858,7 +860,7 @@ def build_boss_sandbox_html(boss_cfg, anim_dir: Path, root_copy: Path | None = N
       <span class="lbl">보스 패턴:</span>
       <div class="grp" id="patActionBtns"></div>
       <button class="btn active" id="loopPatBtn">패턴 반복 ON</button>
-      <button class="btn active" id="vfxLayerBtn">레이어: VFX 합성</button>
+      <button class="btn active" id="vfxLayerBtn">레이어: 본체+이펙트</button>
     </div>
     <div class="controls">
       <div class="grp" id="modeBtns"></div>
@@ -919,7 +921,7 @@ const state = {{
   atkFps: 13,
   paused: false,
   loopPat: true,
-  showVfx: true,
+  layerMode: "both",
   idleFrame: 0,
   walkFrame: 0,
   patIdx: 0,
@@ -935,13 +937,25 @@ const state = {{
 }};
 const keys = {{}};
 let idleImg = null, walkImg = null, mapImg = null;
-const patImgs = {{}};
 const patBodyImgs = {{}};
+const patVfxUnderImgs = {{}};
+const patVfxOverImgs = {{}};
 const heroImgs = {{}};
 let lastTime = 0, idleAcc = 0, walkAcc = 0, atkAcc = 0, gapT = 0, hitDone = -1;
 let curDpr = 1;
 
-function curPatImg(slug) {{ return state.showVfx ? patImgs[slug] : (patBodyImgs[slug] || patImgs[slug]); }}
+function drawPatternLayered(ctx, slug, f, dir, dx, dy, sz) {{
+  const vu = patVfxUnderImgs[slug], bd = patBodyImgs[slug], vo = patVfxOverImgs[slug];
+  if ((state.layerMode === "both" || state.layerMode === "vfx") && vu) {{
+    ctx.drawImage(vu, f * 128, dir * 128, 128, 128, dx, dy, sz, sz);
+  }}
+  if ((state.layerMode === "both" || state.layerMode === "body") && bd) {{
+    ctx.drawImage(bd, f * 128, dir * 128, 128, 128, dx, dy, sz, sz);
+  }}
+  if ((state.layerMode === "both" || state.layerMode === "vfx") && vo) {{
+    ctx.drawImage(vo, f * 128, dir * 128, 128, 128, dx, dy, sz, sz);
+  }}
+}}
 
 const ARENA_W = 840, ARENA_H = 420, QUAD_W = 840, QUAD_H = 272, STRIP_W = 840, STRIP_H = 176;
 
@@ -1099,12 +1113,11 @@ function render() {{
   const insp = getPat(state.quadMode);
   if (state.attacking || (state.paused && insp)) {{
     const pt = state.attacking ? DATA.patterns[state.patIdx] : insp;
-    const pim = curPatImg(pt.slug);
-    if (pim) {{
+    if (patBodyImgs[pt.slug]) {{
       const f = Math.min(pt.frameCount - 1, Math.max(0, state.patFrame));
       const air = (pt.airFrames && pt.airFrames.includes(f)) ? 0.62 : 1.0;
-      drawShadow(ctx, bx * z, by * z, Math.floor(26 * z * air), Math.floor(6 * z * air));
-      ctx.drawImage(pim, f * 128, state.dir * 128, 128, 128, (bx - 64) * z, (by - 106) * z, 128 * z, 128 * z);
+      if (state.layerMode !== "vfx") drawShadow(ctx, bx * z, by * z, Math.floor(26 * z * air), Math.floor(6 * z * air));
+      drawPatternLayered(ctx, pt.slug, f, state.dir, (bx - 64) * z, (by - 106) * z, 128 * z);
     }}
   }} else if (state.moving && walkImg) {{
     drawShadow(ctx, bx * z, by * z, Math.floor(25 * z), Math.floor(6 * z));
@@ -1145,10 +1158,10 @@ function render() {{
     qctx.beginPath(); qctx.moveTo(ox + Math.round(18 * curDpr), gY); qctx.lineTo(ox + Math.round(cw) - Math.round(18 * curDpr), gY); qctx.stroke();
 
     qctx.save(); qctx.beginPath(); qctx.rect(ox + pad + 1, pad + 1, cardW - 2, qc.height - pad * 2 - 2); qctx.clip();
-    if (qPat && curPatImg(qPat.slug)) {{
+    if (qPat && patBodyImgs[qPat.slug]) {{
       const s = 128 * qz, dx = Math.round(ox + (cw - s) / 2), dy = gY - 106 * qz;
       const f = Math.min(qPat.frameCount - 1, state.patFrame);
-      qctx.drawImage(curPatImg(qPat.slug), f * 128, d * 128, 128, 128, dx, dy, s, s);
+      drawPatternLayered(qctx, qPat.slug, f, d, dx, dy, s);
     }} else if (state.quadMode === "idle" && idleImg) {{
       const s = 96 * qz, dx = Math.round(ox + (cw - s) / 2), dy = gY - 86 * qz;
       qctx.drawImage(idleImg, state.idleFrame * 96, d * 96, 96, 96, dx, dy, s, s);
@@ -1178,10 +1191,10 @@ function render() {{
     sctx.lineWidth = Math.max(1, Math.round((isSel ? 2 : 1) * curDpr));
     sctx.strokeRect(cx0 + sPad + 0.5, sPad + 0.5, cw0 - 1, sc.height - sPad * 2 - 1);
     sctx.save(); sctx.beginPath(); sctx.rect(cx0 + sPad + 1, sPad + 1, cw0 - 2, sc.height - sPad * 2 - 2); sctx.clip();
-    if (qPat && curPatImg(qPat.slug)) {{
-      const scF = (total >= 9) ? 0.90 : 1.15;
+    if (qPat && patBodyImgs[qPat.slug]) {{
+      const scF = (total >= 11) ? 0.78 : ((total >= 9) ? 0.90 : 1.15);
       const s = Math.round(128 * curDpr * scF), dx = Math.round(cx0 + (cellW - s) / 2), dy = sG - Math.round(106 * curDpr * scF);
-      sctx.drawImage(curPatImg(qPat.slug), i * 128, state.dir * 128, 128, 128, dx, dy, s, s);
+      drawPatternLayered(sctx, qPat.slug, i, state.dir, dx, dy, s);
     }} else if (state.quadMode === "idle" && idleImg) {{
       const s = Math.round(96 * curDpr * 1.35), dx = Math.round(cx0 + (cellW - s) / 2), dy = sG - Math.round(86 * curDpr * 1.35);
       sctx.drawImage(idleImg, i * 96, state.dir * 96, 96, 96, dx, dy, s, s);
@@ -1216,7 +1229,10 @@ function syncPauseUI() {{
   const lb = document.getElementById("loopPatBtn");
   lb.classList.toggle("active", state.loopPat); lb.textContent = state.loopPat ? "패턴 반복 ON" : "패턴 반복 OFF";
   const vb = document.getElementById("vfxLayerBtn");
-  if (vb) {{ vb.classList.toggle("active", state.showVfx); vb.textContent = state.showVfx ? "레이어: VFX 합성" : "레이어: 본체 전용 (Unity)"; }}
+  if (vb) {{
+    vb.classList.toggle("active", state.layerMode === "both");
+    vb.textContent = state.layerMode === "both" ? "레이어: 본체+이펙트" : (state.layerMode === "body" ? "레이어: 본체 전용 (Unity)" : "레이어: 이펙트 전용 (Unity)");
+  }}
 }}
 
 function selectInspectFrame(slot) {{
@@ -1321,7 +1337,10 @@ document.getElementById("atkFpsSlider").oninput = (e) => {{ state.atkFps = Numbe
 document.getElementById("idleFpsSlider").oninput = (e) => {{ state.idleFps = Number(e.target.value); document.getElementById("idleFpsVal").textContent = state.idleFps; }};
 document.getElementById("walkFpsSlider").oninput = (e) => {{ state.walkFps = Number(e.target.value); document.getElementById("walkFpsVal").textContent = state.walkFps; }};
 document.getElementById("loopPatBtn").onclick = () => {{ state.loopPat = !state.loopPat; syncPauseUI(); }};
-document.getElementById("vfxLayerBtn").onclick = () => {{ state.showVfx = !state.showVfx; syncPauseUI(); }};
+document.getElementById("vfxLayerBtn").onclick = () => {{
+  state.layerMode = (state.layerMode === "both") ? "body" : ((state.layerMode === "body") ? "vfx" : "both");
+  syncPauseUI();
+}};
 document.getElementById("pauseBtn").onclick = () => {{ state.paused = !state.paused; syncPauseUI(); }};
 document.getElementById("prevFrameBtn").onclick = () => stepFrame(-1);
 document.getElementById("nextFrameBtn").onclick = () => stepFrame(1);
@@ -1340,8 +1359,9 @@ async function boot() {{
   walkImg = await loadImg(DATA.walkSheet);
   mapImg  = await loadImg(DATA.mapBg);
   await Promise.all(DATA.patterns.map(async (pt) => {{
-    patImgs[pt.slug] = await loadImg(pt.sheet);
     patBodyImgs[pt.slug] = await loadImg(pt.bodySheet);
+    patVfxUnderImgs[pt.slug] = await loadImg(pt.vfxUnderSheet);
+    patVfxOverImgs[pt.slug] = await loadImg(pt.vfxOverSheet);
   }}));
   await Promise.all(DATA.heroes.map(async (h) => {{ heroImgs[h.id] = await loadImg(h.src); }}));
   renderButtons(); syncPauseUI(); requestAnimationFrame(loop);

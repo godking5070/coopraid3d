@@ -40,7 +40,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "01_punishment/01_punishment_4dir_sheet.png",
-      "bodySheet4Dir": "01_punishment/01_punishment_body_4dir_sheet.png"
+      "bodySheet4Dir": "01_punishment/01_punishment_body_4dir_sheet.png",
+      "vfxSheet4Dir": "01_punishment/01_punishment_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "01_punishment/01_punishment_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "01_punishment/01_punishment_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "02_sweep",
@@ -64,31 +67,39 @@
         "F9 Ready"
       ],
       "sheet4Dir": "02_sweep/02_sweep_4dir_sheet.png",
-      "bodySheet4Dir": "02_sweep/02_sweep_body_4dir_sheet.png"
+      "bodySheet4Dir": "02_sweep/02_sweep_body_4dir_sheet.png",
+      "vfxSheet4Dir": "02_sweep/02_sweep_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "02_sweep/02_sweep_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "02_sweep/02_sweep_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "03_falling_stone",
       "key": "3",
       "ko": "석편 낙하",
       "en": "FallingStone",
-      "frameCount": 10,
+      "frameCount": 12,
       "fps": 12.5,
-      "hitFrame": 6,
+      "hitFrame": 9,
       "airFrames": [],
       "phases": [
         "F0 Lift",
         "F1 Raise",
-        "F2 Hold1",
-        "F3 Zone",
-        "F4 Sky",
-        "F5 Fall",
-        "F6 IMPACT★",
-        "F7 Lower1",
-        "F8 Lower2",
-        "F9 Ready"
+        "F2 High",
+        "F3 Hold1",
+        "F4 Hold2",
+        "F5 Hold3",
+        "F6 Wait",
+        "F7 Zone",
+        "F8 Fall",
+        "F9 IMPACT★",
+        "F10 Lower",
+        "F11 Ready"
       ],
       "sheet4Dir": "03_falling_stone/03_falling_stone_4dir_sheet.png",
-      "bodySheet4Dir": "03_falling_stone/03_falling_stone_body_4dir_sheet.png"
+      "bodySheet4Dir": "03_falling_stone/03_falling_stone_body_4dir_sheet.png",
+      "vfxSheet4Dir": "03_falling_stone/03_falling_stone_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "03_falling_stone/03_falling_stone_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "03_falling_stone/03_falling_stone_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "04_plaza_slam",
@@ -116,7 +127,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "04_plaza_slam/04_plaza_slam_4dir_sheet.png",
-      "bodySheet4Dir": "04_plaza_slam/04_plaza_slam_body_4dir_sheet.png"
+      "bodySheet4Dir": "04_plaza_slam/04_plaza_slam_body_4dir_sheet.png",
+      "vfxSheet4Dir": "04_plaza_slam/04_plaza_slam_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "04_plaza_slam/04_plaza_slam_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "04_plaza_slam/04_plaza_slam_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "05_gate_charge",
@@ -140,7 +154,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "05_gate_charge/05_gate_charge_4dir_sheet.png",
-      "bodySheet4Dir": "05_gate_charge/05_gate_charge_body_4dir_sheet.png"
+      "bodySheet4Dir": "05_gate_charge/05_gate_charge_body_4dir_sheet.png",
+      "vfxSheet4Dir": "05_gate_charge/05_gate_charge_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "05_gate_charge/05_gate_charge_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "05_gate_charge/05_gate_charge_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "06_resonance",
@@ -164,7 +181,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "06_resonance/06_resonance_4dir_sheet.png",
-      "bodySheet4Dir": "06_resonance/06_resonance_body_4dir_sheet.png"
+      "bodySheet4Dir": "06_resonance/06_resonance_body_4dir_sheet.png",
+      "vfxSheet4Dir": "06_resonance/06_resonance_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "06_resonance/06_resonance_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "06_resonance/06_resonance_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "07_shield_push",
@@ -188,7 +208,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "07_shield_push/07_shield_push_4dir_sheet.png",
-      "bodySheet4Dir": "07_shield_push/07_shield_push_body_4dir_sheet.png"
+      "bodySheet4Dir": "07_shield_push/07_shield_push_body_4dir_sheet.png",
+      "vfxSheet4Dir": "07_shield_push/07_shield_push_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "07_shield_push/07_shield_push_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "07_shield_push/07_shield_push_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "08_line_fracture",
@@ -212,7 +235,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "08_line_fracture/08_line_fracture_4dir_sheet.png",
-      "bodySheet4Dir": "08_line_fracture/08_line_fracture_body_4dir_sheet.png"
+      "bodySheet4Dir": "08_line_fracture/08_line_fracture_body_4dir_sheet.png",
+      "vfxSheet4Dir": "08_line_fracture/08_line_fracture_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "08_line_fracture/08_line_fracture_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "08_line_fracture/08_line_fracture_vfx_over_4dir_sheet.png"
     },
     {
       "slug": "09_overload_groggy",
@@ -236,7 +262,10 @@
         "F9 Ready"
       ],
       "sheet4Dir": "09_overload_groggy/09_overload_groggy_4dir_sheet.png",
-      "bodySheet4Dir": "09_overload_groggy/09_overload_groggy_body_4dir_sheet.png"
+      "bodySheet4Dir": "09_overload_groggy/09_overload_groggy_body_4dir_sheet.png",
+      "vfxSheet4Dir": "09_overload_groggy/09_overload_groggy_vfx_4dir_sheet.png",
+      "vfxUnderSheet4Dir": "09_overload_groggy/09_overload_groggy_vfx_under_4dir_sheet.png",
+      "vfxOverSheet4Dir": "09_overload_groggy/09_overload_groggy_vfx_over_4dir_sheet.png"
     }
   ]
 }
