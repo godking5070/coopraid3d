@@ -827,9 +827,10 @@ def build_living_idle_8f(base_fr_arr, base_br_arr, eye_top, eye_bot, hair_bang):
     """
     # Overlapping breathing schedule:
     # Chest rises 1px on F2,F3,F4; Head rises 1px on F3,F4,F5 (classic 1-frame follow-through!)
+    # Keep hair_sh=0: horizontal x-shear on x < cx - 7 splits long twin-tails/ponytails at x = cx - 8 on F3..F5.
     chest_dy = [0, 0, -1, -1, -1,  0, 0, 0]
     head_dy  = [0, 0,  0, -1, -1, -1, 0, 0]
-    hair_sh  = [0, 0,  0, -1, -1, -1, 0, 0]
+    hair_sh  = [0, 0,  0,  0,  0,  0, 0, 0]
 
     def animate_side(arr, is_back):
         H, W = arr.shape[:2]

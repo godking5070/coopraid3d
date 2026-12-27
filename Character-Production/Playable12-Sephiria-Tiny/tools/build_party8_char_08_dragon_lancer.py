@@ -570,6 +570,74 @@ def apply_trails_08(arr, slug, fi, is_back):
     return pe.composite_layers(under, arr, over)
 
 
+def harmonize_run_fr_faces_08(run_fr_imgs):
+    """
+    Unify 08_dragon_lancer Run FR faces to match Run F1 cleanly:
+      - Fixes Run F5 where auto eye-lock shifted lx 1px left (lx=32 vs F0..F4 lx=33) and left
+        wide skin forehead + pale-grey sclera bleed on the right eye.
+      - Cleans stray pale-grey sclera-bleed dots inside the face band across F0..F5 while
+        keeping every frame's authentic twin-tail bounce, stride bob, and hair silhouette intact!
+    """
+    arrs = [np.array(im) for im in run_fr_imgs]
+
+    def find_eye_pos(arr):
+        a = arr[:, :, 3] >= 128
+        rgb = arr[:, :, :3].astype(int)
+        m = a & (rgb[:, :, 0] == 46) & (rgb[:, :, 1] == 82) & (rgb[:, :, 2] == 196)
+        m[46:, :] = False
+        eys, exs = np.where(m)
+        if len(eys) == 0:
+            return None
+        return int(eys.min()), int(exs.min()) - 1
+
+    f1_pos = find_eye_pos(arrs[1])
+    if f1_pos is None:
+        return run_fr_imgs
+    ey1, lx1 = f1_pos  # (36, 33)
+
+    # Clean Run F1's own subtle 1px pale-grey dot at (lx1-1, ey1) into soft hair shadow for an even crisper reference
+    f1_ref = arrs[1].copy()
+    COL_HAIR_MID = np.array([88, 80, 154, 255], dtype=np.uint8)
+    COL_HAIR_DK  = np.array([58, 52, 114, 255], dtype=np.uint8)
+
+    # Extract Run F1's clean face+inner-bangs patch (dy=-3..+3, dx=-1..+7) anchored at (ey1, lx1)
+    dy0, dy1 = -3, 3
+    dx0, dx1 = -1, 7
+    patch = f1_ref[ey1 + dy0:ey1 + dy1 + 1, lx1 + dx0:lx1 + dx1 + 1].copy()
+
+    # Stamp Run F1's exact face patch onto Run F5 aligned to lx1 (=33) at F5's own vertical bob ey5!
+    f5_pos = find_eye_pos(arrs[5])
+    if f5_pos is not None:
+        ey5, _ = f5_pos
+        H, W = arrs[5].shape[:2]
+        for py in range(patch.shape[0]):
+            ty = ey5 + dy0 + py
+            if not (0 <= ty < H):
+                continue
+            for px in range(patch.shape[1]):
+                tx = lx1 + dx0 + px
+                if 0 <= tx < W and patch[py, px, 3] >= 128:
+                    arrs[5][ty, tx] = patch[py, px]
+        # Ensure right side of F5's cheek (lx1+7, ey5..ey5+2) blends smoothly with indigo hair instead of stray grey
+        for yy in (ey5, ey5 + 1):
+            r_, g_, b_, al_ = arrs[5][yy, lx1 + 7]
+            if al_ >= 128 and (int(r_), int(g_), int(b_)) in ((206, 208, 224), (234, 236, 244), (250, 250, 254)):
+                arrs[5][yy, lx1 + 7] = COL_HAIR_DK
+
+    # Also clean stray pale-grey dot between eyes on ey-1 (F0, F2) so all 6 Run frames read cleanly!
+    for fi in range(len(arrs)):
+        pos = find_eye_pos(arrs[fi])
+        if pos is None:
+            continue
+        ey, lx = pos
+        for bx in (lx + 2, lx + 3):
+            r_, g_, b_, al_ = arrs[fi][ey - 1, bx]
+            if al_ >= 128 and (int(r_), int(g_), int(b_)) in ((206, 208, 224), (234, 236, 244), (250, 250, 254)):
+                arrs[fi][ey - 1, bx] = COL_HAIR_MID
+
+    return [Image.fromarray(a, "RGBA") for a in arrs]
+
+
 def main():
     # 1. Build all 7 bespoke 24F 96x96 1px-outlined stained-glass Dragon Lance VFX sheets!
     build_vfx_dl_dragon_sweep(VFX_SPECS["vfx_dl_dragon_sweep"]["path"])
@@ -584,7 +652,7 @@ def main():
     # 2. Extract Base, Run, and all 8 Signature Skills (preserving Dragon Lancer's natural beloved face!)
     base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_08, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
     base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_08, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_fr = pe.extract_run_strip(RAW["run_fr"], PAL_08, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False)
+    run_fr = harmonize_run_fr_faces_08(pe.extract_run_strip(RAW["run_fr"], PAL_08, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=False))
     run_br = pe.extract_run_strip(RAW["run_br"], PAL_08, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
 
     skills_results = []
