@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "hudSpec": {
     "style": "Lost Ark x FF14 Modern Raid HUD with Astella S3 Prism Gold Double-Channel Craft",
-    "gaugeFamily": "S3 Prism Gold x G2 Sharp 45-degree Slash Cut (Champagne Gold rim + Obsidian channel + Diagonal Shield)",
+    "gaugeFamily": "S3 Prism Gold Upright Chamfered Bars (ONLY top-left & bottom-right 45deg cut + Obsidian channel + Diagonal Shield)",
     "iconStyleDefault": "S3 Prism G2 Slash Square (prism_sq_g2)",
     "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
     "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",

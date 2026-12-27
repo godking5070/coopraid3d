@@ -765,7 +765,7 @@ def write_svgs_and_manifest():
         "version": "1.0.0",
         "hudSpec": {
             "style": "Lost Ark x FF14 Modern Raid HUD with Astella S3 Prism Gold Double-Channel Craft",
-            "gaugeFamily": "S3 Prism Gold x G2 Sharp 45-degree Slash Cut (Champagne Gold rim + Obsidian channel + Diagonal Shield)",
+            "gaugeFamily": "S3 Prism Gold Upright Chamfered Bars (ONLY top-left & bottom-right 45deg cut + Obsidian channel + Diagonal Shield)",
             "iconStyleDefault": "S3 Prism G2 Slash Square (prism_sq_g2)",
             "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
             "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
@@ -1038,8 +1038,8 @@ def render_html(assets, mode="standalone"):
   </div>
   <div class="spec-grid">
     <div class="spec-box">
-      <h4>게이지 &amp; 실드 통일 (G2 샤프 커트)</h4>
-      <p>보스 HP · 시전바 · 보스 타겟(ToT) · 파티원 HP · 하단 플레이어 HP · 머리 위 미니 바 전부에 45° 사선 커트와 대각(/) 쉴드 오버레이를 동일 적용했습니다.</p>
+      <h4>게이지 &amp; 실드 통일 (S3 좌상·우하 사선 컷)</h4>
+      <p>보스 HP · 시전바 · 보스 타겟(ToT) · 파티원 HP · 하단 플레이어 HP · 머리 위 미니 바 전부에 평행사변형이 아닌 정직사각 좌상·우하 45° 컷 + 샴페인 골드 이중 채널과 대각(/) 쉴드를 통일 적용했습니다.</p>
     </div>
     <div class="spec-box">
       <h4>보스 상단 &amp; C3 초슬림 시전바</h4>
@@ -1189,43 +1189,108 @@ def render_html(assets, mode="standalone"):
   .g2-ch {{ width: 100%; height: 100%; clip-path: inherit; }}
   .g2-in {{ position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #090d1a, #12172a); clip-path: inherit; overflow: hidden; }}
 
-  /* S3 PRISM GOLD DOUBLE-CHANNEL GAUGE SKIN */
+  /* S3 PRISM GOLD DOUBLE-CHANNEL GAUGE SKIN: UPRIGHT BAR WITH ONLY TOP-LEFT & BOTTOM-RIGHT 45° CHAMFER CUTS! */
+  .g2-rim {{ width: 100%; height: 100%; clip-path: inherit; }}
+
+  /* Player Upper HP (tallest primary bar ~22-24px): bold 8.5px TL/BR cut + 3-layer gold/obsidian/prism rim */
   .hud.theme-s3 .g2-wrap {{
-    padding: 1.7px;
+    padding: 1.8px;
     background: linear-gradient(135deg, #fff5d6 0%, #dfc280 42%, #8e6f3a 76%, #e8ce8e 100%);
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    clip-path: polygon(8.5px 0, 100% 0, 100% calc(100% - 8.5px), calc(100% - 8.5px) 100%, 0 100%, 0 8.5px);
     filter: drop-shadow(0 2px 6px rgba(0,0,0,0.92));
   }}
   .hud.theme-s3 .g2-wrap .g2-ch {{
-    padding: 1.4px;
+    padding: 1.5px;
     background: #0b0f1e;
+    clip-path: polygon(7.7px 0, 100% 0, 100% calc(100% - 7.7px), calc(100% - 7.7px) 100%, 0 100%, 0 7.7px);
+  }}
+  .hud.theme-s3 .g2-wrap .g2-rim {{
+    padding: 0.85px;
+    background: linear-gradient(135deg, rgba(226,244,255,0.82), rgba(255,238,192,0.52) 52%, rgba(154,198,255,0.72));
+    clip-path: polygon(7.0px 0, 100% 0, 100% calc(100% - 7.0px), calc(100% - 7.0px) 100%, 0 100%, 0 7.0px);
   }}
   .hud.theme-s3 .g2-wrap .g2-in {{
-    box-shadow: inset 0 0 0 0.85px rgba(255, 240, 198, 0.42);
+    clip-path: polygon(6.6px 0, 100% 0, 100% calc(100% - 6.6px), calc(100% - 6.6px) 100%, 0 100%, 0 6.6px);
   }}
-  .hud.theme-s3 .g2-wrap.sub {{
-    padding: 1.15px;
-    clip-path: polygon(4.5px 0, 100% 0, calc(100% - 4.5px) 100%, 0 100%);
-  }}
-  .hud.theme-s3 .g2-wrap.sub .g2-ch {{
-    padding: 0.9px;
-    background: #0b0f1e;
-  }}
-  .hud.theme-s3 .g2-wrap.sub .g2-in {{
-    box-shadow: inset 0 0 0 0.55px rgba(255, 238, 192, 0.34);
-  }}
+
+  /* Boss HP Bar (~15px): crisp 6.5px TL/BR cut + 3-layer gold/obsidian/prism rim */
   .hud.theme-s3 .g2-wrap.boss-gold {{
+    padding: 1.7px;
     background: linear-gradient(135deg, #fff3cf 0%, #e4c078 44%, #8b6734 78%, #f0d494 100%);
+    clip-path: polygon(6.5px 0, 100% 0, 100% calc(100% - 6.5px), calc(100% - 6.5px) 100%, 0 100%, 0 6.5px);
   }}
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-ch {{
+    padding: 1.35px;
+    clip-path: polygon(5.8px 0, 100% 0, 100% calc(100% - 5.8px), calc(100% - 5.8px) 100%, 0 100%, 0 5.8px);
+  }}
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-rim {{
+    padding: 0.75px;
+    clip-path: polygon(5.2px 0, 100% 0, 100% calc(100% - 5.2px), calc(100% - 5.2px) 100%, 0 100%, 0 5.2px);
+  }}
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-in {{
+    clip-path: polygon(4.8px 0, 100% 0, 100% calc(100% - 4.8px), calc(100% - 4.8px) 100%, 0 100%, 0 4.8px);
+  }}
+
+  /* C3 Cast Bar (~9px): 4.2px TL/BR cut */
   .hud.theme-s3 .g2-wrap.cast-gold {{
     padding: 1.25px;
-    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
     background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #8a6d3b 100%);
+    clip-path: polygon(4.2px 0, 100% 0, 100% calc(100% - 4.2px), calc(100% - 4.2px) 100%, 0 100%, 0 4.2px);
   }}
   .hud.theme-s3 .g2-wrap.cast-gold .g2-ch {{
-    padding: 1px;
-    background: #0b0f1e;
+    padding: 0.95px;
+    clip-path: polygon(3.7px 0, 100% 0, 100% calc(100% - 3.7px), calc(100% - 3.7px) 100%, 0 100%, 0 3.7px);
   }}
+  .hud.theme-s3 .g2-wrap.cast-gold .g2-rim {{
+    padding: 0; background: transparent;
+    clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
+  }}
+  .hud.theme-s3 .g2-wrap.cast-gold .g2-in {{
+    clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
+    box-shadow: inset 0 0 0 0.6px rgba(226, 244, 255, 0.45);
+  }}
+
+  /* Sub Bars (Party HP, Boss ToT ~8-9.5px): 4.2px TL/BR cut */
+  .hud.theme-s3 .g2-wrap.sub {{
+    padding: 1.2px;
+    clip-path: polygon(4.2px 0, 100% 0, 100% calc(100% - 4.2px), calc(100% - 4.2px) 100%, 0 100%, 0 4.2px);
+  }}
+  .hud.theme-s3 .g2-wrap.sub .g2-ch {{
+    padding: 0.95px;
+    background: #0b0f1e;
+    clip-path: polygon(3.7px 0, 100% 0, 100% calc(100% - 3.7px), calc(100% - 3.7px) 100%, 0 100%, 0 3.7px);
+  }}
+  .hud.theme-s3 .g2-wrap.sub .g2-rim {{
+    padding: 0; background: transparent;
+    clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
+  }}
+  .hud.theme-s3 .g2-wrap.sub .g2-in {{
+    clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
+    box-shadow: inset 0 0 0 0.55px rgba(255, 240, 198, 0.36);
+  }}
+
+  /* Overhead Mini Bar S3 Prism Gold Frame (ONLY TL & BR 3px cut!) */
+  .world-layer.theme-s3 .g2-wrap.sub {{
+    padding: 1px;
+    background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #876d3b 100%);
+    clip-path: polygon(3.2px 0, 100% 0, 100% calc(100% - 3.2px), calc(100% - 3.2px) 100%, 0 100%, 0 3.2px);
+  }}
+  .world-layer.theme-s3 .g2-wrap.sub .g2-ch {{
+    padding: 0.75px;
+    background: #0b0f1e;
+    clip-path: polygon(2.8px 0, 100% 0, 100% calc(100% - 2.8px), calc(100% - 2.8px) 100%, 0 100%, 0 2.8px);
+  }}
+  .world-layer.theme-s3 .g2-wrap.sub .g2-rim {{
+    padding: 0; background: transparent;
+    clip-path: polygon(2.4px 0, 100% 0, 100% calc(100% - 2.4px), calc(100% - 2.4px) 100%, 0 100%, 0 2.4px);
+  }}
+  .world-layer.theme-s3 .g2-wrap.sub .g2-in {{
+    clip-path: polygon(2.4px 0, 100% 0, 100% calc(100% - 2.4px), calc(100% - 2.4px) 100%, 0 100%, 0 2.4px);
+  }}
+  .world-layer.theme-s3 .oh-pip {{
+    border-top-color: #ffe8a8;
+  }}
+
   .hud.theme-s3 .m-ico {{
     border-color: rgba(224, 196, 132, 0.92);
     box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(0,0,0,0.92);
@@ -1240,19 +1305,6 @@ def render_html(assets, mode="standalone"):
   .hud.theme-s3 .m-ico.deb .m-sec {{
     border-color: rgba(255, 102, 132, 0.88);
     color: #ffe2e8;
-  }}
-  /* Overhead Mini Bar S3 Prism Gold Frame */
-  .world-layer.theme-s3 .g2-wrap.sub {{
-    padding: 1px;
-    background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #876d3b 100%);
-    clip-path: polygon(3.5px 0, 100% 0, calc(100% - 3.5px) 100%, 0 100%);
-  }}
-  .world-layer.theme-s3 .g2-wrap.sub .g2-ch {{
-    padding: 0.75px;
-    background: #0b0f1e;
-  }}
-  .world-layer.theme-s3 .oh-pip {{
-    border-top-color: #ffe8a8;
   }}
   .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); }}
@@ -1649,13 +1701,15 @@ function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHt
   return `
   <div class="g2-wrap ${{wrapMod}}" style="width:${{width}};height:${{height}}">
     <div class="g2-ch">
-      <div class="g2-in">
-        ${{lagPct ? `<div class="g2-lag" style="width:${{lagPct}}%"></div>` : ''}}
-        <div class="${{fillCls}}" style="width:${{pct}}%"></div>
-        ${{shieldPct ? `<div class="fl-sh" style="width:${{shieldPct}}%"></div>` : ''}}
-        ${{showTicks ? `<div class="g2-ticks"></div>` : ''}}
-        <div class="g2-spec"></div>
-        ${{textHtml || ''}}
+      <div class="g2-rim">
+        <div class="g2-in">
+          ${{lagPct ? `<div class="g2-lag" style="width:${{lagPct}}%"></div>` : ''}}
+          <div class="${{fillCls}}" style="width:${{pct}}%"></div>
+          ${{shieldPct ? `<div class="fl-sh" style="width:${{shieldPct}}%"></div>` : ''}}
+          ${{showTicks ? `<div class="g2-ticks"></div>` : ''}}
+          <div class="g2-spec"></div>
+          ${{textHtml || ''}}
+        </div>
       </div>
     </div>
   </div>`;
@@ -2007,7 +2061,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-square-skills-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-unified-all-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
