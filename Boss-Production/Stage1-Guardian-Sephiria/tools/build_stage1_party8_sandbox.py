@@ -818,7 +818,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 7. 방패 충격파 (ShieldPush, 10F) — Heavy shield bash -> Cross (+) erupting ground fissures, dust plumes & kinetic wind blast!
+    # 7. 방패 충격파(+) (ShieldPush, 10F) — Body-only heavy shield bash (장판으로 표현하므로 스프라이트 VFX 없음!)
     def p_shield_push(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
@@ -837,37 +837,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
-            under, over = blank(), blank()
-            fwd_lyr = over if is_f else under
-            if fi == 3:
-                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 18, PY - 26, 13, 22, -62, 62, 3.8, STYLE_A_SMEAR, seed=101, jagged=0.30, sparks=6)
-            elif fi in (4, 5, 6):
-                arm = 42 if fi == 4 else (54 if fi == 5 else 56)
-                cx, cy = PX + bdx, PY + 1
-                # Cross (+) jagged ground fissure trenches!
-                col_c = CRACK_HOT if fi == 4 else (CRACK_COOL if fi == 5 else CRACK_DARK)
-                tmp = Image.new("RGBA", (SZ, SZ), (0, 0, 0, 0))
-                d = ImageDraw.Draw(tmp)
-                w_tr = 5 if fi == 4 else (4 if fi == 5 else 2)
-                d.line([(max(4, cx - arm), cy), (min(SZ - 5, cx + arm), cy)], fill=C_OUT, width=w_tr + 2)
-                d.line([(max(4, cx - arm), cy), (min(SZ - 5, cx + arm), cy)], fill=col_c, width=w_tr)
-                d.line([(cx, cy - arm // 3), (cx, min(SZ - 5, cy + arm // 3))], fill=C_OUT, width=w_tr + 1)
-                d.line([(cx, cy - arm // 3), (cx, min(SZ - 5, cy + arm // 3))], fill=col_c, width=max(1, w_tr - 1))
-                ca = np.array(tmp); under[ca[:, :, 3] >= 128] = ca[ca[:, :, 3] >= 128]
-                # Billowing dust clouds bursting along the 4 cross tips!
-                r_p = 6 if fi == 4 else (5 if fi == 5 else 3)
-                vfx5.draw_dust_cloud(under, [
-                    (max(8, cx - arm + 6), cy - 1, r_p),
-                    (min(SZ - 9, cx + arm - 6), cy - 1, r_p),
-                    (cx, cy - arm // 3 + 2, max(2, r_p - 1)),
-                    (cx, min(SZ - 6, cy + arm // 3 - 2), max(2, r_p - 1)),
-                ], STYLE_A_DUST)
-                if fi == 4:
-                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 22, PY - 26, 15, 25, -72, 72, 5.4, STYLE_A_SMEAR, seed=102, jagged=0.34, sparks=10)
-                    vfx5.draw_rubble(fwd_lyr, min(SZ - 7, cx + 34), PY - 16, 4, 103, STYLE_A_STONE)
-                elif fi == 5:
-                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 26, PY - 26, 17, 27, -64, 64, 3.0, STYLE_A_SMEAR, seed=104, jagged=0.38, sparks=6)
-            bodies.append(body); unders.append(under); overs.append(over)
+            bodies.append(body); unders.append(blank()); overs.append(blank())
         return bodies, unders, overs
 
     # 8. 돌봉 직선 파쇄 (LineFracture, 10F) — Straight cracking earth seam -> cascading jagged stone pillars & dust bursts!
@@ -1071,7 +1041,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             bodies.append(body); unders.append(under); overs.append(over)
         return bodies, unders, overs
 
-    # 12. 방패 충격파 · 교차(×) (ShieldPushX, 10F) — Design Doc N7 Hard: 45° diagonal X-shaped shockwave trenches!
+    # 12. 방패 충격파 · 교차(×) (ShieldPushX, 10F) — Body-only diagonal shield bash (장판으로 표현하므로 스프라이트 VFX 없음!)
     def p_shield_push_x(rig):
         is_f = rig["is_front"]
         sh_side = 1 if is_f else -1
@@ -1090,33 +1060,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         bodies, unders, overs = [], [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             body = render_card6_body(rig, bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy)
-            under, over = blank(), blank()
-            fwd_lyr = over if is_f else under
-            if fi == 3:
-                vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 16, PY - 26, 14, 22, -62, 62, 3.6, STYLE_A_SMEAR, seed=151, jagged=0.30, sparks=6)
-            elif fi in (4, 5, 6):
-                dx_a = 38 if fi == 4 else (48 if fi == 5 else 50)
-                dy_a = 15 if fi == 4 else (18 if fi == 5 else 19)
-                cx, cy = PX + bdx, PY + 1
-                col_c = CRACK_HOT if fi == 4 else (CRACK_COOL if fi == 5 else CRACK_DARK)
-                tmp = Image.new("RGBA", (SZ, SZ), (0, 0, 0, 0))
-                d = ImageDraw.Draw(tmp)
-                w_tr = 5 if fi == 4 else (4 if fi == 5 else 2)
-                p_tl = (max(4, cx - dx_a), max(4, cy - dy_a))
-                p_br = (min(SZ - 5, cx + dx_a), min(SZ - 5, cy + dy_a))
-                p_bl = (max(4, cx - dx_a), min(SZ - 5, cy + dy_a))
-                p_tr = (min(SZ - 5, cx + dx_a), max(4, cy - dy_a))
-                d.line([p_tl, p_br], fill=C_OUT, width=w_tr + 2)
-                d.line([p_tl, p_br], fill=col_c, width=w_tr)
-                d.line([p_bl, p_tr], fill=C_OUT, width=w_tr + 2)
-                d.line([p_bl, p_tr], fill=col_c, width=w_tr)
-                ca = np.array(tmp); under[ca[:, :, 3] >= 128] = ca[ca[:, :, 3] >= 128]
-                r_p = 6 if fi == 4 else (5 if fi == 5 else 3)
-                vfx5.draw_dust_cloud(under, [p_tl + (r_p,), p_tr + (r_p,)], STYLE_A_DUST)
-                vfx5.draw_dust_cloud(over, [p_bl + (r_p,), p_br + (r_p,)], STYLE_A_DUST)
-                if fi == 4:
-                    vfx5.draw_jagged_slash(fwd_lyr, PX + bdx + 20, PY - 26, 16, 25, -70, 70, 5.2, STYLE_A_AMBER_ARC, seed=152, jagged=0.34, sparks=10)
-            bodies.append(body); unders.append(under); overs.append(over)
+            bodies.append(body); unders.append(blank()); overs.append(blank())
         return bodies, unders, overs
 
     # 13. 광장 붕괴 (EnrageCollapse, 12F) — Design Doc 3.1 & 7.1: 5:00 하드 전멸기 (10초 시전 -> 전장 대붕괴!)
@@ -1214,7 +1158,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fn": p_resonance,
         },
         {
-            "slug": "07_shield_push", "key": "7", "ko": "방패 충격파(+)", "en": "ShieldPushPlus",
+            "slug": "07_shield_push", "key": "7", "ko": "방패 충격파(+)", "en": "ShieldPushPlus", "vfx_mode": "ground_telegraph_only",
             "fps": 13.0, "hit_frame": 4, "air_frames": [],
             "phases": ["F0 Draw", "F1 Coil", "F2 Charge", "F3 Bash", "F4 CROSS+★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
             "fn": p_shield_push,
@@ -1244,7 +1188,7 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             "fn": p_plaza_donut,
         },
         {
-            "slug": "12_shield_push_x", "key": "X", "ko": "방패 충격파(×) H", "en": "ShieldPushX H", "hard_only": True,
+            "slug": "12_shield_push_x", "key": "X", "ko": "방패 충격파(×) H", "en": "ShieldPushX H", "hard_only": True, "vfx_mode": "ground_telegraph_only",
             "fps": 13.0, "hit_frame": 4, "air_frames": [],
             "phases": ["F0 Draw", "F1 Twist", "F2 Charge", "F3 Bash", "F4 CROSS×★", "F5 Surge", "F6 Fade", "F7 Back1", "F8 Back2", "F9 Ready"],
             "fn": p_shield_push_x,
@@ -1396,6 +1340,7 @@ def main():
             "ko": pt["ko"],
             "en": pt["en"],
             "hardOnly": bool(pt.get("hard_only", False)),
+            "vfxMode": pt.get("vfx_mode", "separated_style_a"),
             "frameCount": len(res["fr_vfx"]),
             "fps": pt["fps"],
             "hitFrame": pt["hit_frame"],

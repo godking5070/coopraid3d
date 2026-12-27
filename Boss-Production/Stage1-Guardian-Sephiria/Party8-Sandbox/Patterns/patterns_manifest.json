@@ -44,7 +44,8 @@
       "vfxUnderSheet4Dir": "VFX/01_punishment/01_punishment_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/01_punishment/01_punishment_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/01_punishment/01_punishment_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "02_sweep",
@@ -71,7 +72,8 @@
       "vfxUnderSheet4Dir": "VFX/02_sweep/02_sweep_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/02_sweep/02_sweep_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/02_sweep/02_sweep_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "03_falling_stone",
@@ -100,7 +102,8 @@
       "vfxUnderSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "04_plaza_slam",
@@ -131,7 +134,8 @@
       "vfxUnderSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "05_gate_charge",
@@ -158,7 +162,8 @@
       "vfxUnderSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "06_resonance",
@@ -185,7 +190,8 @@
       "vfxUnderSheet4Dir": "VFX/06_resonance/06_resonance_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/06_resonance/06_resonance_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/06_resonance/06_resonance_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "07_shield_push",
@@ -212,7 +218,8 @@
       "vfxUnderSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "ground_telegraph_only"
     },
     {
       "slug": "08_line_fracture",
@@ -239,7 +246,8 @@
       "vfxUnderSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "09_overload_groggy",
@@ -266,7 +274,8 @@
       "vfxUnderSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "10_auto_attack",
@@ -291,7 +300,8 @@
       "vfxUnderSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "11_plaza_donut",
@@ -318,7 +328,8 @@
       "vfxUnderSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_4dir_sheet.png",
-      "hardOnly": false
+      "hardOnly": false,
+      "vfxMode": "separated_style_a"
     },
     {
       "slug": "12_shield_push_x",
@@ -345,7 +356,8 @@
       "vfxUnderSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_4dir_sheet.png",
-      "hardOnly": true
+      "hardOnly": true,
+      "vfxMode": "ground_telegraph_only"
     },
     {
       "slug": "13_enrage_collapse",
@@ -374,7 +386,8 @@
       "vfxUnderSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_over_4dir_sheet.png",
       "vfxSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_4dir_sheet.png",
-      "hardOnly": true
+      "hardOnly": true,
+      "vfxMode": "separated_style_a"
     }
   ]
 }
