@@ -504,23 +504,191 @@ def lock_05_bard_face(arr):
     return out
 
 
+def extract_canonical_head(arr, is_back=False):
+    """
+    Extract the exact clean canonical head sprite (ahoge + bob hair + hairpin + face + chin)
+    anchored at (head_crown, head_cx) so EVERY frame of Idle, Run, and all 8 skills shares
+    the exact same rock-solid head silhouette & expression (06_ensemble_conduct F0 for FR,
+    Idle BR F0 for BR)!
+    """
+    info = find_bard_pink_head(arr)
+    assert info is not None, "Could not locate canonical Bard head"
+    head_crown, h_left, h_right, _ = info
+    head_cx = (h_left + h_right) // 2
+    H, W = arr.shape[:2]
+
+    # Cut a clean RGBA patch spanning dy in [-3 .. +13] (FR) or [-3 .. +14] (BR), dx in [-10 .. +9]
+    dy_min = -3
+    dy_max = 14 if is_back else 13
+    dx_min = -10
+    dx_max = 9
+    ph = dy_max - dy_min + 1
+    pw = dx_max - dx_min + 1
+    patch = np.zeros((ph, pw, 4), dtype=np.uint8)
+
+    for dy in range(dy_min, dy_max + 1):
+        sy = head_crown + dy
+        if not (0 <= sy < H):
+            continue
+        for dx in range(dx_min, dx_max + 1):
+            sx = head_cx + dx
+            if not (0 <= sx < W) or arr[sy, sx, 3] < 128:
+                continue
+            # Exclude harp/collar pixels at bottom-right edge of patch
+            pr, pg, pb = int(arr[sy, sx, 0]), int(arr[sy, sx, 1]), int(arr[sy, sx, 2])
+            is_gold = (pr >= 180 and pg >= 135 and pb <= 120) or (pr == 142 and pg == 98 and pb == 46)
+            if dy >= 12 and dx >= 6:
+                continue
+            if is_back and dy >= 13 and dx >= 8:
+                continue
+            if (not is_back) and dy >= 13 and (dx < -4 or dx > 5):
+                continue
+            if (not is_back) and dy >= 12 and is_gold:
+                continue
+            patch[dy - dy_min, dx - dx_min] = arr[sy, sx]
+
+    # Polish 2 tiny stray gray pixels on 06_ensemble_conduct F0 canonical FR head
+    if not is_back:
+        # Clean stray gray 'x' on right side-hair at dy=8, dx=7..8 and '%' at dy=12, dx=7
+        for dy_c, dx_c in ((8, 7), (8, 8), (12, 7)):
+            py_c, px_c = dy_c - dy_min, dx_c - dx_min
+            if 0 <= py_c < ph and 0 <= px_c < pw and patch[py_c, px_c, 3] >= 128:
+                pr, pg, pb = int(patch[py_c, px_c, 0]), int(patch[py_c, px_c, 1]), int(patch[py_c, px_c, 2])
+                if (abs(pr - 138) <= 14 and abs(pg - 122) <= 14) or (pr <= 68 and pg <= 58 and pb <= 85 and dy_c == 12):
+                    patch[py_c, px_c] = COL_PINK_MID
+    else:
+        # Seal 1px right-side outline gap on Idle BR F0 canonical head (dy=2,10 at outer right edge)
+        patch = pe.seal_outline(patch)
+
+    return patch, dy_min, dx_min
+
+
+def apply_canonical_bard_head(arr, canon_patch, dy_min, dx_min, is_back=False):
+    """
+    Replace the frame's jittery NB3 head/hair/face with the exact canonical head template
+    anchored smoothly to the frame's own (head_crown, head_cx) motion trajectory, while
+    preserving any foreground raised golden harp (e.g. 04_dissonance_burst F1)!
+    """
+    out = arr.copy()
+    info = find_bard_pink_head(out)
+    if info is None:
+        return out
+    head_crown, h_left, h_right, _ = info
+    head_cx = (h_left + h_right) // 2
+    H, W = out.shape[:2]
+    ph, pw = canon_patch.shape[:2]
+
+    # 1. Detect foreground raised golden harp pixels overlapping the upper-right head zone
+    #    (e.g. 04_dissonance_burst F1 where harp rises high right beside her head)
+    rgb = out[:, :, :3].astype(np.int32)
+    a = out[:, :, 3] >= 128
+    is_gold = a & (
+        ((rgb[:, :, 0] == 142) & (rgb[:, :, 1] == 98) & (rgb[:, :, 2] == 46)) |
+        ((rgb[:, :, 0] == 198) & (rgb[:, :, 1] == 152) & (rgb[:, :, 2] == 68)) |
+        ((rgb[:, :, 0] == 238) & (rgb[:, :, 1] == 198) & (rgb[:, :, 2] == 98)) |
+        ((rgb[:, :, 0] == 254) & (rgb[:, :, 1] == 230) & (rgb[:, :, 2] == 152))
+    )
+    # Only preserve harp pixels strictly to the RIGHT of her face (x >= head_cx + 4) so flower pin center (left) is NOT saved!
+    harp_seed = is_gold.copy()
+    harp_seed[:, :max(0, head_cx + 4)] = False
+    harp_seed[:max(0, head_crown - 12), :] = False
+    harp_seed[min(H, head_crown + 15):, :] = False
+
+    # Dilate harp seed by 1px to include harp strings & 1px dark outline (excluding pink hair!)
+    is_pink_any = a & (
+        ((rgb[:, :, 0] == 255) & (rgb[:, :, 1] == 212) & (rgb[:, :, 2] == 200)) |
+        ((rgb[:, :, 0] == 244) & (rgb[:, :, 1] == 166) & (rgb[:, :, 2] == 158)) |
+        ((rgb[:, :, 0] == 206) & (rgb[:, :, 1] == 118) & (rgb[:, :, 2] == 114))
+    )
+    harp_keep = harp_seed.copy()
+    if harp_seed.any():
+        hy, hx = np.where(harp_seed)
+        for y, x in zip(hy, hx):
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    ny, nx = y + oy, x + ox
+                    if 0 <= ny < H and max(0, head_cx + 4) <= nx < W and a[ny, nx] and not is_pink_any[ny, nx]:
+                        harp_keep[ny, nx] = True
+        # Also keep bright white harp strings directly enclosed between golden frame pixels
+        for y in range(max(0, head_crown - 10), min(H, head_crown + 14)):
+            xs_h = np.where(harp_keep[y])[0]
+            if len(xs_h) >= 2:
+                for x in range(int(xs_h.min()), int(xs_h.max()) + 1):
+                    if a[y, x] and not is_pink_any[y, x]:
+                        harp_keep[y, x] = True
+
+    saved_harp = np.zeros_like(out)
+    saved_harp[harp_keep] = out[harp_keep]
+
+    # 2. Clear the old frame's head/hair/ribbon pixels cleanly in the head bounding zone
+    #    (keep torso/dress/collar below head_crown + 12 and keep raised harp!)
+    clear_y0 = max(0, head_crown - 4)
+    clear_y1 = min(H - 1, head_crown + (13 if is_back else 12))
+    clear_x0 = max(0, head_cx - 11)
+    clear_x1 = min(W - 1, head_cx + 10)
+    for y in range(clear_y0, clear_y1 + 1):
+        for x in range(clear_x0, clear_x1 + 1):
+            if harp_keep[y, x]:
+                continue
+            if y >= head_crown + 11:
+                # Near neck/collar/shoulders: only clear pink hair, face skin, blush, eyes, or floating outline
+                # so her sage collar/gold dress trim remains untouched!
+                pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
+                is_collar_sage = (pr in (82, 118, 156) and pg in (102, 140, 174))
+                is_collar_gold = (pr in (142, 198, 238, 254) and pg in (98, 152, 198, 230))
+                if is_collar_sage or is_collar_gold:
+                    continue
+            out[y, x] = (0, 0, 0, 0)
+
+    # 3. Stamp canonical head cleanly at (head_crown, head_cx)
+    oy = head_crown + dy_min
+    ox = head_cx + dx_min
+    for py in range(ph):
+        ty = oy + py
+        if not (0 <= ty < H):
+            continue
+        for px in range(pw):
+            tx = ox + px
+            if 0 <= tx < W and canon_patch[py, px, 3] >= 128:
+                out[ty, tx] = canon_patch[py, px]
+
+    # 4. Re-composite any raised foreground golden harp cleanly over the right side of the head
+    if harp_keep.any():
+        out[harp_keep] = saved_harp[harp_keep]
+
+    # 5. Prune any tiny detached old fluttering-ribbon specks left outside the cleared head box
+    out = pe.prune_small(out, min_px=12)
+
+    return out
+
+
 def main():
-    base_fr = pe.extract_single_standing_base(RAW["base_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    base_fr = lock_05_bard_face(base_fr)
-    base_br = pe.extract_single_standing_base(RAW["base_br"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    base_br = lock_05_bard_back_ahoge(base_br)
+    # First build the canonical FR head (from 06_ensemble_conduct F0, the user's exact target!)
+    # and the canonical BR head (from Idle BR F0 with crisp pink ahoge!)
+    s6_fr_raw = pe.extract_skill_strip(RAW["s6_fr"], 1, 6, 5, [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    canon_fr_src = lock_05_bard_face(s6_fr_raw[0])
+    canon_fr, fr_dy_min, fr_dx_min = extract_canonical_head(canon_fr_src, is_back=False)
+
+    base_br_raw = pe.extract_single_standing_base(RAW["base_br"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    canon_br_src = lock_05_bard_back_ahoge(base_br_raw)
+    canon_br, br_dy_min, br_dx_min = extract_canonical_head(canon_br_src, is_back=True)
+
+    # Apply unified canonical FR & BR heads to Idle, Run, and all 8 skills!
+    base_fr_raw = pe.extract_single_standing_base(RAW["base_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
+    base_fr = apply_canonical_bard_head(base_fr_raw, canon_fr, fr_dy_min, fr_dx_min, is_back=False)
+    base_br = apply_canonical_bard_head(base_br_raw, canon_br, br_dy_min, br_dx_min, is_back=True)
 
     run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_fr = [Image.fromarray(lock_05_bard_face(np.array(im)), "RGBA") for im in run_fr_raw]
+    run_fr = [Image.fromarray(apply_canonical_bard_head(np.array(im), canon_fr, fr_dy_min, fr_dx_min, is_back=False), "RGBA") for im in run_fr_raw]
     run_br_raw = pe.extract_run_strip(RAW["run_br"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-    run_br = [Image.fromarray(lock_05_bard_back_ahoge(np.array(im)), "RGBA") for im in run_br_raw]
+    run_br = [Image.fromarray(apply_canonical_bard_head(np.array(im), canon_br, br_dy_min, br_dx_min, is_back=True), "RGBA") for im in run_br_raw]
 
     skills_results = []
     for sk in SKILLS:
         fr_b_raw = pe.extract_skill_strip(RAW[sk["fr_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-        fr_b = [lock_05_bard_face(a) for a in fr_b_raw]
+        fr_b = [apply_canonical_bard_head(a, canon_fr, fr_dy_min, fr_dx_min, is_back=False) for a in fr_b_raw]
         br_b_raw = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_05, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True)
-        br_b = [lock_05_bard_back_ahoge(a) for a in br_b_raw]
+        br_b = [apply_canonical_bard_head(a, canon_br, br_dy_min, br_dx_min, is_back=True) for a in br_b_raw]
         fr_v = [Image.fromarray(apply_trails_05(a, sk["slug"], fi, False), "RGBA") for fi, a in enumerate(fr_b)]
         br_v = [Image.fromarray(apply_trails_05(a, sk["slug"], fi, True), "RGBA") for fi, a in enumerate(br_b)]
         skills_results.append({
