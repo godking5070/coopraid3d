@@ -752,6 +752,7 @@ def write_svgs_and_manifest():
                 "pngPrismSq48": f"Icons/PNG/prism_sq_48/{c['slug']}.png",
                 "pngPrismSqSharp128": f"Icons/PNG/prism_sq_sharp_128/{c['slug']}.png",
                 "pngPrismSqG2_128": f"Icons/PNG/prism_sq_g2_128/{c['slug']}.png",
+                "pngPrismSqG2_48": f"Icons/PNG/prism_sq_g2_48/{c['slug']}.png",
                 "png128": f"Icons/PNG/128/{c['slug']}.png",
                 "png48": f"Icons/PNG/48/{c['slug']}.png",
                 "pngPrism128": f"Icons/PNG/prism_128/{c['slug']}.png",
@@ -763,8 +764,9 @@ def write_svgs_and_manifest():
         "project": "Astella 2D Combat HUD & Character Icons",
         "version": "1.0.0",
         "hudSpec": {
-            "style": "Lost Ark x FF14 Modern Raid HUD with Astella Prism Craft",
-            "gaugeFamily": "G2 Sharp 45-degree Slash Cut (unified across Boss HP, Cast, ToT, Party, Player HP, Overhead)",
+            "style": "Lost Ark x FF14 Modern Raid HUD with Astella S3 Prism Gold Double-Channel Craft",
+            "gaugeFamily": "S3 Prism Gold x G2 Sharp 45-degree Slash Cut (Champagne Gold rim + Obsidian channel + Diagonal Shield)",
+            "iconStyleDefault": "S3 Prism G2 Slash Square (prism_sq_g2)",
             "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
             "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
             "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
@@ -823,6 +825,13 @@ def render_html(assets, mode="standalone"):
     mode='orca'       -> Lightweight Orca inline chat visual (<512 KB, Orca theme tokens, no outer padding)
     """
     is_orca = (mode == "orca")
+    if is_orca:
+        # Keep Orca inline visual lean (<512 KB): include S3 (locked) + S1 + Octagon + Pure Symbol
+        orca_styles = ("prism_sq_g2", "prism_sq_chamfer", "prism_crest", "pure_symbol")
+        assets = {
+            **assets,
+            "icons": {k: assets["icons"][k] for k in orca_styles},
+        }
     data_json = json.dumps(assets, ensure_ascii=False)
 
     if is_orca:
@@ -1169,7 +1178,7 @@ def render_html(assets, mode="standalone"):
   }}
   .gem.off {{ background: #222638; border-color: #535a78; box-shadow: none; }}
 
-  /* LOCKED G2 SHARP 45° SLASH CUT GAUGES */
+  /* LOCKED G2 SHARP 45° SLASH CUT GAUGES (S3 PRISM GOLD DEFAULT + SILVER COMPARE) */
   .g2-wrap {{
     position: relative; display: block; padding: 1.5px;
     background: linear-gradient(90deg, rgba(164,228,255,0.86), rgba(220,226,255,0.95) 50%, rgba(154,132,248,0.88));
@@ -1177,7 +1186,74 @@ def render_html(assets, mode="standalone"):
     filter: drop-shadow(0 2px 5px rgba(0,0,0,0.88));
   }}
   .g2-wrap.sub {{ padding: 1px; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
+  .g2-ch {{ width: 100%; height: 100%; clip-path: inherit; }}
   .g2-in {{ position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #090d1a, #12172a); clip-path: inherit; overflow: hidden; }}
+
+  /* S3 PRISM GOLD DOUBLE-CHANNEL GAUGE SKIN */
+  .hud.theme-s3 .g2-wrap {{
+    padding: 1.7px;
+    background: linear-gradient(135deg, #fff5d6 0%, #dfc280 42%, #8e6f3a 76%, #e8ce8e 100%);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.92));
+  }}
+  .hud.theme-s3 .g2-wrap .g2-ch {{
+    padding: 1.4px;
+    background: #0b0f1e;
+  }}
+  .hud.theme-s3 .g2-wrap .g2-in {{
+    box-shadow: inset 0 0 0 0.85px rgba(255, 240, 198, 0.42);
+  }}
+  .hud.theme-s3 .g2-wrap.sub {{
+    padding: 1.15px;
+    clip-path: polygon(4.5px 0, 100% 0, calc(100% - 4.5px) 100%, 0 100%);
+  }}
+  .hud.theme-s3 .g2-wrap.sub .g2-ch {{
+    padding: 0.9px;
+    background: #0b0f1e;
+  }}
+  .hud.theme-s3 .g2-wrap.sub .g2-in {{
+    box-shadow: inset 0 0 0 0.55px rgba(255, 238, 192, 0.34);
+  }}
+  .hud.theme-s3 .g2-wrap.boss-gold {{
+    background: linear-gradient(135deg, #fff3cf 0%, #e4c078 44%, #8b6734 78%, #f0d494 100%);
+  }}
+  .hud.theme-s3 .g2-wrap.cast-gold {{
+    padding: 1.25px;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #8a6d3b 100%);
+  }}
+  .hud.theme-s3 .g2-wrap.cast-gold .g2-ch {{
+    padding: 1px;
+    background: #0b0f1e;
+  }}
+  .hud.theme-s3 .m-ico {{
+    border-color: rgba(224, 196, 132, 0.92);
+    box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(0,0,0,0.92);
+  }}
+  .hud.theme-s3 .m-ico.deb {{
+    border-color: rgba(255, 102, 132, 0.96);
+  }}
+  .hud.theme-s3 .m-sec {{
+    border-color: rgba(217, 190, 130, 0.85);
+    color: #fff6df;
+  }}
+  .hud.theme-s3 .m-ico.deb .m-sec {{
+    border-color: rgba(255, 102, 132, 0.88);
+    color: #ffe2e8;
+  }}
+  /* Overhead Mini Bar S3 Prism Gold Frame */
+  .world-layer.theme-s3 .g2-wrap.sub {{
+    padding: 1px;
+    background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #876d3b 100%);
+    clip-path: polygon(3.5px 0, 100% 0, calc(100% - 3.5px) 100%, 0 100%);
+  }}
+  .world-layer.theme-s3 .g2-wrap.sub .g2-ch {{
+    padding: 0.75px;
+    background: #0b0f1e;
+  }}
+  .world-layer.theme-s3 .oh-pip {{
+    border-top-color: #ffe8a8;
+  }}
   .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); }}
   .g2-ticks {{ position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 calc(25% - 1px), rgba(8,10,18,0.48) calc(25% - 1px) 25%); }}
@@ -1267,17 +1343,56 @@ def render_html(assets, mode="standalone"):
   .wing-2x2 {{ display: grid; grid-template-columns: repeat(2, auto); gap: clamp(7px, 0.9cqw, 10px) clamp(7px, 0.9cqw, 10px); }}
   .potion-anchor {{ position: absolute; left: calc(100% + clamp(18px, 2.5cqw, 30px)); top: 50%; transform: translateY(-50%); }}
 
+  /* 9-KEY SKILL SLOTS & POTION: UNIFIED S3 PRISM GOLD DOUBLE-CHANNEL OR SILVER G2 */
+  .k9-slot {{
+    position: relative; width: clamp(38px, 4.7cqw, 51px); height: clamp(35px, 4.3cqw, 47px);
+    transform: skewX(-9deg);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.86));
+  }}
+  .k9-slot.potion {{
+    width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
+  }}
+  /* Default Silver G2 skin (comparison mode) */
   .k9-card {{
-    position: relative; width: clamp(36px, 4.55cqw, 49px); height: clamp(33px, 4.15cqw, 45px);
-    padding: 1.8px; background: linear-gradient(145deg, #edf2ff 0%, #7c8bc0 50%, #7ce2ff 100%);
-    transform: skewX(-9deg); border-radius: 3.5px; box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.52);
+    position: relative; width: 100%; height: 100%; padding: 1.8px;
+    background: linear-gradient(145deg, #edf2ff 0%, #7c8bc0 50%, #7ce2ff 100%);
+    border-radius: 3.5px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.52);
   }}
-  .k9-card.potion {{
-    width: clamp(35px, 4.4cqw, 47px); height: clamp(35px, 4.4cqw, 47px);
+  .k9-slot.potion .k9-card {{
     background: linear-gradient(145deg, #ffe2ea 0%, #c44a68 50%, #f0c470 100%);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.84), 0 0 8px rgba(232,78,108,0.34);
   }}
-  .k9-in {{ position: relative; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; background: #0c1020; }}
+  .k9-ch  {{ width: 100%; height: 100%; }}
+  .k9-rim {{ width: 100%; height: 100%; }}
+  .k9-in  {{ position: relative; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; background: #0c1020; }}
+
+  /* S3 PRISM GOLD DOUBLE-CHANNEL SKILL SLOT SKIN (top-left & bottom-right 45deg G2 cut!) */
+  .hud.theme-s3 .k9-card {{
+    padding: 2px; border-radius: 0; box-shadow: none;
+    background: linear-gradient(135deg, #fff5d6 0%, #dfc280 46%, #886b36 100%);
+    clip-path: polygon(7.5px 0, 100% 0, 100% calc(100% - 7.5px), calc(100% - 7.5px) 100%, 0 100%, 0 7.5px);
+  }}
+  .hud.theme-s3 .k9-slot.potion .k9-card {{
+    background: linear-gradient(135deg, #ffecd6 0%, #e4a478 46%, #94394d 100%);
+  }}
+  .hud.theme-s3 .k9-ch {{
+    padding: 1.7px; background: #0b0f1e; clip-path: inherit;
+  }}
+  .hud.theme-s3 .k9-rim {{
+    padding: 0.9px; clip-path: inherit;
+    background: linear-gradient(135deg, rgba(226,244,255,0.85), rgba(255,238,192,0.52) 52%, rgba(154,198,255,0.72));
+  }}
+  .hud.theme-s3 .k9-slot.potion .k9-rim {{
+    background: linear-gradient(135deg, rgba(255,222,226,0.9), rgba(255,212,152,0.65) 55%, rgba(232,102,130,0.8));
+  }}
+  .hud.theme-s3 .k9-in {{
+    border-radius: 0; clip-path: inherit;
+  }}
+  .hud.theme-s3 .k9-in::after {{
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,250,232,0.18) 0%, rgba(255,255,255,0) 44%);
+    z-index: 2;
+  }}
+
   .k9-in img {{ transform: scale(1.18) skewX(9deg); }}
   .k9-in .cd-num {{ transform: skewX(9deg); }}
   .k9-key {{
@@ -1286,7 +1401,16 @@ def render_html(assets, mode="standalone"):
     background: linear-gradient(180deg, #222b48, #0f1426);
     border: 1px solid rgba(212,228,255,0.92); border-radius: 2.5px;
     font-size: clamp(7px, 0.82cqw, 9.5px); font-weight: 700; color: #f4f8ff; line-height: 1.32;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.92); z-index: 4; white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.92); z-index: 5; white-space: nowrap;
+  }}
+  .hud.theme-s3 .k9-key {{
+    background: linear-gradient(180deg, #1b2036, #0a0d1a);
+    border: 1px solid #d9be82;
+    color: #fff6df;
+  }}
+  .hud.theme-s3 .k9-slot.potion .k9-key {{
+    border-color: #e8a484;
+    color: #ffe8df;
   }}
   .pot-cnt {{
     position: absolute; top: 1.5px; right: 3px; z-index: 3;
@@ -1304,6 +1428,8 @@ def render_html(assets, mode="standalone"):
   .v-svg {{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.82)); }}
   .v-key {{ position: absolute; top: -4px; left: 50%; transform: translateX(-50%); padding: 0 6px; background: #0d1122; border: 1px solid #d4e4ff; border-radius: 2.5px; font-size: clamp(7.5px, 0.86cqw, 10px); font-weight: 700; color: #fff2cc; z-index: 4; }}
   .v-lbl {{ position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); padding: 0 7px; background: #0c1020; border: 1px solid #b8dcff; border-radius: 999px; font-size: clamp(7px, 0.82cqw, 9.5px); font-weight: 700; color: #d8f4ff; white-space: nowrap; z-index: 4; }}
+  .hud.theme-s3 .v-key {{ border-color: #d9be82; color: #fff4d2; }}
+  .hud.theme-s3 .v-lbl {{ border-color: #d9be82; color: #fff3d0; }}
 
   /* =========================================================
      CHARACTER ICON SHOWCASE CARDS
@@ -1347,22 +1473,23 @@ def render_html(assets, mode="standalone"):
   <section class="sec-card" id="sec-hud">
     <div class="sec-head">
       <div>
-        <div class="sec-title">1. 확정 전투 HUD 시뮬레이터 — 신규 캐릭터 아이콘 &amp; 37px Party8 적용</div>
-        <div class="sec-sub">좌측 파티 리스트와 보스 타겟(ToT)에 신규 캐릭터별 전용 아이콘을 바로 적용했습니다. 파티 아이콘 모드를 전환해 기존 T·H·D·C 표기와 시인성을 비교해 보세요.</div>
+        <div class="sec-title">1. S3 프리즘 골드 통일 전투 HUD 시뮬레이터 — 스킬창 · HP바 · 캐릭터 아이콘 일체화</div>
+        <div class="sec-sub">확정된 S3(프리즘 골드 × G2 사선 컷 + 다크 채널) 스타일을 보스바 · 시전바 · 파티바 · 플레이어 HP바 · 9키 스킬창 · 포션(X) · 중앙 V 코어 전체에 통일 적용했습니다. 상단 버튼으로 기존 실버 G2와 즉시 비교할 수 있습니다.</div>
       </div>
       <div class="tags">
-        <span class="tag">G2 대각 쉴드 · C3 시전바</span>
-        <span class="tag">캐릭터 아이콘 라이브 적용</span>
+        <span class="tag">S3 프리즘 골드 풀통일</span>
+        <span class="tag">G2 사선 · 대각 쉴드</span>
         <span class="tag">2×2 9키 · 포션(X)</span>
       </div>
     </div>
 
     <div class="ctrl-bar">
+      <div class="grp" id="hudThemeTabs"></div>
       <div class="grp" id="teamTabs"></div>
-      <div class="grp" id="iconModeTabs"></div>
     </div>
     <div class="ctrl-bar">
       <div class="grp" id="stageTabs"></div>
+      <div class="grp" id="iconModeTabs"></div>
       <div class="grp">
         <button class="btn" id="ohScopeBtn" type="button"></button>
         <button class="btn" id="stateBtn" type="button"></button>
@@ -1425,22 +1552,25 @@ const TEAMS = [
   {{ id: 'raid8', label: '8인 레이드 전원' }}
 ];
 
-const HUD_ICON_MODES = [
-  {{ id: 'prism_sq_chamfer', label: 'S1. 프리즘 미세 챔퍼 사각' }},
-  {{ id: 'prism_sq_sharp',   label: 'S2. 프리즘 90° 직각 브래킷' }},
-  {{ id: 'prism_sq_g2',      label: 'S3. 프리즘 G2 사선 사각' }},
-  {{ id: 'prism_crest',      label: '기존 팔각 문장' }},
-  {{ id: 'g2_tile',          label: '기존 G2 타일' }}
+const HUD_THEMES = [
+  {{ id: 's3',     label: 'HUD 테마: S3 프리즘 골드 통일 (신규)' }},
+  {{ id: 'silver', label: '기존 실버 G2 HUD 비교' }}
 ];
 
+const HUD_ICON_MODES = [
+  {{ id: 'prism_sq_g2',      label: 'S3 프리즘 사선 사각 (확정)' }},
+  {{ id: 'prism_sq_chamfer', label: 'S1 챔퍼 사각' }},
+  {{ id: 'prism_crest',      label: '팔각 문장' }}
+].filter(m => A.icons[m.id]);
+
 const ICON_STYLES = [
-  {{ id: 'prism_sq_chamfer', label: 'S1. 프리즘 미세 챔퍼 사각 (추천)' }},
+  {{ id: 'prism_sq_g2',      label: 'S3. 프리즘 G2 사선 사각 (확정)' }},
+  {{ id: 'prism_sq_chamfer', label: 'S1. 프리즘 미세 챔퍼 사각' }},
   {{ id: 'prism_sq_sharp',   label: 'S2. 프리즘 90° 직각 사각' }},
-  {{ id: 'prism_sq_g2',      label: 'S3. 프리즘 G2 사선 사각' }},
   {{ id: 'prism_crest',      label: '팔각 프리즘 문장' }},
   {{ id: 'g2_tile',          label: 'G2 베벨 타일' }},
   {{ id: 'pure_symbol',      label: '순수 심볼' }}
-];
+].filter(s => A.icons[s.id]);
 
 const ROLE_FILTERS = [
   {{ id: 'all',    label: '전체 12종' }},
@@ -1454,12 +1584,13 @@ const ROLE_FILTERS = [
 
 const ROSTER_BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
 
+let hudTheme = 's3';
 let teamMode = 'teamA';
 let stageId = 'stage1';
 let stateIdx = 0;
 let showAllOverhead = true;
-let hudIconMode = 'prism_sq_chamfer';
-let galleryStyle = 'prism_sq_chamfer';
+let hudIconMode = 'prism_sq_g2';
+let galleryStyle = 'prism_sq_g2';
 let roleFilter = 'all';
 let selectedMeKey = 'guardian';
 
@@ -1500,40 +1631,56 @@ function statusIcon(imgSrc, secTxt, {{ debuff = false, small = false }} = {{}}) 
 
 function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = true }}) {{
   const fillCls = type === 'boss' ? 'fl-boss' : (type === 'cast' ? 'fl-cast' : `fl-hp ${{low ? 'low' : (ally ? 'ally' : '')}}`);
-  const subCls = type === 'sub' ? 'sub' : '';
+  const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : ''));
   return `
-  <div class="g2-wrap ${{subCls}}" style="width:${{width}};height:${{height}}">
-    <div class="g2-in">
-      ${{lagPct ? `<div class="g2-lag" style="width:${{lagPct}}%"></div>` : ''}}
-      <div class="${{fillCls}}" style="width:${{pct}}%"></div>
-      ${{shieldPct ? `<div class="fl-sh" style="width:${{shieldPct}}%"></div>` : ''}}
-      ${{showTicks ? `<div class="g2-ticks"></div>` : ''}}
-      <div class="g2-spec"></div>
-      ${{textHtml || ''}}
+  <div class="g2-wrap ${{wrapMod}}" style="width:${{width}};height:${{height}}">
+    <div class="g2-ch">
+      <div class="g2-in">
+        ${{lagPct ? `<div class="g2-lag" style="width:${{lagPct}}%"></div>` : ''}}
+        <div class="${{fillCls}}" style="width:${{pct}}%"></div>
+        ${{shieldPct ? `<div class="fl-sh" style="width:${{shieldPct}}%"></div>` : ''}}
+        ${{showTicks ? `<div class="g2-ticks"></div>` : ''}}
+        <div class="g2-spec"></div>
+        ${{textHtml || ''}}
+      </div>
     </div>
   </div>`;
 }}
 
 function renderCenterV(ready) {{
   const pct = ready ? 100 : 82, y = 96 - (pct / 100) * 74;
+  const isS3 = hudTheme === 's3';
+  const outerFrame = isS3
+    ? `
+      <polygon points="56,7 90,21 105,56 90,91 56,105 22,91 7,56 22,21" fill="url(#vGold)"/>
+      <polygon points="56,11.5 86.8,24.2 100.5,56 86.8,87.8 56,100.5 25.2,87.8 11.5,56 25.2,24.2" fill="#0b0f1e"/>
+      <polygon points="56,14.5 84.5,26.3 97.5,56 84.5,85.7 56,97.5 27.5,85.7 14.5,56 27.5,26.3" fill="rgba(12,16,30,0.96)" stroke="#bfe8ff" stroke-width="1.3" stroke-opacity="0.78"/>
+    `
+    : `<polygon points="56,11 87,24 99,56 87,88 56,101 25,88 13,56 25,24" fill="rgba(12,14,28,0.94)" stroke="#cfd8f7" stroke-width="2.2"/>`;
   return `
   <div class="v-core ${{ready ? 'prism-ready' : ''}}">
     <svg class="v-svg" viewBox="0 0 112 112">
       <defs>
-        <clipPath id="vClip"><polygon points="56,14 84,26 96,56 84,86 56,98 28,86 16,56 28,26"/></clipPath>
+        <clipPath id="vClip"><polygon points="56,15 84,26.8 97,56 84,85.2 56,97 28,85.2 15,56 28,26.8"/></clipPath>
+        <linearGradient id="vGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff5d6"/>
+          <stop offset="48%" stop-color="#d9be82"/>
+          <stop offset="100%" stop-color="#876d3b"/>
+        </linearGradient>
         <linearGradient id="vGrad" x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${{ready ? '#6eeaff' : '#6c4ae0'}}"/>
           <stop offset="55%" stop-color="${{ready ? '#f5d278' : '#8e74f5'}}"/>
           <stop offset="100%" stop-color="${{ready ? '#fff7d4' : '#70e8ff'}}"/>
         </linearGradient>
       </defs>
-      <polygon points="56,11 87,24 99,56 87,88 56,101 25,88 13,56 25,24" fill="rgba(12,14,28,0.94)" stroke="#cfd8f7" stroke-width="2.2"/>
+      ${{outerFrame}}
       <g clip-path="url(#vClip)">
         <rect x="0" y="${{y.toFixed(1)}}" width="112" height="112" fill="url(#vGrad)" opacity="0.9"/>
         <line x1="14" y1="${{y.toFixed(1)}}" x2="98" y2="${{y.toFixed(1)}}" stroke="#fff" stroke-width="2"/>
+        ${{isS3 ? '<polygon points="56,15 84,26.8 56,54 28,26.8" fill="#ffffff" opacity="0.1"/>' : ''}}
       </g>
     </svg>
-    <div style="position:relative;width:48%;height:48%;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);overflow:hidden">
+    <div style="position:relative;width:46%;height:46%;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);overflow:hidden;box-shadow:0 0 0 1px rgba(255,240,198,0.5)">
       <img class="sk-img" src="${{A.skills9.kv}}">
     </div>
     <span class="v-key num">V</span>
@@ -1547,8 +1694,14 @@ function slotHtml(keyLabel, iconSrc, opts = {{}}) {{
   const cdHtml = cdTxt ? `<div class="cd-sweep" style="--deg:${{cdDeg}}deg"><span class="cd-num">${{cdTxt}}</span></div>` : '';
   const cntHtml = count !== undefined ? `<span class="pot-cnt">${{count}}</span>` : '';
   return `
-    <div class="k9-card ${{isPotion ? 'potion' : ''}}">
-      <div class="k9-in"><img class="sk-img" src="${{iconSrc}}">${{dots}}${{cntHtml}}${{cdHtml}}</div>
+    <div class="k9-slot ${{isPotion ? 'potion' : ''}}">
+      <div class="k9-card">
+        <div class="k9-ch">
+          <div class="k9-rim">
+            <div class="k9-in"><img class="sk-img" src="${{iconSrc}}">${{dots}}${{cntHtml}}${{cdHtml}}</div>
+          </div>
+        </div>
+      </div>
       <span class="k9-key num">${{keyLabel}}</span>
     </div>`;
 }}
@@ -1587,9 +1740,17 @@ function renderHud() {{
   const shTxt = crisis ? '+180' : (me.sh ? '+320' : '+140');
   const shW = crisis ? 16 : (me.sh || 12);
 
-  document.getElementById('teamTabs').innerHTML = TEAMS.map(t =>
-    `<button type="button" class="btn ${{t.id === teamMode ? 'active' : ''}}" data-t="${{t.id}}">${{t.label}}</button>`
+  document.getElementById('hudThemeTabs').innerHTML = HUD_THEMES.map(th =>
+    `<button type="button" class="btn ${{th.id === hudTheme ? 'active' : ''}}" data-ht="${{th.id}}">${{th.label}}</button>`
   ).join('');
+  document.getElementById('teamTabs').innerHTML = TEAMS.map(t =>
+    `<button type="button" class="btn ${{t.id === teamMode ? 'sub-on' : ''}}" data-t="${{t.id}}">${{t.label}}</button>`
+  ).join('');
+
+  const hudEl = document.getElementById('hudRoot');
+  const worldEl = document.getElementById('worldLayer');
+  hudEl.classList.toggle('theme-s3', hudTheme === 's3');
+  worldEl.classList.toggle('theme-s3', hudTheme === 's3');
   document.getElementById('iconModeTabs').innerHTML = HUD_ICON_MODES.map(m =>
     `<button type="button" class="btn ${{m.id === hudIconMode ? 'sub-on' : ''}}" data-im="${{m.id}}">${{m.label}}</button>`
   ).join('');
@@ -1617,8 +1778,10 @@ function renderHud() {{
         ${{p.me ? `<div class="oh-pip"></div>` : ''}}
         ${{g2Bar({{
           type: 'sub',
-          width: p.me ? 'clamp(34px,4.8cqw,48px)' : 'clamp(24px,3.5cqw,35px)',
-          height: p.me ? 'clamp(4.5px,0.6cqw,6.5px)' : 'clamp(3.2px,0.45cqw,4.8px)',
+          width: p.me ? 'clamp(36px,5.0cqw,50px)' : 'clamp(26px,3.7cqw,37px)',
+          height: hudTheme === 's3'
+            ? (p.me ? 'clamp(6.5px,0.8cqw,8.5px)' : 'clamp(5px,0.62cqw,6.5px)')
+            : (p.me ? 'clamp(4.5px,0.6cqw,6.5px)' : 'clamp(3.2px,0.45cqw,4.8px)'),
           pct: p.hp, shieldPct: p.sh, low: p.hp <= 35, ally: !p.me, showTicks: p.me
         }})}}
       </div>` : '';
@@ -1640,8 +1803,9 @@ function renderHud() {{
   const sf = slotHtml('F', A.skills9.kf, {{ cdTxt: cd ? '9.0' : '', cdDeg: 265 }});
   const pot = slotHtml('X', A.skills9.flask, {{ isPotion: true, count: cd ? 2 : 3, cdTxt: cd ? '6.5' : '', cdDeg: 215 }});
 
+  const isS3 = hudTheme === 's3';
   const playerHpBar = g2Bar({{
-    type: 'hp', width: '100%', height: 'clamp(15px,1.95cqw,20px)',
+    type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(15px,1.95cqw,20px)',
     pct: hp, lagPct: lag, shieldPct: shW, low: crisis,
     textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#d2ffe8">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#b8f6ff;font-size:0.9em">${{shTxt}}</span></span><span class="num" style="color:#eef6ff">${{hp}}%</span></div>`
   }});
@@ -1652,17 +1816,17 @@ function renderHud() {{
       <span class="ff-boss-name">${{st.boss}}</span>
       <span class="ff-boss-pct num">${{st.hpPct.toFixed(1)}}%</span>
     </div>
-    ${{g2Bar({{ type:'boss', width:'100%', height:'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct }})}}
+    ${{g2Bar({{ type:'boss', width:'100%', height: isS3 ? 'clamp(12px,1.45cqw,15.5px)' : 'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct }})}}
     <div class="ff-boss-meta">
       <div style="display:flex;gap:6px">
         ${{statusIcon(A.skills9.k4, '12', {{ debuff: true, small: true }})}}
         ${{statusIcon(A.skills9.buff_star, '7', {{ debuff: true, small: true }})}}
       </div>
       <div class="ff-tot ts-crisp">
-        <span style="color:#96ebff">▸</span>
+        <span style="color:${{isS3 ? '#ffe8a8' : '#96ebff'}}">▸</span>
         ${{renderTotBadge(tank)}}
         <span>${{tank.ko}}</span>
-        ${{g2Bar({{ type:'sub', width:'clamp(54px,6.5cqw,74px)', height:'6px', pct:tank.hp, shieldPct:tank.sh, low:tank.hp<=35, showTicks:false }})}}
+        ${{g2Bar({{ type:'sub', width:'clamp(56px,6.8cqw,76px)', height: isS3 ? '8px' : '6px', pct:tank.hp, shieldPct:tank.sh, low:tank.hp<=35, showTicks:false }})}}
       </div>
     </div>
     <div class="c3-flow">
@@ -1670,7 +1834,7 @@ function renderHud() {{
         <span class="c3-name">${{cd ? '다음 패턴 대기' : st.cast}}</span>
         <span class="c3-sec num">${{cd ? '2.1s' : st.castSec}}</span>
       </div>
-      ${{g2Bar({{ type:'cast', width:'100%', height:'clamp(5px,0.65cqw,6.5px)', pct:cd ? 22 : st.castPct, showTicks:false }})}}
+      ${{g2Bar({{ type:'cast', width:'100%', height: isS3 ? 'clamp(7.5px,0.9cqw,9.5px)' : 'clamp(5px,0.65cqw,6.5px)', pct:cd ? 22 : st.castPct, showTicks:false }})}}
     </div>
   </div>
 
@@ -1691,7 +1855,7 @@ function renderHud() {{
             <span style="color:${{p.me ? '#fff4cf' : '#fff'}}">${{p.ko}}</span>
             <span class="num" style="color:${{low ? '#ff9aa4' : '#eef4ff'}}">${{p.hpTxt}}</span>
           </div>
-          ${{g2Bar({{ type:'sub', width:'100%', height: teamMode === 'raid8' ? 'clamp(4.5px,0.55cqw,6px)' : 'clamp(5.5px,0.72cqw,7.5px)', pct:p.hp, shieldPct:p.sh, low }})}}
+          ${{g2Bar({{ type:'sub', width:'100%', height: teamMode === 'raid8' ? (isS3 ? 'clamp(6.5px,0.78cqw,8px)' : 'clamp(4.5px,0.55cqw,6px)') : (isS3 ? 'clamp(7.5px,0.92cqw,9.5px)' : 'clamp(5.5px,0.72cqw,7.5px)'), pct:p.hp, shieldPct:p.sh, low }})}}
         </div>
         <div style="min-width:20px;display:flex;gap:4px">
           ${{p.buff && teamMode !== 'raid8' ? statusIcon(A.skills9.kr, p.buff, {{ small: true }}) : ''}}
@@ -1730,6 +1894,7 @@ function renderHud() {{
     </div>
   </div>`;
 
+  document.querySelectorAll('[data-ht]').forEach(el => el.addEventListener('click', () => {{ hudTheme = el.dataset.ht; renderHud(); }}));
   document.querySelectorAll('[data-t]').forEach(el => el.addEventListener('click', () => {{ teamMode = el.dataset.t; renderAll(); }}));
   document.querySelectorAll('[data-im]').forEach(el => el.addEventListener('click', () => {{ hudIconMode = el.dataset.im; renderHud(); }}));
   document.querySelectorAll('[data-s]').forEach(el => el.addEventListener('click', () => {{ stageId = el.dataset.s; renderHud(); }}));
@@ -1828,7 +1993,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-prism-square-icons.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-prism-gold-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)

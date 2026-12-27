@@ -36,6 +36,7 @@ const jobs = [
   { style: 'prism_sq_chamfer', outDir: path.join(pngRoot, 'prism_sq_48'),        size: 48  },
   { style: 'prism_sq_sharp',   outDir: path.join(pngRoot, 'prism_sq_sharp_128'), size: 128 },
   { style: 'prism_sq_g2',      outDir: path.join(pngRoot, 'prism_sq_g2_128'),    size: 128 },
+  { style: 'prism_sq_g2',      outDir: path.join(pngRoot, 'prism_sq_g2_48'),     size: 48  },
   { style: 'g2_tile',          outDir: path.join(pngRoot, '128'),                size: 128 },
   { style: 'g2_tile',          outDir: path.join(pngRoot, '48'),                 size: 48  },
   { style: 'prism_crest',      outDir: path.join(pngRoot, 'prism_128'),          size: 128 },
