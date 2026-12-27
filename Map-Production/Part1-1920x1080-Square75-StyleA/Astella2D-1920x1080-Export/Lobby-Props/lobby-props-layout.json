@@ -1,0 +1,362 @@
+{
+  "mapId": "00_lobby_sanctuary",
+  "baseImage": "lobby_clean_base.png",
+  "sizePx": [
+    1920,
+    1080
+  ],
+  "playableDiamond": {
+    "center": [
+      960,
+      595
+    ],
+    "rx": 680,
+    "ry": 340,
+    "tiles": [
+      20,
+      20
+    ]
+  },
+  "loreSummary": "12영웅 여명의 성소: 푸른 헌화 4(NW) + 열린 수정관 4(SW · 각성 4인) + 닫힌 수정관 4(SE · 잠든 4인) + 별자리 조율대 + 허수아비",
+  "propsDir": "Lobby-Props",
+  "propSprites": {
+    "prop_flowerbed_nw": {
+      "file": "prop_flowerbed_nw.png",
+      "sizePx": [
+        74,
+        73
+      ]
+    },
+    "prop_flowerbed_ne": {
+      "file": "prop_flowerbed_ne.png",
+      "sizePx": [
+        74,
+        73
+      ]
+    },
+    "prop_coffin_closed_se": {
+      "file": "prop_coffin_closed_se.png",
+      "sizePx": [
+        94,
+        77
+      ]
+    },
+    "prop_coffin_closed_sw": {
+      "file": "prop_coffin_closed_sw.png",
+      "sizePx": [
+        94,
+        77
+      ]
+    },
+    "prop_coffin_open_se": {
+      "file": "prop_coffin_open_se.png",
+      "sizePx": [
+        94,
+        88
+      ]
+    },
+    "prop_coffin_open_sw": {
+      "file": "prop_coffin_open_sw.png",
+      "sizePx": [
+        94,
+        88
+      ]
+    },
+    "prop_constellation_orb": {
+      "file": "prop_constellation_orb.png",
+      "sizePx": [
+        58,
+        94
+      ]
+    },
+    "prop_practice_dummy": {
+      "file": "prop_practice_dummy.png",
+      "sizePx": [
+        81,
+        99
+      ]
+    },
+    "prop_sanctuary_lantern": {
+      "file": "prop_sanctuary_lantern.png",
+      "sizePx": [
+        46,
+        83
+      ]
+    },
+    "prop_memorial_stele": {
+      "file": "prop_memorial_stele.png",
+      "sizePx": [
+        57,
+        97
+      ]
+    }
+  },
+  "instances": [
+    {
+      "id": "constellation_orb",
+      "propKey": "prop_constellation_orb",
+      "propFile": "prop_constellation_orb.png",
+      "category": "station",
+      "labelKo": "별자리 조율대 (루트/특성 변경)",
+      "interactable": true,
+      "x": 757,
+      "y": 330,
+      "width": 58,
+      "height": 94,
+      "centerX": 786,
+      "pivotY": 424
+    },
+    {
+      "id": "memorial_stele_ne",
+      "propKey": "prop_memorial_stele",
+      "propFile": "prop_memorial_stele.png",
+      "category": "landmark",
+      "labelKo": "여명의 성소 기념 비석",
+      "interactable": false,
+      "x": 1106,
+      "y": 327,
+      "width": 57,
+      "height": 97,
+      "centerX": 1134,
+      "pivotY": 424
+    },
+    {
+      "id": "flowerbed_4",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 4 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 635,
+      "y": 385,
+      "width": 74,
+      "height": 73,
+      "centerX": 672,
+      "pivotY": 458
+    },
+    {
+      "id": "lantern_ne_1",
+      "propKey": "prop_sanctuary_lantern",
+      "propFile": "prop_sanctuary_lantern.png",
+      "category": "lighting",
+      "labelKo": "북동 회랑 등불 1",
+      "interactable": false,
+      "x": 1242,
+      "y": 389,
+      "width": 46,
+      "height": 83,
+      "centerX": 1265,
+      "pivotY": 472
+    },
+    {
+      "id": "flowerbed_3",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 3 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 567,
+      "y": 419,
+      "width": 74,
+      "height": 73,
+      "centerX": 604,
+      "pivotY": 492
+    },
+    {
+      "id": "flowerbed_2",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 2 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 499,
+      "y": 453,
+      "width": 74,
+      "height": 73,
+      "centerX": 536,
+      "pivotY": 526
+    },
+    {
+      "id": "lantern_ne_2",
+      "propKey": "prop_sanctuary_lantern",
+      "propFile": "prop_sanctuary_lantern.png",
+      "category": "lighting",
+      "labelKo": "북동 회랑 등불 2",
+      "interactable": false,
+      "x": 1355,
+      "y": 445,
+      "width": 46,
+      "height": 83,
+      "centerX": 1378,
+      "pivotY": 528
+    },
+    {
+      "id": "flowerbed_1",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 1 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 431,
+      "y": 487,
+      "width": 74,
+      "height": 73,
+      "centerX": 468,
+      "pivotY": 560
+    },
+    {
+      "id": "lantern_west",
+      "propKey": "prop_sanctuary_lantern",
+      "propFile": "prop_sanctuary_lantern.png",
+      "category": "lighting",
+      "labelKo": "서쪽 성소 등불",
+      "interactable": false,
+      "x": 339,
+      "y": 525,
+      "width": 46,
+      "height": 83,
+      "centerX": 362,
+      "pivotY": 608
+    },
+    {
+      "id": "lantern_east",
+      "propKey": "prop_sanctuary_lantern",
+      "propFile": "prop_sanctuary_lantern.png",
+      "category": "lighting",
+      "labelKo": "동쪽 성소 등불",
+      "interactable": false,
+      "x": 1535,
+      "y": 525,
+      "width": 46,
+      "height": 83,
+      "centerX": 1558,
+      "pivotY": 608
+    },
+    {
+      "id": "practice_dummy",
+      "propKey": "prop_practice_dummy",
+      "propFile": "prop_practice_dummy.png",
+      "category": "station",
+      "labelKo": "전투 연습 허수아비",
+      "interactable": true,
+      "x": 1370,
+      "y": 515,
+      "width": 81,
+      "height": 99,
+      "centerX": 1410,
+      "pivotY": 614
+    },
+    {
+      "id": "coffin_open_1",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open",
+      "labelKo": "열린 수정관 1 (각성한 원정대)",
+      "interactable": false,
+      "x": 549,
+      "y": 606,
+      "width": 94,
+      "height": 88,
+      "centerX": 596,
+      "pivotY": 694
+    },
+    {
+      "id": "coffin_closed_1",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed",
+      "labelKo": "닫힌 수정관 1 (잠든 4영웅)",
+      "interactable": false,
+      "x": 1277,
+      "y": 617,
+      "width": 94,
+      "height": 77,
+      "centerX": 1324,
+      "pivotY": 694
+    },
+    {
+      "id": "coffin_open_2",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open",
+      "labelKo": "열린 수정관 2 (각성한 원정대)",
+      "interactable": false,
+      "x": 619,
+      "y": 641,
+      "width": 94,
+      "height": 88,
+      "centerX": 666,
+      "pivotY": 729
+    },
+    {
+      "id": "coffin_closed_2",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed",
+      "labelKo": "닫힌 수정관 2 (잠든 4영웅)",
+      "interactable": false,
+      "x": 1207,
+      "y": 652,
+      "width": 94,
+      "height": 77,
+      "centerX": 1254,
+      "pivotY": 729
+    },
+    {
+      "id": "coffin_open_3",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open",
+      "labelKo": "열린 수정관 3 (각성한 원정대)",
+      "interactable": false,
+      "x": 689,
+      "y": 676,
+      "width": 94,
+      "height": 88,
+      "centerX": 736,
+      "pivotY": 764
+    },
+    {
+      "id": "coffin_closed_3",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed",
+      "labelKo": "닫힌 수정관 3 (잠든 4영웅)",
+      "interactable": false,
+      "x": 1137,
+      "y": 687,
+      "width": 94,
+      "height": 77,
+      "centerX": 1184,
+      "pivotY": 764
+    },
+    {
+      "id": "coffin_open_4",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open",
+      "labelKo": "열린 수정관 4 (각성한 원정대)",
+      "interactable": false,
+      "x": 759,
+      "y": 711,
+      "width": 94,
+      "height": 88,
+      "centerX": 806,
+      "pivotY": 799
+    },
+    {
+      "id": "coffin_closed_4",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed",
+      "labelKo": "닫힌 수정관 4 (잠든 4영웅)",
+      "interactable": false,
+      "x": 1067,
+      "y": 722,
+      "width": 94,
+      "height": 77,
+      "centerX": 1114,
+      "pivotY": 799
+    }
+  ]
+}
