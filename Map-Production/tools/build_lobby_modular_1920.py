@@ -142,7 +142,56 @@ def extract_all_lobby_props(raw_im: Image.Image) -> dict[str, Image.Image]:
     aisle_tr = (xx - 2.0 * yy) > 15.0
     aisle_bl = (2.0 * yy - xx) > 84.0
     closed_se_raw = _keep_center_component(patch, is_sl | aisle_tr | aisle_bl, seed_xy=(w // 2, h // 2), dilate_px=1, fill_holes=True)
-    props_raw["prop_coffin_closed_se"] = _trim_rgba(closed_se_raw, pad=2)
+
+    # 2b) Drape a soft royal twilight-blue ceremonial silk veil with antique-gold trim gently across
+    #     the upper-center ~55% of the closed coffin (leaving the right marble dome & base gracefully visible!)
+    draped_se = closed_se_raw.copy()
+    dd = ImageDraw.Draw(draped_se)
+    # Soft cast shadow directly beneath the cascading front cloth hem on the marble coffin wall
+    shadow_hem = [(17, 36), (26, 43), (36, 46), (45, 49), (47, 45), (38, 41), (28, 37), (19, 32)]
+    dd.polygon(shadow_hem, fill=(38, 34, 58, 150))
+
+    # Main ceremonial veil polygon wrapping over the top-left/center dome and cascading softly down the front-left side!
+    # Leaves the upper-left corner tip (14..20, 10..15) slightly covered and the lower-right dome (48..62, 22..34) peeking out cleanly!
+    cloth_top = [
+        (17, 13), (25, 8), (37, 9), (47, 14), (53, 19),   # upper-back edge draped across dome
+        (49, 25), (46, 33), (44, 46),                     # right cascading hem edge with soft fold
+        (37, 44), (31, 41), (24, 39), (18, 34),           # wavy front hem pleats over marble side wall
+        (16, 25), (15, 18),                               # left edge wrapping cleanly over shoulder
+    ]
+    # Base royal twilight indigo-blue silk fill
+    dd.polygon(cloth_top, fill=(68, 82, 140, 255), outline=(33, 27, 43, 255))
+
+    # Lit upper dome silk plane (brighter periwinkle-indigo catching overhead Sanctuary light)
+    cloth_lit = [
+        (19, 13), (26, 9), (36, 10), (46, 15), (51, 19),
+        (46, 24), (39, 27), (31, 24), (22, 19),
+    ]
+    dd.polygon(cloth_lit, fill=(96, 114, 176, 255))
+
+    # Soft silk top highlight ridge
+    dd.line([(23, 12), (35, 13), (45, 18)], fill=(134, 154, 212, 220), width=2)
+
+    # Shaded front cascading drapery folds (2-step cel shading!)
+    fold1 = [(22, 19), (27, 23), (26, 38), (20, 34), (18, 24)]
+    fold2 = [(32, 24), (38, 27), (37, 43), (31, 40)]
+    fold3 = [(41, 27), (46, 25), (44, 44), (40, 43)]
+    dd.polygon(fold1, fill=(52, 62, 112, 255))
+    dd.polygon(fold2, fill=(50, 60, 110, 255))
+    dd.polygon(fold3, fill=(46, 54, 100, 255))
+    # Highlight pleat crests between folds
+    dd.line([(28, 23), (28, 39)], fill=(104, 122, 182, 235), width=2)
+    dd.line([(39, 27), (39, 43)], fill=(96, 114, 174, 220), width=2)
+
+    # Delicate antique-gold embroidered hem trim along the cascading front & right edge!
+    dd.line([(18, 33), (24, 38), (31, 40), (37, 43), (44, 45)], fill=(232, 198, 108, 255), width=2)
+    dd.line([(44, 45), (46, 33), (49, 24), (52, 19)], fill=(214, 180, 94, 255), width=2)
+    # Subtle golden dawn diamond embroidery motif on the top silk plane
+    dd.polygon([(33, 15), (37, 17), (33, 19), (29, 17)], fill=(236, 206, 122, 240))
+    # Re-trace crisp 1px #211b2b outer ink contour of the veil so it matches Style A pixel art 100%!
+    dd.polygon(cloth_top, outline=(33, 27, 43, 255))
+
+    props_raw["prop_coffin_closed_se"] = _trim_rgba(draped_se, pad=2)
     props_raw["prop_coffin_closed_sw"] = props_raw["prop_coffin_closed_se"].transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
     # 3) Matching Open Awakened Stasis Coffin (hollow cyan-glow bed + slid-open carved marble lid!)
@@ -369,13 +418,13 @@ def build_lobby_clean_base(raw_im: Image.Image) -> Image.Image:
     #     - West-East subtle inlaid runner line + outer concentric sanctuary ring!
     mos = Image.new("RGBA", (fl_w, fl_h), (0, 0, 0, 0))
     md = ImageDraw.Draw(mos)
-    # Subtle lighter slate-stone North-South ceremonial aisle (width = 124px matching the bridge gold rails!)
-    aisle_hw = 62
-    md.rectangle([RX - aisle_hw, 4, RX + aisle_hw, fl_h - 4], fill=(92, 95, 122, 72))
-    # Subtle antique gold inlaid runner lines continuing directly from the North & South bridge gold trims!
+    # Subtle lighter slate-stone North-South ceremonial aisle (half-width = 55px -> x=905 & 1015, exact 0.0px match to bridge gold rails!)
+    aisle_hw = 55
+    md.rectangle([RX - aisle_hw, 36, RX + aisle_hw, fl_h - 36], fill=(92, 95, 122, 68))
+    # Antique gold inlaid runner lines continuing straight from North & South bridge gold rails (x=905 & 1015)!
     for gx in (RX - aisle_hw, RX + aisle_hw):
-        md.line([(gx, 26), (gx, fl_h - 26)], fill=(198, 170, 102, 165), width=3)
-        md.line([(gx + (4 if gx < RX else -4), 28), (gx + (4 if gx < RX else -4), fl_h - 28)], fill=(33, 27, 43, 130), width=1)
+        md.line([(gx, 36), (gx, fl_h - 36)], fill=(198, 170, 102, 175), width=3)
+        md.line([(gx + (4 if gx < RX else -4), 38), (gx + (4 if gx < RX else -4), fl_h - 38)], fill=(33, 27, 43, 130), width=1)
     # Subtle West-East inlaid cross aisle (narrower 76px)
     we_hh = 32
     md.rectangle([38, RY - we_hh, fl_w - 38, RY + we_hh], fill=(92, 95, 122, 54))
@@ -440,79 +489,80 @@ def build_lobby_clean_base(raw_im: Image.Image) -> Image.Image:
     ImageDraw.Draw(canvas).polygon([p_n, p_e, p_s, p_w], outline=(33, 27, 43, 255), width=2)
 
     # ------------------------------------------------------------------
-    # 2d. SEAMLESS COLOR-HARMONIZED NORTH & SOUTH BRIDGE JUNCTIONS!
-    #     Fixes [Image #2]:
-    #     - Smoothly grades North bridge paving from warm upper stone -> cool indigo stone matching diamond!
-    #     - Keeps straight continuous bridge parapet walls (ZERO jagged double-notched pier posts!)
-    #     - Adds clean flush square stone end-caps aligned to exact parapet width (x=867..886 & x=1034..1053)
-    #     - Soft beveled stone threshold transition instead of a harsh jarring black V-cut!
+    # 2d. SEAMLESS FLAT HORIZONTAL NORTH & SOUTH BRIDGE LANDINGS!
+    #     Fixes [Image #1] & [Image #3]:
+    #     - Replaces awkward pointy V-triangles with clean STRAIGHT HORIZONTAL stone threshold slabs
+    #       connecting directly between the left & right bridge pier caps (y=288..298 top, y=892..902 bottom)!
+    #     - Bridge gold rails (x=905, 1015) flow 0.0px straight into the Sanctuary's inlaid gold floor runners!
+    #     - Smooth warm-to-cool stone color grading across the bridge -> diamond transition!
     # ------------------------------------------------------------------
-    # North bridge paving (x=885..1035, y=165..302): color-grade lower portion to blend seamlessly into cool diamond!
-    nb_x0, nb_x1, nb_y0, nb_y1 = 866, 1054, 165, 306
+    # 1) NORTH BRIDGE: straight paving descending all the way to horizontal threshold y=292 (NO pointy V-cut!)
+    nb_x0, nb_x1, nb_y0, nb_y1 = 866, 1054, 165, 294
     nb_arr = np.array(base_im.crop((nb_x0, nb_y0, nb_x1, nb_y1)), dtype=np.float32)
     nby, nbx = np.mgrid[:nb_arr.shape[0], :nb_arr.shape[1]]
     wx = nb_x0 + nbx
     wy = nb_y0 + nby
-    v_y = CY - RY + 0.5 * np.abs(wx - CX)
-    above_nv = wy <= v_y
 
-    # Color-grade North bridge smoothly as it approaches the diamond floor (t=0 at y=175 -> t=1 at y=v_y)!
-    # Warm bridge stone (~[115,108,104]) -> cool sanctuary stone (~[82,86,114])
-    t_cool = np.clip((wy - 180.0) / np.maximum(1.0, (v_y - 180.0)), 0.0, 1.0)
-    t_cool = t_cool * t_cool * (3.0 - 2.0 * t_cool)  # smoothstep
-    # Apply cool color shift ONLY to interior bridge paving (keep gold rails warm & bright!)
+    # Smooth warm-to-cool color grading down to y=292
+    t_cool = np.clip((wy - 180.0) / (292.0 - 180.0), 0.0, 1.0)
+    t_cool = t_cool * t_cool * (3.0 - 2.0 * t_cool)
     is_inner = (wx >= 885) & (wx <= 1035)
     is_gold = (nb_arr[:, :, 0] - nb_arr[:, :, 2]) > 22.0
-    cool_mult = np.stack([
-        1.0 - 0.24 * t_cool,  # reduce warm red
-        1.0 - 0.14 * t_cool,  # gently reduce green
-        1.0 + 0.14 * t_cool,  # lift cool twilight blue to match diamond floor!
-    ], axis=2)
-    # Gold rails shift only ~30% as much so they stay rich antique gold
-    gold_mult = 0.70 + 0.30 * cool_mult
+    cool_mult = np.stack([1.0 - 0.25 * t_cool, 1.0 - 0.15 * t_cool, 1.0 + 0.15 * t_cool], axis=2)
+    gold_mult = 0.72 + 0.28 * cool_mult
     eff_mult = np.where((is_inner & ~is_gold)[:, :, None], cool_mult, np.where(is_inner[:, :, None], gold_mult, 1.0))
     nb_graded = np.clip(nb_arr * eff_mult, 0, 255).astype(np.uint8)
-    canvas.alpha_composite(Image.fromarray(np.dstack([nb_graded, (above_nv.astype(np.uint8) * 255)]), mode="RGBA"), (nb_x0, nb_y0))
+    canvas.paste(Image.fromarray(nb_graded, mode="RGB"), (nb_x0, nb_y0))
 
-    # Clean continuous parapet walls down to NW/NE coping + subtle chamfered end-cap block matching exact parapet width
+    # Crisp horizontal pearl-stone threshold landing bar at North junction (y=287..297, x=885..1035)
     cd = ImageDraw.Draw(canvas)
-    for px0, px1 in [(867, 885), (1035, 1053)]:
+    cd.rectangle([885, 287, 1035, 297], fill=(104, 108, 134, 255), outline=(33, 27, 43, 255), width=2)
+    cd.line([(887, 289), (1033, 289)], fill=(136, 140, 166, 255), width=2)
+    cd.line([(887, 295), (1033, 295)], fill=(72, 76, 102, 255), width=1)
+    # Continuous gold runner segments bridging right across the North threshold slab (x=905 & 1015)!
+    for gx in (CX - 55, CX + 55):
+        cd.rectangle([gx - 3, 287, gx + 3, 297], fill=(198, 170, 102, 255), outline=(33, 27, 43, 200), width=1)
+    # Stone slab mortar ticks on horizontal threshold
+    for sx_m in (930, 960, 990):
+        cd.line([(sx_m, 288), (sx_m, 296)], fill=(45, 42, 62, 200), width=2)
+
+    # Flush North bridge pier caps cleanly anchoring the NW/NE coping ends into the horizontal threshold!
+    for px0, px1 in [(866, 886), (1034, 1054)]:
         cap_y0, cap_y1 = 278, 304
         cd.rectangle([px0 - 2, cap_y0, px1 + 2, cap_y1], fill=(128, 132, 156, 255), outline=(33, 27, 43, 255), width=2)
         cd.rectangle([px0, cap_y0 + 2, px1, cap_y0 + 10], fill=(168, 170, 192, 255))
         cd.line([(px0 - 1, cap_y0 + 12), (px1 + 1, cap_y0 + 12)], fill=(45, 42, 62, 220), width=2)
         cd.rectangle([px0, cap_y0 + 14, px1, cap_y1 - 2], fill=(92, 96, 122, 255))
 
-    # Subtle natural stone V-threshold along North bridge junction (muted slate bevel, zero harsh glare!)
-    cd.line([(886, 291), (960, 254), (1034, 291)], fill=(96, 100, 128, 170), width=2)
-    cd.line([(886, 292), (960, 255), (1034, 292)], fill=(38, 34, 54, 215), width=2)
-
-    # South bridge paving (x=866..1054, y=886..1080): same smooth cool-to-warm harmonization & flush end-caps!
-    sb_x0, sb_x1, sb_y0, sb_y1 = 866, 1054, 886, 1080
+    # 2) SOUTH BRIDGE: straight paving starting cleanly below horizontal threshold y=893 (NO pointy V-cut!)
+    sb_x0, sb_x1, sb_y0, sb_y1 = 866, 1054, 896, 1080
     sb_arr = np.array(base_im.crop((sb_x0, sb_y0, sb_x1, sb_y1)), dtype=np.float32)
     sby, sbx = np.mgrid[:sb_arr.shape[0], :sb_arr.shape[1]]
     swx, swy = sb_x0 + sbx, sb_y0 + sby
-    sv_y = CY + RY - 0.5 * np.abs(swx - CX)
-    below_sv = swy >= sv_y
-    # Gentle cool blend right at the top of South bridge where it meets the diamond
-    ts_cool = np.clip(1.0 - (swy - sv_y) / 70.0, 0.0, 1.0)
+    ts_cool = np.clip(1.0 - (swy - 896.0) / 72.0, 0.0, 1.0)
     ts_cool = ts_cool * ts_cool * (3.0 - 2.0 * ts_cool)
     s_inner = (swx >= 885) & (swx <= 1035)
     s_gold = (sb_arr[:, :, 0] - sb_arr[:, :, 2]) > 20.0
-    smult = np.stack([1.0 - 0.14 * ts_cool, 1.0 - 0.08 * ts_cool, 1.0 + 0.09 * ts_cool], axis=2)
+    smult = np.stack([1.0 - 0.16 * ts_cool, 1.0 - 0.09 * ts_cool, 1.0 + 0.11 * ts_cool], axis=2)
     sb_graded = np.clip(sb_arr * np.where((s_inner & ~s_gold)[:, :, None], smult, 1.0), 0, 255).astype(np.uint8)
-    canvas.alpha_composite(Image.fromarray(np.dstack([sb_graded, (below_sv.astype(np.uint8) * 255)]), mode="RGBA"), (sb_x0, sb_y0))
+    canvas.paste(Image.fromarray(sb_graded, mode="RGB"), (sb_x0, sb_y0))
 
-    # Clean flush square end-caps on South bridge parapet walls (x=866..886 & x=1034..1054)
+    # Crisp horizontal pearl-stone threshold landing bar at South junction (y=888..898, x=885..1035)
+    cd.rectangle([885, 888, 1035, 898], fill=(104, 108, 134, 255), outline=(33, 27, 43, 255), width=2)
+    cd.line([(887, 890), (1033, 890)], fill=(136, 140, 166, 255), width=2)
+    cd.line([(887, 896), (1033, 896)], fill=(72, 76, 102, 255), width=1)
+    for gx in (CX - 55, CX + 55):
+        cd.rectangle([gx - 3, 888, gx + 3, 898], fill=(198, 170, 102, 255), outline=(33, 27, 43, 200), width=1)
+    for sx_m in (930, 960, 990):
+        cd.line([(sx_m, 889), (sx_m, 897)], fill=(45, 42, 62, 200), width=2)
+
+    # Flush South bridge pier caps cleanly anchoring the SW/SE coping ends into the horizontal threshold!
     for px0, px1 in [(866, 886), (1034, 1054)]:
         cap_y0, cap_y1 = 880, 908
-        cd.rectangle([px0 - 2, cap_y0, px1 + 2, cap_y1], fill=(122, 126, 152, 255), outline=(33, 27, 43, 255), width=2)
-        cd.rectangle([px0, cap_y0 + 2, px1, cap_y0 + 11], fill=(166, 170, 194, 255))
-        cd.line([(px0 - 1, cap_y0 + 13), (px1 + 1, cap_y0 + 13)], fill=(33, 27, 43, 220), width=2)
-        cd.rectangle([px0, cap_y0 + 15, px1, cap_y1 - 2], fill=(92, 96, 124, 255))
-
-    cd.line([(886, 896), (960, 933), (1034, 896)], fill=(128, 132, 158, 160), width=2)
-    cd.line([(886, 898), (960, 935), (1034, 898)], fill=(33, 27, 43, 235), width=2)
+        cd.rectangle([px0 - 2, cap_y0, px1 + 2, cap_y1], fill=(128, 132, 156, 255), outline=(33, 27, 43, 255), width=2)
+        cd.rectangle([px0, cap_y0 + 2, px1, cap_y0 + 11], fill=(168, 170, 192, 255))
+        cd.line([(px0 - 1, cap_y0 + 13), (px1 + 1, cap_y0 + 13)], fill=(45, 42, 62, 220), width=2)
+        cd.rectangle([px0, cap_y0 + 15, px1, cap_y1 - 2], fill=(92, 96, 122, 255))
 
     # 2e. Enlarged Regal Central 12-Hour Golden Clockface (440x245, baked cleanly on flat floor!)
     clk_raw = raw_im.crop((550, 336, 794, 472))
@@ -585,7 +635,7 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
     for i, (ox, oy) in enumerate(sw_open_pts, 1):
         add(f"coffin_open_{i}", "prop_coffin_open_sw", ox, oy, "coffin_open", f"열린 수정관 {i} (각성한 원정대)")
 
-    # SE Wing: 4 CLOSED Stasis Coffins (IX~XII시 — 4 sleeping heroes!)
+    # SE Wing: 4 CLOTH-DRAPED CLOSED Stasis Coffins (IX~XII시 — 4 sleeping heroes gently veiled in ceremonial silk!)
     se_closed_pts = [
         (1324, 694),
         (1254, 729),
@@ -593,24 +643,15 @@ def get_default_lobby_layout(props: dict[str, Image.Image]) -> list[dict]:
         (1114, 799),
     ]
     for i, (cx_c, cy_c) in enumerate(se_closed_pts, 1):
-        add(f"coffin_closed_{i}", "prop_coffin_closed_se", cx_c, cy_c, "coffin_closed", f"닫힌 수정관 {i} (잠든 4영웅)")
+        add(f"coffin_closed_{i}", "prop_coffin_closed_se", cx_c, cy_c, "coffin_closed", f"천 덮인 닫힌 수정관 {i} (잠든 4영웅)")
 
     # Upper-NW & Upper-NE Symmetry: Constellation Pedestal Orb (interactable) + Dawn Memorial Stele
     add("constellation_orb", "prop_constellation_orb", 786, 424, "station", "별자리 조율대 (루트/특성 변경)", interactable=True)
     add("memorial_stele_ne", "prop_memorial_stele", 1134, 424, "landmark", "여명의 성소 기념 비석")
 
-    # East Training Courtyard: Straw Practice Dummy (interactable) + flanking NE Memorial Stele
+    # East Training Courtyard: Straw Practice Dummy (interactable)
+    # (Extra floor pedestal lanterns removed per user request — outer moat walls already provide rich lantern light!)
     add("practice_dummy", "prop_practice_dummy", 1410, 614, "station", "전투 연습 허수아비", interactable=True)
-
-    # 4 Warm Sanctuary Pedestal Lanterns anchoring the 4 cardinal corners & NE/NW walkways (fills empty upper-right beautifully!)
-    lantern_pts = [
-        ("lantern_west", 362, 608, "서쪽 성소 등불"),
-        ("lantern_east", 1558, 608, "동쪽 성소 등불"),
-        ("lantern_ne_1", 1265, 472, "북동 회랑 등불 1"),
-        ("lantern_ne_2", 1378, 528, "북동 회랑 등불 2"),
-    ]
-    for lid, lx, ly, lbl in lantern_pts:
-        add(lid, "prop_sanctuary_lantern", lx, ly, "lighting", lbl)
 
     # Sort by pivotY (Unity 2D Y-sorting order!)
     items.sort(key=lambda it: (it["pivotY"], it["centerX"]))
