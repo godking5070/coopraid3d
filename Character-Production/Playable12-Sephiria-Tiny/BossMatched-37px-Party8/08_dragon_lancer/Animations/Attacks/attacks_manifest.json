@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_dragon_pierce",
-      "key": "1",
+      "key": "1-1",
       "ko": "용아 연격",
       "en": "Dragon Pierce",
       "frameCount": 6,
@@ -41,8 +41,38 @@
       "sheetBody4Dir": "01_dragon_pierce/01_dragon_pierce_body_4dir_sheet.png"
     },
     {
+      "slug": "05_azure_spear_throw",
+      "key": "1-2",
+      "ko": "창룡 투창",
+      "en": "Azure Spear Throw",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_spear_throw",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Cock Back",
+        "F2 Hurl Lance!",
+        "F3 Follow",
+        "F4 Draw",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_azure_spear_throw/05_azure_spear_throw_4dir_sheet.png",
+      "sheetBody4Dir": "05_azure_spear_throw/05_azure_spear_throw_body_4dir_sheet.png"
+    },
+    {
       "slug": "02_sky_dragon_dive",
-      "key": "2",
+      "key": "2-1",
       "ko": "창룡 강하",
       "en": "Sky Dragon Dive",
       "frameCount": 8,
@@ -77,7 +107,7 @@
     },
     {
       "slug": "03_dragon_sweep",
-      "key": "3",
+      "key": "2-2",
       "ko": "용미 회전참",
       "en": "Dragon Tail Sweep",
       "frameCount": 6,
@@ -107,7 +137,7 @@
     },
     {
       "slug": "04_dragon_roar_parry",
-      "key": "4",
+      "key": "3-1",
       "ko": "용린 반격",
       "en": "Dragon Scale Parry",
       "frameCount": 6,
@@ -134,6 +164,102 @@
       ],
       "sheet4Dir": "04_dragon_roar_parry/04_dragon_roar_parry_4dir_sheet.png",
       "sheetBody4Dir": "04_dragon_roar_parry/04_dragon_roar_parry_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_dragon_spirit_buff",
+      "key": "3-2",
+      "ko": "용혼 각성",
+      "en": "Dragon Spirit Awakening",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_dragon_aura",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Gather",
+        "F1 Coil Power",
+        "F2 Skyward Roar!",
+        "F3 Hold Aura",
+        "F4 Lower",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_dragon_spirit_buff/06_dragon_spirit_buff_4dir_sheet.png",
+      "sheetBody4Dir": "06_dragon_spirit_buff/06_dragon_spirit_buff_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_crimson_fang_rush",
+      "key": "4-1",
+      "ko": "천룡 돌진",
+      "en": "Heavenly Dragon Rush",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_dl_fang_rush",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Crouch Coil",
+        "F1 Dash Drive",
+        "F2 Spiral Impale!",
+        "F3 Slide Brake",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_crimson_fang_rush/07_crimson_fang_rush_4dir_sheet.png",
+      "sheetBody4Dir": "07_crimson_fang_rush/07_crimson_fang_rush_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_azure_dragon_ascension",
+      "key": "4-2",
+      "ko": "창천 용신강림",
+      "en": "Azure Dragon Ascension",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_dl_dragon_cataclysm",
+      "vfxMode": "target_hitbox",
+      "airFrames": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Deep Coil",
+        "F1 Skyward Soar",
+        "F2 Dragon Apex!",
+        "F3 Plunge Dive",
+        "F4 Cataclysm!",
+        "F5 Hold",
+        "F6 Pull Out",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_azure_dragon_ascension/08_azure_dragon_ascension_4dir_sheet.png",
+      "sheetBody4Dir": "08_azure_dragon_ascension/08_azure_dragon_ascension_body_4dir_sheet.png"
     }
   ]
 }
