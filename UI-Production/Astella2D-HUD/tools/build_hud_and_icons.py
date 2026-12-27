@@ -487,6 +487,136 @@ def build_svg(char, style="g2_tile"):
   </g>
 </svg>"""
 
+    if style == "prism_sq_chamfer":
+        # S1: Prism Octagon luxury craft translated onto a subtle 4-corner chamfered square
+        shapes = emblem_shapes(char["slug"], uid, cut_fill=t["darkInk"], accent_fill="#ffe8a8")
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_{uid}" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="{t['bgTop']}"/>
+      <stop offset="65%" stop-color="{t['bgMid']}"/>
+      <stop offset="100%" stop-color="{t['darkInk']}"/>
+    </radialGradient>
+    <linearGradient id="gold_{uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_{uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Champagne-Gold Chamfered Square Rim -->
+  <polygon points="8,2 56,2 62,8 62,56 56,62 8,62 2,56 2,8" fill="url(#gold_{uid})"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <polygon points="9.6,5 54.4,5 59,9.6 59,54.4 54.4,59 9.6,59 5,54.4 5,9.6" fill="#0d1122"/>
+  <!-- Inner Role Faceted Jewel Plate -->
+  <polygon points="10.8,7.2 53.2,7.2 56.8,10.8 56.8,53.2 53.2,56.8 10.8,56.8 7.2,53.2 7.2,10.8" fill="url(#pbg_{uid})" stroke="{t['rimA']}" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Top Prism Facet Highlight -->
+  <polygon points="10.8,7.2 53.2,7.2 56.8,10.8 32,31 7.2,10.8" fill="#ffffff" opacity="0.11"/>
+  <!-- Subtle Corner Bevel Glints -->
+  <polygon points="8,2 14,2 2,14 2,8" fill="#fff9e6" opacity="0.45"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      {emblem_shapes(char['slug'], uid, cut_fill='#050814', accent_fill='#050814').replace(f'url(#em_{uid})', '#050814')}
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    {shapes}
+  </g>
+</svg>"""
+
+    if style == "prism_sq_sharp":
+        # S2: Crisp 90-degree Square Prism Frame with Gold Corner Brackets
+        shapes = emblem_shapes(char["slug"], uid, cut_fill=t["darkInk"], accent_fill="#ffe8a8")
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_{uid}" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="{t['bgTop']}"/>
+      <stop offset="65%" stop-color="{t['bgMid']}"/>
+      <stop offset="100%" stop-color="{t['darkInk']}"/>
+    </radialGradient>
+    <linearGradient id="gold_{uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_{uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer 90-Degree Champagne-Gold Square Frame -->
+  <rect x="2" y="2" width="60" height="60" rx="2" fill="url(#gold_{uid})"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <rect x="5" y="5" width="54" height="54" rx="1" fill="#0d1122"/>
+  <!-- Inner Role Jewel Plate -->
+  <rect x="7.2" y="7.2" width="49.6" height="49.6" rx="0.8" fill="url(#pbg_{uid})" stroke="{t['rimA']}" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Top Prism Facet Sheen -->
+  <polygon points="7.2,7.2 56.8,7.2 32,30" fill="#ffffff" opacity="0.11"/>
+  <!-- 4 Sculpted Prism Corner Brackets -->
+  <polygon points="2,2 11,2 2,11" fill="#fff6db" opacity="0.78"/>
+  <polygon points="62,2 53,2 62,11" fill="#f0d99e" opacity="0.58"/>
+  <polygon points="2,62 11,62 2,53" fill="#c9ae72" opacity="0.52"/>
+  <polygon points="62,62 53,62 62,53" fill="#9c8048" opacity="0.65"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      {emblem_shapes(char['slug'], uid, cut_fill='#050814', accent_fill='#050814').replace(f'url(#em_{uid})', '#050814')}
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    {shapes}
+  </g>
+</svg>"""
+
+    if style == "prism_sq_g2":
+        # S3: G2 45-degree Diagonal Slash Square + Prism Gold Double-Channel Craft
+        shapes = emblem_shapes(char["slug"], uid, cut_fill=t["darkInk"], accent_fill="#ffe8a8")
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_{uid}" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="{t['bgTop']}"/>
+      <stop offset="65%" stop-color="{t['bgMid']}"/>
+      <stop offset="100%" stop-color="{t['darkInk']}"/>
+    </radialGradient>
+    <linearGradient id="gold_{uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_{uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Champagne-Gold G2 Slash-Cut Square Frame -->
+  <polygon points="11,2 62,2 62,53 53,62 2,62 2,11" fill="url(#gold_{uid})"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <polygon points="12.2,5 59,5 59,51.8 51.8,59 5,59 5,12.2" fill="#0d1122"/>
+  <!-- Inner Role Faceted Jewel Plate -->
+  <polygon points="13.2,7.2 56.8,7.2 56.8,50.8 50.8,56.8 7.2,56.8 7.2,13.2" fill="url(#pbg_{uid})" stroke="{t['rimA']}" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Diagonal Prism Slash Sheen -->
+  <polygon points="13.2,7.2 38,7.2 7.2,38 7.2,13.2" fill="#ffffff" opacity="0.12"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      {emblem_shapes(char['slug'], uid, cut_fill='#050814', accent_fill='#050814').replace(f'url(#em_{uid})', '#050814')}
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    {shapes}
+  </g>
+</svg>"""
+
     if style == "pure_symbol":
         # Frameless transparent class crest (for Boss ToT, Tooltips, Unity UI tinting)
         shapes = emblem_shapes(char["slug"], uid, cut_fill=t["darkInk"], accent_fill=t["accent"], is_pure=True)
@@ -577,16 +707,19 @@ def make_clean_stage_b64(arena_file, boss_file, telegraph_color=(232, 84, 104)):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+ALL_STYLES = ("prism_sq_chamfer", "prism_sq_sharp", "prism_sq_g2", "prism_crest", "g2_tile", "pure_symbol")
+
+
 def write_svgs_and_manifest():
-    for style in ("g2_tile", "prism_crest", "pure_symbol"):
+    for style in ALL_STYLES:
         os.makedirs(os.path.join(SVG_DIR, style), exist_ok=True)
 
-    icon_svgs = {"g2_tile": {}, "prism_crest": {}, "pure_symbol": {}}
+    icon_svgs = {s: {} for s in ALL_STYLES}
     manifest_icons = []
 
     for c in CHARACTERS:
         t = ROLE_THEMES[c["roleKey"]]
-        for style in ("g2_tile", "prism_crest", "pure_symbol"):
+        for style in ALL_STYLES:
             svg_txt = build_svg(c, style)
             out_svg = os.path.join(SVG_DIR, style, f"{c['slug']}.svg")
             with open(out_svg, "w", encoding="utf-8", newline="\n") as f:
@@ -609,9 +742,16 @@ def write_svgs_and_manifest():
             "motif": c["motif"],
             "palette": {"top": t["bgTop"], "mid": t["bgMid"], "bot": t["bgBot"], "accent": t["accent"]},
             "files": {
-                "svgG2": f"Icons/SVG/g2_tile/{c['slug']}.svg",
+                "svgPrismSqChamfer": f"Icons/SVG/prism_sq_chamfer/{c['slug']}.svg",
+                "svgPrismSqSharp": f"Icons/SVG/prism_sq_sharp/{c['slug']}.svg",
+                "svgPrismSqG2": f"Icons/SVG/prism_sq_g2/{c['slug']}.svg",
                 "svgPrism": f"Icons/SVG/prism_crest/{c['slug']}.svg",
+                "svgG2": f"Icons/SVG/g2_tile/{c['slug']}.svg",
                 "svgPure": f"Icons/SVG/pure_symbol/{c['slug']}.svg",
+                "pngPrismSq128": f"Icons/PNG/prism_sq_128/{c['slug']}.png",
+                "pngPrismSq48": f"Icons/PNG/prism_sq_48/{c['slug']}.png",
+                "pngPrismSqSharp128": f"Icons/PNG/prism_sq_sharp_128/{c['slug']}.png",
+                "pngPrismSqG2_128": f"Icons/PNG/prism_sq_g2_128/{c['slug']}.png",
                 "png128": f"Icons/PNG/128/{c['slug']}.png",
                 "png48": f"Icons/PNG/48/{c['slug']}.png",
                 "pngPrism128": f"Icons/PNG/prism_128/{c['slug']}.png",
@@ -638,7 +778,7 @@ def write_svgs_and_manifest():
     with open(os.path.join(PROD_DIR, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
-    print(f"Generated 36 SVGs + manifest.json in {PROD_DIR}")
+    print(f"Generated {len(CHARACTERS) * len(ALL_STYLES)} SVGs + manifest.json in {PROD_DIR}")
     return icon_svgs
 
 
@@ -1286,16 +1426,20 @@ const TEAMS = [
 ];
 
 const HUD_ICON_MODES = [
-  {{ id: 'g2_tile',     label: '파티 아이콘: 신규 G2 직업 아이콘' }},
-  {{ id: 'prism_crest', label: '신규 프리즘 문장' }},
-  {{ id: 'dot_port',    label: '도트 초상화 비교' }},
-  {{ id: 'letter',      label: '기존 T·H·D·C 비교' }}
+  {{ id: 'prism_sq_chamfer', label: 'S1. 프리즘 미세 챔퍼 사각' }},
+  {{ id: 'prism_sq_sharp',   label: 'S2. 프리즘 90° 직각 브래킷' }},
+  {{ id: 'prism_sq_g2',      label: 'S3. 프리즘 G2 사선 사각' }},
+  {{ id: 'prism_crest',      label: '기존 팔각 문장' }},
+  {{ id: 'g2_tile',          label: '기존 G2 타일' }}
 ];
 
 const ICON_STYLES = [
-  {{ id: 'g2_tile',     label: 'A. G2 베벨 타일 (HUD 기본)' }},
-  {{ id: 'prism_crest', label: 'B. 프리즘 팔각 문장' }},
-  {{ id: 'pure_symbol', label: 'C. 순수 심볼 (ToT·툴팁)' }}
+  {{ id: 'prism_sq_chamfer', label: 'S1. 프리즘 미세 챔퍼 사각 (추천)' }},
+  {{ id: 'prism_sq_sharp',   label: 'S2. 프리즘 90° 직각 사각' }},
+  {{ id: 'prism_sq_g2',      label: 'S3. 프리즘 G2 사선 사각' }},
+  {{ id: 'prism_crest',      label: '팔각 프리즘 문장' }},
+  {{ id: 'g2_tile',          label: 'G2 베벨 타일' }},
+  {{ id: 'pure_symbol',      label: '순수 심볼' }}
 ];
 
 const ROLE_FILTERS = [
@@ -1314,8 +1458,8 @@ let teamMode = 'teamA';
 let stageId = 'stage1';
 let stateIdx = 0;
 let showAllOverhead = true;
-let hudIconMode = 'g2_tile';
-let galleryStyle = 'g2_tile';
+let hudIconMode = 'prism_sq_chamfer';
+let galleryStyle = 'prism_sq_chamfer';
 let roleFilter = 'all';
 let selectedMeKey = 'guardian';
 
@@ -1410,7 +1554,7 @@ function slotHtml(keyLabel, iconSrc, opts = {{}}) {{
 }}
 
 function renderPartyJobIcon(p) {{
-  if (hudIconMode === 'g2_tile' || hudIconMode === 'prism_crest') {{
+  if (A.icons[hudIconMode]) {{
     return `<div class="job-ico-box">${{A.icons[hudIconMode][p.slug]}}</div>`;
   }}
   if (hudIconMode === 'dot_port') {{
@@ -1423,7 +1567,7 @@ function renderTotBadge(tank) {{
   if (hudIconMode === 'letter') {{
     return `<span class="ff-tot-pip" style="--rb:${{tank.rBg}}">${{tank.rCode}}</span>`;
   }}
-  const styleKey = (hudIconMode === 'prism_crest') ? 'prism_crest' : 'g2_tile';
+  const styleKey = A.icons[hudIconMode] ? hudIconMode : 'prism_sq_chamfer';
   return `<span class="ff-tot-ico">${{A.icons[styleKey][tank.slug]}}</span>`;
 }}
 
@@ -1640,7 +1784,7 @@ function renderIconGallery() {{
 
   document.querySelectorAll('[data-st]').forEach(el => el.addEventListener('click', () => {{
     galleryStyle = el.dataset.st;
-    if (galleryStyle === 'g2_tile' || galleryStyle === 'prism_crest') hudIconMode = galleryStyle;
+    if (galleryStyle !== 'pure_symbol') hudIconMode = galleryStyle;
     renderAll();
   }}));
   document.querySelectorAll('[data-rf]').forEach(el => el.addEventListener('click', () => {{ roleFilter = el.dataset.rf; renderIconGallery(); }}));
@@ -1682,9 +1826,9 @@ def main():
         f.write(standalone_html)
     print(f"Wrote standalone root gallery: {root_html_path} ({os.path.getsize(root_html_path)/1024:.1f} KB)")
 
-    # 2) Lightweight Orca inline visual (<512 KB) in chat scratch
+    # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-hud-and-icons-gallery.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-prism-square-icons.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)

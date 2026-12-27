@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_06_prism_sq_sharp" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2fa16b"/>
+      <stop offset="65%" stop-color="#1a6843"/>
+      <stop offset="100%" stop-color="#082618"/>
+    </radialGradient>
+    <linearGradient id="gold_06_prism_sq_sharp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_06_prism_sq_sharp" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer 90-Degree Champagne-Gold Square Frame -->
+  <rect x="2" y="2" width="60" height="60" rx="2" fill="url(#gold_06_prism_sq_sharp)"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <rect x="5" y="5" width="54" height="54" rx="1" fill="#0d1122"/>
+  <!-- Inner Role Jewel Plate -->
+  <rect x="7.2" y="7.2" width="49.6" height="49.6" rx="0.8" fill="url(#pbg_06_prism_sq_sharp)" stroke="#bdffd9" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Top Prism Facet Sheen -->
+  <polygon points="7.2,7.2 56.8,7.2 32,30" fill="#ffffff" opacity="0.11"/>
+  <!-- 4 Sculpted Prism Corner Brackets -->
+  <polygon points="2,2 11,2 2,11" fill="#fff6db" opacity="0.78"/>
+  <polygon points="62,2 53,2 62,11" fill="#f0d99e" opacity="0.58"/>
+  <polygon points="2,62 11,62 2,53" fill="#c9ae72" opacity="0.52"/>
+  <polygon points="62,62 53,62 62,53" fill="#9c8048" opacity="0.65"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Cork / Stopper -->
+        <path d="M27.5 11.5 L36.5 11.5 L35.5 16 L28.5 16 Z" fill="#050814"/>
+        <!-- Flask Lip, Neck & Round Bulb -->
+        <path d="M24.5 16.5 L39.5 16.5 L39.5 20 L36.5 20 L36.5 26.2 C43 28.4 47.5 34.4 47.5 41 C47.5 47.8 41.8 52.5 32 52.5 C22.2 52.5 16.5 47.8 16.5 41 C16.5 34.4 21 28.4 27.5 26.2 L27.5 20 L24.5 20 Z" fill="#050814"/>
+        <!-- Hollow Upper Glass Interior -->
+        <path d="M30.4 20.5 L33.6 20.5 L33.6 28.4 C39.2 30 43.4 34.8 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 34.8 24.8 30 30.4 28.4 Z" fill="#050814"/>
+        <!-- Tilted Bubbling Elixir Fill -->
+        <path d="M21.2 38.2 C25.5 36.2 29.8 39.2 34.2 38.2 C38 37.3 41 35.8 43 37.2 C43.4 38.4 43.4 39.6 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 39.8 20.8 39 21.2 38.2 Z" fill="#050814"/>
+        <!-- Alchemy Bubbles & Spark -->
+        <circle cx="28.5" cy="33.5" r="2.2" fill="#050814"/>
+        <circle cx="35.2" cy="31.5" r="1.6" fill="#050814"/>
+        <circle cx="31.5" cy="43.0" r="2.1" fill="#050814" opacity="0.9"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Cork / Stopper -->
+        <path d="M27.5 11.5 L36.5 11.5 L35.5 16 L28.5 16 Z" fill="#ffe8a8"/>
+        <!-- Flask Lip, Neck & Round Bulb -->
+        <path d="M24.5 16.5 L39.5 16.5 L39.5 20 L36.5 20 L36.5 26.2 C43 28.4 47.5 34.4 47.5 41 C47.5 47.8 41.8 52.5 32 52.5 C22.2 52.5 16.5 47.8 16.5 41 C16.5 34.4 21 28.4 27.5 26.2 L27.5 20 L24.5 20 Z" fill="url(#em_06_prism_sq_sharp)"/>
+        <!-- Hollow Upper Glass Interior -->
+        <path d="M30.4 20.5 L33.6 20.5 L33.6 28.4 C39.2 30 43.4 34.8 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 34.8 24.8 30 30.4 28.4 Z" fill="#082618"/>
+        <!-- Tilted Bubbling Elixir Fill -->
+        <path d="M21.2 38.2 C25.5 36.2 29.8 39.2 34.2 38.2 C38 37.3 41 35.8 43 37.2 C43.4 38.4 43.4 39.6 43.4 40.6 C43.4 45.4 39.2 48.6 32 48.6 C24.8 48.6 20.6 45.4 20.6 40.6 C20.6 39.8 20.8 39 21.2 38.2 Z" fill="#ffe8a8"/>
+        <!-- Alchemy Bubbles & Spark -->
+        <circle cx="28.5" cy="33.5" r="2.2" fill="url(#em_06_prism_sq_sharp)"/>
+        <circle cx="35.2" cy="31.5" r="1.6" fill="#ffe8a8"/>
+        <circle cx="31.5" cy="43.0" r="2.1" fill="url(#em_06_prism_sq_sharp)" opacity="0.9"/>
+        
+  </g>
+</svg>

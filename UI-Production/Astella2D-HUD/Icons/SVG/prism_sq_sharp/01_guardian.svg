@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_01_prism_sq_sharp" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#3176cc"/>
+      <stop offset="65%" stop-color="#1b4785"/>
+      <stop offset="100%" stop-color="#091a38"/>
+    </radialGradient>
+    <linearGradient id="gold_01_prism_sq_sharp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_01_prism_sq_sharp" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer 90-Degree Champagne-Gold Square Frame -->
+  <rect x="2" y="2" width="60" height="60" rx="2" fill="url(#gold_01_prism_sq_sharp)"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <rect x="5" y="5" width="54" height="54" rx="1" fill="#0d1122"/>
+  <!-- Inner Role Jewel Plate -->
+  <rect x="7.2" y="7.2" width="49.6" height="49.6" rx="0.8" fill="url(#pbg_01_prism_sq_sharp)" stroke="#b4eeff" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Top Prism Facet Sheen -->
+  <polygon points="7.2,7.2 56.8,7.2 32,30" fill="#ffffff" opacity="0.11"/>
+  <!-- 4 Sculpted Prism Corner Brackets -->
+  <polygon points="2,2 11,2 2,11" fill="#fff6db" opacity="0.78"/>
+  <polygon points="62,2 53,2 62,11" fill="#f0d99e" opacity="0.58"/>
+  <polygon points="2,62 11,62 2,53" fill="#c9ae72" opacity="0.52"/>
+  <polygon points="62,62 53,62 62,53" fill="#9c8048" opacity="0.65"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Upper wing flares -->
+        <path d="M12 19 L21 15 L22 25 L14 27 Z M52 19 L43 15 L42 25 L50 27 Z" fill="#050814" opacity="0.95"/>
+        <!-- Main Kite Shield -->
+        <path d="M32 11 L47 16.5 L45.5 34 C44.5 41.5 39 47.5 32 52.5 C25 47.5 19.5 41.5 18.5 34 L17 16.5 Z" fill="#050814"/>
+        <!-- Inner shield bevel cutout -->
+        <path d="M32 15.5 L43 19.5 L41.8 33.2 C41 39 36.8 43.8 32 47.6 C27.2 43.8 23 39 22.2 33.2 L21 19.5 Z" fill="#050814" opacity="0.88"/>
+        <!-- Upright Dawn Cross-Sword inside shield -->
+        <path d="M32 16.5 L35 20.5 L34 45.5 L32 48 L30 45.5 L29 20.5 Z" fill="#050814"/>
+        <path d="M22.5 25 L41.5 25 L39.5 29.2 L24.5 29.2 Z" fill="#050814"/>
+        <polygon points="32,23.2 35.8,27.1 32,31 28.2,27.1" fill="#050814"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Upper wing flares -->
+        <path d="M12 19 L21 15 L22 25 L14 27 Z M52 19 L43 15 L42 25 L50 27 Z" fill="#ffe8a8" opacity="0.95"/>
+        <!-- Main Kite Shield -->
+        <path d="M32 11 L47 16.5 L45.5 34 C44.5 41.5 39 47.5 32 52.5 C25 47.5 19.5 41.5 18.5 34 L17 16.5 Z" fill="url(#em_01_prism_sq_sharp)"/>
+        <!-- Inner shield bevel cutout -->
+        <path d="M32 15.5 L43 19.5 L41.8 33.2 C41 39 36.8 43.8 32 47.6 C27.2 43.8 23 39 22.2 33.2 L21 19.5 Z" fill="#091a38" opacity="0.88"/>
+        <!-- Upright Dawn Cross-Sword inside shield -->
+        <path d="M32 16.5 L35 20.5 L34 45.5 L32 48 L30 45.5 L29 20.5 Z" fill="url(#em_01_prism_sq_sharp)"/>
+        <path d="M22.5 25 L41.5 25 L39.5 29.2 L24.5 29.2 Z" fill="url(#em_01_prism_sq_sharp)"/>
+        <polygon points="32,23.2 35.8,27.1 32,31 28.2,27.1" fill="#ffe8a8"/>
+        
+  </g>
+</svg>

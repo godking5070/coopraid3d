@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="pbg_05_prism_sq_sharp" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2fa16b"/>
+      <stop offset="65%" stop-color="#1a6843"/>
+      <stop offset="100%" stop-color="#082618"/>
+    </radialGradient>
+    <linearGradient id="gold_05_prism_sq_sharp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="48%" stop-color="#d9be82"/>
+      <stop offset="100%" stop-color="#876d3b"/>
+    </linearGradient>
+    <linearGradient id="em_05_prism_sq_sharp" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="75%" stop-color="#f5f1e6"/>
+      <stop offset="100%" stop-color="#ded4be"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer 90-Degree Champagne-Gold Square Frame -->
+  <rect x="2" y="2" width="60" height="60" rx="2" fill="url(#gold_05_prism_sq_sharp)"/>
+  <!-- Deep Recessed Obsidian Channel -->
+  <rect x="5" y="5" width="54" height="54" rx="1" fill="#0d1122"/>
+  <!-- Inner Role Jewel Plate -->
+  <rect x="7.2" y="7.2" width="49.6" height="49.6" rx="0.8" fill="url(#pbg_05_prism_sq_sharp)" stroke="#bdffd9" stroke-width="0.95" stroke-opacity="0.76"/>
+  <!-- Top Prism Facet Sheen -->
+  <polygon points="7.2,7.2 56.8,7.2 32,30" fill="#ffffff" opacity="0.11"/>
+  <!-- 4 Sculpted Prism Corner Brackets -->
+  <polygon points="2,2 11,2 2,11" fill="#fff6db" opacity="0.78"/>
+  <polygon points="62,2 53,2 62,11" fill="#f0d99e" opacity="0.58"/>
+  <polygon points="2,62 11,62 2,53" fill="#c9ae72" opacity="0.52"/>
+  <polygon points="62,62 53,62 62,53" fill="#9c8048" opacity="0.65"/>
+  <!-- Emblem Shadow -->
+  <g transform="translate(0, 1.4)" opacity="0.45">
+    <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+      
+        <!-- Outer Sweeping Harp Frame (Asymmetrical Pillar + Arched Neck + Base) -->
+        <path d="M21 50 C16 44 16 29 20.5 17.5 C21.8 14 25.5 12.5 28 15.5 C31.5 19.8 38.5 21 44.5 18.2 C48.2 16.5 50.8 19.5 49.5 23.2 L41.5 47.5 C40.5 50.2 38 51.8 35 51.8 L24 51.8 C22.5 51.8 21.5 51 21 50 Z" fill="#050814"/>
+        <!-- Open Sounding Cavity -->
+        <path d="M25.5 46 C22.8 41 22.8 30 25.6 22.2 C29.5 24.5 36.2 25.4 42.6 24.2 L36.6 46 Z" fill="#050814"/>
+        <!-- 3 Crisp Harp Strings -->
+        <line x1="28.2" y1="22.8" x2="27.8" y2="46.2" stroke="#050814" stroke-width="2.1"/>
+        <line x1="33.0" y1="24.2" x2="32.4" y2="46.2" stroke="#050814" stroke-width="2.1"/>
+        <line x1="37.8" y1="24.4" x2="36.6" y2="46.2" stroke="#050814" stroke-width="2.1"/>
+        <!-- Floral Star Finial at Top-Right Arch -->
+        <polygon points="47.2,11.5 49.0,15.5 53.0,17.2 49.0,18.9 47.2,22.9 45.4,18.9 41.4,17.2 45.4,15.5" fill="#050814"/>
+        
+    </g>
+  </g>
+  <!-- Sculpted Character Emblem -->
+  <g transform="translate(32,32) scale(0.84) translate(-32,-32)">
+    
+        <!-- Outer Sweeping Harp Frame (Asymmetrical Pillar + Arched Neck + Base) -->
+        <path d="M21 50 C16 44 16 29 20.5 17.5 C21.8 14 25.5 12.5 28 15.5 C31.5 19.8 38.5 21 44.5 18.2 C48.2 16.5 50.8 19.5 49.5 23.2 L41.5 47.5 C40.5 50.2 38 51.8 35 51.8 L24 51.8 C22.5 51.8 21.5 51 21 50 Z" fill="url(#em_05_prism_sq_sharp)"/>
+        <!-- Open Sounding Cavity -->
+        <path d="M25.5 46 C22.8 41 22.8 30 25.6 22.2 C29.5 24.5 36.2 25.4 42.6 24.2 L36.6 46 Z" fill="#082618"/>
+        <!-- 3 Crisp Harp Strings -->
+        <line x1="28.2" y1="22.8" x2="27.8" y2="46.2" stroke="#ffe8a8" stroke-width="2.1"/>
+        <line x1="33.0" y1="24.2" x2="32.4" y2="46.2" stroke="url(#em_05_prism_sq_sharp)" stroke-width="2.1"/>
+        <line x1="37.8" y1="24.4" x2="36.6" y2="46.2" stroke="#ffe8a8" stroke-width="2.1"/>
+        <!-- Floral Star Finial at Top-Right Arch -->
+        <polygon points="47.2,11.5 49.0,15.5 53.0,17.2 49.0,18.9 47.2,22.9 45.4,18.9 41.4,17.2 45.4,15.5" fill="#ffe8a8"/>
+        
+  </g>
+</svg>
