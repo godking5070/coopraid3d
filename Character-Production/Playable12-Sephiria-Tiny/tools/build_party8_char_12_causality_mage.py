@@ -498,42 +498,44 @@ def clean_halo_and_ring_white(arr):
     return out
 
 
-def polish_causality_eyes_in_place(arr, style=pe.FACE_STYLE_HEALER):
+def polish_causality_eyes_natural(arr):
     """
-    Preserve 100% of each frame's authentic NB3 head, hair crown, side bun, bangs, outer outline,
-    and neck/shoulder attachment (ZERO floating head cutout / ZERO detached sticker!).
-    ONLY polish the crisp 2x2 5번 violet eyes, symmetrical curved lashes, 2px center bangs bridge,
-    and symmetrical pink blush directly inside the frame's own real face coordinates!
+    Gentle, natural 5번 eye crispness matching 08_dragon_lancer & 02_lance_knight (lock_5_eyes_universal style):
+      - Keeps 100% of each frame's authentic NB3 head, bangs, hair shading, cheek silhouette, chin, and neck!
+      - NO floating outer black wing dots (lx-1, ey) / (rx+2, ey) sticking out into her bright white-lavender hair!
+      - NO bangs/forehead or chin/neck overwrite — ONLY cleans stray dark pixels inside the 2x2 eye zone,
+        stamps crisp symmetrical 2px upper lashes + 2x2 violet-blue 5번 eyes, and soft blush on skin-only pixels!
     """
     out = clean_halo_and_ring_white(arr)
     anc = find_causality_fr_face_anchor(out)
     if anc is None:
         return out
     ey, lx, rx = anc
+    H, W = out.shape[:2]
 
     et = np.array(CHAR_CFG["eye_top"], dtype=np.uint8)
     eb = np.array(CHAR_CFG["eye_bot"], dtype=np.uint8)
 
-    # Clear stray unibrow dark outline pixels ONLY on the 2px center bridge between eyes (ey-1)
-    pe.put_px(out, lx + 2, ey - 1, COL_LAV_LT)
-    pe.put_px(out, rx - 1, ey - 1, COL_LAV_MID)
+    # Only clear stray dark outline/iris noise strictly on the 2px center bridge (ey-1) if it would form a unibrow
+    for bx in (lx + 2, rx - 1):
+        if 0 <= ey - 1 < H and 0 <= bx < W and out[ey - 1, bx, 3] >= 128:
+            pr, pg, pb = int(out[ey - 1, bx, 0]), int(out[ey - 1, bx, 1]), int(out[ey - 1, bx, 2])
+            if (pr <= 72 and pg <= 62 and pb <= 90) or (pr == 68 and pg == 52 and pb == 176):
+                pe.put_px(out, bx, ey - 1, COL_LAV_MID)
 
-    # Symmetrical upper lash arch (ey-1) & outer lash wing (ey)
+    # Clean, natural 2px upper lashes directly over the two eyes (NO floating outer black wing dots!)
     pe.put_px(out, lx,     ey - 1, pe.COL_OUTLINE)
     pe.put_px(out, lx + 1, ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx,     ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx + 1, ey - 1, pe.COL_OUTLINE)
-    if style == pe.FACE_STYLE_LANCER:
-        pe.put_px(out, lx - 1, ey - 1, pe.COL_OUTLINE)
-        pe.put_px(out, rx + 2, ey - 1, pe.COL_OUTLINE)
-    else:
-        # Soften outer corner above lash wing to lavender bangs if it had a stray black outline dot
-        for cx in (lx - 1, rx + 2):
-            if 0 <= ey - 1 < out.shape[0] and 0 <= cx < out.shape[1] and out[ey - 1, cx, 3] >= 128:
-                if int(out[ey - 1, cx, 0]) <= 60:
-                    pe.put_px(out, cx, ey - 1, COL_LAV_MID)
-    pe.put_px(out, lx - 1, ey, pe.COL_OUTLINE)
-    pe.put_px(out, rx + 2, ey, pe.COL_OUTLINE)
+    # Trim any stray 3rd horizontal brow/lash pixel right outside the 2px lash (e.g. S5 F0 right brow!)
+    for sx in (lx - 1, rx + 2):
+        if 0 <= ey - 1 < H and 0 <= sx < W and out[ey - 1, sx, 3] >= 128:
+            pr, pg, pb = int(out[ey - 1, sx, 0]), int(out[ey - 1, sx, 1]), int(out[ey - 1, sx, 2])
+            if pr <= 72 and pg <= 62 and pb <= 90:
+                below_dark = (0 <= ey < H and out[ey, sx, 3] >= 128 and int(out[ey, sx, 0]) <= 72)
+                if not below_dark:
+                    pe.put_px(out, sx, ey - 1, COL_LAV_MID)
 
     # Crisp 2x2 5번 violet eyes + warm skin nose bridge (rows ey, ey+1)
     for x in range(lx, rx + 2):
@@ -549,11 +551,18 @@ def polish_causality_eyes_in_place(arr, style=pe.FACE_STYLE_HEALER):
     pe.put_px(out, rx,     ey + 1, eb)
     pe.put_px(out, rx + 1, ey + 1, pe.COL_SCLERA)
 
-    # Soft cheek + symmetrical blush row (ey+2), leaving chin & neck completely organic!
-    for x in range(lx + 1, rx + 1):
-        pe.put_px(out, x, ey + 2, pe.COL_SKIN_LT)
-    pe.put_px(out, lx,     ey + 2, pe.COL_BLUSH)
-    pe.put_px(out, rx + 1, ey + 2, pe.COL_BLUSH)
+    # Soft pink blush strictly on non-outline cheek pixels (preserves organic hair/chin silhouette!)
+    if 0 <= ey + 2 < H:
+        for x in range(lx + 1, rx + 1):
+            if 0 <= x < W and out[ey + 2, x, 3] >= 128:
+                pr, pg, pb = int(out[ey + 2, x, 0]), int(out[ey + 2, x, 1]), int(out[ey + 2, x, 2])
+                if not (pr <= 68 and pg <= 58 and pb <= 85):
+                    pe.put_px(out, x, ey + 2, pe.COL_SKIN_LT)
+        for bx in (lx, rx + 1):
+            if 0 <= bx < W and out[ey + 2, bx, 3] >= 128:
+                pr, pg, pb = int(out[ey + 2, bx, 0]), int(out[ey + 2, bx, 1]), int(out[ey + 2, bx, 2])
+                if not (pr <= 68 and pg <= 58 and pb <= 85):
+                    pe.put_px(out, bx, ey + 2, pe.COL_BLUSH)
 
     return out
 
@@ -633,14 +642,14 @@ def main():
     # eyes, chin, and standing body to the exact same height as Guardian (37px + 2px halo crown)!
     # Keep 100% of every frame's natural NB3 head/hair/neck attachment (NO floating head cutout!)
     # and ONLY polish crisp Healer eyes + lashes + blush in place + punch out all golden halo/ring white fills!
-    base_fr = polish_causality_eyes_in_place(pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0))
+    base_fr = polish_causality_eyes_natural(pe.extract_single_standing_base(RAW["base_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0))
     base_br = clean_halo_and_ring_white(pe.extract_single_standing_base(RAW["base_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0))
 
     run_fr_raw = pe.extract_run_strip(RAW["run_fr"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
     # Smooth Run vertical bob from jarring 4px hop (top_y 20..24) to silky 2px chibi bob (21..23)!
     run_dy = [0, -1, +1, 0, -1, +1]
     run_fr = [
-        Image.fromarray(shift_rgba(polish_causality_eyes_in_place(np.array(im)), 0, run_dy[fi]), "RGBA")
+        Image.fromarray(shift_rgba(polish_causality_eyes_natural(np.array(im)), 0, run_dy[fi]), "RGBA")
         for fi, im in enumerate(run_fr_raw)
     ]
     run_br_raw = pe.extract_run_strip(RAW["run_br"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
@@ -657,7 +666,7 @@ def main():
         # keep that authentic raised-hands charge frame cleanly intact (only halo-cleaned)!
         fr_b = [
             clean_halo_and_ring_white(a) if (sk["slug"] == "08_kaleidoscope_end" and fi == 3)
-            else polish_causality_eyes_in_place(a)
+            else polish_causality_eyes_natural(a)
             for fi, a in enumerate(fr_raw)
         ]
         br_raw = pe.extract_skill_strip(RAW[sk["br_key"]], sk["rows"], sk["cols"], sk["recover_idx"], sk["lunge_x"], sk["jump_y"], PAL_12, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"], is_back=True, target_h=39.0)
