@@ -577,56 +577,70 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
 
-    # 3. 석편 낙하 (FallingStone, 10F) — Smooth skyward summon -> continuous boulder descent -> multi-stage impact!
+    # 3. 석편 낙하 (FallingStone, 10F) — Raise arm -> HOLD arm high while telegraph ring appears & stones fall/impact -> lower arm AFTER landing!
     def p_falling_stone(rig):
         is_f = rig["is_front"]
         sgn = 1.0 if is_f else -1.0
         ds = 1 if is_f else -1
         specs = [
-            (0, 0,  0,  +40, 0,      -1,  -3, 0, -1),
-            (0, 0, -1,  +86, ds,     -2,  -6, 0, -2),
-            (0, 0, -2, +118, 2 * ds, -3,  -9, 0, -3),
-            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),
-            (0, 0,  1, +106, 2 * ds, -2,  +2, 0,  1),
-            (0, 0,  3,  +56, ds,      0,  +5, 0,  2),
-            (0, 0,  3,  +24, 0,       0,  +4, 0,  2),
-            (0, 0,  2,  +12, 0,       0,  +2, 0,  1),
-            (0, 0,  1,   +4, 0,       0,  +1, 0,  0),
-            (0, 0,  0,    0, 0,       0,   0, 0,  0),
+            (0, 0,  0,  +58, ds,     -1,  -4, 0, -1),  # F0: lift arm
+            (0, 0, -1, +116, 2 * ds, -3,  -8, 0, -2),  # F1: raise high
+            (0, 0, -2, +126, 2 * ds, -3, -10, 0, -3),  # F2: HOLD high (summon ground ring appears)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F3: HOLD high (ground telegraph zones brighten)
+            (0, 0, -2, +128, 2 * ds, -3, -10, 0, -3),  # F4: HOLD high (stones appear at top of sky)
+            (0, 0, -2, +126, 2 * ds, -3,  -9, 0, -3),  # F5: HOLD high (stones streak downward)
+            (0, 0, -1, +124, 2 * ds, -3,  -8, 0, -2),  # F6: HOLD high on IMPACT★ (stones crash onto plaza!)
+            (0, 0,  1,  +80, ds,     -1,  +2, 0,  1),  # F7: NOW lower arm 1 (dust fades)
+            (0, 0,  1,  +32, 0,       0,  +1, 0,  0),  # F8: lower arm 2
+            (0, 0,  0,    0, 0,       0,   0, 0,  0),  # F9: ready
         ]
+        drop_pts = [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]
         bodies, vfx = [], []
         for fi, (bdx, bdy, tdy, md, mdx, mdy, sd, sdx, sdy) in enumerate(specs):
             r_mace = sgn * md
             body = render_card6_body(
                 rig, bdx, bdy, tdy, 0, mdx, mdy, sd, sdx, sdy,
-                core_glow=(255, 126, 56) if fi in (2, 3, 4) else None,
-                glow_amt=(0.10 if fi == 2 else (0.16 if fi == 3 else 0.12)) if fi in (2, 3, 4) else 0.0,
+                core_glow=(255, 126, 56) if fi in (2, 3, 4, 5) else None,
+                glow_amt=(0.10 if fi == 2 else (0.16 if fi in (3, 4) else 0.12)) if fi in (2, 3, 4, 5) else 0.0,
                 mace_rot_override=r_mace,
             )
             under, over = blank(), blank()
             if fi == 2:
-                draw_sg_ring(under, PX, PY + 1, 30, 10, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                # Summon ground ring forms while arm is held high
+                draw_sg_ring(under, PX, PY + 1, 32, 10, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             elif fi == 3:
-                draw_sg_ring(under, PX, PY + 1, 38, 12, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                for bx, by, br in [(22, 18, 5), (106, 14, 6), (36, 10, 4), (92, 24, 5)]:
+                # Full summon ring + target ground telegraph rings (장판!)
+                draw_sg_ring(under, PX, PY + 1, 40, 13, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 6, 4, thick=1.8, primary="pri", theme=TH_BOSS_CRIMSON)
+            elif fi == 4:
+                # Ground telegraph stays active; stones emerge from top of sky while arm stays raised!
+                draw_sg_ring(under, PX, PY + 1, 42, 14, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 6, 4, thick=2.0, primary="pri", theme=TH_BOSS_CRIMSON)
+                for bx, by, br in [(22, 18, 5), (106, 14, 6), (92, 24, 5), (36, 12, 4)]:
                     bpe.draw_sg_line(over, bx, max(3, by - 10), bx, by - br, half_w=1.2, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 4:
-                draw_sg_ring(under, PX, PY + 1, 44, 14, thick=2.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
-                for bx, by, br in [(22, 54, 6), (106, 48, 7), (36, 36, 5), (92, 62, 6)]:
+            elif fi == 5:
+                # Stones plunge halfway down onto the telegraph zones (arm still raised!)
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 7, 4, thick=2.2, primary="pri", theme=TH_BOSS_CRIMSON)
+                for bx, by, br in [(22, 56, 6), (106, 52, 7), (92, 64, 5), (36, 42, 4)]:
                     bpe.draw_sg_line(over, bx, max(4, by - 20), bx, by - br, half_w=1.5, primary="pri", add_rim=True, theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
-            elif fi == 5:
-                for bx, by, br in [(22, PY - 5, 6), (106, PY - 6, 7), (92, PY + 2, 5)]:
-                    draw_sg_ring(under, bx, by + br, br + 8, 4, thick=2.4, primary="pri", theme=TH_BOSS_MAGMA_STONE)
-                    draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 6:
-                for bx, by, br in [(22, PY - 4, 6), (106, PY - 5, 6), (92, PY + 2, 5)]:
-                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=2.0, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                # IMPACT★ while arm finishes holding skyward!
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 10, 5, thick=2.6, primary="pri", theme=TH_BOSS_MAGMA_STONE)
                     draw_sg_shard(over, bx, by, br, theme=TH_BOSS_MAGMA_STONE)
             elif fi == 7:
+                # Stones settled & dust rings fade as boss lowers arm!
+                for bx, by, br in drop_pts:
+                    draw_sg_ring(under, bx, by + br, br + 12, 5, thick=1.6, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                    draw_sg_shard(over, bx, by + 1, max(4, br - 1), theme=TH_BOSS_MAGMA_STONE)
+            elif fi == 8:
                 for bx, by in [(22, PY), (106, PY - 1)]:
-                    draw_sg_ring(under, bx, by + 2, 14, 5, thick=1.4, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
+                    draw_sg_ring(under, bx, by + 2, 12, 4, thick=1.2, primary="sec", theme=TH_BOSS_MAGMA_STONE, fade=True)
             bodies.append(body)
             vfx.append(bpe.composite_layers(under, body, over))
         return bodies, vfx
@@ -925,8 +939,8 @@ def build_all_9_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
         },
         {
             "slug": "03_falling_stone", "key": "3", "ko": "석편 낙하", "en": "FallingStone",
-            "fps": 12.5, "hit_frame": 5, "air_frames": [],
-            "phases": ["F0 Lift", "F1 Raise", "F2 Ring", "F3 Sky", "F4 Fall", "F5 IMPACT★", "F6 Shock", "F7 Dust", "F8 Calm", "F9 Ready"],
+            "fps": 12.5, "hit_frame": 6, "air_frames": [],
+            "phases": ["F0 Lift", "F1 Raise", "F2 Hold1", "F3 Zone", "F4 Sky", "F5 Fall", "F6 IMPACT★", "F7 Lower1", "F8 Lower2", "F9 Ready"],
             "fn": p_falling_stone,
         },
         {
