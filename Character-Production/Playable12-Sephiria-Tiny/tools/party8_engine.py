@@ -713,9 +713,16 @@ def build_blink_2f(fr_arr, eye_top, eye_bot, hair_bang):
     put_px(half, rx + 1, ey, COL_OUTLINE)
 
     # Closed Soft Lash: clean smiling/calm lash line on ey+1, skin on ey-1 & ey!
+    hb_u8 = np.array(hair_bang, dtype=np.uint8)
     for y in (ey - 1, ey):
         for x in (lx, lx + 1, rx, rx + 1):
             put_px(shut, x, y, COL_SKIN_LT)
+    # On closed eye, soften outer winged corner lash at (lx-1, ey) / (rx+2, ey) back to hair_bang if present
+    for ox in (lx - 1, rx + 2):
+        if 0 <= ox < W and shut[ey, ox, 3] >= 128:
+            pr, pg, pb = int(shut[ey, ox, 0]), int(shut[ey, ox, 1]), int(shut[ey, ox, 2])
+            if pr <= 50 and pg <= 45 and pb <= 65:
+                put_px(shut, ox, ey, hb_u8)
     put_px(shut, lx,     ey + 1, COL_SOFT_OUT)
     put_px(shut, lx + 1, ey + 1, COL_OUTLINE)
     put_px(shut, rx,     ey + 1, COL_OUTLINE)

@@ -399,11 +399,13 @@ def lock_05_bard_face(arr):
                 elif x in (lx, rx + 1) and (is_iris_res or bool(is_blush[y, x]) or is_dark):
                     out[y, x] = hb
 
-    # 3. Stamp symmetrical 2px upper lashes
+    # 3. Stamp symmetrical curved upper lashes (exact Image #1 winged lash arch!)
+    pe.put_px(out, lx - 1, ey,     pe.COL_OUTLINE)
     pe.put_px(out, lx,     ey - 1, pe.COL_OUTLINE)
     pe.put_px(out, lx + 1, ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx,     ey - 1, pe.COL_SOFT_OUT)
     pe.put_px(out, rx + 1, ey - 1, pe.COL_OUTLINE)
+    pe.put_px(out, rx + 2, ey,     pe.COL_OUTLINE)
 
     # 4. Stamp crisp 5번 2x2 emerald eyes
     pe.put_px(out, lx,     ey,     pe.COL_SCLERA)
