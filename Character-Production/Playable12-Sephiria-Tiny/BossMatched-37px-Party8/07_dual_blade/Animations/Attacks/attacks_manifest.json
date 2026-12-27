@@ -12,7 +12,7 @@
   "skills": [
     {
       "slug": "01_shadow_slash",
-      "key": "1",
+      "key": "1-1",
       "ko": "그림자 베기",
       "en": "Shadow Slash",
       "frameCount": 6,
@@ -41,8 +41,38 @@
       "sheetBody4Dir": "01_shadow_slash/01_shadow_slash_body_4dir_sheet.png"
     },
     {
+      "slug": "05_poison_needle",
+      "key": "1-2",
+      "ko": "독침 난사",
+      "en": "Poison Needle",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_06_poison_needle",
+      "vfxMode": "projectile",
+      "airFrames": [],
+      "phases": [
+        "F0 Coil",
+        "F1 Crouch",
+        "F2 Fan Throw!",
+        "F3 Hold",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "05_poison_needle/05_poison_needle_4dir_sheet.png",
+      "sheetBody4Dir": "05_poison_needle/05_poison_needle_body_4dir_sheet.png"
+    },
+    {
       "slug": "02_blackmoon_rip",
-      "key": "2",
+      "key": "2-1",
       "ko": "흑월 절개",
       "en": "Blackmoon Rip",
       "frameCount": 8,
@@ -77,7 +107,7 @@
     },
     {
       "slug": "03_kunai_throw",
-      "key": "3",
+      "key": "2-2",
       "ko": "비수 투척술",
       "en": "Kunai Throw",
       "frameCount": 6,
@@ -107,7 +137,7 @@
     },
     {
       "slug": "04_shadow_reversal",
-      "key": "4",
+      "key": "3-1",
       "ko": "그림자 반전",
       "en": "Shadow Reversal",
       "frameCount": 6,
@@ -134,6 +164,102 @@
       ],
       "sheet4Dir": "04_shadow_reversal/04_shadow_reversal_4dir_sheet.png",
       "sheetBody4Dir": "04_shadow_reversal/04_shadow_reversal_body_4dir_sheet.png"
+    },
+    {
+      "slug": "06_smoke_ward",
+      "key": "3-2",
+      "ko": "연막 장막",
+      "en": "Smoke Ward",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_05_smoke_ward",
+      "vfxMode": "self_feet",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Lift",
+        "F2 Smoke Slam!",
+        "F3 Low Hold",
+        "F4 Rise",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "06_smoke_ward/06_smoke_ward_4dir_sheet.png",
+      "sheetBody4Dir": "06_smoke_ward/06_smoke_ward_body_4dir_sheet.png"
+    },
+    {
+      "slug": "07_execution_mark",
+      "key": "4-1",
+      "ko": "처형의 낙인",
+      "en": "Execution Mark",
+      "frameCount": 6,
+      "fps": 12.0,
+      "hitFrame": 2,
+      "vfxId": "vfx_07_execution_mark",
+      "vfxMode": "target_hitbox",
+      "airFrames": [],
+      "phases": [
+        "F0 Ready",
+        "F1 Dash Coil",
+        "F2 Impale!",
+        "F3 Hold",
+        "F4 Recoil",
+        "F5 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "07_execution_mark/07_execution_mark_4dir_sheet.png",
+      "sheetBody4Dir": "07_execution_mark/07_execution_mark_body_4dir_sheet.png"
+    },
+    {
+      "slug": "08_eternal_demise",
+      "key": "4-2",
+      "ko": "영원의 종말",
+      "en": "Eternal Demise",
+      "frameCount": 8,
+      "fps": 12.0,
+      "hitFrame": 4,
+      "vfxId": "vfx_09_eternal_demise",
+      "vfxMode": "target_hitbox",
+      "airFrames": [
+        1,
+        2,
+        3
+      ],
+      "phases": [
+        "F0 Crouch",
+        "F1 Ascend",
+        "F2 Eclipse X!",
+        "F3 Dive",
+        "F4 Demise Rip!",
+        "F5 Hold",
+        "F6 Rise",
+        "F7 Recover"
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "footPivotPx": [
+        48,
+        76
+      ],
+      "sheet4Dir": "08_eternal_demise/08_eternal_demise_4dir_sheet.png",
+      "sheetBody4Dir": "08_eternal_demise/08_eternal_demise_body_4dir_sheet.png"
     }
   ]
 }
