@@ -159,10 +159,182 @@ def extract_all_lobby_props(raw_im: Image.Image | None = None) -> dict[str, Imag
 
 # ==============================================================================
 # 2. Build Clean Prop-Free 1920x1080 Unified Style A Sanctuary Base Map
+#    (Reshapes 12 o'clock flat horizontal parapet into a sharp 2:1 pointed V-apex!)
 # ==============================================================================
+def _paste_diag_layer(
+    dst: Image.Image,
+    src_im: Image.Image,
+    src_x0: int,
+    src_x1: int,
+    dx: float,
+    dy: float,
+    y_top_fn,
+    y_bot_fn,
+    feather_l: int = 4,
+    feather_r: int = 4,
+    feather_y: int = 2,
+    clip_x: tuple[int, int] | None = None,
+) -> None:
+    dw, dh = dst.size
+    tx0 = max(0, int(np.floor(src_x0 + dx)))
+    tx1 = min(dw, int(np.ceil(src_x1 + dx)))
+    if clip_x is not None:
+        tx0 = max(tx0, clip_x[0])
+        tx1 = min(tx1, clip_x[1])
+    if tx1 <= tx0:
+        return
+    dst_arr = np.array(dst, dtype=np.float32)
+    src_arr = np.array(src_im, dtype=np.float32)
+    for x in range(tx0, tx1):
+        sx_f = x - dx
+        if sx_f < 0 or sx_f >= dw - 1:
+            continue
+        sx0 = int(np.floor(sx_f))
+        fx = sx_f - sx0
+        yt = int(round(y_top_fn(x)))
+        yb = int(round(y_bot_fn(x)))
+        ax = 1.0
+        if feather_l > 0 and x < src_x0 + dx + feather_l:
+            ax = min(ax, (x - (src_x0 + dx) + 0.5) / feather_l)
+        if feather_r > 0 and x >= src_x1 + dx - feather_r:
+            ax = min(ax, ((src_x1 + dx) - x - 0.5) / feather_r)
+        ax = float(np.clip(ax, 0.0, 1.0))
+        y0 = max(0, yt)
+        y1 = min(dh, yb)
+        for y in range(y0, y1):
+            sy_f = y - dy
+            if sy_f < 0 or sy_f >= dh - 1:
+                continue
+            sy0 = int(np.floor(sy_f))
+            fy = sy_f - sy0
+            c00 = src_arr[sy0, sx0]
+            c10 = src_arr[sy0, sx0 + 1]
+            c01 = src_arr[sy0 + 1, sx0]
+            c11 = src_arr[sy0 + 1, sx0 + 1]
+            sample = (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
+            ay = 1.0
+            if feather_y > 0 and y < yt + feather_y and yt > 0:
+                ay = min(ay, (y - yt + 0.5) / feather_y)
+            if feather_y > 0 and y >= yb - feather_y and yb < dh:
+                ay = min(ay, (yb - y - 0.5) / feather_y)
+            a = ax * float(np.clip(ay, 0.0, 1.0))
+            dst_arr[y, x] = dst_arr[y, x] * (1.0 - a) + sample * a
+    dst.paste(Image.fromarray(np.clip(dst_arr, 0, 255).astype(np.uint8), mode="RGB"))
+
+
+def _shape_pointed_north_apex(hd: Image.Image) -> Image.Image:
+    """Continue the real left/right diagonal 12 o'clock balustrades & masonry moat walls into a sharp pointed V-apex."""
+    base = hd.copy()
+    out = hd.copy()
+    slope = 0.470
+    y_bal_top = lambda x: -2.5 + slope * abs(x - 960.0)
+    y_wall_bot = lambda x: 103.0 + slope * abs(x - 960.0)
+
+    # 1) Clean flat 2:1 stone gallery floor tiles strictly behind the ascending balustrade
+    #    Use a single large contiguous 2:1 dark-slate floor patch (NO wrapping, ZERO stone-post cap artifacts!)
+    floor_patch = base.crop((780, 340, 1140, 430))  # 360x90 large clean hand-drawn 2:1 stone tile sheet
+    fp_arr = np.array(floor_patch, dtype=np.float32)
+    out_arr = np.array(out, dtype=np.float32)
+    for x in range(788, 1132):
+        yb = int(round(y_bal_top(x))) + 2
+        if yb <= 0:
+            continue
+        ax = 1.0
+        if x < 804:
+            ax = min(ax, (x - 788 + 0.5) / 16.0)
+        if x >= 1116:
+            ax = min(ax, (1132 - x - 0.5) / 16.0)
+        px_f = x - 780
+        for y in range(0, min(H, yb)):
+            # Subtle ambient shadow near upper cathedral wall so gallery floor blends seamlessly into x<790 & x>1130
+            shad = 0.82 + 0.12 * min(1.0, y / 34.0)
+            col = fp_arr[y, px_f] * shad
+            out_arr[y, x] = out_arr[y, x] * (1.0 - ax) + col * ax
+    out = Image.fromarray(np.clip(out_arr, 0, 255).astype(np.uint8), mode="RGB")
+
+    # 2) Carved diagonal balustrades continuing seamlessly from the two existing posts (x=823..960 & x=960..1097)
+    for dx_s in (112.0, 166.0):
+        dy_s = -dx_s * slope
+        _paste_diag_layer(
+            out, base, 712, 798, dx_s, dy_s,
+            lambda x: y_bal_top(x) - 4, lambda x: y_bal_top(x) + 54,
+            feather_l=4 if dx_s > 120 else 2, feather_r=0, feather_y=2, clip_x=(823, 960),
+        )
+        _paste_diag_layer(
+            out, base, 1122, 1208, -dx_s, dy_s,
+            lambda x: y_bal_top(x) - 4, lambda x: y_bal_top(x) + 54,
+            feather_l=0, feather_r=4 if dx_s > 120 else 2, feather_y=2, clip_x=(960, 1097),
+        )
+
+    # 3) Lower stone masonry moat wall continuing seamlessly right underneath both posts (erases old corner shadows!)
+    for dx_m in (94.0, 166.0):
+        dy_m = -dx_m * slope
+        _paste_diag_layer(
+            out, base, 706, 798, dx_m, dy_m,
+            lambda x: y_bal_top(x) + 50, lambda x: y_wall_bot(x) + 3,
+            feather_l=6, feather_r=0, feather_y=2, clip_x=(800, 960),
+        )
+        _paste_diag_layer(
+            out, base, 1122, 1214, -dx_m, dy_m,
+            lambda x: y_bal_top(x) + 50, lambda x: y_wall_bot(x) + 3,
+            feather_l=0, feather_r=6, feather_y=2, clip_x=(960, 1120),
+        )
+
+    # Crisp 2px architectural miter corner outline at x=960
+    ImageDraw.Draw(out).line([(960, 0), (960, 104)], fill=(33, 27, 43), width=2)
+
+    # 4) Seamless reflecting starry moat water cleanly forming a sharp pointed V-apex at (960, 103)
+    out_arr = np.array(out, dtype=np.float32)
+    base_arr = np.array(base, dtype=np.float32)
+    col_med = np.median(base_arr[192:220, 830:1090], axis=0)
+    rng = np.random.default_rng(77)
+
+    for x in range(796, 1124):
+        yt = int(round(y_wall_bot(x)))
+        yb = 204
+        if yb <= yt:
+            continue
+        ax = 1.0
+        if x < 810:
+            ax = min(ax, (x - 796 + 0.5) / 14.0)
+        if x >= 1110:
+            ax = min(ax, (1124 - x - 0.5) / 14.0)
+        cx_idx = int(np.clip(x - 830, 0, len(col_med) - 1))
+        bcol = col_med[cx_idx]
+        for y in range(yt, yb):
+            d_wall = y - yt
+            wave = 0.5 + 0.5 * np.sin(x * 0.14 + d_wall * 0.5)
+            if d_wall == 0:
+                col = np.array([33.0, 27.0, 43.0])
+            elif d_wall <= 3:
+                col = bcol * (0.72 + 0.16 * wave) + np.array([18.0, 28.0, 32.0]) * (0.35 + 0.35 * wave)
+            elif d_wall <= 16:
+                t_sh = (d_wall - 3) / 13.0
+                col = bcol * (0.70 + 0.30 * t_sh)
+            else:
+                rip = 1.0 + 0.03 * np.sin(y * 0.42 + x * 0.05) + 0.02 * np.cos(y * 0.21 - x * 0.04)
+                col = bcol * rip
+            ay = 1.0
+            if y >= 188:
+                ay = max(0.0, (204 - y) / 16.0)
+            a = ax * ay
+            out_arr[y, x] = out_arr[y, x] * (1.0 - a) + col * a
+
+    for _ in range(5):
+        sx = int(rng.integers(855, 1065))
+        yt = int(round(y_wall_bot(sx))) + 22
+        if yt < 180:
+            sy = int(rng.integers(yt, 180))
+            br = float(rng.integers(120, 165))
+            out_arr[sy, sx] = out_arr[sy, sx] * 0.3 + np.array([br, br + 12, min(255.0, br + 32)]) * 0.7
+
+    return Image.fromarray(np.clip(out_arr, 0, 255).astype(np.uint8), mode="RGB")
+
+
 def build_lobby_clean_base(raw_im: Image.Image | None = None) -> Image.Image:
     base = Image.open(UNIFIED_BASE_SRC).convert("RGB")
     hd = base.resize((W, H), Image.Resampling.LANCZOS)
+    hd = _shape_pointed_north_apex(hd)
     hd = ImageEnhance.Sharpness(hd).enhance(1.12)
     return hd
 
