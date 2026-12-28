@@ -283,52 +283,87 @@ def _shape_pointed_north_apex(hd: Image.Image) -> Image.Image:
     # Crisp 2px architectural miter corner outline at x=960
     ImageDraw.Draw(out).line([(960, 0), (960, 104)], fill=(33, 27, 43), width=2)
 
-    # 4) Seamless reflecting starry moat water cleanly forming a sharp pointed V-apex at (960, 103)
+    # 4) Clear the old horizontal wall's dark reflection band (y=170..235) cleanly with calm open mid-blue moat water
+    #    STRICTLY above the North diamond coping, THEN shift-clone the REAL hand-painted diagonal waterline foam +
+    #    wavy masonry/baluster water reflections from the flanking diagonal walls (x=704..798 & x=1122..1216) so the
+    #    water reflection follows the new pointed 2:1 V-apex (`^`) 100% naturally!
+    y_diam_cop = lambda x: 229.0 + 0.495 * abs(x - 960.0)
     out_arr = np.array(out, dtype=np.float32)
     base_arr = np.array(base, dtype=np.float32)
-    col_med = np.median(base_arr[192:220, 830:1090], axis=0)
+    # Sample calm open mid-blue moat water color (completely outside the old dark wall reflection band!)
+    # Check flanking open water strip right above the North diamond coping (x=820..920, y=222..246 & x=1000..1100, y=222..246)
+    open_l = base_arr[224:246, 815:905].reshape(-1, 3)
+    open_r = base_arr[224:246, 1015:1105].reshape(-1, 3)
+    open_col = np.median(np.concatenate([open_l, open_r], axis=0), axis=0)
     rng = np.random.default_rng(77)
 
+    # 4a) Fill the interior triangular moat basin below the new V-wall (y_wall_bot .. y_diam_cop) with clean open water
+    #     so ZERO trace of the old horizontal wall shadow or old vertical post shadows at x=812/1108 remains!
     for x in range(796, 1124):
         yt = int(round(y_wall_bot(x)))
-        yb = 204
+        yb = int(round(y_diam_cop(x))) - 2
         if yb <= yt:
             continue
         ax = 1.0
-        if x < 810:
-            ax = min(ax, (x - 796 + 0.5) / 14.0)
-        if x >= 1110:
-            ax = min(ax, (1124 - x - 0.5) / 14.0)
-        cx_idx = int(np.clip(x - 830, 0, len(col_med) - 1))
-        bcol = col_med[cx_idx]
+        if x < 824:
+            ax = min(ax, (x - 796 + 0.5) / 28.0)
+        if x >= 1096:
+            ax = min(ax, (1124 - x - 0.5) / 28.0)
         for y in range(yt, yb):
-            d_wall = y - yt
-            wave = 0.5 + 0.5 * np.sin(x * 0.14 + d_wall * 0.5)
-            if d_wall == 0:
-                col = np.array([33.0, 27.0, 43.0])
-            elif d_wall <= 3:
-                col = bcol * (0.72 + 0.16 * wave) + np.array([18.0, 28.0, 32.0]) * (0.35 + 0.35 * wave)
-            elif d_wall <= 16:
-                t_sh = (d_wall - 3) / 13.0
-                col = bcol * (0.70 + 0.30 * t_sh)
-            else:
-                rip = 1.0 + 0.03 * np.sin(y * 0.42 + x * 0.05) + 0.02 * np.cos(y * 0.21 - x * 0.04)
-                col = bcol * rip
+            # Subtle vertical calm twilight water gradient + organic gentle pixel-art wave ripples
+            t_v = (y - yt) / max(1.0, yb - yt)
+            grad = 0.94 + 0.08 * t_v
+            rip = 1.0 + 0.025 * np.sin(y * 0.38 + x * 0.04) + 0.015 * np.cos(y * 0.19 - x * 0.03)
+            col = open_col * grad * rip
+            # Soft feather into existing water near the diamond coping edge (last 10px)
             ay = 1.0
-            if y >= 188:
-                ay = max(0.0, (204 - y) / 16.0)
+            if y >= yb - 10:
+                ay = max(0.0, (yb - y) / 10.0)
             a = ax * ay
             out_arr[y, x] = out_arr[y, x] * (1.0 - a) + col * a
 
-    for _ in range(5):
-        sx = int(rng.integers(855, 1065))
-        yt = int(round(y_wall_bot(sx))) + 22
-        if yt < 180:
-            sy = int(rng.integers(yt, 180))
-            br = float(rng.integers(120, 165))
-            out_arr[sy, sx] = out_arr[sy, sx] * 0.3 + np.array([br, br + 12, min(255.0, br + 32)]) * 0.7
+    # Add a few authentic soft pale horizontal water-ripple streaks & subtle stars matching the open moat
+    for _ in range(7):
+        sx = int(rng.integers(835, 1085))
+        yt_s = int(round(y_wall_bot(sx))) + 58
+        yb_s = int(round(y_diam_cop(sx))) - 12
+        if yb_s > yt_s + 4:
+            sy = int(rng.integers(yt_s, yb_s))
+            rw = int(rng.integers(10, 24))
+            for rx in range(max(810, sx - rw // 2), min(1110, sx + rw // 2)):
+                t_r = 1.0 - abs(rx - sx) / max(1.0, rw / 2.0)
+                out_arr[sy, rx] = out_arr[sy, rx] * (1.0 - 0.18 * t_r) + np.array([118.0, 148.0, 174.0]) * (0.18 * t_r)
+    for _ in range(7):
+        sx = int(rng.integers(835, 1085))
+        yt_s = int(round(y_wall_bot(sx))) + 24
+        yb_s = int(round(y_diam_cop(sx))) - 14
+        if yb_s > yt_s + 4:
+            sy = int(rng.integers(yt_s, yb_s))
+            br = float(rng.integers(135, 185))
+            out_arr[sy, sx] = out_arr[sy, sx] * 0.3 + np.array([br, br + 12, min(255.0, br + 28)]) * 0.7
 
-    return Image.fromarray(np.clip(out_arr, 0, 255).astype(np.uint8), mode="RGB")
+    out = Image.fromarray(np.clip(out_arr, 0, 255).astype(np.uint8), mode="RGB")
+
+    # 4b) Shift-clone the REAL hand-painted diagonal waterline ripple + wavy dark wall reflection (60px band!)
+    #     from the untouched flanking diagonal moat walls (x=706..798 on left, x=1122..1214 on right)
+    #     straight up into the pointed 2:1 V-apex (`^`)!
+    ref_depth = 62.0
+    for dx_r in (94.0, 166.0):
+        dy_r = -dx_r * slope
+        _paste_diag_layer(
+            out, base, 706, 798, dx_r, dy_r,
+            lambda x: y_wall_bot(x) - 1,
+            lambda x: min(y_wall_bot(x) + ref_depth, y_diam_cop(x) - 4),
+            feather_l=10, feather_r=0, feather_y=12, clip_x=(800, 960),
+        )
+        _paste_diag_layer(
+            out, base, 1122, 1214, -dx_r, dy_r,
+            lambda x: y_wall_bot(x) - 1,
+            lambda x: min(y_wall_bot(x) + ref_depth, y_diam_cop(x) - 4),
+            feather_l=0, feather_r=10, feather_y=12, clip_x=(960, 1120),
+        )
+
+    return out
 
 
 def build_lobby_clean_base(raw_im: Image.Image | None = None) -> Image.Image:
