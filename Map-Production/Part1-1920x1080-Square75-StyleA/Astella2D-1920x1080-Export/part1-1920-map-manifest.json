@@ -34,27 +34,27 @@
     {
       "id": "01_stage1_village_square",
       "exportFile": "stage1.png",
-      "stageTag": "Stage 1 · 단일 Style A",
+      "stageTag": "Stage 1 · 2:1 마름모",
       "titleKo": "마을 광장",
       "titleEn": "Village Square",
-      "projection": "High Top-Down Square Arena (Unified Style A)",
+      "projection": "2:1 Isometric Diamond (Unified Style A)",
       "sizePx": [
         1920,
         1080
       ],
       "gridN": 10,
       "playableBoxPx": [
-        500,
-        272,
-        1420,
-        876
+        295,
+        255,
+        1625,
+        915
       ],
       "playableSizePx": [
-        920,
-        604
+        1330,
+        660
       ],
-      "story": "대기실과 동일한 단일 Style A 전면 리빌드 · 920×604 넓은 사각 석조 무대 · 북쪽 성문 제거 · 동서남북 4방향 3D 석조 계단 · 중앙 황금 8각 나침반 문양 · 정면 단차 황금 균열 · 4코너 황금 오벨리스크 · 고딕 성당 마을 광장 외곽",
-      "gimmick": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽"
+      "story": "대기실과 동일한 2:1 등각 마름모 & 단일 Style A 전면 리빌드 · 1330×660 광폭 마름모 무대 · 동서남북(NW/NE/SW/SE) 4방향 석조 계단 · 정면 단차 황금 균열 · 중앙 황금 8각 나침반 · 외곽 오벨리스크 · 고딕 성당 마을 광장 외곽",
+      "gimmick": "방패 충격파 2:1 십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽"
     },
     {
       "id": "02_stage2_glasshouse",

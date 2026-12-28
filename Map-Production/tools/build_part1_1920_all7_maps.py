@@ -55,7 +55,7 @@ SIN75 = math.sin(math.radians(75))  # 0.9659258
 
 RAW_SRCS = {
     "lobby": BRAIN_DIR / "00_lobby_v3_no_arch.jpg",
-    "stage1": BRAIN_DIR / "01_stage1_village_square_final_1798428385596.jpg",
+    "stage1": BRAIN_DIR / "stage1_village_square_candidate_b_v2_1798463967358.jpg",
     "stage2": BRAIN_DIR / "sq75_nf_stage2_glasshouse_1797951830183.jpg",
     "stage3": BRAIN_DIR / "sq75_nf_stage3_bell_tower_1797951841452.jpg",
     "stage4": BRAIN_DIR / "sq75_nf_stage4_v2_natural_wings_1798201057323.jpg",
@@ -1010,22 +1010,23 @@ MAPS_META = [
         "id": "01_stage1_village_square",
         "export_name": "stage1",
         "key": "stage1",
-        "stage_tag": "Stage 1 · 단일 Style A",
+        "stage_tag": "Stage 1 · 2:1 마름모",
         "title": "마을 광장",
         "en": "Village Square",
         "boss_title": "마을 수호 석상 → 고대 봉쇄 거신",
-        "projection": "High Top-Down Square Arena (Unified Style A)",
+        "projection": "2:1 Isometric Diamond (Unified Style A)",
+        "is_diamond": True,
         "grid_n": 10,
-        "playable_box": [500, 272, 1420, 876],
-        "story": "대기실과 동일한 단일 Style A 전면 리빌드 · 920×604 넓은 사각 석조 무대 · 북쪽 성문 제거 · 동서남북 4방향 3D 석조 계단 · 중앙 황금 8각 나침반 문양 · 정면 단차 황금 균열 · 4코너 황금 오벨리스크 · 고딕 성당 마을 광장 외곽",
-        "gimmick_desc": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽",
-        "bosses_normal": [("s1_normal", 960, 560, False)],
-        "bosses_hard": [("s1_hard", 960, 565, False)],
+        "playable_box": [295, 255, 1625, 915],
+        "story": "대기실과 동일한 2:1 등각 마름모 & 단일 Style A 전면 리빌드 · 1330×660 광폭 마름모 무대 · 동서남북(NW/NE/SW/SE) 4방향 석조 계단 · 정면 단차 황금 균열 · 중앙 황금 8각 나침반 · 외곽 오벨리스크 · 고딕 성당 마을 광장 외곽",
+        "gimmick_desc": "방패 충격파 2:1 십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽",
+        "bosses_normal": [("s1_normal", 960, 585, False)],
+        "bosses_hard": [("s1_hard", 960, 585, False)],
         "heroes": [
-            ("guardian", 740, 670, False),
-            ("lance", 1180, 670, True),
-            ("chrono", 660, 795, False),
-            ("nebula", 1260, 795, True),
+            ("guardian", 760, 660, False),
+            ("lance", 1160, 660, True),
+            ("chrono", 820, 770, False),
+            ("nebula", 1100, 770, True),
         ],
     },
     {
@@ -1521,13 +1522,21 @@ function drawTelegraphs(ctx, m) {{
     drawEllipse(ctx, 960, 344, 60, 30, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
     drawEllipse(ctx, 1525, 594, 76, 38, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
   }} else if (m.key === 'stage1') {{
-    const cw = sw * 0.055;
-    const asp = sh / sw;
-    ctx.fillStyle = 'rgba(235,52,68,0.22)'; ctx.strokeStyle = 'rgba(255,108,116,0.90)'; ctx.lineWidth = 2.5;
-    ctx.fillRect(x1 + 12, cy - cw, sw - 24, cw * 2); ctx.strokeRect(x1 + 12, cy - cw, sw - 24, cw * 2);
-    ctx.fillRect(cx - cw, y1 + 12, cw * 2, sh - 24); ctx.strokeRect(cx - cw, y1 + 12, cw * 2, sh - 24);
-    drawEllipse(ctx, cx, cy, sw * 0.19, sw * 0.19 * asp, 'rgba(235,52,68,0.25)', 'rgba(255,118,126,0.95)', 3);
-    drawEllipse(ctx, cx, cy, sw * 0.44, sw * 0.44 * asp, null, 'rgba(255,118,126,0.55)', 2.5);
+    const rx = sw / 2, ry = sh / 2;
+    const hw = 0.095;
+    const isoPt = (u, v) => [cx + (u - v) * rx * 0.5, cy + (u + v) * ry * 0.5];
+    const drawIsoBand = (pts) => {{
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(235,52,68,0.22)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,108,116,0.90)'; ctx.lineWidth = 2.5; ctx.stroke();
+    }};
+    drawIsoBand([isoPt(-0.96, -hw), isoPt(0.96, -hw), isoPt(0.96, hw), isoPt(-0.96, hw)]);
+    drawIsoBand([isoPt(-hw, -0.96), isoPt(hw, -0.96), isoPt(hw, 0.96), isoPt(-hw, 0.96)]);
+    drawEllipse(ctx, cx, cy, rx * 0.28, ry * 0.28, 'rgba(235,52,68,0.25)', 'rgba(255,118,126,0.95)', 3);
+    drawEllipse(ctx, cx, cy, rx * 0.62, ry * 0.62, null, 'rgba(255,118,126,0.55)', 2.5);
   }} else if (m.key === 'stage2') {{
     ctx.fillStyle = 'rgba(235,52,68,0.20)'; ctx.strokeStyle = 'rgba(255,105,115,0.88)'; ctx.lineWidth = 3;
     ctx.fillRect(cx, y1 + 8, sw / 2 - 8, sh - 16); ctx.strokeRect(cx, y1 + 8, sw / 2 - 8, sh - 16);
@@ -1569,13 +1578,31 @@ function drawComposite(canvas, m) {{
     const [x1, y1, x2, y2] = m.playable_box;
     const sw = x2 - x1, sh = y2 - y1;
     ctx.save();
-    ctx.strokeStyle = 'rgba(109, 242, 180, 0.90)'; ctx.lineWidth = 3;
-    ctx.strokeRect(x1, y1, sw, sh);
-    ctx.strokeStyle = 'rgba(103, 216, 255, 0.45)'; ctx.lineWidth = 1.5;
-    for (let i = 1; i < m.grid_n; i++) {{
-      const gx = x1 + sw * i / m.grid_n, gy = y1 + sh * i / m.grid_n;
-      ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x1, gy); ctx.lineTo(x2, gy); ctx.stroke();
+    if (m.is_diamond) {{
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+      const rx = sw / 2, ry = sh / 2;
+      const iso = (u, v) => [cx + (u - v) * rx * 0.5, cy + (u + v) * ry * 0.5];
+      ctx.strokeStyle = 'rgba(109, 242, 180, 0.90)'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, y1); ctx.lineTo(x2, cy); ctx.lineTo(cx, y2); ctx.lineTo(x1, cy); ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(103, 216, 255, 0.45)'; ctx.lineWidth = 1.5;
+      for (let i = 1; i < m.grid_n; i++) {{
+        const t = -1 + 2 * i / m.grid_n;
+        const a = iso(t, -1), b = iso(t, 1);
+        const c = iso(-1, t), d = iso(1, t);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+      }}
+    }} else {{
+      ctx.strokeStyle = 'rgba(109, 242, 180, 0.90)'; ctx.lineWidth = 3;
+      ctx.strokeRect(x1, y1, sw, sh);
+      ctx.strokeStyle = 'rgba(103, 216, 255, 0.45)'; ctx.lineWidth = 1.5;
+      for (let i = 1; i < m.grid_n; i++) {{
+        const gx = x1 + sw * i / m.grid_n, gy = y1 + sh * i / m.grid_n;
+        ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, gy); ctx.lineTo(x2, gy); ctx.stroke();
+      }}
     }}
     ctx.restore();
   }}
