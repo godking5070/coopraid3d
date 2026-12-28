@@ -55,7 +55,7 @@ SIN75 = math.sin(math.radians(75))  # 0.9659258
 
 RAW_SRCS = {
     "lobby": BRAIN_DIR / "00_lobby_v3_no_arch.jpg",
-    "stage1": BRAIN_DIR / "sq75_nf_stage1_village_square_1797951680439.jpg",
+    "stage1": BRAIN_DIR / "01_stage1_village_square_final_1798428385596.jpg",
     "stage2": BRAIN_DIR / "sq75_nf_stage2_glasshouse_1797951830183.jpg",
     "stage3": BRAIN_DIR / "sq75_nf_stage3_bell_tower_1797951841452.jpg",
     "stage4": BRAIN_DIR / "sq75_nf_stage4_v2_natural_wings_1798201057323.jpg",
@@ -376,189 +376,12 @@ def build_lobby_1920(src: Image.Image) -> Image.Image:
 
 
 # ==============================================================================
-# 1. STAGE 1 — Village Square (1920x1080, Proposal B 960x927 10x10, NO TOP GATEHOUSE!)
+# 1. STAGE 1 — Village Square (1920x1080, Unified Style A matching Sanctuary Lobby!)
 # ==============================================================================
 def build_stage1_1920(src: Image.Image) -> Image.Image:
-    bg_base = s1p.build_outer_plaza_backdrop(src)
-    # Build exact Proposal B (960x927, 10x10) WITHOUT the North Gatehouse!
-    grid_n = 10
-    sq_w = 960
-    sq_h = int(round(sq_w * SIN75))  # 927
-    x1, y1 = (W - sq_w) // 2, 98
-    x2, y2 = x1 + sq_w, y1 + sq_h
-    cx = W // 2
-    rim_sc = 1.12
-    rim_w = max(10, int(round(12 * rim_sc)))
-    step_h = max(16, int(round(22 * rim_sc)))
-
-    canvas = bg_base.copy().convert("RGBA")
-
-    # Fix top cobblestone road cleanly (crop y=0..48 ONLY to exclude the 6 white battlement dots at y=52..60!)
-    scale_y = H / src.height
-    clean_top_road = src.crop((600, 0, 744, 48)).resize((int(round(144 * scale_y)), int(round(48 * scale_y))), Image.Resampling.LANCZOS)
-    clean_top_road = ImageEnhance.Brightness(clean_top_road).enhance(0.90)
-    road_x = (W - clean_top_road.width) // 2
-    canvas.paste(clean_top_road, (road_x, 0))
-    canvas.paste(clean_top_road, (road_x, clean_top_road.height))
-
-    SX0, SY0, STW, STH = 420, 161, 84, 81
-    def get_slab(c: int, r: int, inset: int = 0) -> Image.Image:
-        return src.crop((SX0 + c * STW + inset, SY0 + r * STH + inset, SX0 + (c + 1) * STW - inset, SY0 + (r + 1) * STH - inset))
-
-    clean_coords = [
-        (1, 0), (4, 0), (0, 1), (1, 1), (4, 1), (5, 1),
-        (0, 2), (5, 2), (0, 3), (5, 3),
-        (0, 4), (1, 4), (4, 4), (5, 4), (1, 5), (2, 5), (3, 5), (4, 5),
-    ]
-    clean_slabs = harmonize_slabs([get_slab(c, r, inset=3) for c, r in clean_coords], 0.65)
-    corners = {(0, 0): get_slab(0, 0), (grid_n - 1, 0): get_slab(5, 0), (0, grid_n - 1): get_slab(0, 5), (grid_n - 1, grid_n - 1): get_slab(5, 5)}
-
-    floor_im = Image.new("RGB", (sq_w, sq_h), (68, 72, 98))
-    xs = [int(round(sq_w * i / grid_n)) for i in range(grid_n + 1)]
-    ys = [int(round(sq_h * i / grid_n)) for i in range(grid_n + 1)]
-    for r in range(grid_n):
-        for c in range(grid_n):
-            tw, th = xs[c + 1] - xs[c], ys[r + 1] - ys[r]
-            if (c, r) in corners:
-                slab = corners[(c, r)]
-            else:
-                slab = clean_slabs[(r * 7 + c * 11 + (r // 2) * 3 + (c // 3) * 5) % len(clean_slabs)]
-                if ((r * 3 + c * 5) % 4) == 2:
-                    slab = slab.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-            floor_im.paste(slab.resize((tw, th), Image.Resampling.LANCZOS), (xs[c], ys[r]))
-
-    fd = ImageDraw.Draw(floor_im)
-    for c in range(1, grid_n):
-        fd.line([(xs[c] - 1, 0), (xs[c] - 1, sq_h)], fill=(38, 36, 54), width=2)
-    for r in range(1, grid_n):
-        fd.line([(0, ys[r] - 1), (sq_w, ys[r] - 1)], fill=(38, 36, 54), width=2)
-
-    floor_rgba = floor_im.convert("RGBA")
-    emb_src = src.crop((SX0 + 2 * STW, SY0 + 2 * STH, SX0 + 4 * STW, SY0 + 4 * STH))
-    paste_radial_emblem(floor_rgba, emb_src, sq_w // 2, sq_h // 2, int(round(sq_w * 0.26)), hard_r=0.90, outer_r=1.00)
-
-    draw_platform_shadow(canvas, x1 - rim_w, y1 - rim_w, x2 + rim_w, y2 + rim_w + step_h)
-    assemble_stone_rim(
-        canvas, src, x1, y1, x2, y2, rim_w,
-        (430, 148, 580, 161), (430, 647, 580, 659),
-        (408, 180, 420, 340), (924, 180, 936, 340),
-        (408, 148, 420, 161), (924, 148, 936, 161),
-        (408, 647, 420, 659), (924, 647, 936, 659),
-    )
-
-    # Golden-cracked front step face
-    full_step_w = sq_w + 2 * rim_w
-    half_w = full_step_w // 2
-    step_comb = Image.new("RGB", (full_step_w, step_h))
-    step_comb.paste(tile_h(src.crop((420, 659, 592, 681)), half_w, step_h), (0, 0))
-    step_comb.paste(tile_h(src.crop((752, 659, 924, 681)), full_step_w - half_w, step_h), (half_w, 0))
-    canvas.paste(step_comb, (x1 - rim_w, y2 + rim_w))
-
-    canvas.paste(floor_rgba.convert("RGB"), (x1, y1))
-    cd = ImageDraw.Draw(canvas)
-    cd.rectangle([x1 - rim_w, y1 - rim_w, x2 + rim_w - 1, min(H - 1, y2 + rim_w + step_h - 1)], outline=(33, 27, 43, 255), width=2)
-    cd.rectangle([x1, y1, x2 - 1, y2 - 1], outline=(33, 27, 43, 230), width=2)
-
-    # ------------------------------------------------------------------
-    # 4-Way Pearl-Stone Entry Stairs (South, North, West, East) — unified Style A!
-    # ------------------------------------------------------------------
-    cy = (y1 + y2) // 2
-    # Source South stairs from SRC_RAW: x=597..747 (150px wide), y=647..699 (52px tall)
-    # (includes left/right low pearl-stone cheek curbs + 4 horizontal pearl-stone steps)
-    st_south_raw = src.crop((597, 647, 747, 700))
-    st_w = int(round(st_south_raw.width * 1.04))   # 156px wide
-    st_h = int(round(st_south_raw.height * 1.04))  # 55px tall
-    st_south = st_south_raw.resize((st_w, st_h), Image.Resampling.LANCZOS)
-
-    # 1) South stairs (bottom center)
-    canvas.paste(st_south, (cx - st_w // 2, y2))
-
-    # 2) North stairs (top center — stepping down northward onto top cobblestone road!)
-    # Take the 4 pearl-stone steps + flat cheek curbs (exclude bottom front drop-off y=690..700), flip vertically
-    st_north_raw = src.crop((597, 647, 747, 691)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    nh = int(round(st_north_raw.height * 1.02))  # 45px tall (authentic 75-deg foreshortened North stairs)
-    st_north = st_north_raw.resize((st_w, nh), Image.Resampling.LANCZOS)
-    # Subtle soft drop shadow behind top edge of North stairs + crisp #211b2b outline
-    n_x0 = cx - st_w // 2
-    n_y0 = y1 - rim_w - nh + 12  # flush landing with top rim & inner slate edge
-    sh_n = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh_n).rectangle([n_x0 - 4, max(0, n_y0 - 5), n_x0 + st_w + 4, n_y0 + nh], fill=(14, 12, 24, 125))
-    canvas.alpha_composite(sh_n.filter(ImageFilter.GaussianBlur(radius=3)))
-    canvas.paste(st_north, (n_x0, n_y0))
-    ImageDraw.Draw(canvas).rectangle([n_x0, n_y0, n_x0 + st_w - 1, n_y0 + nh - 1], outline=(33, 27, 43, 255), width=2)
-
-    # 3) West & East stairs (left & right center — stepping down onto horizontal cobblestone walkways!)
-    # Build West stair treads cleanly by rotating the 4 pearl-stone steps 90 deg CW (ROTATE_270):
-    #   top of South stairs (platform level) -> right side (flush with platform's left rim)
-    #   bottom of South stairs (lowest step) -> left side (stepping down onto West cobblestone!)
-    # Keep 75-deg overhead lighting physically consistent: bright flat top cheek curb + shaded bottom front drop-off face!
-    side_span = st_w          # 156px vertical height (exact match to North/South stair width!)
-    side_proj = 48            # 48px horizontal projection outside rim
-    drop_face_h = 10          # front vertical stone drop-off face under bottom cheek curb (matches 75-deg lighting!)
-    curb_t = 11               # cheek curb thickness
-
-    # Extract pure interior 4-step treads (x=609..735, y=648..690) and rotate 90 deg CW for West
-    treads_src = src.crop((609, 648, 735, 690)).transpose(Image.Transpose.ROTATE_270)
-    treads_w = treads_src.resize((side_proj, side_span - 2 * curb_t), Image.Resampling.LANCZOS)
-
-    # Build a crisp reusable West stair sprite (RGBA, size: side_proj x (side_span + drop_face_h))
-    west_im = Image.new("RGBA", (side_proj, side_span + drop_face_h), (0, 0, 0, 0))
-    west_im.paste(treads_w.convert("RGBA"), (0, curb_t))
-    # Top pearl-stone cheek curb (bright overhead stone from horizontal top rim segment)
-    top_curb = tile_h(src.crop((430, 148, 560, 160)), side_proj, curb_t)
-    west_im.paste(top_curb.convert("RGBA"), (0, 0))
-    # Bottom pearl-stone cheek curb (flat top + cool-shaded vertical front drop-off face below!)
-    bot_curb_top = tile_h(src.crop((430, 647, 560, 658)), side_proj, curb_t)
-    bot_curb_face = Image.new("RGB", (side_proj, drop_face_h), (104, 106, 128))
-    bfd = ImageDraw.Draw(bot_curb_face)
-    bfd.rectangle([0, 0, side_proj - 1, drop_face_h - 1], fill=(104, 106, 128))
-    bfd.line([(0, 0), (side_proj - 1, 0)], fill=(128, 130, 152), width=1)
-    bfd.line([(0, drop_face_h - 2), (side_proj - 1, drop_face_h - 2)], fill=(72, 74, 96), width=2)
-    west_im.paste(bot_curb_top.convert("RGBA"), (0, side_span - curb_t))
-    west_im.paste(bot_curb_face.convert("RGBA"), (0, side_span))
-
-    # Crisp #211b2b outlines on West stair curbs & outer edge
-    wd = ImageDraw.Draw(west_im)
-    wd.rectangle([0, 0, side_proj - 1, curb_t - 1], outline=(33, 27, 43, 255), width=2)
-    wd.rectangle([0, side_span - curb_t, side_proj - 1, side_span - 1], outline=(33, 27, 43, 255), width=2)
-    wd.rectangle([0, side_span - 1, side_proj - 1, side_span + drop_face_h - 1], outline=(33, 27, 43, 255), width=2)
-    wd.line([(0, 0), (0, side_span + drop_face_h - 1)], fill=(33, 27, 43, 255), width=2)
-    wd.line([(1, curb_t), (1, side_span - curb_t)], fill=(33, 27, 43, 220), width=1)
-
-    # East stair = exact horizontal mirror of West stair (keeps bright top curb & shaded bottom drop-off face!)
-    east_im = west_im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-
-    w_x0 = x1 - rim_w - side_proj + 12  # flush onto left rim
-    e_x0 = x2 + rim_w - 12              # flush onto right rim
-    s_y0 = cy - side_span // 2
-
-    # Soft cast shadows beneath West & East stairs on cobblestone walkways
-    sh_s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    shd = ImageDraw.Draw(sh_s)
-    shd.rectangle([w_x0 - 6, s_y0 + 4, w_x0 + side_proj, s_y0 + side_span + drop_face_h + 7], fill=(14, 12, 24, 140))
-    shd.rectangle([e_x0, s_y0 + 4, e_x0 + side_proj + 6, s_y0 + side_span + drop_face_h + 7], fill=(14, 12, 24, 140))
-    canvas.alpha_composite(sh_s.filter(ImageFilter.GaussianBlur(radius=4)))
-
-    canvas.alpha_composite(west_im, (w_x0, s_y0))
-    canvas.alpha_composite(east_im, (e_x0, s_y0))
-
-    # 4 Outer Corner Golden Pyramid Obelisks
-    ob_sc = rim_sc * 0.96
-    ob_boxes = [(366, 86, 408, 156), (936, 86, 978, 156), (366, 620, 408, 690), (936, 620, 978, 690)]
-    obs = [s1p.extract_alpha_prop(src, b, thresh_bright=96.0, border_pad=2) for b in ob_boxes]
-    ow, oh = int(round(obs[0].width * ob_sc)), int(round(obs[0].height * ob_sc))
-    pad_x = max(14, int(round(14 * rim_sc)))
-    ob_top_y = max(4, y1 - rim_w - oh + int(round(12 * rim_sc)))
-    ob_bot_y = min(H - oh - 4, y2 + rim_w + step_h - oh + int(round(4 * rim_sc)))
-    for ob_im, ox, oy in [
-        (obs[0], x1 - rim_w - pad_x - ow, ob_top_y),
-        (obs[1], x2 + rim_w + pad_x, ob_top_y),
-        (obs[2], x1 - rim_w - pad_x - ow, ob_bot_y),
-        (obs[3], x2 + rim_w + pad_x, ob_bot_y),
-    ]:
-        canvas.alpha_composite(ob_im.resize((ow, oh), Image.Resampling.LANCZOS), (ox, oy))
-
-    return finalize_pixel_hd(canvas, colors=136)
+    """Unified single-artist Style A Village Square matching the rebuilt Sanctuary Lobby."""
+    hd = src.convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+    return ImageEnhance.Sharpness(hd).enhance(1.12)
 
 
 # ==============================================================================
@@ -1187,22 +1010,22 @@ MAPS_META = [
         "id": "01_stage1_village_square",
         "export_name": "stage1",
         "key": "stage1",
-        "stage_tag": "Stage 1 · 10×10 정사각",
+        "stage_tag": "Stage 1 · 단일 Style A",
         "title": "마을 광장",
         "en": "Village Square",
         "boss_title": "마을 수호 석상 → 고대 봉쇄 거신",
-        "projection": "75° High Top-Down True Square",
+        "projection": "High Top-Down Square Arena (Unified Style A)",
         "grid_n": 10,
-        "playable_box": [480, 98, 1440, 1025],
-        "story": "시안 B 확정(960×927 px · 10×10) · 상단 북쪽 성문 제거 · 동서남북 4방향 석조 계단 · 중앙 황금 수호 문양 · 단차 황금 균열 · 4코너 오벨리스크",
+        "playable_box": [500, 272, 1420, 876],
+        "story": "대기실과 동일한 단일 Style A 전면 리빌드 · 920×604 넓은 사각 석조 무대 · 북쪽 성문 제거 · 동서남북 4방향 3D 석조 계단 · 중앙 황금 8각 나침반 문양 · 정면 단차 황금 균열 · 4코너 황금 오벨리스크 · 고딕 성당 마을 광장 외곽",
         "gimmick_desc": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽",
-        "bosses_normal": [("s1_normal", 960, 505, False)],
-        "bosses_hard": [("s1_hard", 960, 512, False)],
+        "bosses_normal": [("s1_normal", 960, 560, False)],
+        "bosses_hard": [("s1_hard", 960, 565, False)],
         "heroes": [
-            ("guardian", 730, 690, False),
-            ("lance", 1190, 690, True),
-            ("chrono", 630, 840, False),
-            ("nebula", 1290, 840, True),
+            ("guardian", 740, 670, False),
+            ("lance", 1180, 670, True),
+            ("chrono", 660, 795, False),
+            ("nebula", 1260, 795, True),
         ],
     },
     {
@@ -1699,11 +1522,12 @@ function drawTelegraphs(ctx, m) {{
     drawEllipse(ctx, 1525, 594, 76, 38, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
   }} else if (m.key === 'stage1') {{
     const cw = sw * 0.055;
+    const asp = sh / sw;
     ctx.fillStyle = 'rgba(235,52,68,0.22)'; ctx.strokeStyle = 'rgba(255,108,116,0.90)'; ctx.lineWidth = 2.5;
     ctx.fillRect(x1 + 12, cy - cw, sw - 24, cw * 2); ctx.strokeRect(x1 + 12, cy - cw, sw - 24, cw * 2);
     ctx.fillRect(cx - cw, y1 + 12, cw * 2, sh - 24); ctx.strokeRect(cx - cw, y1 + 12, cw * 2, sh - 24);
-    drawEllipse(ctx, cx, cy, sw * 0.19, sw * 0.19 * 0.966, 'rgba(235,52,68,0.25)', 'rgba(255,118,126,0.95)', 3);
-    drawEllipse(ctx, cx, cy, sw * 0.44, sw * 0.44 * 0.966, null, 'rgba(255,118,126,0.55)', 2.5);
+    drawEllipse(ctx, cx, cy, sw * 0.19, sw * 0.19 * asp, 'rgba(235,52,68,0.25)', 'rgba(255,118,126,0.95)', 3);
+    drawEllipse(ctx, cx, cy, sw * 0.44, sw * 0.44 * asp, null, 'rgba(255,118,126,0.55)', 2.5);
   }} else if (m.key === 'stage2') {{
     ctx.fillStyle = 'rgba(235,52,68,0.20)'; ctx.strokeStyle = 'rgba(255,105,115,0.88)'; ctx.lineWidth = 3;
     ctx.fillRect(cx, y1 + 8, sw / 2 - 8, sh - 16); ctx.strokeRect(cx, y1 + 8, sw / 2 - 8, sh - 16);

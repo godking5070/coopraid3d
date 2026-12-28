@@ -34,26 +34,26 @@
     {
       "id": "01_stage1_village_square",
       "exportFile": "stage1.png",
-      "stageTag": "Stage 1 · 10×10 정사각",
+      "stageTag": "Stage 1 · 단일 Style A",
       "titleKo": "마을 광장",
       "titleEn": "Village Square",
-      "projection": "75° High Top-Down True Square",
+      "projection": "High Top-Down Square Arena (Unified Style A)",
       "sizePx": [
         1920,
         1080
       ],
       "gridN": 10,
       "playableBoxPx": [
-        480,
-        98,
-        1440,
-        1025
+        500,
+        272,
+        1420,
+        876
       ],
       "playableSizePx": [
-        960,
-        927
+        920,
+        604
       ],
-      "story": "시안 B 확정(960×927 px · 10×10) · 상단 북쪽 성문 제거 · 동서남북 4방향 석조 계단 · 중앙 황금 수호 문양 · 단차 황금 균열 · 4코너 오벨리스크",
+      "story": "대기실과 동일한 단일 Style A 전면 리빌드 · 920×604 넓은 사각 석조 무대 · 북쪽 성문 제거 · 동서남북 4방향 3D 석조 계단 · 중앙 황금 8각 나침반 문양 · 정면 단차 황금 균열 · 4코너 황금 오벨리스크 · 고딕 성당 마을 광장 외곽",
       "gimmick": "방패 충격파 정십자 · 중심 원→외곽 도넛 · [카운터] 성문 쇄도 · 70%/25% 봉쇄 석벽"
     },
     {
