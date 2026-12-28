@@ -1192,54 +1192,54 @@ def render_html(assets, mode="standalone"):
   /* S3 PRISM GOLD DOUBLE-CHANNEL GAUGE SKIN: UPRIGHT BAR WITH ONLY TOP-LEFT & BOTTOM-RIGHT 45° CHAMFER CUTS! */
   .g2-rim {{ width: 100%; height: 100%; clip-path: inherit; }}
 
-  /* Player Upper HP (tallest primary bar ~22-24px): bold 8.5px TL/BR cut + 3-layer gold/obsidian/prism rim */
+  /* Player Upper HP (tallest primary bar ~21-22px): slim half-thickness gold rim + obsidian channel */
   .hud.theme-s3 .g2-wrap {{
-    padding: 1.8px;
+    padding: 1.0px;
     background: linear-gradient(135deg, #fff5d6 0%, #dfc280 42%, #8e6f3a 76%, #e8ce8e 100%);
-    clip-path: polygon(8.5px 0, 100% 0, 100% calc(100% - 8.5px), calc(100% - 8.5px) 100%, 0 100%, 0 8.5px);
-    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.92));
+    clip-path: polygon(8.0px 0, 100% 0, 100% calc(100% - 8.0px), calc(100% - 8.0px) 100%, 0 100%, 0 8.0px);
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.9));
   }}
   .hud.theme-s3 .g2-wrap .g2-ch {{
-    padding: 1.5px;
+    padding: 1.0px;
     background: #0b0f1e;
-    clip-path: polygon(7.7px 0, 100% 0, 100% calc(100% - 7.7px), calc(100% - 7.7px) 100%, 0 100%, 0 7.7px);
+    clip-path: polygon(7.6px 0, 100% 0, 100% calc(100% - 7.6px), calc(100% - 7.6px) 100%, 0 100%, 0 7.6px);
   }}
   .hud.theme-s3 .g2-wrap .g2-rim {{
-    padding: 0.85px;
-    background: linear-gradient(135deg, rgba(226,244,255,0.82), rgba(255,238,192,0.52) 52%, rgba(154,198,255,0.72));
-    clip-path: polygon(7.0px 0, 100% 0, 100% calc(100% - 7.0px), calc(100% - 7.0px) 100%, 0 100%, 0 7.0px);
+    padding: 0.6px;
+    background: linear-gradient(135deg, rgba(226,244,255,0.78), rgba(255,238,192,0.48) 52%, rgba(154,198,255,0.68));
+    clip-path: polygon(7.2px 0, 100% 0, 100% calc(100% - 7.2px), calc(100% - 7.2px) 100%, 0 100%, 0 7.2px);
   }}
   .hud.theme-s3 .g2-wrap .g2-in {{
-    clip-path: polygon(6.6px 0, 100% 0, 100% calc(100% - 6.6px), calc(100% - 6.6px) 100%, 0 100%, 0 6.6px);
+    clip-path: polygon(6.9px 0, 100% 0, 100% calc(100% - 6.9px), calc(100% - 6.9px) 100%, 0 100%, 0 6.9px);
   }}
 
-  /* Boss HP Bar (~15px): crisp 6.5px TL/BR cut + 3-layer gold/obsidian/prism rim */
+  /* Boss HP Bar (~13.5px): slim half-thickness gold rim + obsidian channel */
   .hud.theme-s3 .g2-wrap.boss-gold {{
-    padding: 1.7px;
+    padding: 1.0px;
     background: linear-gradient(135deg, #fff3cf 0%, #e4c078 44%, #8b6734 78%, #f0d494 100%);
-    clip-path: polygon(6.5px 0, 100% 0, 100% calc(100% - 6.5px), calc(100% - 6.5px) 100%, 0 100%, 0 6.5px);
+    clip-path: polygon(6.0px 0, 100% 0, 100% calc(100% - 6.0px), calc(100% - 6.0px) 100%, 0 100%, 0 6.0px);
   }}
   .hud.theme-s3 .g2-wrap.boss-gold .g2-ch {{
-    padding: 1.35px;
-    clip-path: polygon(5.8px 0, 100% 0, 100% calc(100% - 5.8px), calc(100% - 5.8px) 100%, 0 100%, 0 5.8px);
+    padding: 0.9px;
+    clip-path: polygon(5.6px 0, 100% 0, 100% calc(100% - 5.6px), calc(100% - 5.6px) 100%, 0 100%, 0 5.6px);
   }}
   .hud.theme-s3 .g2-wrap.boss-gold .g2-rim {{
-    padding: 0.75px;
+    padding: 0.55px;
     clip-path: polygon(5.2px 0, 100% 0, 100% calc(100% - 5.2px), calc(100% - 5.2px) 100%, 0 100%, 0 5.2px);
   }}
   .hud.theme-s3 .g2-wrap.boss-gold .g2-in {{
-    clip-path: polygon(4.8px 0, 100% 0, 100% calc(100% - 4.8px), calc(100% - 4.8px) 100%, 0 100%, 0 4.8px);
+    clip-path: polygon(4.9px 0, 100% 0, 100% calc(100% - 4.9px), calc(100% - 4.9px) 100%, 0 100%, 0 4.9px);
   }}
 
-  /* C3 Cast Bar (~9px): 4.2px TL/BR cut */
+  /* C3 Cast Bar (~8px): razor-slim gold hairline */
   .hud.theme-s3 .g2-wrap.cast-gold {{
-    padding: 1.25px;
+    padding: 0.85px;
     background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #8a6d3b 100%);
-    clip-path: polygon(4.2px 0, 100% 0, 100% calc(100% - 4.2px), calc(100% - 4.2px) 100%, 0 100%, 0 4.2px);
+    clip-path: polygon(4.0px 0, 100% 0, 100% calc(100% - 4.0px), calc(100% - 4.0px) 100%, 0 100%, 0 4.0px);
   }}
   .hud.theme-s3 .g2-wrap.cast-gold .g2-ch {{
-    padding: 0.95px;
-    clip-path: polygon(3.7px 0, 100% 0, 100% calc(100% - 3.7px), calc(100% - 3.7px) 100%, 0 100%, 0 3.7px);
+    padding: 0.75px;
+    clip-path: polygon(3.6px 0, 100% 0, 100% calc(100% - 3.6px), calc(100% - 3.6px) 100%, 0 100%, 0 3.6px);
   }}
   .hud.theme-s3 .g2-wrap.cast-gold .g2-rim {{
     padding: 0; background: transparent;
@@ -1247,18 +1247,18 @@ def render_html(assets, mode="standalone"):
   }}
   .hud.theme-s3 .g2-wrap.cast-gold .g2-in {{
     clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
-    box-shadow: inset 0 0 0 0.6px rgba(226, 244, 255, 0.45);
+    box-shadow: inset 0 0 0 0.5px rgba(226, 244, 255, 0.42);
   }}
 
-  /* Sub Bars (Party HP, Boss ToT ~8-9.5px): 4.2px TL/BR cut */
+  /* Sub Bars (Party HP, Boss ToT ~7.5-8.5px): razor-slim gold hairline */
   .hud.theme-s3 .g2-wrap.sub {{
-    padding: 1.2px;
-    clip-path: polygon(4.2px 0, 100% 0, 100% calc(100% - 4.2px), calc(100% - 4.2px) 100%, 0 100%, 0 4.2px);
+    padding: 0.85px;
+    clip-path: polygon(4.0px 0, 100% 0, 100% calc(100% - 4.0px), calc(100% - 4.0px) 100%, 0 100%, 0 4.0px);
   }}
   .hud.theme-s3 .g2-wrap.sub .g2-ch {{
-    padding: 0.95px;
+    padding: 0.75px;
     background: #0b0f1e;
-    clip-path: polygon(3.7px 0, 100% 0, 100% calc(100% - 3.7px), calc(100% - 3.7px) 100%, 0 100%, 0 3.7px);
+    clip-path: polygon(3.6px 0, 100% 0, 100% calc(100% - 3.6px), calc(100% - 3.6px) 100%, 0 100%, 0 3.6px);
   }}
   .hud.theme-s3 .g2-wrap.sub .g2-rim {{
     padding: 0; background: transparent;
@@ -1266,19 +1266,19 @@ def render_html(assets, mode="standalone"):
   }}
   .hud.theme-s3 .g2-wrap.sub .g2-in {{
     clip-path: polygon(3.3px 0, 100% 0, 100% calc(100% - 3.3px), calc(100% - 3.3px) 100%, 0 100%, 0 3.3px);
-    box-shadow: inset 0 0 0 0.55px rgba(255, 240, 198, 0.36);
+    box-shadow: inset 0 0 0 0.45px rgba(255, 240, 198, 0.34);
   }}
 
-  /* Overhead Mini Bar S3 Prism Gold Frame (ONLY TL & BR 3px cut!) */
+  /* Overhead Mini Bar S3 Prism Gold Frame (slim hairline!) */
   .world-layer.theme-s3 .g2-wrap.sub {{
-    padding: 1px;
+    padding: 0.8px;
     background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #876d3b 100%);
-    clip-path: polygon(3.2px 0, 100% 0, 100% calc(100% - 3.2px), calc(100% - 3.2px) 100%, 0 100%, 0 3.2px);
+    clip-path: polygon(3.0px 0, 100% 0, 100% calc(100% - 3.0px), calc(100% - 3.0px) 100%, 0 100%, 0 3.0px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .g2-ch {{
-    padding: 0.75px;
+    padding: 0.6px;
     background: #0b0f1e;
-    clip-path: polygon(2.8px 0, 100% 0, 100% calc(100% - 2.8px), calc(100% - 2.8px) 100%, 0 100%, 0 2.8px);
+    clip-path: polygon(2.7px 0, 100% 0, 100% calc(100% - 2.7px), calc(100% - 2.7px) 100%, 0 100%, 0 2.7px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .g2-rim {{
     padding: 0; background: transparent;
@@ -1426,9 +1426,9 @@ def render_html(assets, mode="standalone"):
   .k9-rim {{ width: 100%; height: 100%; }}
   .k9-in  {{ position: relative; width: 100%; height: 100%; border-radius: 2px; overflow: hidden; background: #0c1020; }}
 
-  /* S3 PRISM GOLD DOUBLE-CHANNEL UPRIGHT SQUARE (ONLY top-left & bottom-right 45deg cut!) */
+  /* S3 PRISM GOLD DOUBLE-CHANNEL UPRIGHT SQUARE (HALF-THICKNESS SLIM GOLD RIM!) */
   .hud.theme-s3 .k9-card {{
-    padding: 2.1px; border-radius: 0; box-shadow: none;
+    padding: 1.05px; border-radius: 0; box-shadow: none;
     background: linear-gradient(135deg, #fff5d6 0%, #dfc280 46%, #886b36 100%);
     clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
   }}
@@ -1436,11 +1436,11 @@ def render_html(assets, mode="standalone"):
     background: linear-gradient(135deg, #ffecd6 0%, #e4a478 46%, #94394d 100%);
   }}
   .hud.theme-s3 .k9-ch {{
-    padding: 1.8px; background: #0b0f1e; clip-path: inherit;
+    padding: 1.1px; background: #0b0f1e; clip-path: inherit;
   }}
   .hud.theme-s3 .k9-rim {{
-    padding: 0.9px; clip-path: inherit;
-    background: linear-gradient(135deg, rgba(226,244,255,0.88), rgba(255,238,192,0.55) 52%, rgba(154,198,255,0.72));
+    padding: 0.65px; clip-path: inherit;
+    background: linear-gradient(135deg, rgba(226,244,255,0.85), rgba(255,238,192,0.52) 52%, rgba(154,198,255,0.7));
   }}
   .hud.theme-s3 .k9-slot.potion .k9-rim {{
     background: linear-gradient(135deg, rgba(255,222,226,0.9), rgba(255,212,152,0.65) 55%, rgba(232,102,130,0.8));
@@ -1720,9 +1720,9 @@ function renderCenterV(ready) {{
   const isS3 = hudTheme === 's3';
   const outerFrame = isS3
     ? `
-      <polygon points="56,7 90,21 105,56 90,91 56,105 22,91 7,56 22,21" fill="url(#vGold)"/>
-      <polygon points="56,11.5 86.8,24.2 100.5,56 86.8,87.8 56,100.5 25.2,87.8 11.5,56 25.2,24.2" fill="#0b0f1e"/>
-      <polygon points="56,14.5 84.5,26.3 97.5,56 84.5,85.7 56,97.5 27.5,85.7 14.5,56 27.5,26.3" fill="rgba(12,16,30,0.96)" stroke="#bfe8ff" stroke-width="1.3" stroke-opacity="0.78"/>
+      <polygon points="56,9.2 88.6,22.8 102.8,56 88.6,89.2 56,102.8 23.4,89.2 9.2,56 23.4,22.8" fill="url(#vGold)"/>
+      <polygon points="56,11.8 86.6,24.6 100.2,56 86.6,87.4 56,100.2 25.4,87.4 11.8,56 25.4,24.6" fill="#0b0f1e"/>
+      <polygon points="56,14.2 84.8,26.2 97.8,56 84.8,85.8 56,97.8 27.2,85.8 14.2,56 27.2,26.2" fill="rgba(12,16,30,0.96)" stroke="#bfe8ff" stroke-width="1.15" stroke-opacity="0.78"/>
     `
     : `<polygon points="56,11 87,24 99,56 87,88 56,101 25,88 13,56 25,24" fill="rgba(12,14,28,0.94)" stroke="#cfd8f7" stroke-width="2.2"/>`;
   return `
@@ -1873,7 +1873,7 @@ function renderHud() {{
 
   const isS3 = hudTheme === 's3';
   const playerHpBar = g2Bar({{
-    type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(15px,1.95cqw,20px)',
+    type: 'hp', width: '100%', height: isS3 ? 'clamp(17.5px,2.15cqw,22px)' : 'clamp(15px,1.95cqw,20px)',
     pct: hp, lagPct: lag, shieldPct: shW, low: crisis,
     textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#d2ffe8">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#b8f6ff;font-size:0.9em">${{shTxt}}</span></span><span class="num" style="color:#eef6ff">${{hp}}%</span></div>`
   }});
@@ -1884,7 +1884,7 @@ function renderHud() {{
       <span class="ff-boss-name">${{st.boss}}</span>
       <span class="ff-boss-pct num">${{st.hpPct.toFixed(1)}}%</span>
     </div>
-    ${{g2Bar({{ type:'boss', width:'100%', height: isS3 ? 'clamp(12px,1.45cqw,15.5px)' : 'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct }})}}
+    ${{g2Bar({{ type:'boss', width:'100%', height: isS3 ? 'clamp(11px,1.35cqw,14px)' : 'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct }})}}
     <div class="ff-boss-meta">
       <div style="display:flex;gap:6px">
         ${{statusIcon(A.skills9.k4, '12', {{ debuff: true, small: true }})}}
@@ -1894,7 +1894,7 @@ function renderHud() {{
         <span style="color:${{isS3 ? '#ffe8a8' : '#96ebff'}}">▸</span>
         ${{renderTotBadge(tank)}}
         <span>${{tank.ko}}</span>
-        ${{g2Bar({{ type:'sub', width:'clamp(56px,6.8cqw,76px)', height: isS3 ? '8px' : '6px', pct:tank.hp, shieldPct:tank.sh, low:tank.hp<=35, showTicks:false }})}}
+        ${{g2Bar({{ type:'sub', width:'clamp(56px,6.8cqw,76px)', height: isS3 ? '7.5px' : '6px', pct:tank.hp, shieldPct:tank.sh, low:tank.hp<=35, showTicks:false }})}}
       </div>
     </div>
     <div class="c3-flow">
@@ -1902,7 +1902,7 @@ function renderHud() {{
         <span class="c3-name">${{cd ? '다음 패턴 대기' : st.cast}}</span>
         <span class="c3-sec num">${{cd ? '2.1s' : st.castSec}}</span>
       </div>
-      ${{g2Bar({{ type:'cast', width:'100%', height: isS3 ? 'clamp(7.5px,0.9cqw,9.5px)' : 'clamp(5px,0.65cqw,6.5px)', pct:cd ? 22 : st.castPct, showTicks:false }})}}
+      ${{g2Bar({{ type:'cast', width:'100%', height: isS3 ? 'clamp(6.8px,0.82cqw,8.5px)' : 'clamp(5px,0.65cqw,6.5px)', pct:cd ? 22 : st.castPct, showTicks:false }})}}
     </div>
   </div>
 
@@ -2061,7 +2061,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-unified-all-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-slim-gold-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
