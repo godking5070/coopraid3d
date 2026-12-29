@@ -1,0 +1,1019 @@
+"""
+Astella Part 1 — 1920x1080 In-Game Viewport & Hero/Boss Scale Tuner
+Generates:
+  1. Interactive 1920x1080 In-Game Scale & Viewport Simulator HTML (WebP-embedded, <4MB):
+       - <repo_root>/맵_1920x1080_인게임뷰_스케일조정기.html
+       - Map-Production/Part1-1920x1080-Square75-StyleA/ingame-scale-viewer.html
+     Features:
+       - True 1920x1080 Full HD viewport (Fit-to-Window / 1:1 Native 1920x1080 / Fullscreen [F])
+       - Independent Hero Scale (1.0x~4.0x) & Boss Scale (1.0x~4.5x) sliders + quick presets
+       - Direct drag-and-drop placement of all 4 Heroes & Bosses on canvas with live Y-sorting
+       - Realistic toggleable Astella Raid HUD (Boss HP/Stagger bar, 4P Party Frame, Skill Bar)
+       - Normal/Hard Boss toggle, Boss Telegraphs, 10x10 Grid, Lobby Props toggle, Hide UI [H]
+       - 1-Click 1920x1080 PNG Snapshot Export & Scale Spec Copy
+  2. Static 1920x1080 Visual Comparison Sheets in:
+       Map-Production/Part1-1920x1080-Square75-StyleA/Scale-Comparison/
+         - Stage1_1920x1080_ScaleCompare_4Presets.png
+         - Lobby_1920x1080_InGameView_Recommended.png
+         - Stage1_1920x1080_InGameView_Recommended.png
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+TOOLS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS_DIR))
+import build_part1_all7_maps as m7
+import build_part1_1920_all7_maps as m1920
+
+REPO_ROOT = m1920.REPO_ROOT
+OUT_ROOT = m1920.OUT_ROOT
+NAT_DIR = m1920.NAT_DIR
+EXPORT_DIR = m1920.EXPORT_DIR
+CMP_DIR = OUT_ROOT / "Scale-Comparison"
+
+HTML_OUTS = [
+    OUT_ROOT / "ingame-scale-viewer.html",
+    REPO_ROOT / "맵_1920x1080_인게임뷰_스케일조정기.html",
+]
+
+W, H = 1920, 1080
+
+
+def load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = (
+        [r"C:\Windows\Fonts\malgunbd.ttf", r"C:\Windows\Fonts\malgun.ttf"]
+        if bold
+        else [r"C:\Windows\Fonts\malgun.ttf", r"C:\Windows\Fonts\malgunbd.ttf"]
+    )
+    for fp in candidates:
+        if Path(fp).exists():
+            return ImageFont.truetype(fp, size)
+    return ImageFont.load_default()
+
+
+def draw_ingame_hud_pil(
+    canvas: Image.Image,
+    map_meta: dict,
+    heroes: dict[str, Image.Image],
+    is_lobby: bool = False,
+    is_hard: bool = False,
+) -> None:
+    """Draw a clean, realistic Astella twilight-gold 1920x1080 Raid HUD overlay onto canvas."""
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    f_lg = load_font(22, True)
+    f_md = load_font(16, True)
+    f_sm = load_font(13, True)
+    f_xs = load_font(12, False)
+
+    # 1) Top-Left: 4-Player Party Frame
+    party_info = [
+        ("guardian", "아스텔라 (수호)", 1.00, 0.88, (242, 200, 96)),
+        ("lance", "세라핀 (창술)", 0.92, 0.74, (112, 224, 255)),
+        ("chrono", "루나 (시공)", 0.86, 0.95, (186, 146, 255)),
+        ("nebula", "노아 (성운)", 0.96, 0.81, (109, 242, 180)),
+    ]
+    px0, py0 = 26, 24
+    for idx, (hk, hname, hp_r, mp_r, col) in enumerate(party_info):
+        y = py0 + idx * 62
+        d.rounded_rectangle([px0, y, px0 + 258, y + 52], radius=10, fill=(14, 15, 28, 198), outline=(92, 86, 128, 190), width=2)
+        # Portrait box
+        d.rounded_rectangle([px0 + 6, y + 6, px0 + 46, y + 46], radius=7, fill=(26, 28, 48, 235), outline=(*col, 220), width=2)
+        h_im = heroes[hk].crop((14, 18, 50, 54)).resize((36, 36), Image.Resampling.NEAREST)
+        ov.alpha_composite(h_im, (px0 + 8, y + 8))
+        d.text((px0 + 54, y + 6), hname, fill=(238, 240, 252, 245), font=f_sm)
+        # HP bar
+        d.rounded_rectangle([px0 + 54, y + 25, px0 + 246, y + 36], radius=4, fill=(24, 24, 38, 230))
+        d.rounded_rectangle([px0 + 55, y + 26, px0 + 55 + int(190 * hp_r), y + 35], radius=3, fill=(84, 214, 148, 245))
+        # MP bar
+        d.rounded_rectangle([px0 + 54, y + 39, px0 + 246, y + 46], radius=3, fill=(24, 24, 38, 230))
+        d.rounded_rectangle([px0 + 55, y + 40, px0 + 55 + int(190 * mp_r), y + 45], radius=2, fill=(84, 174, 248, 240))
+
+    # 2) Top-Center: Boss Raid HP & Stagger Bar (or Sanctuary Area Banner for Lobby)
+    if is_lobby:
+        d.rounded_rectangle([710, 20, 1210, 82], radius=12, fill=(14, 15, 28, 195), outline=(218, 184, 108, 210), width=2)
+        d.text((870, 28), "여명의 성소 · 원정 대기실", fill=(246, 218, 134, 255), font=f_md)
+        d.text((796, 52), "북서쪽(NW) 아치문으로 이동하여 레이드 출격", fill=(184, 198, 230, 235), font=f_sm)
+    else:
+        bx0, by0, bx1, by1 = 560, 20, 1360, 96
+        d.rounded_rectangle([bx0, by0, bx1, by1], radius=12, fill=(14, 14, 26, 208), outline=(212, 172, 98, 220), width=2)
+        boss_label = map_meta["boss_title"] + ("  [하드 각성]" if is_hard else "  [노멀]")
+        d.text((bx0 + 18, by0 + 8), boss_label, fill=(246, 224, 152, 255), font=f_md)
+        d.text((bx1 - 118, by0 + 10), "×20줄 · 84%", fill=(255, 148, 158, 255), font=f_sm)
+        # Main Boss HP bar
+        d.rounded_rectangle([bx0 + 16, by0 + 36, bx1 - 16, by0 + 58], radius=6, fill=(28, 18, 30, 240), outline=(92, 62, 76, 220), width=1)
+        fill_w = int((bx1 - bx0 - 34) * 0.84)
+        hp_col = (196, 62, 128, 245) if is_hard else (218, 66, 78, 245)
+        d.rounded_rectangle([bx0 + 17, by0 + 37, bx0 + 17 + fill_w, by0 + 57], radius=5, fill=hp_col)
+        # Stagger (무력화) gauge
+        d.rounded_rectangle([bx0 + 16, by0 + 64, bx1 - 16, by0 + 78], radius=4, fill=(24, 22, 36, 235))
+        st_w = int((bx1 - bx0 - 34) * 0.58)
+        d.rounded_rectangle([bx0 + 17, by0 + 65, bx0 + 17 + st_w, by0 + 77], radius=3, fill=(224, 176, 74, 240))
+        d.text((bx0 + 22, by0 + 63), "무력화 게이지", fill=(28, 22, 18, 235), font=f_xs)
+
+    # 3) Top-Right: Compact Mini-Info Pill
+    d.rounded_rectangle([1676, 24, 1894, 82], radius=10, fill=(14, 15, 28, 192), outline=(92, 86, 128, 185), width=2)
+    d.text((1694, 32), f"{map_meta['title']} ({map_meta['stage_tag']})", fill=(238, 240, 252, 245), font=f_sm)
+    d.text((1694, 54), "1920×1080 FHD · 60 FPS", fill=(109, 242, 180, 230), font=f_xs)
+
+    # 4) Bottom-Center: Astella Raid Action Hotbar
+    hx0, hy0, hx1, hy1 = 635, 976, 1285, 1060
+    d.rounded_rectangle([hx0, hy0, hx1, hy1], radius=14, fill=(14, 15, 28, 206), outline=(198, 168, 98, 210), width=2)
+    # Left HP orb & Right MP orb
+    d.ellipse([hx0 + 14, hy0 + 10, hx0 + 78, hy0 + 74], fill=(168, 42, 58, 235), outline=(232, 196, 118, 240), width=2)
+    d.text((hx0 + 30, hy0 + 33), "HP", fill=(255, 238, 240, 255), font=f_sm)
+    d.ellipse([hx1 - 78, hy0 + 10, hx1 - 14, hy0 + 74], fill=(46, 118, 208, 235), outline=(232, 196, 118, 240), width=2)
+    d.text((hx1 - 60, hy0 + 33), "MP", fill=(236, 246, 255, 255), font=f_sm)
+    # 7 Skill Slots (Q, W, E, R, D, F, SPACE)
+    keys = ["Q", "W", "E", "R", "A", "S", "SPC"]
+    slot_cols = [
+        (78, 154, 224), (218, 172, 74), (112, 212, 168), (216, 86, 124),
+        (164, 124, 232), (228, 146, 82), (104, 224, 240),
+    ]
+    sx0 = hx0 + 96
+    for i, (kl, sc) in enumerate(zip(keys, slot_cols)):
+        sx = sx0 + i * 66
+        sy = hy0 + 14
+        d.rounded_rectangle([sx, sy, sx + 56, sy + 56], radius=8, fill=(28, 30, 50, 235), outline=(*sc, 215), width=2)
+        d.rounded_rectangle([sx + 8, sy + 10, sx + 48, sy + 42], radius=5, fill=(*sc, 90))
+        d.text((sx + 6, sy + 3), kl, fill=(246, 242, 224, 255), font=f_xs)
+
+    canvas.alpha_composite(ov)
+
+
+def render_scene_at_scale(
+    map_im: Image.Image,
+    map_meta: dict,
+    heroes: dict[str, Image.Image],
+    bosses: dict[str, tuple[Image.Image, int, int]],
+    hero_scale: float,
+    boss_scale: float,
+    is_hard: bool = False,
+    with_hud: bool = True,
+    badge_text: str | None = None,
+) -> Image.Image:
+    cv = map_im.convert("RGBA")
+    ents = []
+    b_list = map_meta["bosses_hard"] if is_hard else map_meta["bosses_normal"]
+    for bid, bx, by, flip in b_list:
+        bim, fx, fy = bosses[bid]
+        ents.append(("boss", by, bx, bim, fx, fy, flip, boss_scale))
+    for hk, hx, hy, flip in map_meta["heroes"]:
+        ents.append(("hero", hy, hx, heroes[hk], 32, 58, flip, hero_scale))
+    ents.sort(key=lambda t: t[1])
+
+    sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shd = ImageDraw.Draw(sh_layer)
+    for kind, ey, ex, im, fx, fy, flip, sc in ents:
+        if kind == "boss":
+            rx = int(round((34 if is_hard else 26) * sc))
+            ry = int(round((15 if is_hard else 11) * sc))
+            shd.ellipse([ex - rx, ey - ry, ex + rx, ey + ry], fill=(12, 10, 24, 138))
+        else:
+            rx = int(round(12 * sc))
+            ry = int(round(5.5 * sc))
+            shd.ellipse([ex - rx, ey - ry, ex + rx, ey + ry], fill=(12, 10, 24, 128))
+    cv.alpha_composite(sh_layer)
+
+    for kind, ey, ex, im, fx, fy, flip, sc in ents:
+        spr = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else im
+        sw = max(1, int(round(spr.width * sc)))
+        sh = max(1, int(round(spr.height * sc)))
+        spr_s = spr.resize((sw, sh), Image.Resampling.NEAREST)
+        dx = int(round(ex - fx * sc))
+        dy = int(round(ey - fy * sc))
+        m1920.paste_alpha_safe(cv, spr_s, dx, dy)
+
+    if with_hud:
+        draw_ingame_hud_pil(cv, map_meta, heroes, is_lobby=(map_meta["key"] == "lobby"), is_hard=is_hard)
+
+    if badge_text:
+        bd = ImageDraw.Draw(cv)
+        f_b = load_font(18, True)
+        bd.rounded_rectangle([24, 980, 610, 1054], radius=12, fill=(12, 13, 24, 232), outline=(109, 242, 180, 235), width=2)
+        bd.text((40, 1004), badge_text, fill=(246, 248, 255, 255), font=f_b)
+
+    return cv.convert("RGB")
+
+
+def build_static_scale_sheets(
+    built: dict[str, Image.Image],
+    heroes: dict[str, Image.Image],
+    bosses: dict[str, tuple[Image.Image, int, int]],
+) -> None:
+    CMP_DIR.mkdir(parents=True, exist_ok=True)
+    meta_by_key = {m["key"]: m for m in m1920.MAPS_META}
+
+    # 1) Full 1920x1080 In-Game Recommended Previews (Lobby & Stage 1)
+    lobby_m = meta_by_key["lobby"]
+    s1_m = meta_by_key["stage1"]
+
+    lobby_rec = render_scene_at_scale(
+        built[lobby_m["id"]], lobby_m, heroes, bosses,
+        hero_scale=2.5, boss_scale=3.0, is_hard=False, with_hud=True,
+    )
+    lobby_rec.save(CMP_DIR / "Lobby_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
+
+    s1_rec = render_scene_at_scale(
+        built[s1_m["id"]], s1_m, heroes, bosses,
+        hero_scale=2.5, boss_scale=3.0, is_hard=False, with_hud=True,
+    )
+    s1_rec.save(CMP_DIR / "Stage1_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
+
+    # 2) 2x2 Scale Comparison Sheet on Stage 1 (4 concrete Hero/Boss presets!)
+    presets = [
+        (2.0, 2.5, "시안 1 · 컴팩트  영웅 2.0× (74px) / 보스 2.5× (155px)"),
+        (2.0, 3.0, "시안 2 · 정수픽셀  영웅 2.0× (74px) / 보스 3.0× (186px)"),
+        (2.5, 3.0, "시안 3 · 밸런스 추천  영웅 2.5× (93px) / 보스 3.0× (186px)"),
+        (3.0, 3.5, "시안 4 · 대형 시인성  영웅 3.0× (111px) / 보스 3.5× (217px)"),
+    ]
+    tw, th = 960, 540
+    gap = 16
+    hdr_h = 68
+    sheet = Image.new("RGB", (tw * 2 + gap * 3, hdr_h + th * 2 + gap * 3), (12, 13, 22))
+    sd = ImageDraw.Draw(sheet)
+    sd.text((22, 14), "ASTELLA · 1920×1080 인게임 캐릭터 / 보스 스케일 4종 비교 (Stage 1 마을 광장 · 2:1 마름모)", fill=(246, 214, 126), font=load_font(26, True))
+    sd.text((22, 46), "영웅 원본 64×64 (실키 37px) · 노멀 보스 원본 96×96 (실키 62px) · 하드 보스 원본 128×128 (실키 89px) · 실제 1920×1080 HUD 포함", fill=(166, 174, 206), font=load_font(15, False))
+
+    for i, (hs, bs, lbl) in enumerate(presets):
+        im_full = render_scene_at_scale(
+            built[s1_m["id"]], s1_m, heroes, bosses,
+            hero_scale=hs, boss_scale=bs, is_hard=False, with_hud=True, badge_text=lbl,
+        )
+        r, c = i // 2, i % 2
+        px = gap + c * (tw + gap)
+        py = hdr_h + gap + r * (th + gap)
+        sheet.paste(im_full.resize((tw, th), Image.Resampling.LANCZOS), (px, py))
+        sd.rectangle([px, py, px + tw - 1, py + th - 1], outline=(109, 242, 180) if i == 2 else (78, 84, 120), width=3 if i == 2 else 1)
+
+    sheet.save(CMP_DIR / "Stage1_1920x1080_ScaleCompare_4Presets.png", format="PNG", optimize=True)
+    print(f"Saved static scale comparison sheets in: {CMP_DIR}")
+
+
+def build_interactive_ingame_viewer(
+    built: dict[str, Image.Image],
+    heroes: dict[str, Image.Image],
+    bosses: dict[str, tuple[Image.Image, int, int]],
+    lobby_clean_base: Image.Image | None,
+) -> None:
+    map_uris = {mid: m7.pil_to_webp_uri(im, quality=88) for mid, im in built.items()}
+    if lobby_clean_base is not None:
+        map_uris["00_lobby_clean_base"] = m7.pil_to_webp_uri(lobby_clean_base, quality=88)
+    hero_uris = {k: m7.pil_to_data_uri(im) for k, im in heroes.items()}
+    boss_uris = {k: m7.pil_to_data_uri(v[0]) for k, v in bosses.items()}
+    boss_meta = {
+        k: {
+            "fx": v[1],
+            "fy": v[2],
+            "w": v[0].width,
+            "h": v[0].height,
+            "visH": (v[0].getbbox()[3] - v[0].getbbox()[1]) if v[0].getbbox() else v[0].height,
+        }
+        for k, v in bosses.items()
+    }
+    hero_meta = {
+        k: {
+            "fx": 32,
+            "fy": 58,
+            "w": im.width,
+            "h": im.height,
+            "visH": (im.getbbox()[3] - im.getbbox()[1]) if im.getbbox() else im.height,
+        }
+        for k, im in heroes.items()
+    }
+
+    payload = {
+        "maps": m1920.MAPS_META,
+        "mapUris": map_uris,
+        "heroUris": hero_uris,
+        "heroMeta": hero_meta,
+        "bossUris": boss_uris,
+        "bossMeta": boss_meta,
+    }
+    data_json = json.dumps(payload, ensure_ascii=False)
+
+    html = f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astella · 1920×1080 인게임 뷰 & 캐릭터·보스 스케일 조정기</title>
+<style>
+  :root {{
+    --bg: #080912; --panel: rgba(16, 17, 30, 0.94); --card: #16182a;
+    --border: rgba(146, 152, 206, 0.24); --text: #eef0fa; --muted: #9aa2c8;
+    --gold: #f4ca60; --mint: #6df2b4; --cyan: #67d8ff; --violet: #b694ff; --rose: #ff7e9c;
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{ width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: "Malgun Gothic", "Pretendard", system-ui, sans-serif; overflow: hidden; }}
+
+  .app {{ display: flex; flex-direction: column; width: 100%; height: 100%; }}
+
+  /* Top Compact Control Bar */
+  .topbar {{
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    z-index: 20; transition: transform .18s ease, opacity .18s ease;
+  }}
+  .topbar.hidden {{ display: none; }}
+  .brand {{ display: flex; align-items: center; gap: 10px; }}
+  .brand h1 {{ font-size: 14.5px; color: var(--gold); letter-spacing: -.01em; }}
+  .brand .pill {{ font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(109,242,180,0.16); color: var(--mint); border: 1px solid rgba(109,242,180,0.45); font-weight: 700; }}
+
+  .grp {{
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 9px; padding: 4px 8px;
+  }}
+  .lbl {{ font-size: 11px; color: var(--muted); font-weight: 700; margin-right: 2px; }}
+  .btn {{
+    background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-weight: 600;
+  }}
+  .btn:hover {{ background: rgba(255,255,255,0.14); }}
+  .btn.active {{ background: var(--gold); color: #161321; border-color: var(--gold); font-weight: 800; }}
+  .btn.mint {{ background: var(--mint); color: #0b2217; border-color: var(--mint); font-weight: 800; }}
+  .btn.cyan {{ background: var(--cyan); color: #09202b; border-color: var(--cyan); font-weight: 800; }}
+  .btn.violet {{ background: var(--violet); color: #1a0f34; border-color: var(--violet); font-weight: 800; }}
+  .btn.rose {{ background: var(--rose); color: #2b0a14; border-color: var(--rose); font-weight: 800; }}
+
+  /* Main Workspace: Viewport + Right Scale Inspector */
+  .main {{ flex: 1; display: flex; min-height: 0; position: relative; }}
+
+  .stage-wrap {{
+    flex: 1; min-width: 0; min-height: 0; background: #05060c;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }}
+  .stage-wrap.native100 {{
+    overflow: auto; align-items: flex-start; justify-content: flex-start;
+  }}
+  canvas#gameCanvas {{
+    display: block; background: #090a14;
+    box-shadow: 0 12px 44px rgba(0,0,0,0.72);
+    border: 1px solid rgba(255,255,255,0.12);
+    cursor: grab;
+  }}
+  canvas#gameCanvas.dragging {{ cursor: grabbing; }}
+  canvas#gameCanvas.crisp {{ image-rendering: pixelated; image-rendering: crisp-edges; }}
+
+  /* Right Collapsible Tuner Sidebar */
+  .sidebar {{
+    width: 316px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; z-index: 15;
+  }}
+  .sidebar.hidden {{ display: none; }}
+  .panel-box {{
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+  }}
+  .panel-title {{ font-size: 12.5px; font-weight: 800; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }}
+  .slider-row {{ display: flex; flex-direction: column; gap: 4px; }}
+  .slider-hdr {{ display: flex; justify-content: space-between; font-size: 12px; }}
+  .slider-val {{ font-weight: 800; color: var(--mint); }}
+  .slider-sub {{ font-size: 11px; color: var(--muted); }}
+  input[type=range] {{ width: 100%; accent-color: var(--gold); cursor: pointer; }}
+  .chip-row {{ display: flex; flex-wrap: wrap; gap: 4px; }}
+  .chip {{
+    font-size: 11px; padding: 3px 7px; border-radius: 6px; cursor: pointer;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
+  }}
+  .chip:hover {{ border-color: var(--gold); color: var(--gold); }}
+  .chip.sel {{ background: rgba(244,202,96,0.22); border-color: var(--gold); color: var(--gold); font-weight: 800; }}
+
+  .stat-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11.5px; }}
+  .stat-cell {{ background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.07); border-radius: 7px; padding: 6px 8px; }}
+  .stat-k {{ font-size: 10.5px; color: var(--muted); }}
+  .stat-v {{ font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; }}
+
+  .floating-restore {{
+    position: fixed; top: 12px; right: 12px; z-index: 50; display: none;
+    background: rgba(16,17,30,0.88); color: var(--gold); border: 1px solid var(--gold);
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }}
+  .floating-restore.show {{ display: block; }}
+  .hint-bar {{
+    position: absolute; bottom: 10px; left: 12px; z-index: 10; pointer-events: none;
+    background: rgba(10,11,20,0.72); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px; padding: 4px 9px; font-size: 11px; color: var(--muted);
+  }}
+  .toast {{
+    position: fixed; bottom: 20px; right: 20px; z-index: 80;
+    background: rgba(20, 34, 28, 0.95); color: var(--mint); border: 1px solid var(--mint);
+    border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }}
+  .toast.show {{ opacity: 1; }}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar" id="topbar">
+    <div class="brand">
+      <h1>ASTELLA · 1920×1080 인게임 뷰 & 스케일 조정기</h1>
+      <span class="pill" id="viewBadge">16:9 맞춤 뷰</span>
+    </div>
+
+    <div class="grp" id="mapBtns">
+      <span class="lbl">맵</span>
+      <button class="btn" data-map="lobby" onclick="selectMap('lobby')">대기실</button>
+      <button class="btn active" data-map="stage1" onclick="selectMap('stage1')">S1 광장(마름모)</button>
+      <button class="btn" data-map="stage2" onclick="selectMap('stage2')">S2 온실</button>
+      <button class="btn" data-map="stage3" onclick="selectMap('stage3')">S3 종루</button>
+      <button class="btn" data-map="stage4" onclick="selectMap('stage4')">S4 극장</button>
+      <button class="btn" data-map="stage5" onclick="selectMap('stage5')">S5 재판소</button>
+      <button class="btn" data-map="stage6" onclick="selectMap('stage6')">S6 정문</button>
+    </div>
+
+    <div class="grp">
+      <span class="lbl">1920×1080 뷰</span>
+      <button class="btn active" id="btnFit" onclick="setViewMode('fit')">화면 맞춤 (16:9)</button>
+      <button class="btn" id="btnNative" onclick="setViewMode('native')">1:1 원배율 (1920×1080)</button>
+      <button class="btn" onclick="toggleFullscreen()">전체화면 (F)</button>
+      <button class="btn" onclick="togglePureInGame()">UI 숨기기 (H)</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" class="crisp" width="1920" height="1080"></canvas>
+      <div class="hint-bar" id="hintBar">드래그: 영웅·보스 자유 이동 · 우클릭: 좌우 반전 · H: 순수 인게임 뷰 전환 · F: 전체화면</div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>추천 스케일 프리셋</span>
+          <span style="font-size:10.5px;color:var(--muted);">1920×1080 기준</span>
+        </div>
+        <div class="chip-row">
+          <button class="chip" onclick="applyPreset(2.0, 2.5)">컴팩트 2.0 / 2.5</button>
+          <button class="chip" onclick="applyPreset(2.0, 3.0)">정수선명 2.0 / 3.0</button>
+          <button class="chip sel" onclick="applyPreset(2.5, 3.0)">밸런스 추천 2.5 / 3.0</button>
+          <button class="chip" onclick="applyPreset(3.0, 3.5)">대형시인 3.0 / 3.5</button>
+          <button class="chip" onclick="applyPreset(1.5, 2.0)">원거리 1.5 / 2.0</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>영웅 (파티 4인) 크기</span><span class="slider-val" id="heroScaleTxt">2.5×</span></div>
+        <div class="slider-row">
+          <input type="range" id="heroSlider" min="1.0" max="4.0" step="0.1" value="2.5" oninput="setHeroScale(parseFloat(this.value))">
+          <div class="slider-sub" id="heroPxInfo">실제 키 93px · 화면 세로 8.6% (원본 64×64)</div>
+        </div>
+        <div class="chip-row">
+          <button class="chip" onclick="setHeroScale(1.5)">1.5×</button>
+          <button class="chip" onclick="setHeroScale(2.0)">2.0× (정수)</button>
+          <button class="chip" onclick="setHeroScale(2.5)">2.5×</button>
+          <button class="chip" onclick="setHeroScale(3.0)">3.0× (정수)</button>
+          <button class="chip" onclick="setHeroScale(3.5)">3.5×</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>보스 크기</span><span class="slider-val" style="color:var(--violet);" id="bossScaleTxt">3.0×</span></div>
+        <div class="slider-row">
+          <input type="range" id="bossSlider" min="1.0" max="4.5" step="0.1" value="3.0" oninput="setBossScale(parseFloat(this.value))">
+          <div class="slider-sub" id="bossPxInfo">실제 키 186px · 화면 세로 17.2% (원본 96×96)</div>
+        </div>
+        <div class="chip-row">
+          <button class="chip" onclick="setBossScale(2.0)">2.0× (정수)</button>
+          <button class="chip" onclick="setBossScale(2.5)">2.5×</button>
+          <button class="chip" onclick="setBossScale(3.0)">3.0× (정수)</button>
+          <button class="chip" onclick="setBossScale(3.5)">3.5×</button>
+          <button class="chip" onclick="setBossScale(4.0)">4.0× (정수)</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>실시간 비율 지표</span></div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-k">보스 / 영웅 키 비율</div><div class="stat-v" id="ratioVal">2.00배</div></div>
+          <div class="stat-cell"><div class="stat-k">영웅 : 화면 높이</div><div class="stat-v" id="heroPctVal">8.6%</div></div>
+          <div class="stat-cell"><div class="stat-k">보스 : 화면 높이</div><div class="stat-v" id="bossPctVal">17.2%</div></div>
+          <div class="stat-cell"><div class="stat-k">현재 맵 무대</div><div class="stat-v" id="arenaSizeVal">1330×660</div></div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>인게임 표시 옵션</span></div>
+        <div class="chip-row">
+          <button class="btn mint" id="togHud" onclick="toggleFlag('hud')">인게임 HUD</button>
+          <button class="btn mint" id="togHeroes" onclick="toggleFlag('heroes')">파티 4인</button>
+          <button class="btn violet" id="togBoss" onclick="toggleFlag('boss')">보스</button>
+          <button class="btn" id="togHard" onclick="toggleFlag('hard')">하드 각성</button>
+          <button class="btn cyan" id="togTelegraph" onclick="toggleFlag('telegraph')">장판 예고</button>
+          <button class="btn" id="togGrid" onclick="toggleFlag('grid')">10×10 그리드</button>
+          <button class="btn mint" id="togLobbyProps" onclick="toggleFlag('lobbyProps')">대기실 프롭</button>
+          <button class="btn active" id="togCrisp" onclick="toggleFlag('crisp')">픽셀 선명</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>배치 & 저장</span></div>
+        <div class="chip-row">
+          <button class="btn" onclick="resetPositions()">위치 초기화</button>
+          <button class="btn" onclick="copyScaleSpec()">수치 복사</button>
+          <button class="btn active" onclick="downloadPng()">1920×1080 PNG 저장</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<button class="floating-restore" id="restoreBtn" onclick="togglePureInGame()">조정 UI 다시 열기 (H)</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {data_json};
+const imgCache = {{ maps: {{}}, heroes: {{}}, bosses: {{}} }};
+
+const state = {{
+  mapKey: 'stage1',
+  viewMode: 'fit',   // 'fit' | 'native'
+  heroScale: 2.5,
+  bossScale: 3.0,
+  hud: true,
+  heroes: true,
+  boss: true,
+  hard: false,
+  telegraph: false,
+  grid: false,
+  lobbyProps: true,
+  crisp: true,
+  pureMode: false,
+  // Per-map mutable entity positions so dragging persists cleanly
+  positions: {{}},
+  dragTarget: null,
+  dragOffset: [0, 0],
+}};
+
+function initPositions() {{
+  for (const m of DATA.maps) {{
+    state.positions[m.key] = {{
+      heroes: m.heroes.map(([k, x, y, flip]) => ({{ kind: 'hero', key: k, x, y, flip }})),
+      bosses_normal: (m.bosses_normal || []).map(([k, x, y, flip]) => ({{ kind: 'boss', key: k, x, y, flip }})),
+      bosses_hard: (m.bosses_hard || []).map(([k, x, y, flip]) => ({{ kind: 'boss', key: k, x, y, flip }})),
+    }};
+  }}
+}}
+
+function loadImg(src) {{
+  return new Promise(res => {{ const im = new Image(); im.onload = () => res(im); im.src = src; }});
+}}
+
+async function preload() {{
+  initPositions();
+  const tasks = [];
+  for (const [k, v] of Object.entries(DATA.mapUris)) tasks.push(loadImg(v).then(im => imgCache.maps[k] = im));
+  for (const [k, v] of Object.entries(DATA.heroUris)) tasks.push(loadImg(v).then(im => imgCache.heroes[k] = im));
+  for (const [k, v] of Object.entries(DATA.bossUris)) tasks.push(loadImg(v).then(im => imgCache.bosses[k] = im));
+  await Promise.all(tasks);
+  resizeCanvasFit();
+  updateUI();
+  render();
+}}
+
+function getMap() {{ return DATA.maps.find(m => m.key === state.mapKey); }}
+
+function showToast(msg) {{
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+}}
+
+function resizeCanvasFit() {{
+  const wrap = document.getElementById('stageWrap');
+  const cv = document.getElementById('gameCanvas');
+  if (state.viewMode === 'native') {{
+    wrap.classList.add('native100');
+    cv.style.width = '1920px';
+    cv.style.height = '1080px';
+    document.getElementById('viewBadge').textContent = '1:1 원배율 (1920×1080)';
+  }} else {{
+    wrap.classList.remove('native100');
+    const pad = state.pureMode ? 0 : 12;
+    const aw = Math.max(320, wrap.clientWidth - pad * 2);
+    const ah = Math.max(180, wrap.clientHeight - pad * 2);
+    const ratio = 16 / 9;
+    let cw = aw, ch = aw / ratio;
+    if (ch > ah) {{ ch = ah; cw = ah * ratio; }}
+    cv.style.width = Math.floor(cw) + 'px';
+    cv.style.height = Math.floor(ch) + 'px';
+    const pct = Math.round((cw / 1920) * 100);
+    document.getElementById('viewBadge').textContent = `16:9 맞춤 (${{pct}}%)`;
+  }}
+}}
+
+function drawEllipse(ctx, cx, cy, rx, ry, fill, stroke, lw = 3) {{
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  if (fill) {{ ctx.fillStyle = fill; ctx.fill(); }}
+  if (stroke) {{ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }}
+  ctx.restore();
+}}
+
+function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw = 2) {{
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill) {{ ctx.fillStyle = fill; ctx.fill(); }}
+  if (stroke) {{ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }}
+  ctx.restore();
+}}
+
+function drawTelegraphs(ctx, m) {{
+  const [x1, y1, x2, y2] = m.playable_box;
+  const sw = x2 - x1, sh = y2 - y1;
+  const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  ctx.save();
+  if (m.key === 'lobby') {{
+    drawEllipse(ctx, 495, 365, 84, 42, 'rgba(109,242,180,0.24)', 'rgba(109,242,180,0.95)', 3);
+    drawEllipse(ctx, 960, 344, 60, 30, 'rgba(103,216,255,0.22)', 'rgba(103,216,255,0.92)', 3);
+    drawEllipse(ctx, 1525, 594, 76, 38, 'rgba(244,202,96,0.22)', 'rgba(244,202,96,0.92)', 3);
+  }} else if (m.key === 'stage1') {{
+    const rx = sw / 2, ry = sh / 2, hw = 0.095;
+    const isoPt = (u, v) => [cx + (u - v) * rx * 0.5, cy + (u + v) * ry * 0.5];
+    const drawBand = (pts) => {{
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(235,52,68,0.22)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,108,116,0.90)'; ctx.lineWidth = 2.5; ctx.stroke();
+    }};
+    drawBand([isoPt(-0.96, -hw), isoPt(0.96, -hw), isoPt(0.96, hw), isoPt(-0.96, hw)]);
+    drawBand([isoPt(-hw, -0.96), isoPt(hw, -0.96), isoPt(hw, 0.96), isoPt(-hw, 0.96)]);
+    drawEllipse(ctx, cx, cy, rx * 0.28, ry * 0.28, 'rgba(235,52,68,0.25)', 'rgba(255,118,126,0.95)', 3);
+    drawEllipse(ctx, cx, cy, rx * 0.62, ry * 0.62, null, 'rgba(255,118,126,0.55)', 2.5);
+  }} else if (m.key === 'stage2') {{
+    ctx.fillStyle = 'rgba(235,52,68,0.20)'; ctx.strokeStyle = 'rgba(255,105,115,0.88)'; ctx.lineWidth = 3;
+    ctx.fillRect(cx, y1 + 8, sw / 2 - 8, sh - 16); ctx.strokeRect(cx, y1 + 8, sw / 2 - 8, sh - 16);
+    drawEllipse(ctx, cx - sw * 0.25, cy, 88, 85, 'rgba(72,240,255,0.25)', 'rgba(130,250,255,0.95)', 3);
+    drawEllipse(ctx, cx + sw * 0.25, cy, 88, 85, 'rgba(72,240,255,0.25)', 'rgba(130,250,255,0.95)', 3);
+  }} else if (m.key === 'stage3') {{
+    const pts = [[x1+sw*0.25, y1+sh*0.25, true], [x1+sw*0.75, y1+sh*0.25, false], [x1+sw*0.75, y1+sh*0.75, false], [x1+sw*0.25, y1+sh*0.75, false]];
+    for (const [px, py, act] of pts) drawEllipse(ctx, px, py, 86, 83, act ? 'rgba(244,202,96,0.30)' : 'rgba(109,242,180,0.18)', act ? '#ffe070' : '#6df2b4', 3);
+    drawEllipse(ctx, cx, cy, 150, 145, 'rgba(176,104,255,0.20)', 'rgba(210,152,255,0.95)', 3);
+  }} else if (m.key === 'stage4') {{
+    ctx.fillStyle = 'rgba(235,52,68,0.20)'; ctx.strokeStyle = 'rgba(255,105,115,0.88)'; ctx.lineWidth = 3;
+    ctx.fillRect(x1 + 8, y1 + 8, sw / 2 - 8, sh - 16); ctx.strokeRect(x1 + 8, y1 + 8, sw / 2 - 8, sh - 16);
+  }} else if (m.key === 'stage5') {{
+    drawEllipse(ctx, x1 + sw * 0.25, cy, 132, 127, 'rgba(103,216,255,0.18)', 'rgba(130,225,255,0.92)', 3);
+    drawEllipse(ctx, x1 + sw * 0.75, cy, 132, 127, 'rgba(244,202,96,0.18)', 'rgba(255,218,112,0.92)', 3);
+    ctx.fillStyle = 'rgba(235,52,68,0.28)'; ctx.fillRect(cx - 14, y1 + 4, 28, sh - 8);
+  }} else if (m.key === 'stage6') {{
+    drawEllipse(ctx, 800, 645, 72, 69, 'rgba(72,185,255,0.26)', 'rgba(128,225,255,0.98)', 3.5);
+    drawEllipse(ctx, 1120, 645, 72, 69, 'rgba(72,185,255,0.26)', 'rgba(128,225,255,0.98)', 3.5);
+  }}
+  ctx.restore();
+}}
+
+function drawHUD(ctx, m) {{
+  ctx.save();
+  // 1) Top-Left 4P Party Frame
+  const party = [
+    ['guardian', '아스텔라 (수호)', 1.00, 0.88, '#f2c860'],
+    ['lance', '세라핀 (창술)', 0.92, 0.74, '#70e0ff'],
+    ['chrono', '루나 (시공)', 0.86, 0.95, '#ba92ff'],
+    ['nebula', '노아 (성운)', 0.96, 0.81, '#6df2b4'],
+  ];
+  const px0 = 26, py0 = 24;
+  party.forEach(([hk, name, hp, mp, col], i) => {{
+    const y = py0 + i * 62;
+    drawRoundRect(ctx, px0, y, 258, 52, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.76)', 2);
+    drawRoundRect(ctx, px0 + 6, y + 6, 40, 40, 7, 'rgba(26,28,48,0.92)', col, 2);
+    const him = imgCache.heroes[hk];
+    if (him) {{
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(him, 14, 18, 36, 36, px0 + 8, y + 8, 36, 36);
+    }}
+    ctx.fillStyle = '#eef0fc'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+    ctx.fillText(name, px0 + 54, y + 20);
+    drawRoundRect(ctx, px0 + 54, y + 25, 192, 11, 4, 'rgba(24,24,38,0.9)', null);
+    drawRoundRect(ctx, px0 + 55, y + 26, Math.round(190 * hp), 9, 3, '#54d694', null);
+    drawRoundRect(ctx, px0 + 54, y + 39, 192, 7, 3, 'rgba(24,24,38,0.9)', null);
+    drawRoundRect(ctx, px0 + 55, y + 40, Math.round(190 * mp), 5, 2, '#54aef8', null);
+  }});
+
+  // 2) Top-Center Boss HP Bar / Lobby Banner
+  if (m.key === 'lobby') {{
+    drawRoundRect(ctx, 710, 20, 500, 62, 12, 'rgba(14,15,28,0.78)', 'rgba(218,184,108,0.85)', 2);
+    ctx.fillStyle = '#f6da86'; ctx.font = 'bold 17px "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('여명의 성소 · 원정 대기실', 960, 46);
+    ctx.fillStyle = '#b8c6e6'; ctx.font = '13px "Malgun Gothic", sans-serif';
+    ctx.fillText('북서쪽(NW) 아치문으로 이동하여 레이드 출격', 960, 68);
+    ctx.textAlign = 'left';
+  }} else {{
+    drawRoundRect(ctx, 560, 20, 800, 76, 12, 'rgba(14,14,26,0.82)', 'rgba(212,172,98,0.86)', 2);
+    ctx.fillStyle = '#f6e098'; ctx.font = 'bold 16px "Malgun Gothic", sans-serif';
+    ctx.fillText(m.boss_title + (state.hard ? '  [하드 각성]' : '  [노멀]'), 578, 44);
+    ctx.fillStyle = '#ff949e'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText('×20줄 · 84%', 1344, 44); ctx.textAlign = 'left';
+    drawRoundRect(ctx, 576, 54, 768, 22, 6, 'rgba(28,18,30,0.94)', 'rgba(92,62,76,0.85)', 1);
+    drawRoundRect(ctx, 577, 55, Math.round(766 * 0.84), 20, 5, state.hard ? '#c43e80' : '#da424e', null);
+    drawRoundRect(ctx, 576, 80, 768, 12, 4, 'rgba(24,22,36,0.92)', null);
+    drawRoundRect(ctx, 577, 81, Math.round(766 * 0.58), 10, 3, '#e0b04a', null);
+  }}
+
+  // 3) Top-Right Area Indicator
+  drawRoundRect(ctx, 1676, 24, 218, 58, 10, 'rgba(14,15,28,0.76)', 'rgba(96,90,136,0.75)', 2);
+  ctx.fillStyle = '#eef0fc'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+  ctx.fillText(`${{m.title}}`, 1694, 48);
+  ctx.fillStyle = '#6df2b4'; ctx.font = '12px "Malgun Gothic", sans-serif';
+  ctx.fillText(`영웅 ${{state.heroScale.toFixed(1)}}× · 보스 ${{state.bossScale.toFixed(1)}}×`, 1694, 69);
+
+  // 4) Bottom-Center Skill Hotbar
+  const hx0 = 635, hy0 = 976;
+  drawRoundRect(ctx, hx0, hy0, 650, 84, 14, 'rgba(14,15,28,0.82)', 'rgba(198,168,98,0.84)', 2);
+  drawEllipse(ctx, hx0 + 46, hy0 + 42, 32, 32, 'rgba(168,42,58,0.92)', '#e8c476', 2);
+  drawEllipse(ctx, hx0 + 604, hy0 + 42, 32, 32, 'rgba(46,118,208,0.92)', '#e8c476', 2);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('HP', hx0 + 46, hy0 + 47);
+  ctx.fillText('MP', hx0 + 604, hy0 + 47);
+  ctx.textAlign = 'left';
+  const keys = ['Q','W','E','R','A','S','SPC'];
+  const cols = ['#4e9ae0','#daac4a','#70d4a8','#d8567c','#a47ce8','#e49252','#68e0f0'];
+  keys.forEach((k, i) => {{
+    const sx = hx0 + 96 + i * 66, sy = hy0 + 14;
+    drawRoundRect(ctx, sx, sy, 56, 56, 8, 'rgba(28,30,50,0.92)', cols[i], 2);
+    drawRoundRect(ctx, sx + 8, sy + 12, 40, 32, 5, cols[i] + '44', null);
+    ctx.fillStyle = '#f6f2e0'; ctx.font = 'bold 11px "Malgun Gothic", sans-serif';
+    ctx.fillText(k, sx + 6, sy + 15);
+  }});
+  ctx.restore();
+}}
+
+function getActiveEntities() {{
+  const pos = state.positions[state.mapKey];
+  const list = [];
+  if (state.boss) {{
+    const bl = state.hard ? pos.bosses_hard : pos.bosses_normal;
+    for (const b of bl) list.push(b);
+  }}
+  if (state.heroes) {{
+    for (const h of pos.heroes) list.push(h);
+  }}
+  return list;
+}}
+
+function render() {{
+  const cv = document.getElementById('gameCanvas');
+  const ctx = cv.getContext('2d');
+  const m = getMap();
+  ctx.imageSmoothingEnabled = !state.crisp;
+  ctx.clearRect(0, 0, 1920, 1080);
+
+  const mapImg = (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base'])
+    ? imgCache.maps['00_lobby_clean_base']
+    : imgCache.maps[m.id];
+  if (mapImg) ctx.drawImage(mapImg, 0, 0, 1920, 1080);
+
+  if (state.grid && m.grid_n > 0) {{
+    const [x1, y1, x2, y2] = m.playable_box;
+    const sw = x2 - x1, sh = y2 - y1;
+    ctx.save();
+    if (m.is_diamond) {{
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = sw / 2, ry = sh / 2;
+      const iso = (u, v) => [cx + (u - v) * rx * 0.5, cy + (u + v) * ry * 0.5];
+      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(x2, cy); ctx.lineTo(cx, y2); ctx.lineTo(x1, cy); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5;
+      for (let i = 1; i < m.grid_n; i++) {{
+        const t = -1 + 2 * i / m.grid_n;
+        const a = iso(t, -1), b = iso(t, 1), c = iso(-1, t), d = iso(1, t);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+      }}
+    }} else {{
+      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3; ctx.strokeRect(x1, y1, sw, sh);
+      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5;
+      for (let i = 1; i < m.grid_n; i++) {{
+        const gx = x1 + sw * i / m.grid_n, gy = y1 + sh * i / m.grid_n;
+        ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x1, gy); ctx.lineTo(x2, gy); ctx.stroke();
+      }}
+    }}
+    ctx.restore();
+  }}
+  if (state.telegraph) drawTelegraphs(ctx, m);
+
+  // Y-sorted entities
+  const ents = getActiveEntities().slice().sort((a, b) => a.y - b.y);
+  for (const e of ents) {{
+    const isBoss = e.kind === 'boss';
+    const sc = isBoss ? state.bossScale : state.heroScale;
+    const im = isBoss ? imgCache.bosses[e.key] : imgCache.heroes[e.key];
+    if (!im) continue;
+    const meta = isBoss ? DATA.bossMeta[e.key] : DATA.heroMeta[e.key];
+    // Ground shadow
+    if (isBoss) {{
+      drawEllipse(ctx, e.x, e.y, (state.hard ? 34 : 26) * sc, (state.hard ? 15 : 11) * sc, 'rgba(12,10,24,0.54)', null);
+    }} else {{
+      drawEllipse(ctx, e.x, e.y, 12 * sc, 5.5 * sc, 'rgba(12,10,24,0.50)', null);
+    }}
+    const dw = Math.round(im.width * sc), dh = Math.round(im.height * sc);
+    const dx = Math.round(e.x - meta.fx * sc), dy = Math.round(e.y - meta.fy * sc);
+    ctx.save();
+    ctx.imageSmoothingEnabled = !state.crisp;
+    if (e.flip) {{
+      ctx.translate(dx + dw, dy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(im, 0, 0, dw, dh);
+    }} else {{
+      ctx.drawImage(im, dx, dy, dw, dh);
+    }}
+    if (state.dragTarget === e) {{
+      ctx.restore();
+      drawEllipse(ctx, e.x, e.y, (isBoss ? 36 : 16) * sc, (isBoss ? 16 : 7) * sc, null, '#f4ca60', 2.5);
+    }} else {{
+      ctx.restore();
+    }}
+  }}
+
+  if (state.hud) drawHUD(ctx, m);
+}}
+
+function updateUI() {{
+  document.querySelectorAll('#mapBtns .btn').forEach(b => b.classList.toggle('active', b.dataset.map === state.mapKey));
+  document.getElementById('btnFit').classList.toggle('active', state.viewMode === 'fit');
+  document.getElementById('btnNative').classList.toggle('active', state.viewMode === 'native');
+
+  document.getElementById('heroSlider').value = state.heroScale;
+  document.getElementById('bossSlider').value = state.bossScale;
+  document.getElementById('heroScaleTxt').textContent = state.heroScale.toFixed(1) + '×';
+  document.getElementById('bossScaleTxt').textContent = state.bossScale.toFixed(1) + '×';
+
+  const heroVis = Math.round(37 * state.heroScale);
+  const m = getMap();
+  const bList = state.hard ? m.bosses_hard : m.bosses_normal;
+  const bKey = (bList && bList.length > 0) ? bList[0][0] : (state.hard ? 's1_hard' : 's1_normal');
+  const bMeta = DATA.bossMeta[bKey];
+  const bossVis = Math.round(bMeta.visH * state.bossScale);
+
+  const hPct = (heroVis / 1080 * 100).toFixed(1);
+  const bPct = (bossVis / 1080 * 100).toFixed(1);
+  document.getElementById('heroPxInfo').textContent = `실제 키 ${{heroVis}}px · 화면 세로 ${{hPct}}% (원본 64×64)`;
+  document.getElementById('bossPxInfo').textContent = `실제 키 ${{bossVis}}px · 화면 세로 ${{bPct}}% (원본 ${{bMeta.w}}×${{bMeta.h}})`;
+
+  document.getElementById('ratioVal').textContent = (bossVis / Math.max(1, heroVis)).toFixed(2) + '배';
+  document.getElementById('heroPctVal').textContent = hPct + '%';
+  document.getElementById('bossPctVal').textContent = bPct + '%';
+  const [x1, y1, x2, y2] = m.playable_box;
+  document.getElementById('arenaSizeVal').textContent = `${{x2 - x1}}×${{y2 - y1}}`;
+
+  const toggles = [
+    ['hud', 'togHud', 'mint'], ['heroes', 'togHeroes', 'mint'], ['boss', 'togBoss', 'violet'],
+    ['hard', 'togHard', 'rose'], ['telegraph', 'togTelegraph', 'cyan'], ['grid', 'togGrid', 'active'],
+    ['lobbyProps', 'togLobbyProps', 'mint'], ['crisp', 'togCrisp', 'active'],
+  ];
+  for (const [k, id, cls] of toggles) {{
+    const el = document.getElementById(id);
+    el.className = 'btn' + (state[k] ? ' ' + cls : '');
+  }}
+  document.getElementById('gameCanvas').classList.toggle('crisp', state.crisp);
+}}
+
+function selectMap(k) {{ state.mapKey = k; updateUI(); render(); }}
+function setViewMode(mode) {{ state.viewMode = mode; resizeCanvasFit(); updateUI(); }}
+function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); render(); }}
+function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); render(); }}
+function applyPreset(hs, bs) {{ state.heroScale = hs; state.bossScale = bs; updateUI(); render(); }}
+function toggleFlag(k) {{ state[k] = !state[k]; updateUI(); render(); }}
+
+function resetPositions() {{
+  initPositions();
+  render();
+  showToast('캐릭터·보스 위치를 기본값으로 되돌렸습니다.');
+}}
+
+function togglePureInGame() {{
+  state.pureMode = !state.pureMode;
+  document.getElementById('topbar').classList.toggle('hidden', state.pureMode);
+  document.getElementById('sidebar').classList.toggle('hidden', state.pureMode);
+  document.getElementById('hintBar').style.display = state.pureMode ? 'none' : 'block';
+  document.getElementById('restoreBtn').classList.toggle('show', state.pureMode);
+  resizeCanvasFit();
+}}
+
+function toggleFullscreen() {{
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}}
+
+function copyScaleSpec() {{
+  const m = getMap();
+  const heroVis = Math.round(37 * state.heroScale);
+  const bKey = ((state.hard ? m.bosses_hard : m.bosses_normal)[0] || ['s1_normal'])[0];
+  const bossVis = Math.round(DATA.bossMeta[bKey].visH * state.bossScale);
+  const txt = `Astella 1920x1080 Scale Spec (${{m.title}})\\n- Hero Scale: ${{state.heroScale.toFixed(1)}}x (visible ~${{heroVis}}px, ${{(heroVis/10.8).toFixed(1)}}% of 1080p)\\n- Boss Scale (${{state.hard?'Hard':'Normal'}}): ${{state.bossScale.toFixed(1)}}x (visible ~${{bossVis}}px, ${{(bossVis/10.8).toFixed(1)}}% of 1080p, ${{(bossVis/heroVis).toFixed(2)}}x hero height)`;
+  navigator.clipboard?.writeText(txt).then(() => showToast('스케일 수치를 클립보드에 복사했습니다!'));
+}}
+
+function downloadPng() {{
+  const cv = document.getElementById('gameCanvas');
+  const a = document.createElement('a');
+  a.download = `astella_${{state.mapKey}}_1920x1080_H${{state.heroScale.toFixed(1)}}_B${{state.bossScale.toFixed(1)}}.png`;
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  showToast('1920×1080 PNG 스냅샷을 저장했습니다!');
+}}
+
+// Pointer Drag & Right-Click Flip on Canvas
+function canvasPoint(ev) {{
+  const cv = document.getElementById('gameCanvas');
+  const r = cv.getBoundingClientRect();
+  return [((ev.clientX - r.left) / r.width) * 1920, ((ev.clientY - r.top) / r.height) * 1080];
+}}
+
+function hitTest(px, py) {{
+  const ents = getActiveEntities().slice().sort((a, b) => b.y - a.y);
+  for (const e of ents) {{
+    const isBoss = e.kind === 'boss';
+    const sc = isBoss ? state.bossScale : state.heroScale;
+    const meta = isBoss ? DATA.bossMeta[e.key] : DATA.heroMeta[e.key];
+    const x0 = e.x - meta.fx * sc, y0 = e.y - meta.fy * sc;
+    const x1 = x0 + meta.w * sc, y1 = y0 + meta.h * sc;
+    if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return e;
+  }}
+  return null;
+}}
+
+const cvEl = document.getElementById('gameCanvas');
+cvEl.addEventListener('pointerdown', (ev) => {{
+  if (ev.button === 2) return;
+  const [px, py] = canvasPoint(ev);
+  const hit = hitTest(px, py);
+  if (hit) {{
+    state.dragTarget = hit;
+    state.dragOffset = [px - hit.x, py - hit.y];
+    cvEl.classList.add('dragging');
+    cvEl.setPointerCapture(ev.pointerId);
+    render();
+  }}
+}});
+cvEl.addEventListener('pointermove', (ev) => {{
+  if (!state.dragTarget) return;
+  const [px, py] = canvasPoint(ev);
+  state.dragTarget.x = Math.round(Math.max(40, Math.min(1880, px - state.dragOffset[0])));
+  state.dragTarget.y = Math.round(Math.max(80, Math.min(1060, py - state.dragOffset[1])));
+  render();
+}});
+cvEl.addEventListener('pointerup', () => {{
+  if (!state.dragTarget) return;
+  state.dragTarget = null;
+  cvEl.classList.remove('dragging');
+  render();
+}});
+cvEl.addEventListener('contextmenu', (ev) => {{
+  ev.preventDefault();
+  const [px, py] = canvasPoint(ev);
+  const hit = hitTest(px, py);
+  if (hit) {{ hit.flip = !hit.flip; render(); }}
+}});
+
+window.addEventListener('resize', resizeCanvasFit);
+window.addEventListener('keydown', (e) => {{
+  if (e.key === 'h' || e.key === 'H') togglePureInGame();
+  else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+}});
+
+preload();
+</script>
+</body>
+</html>
+"""
+    for out_p in HTML_OUTS:
+        out_p.write_text(html, encoding="utf-8")
+        print(f"Saved Interactive 1920x1080 In-Game Scale Viewer: {out_p} ({out_p.stat().st_size / 1024:.1f} KB)")
+
+
+def main() -> None:
+    heroes = {k: m7.load_party8_hero(p) for k, p in m7.HERO_PATHS.items()}
+    bosses = {
+        k: (Image.open(spec["path"]).convert("RGBA"), spec["fx"], spec["fy"])
+        for k, spec in m7.BOSS_SPECS.items()
+    }
+    built = {}
+    for m in m1920.MAPS_META:
+        p = NAT_DIR / f"{m['id']}.png"
+        built[m["id"]] = Image.open(p).convert("RGB")
+    lobby_clean_p = EXPORT_DIR / "lobby_clean_base.png"
+    lobby_clean = Image.open(lobby_clean_p).convert("RGB") if lobby_clean_p.exists() else None
+
+    build_static_scale_sheets(built, heroes, bosses)
+    build_interactive_ingame_viewer(built, heroes, bosses, lobby_clean)
+    print("DONE: 1920x1080 In-Game Viewer & Scale Comparison assets built.")
+
+
+if __name__ == "__main__":
+    main()
