@@ -70,9 +70,9 @@ CHAR_CFG = {
 }
 
 RAW = {
-    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v1_1798523310386.jpg"),
+    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v2_1798554103138.jpg"),
     "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v5_1798526683653.jpg"),
-    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_v3_1798523439540.jpg"),
+    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_v2_1798554310150.jpg"),
     "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_v2_1798526859659.jpg"),
 }
 
@@ -259,25 +259,25 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
         return _is_dark(r, g, b) or (r == 176 and g == 108 and b == 112)
 
     for y in (ey - 2, ey - 1):
-        for x in range(lx - 2, rx + 4):
+        for x in range(lx - 2, rx + 3):
             if 0 <= y < H and 0 <= x < W and out[y, x, 3] >= 128:
                 pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
                 if _is_dark_or_rose(pr, pg, pb) or _is_teal_or_blue(pr, pg, pb):
                     out[y, x] = bang
 
-    # 2. Clean eye rows (ey, ey+1) cleanly to warm pale skin inside [lx .. rx+1] and clean outer sides [lx-2, lx-1, rx+2, rx+3]
+    # 2. Clean eye rows (ey, ey+1) cleanly to warm pale skin inside [lx .. rx+1] and clean outer sides [lx-2, lx-1, rx+2]
     for y in (ey, ey + 1):
         for x in range(lx, rx + 2):
             if 0 <= y < H and 0 <= x < W:
                 out[y, x] = skin
-        for sx in (lx - 2, lx - 1, rx + 2, rx + 3):
+        for sx in (lx - 2, lx - 1, rx + 2):
             if 0 <= y < H and 0 <= sx < W and out[y, sx, 3] >= 128:
                 pr, pg, pb = int(out[y, sx, 0]), int(out[y, sx, 1]), int(out[y, sx, 2])
                 if _is_teal_or_blue(pr, pg, pb) or _is_dark_or_rose(pr, pg, pb):
                     out[y, sx] = bang
 
     # 3. Clean under-eye / cheek / 1px chibi chin rows (ey+2, ey+3) matching 05_bard's exact chibi proportions!
-    for x in range(lx - 2, rx + 4):
+    for x in range(lx - 2, rx + 3):
         if 0 <= ey + 2 < H and 0 <= x < W and out[ey + 2, x, 3] >= 128:
             pr, pg, pb = int(out[ey + 2, x, 0]), int(out[ey + 2, x, 1]), int(out[ey + 2, x, 2])
             if lx <= x <= rx + 1:
@@ -385,8 +385,10 @@ def main():
     base_fr_arr = place_in_canvas(fr_q, canvas_sz=64, cx=32, foot_y=60)
     base_br_arr = place_in_canvas(br_q, canvas_sz=64, cx=32, foot_y=60)
     idle_top_y = int(np.where(base_fr_arr[:, :, 3] >= 128)[0].min())
-    # Lock Idle FR eyes at top_y+9, lx=31 (exact petite 32px Front-Right 3/4 chibi proportion!)
-    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 9, force_lx=31)
+    ey_auto, lx_auto = find_iris_eyes(base_fr_arr)
+    print(f"  [IDLE RAW DETECT] top_y={idle_top_y}, ey_auto={ey_auto} (dy={ey_auto-idle_top_y}), lx_auto={lx_auto}")
+    # Lock Idle FR eyes to the true 40-deg Front-Right turned face (lx=32, ey=top_y+9)
+    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 9, force_lx=32)
     print(f"  [IDLE BASE] FR h={int(np.ptp(np.where(base_fr_arr[:,:,3]>=128)[0]))+1}px (ey={base_ey}, lx={base_lx}), "
           f"BR h={int(np.ptp(np.where(base_br_arr[:,:,3]>=128)[0]))+1}px")
 
