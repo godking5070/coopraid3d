@@ -72,7 +72,7 @@ CHAR_CFG = {
 RAW = {
     "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v2_1798554103138.jpg"),
     "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v5_1798526683653.jpg"),
-    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_v2_1798554310150.jpg"),
+    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_1798556002813.jpg"),
     "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_v2_1798526859659.jpg"),
 }
 
@@ -431,8 +431,8 @@ def main():
     step_rfr = med_h_fr / TARGET_H
     step_rbr = med_h_br / TARGET_H
 
-    # Authentic 6-frame run bounce schedule: Contact(0), Down(+1), Air(-2), Contact(0), Down(+1), Air(-2)
-    run_dy = [0, 1, -2, 0, 1, -2]
+    # Authentic 6-frame run bounce: Contact/Down planted cleanly on ground line (foot_y=60), Air lifts 2px (-2)!
+    run_dy = [0, 0, -2, 0, 0, -2]
 
     run_fr_arrs = []
     for fi, (srgb, smask, _) in enumerate(run_fr_comps):
