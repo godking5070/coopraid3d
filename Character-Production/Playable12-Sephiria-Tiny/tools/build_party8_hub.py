@@ -56,6 +56,11 @@ ROSTER = [
      "idle_file": "Idle/08_dragon_lancer_idle_4dir_8f_sheet.png",
      "run_file":  "Run/08_dragon_lancer_run_4dir_6f_sheet.png",
      "href": "08_dragon_lancer/Animations/index.html"},
+    {"slug": "00_iris",           "ko": "이리스",      "en": "Iris",            "role": "성소 안내자 · NPC", "face_style": "healer",
+     "anim_dir": os.path.join(pe.PARTY8_DIR, "00_iris", "Animations"),
+     "idle_file": "Idle/00_iris_idle_4dir_8f_sheet.png",
+     "run_file":  "Run/00_iris_run_4dir_6f_sheet.png",
+     "href": "00_iris/Animations/index.html"},
 ]
 
 
@@ -75,6 +80,8 @@ def main():
         with open(mp, "r", encoding="utf-8") as f:
             am = json.load(f)
         skills_summary = [f"[{s['key']}] {s['ko']}" for s in am["skills"]]
+        if not skills_summary:
+            skills_summary = ["기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F · 4방향)"]
         # Grab FR Idle F0 & BR Idle F0 for overview PNG
         preview_items.append((r, idle_im.crop((0, 0, 64, 64)), idle_im.crop((0, 128, 64, 192)), skills_summary))
         # Embed compact FR+BR 8F Idle & 6F Run (or full 4-dir!) -> check size!
@@ -98,7 +105,7 @@ def main():
     ov = Image.new("RGBA", (W, H), (22, 20, 30, 255))
     dr = ImageDraw.Draw(ov)
     f_t = pe.get_font(20, True); f_s = pe.get_font(12, False); f_l = pe.get_font(14, True); f_sm = pe.get_font(11, False)
-    dr.text((pad, 14), f"ASTELLA — 37px 플레이어블 파티 8인 통일 규격 ({n}/8 완성)", fill=(246, 238, 217, 255), font=f_t)
+    dr.text((pad, 14), f"ASTELLA — 37px 캐릭터 애니메이션 통일 규격 ({n}종 완성)", fill=(246, 238, 217, 255), font=f_t)
     dr.text((pad, 42), "3번 수호기사 (37px · 5번 눈 · 1px #211b2b 외곽선 · 대기 8F + 달리기 6F + 핵심 스킬 + 2단계 스테인드글라스)", fill=(172, 166, 198, 255), font=f_s)
 
     for idx, (r, fr0, br0, sks) in enumerate(preview_items):
@@ -127,7 +134,7 @@ def main():
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Astella — 37px 플레이어블 8인 파티 애니메이션 통합 허브 ({n}/8)</title>
+<title>Astella — 37px 캐릭터 애니메이션 통합 허브 ({n}종)</title>
 <style>
   :root {{ --bg:#14131b; --panel:#1e1c28; --panel2:#272434; --border:#3c374e; --gold:#e6be58; --cyan:#7ae6ff; --ivory:#f6eed9; --muted:#a6a0bc; }}
   * {{ box-sizing:border-box; }}
@@ -163,7 +170,7 @@ def main():
 </head>
 <body>
 <div class="wrap">
-  <h1>Astella — 37px 플레이어블 파티 애니메이션 통합 허브 ({n}/8 완성)</h1>
+  <h1>Astella — 37px 캐릭터 애니메이션 통합 허브 ({n}종 완성)</h1>
   <p class="sub">3번 수호기사 규격(37px · 5번 눈 · 1px 외곽선 · 대기 8F + 눈깜빡임 · 달리기 6F · 핵심 스킬 + 2단계 클린 스테인드글라스)으로 통일된 파티 라인업 · <strong>위 무대의 캐릭터 또는 아래 카드를 클릭</strong>하면 해당 캐릭터 애니메이션 샌드박스가 열립니다.</p>
   <div class="card">
     <div class="controls">

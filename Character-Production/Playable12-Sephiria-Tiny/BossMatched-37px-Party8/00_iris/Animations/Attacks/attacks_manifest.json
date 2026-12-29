@@ -1,0 +1,13 @@
+{
+  "character": "00_iris",
+  "ko": "이리스",
+  "role": "성소 안내자 · NPC",
+  "heroHeightPx": 37,
+  "directions": [
+    "front_right",
+    "front_left",
+    "back_right",
+    "back_left"
+  ],
+  "skills": []
+}

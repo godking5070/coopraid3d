@@ -1284,15 +1284,36 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
     """Render unified character animation sandbox HTML from serialized DATA dict."""
     data_json = json.dumps(data, ensure_ascii=False)
     attacks_data = data["attacks"]
-    first_slug = attacks_data[0]["slug"]
+    has_attacks = len(attacks_data) > 0
+    first_slug = attacks_data[0]["slug"] if has_attacks else "idle"
+    init_mode = "combat" if has_attacks else "idle"
+    init_attacking = "true" if has_attacks else "false"
+    init_combo = "true" if has_attacks else "false"
     char_ko = data["charKo"]
     char_role = data["charRole"]
+    page_title = (
+        f"Astella — {char_ko} ({char_role} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스"
+        if has_attacks else
+        f"Astella — {char_ko} ({char_role} · 37px) 기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F) 샌드박스"
+    )
+    h1_title = (
+        f"Astella — {char_ko} ({char_role} · 37px) 통합 전투 샌드박스"
+        if has_attacks else
+        f"Astella — {char_ko} ({char_role} · 37px) 기본 모션 샌드박스"
+    )
+    sub_prefix = (
+        f'<span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·\n    '
+        if has_attacks else
+        "대기 8F + 2단계 눈깜빡임 · 달리기 6F (4방향 · 빈손 기준) ·\n    "
+    )
+    skill_bar_style = "" if has_attacks else ' style="display:none;"'
+    atk_fps_style = "" if has_attacks else ' style="display:none;"'
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Astella — {char_ko} ({char_role} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스</title>
+<title>{page_title}</title>
 <style>
   :root {{
     --bg: #14131b; --panel: #1e1c28; --panel2: #272434;
@@ -1370,16 +1391,15 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
 <div class="wrap">
   <div class="top-bar">
     <a class="back-btn" href="../../index.html">← 전체 캐릭터</a>
-    <h1>Astella — {char_ko} ({char_role} · 37px) 통합 전투 샌드박스</h1>
+    <h1>{h1_title}</h1>
   </div>
   <p class="sub">
-    <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·
-    <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
+    {sub_prefix}<span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 이동 ·
     <span class="kbd">[</span><span class="kbd">]</span> 프레임 1칸 이동 · <span class="kbd">Space</span> 정지/재생
   </p>
 
   <div class="card">
-    <div class="controls">
+    <div class="controls"{skill_bar_style}>
       <span class="lbl">전투 스킬:</span>
       <div class="grp" id="skillActionBtns"></div>
       <button class="btn" id="loopSkillBtn">스킬 반복 ON</button>
@@ -1393,8 +1413,8 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
       <button class="btn" id="pauseBtn">일시정지</button>
     </div>
     <div class="controls">
-      <span class="lbl">스킬 FPS: <strong id="atkFpsVal">12</strong></span>
-      <input type="range" id="atkFpsSlider" min="6" max="18" value="12" />
+      <span class="lbl"{atk_fps_style}>스킬 FPS: <strong id="atkFpsVal">12</strong></span>
+      <input type="range" id="atkFpsSlider" min="6" max="18" value="12"{atk_fps_style} />
       <span class="lbl" style="margin-left:10px;">대기 FPS: <strong id="idleFpsVal">6.5</strong></span>
       <input type="range" id="idleFpsSlider" min="3" max="10" step="0.5" value="6.5" />
       <span class="lbl" style="margin-left:10px;">달리기 FPS: <strong id="runFpsVal">11</strong></span>
@@ -1444,7 +1464,7 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
 <script>
 const DATA = {data_json};
 const state = {{
-  mode: "combat",
+  mode: "{init_mode}",
   quadMode: "{first_slug}",
   bossIdx: 0,
   zoom: 3,
@@ -1462,10 +1482,10 @@ const state = {{
   runFrame: 0,
   atkIdx: 0,
   atkFrame: 0,
-  attacking: true,
+  attacking: {init_attacking},
   comboQueue: DATA.attacks.map((_, i) => i),
   comboPos: 0,
-  comboLoopActive: true,
+  comboLoopActive: {init_combo},
   hitTriggeredFrame: -1,
   bossFlashT: 0,
   bossShakeT: 0,
@@ -2053,21 +2073,26 @@ function renderFramePills() {{
 
 function renderButtons() {{
   const sb = document.getElementById("skillActionBtns"); sb.innerHTML = "";
-  const cb = document.createElement("button");
-  cb.className = "btn skill" + (state.comboLoopActive && state.attacking ? " active" : "");
-  cb.textContent = "전체 " + DATA.attacks.length + "스킬 연쇄";
-  cb.onclick = () => triggerSkill(0, true);
-  sb.appendChild(cb);
-  DATA.attacks.forEach((sk, idx) => {{
-    const b = document.createElement("button");
-    b.className = "btn skill" + (!state.comboLoopActive && state.attacking && state.atkIdx === idx ? " active" : "");
-    b.textContent = "[" + sk.key + "] " + sk.ko;
-    b.onclick = () => triggerSkill(idx, false);
-    sb.appendChild(b);
-  }});
+  if (DATA.attacks.length > 0) {{
+    const cb = document.createElement("button");
+    cb.className = "btn skill" + (state.comboLoopActive && state.attacking ? " active" : "");
+    cb.textContent = "전체 " + DATA.attacks.length + "스킬 연쇄";
+    cb.onclick = () => triggerSkill(0, true);
+    sb.appendChild(cb);
+    DATA.attacks.forEach((sk, idx) => {{
+      const b = document.createElement("button");
+      b.className = "btn skill" + (!state.comboLoopActive && state.attacking && state.atkIdx === idx ? " active" : "");
+      b.textContent = "[" + sk.key + "] " + sk.ko;
+      b.onclick = () => triggerSkill(idx, false);
+      sb.appendChild(b);
+    }});
+  }}
 
   const mb = document.getElementById("modeBtns"); mb.innerHTML = "";
-  [["combat", "보스 전투 시연"], ["wasd", "WASD 직접조작"], ["idle", "대기 8F"], ["patrol", "자동 순찰"]].forEach(([k, lbl]) => {{
+  const modeList = DATA.attacks.length > 0
+    ? [["combat", "보스 전투 시연"], ["wasd", "WASD 직접조작"], ["idle", "대기 8F"], ["patrol", "자동 순찰"]]
+    : [["idle", "대기 8F"], ["patrol", "자동 순찰"], ["wasd", "WASD 직접조작"]];
+  modeList.forEach(([k, lbl]) => {{
     const b = document.createElement("button"); b.className = "btn" + (state.mode === k ? " active" : ""); b.textContent = lbl;
     b.onclick = () => {{ state.mode = k; if (k === "idle") {{ state.attacking = false; state.quadMode = "idle"; }} if (k === "patrol") {{ state.attacking = false; state.quadMode = "run"; }} renderButtons(); }};
     mb.appendChild(b);
@@ -2305,9 +2330,51 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
             "heroHeightPx": 37, "directions": DIRS, "skills": manifest_skills,
         }, f, ensure_ascii=False, indent=2)
 
-    prev_path = build_skills_preview_png(
-        char_cfg["ko"], char_cfg["role"], skills_results,
-        os.path.join(anim_dir, f"Preview-{char_cfg['slug']}-Core4Skills.png"),
-    )
+    if len(skills_results) > 0:
+        prev_path = build_skills_preview_png(
+            char_cfg["ko"], char_cfg["role"], skills_results,
+            os.path.join(anim_dir, f"Preview-{char_cfg['slug']}-Core4Skills.png"),
+        )
+    else:
+        prev_path = build_basic_motions_preview_png(
+            char_cfg["ko"], char_cfg["role"],
+            idle_by_dir["front_right"], idle_by_dir["back_right"], bh, bc,
+            run_fr, run_br,
+            os.path.join(anim_dir, f"Preview-{char_cfg['slug']}-BasicMotions.png"),
+        )
     html_path, kb = build_character_sandbox_html(char_cfg, anim_dir, vfx_specs)
     return {"anim_dir": anim_dir, "preview": prev_path, "html": html_path, "kb": kb}
+
+
+def build_basic_motions_preview_png(char_ko, char_role, idle_fr, idle_br, bh, bc, run_fr, run_br, out_path):
+    """Build a crisp 3x inspection preview sheet for Idle 8F + Blink + Run 6F (FR & BR)."""
+    scale = 3
+    cw, ch = 64 * scale, 64 * scale
+    lbl_w, pad, hdr = 175, 14, 68
+    rows_spec = [
+        ("대기 FR (8F+Blink)", idle_fr[:8] + [bh, bc], (230, 190, 88, 255)),
+        ("대기 BR (8F)",       idle_br[:8],            (188, 174, 238, 255)),
+        ("달리기 FR (6F)",     run_fr[:6],             (122, 230, 255, 255)),
+        ("달리기 BR (6F)",     run_br[:6],             (132, 224, 168, 255)),
+    ]
+    max_cols = max(len(r[1]) for r in rows_spec)
+    W = lbl_w + max_cols * (cw + 6) + pad * 2
+    H = hdr + len(rows_spec) * (ch + 10) + pad * 2
+    im = Image.new("RGBA", (W, H), (22, 20, 30, 255))
+    dr = ImageDraw.Draw(im)
+    f_t, f_s, f_l, f_sm = get_font(20, True), get_font(12, False), get_font(14, True), get_font(11, False)
+    dr.text((pad + 6, 12), f"ASTELLA — {char_ko} ({char_role} · 37px) 기본 모션 (대기 8F+눈깜빡임 · 달리기 6F)", fill=(246, 238, 217, 255), font=f_t)
+    dr.text((pad + 6, 40), "4방향 · 37px 통일 규격 · 힐러형 곡선 눈매 · 빈손 기준 (3× NEAREST)", fill=(172, 166, 198, 255), font=f_s)
+    for ri, (title, frames, acc) in enumerate(rows_spec):
+        ry = hdr + ri * (ch + 10)
+        dr.rounded_rectangle([pad, ry, pad + lbl_w - 10, ry + ch], radius=8, fill=(32, 29, 44, 255), outline=(64, 58, 86, 255))
+        dr.rectangle([pad + 8, ry + 14, pad + 14, ry + 48], fill=acc)
+        dr.text((pad + 22, ry + 18), title, fill=acc, font=f_l)
+        for fi, fr in enumerate(frames):
+            rx = pad + lbl_w + fi * (cw + 6)
+            dr.rounded_rectangle([rx, ry, rx + cw, ry + ch], radius=6, fill=(36, 33, 50, 255), outline=(60, 54, 82, 255))
+            im.alpha_composite(fr.resize((cw, ch), Image.Resampling.NEAREST), (rx, ry))
+            tag = f"F{fi}" if fi < 8 else ("Half" if fi == 8 else "Shut")
+            dr.text((rx + 6, ry + 6), tag, fill=(210, 204, 230, 255), font=f_sm)
+    im.save(out_path, "PNG")
+    return out_path
