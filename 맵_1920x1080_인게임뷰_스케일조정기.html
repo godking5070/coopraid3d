@@ -107,7 +107,7 @@
   <div class="topbar" id="topbar">
     <div class="brand">
       <h1>ASTELLA · 1920×1080 인게임 카메라 줌 & 스케일 조정기</h1>
-      <span class="pill" id="viewBadge">줌 1.40× · 16:9 맞춤</span>
+      <span class="pill" id="viewBadge">줌 2.15× (확정) · 16:9 맞춤</span>
     </div>
 
     <div class="grp" id="mapBtns">
@@ -139,19 +139,19 @@
     <aside class="sidebar" id="sidebar">
       <div class="panel-box zoom-box">
         <div class="panel-title">
-          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom)</span>
-          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.85×</span>
+          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom · 2.15× 확정)</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">2.15×</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="1.85" oninput="setCamZoom(parseFloat(this.value))">
-          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1038×584 px (근접 액션 · HUD 고정)</div>
+          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="2.15" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 893×502 px (2.15× 확정 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setCamZoom(1.40)">1.40×</button>
-          <button class="chip" onclick="setCamZoom(1.65)">1.65× (4번째)</button>
-          <button class="chip sel" onclick="setCamZoom(1.85)">1.85× 근접</button>
-          <button class="chip" onclick="setCamZoom(2.05)">2.05× 초근접</button>
-          <button class="chip" onclick="setCamZoom(2.25)">2.25×</button>
+          <button class="chip" onclick="setCamZoom(1.65)">1.65×</button>
+          <button class="chip" onclick="setCamZoom(1.90)">1.90×</button>
+          <button class="chip" onclick="setCamZoom(2.05)">2.05×</button>
+          <button class="chip sel" onclick="setCamZoom(2.15)">2.15× 확정</button>
+          <button class="chip" onclick="setCamZoom(2.30)">2.30×</button>
           <button class="chip" onclick="setCamZoom(2.50)">2.50×</button>
         </div>
         <div class="chip-row" style="margin-top:2px;">
@@ -161,13 +161,13 @@
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>추천 조합 프리셋 (줌 + 스케일)</span></div>
+        <div class="panel-title"><span>2.15× 기준 추천 조합 프리셋</span></div>
         <div class="chip-row">
-          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">4번째 근접 (1.65 / 2.0 / 2.5)</button>
-          <button class="chip sel" onclick="applyCombo(1.85, 2.0, 2.5)">더 확대 추천 (1.85 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(2.05, 1.8, 2.3)">초근접 밸런스 (2.05 / 1.8 / 2.3)</button>
-          <button class="chip" onclick="applyCombo(2.05, 2.0, 2.5)">초근접 대형 (2.05 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(2.25, 1.8, 2.2)">최대 근접 (2.25 / 1.8 / 2.2)</button>
+          <button class="chip sel" onclick="applyCombo(2.15, 2.0, 2.5)">확정 기본 (2.15 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.15, 1.8, 2.3)">슬림 밸런스 (2.15 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(2.15, 1.7, 2.1)">컴팩트 (2.15 / 1.7 / 2.1)</button>
+          <button class="chip" onclick="applyCombo(2.15, 2.2, 2.7)">대형 시인성 (2.15 / 2.2 / 2.7)</button>
+          <button class="chip" onclick="applyCombo(1.90, 2.0, 2.5)">조금 넓게 (1.90 / 2.0 / 2.5)</button>
         </div>
       </div>
 
@@ -246,7 +246,7 @@ const imgCache = { maps: {}, heroes: {}, bosses: {} };
 const state = {
   mapKey: 'stage1',
   viewMode: 'fit',
-  camZoom: 1.85,
+  camZoom: 2.15,
   camX: 960,
   camY: 595,
   followHero: true,

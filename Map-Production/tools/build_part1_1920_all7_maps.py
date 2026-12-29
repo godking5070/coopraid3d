@@ -1788,8 +1788,20 @@ def main() -> None:
 
     manifest = {
         "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
-        "standard": "Proposal B Ultra-Wide 10x10 75-degree True Square (No Fence, Low Step) + Expanded Arch-Free Lobby",
+        "standard": "2:1 Isometric Diamond (Lobby + Stage 1 Unified Style A) + Proposal B 10x10 75-degree Square (Stages 2~6)",
         "sizePx": [W, H],
+        "ingameCameraSpec": {
+            "confirmed": True,
+            "viewportPx": [W, H],
+            "cameraZoom": 2.15,
+            "visibleWorldPx": [int(round(W / 2.15)), int(round(H / 2.15))],
+            "heroWorldScale": 2.0,
+            "bossWorldScale": 2.5,
+            "heroOnScreenPx": int(round(37 * 2.0 * 2.15)),
+            "bossNormalOnScreenPx": int(round(62 * 2.5 * 2.15)),
+            "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.15",
+            "textureResolutionNote": "At 2.15x zoom on 1920x1080, final production map art should target 3840x2160 (2x UHD) to preserve crisp stone outlines."
+        },
         "maps": manifest_entries,
     }
     (EXPORT_DIR / "part1-1920-map-manifest.json").write_text(

@@ -240,20 +240,22 @@ def build_static_scale_sheets(
     lobby_m = meta_by_key["lobby"]
     s1_m = meta_by_key["stage1"]
 
-    # 1) Full 1920x1080 Zoomed Recommended In-Game Previews (Zoom 1.40x, Hero 2.0x -> 104px, Boss 2.5x -> 217px!)
+    # 1) Full 1920x1080 Confirmed 2.15x In-Game Previews (Zoom 2.15x, Hero 2.0x -> 159px, Boss 2.5x -> 334px!)
     lobby_rec = render_zoomed_ingame_scene(
         built[lobby_m["id"]], lobby_m, heroes, bosses,
-        cam_zoom=1.40, cam_cx=960, cam_cy=585,
+        cam_zoom=2.15, cam_cx=960, cam_cy=585,
         hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
     )
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
+    lobby_rec.save(CMP_DIR / "Lobby_1920x1080_Zoom215.png", format="PNG", optimize=True)
 
     s1_rec = render_zoomed_ingame_scene(
         built[s1_m["id"]], s1_m, heroes, bosses,
-        cam_zoom=1.40, cam_cx=960, cam_cy=585,
+        cam_zoom=2.15, cam_cx=960, cam_cy=595,
         hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
     )
     s1_rec.save(CMP_DIR / "Stage1_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
+    s1_rec.save(CMP_DIR / "Stage1_1920x1080_Zoom215.png", format="PNG", optimize=True)
 
     # 2) Stage 1 — 4 Camera Zoom Levels Comparison (1.00x / 1.25x / 1.40x 추천 / 1.65x 근접)
     tw, th = 960, 540
@@ -305,32 +307,32 @@ def build_static_scale_sheets(
         "Lobby_1920x1080_ZoomCompare_4Views.png",
     )
 
-    # 3) Stage 1 — 4 Character/Boss Scale Presets at Recommended 1.40x Camera Zoom
+    # 3) Stage 1 — 4 Character/Boss Scale Presets at Confirmed 2.15x Camera Zoom
     scale_presets = [
-        (1.7, 2.2, "줌 1.40× · 컴팩트  영웅 1.7×(88px) / 보스 2.2×(191px)", False),
-        (2.0, 2.5, "줌 1.40× · 밸런스 추천  영웅 2.0×(104px) / 보스 2.5×(217px)", True),
-        (2.0, 3.0, "줌 1.40× · 거대 보스  영웅 2.0×(104px) / 보스 3.0×(260px)", False),
-        (2.3, 2.8, "줌 1.40× · 대형 시인성  영웅 2.3×(119px) / 보스 2.8×(243px)", False),
+        (1.7, 2.1, "줌 2.15× · 컴팩트  영웅 1.7×(135px) / 보스 2.1×(280px)", False),
+        (1.8, 2.3, "줌 2.15× · 슬림 밸런스  영웅 1.8×(143px) / 보스 2.3×(307px)", False),
+        (2.0, 2.5, "줌 2.15× · 확정 기본  영웅 2.0×(159px) / 보스 2.5×(334px)", True),
+        (2.2, 2.7, "줌 2.15× · 대형 시인성  영웅 2.2×(175px) / 보스 2.7×(360px)", False),
     ]
     save_4grid(
-        "ASTELLA · 1.40× 인게임 확대 시점 기준 캐릭터 / 보스 스케일 4종 비교 (Stage 1)",
-        "1920×1080 카메라 줌 1.40× 적용 · 실제 화면 표시 픽셀(px) 기준으로 영웅과 보스 체급 비교",
+        "ASTELLA · 확정 2.15× 인게임 확대 시점 기준 캐릭터 / 보스 스케일 4종 비교 (Stage 1)",
+        "1920×1080 카메라 줌 2.15× 확정 기준 · 실제 화면 표시 픽셀(px) 기준으로 영웅과 보스 체급 비교",
         [
-            (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, 1.40, 960, 585, hs, bs, False, True, lbl), hi)
+            (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, 2.15, 960, 595, hs, bs, False, True, lbl), hi)
             for (hs, bs, lbl, hi) in scale_presets
         ],
         "Stage1_1920x1080_ScaleCompare_4Presets.png",
     )
-    # 4) Close-Up Zoom 4-Views Comparison (1.65x / 1.85x / 2.05x / 2.25x) for Stage 1 & Lobby
+    # 4) Close-Up Zoom 4-Views Comparison (1.65x / 1.90x / 2.15x 확정 / 2.35x) for Stage 1 & Lobby
     close_zoom_s1 = [
         (1.65, 2.0, 2.5, "줌 1.65× (기존 4번째) · 영웅 122px(11.3%) / 보스 256px(23.7%)", False),
-        (1.85, 2.0, 2.5, "줌 1.85× (근접 추천) · 영웅 137px(12.7%) / 보스 287px(26.6%)", True),
-        (2.05, 2.0, 2.5, "줌 2.05× (초근접 액션) · 영웅 152px(14.0%) / 보스 318px(29.4%)", False),
-        (2.25, 2.0, 2.5, "줌 2.25× (최대 근접) · 영웅 167px(15.4%) / 보스 349px(32.3%)", False),
+        (1.90, 2.0, 2.5, "줌 1.90× (근접 전투) · 영웅 141px(13.0%) / 보스 295px(27.3%)", False),
+        (2.15, 2.0, 2.5, "줌 2.15× (확정 인게임 뷰) · 영웅 159px(14.7%) / 보스 334px(30.9%)", True),
+        (2.35, 2.0, 2.5, "줌 2.35× (최대 밀착) · 영웅 174px(16.1%) / 보스 365px(33.8%)", False),
     ]
     save_4grid(
-        "ASTELLA · Stage 1 (마을 광장 2:1 마름모) 1920×1080 근접 확대 4종 비교 (1.65× ~ 2.25×)",
-        "기존 4번째(1.65×)부터 2.25× 초근접까지 비교 · 맵+캐릭터 동시 확대, 레이드 HUD는 1920×1080 고정",
+        "ASTELLA · Stage 1 (마을 광장 2:1 마름모) 1920×1080 근접 확대 4종 비교 (2.15× 확정)",
+        "2.15× 확정 시점 기준 전후 배율 비교 · 맵+캐릭터 동시 확대, 레이드 HUD는 1920×1080 고정",
         [
             (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, z, 960, 595, hs, bs, False, True, lbl), hi)
             for (z, hs, bs, lbl, hi) in close_zoom_s1
@@ -340,13 +342,13 @@ def build_static_scale_sheets(
 
     close_zoom_lobby = [
         (1.65, 2.0, 2.5, "대기실 줌 1.65× (기존 4번째) · 화면 영웅 122px (11.3%)", False),
-        (1.85, 2.0, 2.5, "대기실 줌 1.85× (근접 추천) · 화면 영웅 137px (12.7%)", True),
-        (2.05, 2.0, 2.5, "대기실 줌 2.05× (초근접 로비) · 화면 영웅 152px (14.0%)", False),
-        (2.25, 2.0, 2.5, "대기실 줌 2.25× (최대 근접) · 화면 영웅 167px (15.4%)", False),
+        (1.90, 2.0, 2.5, "대기실 줌 1.90× (근접 로비) · 화면 영웅 141px (13.0%)", False),
+        (2.15, 2.0, 2.5, "대기실 줌 2.15× (확정 인게임 뷰) · 화면 영웅 159px (14.7%)", True),
+        (2.35, 2.0, 2.5, "대기실 줌 2.35× (최대 밀착) · 화면 영웅 174px (16.1%)", False),
     ]
     save_4grid(
-        "ASTELLA · 대기실 (여명의 성소) 1920×1080 근접 확대 4종 비교 (1.65× ~ 2.25×)",
-        "기존 4번째(1.65×)부터 2.25× 초근접까지 비교 · WASD 이동 시 카메라가 다리·관·조율대로 부드럽게 추적",
+        "ASTELLA · 대기실 (여명의 성소) 1920×1080 근접 확대 4종 비교 (2.15× 확정)",
+        "2.15× 확정 시점 기준 전후 배율 비교 · WASD 이동 시 카메라가 다리·관·조율대로 부드럽게 추적",
         [
             (render_zoomed_ingame_scene(built[lobby_m["id"]], lobby_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl), hi)
             for (z, hs, bs, lbl, hi) in close_zoom_lobby
@@ -354,11 +356,10 @@ def build_static_scale_sheets(
         "Lobby_1920x1080_CloseZoom_4Views.png",
     )
 
-    # 5) Full Native 1920x1080 Close-Up Individual Screenshots (1.65x, 1.90x, 2.15x)
+    # 5) Full Native 1920x1080 Close-Up Individual Screenshots (1.65x, 1.90x; 2.15x already saved above)
     for z, fname in [
         (1.65, "Stage1_1920x1080_Zoom165.png"),
         (1.90, "Stage1_1920x1080_Zoom190.png"),
-        (2.15, "Stage1_1920x1080_Zoom215.png"),
     ]:
         render_zoomed_ingame_scene(
             built[s1_m["id"]], s1_m, heroes, bosses,
@@ -371,6 +372,50 @@ def build_static_scale_sheets(
         cam_zoom=1.90, cam_cx=960, cam_cy=585,
         hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
     ).save(CMP_DIR / "Lobby_1920x1080_Zoom190.png", format="PNG", optimize=True)
+
+    # 6) All 7 Maps at Confirmed 2.15x In-Game Camera View Overview Sheet
+    tw7, th7 = 640, 360
+    g7 = 14
+    hdr7 = 72
+    sheet7 = Image.new("RGB", (tw7 * 3 + g7 * 4, hdr7 + th7 * 3 + g7 * 4), (12, 13, 22))
+    s7d = ImageDraw.Draw(sheet7)
+    s7d.text((20, 14), "ASTELLA Part 1 · 확정 2.15× 인게임 카메라 뷰 전체 7종 미리보기 (1920×1080)", fill=(246, 214, 126), font=load_font(25, True))
+    s7d.text((20, 46), "카메라 줌 2.15× · 보이는 월드 영역 893×502 px · 영웅 2.0× (실키 159px, 14.7%) · 보스 2.5× (실키 334px, 30.9%) · HUD 1920×1080 고정", fill=(166, 174, 206), font=load_font(14, False))
+    for idx, mm in enumerate(m1920.MAPS_META):
+        cx_m = 960
+        cy_m = 585 if mm["key"] == "lobby" else (595 if mm["key"] == "stage1" else 565)
+        im_z = render_zoomed_ingame_scene(
+            built[mm["id"]], mm, heroes, bosses,
+            cam_zoom=2.15, cam_cx=cx_m, cam_cy=cy_m,
+            hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
+            badge_text=f"{mm['stage_tag']} · {mm['title']} (2.15× 확정 뷰)",
+        )
+        r, c = idx // 3, idx % 3
+        px = g7 + c * (tw7 + g7)
+        py = hdr7 + g7 + r * (th7 + g7)
+        sheet7.paste(im_z.resize((tw7, th7), Image.Resampling.LANCZOS), (px, py))
+        hi = mm["key"] in ("lobby", "stage1")
+        s7d.rectangle([px, py, px + tw7 - 1, py + th7 - 1], outline=(109, 242, 180) if hi else (84, 92, 134), width=3 if hi else 1)
+    # Info card in remaining bottom-right slots (row 2, col 1..2)
+    ix0 = g7 + 1 * (tw7 + g7)
+    iy0 = hdr7 + g7 + 2 * (th7 + g7)
+    ix1 = ix0 + tw7 * 2 + g7
+    iy1 = iy0 + th7
+    s7d.rounded_rectangle([ix0, iy0, ix1, iy1], radius=14, fill=(18, 20, 34), outline=(214, 178, 96), width=2)
+    s7d.text((ix0 + 28, iy0 + 28), "확정 인게임 카메라 · 스케일 표준 스펙 (2.15×)", fill=(246, 214, 126), font=load_font(22, True))
+    spec_lines = [
+        "• 목표 해상도: 1920×1080 (Full HD 16:9) · 레이드 HUD는 1080p 고정 레이어",
+        "• 확정 카메라 줌: 2.15× (화면 노출 월드 영역 893×502 px · Unity OrthoSize = 기본값 / 2.15)",
+        "• 영웅 스케일: 월드 2.0× → 실화면 높이 약 159 px (1080p의 14.7%)",
+        "• 노멀 보스 스케일: 월드 2.5× → 실화면 높이 약 334 px (1080p의 30.9% · 영웅 대비 2.10배)",
+        "• 이동 카메라: WASD 이동 시 부드러운 추적 (대기실 다리·관·조율대 및 보스전 패턴 외곽 자연 추적)",
+        "• 초록 테두리(대기실 · Stage 1): 단일 Style A + 2:1 등각 마름모 통일 완료",
+        "• Stage 2~6: 필요 시 동일한 2:1 마름모 / 2.15× 근접 고해상도(3840×2160) 리빌드 가능",
+    ]
+    f_sp = load_font(16, False)
+    for j, ln in enumerate(spec_lines):
+        s7d.text((ix0 + 30, iy0 + 76 + j * 36), ln, fill=(224, 230, 248), font=f_sp)
+    sheet7.save(CMP_DIR / "Part1_All7Maps_1920x1080_Zoom215_Overview.png", format="PNG", optimize=True)
 
     print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
 
@@ -526,7 +571,7 @@ def build_interactive_ingame_viewer(
   <div class="topbar" id="topbar">
     <div class="brand">
       <h1>ASTELLA · 1920×1080 인게임 카메라 줌 & 스케일 조정기</h1>
-      <span class="pill" id="viewBadge">줌 1.40× · 16:9 맞춤</span>
+      <span class="pill" id="viewBadge">줌 2.15× (확정) · 16:9 맞춤</span>
     </div>
 
     <div class="grp" id="mapBtns">
@@ -558,19 +603,19 @@ def build_interactive_ingame_viewer(
     <aside class="sidebar" id="sidebar">
       <div class="panel-box zoom-box">
         <div class="panel-title">
-          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom)</span>
-          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.85×</span>
+          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom · 2.15× 확정)</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">2.15×</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="1.85" oninput="setCamZoom(parseFloat(this.value))">
-          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1038×584 px (근접 액션 · HUD 고정)</div>
+          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="2.15" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 893×502 px (2.15× 확정 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setCamZoom(1.40)">1.40×</button>
-          <button class="chip" onclick="setCamZoom(1.65)">1.65× (4번째)</button>
-          <button class="chip sel" onclick="setCamZoom(1.85)">1.85× 근접</button>
-          <button class="chip" onclick="setCamZoom(2.05)">2.05× 초근접</button>
-          <button class="chip" onclick="setCamZoom(2.25)">2.25×</button>
+          <button class="chip" onclick="setCamZoom(1.65)">1.65×</button>
+          <button class="chip" onclick="setCamZoom(1.90)">1.90×</button>
+          <button class="chip" onclick="setCamZoom(2.05)">2.05×</button>
+          <button class="chip sel" onclick="setCamZoom(2.15)">2.15× 확정</button>
+          <button class="chip" onclick="setCamZoom(2.30)">2.30×</button>
           <button class="chip" onclick="setCamZoom(2.50)">2.50×</button>
         </div>
         <div class="chip-row" style="margin-top:2px;">
@@ -580,13 +625,13 @@ def build_interactive_ingame_viewer(
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>추천 조합 프리셋 (줌 + 스케일)</span></div>
+        <div class="panel-title"><span>2.15× 기준 추천 조합 프리셋</span></div>
         <div class="chip-row">
-          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">4번째 근접 (1.65 / 2.0 / 2.5)</button>
-          <button class="chip sel" onclick="applyCombo(1.85, 2.0, 2.5)">더 확대 추천 (1.85 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(2.05, 1.8, 2.3)">초근접 밸런스 (2.05 / 1.8 / 2.3)</button>
-          <button class="chip" onclick="applyCombo(2.05, 2.0, 2.5)">초근접 대형 (2.05 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(2.25, 1.8, 2.2)">최대 근접 (2.25 / 1.8 / 2.2)</button>
+          <button class="chip sel" onclick="applyCombo(2.15, 2.0, 2.5)">확정 기본 (2.15 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.15, 1.8, 2.3)">슬림 밸런스 (2.15 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(2.15, 1.7, 2.1)">컴팩트 (2.15 / 1.7 / 2.1)</button>
+          <button class="chip" onclick="applyCombo(2.15, 2.2, 2.7)">대형 시인성 (2.15 / 2.2 / 2.7)</button>
+          <button class="chip" onclick="applyCombo(1.90, 2.0, 2.5)">조금 넓게 (1.90 / 2.0 / 2.5)</button>
         </div>
       </div>
 
@@ -665,7 +710,7 @@ const imgCache = {{ maps: {{}}, heroes: {{}}, bosses: {{}} }};
 const state = {{
   mapKey: 'stage1',
   viewMode: 'fit',
-  camZoom: 1.85,
+  camZoom: 2.15,
   camX: 960,
   camY: 595,
   followHero: true,

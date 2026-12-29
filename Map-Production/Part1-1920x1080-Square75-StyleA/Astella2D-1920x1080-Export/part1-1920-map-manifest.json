@@ -1,10 +1,28 @@
 {
   "style": "Style A — Clean Stained-Glass Cathedral (Party8 Unified, #211b2b outline)",
-  "standard": "Proposal B Ultra-Wide 10x10 75-degree True Square (No Fence, Low Step) + Expanded Arch-Free Lobby",
+  "standard": "2:1 Isometric Diamond (Lobby + Stage 1 Unified Style A) + Proposal B 10x10 75-degree Square (Stages 2~6)",
   "sizePx": [
     1920,
     1080
   ],
+  "ingameCameraSpec": {
+    "confirmed": true,
+    "viewportPx": [
+      1920,
+      1080
+    ],
+    "cameraZoom": 2.15,
+    "visibleWorldPx": [
+      893,
+      502
+    ],
+    "heroWorldScale": 2.0,
+    "bossWorldScale": 2.5,
+    "heroOnScreenPx": 159,
+    "bossNormalOnScreenPx": 334,
+    "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.15",
+    "textureResolutionNote": "At 2.15x zoom on 1920x1080, final production map art should target 3840x2160 (2x UHD) to preserve crisp stone outlines."
+  },
   "maps": [
     {
       "id": "00_lobby_sanctuary",
