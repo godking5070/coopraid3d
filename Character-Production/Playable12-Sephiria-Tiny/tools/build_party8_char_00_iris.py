@@ -55,11 +55,14 @@ PAL_00_IRIS = np.array([
     [250, 248, 244], # 25 sclera white
 ], dtype=np.float32)
 
+TARGET_H = 32.0  # Petite NPC height (5px shorter than 37px playable characters!)
+
 CHAR_CFG = {
     "slug": "00_iris",
     "ko": "이리스",
     "en": "Iris",
     "role": "성소 안내자 · NPC",
+    "height_px": int(TARGET_H),
     "face_style": pe.FACE_STYLE_HEALER,
     "eye_top": (24, 118, 134, 255),
     "eye_bot": (56, 202, 178, 255),
@@ -68,9 +71,9 @@ CHAR_CFG = {
 
 RAW = {
     "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v1_1798523310386.jpg"),
-    "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v3_1798524541007.jpg"),
+    "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v5_1798526683653.jpg"),
     "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_v3_1798523439540.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_1798524616081.jpg"),
+    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_v2_1798526859659.jpg"),
 }
 
 
@@ -199,10 +202,10 @@ def find_iris_eyes(arr):
     ys_all, _ = np.where(a)
     top_y = int(ys_all.min())
     rgb = arr[:, :, :3].astype(np.int32)
-    # Exact teal-emerald eyes ([24,118,134] / [56,202,178]): high G, low R, B-G <= 25 (excludes sky-blue flower where B-G >= 55!)
+    # Exact teal-emerald eyes ([24,118,134] / [56,202,178]): high G, low R, B-G <= 28 (excludes sky-blue flower where B-G >= 55!)
     is_teal = a & (rgb[:, :, 0] <= 68) & (rgb[:, :, 1] >= 105) & ((rgb[:, :, 2] - rgb[:, :, 1]) <= 28)
-    is_teal[:top_y + 7, :] = False
-    is_teal[top_y + 18:, :] = False
+    is_teal[:top_y + 5, :] = False
+    is_teal[top_y + 15:, :] = False
     eys, exs = np.where(is_teal)
     assert len(eys) >= 2, f"Could not locate Iris's teal-emerald eyes (top_y={top_y})"
     ey = int(eys.min())
@@ -227,9 +230,12 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
     """
     out = arr.copy()
     H, W = out.shape[:2]
-    ey_auto, lx_auto = find_iris_eyes(out)
-    ey = force_ey if force_ey is not None else ey_auto
-    lx = force_lx if force_lx is not None else lx_auto
+    if force_ey is None or force_lx is None:
+        ey_auto, lx_auto = find_iris_eyes(out)
+        ey = force_ey if force_ey is not None else ey_auto
+        lx = force_lx if force_lx is not None else lx_auto
+    else:
+        ey, lx = force_ey, force_lx
     rx = lx + 4
 
     et = np.array(CHAR_CFG["eye_top"], dtype=np.uint8)
@@ -355,7 +361,7 @@ def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
 
     for fi, arr in enumerate(run_fr_arrs):
         top_y = int(np.where(arr[:, :, 3] >= 128)[0].min())
-        target_ey = top_y + 12
+        target_ey = top_y + 10
         pol, ey, lx = polish_iris_healer_face(arr, force_ey=target_ey, force_lx=locked_lx)
         out_arrs.append(pol)
         print(f"  [RUN FR F{fi}] top_y={top_y}, eye_y={ey}, locked_lx={lx}")
@@ -363,13 +369,13 @@ def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
 
 
 def main():
-    print("=== Building 00_iris (이리스 · 성소 안내자 · NPC · 37px 기본 모션) ===")
-    # 1. Extract & Zero-Blur Resample Base Idle FR & BR to exact 37px height
+    print(f"=== Building 00_iris (이리스 · 성소 안내자 · NPC · {int(TARGET_H)}px 기본 모션) ===")
+    # 1. Extract & Zero-Blur Resample Base Idle FR & BR to petite 32px height (5px shorter than 37px playable chars!)
     fr_comp = extract_magenta_components(RAW["base_fr"], 1, 1)[0]
     br_comp = extract_magenta_components(RAW["base_br"], 1, 1)[0]
 
-    step_fr = fr_comp[1].shape[0] / 37.0
-    step_br = br_comp[1].shape[0] / 37.0
+    step_fr = fr_comp[1].shape[0] / TARGET_H
+    step_br = br_comp[1].shape[0] / TARGET_H
     fr_q = pe.resample_native_block_grid(fr_comp[0], fr_comp[1], step_fr, PAL_00_IRIS)
     br_q = pe.resample_native_block_grid(br_comp[0], br_comp[1], step_br, PAL_00_IRIS)
 
@@ -379,8 +385,8 @@ def main():
     base_fr_arr = place_in_canvas(fr_q, canvas_sz=64, cx=32, foot_y=60)
     base_br_arr = place_in_canvas(br_q, canvas_sz=64, cx=32, foot_y=60)
     idle_top_y = int(np.where(base_fr_arr[:, :, 3] >= 128)[0].min())
-    # Lock Idle FR eyes at top_y+11 (y=35, exact 05_bard chibi proportion & 1px rounded chin!)
-    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 11, force_lx=32)
+    # Lock Idle FR eyes at top_y+9, lx=31 (exact petite 32px Front-Right 3/4 chibi proportion!)
+    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 9, force_lx=31)
     print(f"  [IDLE BASE] FR h={int(np.ptp(np.where(base_fr_arr[:,:,3]>=128)[0]))+1}px (ey={base_ey}, lx={base_lx}), "
           f"BR h={int(np.ptp(np.where(base_br_arr[:,:,3]>=128)[0]))+1}px")
 
@@ -388,11 +394,11 @@ def main():
     run_fr_comps = extract_magenta_components(RAW["run_fr"], 1, 6, min_area=1400)
     run_br_comps = extract_magenta_components(RAW["run_br"], 1, 6, min_area=1400)
 
-    # Consistent per-sheet scale using median height -> 37px so natural run squash/stretch is preserved!
+    # Consistent per-sheet scale using median height -> 32px so natural run squash/stretch is preserved!
     med_h_fr = float(np.median([c[1].shape[0] for c in run_fr_comps]))
     med_h_br = float(np.median([c[1].shape[0] for c in run_br_comps]))
-    step_rfr = med_h_fr / 37.0
-    step_rbr = med_h_br / 37.0
+    step_rfr = med_h_fr / TARGET_H
+    step_rbr = med_h_br / TARGET_H
 
     # Authentic 6-frame run bounce schedule: Contact(0), Down(+1), Air(-2), Contact(0), Down(+1), Air(-2)
     run_dy = [0, 1, -2, 0, 1, -2]

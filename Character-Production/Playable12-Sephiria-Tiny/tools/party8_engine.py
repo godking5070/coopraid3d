@@ -838,9 +838,10 @@ def build_living_idle_8f(base_fr_arr, base_br_arr, eye_top, eye_bot, hair_bang):
         ys, xs = np.where(a)
         top_y = int(ys.min())
         foot_y = int(ys.max())
-        # Anatomical splits relative to 37px standing figure (top_y ~ 23, foot_y = 60)
-        head_cut = foot_y - 19    # y <= 41 is head/face/hair-top
-        waist_y  = foot_y - 9     # y <= 51 is upper body/torso/arms; y > 51 is rock-solid legs/boots!
+        # Anatomical splits scaled proportionally to sprite height (37px -> head_cut=foot-19, waist_y=foot-9; 32px -> head_cut=foot-16, waist_y=foot-8)
+        spr_h = max(20, foot_y - top_y + 1)
+        head_cut = foot_y - int(round(spr_h * 0.51))
+        waist_y  = foot_y - int(round(spr_h * 0.24))
         cx = int(round(float(np.median(xs))))
 
         frames = []
@@ -1269,6 +1270,7 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
         "charKo": char_cfg["ko"],
         "charEn": char_cfg["en"],
         "charRole": char_cfg["role"],
+        "heroHeightPx": char_cfg.get("height_px", 37),
         "runSheet": img_to_webp_b64(run_sheet),
         "idleSheet": img_to_webp_b64(idle_10),
         "runPhases": ["F0 Contact A", "F1 Down A", "F2 Air A", "F3 Contact B", "F4 Down B", "F5 Air B"],
@@ -1291,15 +1293,16 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
     init_combo = "true" if has_attacks else "false"
     char_ko = data["charKo"]
     char_role = data["charRole"]
+    hero_h = data.get("heroHeightPx", 37)
     page_title = (
-        f"Astella — {char_ko} ({char_role} · 37px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스"
+        f"Astella — {char_ko} ({char_role} · {hero_h}px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스"
         if has_attacks else
-        f"Astella — {char_ko} ({char_role} · 37px) 기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F) 샌드박스"
+        f"Astella — {char_ko} ({char_role} · {hero_h}px) 기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F) 샌드박스"
     )
     h1_title = (
-        f"Astella — {char_ko} ({char_role} · 37px) 통합 전투 샌드박스"
+        f"Astella — {char_ko} ({char_role} · {hero_h}px) 통합 전투 샌드박스"
         if has_attacks else
-        f"Astella — {char_ko} ({char_role} · 37px) 기본 모션 샌드박스"
+        f"Astella — {char_ko} ({char_role} · {hero_h}px) 기본 모션 샌드박스"
     )
     sub_prefix = (
         f'<span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·\n    '
@@ -1927,7 +1930,7 @@ function render() {{
   }}
   ctx.fillStyle = colTxt;
   ctx.font = Math.round(12 * curDpr) + "px 'Malgun Gothic', sans-serif";
-  ctx.fillText(DATA.charKo + " (" + DATA.charRole + " · 37px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x]", Math.round(18 * curDpr), Math.round(27 * curDpr));
+  ctx.fillText(DATA.charKo + " (" + DATA.charRole + " · " + (DATA.heroHeightPx || 37) + "px) · " + fTxt + "  |  " + boss.label + "  [" + state.zoom + "x]", Math.round(18 * curDpr), Math.round(27 * curDpr));
 
   const rgbBgActive = (state.bgMode === "rgb");
   const rgbBgCss = getBgCss();
