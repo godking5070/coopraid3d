@@ -321,6 +321,57 @@ def build_static_scale_sheets(
         ],
         "Stage1_1920x1080_ScaleCompare_4Presets.png",
     )
+    # 4) Close-Up Zoom 4-Views Comparison (1.65x / 1.85x / 2.05x / 2.25x) for Stage 1 & Lobby
+    close_zoom_s1 = [
+        (1.65, 2.0, 2.5, "줌 1.65× (기존 4번째) · 영웅 122px(11.3%) / 보스 256px(23.7%)", False),
+        (1.85, 2.0, 2.5, "줌 1.85× (근접 추천) · 영웅 137px(12.7%) / 보스 287px(26.6%)", True),
+        (2.05, 2.0, 2.5, "줌 2.05× (초근접 액션) · 영웅 152px(14.0%) / 보스 318px(29.4%)", False),
+        (2.25, 2.0, 2.5, "줌 2.25× (최대 근접) · 영웅 167px(15.4%) / 보스 349px(32.3%)", False),
+    ]
+    save_4grid(
+        "ASTELLA · Stage 1 (마을 광장 2:1 마름모) 1920×1080 근접 확대 4종 비교 (1.65× ~ 2.25×)",
+        "기존 4번째(1.65×)부터 2.25× 초근접까지 비교 · 맵+캐릭터 동시 확대, 레이드 HUD는 1920×1080 고정",
+        [
+            (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, z, 960, 595, hs, bs, False, True, lbl), hi)
+            for (z, hs, bs, lbl, hi) in close_zoom_s1
+        ],
+        "Stage1_1920x1080_CloseZoom_4Views.png",
+    )
+
+    close_zoom_lobby = [
+        (1.65, 2.0, 2.5, "대기실 줌 1.65× (기존 4번째) · 화면 영웅 122px (11.3%)", False),
+        (1.85, 2.0, 2.5, "대기실 줌 1.85× (근접 추천) · 화면 영웅 137px (12.7%)", True),
+        (2.05, 2.0, 2.5, "대기실 줌 2.05× (초근접 로비) · 화면 영웅 152px (14.0%)", False),
+        (2.25, 2.0, 2.5, "대기실 줌 2.25× (최대 근접) · 화면 영웅 167px (15.4%)", False),
+    ]
+    save_4grid(
+        "ASTELLA · 대기실 (여명의 성소) 1920×1080 근접 확대 4종 비교 (1.65× ~ 2.25×)",
+        "기존 4번째(1.65×)부터 2.25× 초근접까지 비교 · WASD 이동 시 카메라가 다리·관·조율대로 부드럽게 추적",
+        [
+            (render_zoomed_ingame_scene(built[lobby_m["id"]], lobby_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl), hi)
+            for (z, hs, bs, lbl, hi) in close_zoom_lobby
+        ],
+        "Lobby_1920x1080_CloseZoom_4Views.png",
+    )
+
+    # 5) Full Native 1920x1080 Close-Up Individual Screenshots (1.65x, 1.90x, 2.15x)
+    for z, fname in [
+        (1.65, "Stage1_1920x1080_Zoom165.png"),
+        (1.90, "Stage1_1920x1080_Zoom190.png"),
+        (2.15, "Stage1_1920x1080_Zoom215.png"),
+    ]:
+        render_zoomed_ingame_scene(
+            built[s1_m["id"]], s1_m, heroes, bosses,
+            cam_zoom=z, cam_cx=960, cam_cy=595,
+            hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
+        ).save(CMP_DIR / fname, format="PNG", optimize=True)
+
+    render_zoomed_ingame_scene(
+        built[lobby_m["id"]], lobby_m, heroes, bosses,
+        cam_zoom=1.90, cam_cx=960, cam_cy=585,
+        hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
+    ).save(CMP_DIR / "Lobby_1920x1080_Zoom190.png", format="PNG", optimize=True)
+
     print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
 
 
@@ -508,18 +559,19 @@ def build_interactive_ingame_viewer(
       <div class="panel-box zoom-box">
         <div class="panel-title">
           <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom)</span>
-          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.40×</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.85×</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="zoomSlider" min="1.00" max="2.20" step="0.05" value="1.40" oninput="setCamZoom(parseFloat(this.value))">
-          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1371×771 px (무대 꽉 참 · HUD 고정)</div>
+          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="1.85" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1038×584 px (근접 액션 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setCamZoom(1.00)">1.00× 전체</button>
-          <button class="chip" onclick="setCamZoom(1.25)">1.25× 광역</button>
-          <button class="chip sel" onclick="setCamZoom(1.40)">1.40× 추천</button>
-          <button class="chip" onclick="setCamZoom(1.65)">1.65× 근접</button>
-          <button class="chip" onclick="setCamZoom(1.90)">1.90× 초근접</button>
+          <button class="chip" onclick="setCamZoom(1.40)">1.40×</button>
+          <button class="chip" onclick="setCamZoom(1.65)">1.65× (4번째)</button>
+          <button class="chip sel" onclick="setCamZoom(1.85)">1.85× 근접</button>
+          <button class="chip" onclick="setCamZoom(2.05)">2.05× 초근접</button>
+          <button class="chip" onclick="setCamZoom(2.25)">2.25×</button>
+          <button class="chip" onclick="setCamZoom(2.50)">2.50×</button>
         </div>
         <div class="chip-row" style="margin-top:2px;">
           <button class="btn cyan" id="togFollow" onclick="toggleFlag('followHero')">WASD 이동 시 카메라 추적</button>
@@ -530,11 +582,11 @@ def build_interactive_ingame_viewer(
       <div class="panel-box">
         <div class="panel-title"><span>추천 조합 프리셋 (줌 + 스케일)</span></div>
         <div class="chip-row">
-          <button class="chip" onclick="applyCombo(1.25, 2.0, 2.5)">광역 레이드 (1.25 / 2.0 / 2.5)</button>
-          <button class="chip sel" onclick="applyCombo(1.40, 2.0, 2.5)">밸런스 추천 (1.40 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(1.40, 2.0, 3.0)">거대 보스 (1.40 / 2.0 / 3.0)</button>
-          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">근접 액션 (1.65 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(1.65, 1.8, 2.3)">근접 정밀 (1.65 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">4번째 근접 (1.65 / 2.0 / 2.5)</button>
+          <button class="chip sel" onclick="applyCombo(1.85, 2.0, 2.5)">더 확대 추천 (1.85 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.05, 1.8, 2.3)">초근접 밸런스 (2.05 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(2.05, 2.0, 2.5)">초근접 대형 (2.05 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.25, 1.8, 2.2)">최대 근접 (2.25 / 1.8 / 2.2)</button>
         </div>
       </div>
 
@@ -613,9 +665,9 @@ const imgCache = {{ maps: {{}}, heroes: {{}}, bosses: {{}} }};
 const state = {{
   mapKey: 'stage1',
   viewMode: 'fit',
-  camZoom: 1.40,
+  camZoom: 1.85,
   camX: 960,
-  camY: 585,
+  camY: 595,
   followHero: true,
   heroScale: 2.0,
   bossScale: 2.5,
@@ -1003,7 +1055,7 @@ function updateUI() {{
 
 function selectMap(k) {{ state.mapKey = k; state.camX = 960; state.camY = 585; updateUI(); }}
 function setViewMode(mode) {{ state.viewMode = mode; updateUI(); }}
-function setCamZoom(v) {{ state.camZoom = Math.max(1.0, Math.min(2.2, Math.round(v * 20) / 20)); clampCam(); updateUI(); }}
+function setCamZoom(v) {{ state.camZoom = Math.max(1.0, Math.min(2.8, Math.round(v * 20) / 20)); clampCam(); updateUI(); }}
 function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); }}
 function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); }}
 function applyCombo(z, hs, bs) {{ state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }}

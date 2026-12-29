@@ -140,18 +140,19 @@
       <div class="panel-box zoom-box">
         <div class="panel-title">
           <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom)</span>
-          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.40×</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.85×</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="zoomSlider" min="1.00" max="2.20" step="0.05" value="1.40" oninput="setCamZoom(parseFloat(this.value))">
-          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1371×771 px (무대 꽉 참 · HUD 고정)</div>
+          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="1.85" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1038×584 px (근접 액션 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setCamZoom(1.00)">1.00× 전체</button>
-          <button class="chip" onclick="setCamZoom(1.25)">1.25× 광역</button>
-          <button class="chip sel" onclick="setCamZoom(1.40)">1.40× 추천</button>
-          <button class="chip" onclick="setCamZoom(1.65)">1.65× 근접</button>
-          <button class="chip" onclick="setCamZoom(1.90)">1.90× 초근접</button>
+          <button class="chip" onclick="setCamZoom(1.40)">1.40×</button>
+          <button class="chip" onclick="setCamZoom(1.65)">1.65× (4번째)</button>
+          <button class="chip sel" onclick="setCamZoom(1.85)">1.85× 근접</button>
+          <button class="chip" onclick="setCamZoom(2.05)">2.05× 초근접</button>
+          <button class="chip" onclick="setCamZoom(2.25)">2.25×</button>
+          <button class="chip" onclick="setCamZoom(2.50)">2.50×</button>
         </div>
         <div class="chip-row" style="margin-top:2px;">
           <button class="btn cyan" id="togFollow" onclick="toggleFlag('followHero')">WASD 이동 시 카메라 추적</button>
@@ -162,11 +163,11 @@
       <div class="panel-box">
         <div class="panel-title"><span>추천 조합 프리셋 (줌 + 스케일)</span></div>
         <div class="chip-row">
-          <button class="chip" onclick="applyCombo(1.25, 2.0, 2.5)">광역 레이드 (1.25 / 2.0 / 2.5)</button>
-          <button class="chip sel" onclick="applyCombo(1.40, 2.0, 2.5)">밸런스 추천 (1.40 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(1.40, 2.0, 3.0)">거대 보스 (1.40 / 2.0 / 3.0)</button>
-          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">근접 액션 (1.65 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(1.65, 1.8, 2.3)">근접 정밀 (1.65 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">4번째 근접 (1.65 / 2.0 / 2.5)</button>
+          <button class="chip sel" onclick="applyCombo(1.85, 2.0, 2.5)">더 확대 추천 (1.85 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.05, 1.8, 2.3)">초근접 밸런스 (2.05 / 1.8 / 2.3)</button>
+          <button class="chip" onclick="applyCombo(2.05, 2.0, 2.5)">초근접 대형 (2.05 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(2.25, 1.8, 2.2)">최대 근접 (2.25 / 1.8 / 2.2)</button>
         </div>
       </div>
 
@@ -245,9 +246,9 @@ const imgCache = { maps: {}, heroes: {}, bosses: {} };
 const state = {
   mapKey: 'stage1',
   viewMode: 'fit',
-  camZoom: 1.40,
+  camZoom: 1.85,
   camX: 960,
-  camY: 585,
+  camY: 595,
   followHero: true,
   heroScale: 2.0,
   bossScale: 2.5,
@@ -635,7 +636,7 @@ function updateUI() {
 
 function selectMap(k) { state.mapKey = k; state.camX = 960; state.camY = 585; updateUI(); }
 function setViewMode(mode) { state.viewMode = mode; updateUI(); }
-function setCamZoom(v) { state.camZoom = Math.max(1.0, Math.min(2.2, Math.round(v * 20) / 20)); clampCam(); updateUI(); }
+function setCamZoom(v) { state.camZoom = Math.max(1.0, Math.min(2.8, Math.round(v * 20) / 20)); clampCam(); updateUI(); }
 function setHeroScale(v) { state.heroScale = Math.round(v * 10) / 10; updateUI(); }
 function setBossScale(v) { state.bossScale = Math.round(v * 10) / 10; updateUI(); }
 function applyCombo(z, hs, bs) { state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }
