@@ -68,9 +68,9 @@ CHAR_CFG = {
 
 RAW = {
     "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v1_1798523310386.jpg"),
-    "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v3_1798523245220.jpg"),
+    "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v3_1798524541007.jpg"),
     "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_v3_1798523439540.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_1798523513872.jpg"),
+    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_1798524616081.jpg"),
 }
 
 
@@ -247,38 +247,51 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
     def _is_teal_or_blue(r, g, b):
         return (g >= 100 and b >= 115 and r <= 125) or (b >= 175 and r <= 170)
 
-    # 1. Clean old lash / stray dark / teal pixels on ey-2 and ey-1 (prevents 2px thick double-lashes!)
+    # 1. Clean old lash / stray dark / teal / rose-shadow pixels across wider span [lx-2 .. rx+3]
+    #    (eliminates the stray raw left-eye dark pixel at lx-2 that made a droopy 3px sad lash!)
+    def _is_dark_or_rose(r, g, b):
+        return _is_dark(r, g, b) or (r == 176 and g == 108 and b == 112)
+
     for y in (ey - 2, ey - 1):
-        for x in range(lx - 1, rx + 3):
+        for x in range(lx - 2, rx + 4):
             if 0 <= y < H and 0 <= x < W and out[y, x, 3] >= 128:
                 pr, pg, pb = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
-                if _is_dark(pr, pg, pb) or _is_teal_or_blue(pr, pg, pb):
+                if _is_dark_or_rose(pr, pg, pb) or _is_teal_or_blue(pr, pg, pb):
                     out[y, x] = bang
 
-    # 2. Clean eye rows (ey, ey+1) cleanly to warm pale skin inside [lx .. rx+1] and clean stray outer specks
+    # 2. Clean eye rows (ey, ey+1) cleanly to warm pale skin inside [lx .. rx+1] and clean outer sides [lx-2, lx-1, rx+2, rx+3]
     for y in (ey, ey + 1):
         for x in range(lx, rx + 2):
             if 0 <= y < H and 0 <= x < W:
                 out[y, x] = skin
-        for sx in (lx - 1, rx + 2):
+        for sx in (lx - 2, lx - 1, rx + 2, rx + 3):
             if 0 <= y < H and 0 <= sx < W and out[y, sx, 3] >= 128:
                 pr, pg, pb = int(out[y, sx, 0]), int(out[y, sx, 1]), int(out[y, sx, 2])
-                if _is_teal_or_blue(pr, pg, pb) or (y == ey + 1 and _is_dark(pr, pg, pb)):
+                if _is_teal_or_blue(pr, pg, pb) or _is_dark_or_rose(pr, pg, pb):
                     out[y, sx] = bang
 
-    # 3. Clean under-eye / cheek / mouth rows (ey+2, ey+3) of stray teal/blue/mouth dots
-    for x in range(lx - 1, rx + 3):
+    # 3. Clean under-eye / cheek / 1px chibi chin rows (ey+2, ey+3) matching 05_bard's exact chibi proportions!
+    for x in range(lx - 2, rx + 4):
         if 0 <= ey + 2 < H and 0 <= x < W and out[ey + 2, x, 3] >= 128:
             pr, pg, pb = int(out[ey + 2, x, 0]), int(out[ey + 2, x, 1]), int(out[ey + 2, x, 2])
             if lx <= x <= rx + 1:
                 out[ey + 2, x] = skin
-            elif _is_teal_or_blue(pr, pg, pb) or _is_dark(pr, pg, pb):
+            elif _is_teal_or_blue(pr, pg, pb) or _is_dark_or_rose(pr, pg, pb):
                 out[ey + 2, x] = bang
-    for x in range(lx + 1, rx + 1):
+    for x in range(lx, rx + 2):
         if 0 <= ey + 3 < H and 0 <= x < W and out[ey + 3, x, 3] >= 128:
-            pr, pg, pb = int(out[ey + 3, x, 0]), int(out[ey + 3, x, 1]), int(out[ey + 3, x, 2])
-            if not _is_dark(pr, pg, pb):
+            if lx <= x <= rx:
                 out[ey + 3, x] = skin
+            else:
+                pr, pg, pb = int(out[ey + 3, x, 0]), int(out[ey + 3, x, 1]), int(out[ey + 3, x, 2])
+                if _is_dark_or_rose(pr, pg, pb) or _is_teal_or_blue(pr, pg, pb):
+                    out[ey + 3, x] = bang
+    # Gentle 2px soft chin-neck shadow (uses soft outline only on inner 2px so it never reads like a wide black mouth!)
+    if 0 <= ey + 4 < H:
+        skin_sh = np.array([224, 184, 158, 255], dtype=np.uint8)
+        for cx_i, col in ((lx + 1, skin_sh), (lx + 2, soft), (lx + 3, soft), (lx + 4, skin_sh)):
+            if 0 <= cx_i < W:
+                out[ey + 4, cx_i] = col
 
     # 4. Stamp symmetrical FACE_STYLE_HEALER curved winged upper lashes (matching 05_bard / 04_chronomancer!)
     pe.put_px(out, lx - 1, ey,     outl)
@@ -334,16 +347,15 @@ def reinforce_dark_silhouette_border(arr):
 def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
     """
     Ensure every Run FR frame (F0..F5) has an identical, rock-solid healer face locked at
-    constant vertical offset (top_y + 11) and matching Idle's horizontal 3/4 eye position
-    (zero wobble, zero double-lash, zero eye drift across F0..F5).
+    constant vertical offset (top_y + 12, exact 05_bard chibi chin proportion!) and matching
+    Idle's horizontal 3/4 eye position (zero wobble, zero droopy lash, zero eye drift).
     """
     out_arrs = []
-    # Match Idle's horizontal eye position (base_lx - 1 accounts for forward-leaning run head)
-    locked_lx = base_lx - 1
+    locked_lx = base_lx
 
     for fi, arr in enumerate(run_fr_arrs):
         top_y = int(np.where(arr[:, :, 3] >= 128)[0].min())
-        target_ey = top_y + 11
+        target_ey = top_y + 12
         pol, ey, lx = polish_iris_healer_face(arr, force_ey=target_ey, force_lx=locked_lx)
         out_arrs.append(pol)
         print(f"  [RUN FR F{fi}] top_y={top_y}, eye_y={ey}, locked_lx={lx}")
@@ -366,7 +378,9 @@ def main():
 
     base_fr_arr = place_in_canvas(fr_q, canvas_sz=64, cx=32, foot_y=60)
     base_br_arr = place_in_canvas(br_q, canvas_sz=64, cx=32, foot_y=60)
-    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr)
+    idle_top_y = int(np.where(base_fr_arr[:, :, 3] >= 128)[0].min())
+    # Lock Idle FR eyes at top_y+11 (y=35, exact 05_bard chibi proportion & 1px rounded chin!)
+    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 11, force_lx=32)
     print(f"  [IDLE BASE] FR h={int(np.ptp(np.where(base_fr_arr[:,:,3]>=128)[0]))+1}px (ey={base_ey}, lx={base_lx}), "
           f"BR h={int(np.ptp(np.where(base_br_arr[:,:,3]>=128)[0]))+1}px")
 
