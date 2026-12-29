@@ -1,21 +1,24 @@
 """
-Astella Part 1 — 1920x1080 In-Game Viewport & Hero/Boss Scale Tuner
+Astella Part 1 — 1920x1080 In-Game Camera Zoom, Viewport & Hero/Boss Scale Tuner
 Generates:
-  1. Interactive 1920x1080 In-Game Scale & Viewport Simulator HTML (WebP-embedded, <4MB):
+  1. Interactive 1920x1080 In-Game Camera Zoom & Scale Simulator HTML (WebP-embedded, <4MB):
        - <repo_root>/맵_1920x1080_인게임뷰_스케일조정기.html
        - Map-Production/Part1-1920x1080-Square75-StyleA/ingame-scale-viewer.html
      Features:
-       - True 1920x1080 Full HD viewport (Fit-to-Window / 1:1 Native 1920x1080 / Fullscreen [F])
-       - Independent Hero Scale (1.0x~4.0x) & Boss Scale (1.0x~4.5x) sliders + quick presets
-       - Direct drag-and-drop placement of all 4 Heroes & Bosses on canvas with live Y-sorting
-       - Realistic toggleable Astella Raid HUD (Boss HP/Stagger bar, 4P Party Frame, Skill Bar)
-       - Normal/Hard Boss toggle, Boss Telegraphs, 10x10 Grid, Lobby Props toggle, Hide UI [H]
-       - 1-Click 1920x1080 PNG Snapshot Export & Scale Spec Copy
-  2. Static 1920x1080 Visual Comparison Sheets in:
+       - Real In-Game Camera Zoom (1.00x ~ 2.20x, default 1.40x) — map + characters zoom together
+         while Raid HUD stays crisp at native 1920x1080 screen space!
+       - Playable WASD / Arrow movement for lead hero with smooth Unity-style Camera Follow!
+       - Drag background to pan zoomed camera, mouse wheel to zoom, drag any Hero/Boss to reposition!
+       - True 1920x1080 Fit / 1:1 Native / Fullscreen [F] / Pure In-Game Hide UI [H]
+       - Independent Hero Scale & Boss Scale sliders showing BOTH world & actual on-screen 1080p px!
+       - 1-Click 1920x1080 PNG Snapshot Export & Scale/Camera Spec Copy
+  2. Static 1920x1080 Zoom & Scale Visual Comparison Sheets in:
        Map-Production/Part1-1920x1080-Square75-StyleA/Scale-Comparison/
-         - Stage1_1920x1080_ScaleCompare_4Presets.png
-         - Lobby_1920x1080_InGameView_Recommended.png
+         - Stage1_1920x1080_ZoomCompare_4Views.png
+         - Lobby_1920x1080_ZoomCompare_4Views.png
          - Stage1_1920x1080_InGameView_Recommended.png
+         - Lobby_1920x1080_InGameView_Recommended.png
+         - Stage1_1920x1080_ScaleCompare_4Presets.png
 """
 from __future__ import annotations
 
@@ -62,11 +65,13 @@ def draw_ingame_hud_pil(
     heroes: dict[str, Image.Image],
     is_lobby: bool = False,
     is_hard: bool = False,
+    cam_zoom: float = 1.40,
+    hero_scale: float = 2.0,
+    boss_scale: float = 2.5,
 ) -> None:
-    """Draw a clean, realistic Astella twilight-gold 1920x1080 Raid HUD overlay onto canvas."""
+    """Draw a crisp native-1920x1080 Astella twilight-gold Raid HUD overlay on top of the zoomed camera."""
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    f_lg = load_font(22, True)
     f_md = load_font(16, True)
     f_sm = load_font(13, True)
     f_xs = load_font(12, False)
@@ -82,19 +87,16 @@ def draw_ingame_hud_pil(
     for idx, (hk, hname, hp_r, mp_r, col) in enumerate(party_info):
         y = py0 + idx * 62
         d.rounded_rectangle([px0, y, px0 + 258, y + 52], radius=10, fill=(14, 15, 28, 198), outline=(92, 86, 128, 190), width=2)
-        # Portrait box
         d.rounded_rectangle([px0 + 6, y + 6, px0 + 46, y + 46], radius=7, fill=(26, 28, 48, 235), outline=(*col, 220), width=2)
         h_im = heroes[hk].crop((14, 18, 50, 54)).resize((36, 36), Image.Resampling.NEAREST)
         ov.alpha_composite(h_im, (px0 + 8, y + 8))
         d.text((px0 + 54, y + 6), hname, fill=(238, 240, 252, 245), font=f_sm)
-        # HP bar
         d.rounded_rectangle([px0 + 54, y + 25, px0 + 246, y + 36], radius=4, fill=(24, 24, 38, 230))
         d.rounded_rectangle([px0 + 55, y + 26, px0 + 55 + int(190 * hp_r), y + 35], radius=3, fill=(84, 214, 148, 245))
-        # MP bar
         d.rounded_rectangle([px0 + 54, y + 39, px0 + 246, y + 46], radius=3, fill=(24, 24, 38, 230))
         d.rounded_rectangle([px0 + 55, y + 40, px0 + 55 + int(190 * mp_r), y + 45], radius=2, fill=(84, 174, 248, 240))
 
-    # 2) Top-Center: Boss Raid HP & Stagger Bar (or Sanctuary Area Banner for Lobby)
+    # 2) Top-Center: Boss Raid HP & Stagger Bar (or Sanctuary Banner)
     if is_lobby:
         d.rounded_rectangle([710, 20, 1210, 82], radius=12, fill=(14, 15, 28, 195), outline=(218, 184, 108, 210), width=2)
         d.text((870, 28), "여명의 성소 · 원정 대기실", fill=(246, 218, 134, 255), font=f_md)
@@ -105,31 +107,27 @@ def draw_ingame_hud_pil(
         boss_label = map_meta["boss_title"] + ("  [하드 각성]" if is_hard else "  [노멀]")
         d.text((bx0 + 18, by0 + 8), boss_label, fill=(246, 224, 152, 255), font=f_md)
         d.text((bx1 - 118, by0 + 10), "×20줄 · 84%", fill=(255, 148, 158, 255), font=f_sm)
-        # Main Boss HP bar
         d.rounded_rectangle([bx0 + 16, by0 + 36, bx1 - 16, by0 + 58], radius=6, fill=(28, 18, 30, 240), outline=(92, 62, 76, 220), width=1)
         fill_w = int((bx1 - bx0 - 34) * 0.84)
         hp_col = (196, 62, 128, 245) if is_hard else (218, 66, 78, 245)
         d.rounded_rectangle([bx0 + 17, by0 + 37, bx0 + 17 + fill_w, by0 + 57], radius=5, fill=hp_col)
-        # Stagger (무력화) gauge
         d.rounded_rectangle([bx0 + 16, by0 + 64, bx1 - 16, by0 + 78], radius=4, fill=(24, 22, 36, 235))
         st_w = int((bx1 - bx0 - 34) * 0.58)
         d.rounded_rectangle([bx0 + 17, by0 + 65, bx0 + 17 + st_w, by0 + 77], radius=3, fill=(224, 176, 74, 240))
         d.text((bx0 + 22, by0 + 63), "무력화 게이지", fill=(28, 22, 18, 235), font=f_xs)
 
-    # 3) Top-Right: Compact Mini-Info Pill
-    d.rounded_rectangle([1676, 24, 1894, 82], radius=10, fill=(14, 15, 28, 192), outline=(92, 86, 128, 185), width=2)
-    d.text((1694, 32), f"{map_meta['title']} ({map_meta['stage_tag']})", fill=(238, 240, 252, 245), font=f_sm)
-    d.text((1694, 54), "1920×1080 FHD · 60 FPS", fill=(109, 242, 180, 230), font=f_xs)
+    # 3) Top-Right: Camera & Scale Readout Pill
+    d.rounded_rectangle([1648, 24, 1894, 86], radius=10, fill=(14, 15, 28, 196), outline=(92, 86, 128, 185), width=2)
+    d.text((1664, 32), f"{map_meta['title']} · 줌 {cam_zoom:.2f}×", fill=(246, 218, 134, 250), font=f_sm)
+    d.text((1664, 54), f"영웅 {hero_scale:.1f}× · 보스 {boss_scale:.1f}× (FHD)", fill=(109, 242, 180, 235), font=f_xs)
 
     # 4) Bottom-Center: Astella Raid Action Hotbar
     hx0, hy0, hx1, hy1 = 635, 976, 1285, 1060
     d.rounded_rectangle([hx0, hy0, hx1, hy1], radius=14, fill=(14, 15, 28, 206), outline=(198, 168, 98, 210), width=2)
-    # Left HP orb & Right MP orb
     d.ellipse([hx0 + 14, hy0 + 10, hx0 + 78, hy0 + 74], fill=(168, 42, 58, 235), outline=(232, 196, 118, 240), width=2)
     d.text((hx0 + 30, hy0 + 33), "HP", fill=(255, 238, 240, 255), font=f_sm)
     d.ellipse([hx1 - 78, hy0 + 10, hx1 - 14, hy0 + 74], fill=(46, 118, 208, 235), outline=(232, 196, 118, 240), width=2)
     d.text((hx1 - 60, hy0 + 33), "MP", fill=(236, 246, 255, 255), font=f_sm)
-    # 7 Skill Slots (Q, W, E, R, D, F, SPACE)
     keys = ["Q", "W", "E", "R", "A", "S", "SPC"]
     slot_cols = [
         (78, 154, 224), (218, 172, 74), (112, 212, 168), (216, 86, 124),
@@ -146,18 +144,37 @@ def draw_ingame_hud_pil(
     canvas.alpha_composite(ov)
 
 
-def render_scene_at_scale(
+def render_zoomed_ingame_scene(
     map_im: Image.Image,
     map_meta: dict,
     heroes: dict[str, Image.Image],
     bosses: dict[str, tuple[Image.Image, int, int]],
-    hero_scale: float,
-    boss_scale: float,
+    cam_zoom: float = 1.40,
+    cam_cx: float = 960.0,
+    cam_cy: float = 585.0,
+    hero_scale: float = 2.0,
+    boss_scale: float = 2.5,
     is_hard: bool = False,
     with_hud: bool = True,
     badge_text: str | None = None,
 ) -> Image.Image:
-    cv = map_im.convert("RGBA")
+    """Render a true 1920x1080 in-game view with camera zoom + crisp sprites + native 1080p HUD."""
+    # 1) Compute clamped camera viewport in 1920x1080 world coordinates
+    view_w = W / cam_zoom
+    view_h = H / cam_zoom
+    vx0 = max(0.0, min(W - view_w, cam_cx - view_w / 2.0))
+    vy0 = max(0.0, min(H - view_h, cam_cy - view_h / 2.0))
+    vx1 = vx0 + view_w
+    vy1 = vy0 + view_h
+
+    # Crop & zoom map cleanly into 1920x1080 viewport
+    map_crop = map_im.crop((int(round(vx0)), int(round(vy0)), int(round(vx1)), int(round(vy1))))
+    cv = map_crop.resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
+
+    def world_to_screen(wx: float, wy: float) -> tuple[float, float]:
+        return ((wx - vx0) * cam_zoom, (wy - vy0) * cam_zoom)
+
+    # 2) Render Y-sorted entities at (entity_scale * cam_zoom) with NEAREST for razor-crisp pixel art!
     ents = []
     b_list = map_meta["bosses_hard"] if is_hard else map_meta["bosses_normal"]
     for bid, bx, by, flip in b_list:
@@ -170,32 +187,44 @@ def render_scene_at_scale(
     sh_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     shd = ImageDraw.Draw(sh_layer)
     for kind, ey, ex, im, fx, fy, flip, sc in ents:
+        sx, sy = world_to_screen(ex, ey)
+        eff_sc = sc * cam_zoom
         if kind == "boss":
-            rx = int(round((34 if is_hard else 26) * sc))
-            ry = int(round((15 if is_hard else 11) * sc))
-            shd.ellipse([ex - rx, ey - ry, ex + rx, ey + ry], fill=(12, 10, 24, 138))
+            rx = int(round((34 if is_hard else 26) * eff_sc))
+            ry = int(round((15 if is_hard else 11) * eff_sc))
+            shd.ellipse([sx - rx, sy - ry, sx + rx, sy + ry], fill=(12, 10, 24, 138))
         else:
-            rx = int(round(12 * sc))
-            ry = int(round(5.5 * sc))
-            shd.ellipse([ex - rx, ey - ry, ex + rx, ey + ry], fill=(12, 10, 24, 128))
+            rx = int(round(12 * eff_sc))
+            ry = int(round(5.5 * eff_sc))
+            shd.ellipse([sx - rx, sy - ry, sx + rx, sy + ry], fill=(12, 10, 24, 128))
     cv.alpha_composite(sh_layer)
 
     for kind, ey, ex, im, fx, fy, flip, sc in ents:
+        sx, sy = world_to_screen(ex, ey)
+        eff_sc = sc * cam_zoom
         spr = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else im
-        sw = max(1, int(round(spr.width * sc)))
-        sh = max(1, int(round(spr.height * sc)))
+        sw = max(1, int(round(spr.width * eff_sc)))
+        sh = max(1, int(round(spr.height * eff_sc)))
         spr_s = spr.resize((sw, sh), Image.Resampling.NEAREST)
-        dx = int(round(ex - fx * sc))
-        dy = int(round(ey - fy * sc))
+        dx = int(round(sx - fx * eff_sc))
+        dy = int(round(sy - fy * eff_sc))
         m1920.paste_alpha_safe(cv, spr_s, dx, dy)
 
+    # 3) Composite native-resolution 1920x1080 Raid HUD on top!
     if with_hud:
-        draw_ingame_hud_pil(cv, map_meta, heroes, is_lobby=(map_meta["key"] == "lobby"), is_hard=is_hard)
+        draw_ingame_hud_pil(
+            cv, map_meta, heroes,
+            is_lobby=(map_meta["key"] == "lobby"),
+            is_hard=is_hard,
+            cam_zoom=cam_zoom,
+            hero_scale=hero_scale,
+            boss_scale=boss_scale,
+        )
 
     if badge_text:
         bd = ImageDraw.Draw(cv)
         f_b = load_font(18, True)
-        bd.rounded_rectangle([24, 980, 610, 1054], radius=12, fill=(12, 13, 24, 232), outline=(109, 242, 180, 235), width=2)
+        bd.rounded_rectangle([24, 980, 614, 1054], radius=12, fill=(12, 13, 24, 232), outline=(109, 242, 180, 235), width=2)
         bd.text((40, 1004), badge_text, fill=(246, 248, 255, 255), font=f_b)
 
     return cv.convert("RGB")
@@ -208,51 +237,91 @@ def build_static_scale_sheets(
 ) -> None:
     CMP_DIR.mkdir(parents=True, exist_ok=True)
     meta_by_key = {m["key"]: m for m in m1920.MAPS_META}
-
-    # 1) Full 1920x1080 In-Game Recommended Previews (Lobby & Stage 1)
     lobby_m = meta_by_key["lobby"]
     s1_m = meta_by_key["stage1"]
 
-    lobby_rec = render_scene_at_scale(
+    # 1) Full 1920x1080 Zoomed Recommended In-Game Previews (Zoom 1.40x, Hero 2.0x -> 104px, Boss 2.5x -> 217px!)
+    lobby_rec = render_zoomed_ingame_scene(
         built[lobby_m["id"]], lobby_m, heroes, bosses,
-        hero_scale=2.5, boss_scale=3.0, is_hard=False, with_hud=True,
+        cam_zoom=1.40, cam_cx=960, cam_cy=585,
+        hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
     )
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
 
-    s1_rec = render_scene_at_scale(
+    s1_rec = render_zoomed_ingame_scene(
         built[s1_m["id"]], s1_m, heroes, bosses,
-        hero_scale=2.5, boss_scale=3.0, is_hard=False, with_hud=True,
+        cam_zoom=1.40, cam_cx=960, cam_cy=585,
+        hero_scale=2.0, boss_scale=2.5, is_hard=False, with_hud=True,
     )
     s1_rec.save(CMP_DIR / "Stage1_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
 
-    # 2) 2x2 Scale Comparison Sheet on Stage 1 (4 concrete Hero/Boss presets!)
-    presets = [
-        (2.0, 2.5, "시안 1 · 컴팩트  영웅 2.0× (74px) / 보스 2.5× (155px)"),
-        (2.0, 3.0, "시안 2 · 정수픽셀  영웅 2.0× (74px) / 보스 3.0× (186px)"),
-        (2.5, 3.0, "시안 3 · 밸런스 추천  영웅 2.5× (93px) / 보스 3.0× (186px)"),
-        (3.0, 3.5, "시안 4 · 대형 시인성  영웅 3.0× (111px) / 보스 3.5× (217px)"),
-    ]
+    # 2) Stage 1 — 4 Camera Zoom Levels Comparison (1.00x / 1.25x / 1.40x 추천 / 1.65x 근접)
     tw, th = 960, 540
     gap = 16
     hdr_h = 68
-    sheet = Image.new("RGB", (tw * 2 + gap * 3, hdr_h + th * 2 + gap * 3), (12, 13, 22))
-    sd = ImageDraw.Draw(sheet)
-    sd.text((22, 14), "ASTELLA · 1920×1080 인게임 캐릭터 / 보스 스케일 4종 비교 (Stage 1 마을 광장 · 2:1 마름모)", fill=(246, 214, 126), font=load_font(26, True))
-    sd.text((22, 46), "영웅 원본 64×64 (실키 37px) · 노멀 보스 원본 96×96 (실키 62px) · 하드 보스 원본 128×128 (실키 89px) · 실제 1920×1080 HUD 포함", fill=(166, 174, 206), font=load_font(15, False))
 
-    for i, (hs, bs, lbl) in enumerate(presets):
-        im_full = render_scene_at_scale(
-            built[s1_m["id"]], s1_m, heroes, bosses,
-            hero_scale=hs, boss_scale=bs, is_hard=False, with_hud=True, badge_text=lbl,
-        )
-        r, c = i // 2, i % 2
-        px = gap + c * (tw + gap)
-        py = hdr_h + gap + r * (th + gap)
-        sheet.paste(im_full.resize((tw, th), Image.Resampling.LANCZOS), (px, py))
-        sd.rectangle([px, py, px + tw - 1, py + th - 1], outline=(109, 242, 180) if i == 2 else (78, 84, 120), width=3 if i == 2 else 1)
+    def save_4grid(title: str, subtitle: str, items: list[tuple[Image.Image, bool]], out_name: str) -> None:
+        sheet = Image.new("RGB", (tw * 2 + gap * 3, hdr_h + th * 2 + gap * 3), (12, 13, 22))
+        sd = ImageDraw.Draw(sheet)
+        sd.text((22, 14), title, fill=(246, 214, 126), font=load_font(26, True))
+        sd.text((22, 46), subtitle, fill=(166, 174, 206), font=load_font(15, False))
+        for i, (im_full, highlight) in enumerate(items):
+            r, c = i // 2, i % 2
+            px = gap + c * (tw + gap)
+            py = hdr_h + gap + r * (th + gap)
+            sheet.paste(im_full.resize((tw, th), Image.Resampling.LANCZOS), (px, py))
+            sd.rectangle([px, py, px + tw - 1, py + th - 1], outline=(109, 242, 180) if highlight else (78, 84, 120), width=3 if highlight else 1)
+        sheet.save(CMP_DIR / out_name, format="PNG", optimize=True)
 
-    sheet.save(CMP_DIR / "Stage1_1920x1080_ScaleCompare_4Presets.png", format="PNG", optimize=True)
-    print(f"Saved static scale comparison sheets in: {CMP_DIR}")
+    zoom_presets_s1 = [
+        (1.00, 2.0, 2.5, "줌 1.00× (맵 전체) · 화면 영웅 74px / 보스 155px", False),
+        (1.25, 2.0, 2.5, "줌 1.25× (광역 레이드) · 화면 영웅 93px / 보스 194px", False),
+        (1.40, 2.0, 2.5, "줌 1.40× (무대 꽉 참 추천) · 화면 영웅 104px / 보스 217px", True),
+        (1.65, 2.0, 2.5, "줌 1.65× (근접 액션) · 화면 영웅 122px / 보스 256px", False),
+    ]
+    save_4grid(
+        "ASTELLA · Stage 1 (마을 광장 2:1 마름모) 1920×1080 인게임 카메라 줌 4종 비교",
+        "월드 기준 영웅 2.0× / 보스 2.5× 고정 · 카메라 줌에 따라 맵과 캐릭터가 함께 확대되며 HUD는 1920×1080 고정 유지",
+        [
+            (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl), hi)
+            for (z, hs, bs, lbl, hi) in zoom_presets_s1
+        ],
+        "Stage1_1920x1080_ZoomCompare_4Views.png",
+    )
+
+    zoom_presets_lobby = [
+        (1.00, 2.0, 2.5, "대기실 줌 1.00× (전체 성소) · 화면 영웅 74px", False),
+        (1.25, 2.0, 2.5, "대기실 줌 1.25× (넓은 성소) · 화면 영웅 93px", False),
+        (1.40, 2.0, 2.5, "대기실 줌 1.40× (무대 꽉 참 추천) · 화면 영웅 104px", True),
+        (1.65, 2.0, 2.5, "대기실 줌 1.65× (근접 로비) · 화면 영웅 122px", False),
+    ]
+    save_4grid(
+        "ASTELLA · 대기실 (여명의 성소) 1920×1080 인게임 카메라 줌 4종 비교",
+        "월드 기준 영웅 2.0× 고정 · 인게임에서는 이동 시 카메라가 부드럽게 추적(WASD 체험은 HTML 조정기 지원)",
+        [
+            (render_zoomed_ingame_scene(built[lobby_m["id"]], lobby_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl), hi)
+            for (z, hs, bs, lbl, hi) in zoom_presets_lobby
+        ],
+        "Lobby_1920x1080_ZoomCompare_4Views.png",
+    )
+
+    # 3) Stage 1 — 4 Character/Boss Scale Presets at Recommended 1.40x Camera Zoom
+    scale_presets = [
+        (1.7, 2.2, "줌 1.40× · 컴팩트  영웅 1.7×(88px) / 보스 2.2×(191px)", False),
+        (2.0, 2.5, "줌 1.40× · 밸런스 추천  영웅 2.0×(104px) / 보스 2.5×(217px)", True),
+        (2.0, 3.0, "줌 1.40× · 거대 보스  영웅 2.0×(104px) / 보스 3.0×(260px)", False),
+        (2.3, 2.8, "줌 1.40× · 대형 시인성  영웅 2.3×(119px) / 보스 2.8×(243px)", False),
+    ]
+    save_4grid(
+        "ASTELLA · 1.40× 인게임 확대 시점 기준 캐릭터 / 보스 스케일 4종 비교 (Stage 1)",
+        "1920×1080 카메라 줌 1.40× 적용 · 실제 화면 표시 픽셀(px) 기준으로 영웅과 보스 체급 비교",
+        [
+            (render_zoomed_ingame_scene(built[s1_m["id"]], s1_m, heroes, bosses, 1.40, 960, 585, hs, bs, False, True, lbl), hi)
+            for (hs, bs, lbl, hi) in scale_presets
+        ],
+        "Stage1_1920x1080_ScaleCompare_4Presets.png",
+    )
+    print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
 
 
 def build_interactive_ingame_viewer(
@@ -302,7 +371,7 @@ def build_interactive_ingame_viewer(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Astella · 1920×1080 인게임 뷰 & 캐릭터·보스 스케일 조정기</title>
+<title>Astella · 1920×1080 인게임 카메라 줌 & 캐릭터·보스 스케일 조정기</title>
 <style>
   :root {{
     --bg: #080912; --panel: rgba(16, 17, 30, 0.94); --card: #16182a;
@@ -311,14 +380,11 @@ def build_interactive_ingame_viewer(
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{ width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: "Malgun Gothic", "Pretendard", system-ui, sans-serif; overflow: hidden; }}
-
   .app {{ display: flex; flex-direction: column; width: 100%; height: 100%; }}
 
-  /* Top Compact Control Bar */
   .topbar {{
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
-    z-index: 20; transition: transform .18s ease, opacity .18s ease;
+    padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); z-index: 20;
   }}
   .topbar.hidden {{ display: none; }}
   .brand {{ display: flex; align-items: center; gap: 10px; }}
@@ -342,39 +408,32 @@ def build_interactive_ingame_viewer(
   .btn.violet {{ background: var(--violet); color: #1a0f34; border-color: var(--violet); font-weight: 800; }}
   .btn.rose {{ background: var(--rose); color: #2b0a14; border-color: var(--rose); font-weight: 800; }}
 
-  /* Main Workspace: Viewport + Right Scale Inspector */
   .main {{ flex: 1; display: flex; min-height: 0; position: relative; }}
-
   .stage-wrap {{
     flex: 1; min-width: 0; min-height: 0; background: #05060c;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
   }}
-  .stage-wrap.native100 {{
-    overflow: auto; align-items: flex-start; justify-content: flex-start;
-  }}
+  .stage-wrap.native100 {{ overflow: auto; align-items: flex-start; justify-content: flex-start; }}
   canvas#gameCanvas {{
     display: block; background: #090a14;
-    box-shadow: 0 12px 44px rgba(0,0,0,0.72);
-    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 12px 44px rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.12);
     cursor: grab;
   }}
   canvas#gameCanvas.dragging {{ cursor: grabbing; }}
   canvas#gameCanvas.crisp {{ image-rendering: pixelated; image-rendering: crisp-edges; }}
 
-  /* Right Collapsible Tuner Sidebar */
   .sidebar {{
-    width: 316px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border);
-    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; z-index: 15;
+    width: 326px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; z-index: 15;
   }}
   .sidebar.hidden {{ display: none; }}
   .panel-box {{
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 10px; padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+    border-radius: 10px; padding: 10px 11px; display: flex; flex-direction: column; gap: 7px;
   }}
+  .panel-box.zoom-box {{ border-color: rgba(103, 216, 255, 0.42); background: rgba(103, 216, 255, 0.05); }}
   .panel-title {{ font-size: 12.5px; font-weight: 800; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }}
   .slider-row {{ display: flex; flex-direction: column; gap: 4px; }}
-  .slider-hdr {{ display: flex; justify-content: space-between; font-size: 12px; }}
   .slider-val {{ font-weight: 800; color: var(--mint); }}
   .slider-sub {{ font-size: 11px; color: var(--muted); }}
   input[type=range] {{ width: 100%; accent-color: var(--gold); cursor: pointer; }}
@@ -399,8 +458,8 @@ def build_interactive_ingame_viewer(
   .floating-restore.show {{ display: block; }}
   .hint-bar {{
     position: absolute; bottom: 10px; left: 12px; z-index: 10; pointer-events: none;
-    background: rgba(10,11,20,0.72); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 7px; padding: 4px 9px; font-size: 11px; color: var(--muted);
+    background: rgba(10,11,20,0.78); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 7px; padding: 5px 10px; font-size: 11px; color: #c8d0ec;
   }}
   .toast {{
     position: fixed; bottom: 20px; right: 20px; z-index: 80;
@@ -415,8 +474,8 @@ def build_interactive_ingame_viewer(
 <div class="app">
   <div class="topbar" id="topbar">
     <div class="brand">
-      <h1>ASTELLA · 1920×1080 인게임 뷰 & 스케일 조정기</h1>
-      <span class="pill" id="viewBadge">16:9 맞춤 뷰</span>
+      <h1>ASTELLA · 1920×1080 인게임 카메라 줌 & 스케일 조정기</h1>
+      <span class="pill" id="viewBadge">줌 1.40× · 16:9 맞춤</span>
     </div>
 
     <div class="grp" id="mapBtns">
@@ -433,70 +492,88 @@ def build_interactive_ingame_viewer(
     <div class="grp">
       <span class="lbl">1920×1080 뷰</span>
       <button class="btn active" id="btnFit" onclick="setViewMode('fit')">화면 맞춤 (16:9)</button>
-      <button class="btn" id="btnNative" onclick="setViewMode('native')">1:1 원배율 (1920×1080)</button>
+      <button class="btn" id="btnNative" onclick="setViewMode('native')">1:1 원배율</button>
       <button class="btn" onclick="toggleFullscreen()">전체화면 (F)</button>
-      <button class="btn" onclick="togglePureInGame()">UI 숨기기 (H)</button>
+      <button class="btn" onclick="togglePureInGame()">순수 게임화면 (H)</button>
     </div>
   </div>
 
   <div class="main">
     <div class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas" class="crisp" width="1920" height="1080"></canvas>
-      <div class="hint-bar" id="hintBar">드래그: 영웅·보스 자유 이동 · 우클릭: 좌우 반전 · H: 순수 인게임 뷰 전환 · F: 전체화면</div>
+      <div class="hint-bar" id="hintBar">WASD/방향키: 아스텔라 직접 이동 + 카메라 추적 · 휠: 카메라 줌 · 빈곳 드래그: 카메라 팬 · 캐릭터 드래그: 위치조정 · H: 순수 인게임뷰 · F: 전체화면</div>
     </div>
 
     <aside class="sidebar" id="sidebar">
-      <div class="panel-box">
+      <div class="panel-box zoom-box">
         <div class="panel-title">
-          <span>추천 스케일 프리셋</span>
-          <span style="font-size:10.5px;color:var(--muted);">1920×1080 기준</span>
+          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom)</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">1.40×</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="zoomSlider" min="1.00" max="2.20" step="0.05" value="1.40" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 1371×771 px (무대 꽉 참 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="applyPreset(2.0, 2.5)">컴팩트 2.0 / 2.5</button>
-          <button class="chip" onclick="applyPreset(2.0, 3.0)">정수선명 2.0 / 3.0</button>
-          <button class="chip sel" onclick="applyPreset(2.5, 3.0)">밸런스 추천 2.5 / 3.0</button>
-          <button class="chip" onclick="applyPreset(3.0, 3.5)">대형시인 3.0 / 3.5</button>
-          <button class="chip" onclick="applyPreset(1.5, 2.0)">원거리 1.5 / 2.0</button>
+          <button class="chip" onclick="setCamZoom(1.00)">1.00× 전체</button>
+          <button class="chip" onclick="setCamZoom(1.25)">1.25× 광역</button>
+          <button class="chip sel" onclick="setCamZoom(1.40)">1.40× 추천</button>
+          <button class="chip" onclick="setCamZoom(1.65)">1.65× 근접</button>
+          <button class="chip" onclick="setCamZoom(1.90)">1.90× 초근접</button>
+        </div>
+        <div class="chip-row" style="margin-top:2px;">
+          <button class="btn cyan" id="togFollow" onclick="toggleFlag('followHero')">WASD 이동 시 카메라 추적</button>
+          <button class="btn" onclick="centerCamera()">카메라 중앙</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>영웅 (파티 4인) 크기</span><span class="slider-val" id="heroScaleTxt">2.5×</span></div>
+        <div class="panel-title"><span>추천 조합 프리셋 (줌 + 스케일)</span></div>
+        <div class="chip-row">
+          <button class="chip" onclick="applyCombo(1.25, 2.0, 2.5)">광역 레이드 (1.25 / 2.0 / 2.5)</button>
+          <button class="chip sel" onclick="applyCombo(1.40, 2.0, 2.5)">밸런스 추천 (1.40 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(1.40, 2.0, 3.0)">거대 보스 (1.40 / 2.0 / 3.0)</button>
+          <button class="chip" onclick="applyCombo(1.65, 2.0, 2.5)">근접 액션 (1.65 / 2.0 / 2.5)</button>
+          <button class="chip" onclick="applyCombo(1.65, 1.8, 2.3)">근접 정밀 (1.65 / 1.8 / 2.3)</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title"><span>영웅 (파티 4인) 월드 크기</span><span class="slider-val" id="heroScaleTxt">2.0×</span></div>
         <div class="slider-row">
-          <input type="range" id="heroSlider" min="1.0" max="4.0" step="0.1" value="2.5" oninput="setHeroScale(parseFloat(this.value))">
-          <div class="slider-sub" id="heroPxInfo">실제 키 93px · 화면 세로 8.6% (원본 64×64)</div>
+          <input type="range" id="heroSlider" min="1.0" max="3.5" step="0.1" value="2.0" oninput="setHeroScale(parseFloat(this.value))">
+          <div class="slider-sub" id="heroPxInfo">화면 실키 104px · 1080p의 9.6% (월드 74px)</div>
         </div>
         <div class="chip-row">
           <button class="chip" onclick="setHeroScale(1.5)">1.5×</button>
-          <button class="chip" onclick="setHeroScale(2.0)">2.0× (정수)</button>
+          <button class="chip" onclick="setHeroScale(1.8)">1.8×</button>
+          <button class="chip" onclick="setHeroScale(2.0)">2.0×</button>
+          <button class="chip" onclick="setHeroScale(2.3)">2.3×</button>
           <button class="chip" onclick="setHeroScale(2.5)">2.5×</button>
-          <button class="chip" onclick="setHeroScale(3.0)">3.0× (정수)</button>
-          <button class="chip" onclick="setHeroScale(3.5)">3.5×</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>보스 크기</span><span class="slider-val" style="color:var(--violet);" id="bossScaleTxt">3.0×</span></div>
+        <div class="panel-title"><span>보스 월드 크기</span><span class="slider-val" style="color:var(--violet);" id="bossScaleTxt">2.5×</span></div>
         <div class="slider-row">
-          <input type="range" id="bossSlider" min="1.0" max="4.5" step="0.1" value="3.0" oninput="setBossScale(parseFloat(this.value))">
-          <div class="slider-sub" id="bossPxInfo">실제 키 186px · 화면 세로 17.2% (원본 96×96)</div>
+          <input type="range" id="bossSlider" min="1.0" max="4.0" step="0.1" value="2.5" oninput="setBossScale(parseFloat(this.value))">
+          <div class="slider-sub" id="bossPxInfo">화면 실키 217px · 1080p의 20.1% (월드 155px)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setBossScale(2.0)">2.0× (정수)</button>
+          <button class="chip" onclick="setBossScale(2.0)">2.0×</button>
           <button class="chip" onclick="setBossScale(2.5)">2.5×</button>
-          <button class="chip" onclick="setBossScale(3.0)">3.0× (정수)</button>
+          <button class="chip" onclick="setBossScale(3.0)">3.0×</button>
           <button class="chip" onclick="setBossScale(3.5)">3.5×</button>
-          <button class="chip" onclick="setBossScale(4.0)">4.0× (정수)</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>실시간 비율 지표</span></div>
+        <div class="panel-title"><span>1920×1080 실제 화면 비율</span></div>
         <div class="stat-grid">
-          <div class="stat-cell"><div class="stat-k">보스 / 영웅 키 비율</div><div class="stat-v" id="ratioVal">2.00배</div></div>
-          <div class="stat-cell"><div class="stat-k">영웅 : 화면 높이</div><div class="stat-v" id="heroPctVal">8.6%</div></div>
-          <div class="stat-cell"><div class="stat-k">보스 : 화면 높이</div><div class="stat-v" id="bossPctVal">17.2%</div></div>
-          <div class="stat-cell"><div class="stat-k">현재 맵 무대</div><div class="stat-v" id="arenaSizeVal">1330×660</div></div>
+          <div class="stat-cell"><div class="stat-k">보스 / 영웅 체급비</div><div class="stat-v" id="ratioVal">2.09배</div></div>
+          <div class="stat-cell"><div class="stat-k">화면 영웅 높이</div><div class="stat-v" id="heroPctVal">104px (9.6%)</div></div>
+          <div class="stat-cell"><div class="stat-k">화면 보스 높이</div><div class="stat-v" id="bossPctVal">217px (20.1%)</div></div>
+          <div class="stat-cell"><div class="stat-k">카메라 중심</div><div class="stat-v" id="camPosVal">960, 585</div></div>
         </div>
       </div>
 
@@ -517,7 +594,7 @@ def build_interactive_ingame_viewer(
       <div class="panel-box">
         <div class="panel-title"><span>배치 & 저장</span></div>
         <div class="chip-row">
-          <button class="btn" onclick="resetPositions()">위치 초기화</button>
+          <button class="btn" onclick="resetPositions()">위치·카메라 초기화</button>
           <button class="btn" onclick="copyScaleSpec()">수치 복사</button>
           <button class="btn active" onclick="downloadPng()">1920×1080 PNG 저장</button>
         </div>
@@ -535,9 +612,13 @@ const imgCache = {{ maps: {{}}, heroes: {{}}, bosses: {{}} }};
 
 const state = {{
   mapKey: 'stage1',
-  viewMode: 'fit',   // 'fit' | 'native'
-  heroScale: 2.5,
-  bossScale: 3.0,
+  viewMode: 'fit',
+  camZoom: 1.40,
+  camX: 960,
+  camY: 585,
+  followHero: true,
+  heroScale: 2.0,
+  bossScale: 2.5,
   hud: true,
   heroes: true,
   boss: true,
@@ -547,10 +628,13 @@ const state = {{
   lobbyProps: true,
   crisp: true,
   pureMode: false,
-  // Per-map mutable entity positions so dragging persists cleanly
   positions: {{}},
   dragTarget: null,
   dragOffset: [0, 0],
+  panning: false,
+  panStart: [0, 0],
+  panCamStart: [960, 585],
+  keys: {{}},
 }};
 
 function initPositions() {{
@@ -561,6 +645,8 @@ function initPositions() {{
       bosses_hard: (m.bosses_hard || []).map(([k, x, y, flip]) => ({{ kind: 'boss', key: k, x, y, flip }})),
     }};
   }}
+  state.camX = 960;
+  state.camY = 585;
 }}
 
 function loadImg(src) {{
@@ -576,10 +662,30 @@ async function preload() {{
   await Promise.all(tasks);
   resizeCanvasFit();
   updateUI();
-  render();
+  requestAnimationFrame(tick);
 }}
 
 function getMap() {{ return DATA.maps.find(m => m.key === state.mapKey); }}
+
+function clampCam() {{
+  const vw = 1920 / state.camZoom, vh = 1080 / state.camZoom;
+  state.camX = Math.max(vw / 2, Math.min(1920 - vw / 2, state.camX));
+  state.camY = Math.max(vh / 2, Math.min(1080 - vh / 2, state.camY));
+}}
+
+function getViewport() {{
+  clampCam();
+  const vw = 1920 / state.camZoom, vh = 1080 / state.camZoom;
+  return {{ vx0: state.camX - vw / 2, vy0: state.camY - vh / 2, vw, vh }};
+}}
+
+function worldToScreen(wx, wy, vp) {{
+  return [(wx - vp.vx0) * state.camZoom, (wy - vp.vy0) * state.camZoom];
+}}
+
+function screenToWorld(sx, sy, vp) {{
+  return [vp.vx0 + sx / state.camZoom, vp.vy0 + sy / state.camZoom];
+}}
 
 function showToast(msg) {{
   const t = document.getElementById('toast');
@@ -594,12 +700,11 @@ function resizeCanvasFit() {{
   const cv = document.getElementById('gameCanvas');
   if (state.viewMode === 'native') {{
     wrap.classList.add('native100');
-    cv.style.width = '1920px';
-    cv.style.height = '1080px';
-    document.getElementById('viewBadge').textContent = '1:1 원배율 (1920×1080)';
+    cv.style.width = '1920px'; cv.style.height = '1080px';
+    document.getElementById('viewBadge').textContent = `줌 ${{state.camZoom.toFixed(2)}}× · 1:1 원배율`;
   }} else {{
     wrap.classList.remove('native100');
-    const pad = state.pureMode ? 0 : 12;
+    const pad = state.pureMode ? 0 : 10;
     const aw = Math.max(320, wrap.clientWidth - pad * 2);
     const ah = Math.max(180, wrap.clientHeight - pad * 2);
     const ratio = 16 / 9;
@@ -608,14 +713,13 @@ function resizeCanvasFit() {{
     cv.style.width = Math.floor(cw) + 'px';
     cv.style.height = Math.floor(ch) + 'px';
     const pct = Math.round((cw / 1920) * 100);
-    document.getElementById('viewBadge').textContent = `16:9 맞춤 (${{pct}}%)`;
+    document.getElementById('viewBadge').textContent = `줌 ${{state.camZoom.toFixed(2)}}× · 16:9 맞춤 (${{pct}}%)`;
   }}
 }}
 
 function drawEllipse(ctx, cx, cy, rx, ry, fill, stroke, lw = 3) {{
   ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
   if (fill) {{ ctx.fillStyle = fill; ctx.fill(); }}
   if (stroke) {{ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }}
   ctx.restore();
@@ -623,8 +727,7 @@ function drawEllipse(ctx, cx, cy, rx, ry, fill, stroke, lw = 3) {{
 
 function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw = 2) {{
   ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
   if (fill) {{ ctx.fillStyle = fill; ctx.fill(); }}
   if (stroke) {{ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }}
   ctx.restore();
@@ -678,9 +781,8 @@ function drawTelegraphs(ctx, m) {{
 
 function drawHUD(ctx, m) {{
   ctx.save();
-  // 1) Top-Left 4P Party Frame
   const party = [
-    ['guardian', '아스텔라 (수호)', 1.00, 0.88, '#f2c860'],
+    ['guardian', '아스텔라 (수호 · WASD)', 1.00, 0.88, '#f2c860'],
     ['lance', '세라핀 (창술)', 0.92, 0.74, '#70e0ff'],
     ['chrono', '루나 (시공)', 0.86, 0.95, '#ba92ff'],
     ['nebula', '노아 (성운)', 0.96, 0.81, '#6df2b4'],
@@ -688,7 +790,7 @@ function drawHUD(ctx, m) {{
   const px0 = 26, py0 = 24;
   party.forEach(([hk, name, hp, mp, col], i) => {{
     const y = py0 + i * 62;
-    drawRoundRect(ctx, px0, y, 258, 52, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.76)', 2);
+    drawRoundRect(ctx, px0, y, 268, 52, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.76)', 2);
     drawRoundRect(ctx, px0 + 6, y + 6, 40, 40, 7, 'rgba(26,28,48,0.92)', col, 2);
     const him = imgCache.heroes[hk];
     if (him) {{
@@ -697,13 +799,12 @@ function drawHUD(ctx, m) {{
     }}
     ctx.fillStyle = '#eef0fc'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
     ctx.fillText(name, px0 + 54, y + 20);
-    drawRoundRect(ctx, px0 + 54, y + 25, 192, 11, 4, 'rgba(24,24,38,0.9)', null);
-    drawRoundRect(ctx, px0 + 55, y + 26, Math.round(190 * hp), 9, 3, '#54d694', null);
-    drawRoundRect(ctx, px0 + 54, y + 39, 192, 7, 3, 'rgba(24,24,38,0.9)', null);
-    drawRoundRect(ctx, px0 + 55, y + 40, Math.round(190 * mp), 5, 2, '#54aef8', null);
+    drawRoundRect(ctx, px0 + 54, y + 25, 202, 11, 4, 'rgba(24,24,38,0.9)', null);
+    drawRoundRect(ctx, px0 + 55, y + 26, Math.round(200 * hp), 9, 3, '#54d694', null);
+    drawRoundRect(ctx, px0 + 54, y + 39, 202, 7, 3, 'rgba(24,24,38,0.9)', null);
+    drawRoundRect(ctx, px0 + 55, y + 40, Math.round(200 * mp), 5, 2, '#54aef8', null);
   }});
 
-  // 2) Top-Center Boss HP Bar / Lobby Banner
   if (m.key === 'lobby') {{
     drawRoundRect(ctx, 710, 20, 500, 62, 12, 'rgba(14,15,28,0.78)', 'rgba(218,184,108,0.85)', 2);
     ctx.fillStyle = '#f6da86'; ctx.font = 'bold 17px "Malgun Gothic", sans-serif';
@@ -724,14 +825,12 @@ function drawHUD(ctx, m) {{
     drawRoundRect(ctx, 577, 81, Math.round(766 * 0.58), 10, 3, '#e0b04a', null);
   }}
 
-  // 3) Top-Right Area Indicator
-  drawRoundRect(ctx, 1676, 24, 218, 58, 10, 'rgba(14,15,28,0.76)', 'rgba(96,90,136,0.75)', 2);
-  ctx.fillStyle = '#eef0fc'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
-  ctx.fillText(`${{m.title}}`, 1694, 48);
+  drawRoundRect(ctx, 1648, 24, 246, 62, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.75)', 2);
+  ctx.fillStyle = '#f6da86'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+  ctx.fillText(`${{m.title}} · 줌 ${{state.camZoom.toFixed(2)}}×`, 1664, 48);
   ctx.fillStyle = '#6df2b4'; ctx.font = '12px "Malgun Gothic", sans-serif';
-  ctx.fillText(`영웅 ${{state.heroScale.toFixed(1)}}× · 보스 ${{state.bossScale.toFixed(1)}}×`, 1694, 69);
+  ctx.fillText(`영웅 ${{state.heroScale.toFixed(1)}}× · 보스 ${{state.bossScale.toFixed(1)}}× (FHD)`, 1664, 69);
 
-  // 4) Bottom-Center Skill Hotbar
   const hx0 = 635, hy0 = 976;
   drawRoundRect(ctx, hx0, hy0, 650, 84, 14, 'rgba(14,15,28,0.82)', 'rgba(198,168,98,0.84)', 2);
   drawEllipse(ctx, hx0 + 46, hy0 + 42, 32, 32, 'rgba(168,42,58,0.92)', '#e8c476', 2);
@@ -770,14 +869,22 @@ function render() {{
   const cv = document.getElementById('gameCanvas');
   const ctx = cv.getContext('2d');
   const m = getMap();
-  ctx.imageSmoothingEnabled = !state.crisp;
+  const vp = getViewport();
   ctx.clearRect(0, 0, 1920, 1080);
 
+  // World-Space Camera Transform!
+  ctx.save();
+  ctx.scale(state.camZoom, state.camZoom);
+  ctx.translate(-vp.vx0, -vp.vy0);
+
+  // 1) Map backdrop (smoothly scaled by camera zoom)
+  ctx.imageSmoothingEnabled = !state.crisp || state.camZoom !== Math.round(state.camZoom);
   const mapImg = (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base'])
     ? imgCache.maps['00_lobby_clean_base']
     : imgCache.maps[m.id];
   if (mapImg) ctx.drawImage(mapImg, 0, 0, 1920, 1080);
 
+  // 2) Grid & Telegraphs in world space
   if (state.grid && m.grid_n > 0) {{
     const [x1, y1, x2, y2] = m.playable_box;
     const sw = x2 - x1, sh = y2 - y1;
@@ -785,9 +892,9 @@ function render() {{
     if (m.is_diamond) {{
       const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = sw / 2, ry = sh / 2;
       const iso = (u, v) => [cx + (u - v) * rx * 0.5, cy + (u + v) * ry * 0.5];
-      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3 / state.camZoom;
       ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(x2, cy); ctx.lineTo(cx, y2); ctx.lineTo(x1, cy); ctx.closePath(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5 / state.camZoom;
       for (let i = 1; i < m.grid_n; i++) {{
         const t = -1 + 2 * i / m.grid_n;
         const a = iso(t, -1), b = iso(t, 1), c = iso(-1, t), d = iso(1, t);
@@ -795,8 +902,8 @@ function render() {{
         ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
       }}
     }} else {{
-      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3; ctx.strokeRect(x1, y1, sw, sh);
-      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(109,242,180,0.88)'; ctx.lineWidth = 3 / state.camZoom; ctx.strokeRect(x1, y1, sw, sh);
+      ctx.strokeStyle = 'rgba(103,216,255,0.45)'; ctx.lineWidth = 1.5 / state.camZoom;
       for (let i = 1; i < m.grid_n; i++) {{
         const gx = x1 + sw * i / m.grid_n, gy = y1 + sh * i / m.grid_n;
         ctx.beginPath(); ctx.moveTo(gx, y1); ctx.lineTo(gx, y2); ctx.stroke();
@@ -807,7 +914,7 @@ function render() {{
   }}
   if (state.telegraph) drawTelegraphs(ctx, m);
 
-  // Y-sorted entities
+  // 3) Y-sorted crisp pixel-art entities in world space
   const ents = getActiveEntities().slice().sort((a, b) => a.y - b.y);
   for (const e of ents) {{
     const isBoss = e.kind === 'boss';
@@ -815,14 +922,16 @@ function render() {{
     const im = isBoss ? imgCache.bosses[e.key] : imgCache.heroes[e.key];
     if (!im) continue;
     const meta = isBoss ? DATA.bossMeta[e.key] : DATA.heroMeta[e.key];
-    // Ground shadow
     if (isBoss) {{
       drawEllipse(ctx, e.x, e.y, (state.hard ? 34 : 26) * sc, (state.hard ? 15 : 11) * sc, 'rgba(12,10,24,0.54)', null);
     }} else {{
       drawEllipse(ctx, e.x, e.y, 12 * sc, 5.5 * sc, 'rgba(12,10,24,0.50)', null);
+      if (e.key === 'guardian' && state.followHero) {{
+        drawEllipse(ctx, e.x, e.y, 14 * sc, 6.5 * sc, null, 'rgba(244,202,96,0.55)', 1.8 / state.camZoom);
+      }}
     }}
-    const dw = Math.round(im.width * sc), dh = Math.round(im.height * sc);
-    const dx = Math.round(e.x - meta.fx * sc), dy = Math.round(e.y - meta.fy * sc);
+    const dw = im.width * sc, dh = im.height * sc;
+    const dx = e.x - meta.fx * sc, dy = e.y - meta.fy * sc;
     ctx.save();
     ctx.imageSmoothingEnabled = !state.crisp;
     if (e.flip) {{
@@ -832,14 +941,15 @@ function render() {{
     }} else {{
       ctx.drawImage(im, dx, dy, dw, dh);
     }}
+    ctx.restore();
     if (state.dragTarget === e) {{
-      ctx.restore();
-      drawEllipse(ctx, e.x, e.y, (isBoss ? 36 : 16) * sc, (isBoss ? 16 : 7) * sc, null, '#f4ca60', 2.5);
-    }} else {{
-      ctx.restore();
+      drawEllipse(ctx, e.x, e.y, (isBoss ? 36 : 16) * sc, (isBoss ? 16 : 7) * sc, null, '#f4ca60', 2.2 / state.camZoom);
     }}
   }}
 
+  ctx.restore();
+
+  // 4) Native 1920x1080 Screen-Space Raid HUD (never blurred or stretched by camera zoom!)
   if (state.hud) drawHUD(ctx, m);
 }}
 
@@ -848,52 +958,62 @@ function updateUI() {{
   document.getElementById('btnFit').classList.toggle('active', state.viewMode === 'fit');
   document.getElementById('btnNative').classList.toggle('active', state.viewMode === 'native');
 
+  document.getElementById('zoomSlider').value = state.camZoom;
+  document.getElementById('zoomTxt').textContent = state.camZoom.toFixed(2) + '×';
+  const vw = Math.round(1920 / state.camZoom), vh = Math.round(1080 / state.camZoom);
+  document.getElementById('zoomInfo').textContent = `보이는 맵 영역 ${{vw}}×${{vh}} px (HUD 1920×1080 고정)`;
+
   document.getElementById('heroSlider').value = state.heroScale;
   document.getElementById('bossSlider').value = state.bossScale;
   document.getElementById('heroScaleTxt').textContent = state.heroScale.toFixed(1) + '×';
   document.getElementById('bossScaleTxt').textContent = state.bossScale.toFixed(1) + '×';
 
-  const heroVis = Math.round(37 * state.heroScale);
+  const heroWorldPx = Math.round(37 * state.heroScale);
+  const heroScreenPx = Math.round(37 * state.heroScale * state.camZoom);
   const m = getMap();
   const bList = state.hard ? m.bosses_hard : m.bosses_normal;
   const bKey = (bList && bList.length > 0) ? bList[0][0] : (state.hard ? 's1_hard' : 's1_normal');
   const bMeta = DATA.bossMeta[bKey];
-  const bossVis = Math.round(bMeta.visH * state.bossScale);
+  const bossWorldPx = Math.round(bMeta.visH * state.bossScale);
+  const bossScreenPx = Math.round(bMeta.visH * state.bossScale * state.camZoom);
 
-  const hPct = (heroVis / 1080 * 100).toFixed(1);
-  const bPct = (bossVis / 1080 * 100).toFixed(1);
-  document.getElementById('heroPxInfo').textContent = `실제 키 ${{heroVis}}px · 화면 세로 ${{hPct}}% (원본 64×64)`;
-  document.getElementById('bossPxInfo').textContent = `실제 키 ${{bossVis}}px · 화면 세로 ${{bPct}}% (원본 ${{bMeta.w}}×${{bMeta.h}})`;
+  const hPct = (heroScreenPx / 1080 * 100).toFixed(1);
+  const bPct = (bossScreenPx / 1080 * 100).toFixed(1);
+  document.getElementById('heroPxInfo').textContent = `화면 실키 ${{heroScreenPx}}px (${{hPct}}%) · 월드 ${{heroWorldPx}}px`;
+  document.getElementById('bossPxInfo').textContent = `화면 실키 ${{bossScreenPx}}px (${{bPct}}%) · 월드 ${{bossWorldPx}}px`;
 
-  document.getElementById('ratioVal').textContent = (bossVis / Math.max(1, heroVis)).toFixed(2) + '배';
-  document.getElementById('heroPctVal').textContent = hPct + '%';
-  document.getElementById('bossPctVal').textContent = bPct + '%';
-  const [x1, y1, x2, y2] = m.playable_box;
-  document.getElementById('arenaSizeVal').textContent = `${{x2 - x1}}×${{y2 - y1}}`;
+  document.getElementById('ratioVal').textContent = (bossScreenPx / Math.max(1, heroScreenPx)).toFixed(2) + '배';
+  document.getElementById('heroPctVal').textContent = `${{heroScreenPx}}px (${{hPct}}%)`;
+  document.getElementById('bossPctVal').textContent = `${{bossScreenPx}}px (${{bPct}}%)`;
+  document.getElementById('camPosVal').textContent = `${{Math.round(state.camX)}}, ${{Math.round(state.camY)}}`;
 
   const toggles = [
+    ['followHero', 'togFollow', 'cyan'],
     ['hud', 'togHud', 'mint'], ['heroes', 'togHeroes', 'mint'], ['boss', 'togBoss', 'violet'],
     ['hard', 'togHard', 'rose'], ['telegraph', 'togTelegraph', 'cyan'], ['grid', 'togGrid', 'active'],
     ['lobbyProps', 'togLobbyProps', 'mint'], ['crisp', 'togCrisp', 'active'],
   ];
   for (const [k, id, cls] of toggles) {{
     const el = document.getElementById(id);
-    el.className = 'btn' + (state[k] ? ' ' + cls : '');
+    if (el) el.className = 'btn' + (state[k] ? ' ' + cls : '');
   }}
   document.getElementById('gameCanvas').classList.toggle('crisp', state.crisp);
+  resizeCanvasFit();
 }}
 
-function selectMap(k) {{ state.mapKey = k; updateUI(); render(); }}
-function setViewMode(mode) {{ state.viewMode = mode; resizeCanvasFit(); updateUI(); }}
-function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); render(); }}
-function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); render(); }}
-function applyPreset(hs, bs) {{ state.heroScale = hs; state.bossScale = bs; updateUI(); render(); }}
-function toggleFlag(k) {{ state[k] = !state[k]; updateUI(); render(); }}
+function selectMap(k) {{ state.mapKey = k; state.camX = 960; state.camY = 585; updateUI(); }}
+function setViewMode(mode) {{ state.viewMode = mode; updateUI(); }}
+function setCamZoom(v) {{ state.camZoom = Math.max(1.0, Math.min(2.2, Math.round(v * 20) / 20)); clampCam(); updateUI(); }}
+function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); }}
+function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); }}
+function applyCombo(z, hs, bs) {{ state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }}
+function toggleFlag(k) {{ state[k] = !state[k]; updateUI(); }}
+function centerCamera() {{ state.camX = 960; state.camY = 585; clampCam(); updateUI(); }}
 
 function resetPositions() {{
   initPositions();
-  render();
-  showToast('캐릭터·보스 위치를 기본값으로 되돌렸습니다.');
+  updateUI();
+  showToast('위치와 카메라를 기본값으로 초기화했습니다.');
 }}
 
 function togglePureInGame() {{
@@ -912,30 +1032,29 @@ function toggleFullscreen() {{
 
 function copyScaleSpec() {{
   const m = getMap();
-  const heroVis = Math.round(37 * state.heroScale);
+  const hScr = Math.round(37 * state.heroScale * state.camZoom);
   const bKey = ((state.hard ? m.bosses_hard : m.bosses_normal)[0] || ['s1_normal'])[0];
-  const bossVis = Math.round(DATA.bossMeta[bKey].visH * state.bossScale);
-  const txt = `Astella 1920x1080 Scale Spec (${{m.title}})\\n- Hero Scale: ${{state.heroScale.toFixed(1)}}x (visible ~${{heroVis}}px, ${{(heroVis/10.8).toFixed(1)}}% of 1080p)\\n- Boss Scale (${{state.hard?'Hard':'Normal'}}): ${{state.bossScale.toFixed(1)}}x (visible ~${{bossVis}}px, ${{(bossVis/10.8).toFixed(1)}}% of 1080p, ${{(bossVis/heroVis).toFixed(2)}}x hero height)`;
-  navigator.clipboard?.writeText(txt).then(() => showToast('스케일 수치를 클립보드에 복사했습니다!'));
+  const bScr = Math.round(DATA.bossMeta[bKey].visH * state.bossScale * state.camZoom);
+  const txt = `Astella 1920x1080 In-Game Camera & Scale Spec (${{m.title}})\\n- Camera Zoom: ${{state.camZoom.toFixed(2)}}x (Visible World: ${{Math.round(1920/state.camZoom)}}x${{Math.round(1080/state.camZoom)}} px, Unity OrthoSize = baseOrtho / ${{state.camZoom.toFixed(2)}})\\n- Hero Scale: ${{state.heroScale.toFixed(1)}}x (On-screen ~${{hScr}}px, ${{(hScr/10.8).toFixed(1)}}% of 1080p)\\n- Boss Scale (${{state.hard?'Hard':'Normal'}}): ${{state.bossScale.toFixed(1)}}x (On-screen ~${{bScr}}px, ${{(bScr/10.8).toFixed(1)}}% of 1080p, ${{(bScr/hScr).toFixed(2)}}x hero)`;
+  navigator.clipboard?.writeText(txt).then(() => showToast('카메라 줌 + 스케일 수치를 복사했습니다!'));
 }}
 
 function downloadPng() {{
   const cv = document.getElementById('gameCanvas');
   const a = document.createElement('a');
-  a.download = `astella_${{state.mapKey}}_1920x1080_H${{state.heroScale.toFixed(1)}}_B${{state.bossScale.toFixed(1)}}.png`;
+  a.download = `astella_${{state.mapKey}}_1920x1080_Z${{state.camZoom.toFixed(2)}}_H${{state.heroScale.toFixed(1)}}_B${{state.bossScale.toFixed(1)}}.png`;
   a.href = cv.toDataURL('image/png');
   a.click();
-  showToast('1920×1080 PNG 스냅샷을 저장했습니다!');
+  showToast('1920×1080 확대 인게임 PNG 스냅샷을 저장했습니다!');
 }}
 
-// Pointer Drag & Right-Click Flip on Canvas
-function canvasPoint(ev) {{
+function canvasScreenPoint(ev) {{
   const cv = document.getElementById('gameCanvas');
   const r = cv.getBoundingClientRect();
   return [((ev.clientX - r.left) / r.width) * 1920, ((ev.clientY - r.top) / r.height) * 1080];
 }}
 
-function hitTest(px, py) {{
+function hitTestWorld(wx, wy) {{
   const ents = getActiveEntities().slice().sort((a, b) => b.y - a.y);
   for (const e of ents) {{
     const isBoss = e.kind === 'boss';
@@ -943,7 +1062,7 @@ function hitTest(px, py) {{
     const meta = isBoss ? DATA.bossMeta[e.key] : DATA.heroMeta[e.key];
     const x0 = e.x - meta.fx * sc, y0 = e.y - meta.fy * sc;
     const x1 = x0 + meta.w * sc, y1 = y0 + meta.h * sc;
-    if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return e;
+    if (wx >= x0 && wx <= x1 && wy >= y0 && wy <= y1) return e;
   }}
   return null;
 }}
@@ -951,41 +1070,94 @@ function hitTest(px, py) {{
 const cvEl = document.getElementById('gameCanvas');
 cvEl.addEventListener('pointerdown', (ev) => {{
   if (ev.button === 2) return;
-  const [px, py] = canvasPoint(ev);
-  const hit = hitTest(px, py);
+  const [sx, sy] = canvasScreenPoint(ev);
+  const vp = getViewport();
+  const [wx, wy] = screenToWorld(sx, sy, vp);
+  const hit = hitTestWorld(wx, wy);
   if (hit) {{
     state.dragTarget = hit;
-    state.dragOffset = [px - hit.x, py - hit.y];
-    cvEl.classList.add('dragging');
-    cvEl.setPointerCapture(ev.pointerId);
-    render();
+    state.dragOffset = [wx - hit.x, wy - hit.y];
+  }} else {{
+    state.panning = true;
+    state.panStart = [sx, sy];
+    state.panCamStart = [state.camX, state.camY];
   }}
+  cvEl.classList.add('dragging');
+  cvEl.setPointerCapture(ev.pointerId);
 }});
 cvEl.addEventListener('pointermove', (ev) => {{
-  if (!state.dragTarget) return;
-  const [px, py] = canvasPoint(ev);
-  state.dragTarget.x = Math.round(Math.max(40, Math.min(1880, px - state.dragOffset[0])));
-  state.dragTarget.y = Math.round(Math.max(80, Math.min(1060, py - state.dragOffset[1])));
-  render();
+  if (state.dragTarget) {{
+    const [sx, sy] = canvasScreenPoint(ev);
+    const vp = getViewport();
+    const [wx, wy] = screenToWorld(sx, sy, vp);
+    state.dragTarget.x = Math.round(Math.max(40, Math.min(1880, wx - state.dragOffset[0])));
+    state.dragTarget.y = Math.round(Math.max(80, Math.min(1060, wy - state.dragOffset[1])));
+  }} else if (state.panning) {{
+    const [sx, sy] = canvasScreenPoint(ev);
+    state.camX = state.panCamStart[0] - (sx - state.panStart[0]) / state.camZoom;
+    state.camY = state.panCamStart[1] - (sy - state.panStart[1]) / state.camZoom;
+    clampCam();
+    document.getElementById('camPosVal').textContent = `${{Math.round(state.camX)}}, ${{Math.round(state.camY)}}`;
+  }}
 }});
 cvEl.addEventListener('pointerup', () => {{
-  if (!state.dragTarget) return;
   state.dragTarget = null;
+  state.panning = false;
   cvEl.classList.remove('dragging');
-  render();
 }});
 cvEl.addEventListener('contextmenu', (ev) => {{
   ev.preventDefault();
-  const [px, py] = canvasPoint(ev);
-  const hit = hitTest(px, py);
-  if (hit) {{ hit.flip = !hit.flip; render(); }}
+  const [sx, sy] = canvasScreenPoint(ev);
+  const [wx, wy] = screenToWorld(sx, sy, getViewport());
+  const hit = hitTestWorld(wx, wy);
+  if (hit) hit.flip = !hit.flip;
 }});
+cvEl.addEventListener('wheel', (ev) => {{
+  ev.preventDefault();
+  const delta = ev.deltaY < 0 ? 0.05 : -0.05;
+  setCamZoom(state.camZoom + delta);
+}}, {{ passive: false }});
 
 window.addEventListener('resize', resizeCanvasFit);
 window.addEventListener('keydown', (e) => {{
+  state.keys[e.key.toLowerCase()] = true;
   if (e.key === 'h' || e.key === 'H') togglePureInGame();
   else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
 }});
+window.addEventListener('keyup', (e) => {{ state.keys[e.key.toLowerCase()] = false; }});
+
+// Smooth 60 FPS loop for WASD playable movement & smooth Unity-style camera follow!
+let lastT = performance.now();
+function tick(now) {{
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  let mx = 0, my = 0;
+  if (state.keys['w'] || state.keys['arrowup']) my -= 1;
+  if (state.keys['s'] || state.keys['arrowdown']) my += 1;
+  if (state.keys['a'] || state.keys['arrowleft']) mx -= 1;
+  if (state.keys['d'] || state.keys['arrowright']) mx += 1;
+
+  const pos = state.positions[state.mapKey];
+  if (pos && pos.heroes.length > 0 && (mx !== 0 || my !== 0)) {{
+    const len = Math.hypot(mx, my);
+    const speed = 260;
+    const lead = pos.heroes[0];
+    lead.x = Math.max(40, Math.min(1880, lead.x + (mx / len) * speed * dt));
+    lead.y = Math.max(80, Math.min(1060, lead.y + (my / len) * speed * dt));
+    if (mx < 0) lead.flip = true;
+    else if (mx > 0) lead.flip = false;
+    if (state.followHero && !state.panning) {{
+      const lerp = 1 - Math.exp(-7 * dt);
+      state.camX += (lead.x - state.camX) * lerp;
+      state.camY += (lead.y - state.camY) * lerp;
+      clampCam();
+      document.getElementById('camPosVal').textContent = `${{Math.round(state.camX)}}, ${{Math.round(state.camY)}}`;
+    }}
+  }}
+  render();
+  requestAnimationFrame(tick);
+}}
 
 preload();
 </script>
@@ -1012,7 +1184,7 @@ def main() -> None:
 
     build_static_scale_sheets(built, heroes, bosses)
     build_interactive_ingame_viewer(built, heroes, bosses, lobby_clean)
-    print("DONE: 1920x1080 In-Game Viewer & Scale Comparison assets built.")
+    print("DONE: Zoomed 1920x1080 In-Game Viewer & Scale Comparison assets built.")
 
 
 if __name__ == "__main__":
