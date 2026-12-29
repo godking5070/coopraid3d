@@ -322,6 +322,35 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
     pe.put_px(out, lx,     ey + 2, blush)
     pe.put_px(out, rx + 1, ey + 2, blush)
 
+    # 7. Sleek 3/4 outer-cheek taper on viewer's right (rx+2..rx+4, rows ey-1..ey+3)
+    #    Matches Chrono/Bard's clean inward cheek silhouette so the outer cheek never bulges/puffs out!
+    rose_edge = np.array([176, 108, 112, 255], dtype=np.uint8)
+    trans = np.array([0, 0, 0, 0], dtype=np.uint8)
+    # Trim any stray 1px bump sticking past rx+3 on forehead/temple (ey-3, ey-2, ey-1)
+    for y in (ey - 3, ey - 2, ey - 1):
+        if 0 <= y < H:
+            for tx in range(rx + 4, min(W, rx + 6)):
+                out[y, tx] = trans
+            if 0 <= rx + 3 < W and out[y, rx + 3, 3] >= 128:
+                out[y, rx + 3] = rose_edge
+    # Row ey (eye top): wing '#' sits at rx+2; trim outer protrusion at rx+3..rx+5
+    if 0 <= ey < H:
+        for tx in range(rx + 3, min(W, rx + 6)):
+            out[ey, tx] = trans
+    # Rows ey+1 & ey+2 (outer cheek): crisp 1px edge right at rx+2, clear puffy bulge at rx+3..rx+5
+    for y in (ey + 1, ey + 2):
+        if 0 <= y < H:
+            if 0 <= rx + 2 < W:
+                out[y, rx + 2] = rose_edge
+            for tx in range(rx + 3, min(W, rx + 6)):
+                out[y, tx] = trans
+    # Row ey+3 (tapered chibi jaw): soft edge at rx+1, clear puffy bulge at rx+2..rx+5
+    if 0 <= ey + 3 < H:
+        if 0 <= rx + 1 < W:
+            out[ey + 3, rx + 1] = rose_edge
+        for tx in range(rx + 2, min(W, rx + 6)):
+            out[ey + 3, tx] = trans
+
     return out, ey, lx
 
 
