@@ -35,6 +35,7 @@ import build_part1_1920_all7_maps as m1920
 
 REPO_ROOT = m1920.REPO_ROOT
 OUT_ROOT = m1920.OUT_ROOT
+UHD_DIR = OUT_ROOT / "UHD-4K"
 NAT_DIR = m1920.NAT_DIR
 EXPORT_DIR = m1920.EXPORT_DIR
 CMP_DIR = OUT_ROOT / "Scale-Comparison"
@@ -167,8 +168,15 @@ def render_zoomed_ingame_scene(
     vx1 = vx0 + view_w
     vy1 = vy0 + view_h
 
-    # Crop & zoom map cleanly into 1920x1080 viewport
-    map_crop = map_im.crop((int(round(vx0)), int(round(vy0)), int(round(vx1)), int(round(vy1))))
+    # Crop & zoom map cleanly into 1920x1080 viewport — supports native 4K+ (4608x2592 / 3840x2160) sources!
+    mw, mh = map_im.size
+    sx, sy = mw / W, mh / H
+    map_crop = map_im.crop((
+        int(round(vx0 * sx)),
+        int(round(vy0 * sy)),
+        int(round(vx1 * sx)),
+        int(round(vy1 * sy)),
+    ))
     cv = map_crop.resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
 
     def world_to_screen(wx: float, wy: float) -> tuple[float, float]:
@@ -418,6 +426,33 @@ def build_static_scale_sheets(
         s7d.text((ix0 + 30, iy0 + 74 + j * 36), ln, fill=(224, 230, 248), font=f_sp)
     sheet7.save(CMP_DIR / "Part1_All7Maps_1920x1080_Final_Z240_Overview.png", format="PNG", optimize=True)
 
+    # 7) Stage 1 — 2.40x Zoom Before (1344x756) vs After (4608x2592 4K+ Master) Side-by-Side Comparison!
+    raw_s1_p = m1920.RAW_SRCS["stage1"]
+    if raw_s1_p.exists():
+        raw_s1 = Image.open(raw_s1_p).convert("RGB")
+        before_im = render_zoomed_ingame_scene(
+            raw_s1, s1_m, heroes, bosses,
+            cam_zoom=2.40, cam_cx=960, cam_cy=595,
+            hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+            badge_text=None,
+        )
+        after_im = render_zoomed_ingame_scene(
+            built[s1_m["id"]], s1_m, heroes, bosses,
+            cam_zoom=2.40, cam_cx=960, cam_cy=595,
+            hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+            badge_text=None,
+        )
+        cmp_im = after_im.copy()
+        cmp_im.paste(before_im.crop((0, 0, W // 2, H)), (0, 0))
+        cd = ImageDraw.Draw(cmp_im)
+        cd.line([(W // 2, 0), (W // 2, H)], fill=(109, 242, 180), width=4)
+        f_lbl = load_font(20, True)
+        cd.rounded_rectangle([24, 980, 595, 1054], radius=12, fill=(14, 15, 28, 232), outline=(255, 126, 156, 235), width=2)
+        cd.text((40, 1002), "BEFORE · 기존 1344×756 원본 (3.43× 늘림)", fill=(255, 178, 196), font=f_lbl)
+        cd.rounded_rectangle([1315, 980, 1896, 1054], radius=12, fill=(14, 15, 28, 232), outline=(109, 242, 180, 235), width=2)
+        cd.text((1332, 1002), "AFTER · 신규 4608×2592 4K+ 마스터 (1:1)", fill=(109, 242, 180), font=f_lbl)
+        cmp_im.save(CMP_DIR / "Stage1_240x_Before_vs_After_4K.png", format="PNG", optimize=True)
+
     print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
 
 
@@ -427,7 +462,16 @@ def build_interactive_ingame_viewer(
     bosses: dict[str, tuple[Image.Image, int, int]],
     lobby_clean_base: Image.Image | None,
 ) -> None:
-    map_uris = {mid: m7.pil_to_webp_uri(im, quality=88) for mid, im in built.items()}
+    # Embed 4K maps at 3840x2160 WebP (quality=90) so in-browser 2.40x zoom is razor-sharp while keeping HTML compact!
+    map_uris = {}
+    for mid, im in built.items():
+        if im.width > 3840:
+            im_emb = im.resize((3840, 2160), Image.Resampling.LANCZOS)
+            map_uris[mid] = m7.pil_to_webp_uri(im_emb, quality=90)
+        elif im.width > 1920:
+            map_uris[mid] = m7.pil_to_webp_uri(im, quality=90)
+        else:
+            map_uris[mid] = m7.pil_to_webp_uri(im, quality=88)
     if lobby_clean_base is not None:
         map_uris["00_lobby_clean_base"] = m7.pil_to_webp_uri(lobby_clean_base, quality=88)
     hero_uris = {k: m7.pil_to_data_uri(im) for k, im in heroes.items()}
@@ -975,8 +1019,9 @@ function render() {{
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-vp.vx0, -vp.vy0);
 
-  // 1) Map backdrop (smoothly scaled by camera zoom)
-  ctx.imageSmoothingEnabled = !state.crisp || state.camZoom !== Math.round(state.camZoom);
+  // 1) Map backdrop (uses native 4K WebP source with high-quality resampling when zoomed!)
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const mapImg = (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base'])
     ? imgCache.maps['00_lobby_clean_base']
     : imgCache.maps[m.id];
@@ -1275,8 +1320,13 @@ def main() -> None:
     }
     built = {}
     for m in m1920.MAPS_META:
-        p = NAT_DIR / f"{m['id']}.png"
-        built[m["id"]] = Image.open(p).convert("RGB")
+        # Automatically prefer native 4K+ (4608x2592) or 4K UHD (3840x2160) master when available!
+        p_4608 = UHD_DIR / f"{m['id']}_4608x2592.png"
+        p_3840 = UHD_DIR / f"{m['id']}_3840x2160.png"
+        p_fhd = NAT_DIR / f"{m['id']}.png"
+        src_p = p_4608 if p_4608.exists() else (p_3840 if p_3840.exists() else p_fhd)
+        built[m["id"]] = Image.open(src_p).convert("RGB")
+        print(f"  Loaded {m['id']} from {src_p.name} ({built[m['id']].size[0]}x{built[m['id']].size[1]})")
     lobby_clean_p = EXPORT_DIR / "lobby_clean_base.png"
     lobby_clean = Image.open(lobby_clean_p).convert("RGB") if lobby_clean_p.exists() else None
 

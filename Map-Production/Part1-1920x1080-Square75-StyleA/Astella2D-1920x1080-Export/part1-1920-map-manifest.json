@@ -53,7 +53,13 @@
     {
       "id": "01_stage1_village_square",
       "exportFile": "stage1.png",
-      "stageTag": "Stage 1 · 2:1 마름모",
+      "exportFile4K": "stage1_4k.png",
+      "masterFile4KPlus": "../UHD-4K/01_stage1_village_square_4608x2592.png",
+      "masterSizePx": [
+        4608,
+        2592
+      ],
+      "stageTag": "Stage 1 · 2:1 마름모 (4K+)",
       "titleKo": "마을 광장",
       "titleEn": "Village Square",
       "projection": "2:1 Isometric Diamond (Unified Style A)",
