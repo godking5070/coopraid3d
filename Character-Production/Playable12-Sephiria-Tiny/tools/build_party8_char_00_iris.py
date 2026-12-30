@@ -523,14 +523,12 @@ def _rotate_rotsprite(arr, piv_x, piv_y, deg, dx=0.0, dy=0.0):
 
 
 def _shade_far_limb(arr):
-    """Subtly depth-shade the far/back limb onto Iris's own cool shadow ramp so left/right stride reads clearly."""
+    """Gentle 1-step depth shade for the far/back limb (keeps white boots bright-cool white, never dark slate!)."""
     out = arr.copy()
     m = out[:, :, 3] >= 128
-    # Map bright white -> cool soft shadow white, warm skin -> shaded skin, preserving #211B2B outline
     remap = {
         (252, 250, 246): (236, 238, 244),
         (236, 238, 244): (206, 214, 230),
-        (206, 214, 230): (160, 172, 198),
         (248, 222, 198): (224, 184, 158),
         (248, 214, 112): (214, 164, 68),
     }
@@ -563,23 +561,27 @@ def build_iris_rig(base_arr, is_back=False):
     navy_c = np.array([46, 58, 94, 255], dtype=np.uint8)
     outl   = np.array([33, 27, 43, 255], dtype=np.uint8)
 
-    # 1. Exact Native Slim Legs + Petite Snow Boots (y=54..60, identical coords on FR & BR!)
+    # 1. Exact Native Slim Legs + Matched Petite Snow Boot Core (identical clean boot shape on both legs!)
     leg_a_m = a & _poly_mask((H, W), [(28, 54), (33, 54), (33, 62), (28, 62)])
     leg_b_m = a & _poly_mask((H, W), [(34, 54), (39, 54), (39, 62), (34, 62)])
 
-    def make_leg_core(mask, x_center):
-        la = np.zeros_like(arr)
-        la[mask] = arr[mask]
-        core = _strip_outer_dark_outline(la)
-        # Reinforce 2px warm skin upper-leg root (y=53..54) so slim leg never detaches under mini-skirt!
-        for y in (53, 54):
-            for x in (x_center - 1, x_center):
-                if 0 <= x < W:
-                    core[y, x] = skin_c
+    def make_clean_boot_core(x_center):
+        """Crisp symmetric 2px-wide slim leg + white snow boot core centered at x_center (y=53..59), zero stray toe dots!"""
+        core = np.zeros_like(arr)
+        c0, c1 = x_center - 1, x_center
+        # Warm skin upper leg/knee (y=53..55)
+        for y in (53, 54, 55):
+            core[y, c0] = skin_c
+            core[y, c1] = skin_c
+        # White fur boot cuff + shaft (y=56..59)
+        core[56, c0] = w_sh; core[56, c1] = w_md
+        core[57, c0] = w_md; core[57, c1] = w_hi
+        core[58, c0] = w_hi; core[58, c1] = w_hi
+        core[59, c0] = w_md; core[59, c1] = w_hi
         return core
 
-    leg_a_core = make_leg_core(leg_a_m, 31)
-    leg_b_core = make_leg_core(leg_b_m, 36)
+    leg_a_core = make_clean_boot_core(31)
+    leg_b_core = make_clean_boot_core(36)
     leg_a_raw = np.where(leg_a_m[:, :, None], arr, 0).astype(np.uint8)
     leg_b_raw = np.where(leg_b_m[:, :, None], arr, 0).astype(np.uint8)
 
@@ -825,6 +827,55 @@ def _make_slim_arm_layer(H, W, side, pose, is_back=False, dy=0):
     return _ensure_1px_outline(out)
 
 
+def _make_slim_leg_layer(H, W, phase_idx, is_far=False):
+    """
+    Hand-crafted, 100% 4-connected, unbroken 2px-wide slim leg + white snow boot for all 12 gait phases:
+      p0..p5  : Grounded stance sweep (front x=36..37 -> under hip -> back x=30..31, sole at y=59 -> outline y=60!)
+      p6..p11 : Lifted swing arc (back x=30..31 -> mid pass -> front x=36..37, lifted 1..2px cleanly off floor!)
+    Guarantees ZERO 1px jagged twigs, ZERO chopped thighs, ZERO dead-center leg stacking (F2/F3 & F8/F9 stay
+    completely separated!), and seamless 1px handoff at F5->F6 and F11->F0!
+    """
+    out = np.zeros((H, W, 4), dtype=np.uint8)
+    sk   = np.array([224, 184, 158, 255] if is_far else [248, 222, 198, 255], dtype=np.uint8)
+    w_hi = np.array([236, 238, 244, 255] if is_far else [252, 250, 246, 255], dtype=np.uint8)
+    w_md = np.array([206, 214, 230, 255] if is_far else [236, 238, 244, 255], dtype=np.uint8)
+    w_sh = np.array([206, 214, 230, 255], dtype=np.uint8)
+
+    # For each phase (0..11), define exact (x0, x1) per row from y=53..bot_y:
+    # rows y=53..55 = warm skin thigh/knee, rows y=56..bot_y = crisp white snow boot!
+    # Every adjacent row shares at least 1 x-column -> 100% 4-connected solid 2px leg!
+    specs = {
+        # --- Stance phase (p0..p5, grounded at y=59 -> outline y=60) ---
+        0:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,36,37),(58,36,37),(59,36,37)],
+        1:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36),(58,35,36),(59,35,36)],
+        2:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35),(58,34,35),(59,34,35)],
+        3:  [(53,33,34),(54,32,33),(55,32,33),(56,32,33),(57,32,33),(58,32,33),(59,32,33)],
+        4:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,31,32),(58,31,32),(59,31,32)],
+        5:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,30,31),(58,30,31),(59,30,31)],
+        # --- Swing phase (p6..p11, lifted 1px on p6/p11 -> y=58, 2px on p7..p10 -> y=57) ---
+        6:  [(53,32,33),(54,31,32),(55,31,32),(56,30,31),(57,30,31),(58,30,31)],
+        7:  [(53,32,33),(54,31,32),(55,31,32),(56,31,32),(57,31,32)],
+        8:  [(53,32,33),(54,32,33),(55,32,33),(56,32,33),(57,32,33)],
+        9:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35)],
+        10: [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36)],
+        11: [(53,34,35),(54,34,35),(55,35,36),(56,36,37),(57,36,37),(58,36,37)],
+    }
+    rows = specs[phase_idx % 12]
+    for y, x0, x1 in rows:
+        if y <= 55:
+            c0, c1 = sk, sk
+        elif y == 56:
+            c0, c1 = w_sh, w_md
+        elif y == 57:
+            c0, c1 = w_md, w_hi
+        else:
+            c0, c1 = w_hi, w_hi
+        if 0 <= y < H:
+            if 0 <= x0 < W: out[y, x0] = c0
+            if 0 <= x1 < W: out[y, x1] = c1
+    return _ensure_1px_outline(out)
+
+
 def render_iris_rig_frame(
     rig,
     torso_dx=0, torso_dy=0,
@@ -832,11 +883,10 @@ def render_iris_rig_frame(
     hair_deg=0.0, hair_dx=0.0, hair_dy=0.0,
     arm_near_pose="neutral",
     arm_far_pose="neutral",
-    leg_a_spec=(0.0, 0.0, 0.0, False),  # (dx, dy, deg, is_far_shaded)
-    leg_b_spec=(0.0, 0.0, 0.0, False),
+    leg_a_phase=0, leg_b_phase=6,
     static_legs=False,
 ):
-    """Compose one crisp 64x64 RGBA slender Iris frame with unbroken 1px #211B2B outline & pixel-perfect arms."""
+    """Compose one crisp 64x64 RGBA slender Iris frame with unbroken 1px #211B2B outline & pixel-perfect limbs."""
     H, W = rig["full"].shape[:2]
     is_b = rig["is_back"]
     out = np.zeros((H, W, 4), dtype=np.uint8)
@@ -859,22 +909,16 @@ def render_iris_rig_frame(
         out = _composite_over(out, la)
         out = _composite_over(out, lb)
     else:
-        def mk_leg(core, piv, spec):
-            ldx, ldy, ldeg, is_far = spec
-            src = _shade_far_limb(core) if is_far else core
-            rot = _rotate_rotsprite(src, piv[0], piv[1], ldeg, torso_dx + ldx, ldy)
-            # Clamp boot interior <= y=59 so its crisp 1px dark outline lands cleanly on floor y=60!
-            rot[60:, :, :] = 0
-            return _ensure_1px_outline(rot, skip_center=(piv[0] + torso_dx + ldx, piv[1] + ldy - 1), skip_r=1.5)
-
-        la = mk_leg(rig["leg_a"], rig["leg_a_piv"], leg_a_spec)
-        lb = mk_leg(rig["leg_b"], rig["leg_b_piv"], leg_b_spec)
-        if leg_b_spec[3] and not leg_a_spec[3]:
-            out = _composite_over(out, lb)
+        # In FR: leg_a (Left) is NEAR (bright, on top), leg_b (Right) is FAR (cool-shaded, behind)
+        # In BR: leg_b (Right) is NEAR (bright, on top), leg_a (Left) is FAR (cool-shaded, behind)
+        la = _make_slim_leg_layer(H, W, leg_a_phase, is_far=is_b)
+        lb = _make_slim_leg_layer(H, W, leg_b_phase, is_far=(not is_b))
+        if is_b:
             out = _composite_over(out, la)
+            out = _composite_over(out, lb)
         else:
-            out = _composite_over(out, la)
             out = _composite_over(out, lb)
+            out = _composite_over(out, la)
 
     # 3. Flowing Back Hair Tail (behind torso on FR; OVER upper back & under veil on BR!)
     hx, hy = rig["hair_piv"]
@@ -945,53 +989,31 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
 
 def build_iris_smooth_run_12f(rig_fr, rig_br):
     """
-    Unified Pure-Harmonic 12-Frame Smooth Walk/Trot Cycle (@ 14 FPS) for Slender 33px Iris:
-      - 100% cohesive gait across ALL 12 frames (stance grounded on y=60, swing 2px smooth arc)
+    Pixel-Perfect 12-Frame Smooth Walk/Trot Cycle (@ 14 FPS) for Slender 33px Iris:
+      - Unbroken 2px-wide pixel-exact legs (`_make_slim_leg_layer`) with ZERO RotSprite twigs,
+        ZERO dead-center stacking, ZERO F5->F6/F11->F0 vertical snaps, and 100% consistent near/far leg tracking!
       - Head & torso locked 1:1 (ZERO neck phase split!)
-      - Pixel-perfect 5-pose opposite arm pendulum (far_fwd -> mid_fwd -> neutral -> mid_back -> far_back)
-        with ZERO forked sleeves, ZERO detached hands, and 0% hair bleed!
+      - Pixel-perfect 5-pose opposite arm pendulum (strictly opposite to legs!)
       - Subtle 2°..4° flowing hair wave & 100% FR/BR synchronization!
     """
-    HIP_CX = 33.5
-    STRIDE_AX = 2.8
-    LIFT_AY   = 2.0
-    LEG_TILT  = 16.0
-
     torso_dy = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
     head_dy  = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
 
     # Exact 12-frame symmetric opposite arm schedule!
-    # At F0 (Leg R forward, Leg L back): Left arm = far_fwd, Right arm = far_back!
+    # At F0 (Leg R front p0, Leg L back p6): Left arm = far_fwd, Right arm = far_back!
     left_arm_poses  = ["far_fwd",  "far_fwd",  "mid_fwd",  "neutral", "mid_back", "far_back",
                        "far_back", "far_back", "mid_back", "neutral", "mid_fwd",  "far_fwd"]
     right_arm_poses = ["far_back", "far_back", "mid_back", "neutral", "mid_fwd",  "far_fwd",
                        "far_fwd",  "far_fwd",  "mid_fwd",  "neutral", "mid_back", "far_back"]
 
-    def leg_at_phase(theta):
-        t = theta % (2.0 * math.pi)
-        tx = STRIDE_AX * math.cos(t)
-        deg = -LEG_TILT * math.cos(t)
-        if t < math.pi:
-            dy = 0.65 + 0.35 * abs(math.cos(t))
-        else:
-            dy = -LIFT_AY * math.sin(t - math.pi)
-        return tx, dy, deg
-
     def build_side(rig):
         is_b = rig["is_back"]
-        rest_ax = rig["leg_a_piv"][0]
-        rest_bx = rig["leg_b_piv"][0]
         frames = []
         for fi in range(12):
             th = (2.0 * math.pi * fi) / 12.0
-            tx_r, ldy_r, ldeg_r = leg_at_phase(th)
-            tx_l, ldy_l, ldeg_l = leg_at_phase(th + math.pi)
-
-            ldx_l = (HIP_CX + tx_l) - rest_ax
-            ldx_r = (HIP_CX + tx_r) - rest_bx
-            leg_a_spec = (ldx_l, ldy_l, ldeg_l, is_b)
-            leg_b_spec = (ldx_r, ldy_r, ldeg_r, not is_b)
-
+            # Leg R (leg_b) at phase fi (0..11), Leg L (leg_a) exactly 6 frames opposite ((fi+6)%12)!
+            leg_b_p = fi
+            leg_a_p = (fi + 6) % 12
             h_deg = 3.0 + 1.0 * math.sin(2.0 * th - math.pi * 0.25)
 
             if not is_b:
@@ -1006,13 +1028,13 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
                 hair_deg=h_deg,
                 arm_near_pose=an_pose,
                 arm_far_pose=af_pose,
-                leg_a_spec=leg_a_spec,
-                leg_b_spec=leg_b_spec,
+                leg_a_phase=leg_a_p,
+                leg_b_phase=leg_b_p,
                 static_legs=False,
             )
             ys = np.where(arr[:, :, 3] >= 128)[0]
             if not is_b:
-                print(f"  [SLIM 12F FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, L_arm={an_pose:8s}, R_arm={af_pose:8s}")
+                print(f"  [SLIM 12F FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, L_leg=p{leg_a_p:02d}, R_leg=p{leg_b_p:02d}, L_arm={an_pose:8s}")
             frames.append(Image.fromarray(arr, "RGBA"))
         return frames
 
