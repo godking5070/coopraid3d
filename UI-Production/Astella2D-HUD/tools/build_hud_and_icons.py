@@ -1314,8 +1314,15 @@ def render_html(assets, mode="standalone"):
     color: #ffd4de;
   }}
   .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
-  .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); }}
-  .g2-ticks {{ position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 calc(25% - 1px), rgba(8,10,18,0.48) calc(25% - 1px) 25%); }}
+  .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); z-index: 2; }}
+  .g2-ticks {{ position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }}
+  .g2-tk {{
+    position: absolute; top: -2px; bottom: -2px; width: 2px;
+    background: rgba(5, 10, 18, 0.88);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.16);
+    transform: skewX(-18deg);
+  }}
+  .g2-wrap.sub .g2-tk {{ width: 1.5px; background: rgba(5, 10, 18, 0.84); box-shadow: none; }}
 
   .fl-boss {{ position: relative; height: 100%; background: linear-gradient(90deg,#7246d8 0%,#bc3682 55%,#df4862 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .fl-cast {{ position: relative; height: 100%; background: linear-gradient(90deg,#5452e0 0%,#2eb8e8 82%,#baf5ff 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
@@ -1327,9 +1334,24 @@ def render_html(assets, mode="standalone"):
     position: absolute; top: 0; bottom: 0; right: 0;
     background: linear-gradient(180deg, #48c6ee 0%, #2496c8 56%, #166a94 100%);
     clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
-    box-shadow: inset 2px 0 0 rgba(214,248,255,0.68);
+    z-index: 2;
+  }}
+  /* True-diagonal crisp dark / separator + specular rim along exact HP-to-Shield seam */
+  .fl-sh::before {{
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: rgba(5, 11, 20, 0.94);
+    clip-path: polygon(7px 0, 9.4px 0, 2.4px 100%, 0 100%);
+  }}
+  .fl-sh::after {{
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: rgba(218, 248, 255, 0.82);
+    clip-path: polygon(9.4px 0, 10.6px 0, 3.6px 100%, 2.4px 100%);
   }}
   .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }}
+  .g2-wrap.sub .fl-sh::before {{ clip-path: polygon(4px 0, 5.6px 0, 1.6px 100%, 0 100%); }}
+  .g2-wrap.sub .fl-sh::after  {{ clip-path: polygon(5.6px 0, 6.4px 0, 2.4px 100%, 1.6px 100%); }}
+  .world-layer.theme-s3 .g2-wrap.sub .fl-sh::before {{ clip-path: polygon(1.8px 0, 3.0px 0, 1.2px 100%, 0 100%); }}
+  .world-layer.theme-s3 .g2-wrap.sub .fl-sh::after  {{ display: none; }}
   .g2-hp-txt {{
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
     padding: 0 12px; font-size: clamp(10.5px, 1.28cqw, 14px); font-weight: 800; color: #ffffff; z-index: 3;
@@ -1564,6 +1586,7 @@ def render_html(assets, mode="standalone"):
       <div class="grp" id="stageTabs"></div>
       <div class="grp" id="iconModeTabs"></div>
       <div class="grp">
+        <button class="btn" id="tickModeBtn" type="button"></button>
         <button class="btn" id="ohScopeBtn" type="button"></button>
         <button class="btn" id="stateBtn" type="button"></button>
       </div>
@@ -1662,6 +1685,7 @@ let teamMode = 'teamA';
 let stageId = 'stage1';
 let stateIdx = 0;
 let showAllOverhead = true;
+let showBoldTicks = true;
 let hudIconMode = 'prism_sq_g2';
 let galleryStyle = 'prism_sq_g2';
 let roleFilter = 'all';
@@ -1705,6 +1729,9 @@ function statusIcon(imgSrc, secTxt, {{ debuff = false, small = false }} = {{}}) 
 function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = false }}) {{
   const fillCls = type === 'boss' ? 'fl-boss' : (type === 'cast' ? 'fl-cast' : `fl-hp ${{low ? 'low' : (ally ? 'ally' : '')}}`);
   const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : ''));
+  const ticksHtml = showTicks
+    ? `<div class="g2-ticks"><span class="g2-tk" style="left:25%"></span><span class="g2-tk" style="left:50%"></span><span class="g2-tk" style="left:75%"></span></div>`
+    : '';
   return `
   <div class="g2-wrap ${{wrapMod}}" style="width:${{width}};height:${{height}}">
     <div class="g2-ch">
@@ -1713,7 +1740,7 @@ function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHt
           ${{lagPct ? `<div class="g2-lag" style="width:${{lagPct}}%"></div>` : ''}}
           <div class="${{fillCls}}" style="width:${{pct}}%"></div>
           ${{shieldPct ? `<div class="fl-sh" style="width:${{shieldPct}}%"></div>` : ''}}
-          ${{showTicks ? `<div class="g2-ticks"></div>` : ''}}
+          ${{ticksHtml}}
           <div class="g2-spec"></div>
           ${{textHtml || ''}}
         </div>
@@ -1833,6 +1860,10 @@ function renderHud() {{
     `<button type="button" class="btn ${{x.id === stageId ? 'sub-on' : ''}}" data-s="${{x.id}}">${{x.label}}</button>`
   ).join('');
 
+  const tkBtn = document.getElementById('tickModeBtn');
+  tkBtn.textContent = showBoldTicks ? 'HP바 /: 진한 25% 눈금 + 실드 경계' : 'HP바 /: 실드 경계만 진하게';
+  tkBtn.classList.toggle('sub-on', showBoldTicks);
+
   const ohBtn = document.getElementById('ohScopeBtn');
   ohBtn.textContent = showAllOverhead ? '머리 위 바: 전원 표시' : '머리 위 바: 내 캐릭터만';
   ohBtn.classList.toggle('sub-on', !showAllOverhead);
@@ -1881,7 +1912,7 @@ function renderHud() {{
   const isS3 = hudTheme === 's3';
   const playerHpBar = g2Bar({{
     type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
-    pct: hp, lagPct: lag, shieldPct: shW, low: crisis,
+    pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks,
     textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#d6ffea;font-size:0.86em;letter-spacing:0.03em">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#ffeaa8;font-size:0.88em">${{shTxt}}</span></span><span class="num" style="color:#ffffff">${{hp}}%</span></div>`
   }});
 
@@ -1891,7 +1922,7 @@ function renderHud() {{
       <span class="ff-boss-name">${{st.boss}}</span>
       <span class="ff-boss-pct num">${{st.hpPct.toFixed(1)}}%</span>
     </div>
-    ${{g2Bar({{ type:'boss', width:'100%', height: isS3 ? 'clamp(11px,1.35cqw,14px)' : 'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct }})}}
+    ${{g2Bar({{ type:'boss', width:'100%', height: isS3 ? 'clamp(11px,1.35cqw,14px)' : 'clamp(9px,1.15cqw,12px)', pct:st.hpPct, lagPct:st.lagPct, showTicks: showBoldTicks }})}}
     <div class="ff-boss-meta">
       <div style="display:flex;gap:6px">
         ${{statusIcon(A.skills9.k4, '12', {{ debuff: true, small: true }})}}
@@ -2044,6 +2075,7 @@ function renderAll() {{
   renderIconGallery();
 }}
 
+document.getElementById('tickModeBtn').addEventListener('click', () => {{ showBoldTicks = !showBoldTicks; renderHud(); }});
 document.getElementById('ohScopeBtn').addEventListener('click', () => {{ showAllOverhead = !showAllOverhead; renderHud(); }});
 document.getElementById('stateBtn').addEventListener('click', () => {{ stateIdx = (stateIdx + 1) % STATES.length; renderHud(); }});
 
@@ -2068,7 +2100,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-smooth-hpbar-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-bold-slash-hp-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
