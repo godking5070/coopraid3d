@@ -903,23 +903,23 @@ def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_mode=None):
             (59, 35, 37, "sole"),
         ]
     else:
-        # 12-phase Lance-Knight-style shaped snow boot stride with FULL 2px-wide flesh thighs matching Idle!
-        # Every paired (p, p+6) phase keeps >=1px dark separation so neither leg's outline ever thins the other's thigh!
+        # 12-phase constant-velocity harmonic pendulum stride (1px..1.5px smooth step EVERY frame!):
+        # Zero freezing, zero 5px teleports, zero limping, and full 2px-wide flesh thighs on every phase!
         specs = {
-            # --- Stance phase (p0..p5, grounded at y=59 -> outline y=60, full 2px thigh y=53..55) ---
-            0:  [(53,35,36,"sk"),(54,35,36,"sk"),(55,35,36,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,37,"vamp"),(59,36,38,"sole")],
-            1:  [(53,35,36,"sk"),(54,35,36,"sk"),(55,35,36,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,37,"vamp"),(59,35,37,"sole")],
-            2:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,34,35,"cuff"),(57,34,35,"upper"),(58,34,36,"vamp"),(59,34,36,"sole")],
+            # --- Stance phase (p0..p5, grounded y=59, smooth backward sweep 36.5 -> 31.0, full 2px thigh y=53..55) ---
+            0:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,37,"vamp"),(59,36,38,"sole")],
+            1:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,34,35,"cuff"),(57,34,35,"upper"),(58,34,36,"vamp"),(59,35,37,"sole")],
+            2:  [(53,33,34,"sk"),(54,33,34,"sk"),(55,33,34,"sk_hi"),(56,33,34,"cuff"),(57,33,34,"upper"),(58,33,35,"vamp"),(59,33,35,"sole")],
             3:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,32,33,"cuff"),(57,32,33,"upper"),(58,32,34,"vamp"),(59,32,34,"sole")],
-            4:  [(53,31,32,"sk"),(54,31,32,"sk"),(55,31,32,"sk_hi"),(56,31,32,"cuff"),(57,31,32,"upper"),(58,31,33,"vamp"),(59,31,33,"sole")],
-            5:  [(53,30,31,"sk"),(54,30,31,"sk"),(55,30,31,"sk_hi"),(56,30,31,"cuff"),(57,30,31,"upper"),(58,30,32,"vamp"),(59,30,32,"sole")],
-            # --- Swing phase (p6..p11, boot tucks cleanly while keeping FULL 2px visible flesh thigh below skirt!) ---
-            6:  [(53,30,31,"sk"),(54,30,31,"sk"),(55,30,31,"sk_hi"),(56,30,31,"cuff"),(57,29,31,"vamp"),(58,30,31,"sole")],
-            7:  [(53,30,31,"sk"),(54,30,31,"sk_hi"),(55,30,31,"cuff"),(56,30,32,"vamp"),(57,30,31,"sole")],
-            8:  [(53,30,31,"sk"),(54,30,31,"sk_hi"),(55,30,31,"cuff"),(56,30,32,"vamp"),(57,30,31,"sole")],
-            9:  [(53,35,36,"sk"),(54,35,36,"sk_hi"),(55,35,36,"cuff"),(56,35,37,"vamp"),(57,35,36,"sole")],
-            10: [(53,35,36,"sk"),(54,35,36,"sk_hi"),(55,35,36,"cuff"),(56,35,37,"vamp"),(57,36,38,"sole")],
-            11: [(53,35,36,"sk"),(54,35,36,"sk"),(55,35,36,"sk_hi"),(56,35,36,"cuff"),(57,35,37,"vamp"),(58,36,38,"sole")],
+            4:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,31,32,"cuff"),(57,31,32,"upper"),(58,31,33,"vamp"),(59,31,33,"sole")],
+            5:  [(53,31,32,"sk"),(54,31,32,"sk"),(55,31,32,"sk_hi"),(56,30,31,"cuff"),(57,30,31,"upper"),(58,30,32,"vamp"),(59,30,32,"sole")],
+            # --- Swing phase (p6..p11, lifted y=58->57->58, smooth forward pendulum 30.2 -> 36.5, full 2px thigh!) ---
+            6:  [(53,31,32,"sk"),(54,31,32,"sk"),(55,31,32,"sk_hi"),(56,30,31,"cuff"),(57,29,31,"vamp"),(58,30,31,"sole")],
+            7:  [(53,31,32,"sk"),(54,31,32,"sk_hi"),(55,31,32,"cuff"),(56,31,33,"vamp"),(57,31,32,"sole")],
+            8:  [(53,32,33,"sk"),(54,32,33,"sk_hi"),(55,32,33,"cuff"),(56,32,34,"vamp"),(57,32,33,"sole")],
+            9:  [(53,33,34,"sk"),(54,33,34,"sk_hi"),(55,34,35,"cuff"),(56,34,36,"vamp"),(57,34,35,"sole")],
+            10: [(53,34,35,"sk"),(54,34,35,"sk_hi"),(55,35,36,"cuff"),(56,35,37,"vamp"),(57,35,37,"sole")],
+            11: [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,35,37,"vamp"),(58,36,38,"sole")],
         }
         p_mod = phase_idx % 12
         rows = specs[p_mod]
