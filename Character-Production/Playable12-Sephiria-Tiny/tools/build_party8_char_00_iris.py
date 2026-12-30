@@ -362,6 +362,328 @@ def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
     return out_arrs
 
 
+def _draw_outlined_shape(canvas, pixels_with_colors, outline_col=(33, 27, 43, 255)):
+    """Stamp interior pixels onto canvas and wrap them cleanly with a 1px dark outline."""
+    H, W = canvas.shape[:2]
+    # First stamp 1px dark 4-neighbor outline around all interior pixels
+    occ = {(x, y) for (x, y, _) in pixels_with_colors}
+    outl = np.array(outline_col, dtype=np.uint8)
+    for x, y in occ:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nx, ny = x + dx, y + dy
+            if (nx, ny) not in occ and 0 <= nx < W and 0 <= ny < H:
+                canvas[ny, nx] = outl
+    # Then stamp interior colors on top
+    for x, y, col in pixels_with_colors:
+        if 0 <= x < W and 0 <= y < H:
+            canvas[y, x] = np.array(col, dtype=np.uint8)
+
+
+def _draw_running_boot(canvas, pose, is_front_leg, hip_dy=0):
+    """
+    Draw one crisp 1px-outlined white fur snow boot + ankle for a given run phase:
+      - 'fwd_ground'  : Front leg landed forward-right (sole at y=60)
+      - 'back_ground' : Back leg trailing back-left (toe pushing off at y=59)
+      - 'down_plant'  : Supporting leg planted vertically under center (sole at y=60)
+      - 'down_tuck'   : Passing leg tucked neatly behind supporting leg (lifted y=56..58)
+      - 'air_drive'   : Front leg bent & lifted forward-up in mid-air (y=54..58)
+      - 'air_push'    : Back leg kicking back-left in mid-air (y=55..59)
+    Front/near leg uses bright warm-white & light skin; back/far leg uses depth-shaded cool white & shaded skin
+    so left/right alternation is 100% unmistakable!
+    """
+    if is_front_leg:
+        skin = (248, 222, 198, 255)
+        w_hi = (252, 250, 246, 255)
+        w_md = (236, 238, 244, 255)
+        w_sh = (206, 214, 230, 255)
+        gold = (214, 164, 68, 255)
+    else:
+        skin = (224, 184, 158, 255)
+        w_hi = (236, 238, 244, 255)
+        w_md = (206, 214, 230, 255)
+        w_sh = (160, 172, 198, 255)
+        gold = (156, 112, 46, 255)
+
+    px = []
+    if pose == "fwd_ground":
+        # Forward-right diagonal stride landing on ground (sole outline y=60 -> interior y=59)
+        px = [
+            (34, 55, skin), (35, 55, skin),
+            (35, 56, skin), (36, 56, skin),
+            (35, 57, w_hi), (36, 57, w_hi), (37, 57, w_md),
+            (36, 58, w_md), (37, 58, gold), (38, 58, w_hi),
+            (36, 59, w_sh), (37, 59, w_hi), (38, 59, w_hi), (39, 59, w_md),
+        ]
+    elif pose == "back_ground":
+        # Back-left diagonal trailing stride (lifted heel, toe push-off y=58..59)
+        px = [
+            (30, 55, skin), (31, 55, skin),
+            (29, 56, skin), (30, 56, w_hi),
+            (27, 57, w_hi), (28, 57, w_hi), (29, 57, w_md),
+            (26, 58, w_hi), (27, 58, gold), (28, 58, w_sh),
+            (26, 59, w_sh), (27, 59, w_md),
+        ]
+    elif pose == "down_plant":
+        # Supporting leg planted straight vertically under center (sole outline y=60 -> interior y=59)
+        px = [
+            (32, 56, skin), (33, 56, skin), (34, 56, skin),
+            (32, 57, w_hi), (33, 57, w_hi), (34, 57, w_md),
+            (32, 58, w_md), (33, 58, gold), (34, 58, w_hi),
+            (32, 59, w_sh), (33, 59, w_hi), (34, 59, w_hi), (35, 59, w_md),
+        ]
+    elif pose == "down_tuck":
+        # Passing leg tucked compactly behind & slightly lifted off ground (y=56..58)
+        px = [
+            (29, 56, skin), (30, 56, skin),
+            (28, 57, w_hi), (29, 57, w_md), (30, 57, w_sh),
+            (28, 58, w_sh), (29, 58, w_md),
+        ]
+    elif pose == "air_drive":
+        # Mid-air forward knee-lift drive (2px above ground, interior y=54..57)
+        px = [
+            (34, 54, skin), (35, 54, skin),
+            (35, 55, w_hi), (36, 55, w_hi), (37, 55, w_md),
+            (35, 56, w_md), (36, 56, gold), (37, 56, w_hi), (38, 56, w_hi),
+            (36, 57, w_sh), (37, 57, w_hi), (38, 57, w_md),
+        ]
+    elif pose == "air_push":
+        # Mid-air back-left kick push-off (interior y=54..58)
+        px = [
+            (29, 54, skin), (30, 54, skin),
+            (28, 55, skin), (29, 55, w_hi),
+            (26, 56, w_hi), (27, 56, w_hi), (28, 56, w_md),
+            (25, 57, w_hi), (26, 57, gold), (27, 57, w_sh),
+            (25, 58, w_sh), (26, 58, w_md),
+        ]
+
+    _draw_outlined_shape(canvas, px)
+
+
+def _draw_running_arm(canvas, side, pose, dy=0, is_back=False):
+    """
+    Draw one crisp 1px-outlined puffy white fur-cuffed sleeve + empty little hand!
+      side: 'left' (near arm in FR / back-left arm in BR) or 'right' (far-right arm in FR / viewer-right arm in BR)
+      pose: 'fwd' | 'neutral' | 'back'
+    """
+    skin = (248, 222, 198, 255) if (side == "left" and not is_back) or (side == "right" and is_back) else (224, 184, 158, 255)
+    w_hi = (252, 250, 246, 255)
+    w_md = (236, 238, 244, 255)
+    w_sh = (206, 214, 230, 255)
+
+    px = []
+    if not is_back:
+        if side == "left":
+            if pose == "fwd":
+                # Swung forward-right across chest/navy tunic!
+                px = [
+                    (29, 46+dy, w_hi), (30, 46+dy, w_hi),
+                    (29, 47+dy, w_md), (30, 47+dy, w_hi), (31, 47+dy, w_hi), (32, 47+dy, w_hi),
+                    (30, 48+dy, w_sh), (31, 48+dy, w_md), (32, 48+dy, w_hi), (33, 48+dy, skin),
+                    (31, 49+dy, w_sh), (32, 49+dy, w_md), (33, 49+dy, skin),
+                ]
+            elif pose == "neutral":
+                # Hanging naturally down at her left side
+                px = [
+                    (28, 46+dy, w_hi), (29, 46+dy, w_hi),
+                    (27, 47+dy, w_hi), (28, 47+dy, w_hi), (29, 47+dy, w_md),
+                    (27, 48+dy, w_md), (28, 48+dy, w_hi), (29, 48+dy, w_sh),
+                    (27, 49+dy, skin), (28, 49+dy, w_sh),
+                ]
+            elif pose == "back":
+                # Swung clearly back-left behind her hip!
+                px = [
+                    (28, 46+dy, w_hi), (29, 46+dy, w_md),
+                    (26, 47+dy, w_hi), (27, 47+dy, w_hi), (28, 47+dy, w_md),
+                    (25, 48+dy, w_hi), (26, 48+dy, w_md), (27, 48+dy, w_sh),
+                    (24, 49+dy, skin), (25, 49+dy, skin),
+                ]
+        else:  # side == "right" (far-right arm in FR)
+            if pose == "fwd":
+                # Reaching clearly forward-right!
+                px = [
+                    (38, 46+dy, w_hi), (39, 46+dy, w_hi),
+                    (38, 47+dy, w_md), (39, 47+dy, w_hi), (40, 47+dy, w_hi), (41, 47+dy, skin),
+                    (39, 48+dy, w_sh), (40, 48+dy, w_md), (41, 48+dy, skin),
+                ]
+            elif pose == "neutral":
+                # Neutral down on right side
+                px = [
+                    (38, 46+dy, w_hi), (39, 46+dy, w_md),
+                    (38, 47+dy, w_md), (39, 47+dy, w_hi), (40, 47+dy, w_md),
+                    (39, 48+dy, w_sh), (40, 48+dy, w_md),
+                    (40, 49+dy, skin),
+                ]
+            elif pose == "back":
+                # Tucked slightly behind right torso
+                px = [
+                    (38, 46+dy, w_md), (39, 46+dy, w_sh),
+                    (38, 47+dy, w_sh), (39, 47+dy, w_md),
+                ]
+    else:  # is_back == True (BR 3/4 view)
+        if side == "right":
+            if pose == "fwd":
+                # Viewer's right arm reaching clearly forward-right!
+                px = [
+                    (38, 47+dy, w_hi), (39, 47+dy, w_hi),
+                    (38, 48+dy, w_md), (39, 48+dy, w_hi), (40, 48+dy, w_hi), (41, 48+dy, w_hi),
+                    (39, 49+dy, w_sh), (40, 49+dy, w_md), (41, 49+dy, skin), (42, 49+dy, skin),
+                ]
+            elif pose == "neutral":
+                # Neutral down at right side
+                px = [
+                    (38, 47+dy, w_hi), (39, 47+dy, w_md),
+                    (38, 48+dy, w_md), (39, 48+dy, w_hi), (40, 48+dy, w_md),
+                    (39, 49+dy, w_sh), (40, 49+dy, w_md),
+                    (40, 50+dy, skin),
+                ]
+            elif pose == "back":
+                # Pulled neatly back-down beside hip (tucked in!)
+                px = [
+                    (37, 48+dy, w_md), (38, 48+dy, w_hi),
+                    (36, 49+dy, w_sh), (37, 49+dy, w_md), (38, 49+dy, w_hi),
+                    (36, 50+dy, skin), (37, 50+dy, w_sh),
+                ]
+        else:  # side == "left" in BR (mostly behind hair, subtle back-left swing peek when pose == 'back')
+            if pose == "back":
+                px = [
+                    (25, 49+dy, w_hi), (26, 49+dy, w_md),
+                    (24, 50+dy, skin), (25, 50+dy, w_sh),
+                ]
+
+    if px:
+        _draw_outlined_shape(canvas, px)
+
+
+def _strip_static_legs_and_arms(base_arr, is_back=False):
+    """
+    Create a clean torso+head+hair base from Iris's Idle sprite with:
+      1) Static standing legs (y >= 56) removed cleanly below the crisp coat hem (y=55)
+      2) Static idle sleeves gently removed & replaced by clean coat shoulder/side pixels
+         so the animated swinging sleeves never leave doubled ghost arms behind!
+    """
+    arr = base_arr.copy()
+    H, W = arr.shape[:2]
+    # 1. Remove standing legs strictly below coat hem y=55
+    arr[56:, :, :] = 0
+
+    outl = np.array([33, 27, 43, 255], dtype=np.uint8)
+    w_hi = np.array([252, 250, 246, 255], dtype=np.uint8)
+    w_md = np.array([236, 238, 244, 255], dtype=np.uint8)
+    w_sh = np.array([206, 214, 230, 255], dtype=np.uint8)
+
+    if not is_back:
+        # Remove far-right static protruding cuff/hand (x >= 39, y in 46..51) and re-seal right coat edge at x=38..39
+        for y in range(46, 52):
+            for x in range(39, 44):
+                arr[y, x] = 0
+            # Seal coat outer edge at x=38 or x=39 so torso has a neat silhouette when right arm swings back
+            if arr[y, 38, 3] >= 128:
+                arr[y, 39] = outl
+        # Remove static protruding left cuff edge sticking into hair gap (keep hair curls at x<=26 intact!)
+        # For y=48..50, x=26..29 is sleeve overlapping coat; soften inside coat (x=28..30) to clean white coat
+        for y in range(47, 51):
+            for x in range(28, 31):
+                if arr[y, x, 3] >= 128:
+                    r, g, b = int(arr[y, x, 0]), int(arr[y, x, 1]), int(arr[y, x, 2])
+                    # Replace sleeve interior outlines with clean flared white coat cloth
+                    if (r, g, b) in ((33, 27, 43), (56, 46, 62)) and x >= 29:
+                        arr[y, x] = w_md
+    else:
+        # In BR, remove static protruding right sleeve/hand (x >= 39, y in 47..51) so animated BR right arm swings cleanly!
+        for y in range(47, 52):
+            for x in range(39, 44):
+                arr[y, x] = 0
+            if arr[y, 38, 3] >= 128:
+                arr[y, 39] = outl
+    return arr
+
+
+def build_deterministic_run_6f(base_fr_arr, base_br_arr):
+    """
+    Build a 100% deterministic, zero-jitter, mathematically symmetrical 6-frame Run cycle (FR & BR)
+    with explicit per-frame choreography:
+      - 3-level sinusoidal head bounce: 0 -> +1 (Down) -> -2 (Up) -> 0 -> +1 (Down) -> -2 (Up)
+      - Torso squash/stretch bounce:    0 -> +1 (Down) -> -1 (Up) -> 0 -> +1 (Down) -> -1 (Up)
+      - 1:1 synced FR & BR legs: Contact A -> Down A -> Air A -> Contact B -> Down B -> Air B
+      - Smooth alternating arm pendulum strictly opposite to legs: L-Fwd -> Neutral -> R-Fwd -> R-Fwd -> Neutral -> L-Fwd
+    """
+    clean_fr = _strip_static_legs_and_arms(base_fr_arr, is_back=False)
+    clean_br = _strip_static_legs_and_arms(base_br_arr, is_back=True)
+
+    # Exact 6-frame schedule (Half A: F0..F2 | Half B: F3..F5 — exact mirror alternation!)
+    # (head_dy, body_dy, hair_dx, far_leg_pose, near_leg_pose, far_is_right, l_arm, r_arm)
+    # Note: In FR, Left leg is NEAR (viewer's left/front side), Right leg is FAR (viewer's right/far side)
+    #       F0: Right leg fwd_ground, Left leg back_ground  | L-arm fwd, R-arm back
+    #       F1: Right leg down_plant, Left leg down_tuck    | L-arm neutral, R-arm neutral
+    #       F2: Right leg air_push,   Left leg air_drive    | L-arm back, R-arm fwd
+    #       F3: Left leg fwd_ground,  Right leg back_ground | L-arm back, R-arm fwd
+    #       F4: Left leg down_plant,  Right leg down_tuck   | L-arm neutral, R-arm neutral
+    #       F5: Left leg air_push,    Right leg air_drive   | L-arm fwd, R-arm back
+    schedule = [
+        # fi  hdy  bdy  hdx  r_leg          l_leg          l_arm      r_arm
+        (0,   0,   0,   0,  "fwd_ground",  "back_ground", "fwd",     "back"),
+        (1,   1,   1,   0,  "down_plant",  "down_tuck",   "neutral", "neutral"),
+        (2,  -2,  -1,   0,  "air_push",    "air_drive",   "back",    "fwd"),
+        (3,   0,   0,   0,  "back_ground", "fwd_ground",  "back",    "fwd"),
+        (4,   1,   1,   0,  "down_tuck",   "down_plant",  "neutral", "neutral"),
+        (5,  -2,  -1,   0,  "air_drive",   "air_push",    "fwd",     "back"),
+    ]
+
+    def build_side(clean_base, is_back):
+        H, W = clean_base.shape[:2]
+        frames = []
+        for fi, hdy, bdy, hdx, r_leg, l_leg, l_arm, r_arm in schedule:
+            out = np.zeros((H, W, 4), dtype=np.uint8)
+
+            # 1. Draw FAR arm behind torso first
+            if not is_back:
+                _draw_running_arm(out, "right", r_arm, dy=bdy, is_back=False)
+            else:
+                _draw_running_arm(out, "left", l_arm, dy=bdy, is_back=True)
+
+            # 2. Draw LEGS behind coat hem (FAR leg first, then NEAR leg on top so depth is crystal clear!)
+            if not is_back:
+                # FR: Right leg is far (depth-shaded), Left leg is near (bright)
+                _draw_running_boot(out, r_leg, is_front_leg=False, hip_dy=bdy)
+                _draw_running_boot(out, l_leg, is_front_leg=True,  hip_dy=bdy)
+            else:
+                # BR: Right leg is far-right (bright/near viewer's right), Left leg is back-left
+                _draw_running_boot(out, l_leg, is_front_leg=False, hip_dy=bdy)
+                _draw_running_boot(out, r_leg, is_front_leg=True,  hip_dy=bdy)
+
+            # 3. Draw TORSO + FLARED MINI-COAT (y = 43..55) shifted by bdy (zero horizontal hair split!)
+            for y in range(43, 56):
+                ny = y + bdy
+                if not (0 <= ny < H):
+                    continue
+                for x in range(W):
+                    if clean_base[y, x, 3] >= 128:
+                        out[ny, x] = clean_base[y, x]
+
+            # 4. Draw HEAD + VEIL + UPPER HAIR (y = 26..45) shifted by hdy (3px overlap at y=43..45 -> ZERO neck/hair gap on Air -2px!)
+            for y in range(26, 46):
+                ny = y + hdy
+                if not (0 <= ny < H):
+                    continue
+                for x in range(W):
+                    if clean_base[y, x, 3] >= 128:
+                        out[ny, x] = clean_base[y, x]
+
+            # 5. Draw NEAR arm in front of torso/coat so swinging white fur sleeve reads with 100% clarity!
+            if not is_back:
+                _draw_running_arm(out, "left", l_arm, dy=bdy, is_back=False)
+            else:
+                _draw_running_arm(out, "right", r_arm, dy=bdy, is_back=True)
+
+            frames.append(Image.fromarray(out, "RGBA"))
+            if not is_back:
+                ys = np.where(out[:, :, 3] >= 128)[0]
+                print(f"  [RIG RUN FR F{fi}] top_y={int(ys.min())}, bot_y={int(ys.max())}, hdy={hdy:+d}, bdy={bdy:+d}, L_arm={l_arm:7s}, R_arm={r_arm:7s}, R_leg={r_leg:11s}, L_leg={l_leg:11s}")
+        return frames
+
+    return build_side(clean_fr, is_back=False), build_side(clean_br, is_back=True)
+
+
 def main():
     print(f"=== Building 00_iris (이리스 · 성소 안내자 · NPC · {int(TARGET_H)}px 2.0등신 기본 모션) ===")
     # 1. Extract & Zero-Blur Resample Base Idle FR & BR to 33px 2.0-head petite height
@@ -385,35 +707,8 @@ def main():
     print(f"  [IDLE BASE] FR h={int(np.ptp(np.where(base_fr_arr[:,:,3]>=128)[0]))+1}px (ey={base_ey}, lx={base_lx}), "
           f"BR h={int(np.ptp(np.where(base_br_arr[:,:,3]>=128)[0]))+1}px")
 
-    # 2. Extract & Zero-Blur Resample Run 6F FR & BR with authentic bounce offsets
-    run_fr_comps = extract_magenta_components(RAW["run_fr"], 1, 6, min_area=1400)
-    run_br_comps = extract_magenta_components(RAW["run_br"], 1, 6, min_area=1400)
-
-    # Consistent per-sheet scale using median height -> 32px so natural run squash/stretch is preserved!
-    med_h_fr = float(np.median([c[1].shape[0] for c in run_fr_comps]))
-    med_h_br = float(np.median([c[1].shape[0] for c in run_br_comps]))
-    step_rfr = med_h_fr / TARGET_H
-    step_rbr = med_h_br / TARGET_H
-
-    # Authentic 6-frame run bounce: Contact/Down planted cleanly on ground line (foot_y=60), Air lifts evenly!
-    run_dy_fr = [0, 0, -2, 0, 0, -1]
-    run_dy_br = [0, 0, -2, 0, 0, -2]
-
-    run_fr_arrs = []
-    for fi, (srgb, smask, _) in enumerate(run_fr_comps):
-        q = pe.resample_native_block_grid(srgb, smask, step_rfr, PAL_00_IRIS)
-        q = reinforce_dark_silhouette_border(pe.seal_outline(q))
-        run_fr_arrs.append(place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy_fr[fi]))
-
-    run_fr_arrs = harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx)
-    run_fr_imgs = [Image.fromarray(a, "RGBA") for a in run_fr_arrs]
-
-    run_br_imgs = []
-    for fi, (srgb, smask, _) in enumerate(run_br_comps):
-        q = pe.resample_native_block_grid(srgb, smask, step_rbr, PAL_00_IRIS)
-        q = reinforce_dark_silhouette_border(pe.seal_outline(q))
-        placed = place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy_br[fi])
-        run_br_imgs.append(Image.fromarray(placed, "RGBA"))
+    # 2. Build deterministic, zero-jitter, mathematically symmetrical 6F Run cycle (FR & BR 1:1 synced!)
+    run_fr_imgs, run_br_imgs = build_deterministic_run_6f(base_fr_arr, base_br_arr)
 
     # 3. Save full basic-motion package (Idle 8F+Blink, Run 6F, 4-Dir sheets, Preview PNG, Sandbox HTML!)
     pkg = pe.save_character_full_package(
