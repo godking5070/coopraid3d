@@ -835,52 +835,76 @@ def _make_slim_arm_layer(H, W, side, pose, is_back=False, dy=0):
     return _ensure_1px_outline(out)
 
 
-def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_cols=None):
+def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_cols=None, add_toe=False):
     """
-    Hand-crafted, 100% 4-connected, unbroken 2px-wide slim leg + white snow boot for all 12 gait phases
-    (and Idle standing pose when stand_cols=(x0, x1) is passed so Idle & Run boots are 100% identical!).
-      p0..p5  : Grounded stance sweep (front x=36..37 -> under hip -> back x=30..31, sole at y=59 -> outline y=60!)
-      p6..p11 : Lifted swing arc (back x=30..31 -> mid pass -> front x=36..37, lifted 1..2px cleanly off floor!)
+    Hand-crafted, 100% 4-connected slim leg + detailed Idle-style snow boot for BOTH Idle & all 12 Run phases:
+      - Warm peach thigh + cream knee highlight
+      - Crisp slate-blue cuff band (#A0ACC6)
+      - Bright white snow-boot upper (#FCFAF6 / #ECEEF4 far)
+      - Cool ankle shadow (#CED6E6) + signature blue boot-strap clasp (#4878B6)
+      - Shaped snow-boot sole (#FCFAF6) with cute forward-right boot toe contour!
+    Matches the beloved original SLIM Idle boots 1:1 while guaranteeing zero leg-swap or RotSprite twigs!
     """
     out = np.zeros((H, W, 4), dtype=np.uint8)
-    sk   = np.array([224, 184, 158, 255] if is_far else [248, 222, 198, 255], dtype=np.uint8)
-    w_hi = np.array([236, 238, 244, 255] if is_far else [252, 250, 246, 255], dtype=np.uint8)
-    w_md = np.array([206, 214, 230, 255] if is_far else [236, 238, 244, 255], dtype=np.uint8)
-    w_sh = np.array([206, 214, 230, 255], dtype=np.uint8)
+    sk    = np.array([224, 184, 158, 255] if is_far else [248, 222, 198, 255], dtype=np.uint8)
+    sk_hi = np.array([248, 222, 198, 255] if is_far else [254, 244, 218, 255], dtype=np.uint8)
+    cuff  = np.array([160, 172, 198, 255], dtype=np.uint8)   # #A0ACC6 signature boot cuff
+    w_hi  = np.array([236, 238, 244, 255] if is_far else [252, 250, 246, 255], dtype=np.uint8)
+    w_sh  = np.array([206, 214, 230, 255], dtype=np.uint8)   # #CED6E6 cool ankle crease
+    strap = np.array([72, 120, 182, 255], dtype=np.uint8)    # #4878B6 signature sky-navy strap
 
     if stand_cols is not None:
         sx0, sx1 = stand_cols
-        rows = [(y, sx0, sx1) for y in range(53, 60)]
+        # Exact original Idle boot silhouette: 2px thigh/cuff/shaft + cute 1px forward toe on sole row (y=59)!
+        rows = [
+            (53, sx0, sx1, "sk"),
+            (54, sx0, sx1, "sk"),
+            (55, sx0, sx1, "sk_hi"),
+            (56, sx0, sx1, "cuff"),
+            (57, sx0, sx1, "upper"),
+            (58, sx0, sx1, "strap"),
+            (59, sx0 + (1 if add_toe else 0), sx1 + (1 if add_toe else 0), "sole"),
+        ]
     else:
+        # (y, x0, x1, role) — identical detailed Idle boot anatomy across all 12 gait phases!
+        # Roles: 'sk', 'sk_hi', 'cuff', 'upper', 'strap', 'sole'
         specs = {
             # --- Stance phase (p0..p5, grounded at y=59 -> outline y=60) ---
-            0:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,36,37),(58,36,37),(59,36,37)],
-            1:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36),(58,35,36),(59,35,36)],
-            2:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35),(58,34,35),(59,34,35)],
-            3:  [(53,33,34),(54,32,33),(55,32,33),(56,32,33),(57,32,33),(58,32,33),(59,32,33)],
-            4:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,31,32),(58,31,32),(59,31,32)],
-            5:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,30,31),(58,30,31),(59,30,31)],
+            0:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,35,36,"sk_hi"),(56,35,36,"cuff"),(57,36,37,"upper"),(58,36,37,"strap"),(59,36,38,"sole")],
+            1:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,35,36,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,36,"strap"),(59,35,37,"sole")],
+            2:  [(53,33,34,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,34,35,"cuff"),(57,34,35,"upper"),(58,34,35,"strap"),(59,34,35,"sole")],
+            3:  [(53,33,34,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,32,33,"cuff"),(57,32,33,"upper"),(58,32,33,"strap"),(59,32,33,"sole")],
+            4:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,31,32,"sk_hi"),(56,31,32,"cuff"),(57,31,32,"upper"),(58,31,32,"strap"),(59,31,32,"sole")],
+            5:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,31,32,"sk_hi"),(56,31,32,"cuff"),(57,30,31,"upper"),(58,30,31,"strap"),(59,30,31,"sole")],
             # --- Swing phase (p6..p11, lifted 1px on p6/p11 -> y=58, 2px on p7..p10 -> y=57) ---
-            6:  [(53,32,33),(54,31,32),(55,31,32),(56,30,31),(57,30,31),(58,30,31)],
-            7:  [(53,32,33),(54,31,32),(55,31,32),(56,31,32),(57,31,32)],
-            8:  [(53,32,33),(54,32,33),(55,32,33),(56,32,33),(57,32,33)],
-            9:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35)],
-            10: [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36)],
-            11: [(53,34,35),(54,34,35),(55,35,36),(56,36,37),(57,36,37),(58,36,37)],
+            6:  [(53,32,33,"sk"),(54,31,32,"sk_hi"),(55,31,32,"cuff"),(56,30,31,"upper"),(57,30,31,"strap"),(58,30,31,"sole")],
+            7:  [(53,32,33,"sk"),(54,31,32,"cuff"),(55,31,32,"upper"),(56,31,32,"strap"),(57,31,32,"sole")],
+            8:  [(53,32,33,"sk"),(54,32,33,"cuff"),(55,32,33,"upper"),(56,32,33,"strap"),(57,32,33,"sole")],
+            9:  [(53,33,34,"sk"),(54,34,35,"cuff"),(55,34,35,"upper"),(56,34,35,"strap"),(57,34,35,"sole")],
+            10: [(53,34,35,"sk"),(54,34,35,"cuff"),(55,35,36,"upper"),(56,35,36,"strap"),(57,35,36,"sole")],
+            11: [(53,34,35,"sk"),(54,34,35,"sk_hi"),(55,35,36,"cuff"),(56,36,37,"upper"),(57,36,37,"strap"),(58,36,38,"sole")],
         }
         rows = specs[phase_idx % 12]
-    for y, x0, x1 in rows:
-        if y <= 55:
-            c0, c1 = sk, sk
-        elif y == 56:
-            c0, c1 = w_sh, w_md
-        elif y == 57:
-            c0, c1 = w_md, w_hi
-        else:
-            c0, c1 = w_hi, w_hi
-        if 0 <= y < H:
-            if 0 <= x0 < W: out[y, x0] = c0
-            if 0 <= x1 < W: out[y, x1] = c1
+
+    for y, x0, x1, role in rows:
+        if not (0 <= y < H):
+            continue
+        for x in range(x0, x1 + 1):
+            if not (0 <= x < W):
+                continue
+            if role == "sk":
+                col = sk
+            elif role == "sk_hi":
+                col = sk_hi
+            elif role == "cuff":
+                col = cuff
+            elif role == "upper":
+                col = w_hi
+            elif role == "strap":
+                col = strap if (x == x1) else w_sh
+            else:  # sole
+                col = w_hi
+            out[y, x] = col
     return _ensure_1px_outline(out)
 
 
@@ -905,10 +929,10 @@ def render_iris_rig_frame(
         af = _shift_part(af, torso_dx, 0)
     out = _composite_over(out, af)
 
-    # 2. Slim Legs / Petite Snow Boots (100% unified boot design & near/far shading across BOTH Idle & Run!)
+    # 2. Slim Legs / Detailed Idle-Style Snow Boots (100% unified cute shaped boots across BOTH Idle & Run!)
     if static_legs:
-        la = _make_slim_leg_layer(H, W, 0, is_far=is_b, stand_cols=(30, 31))
-        lb = _make_slim_leg_layer(H, W, 0, is_far=(not is_b), stand_cols=(35, 36))
+        la = _make_slim_leg_layer(H, W, 0, is_far=is_b, stand_cols=(30, 31), add_toe=False)
+        lb = _make_slim_leg_layer(H, W, 0, is_far=(not is_b), stand_cols=(35, 36), add_toe=True)
     else:
         # In FR: leg_a (Left) is NEAR (bright, on top), leg_b (Right) is FAR (cool-shaded, behind)
         # In BR: leg_b (Right) is NEAR (bright, on top), leg_a (Left) is FAR (cool-shaded, behind)
