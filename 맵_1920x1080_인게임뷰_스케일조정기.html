@@ -121,6 +121,14 @@
       <button class="btn" data-map="stage6" onclick="selectMap('stage6')">S6 정문</button>
     </div>
 
+    <div class="grp" id="topStyleBtns" style="border-color:rgba(109,242,180,0.45);background:rgba(109,242,180,0.08);">
+      <span class="lbl" style="color:var(--mint);">1맵 화풍</span>
+      <button class="btn mint" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
+      <button class="btn" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px</button>
+      <button class="btn" data-s1style="dot3px" onclick="setS1Style('dot3px')">3 도트 3px</button>
+      <button class="btn" data-s1style="dot4px" onclick="setS1Style('dot4px')">4 도트 4px</button>
+    </div>
+
     <div class="grp">
       <span class="lbl">1920×1080 뷰</span>
       <button class="btn active" id="btnFit" onclick="setViewMode('fit')">화면 맞춤 (16:9)</button>
@@ -137,6 +145,17 @@
     </div>
 
     <aside class="sidebar" id="sidebar">
+      <div class="panel-box" style="border-color:rgba(109,242,180,0.48);background:rgba(109,242,180,0.06);">
+        <div class="panel-title"><span style="color:var(--mint);">1맵 배경 화풍 (단축키 1~4)</span><span class="slider-val" style="color:var(--mint);" id="s1StyleTxt">소프트 4K</span></div>
+        <div class="chip-row" id="s1StyleChips">
+          <button class="chip sel" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
+          <button class="chip" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px</button>
+          <button class="chip" data-s1style="dot3px" onclick="setS1Style('dot3px')">3 도트 3px (추천)</button>
+          <button class="chip" data-s1style="dot4px" onclick="setS1Style('dot4px')">4 도트 4px (1:1)</button>
+        </div>
+        <div class="slider-sub">1스테이지에서 일러스트 vs 도트 실시간 비교 · 숫자키 1~4 전환</div>
+      </div>
+
       <div class="panel-box zoom-box">
         <div class="panel-title">
           <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom · 2.40× 확정)</span>
@@ -208,17 +227,6 @@
           <div class="stat-cell"><div class="stat-k">화면 보스 높이</div><div class="stat-v" id="bossPctVal">217px (20.1%)</div></div>
           <div class="stat-cell"><div class="stat-k">카메라 중심</div><div class="stat-v" id="camPosVal">960, 585</div></div>
         </div>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title"><span>1맵 배경 화풍 (소프트 4K vs 도트)</span><span class="slider-val" style="color:var(--mint);" id="s1StyleTxt">소프트 4K</span></div>
-        <div class="chip-row" id="s1StyleChips">
-          <button class="chip sel" data-s1style="soft4k" onclick="setS1Style('soft4k')">소프트 4K</button>
-          <button class="chip" data-s1style="dot2px" onclick="setS1Style('dot2px')">도트 2px (정밀)</button>
-          <button class="chip" data-s1style="dot3px" onclick="setS1Style('dot3px')">도트 3px (추천)</button>
-          <button class="chip" data-s1style="dot4px" onclick="setS1Style('dot4px')">도트 4px (영웅 1:1)</button>
-        </div>
-        <div class="slider-sub">1스테이지(S1 광장)에서 일러스트 vs 도트 배경 실시간 비교 · WASD 이동 지원</div>
       </div>
 
       <div class="panel-box">
@@ -486,11 +494,12 @@ function drawHUD(ctx, m) {
     drawRoundRect(ctx, 577, 81, Math.round(766 * 0.58), 10, 3, '#e0b04a', null);
   }
 
-  drawRoundRect(ctx, 1648, 24, 246, 62, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.75)', 2);
+  drawRoundRect(ctx, 1620, 24, 274, 62, 10, 'rgba(14,15,28,0.78)', 'rgba(96,90,136,0.75)', 2);
   ctx.fillStyle = '#f6da86'; ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
-  ctx.fillText(`${m.title} · 줌 ${state.camZoom.toFixed(2)}×`, 1664, 48);
+  const stTag = m.key === 'stage1' ? ({ soft4k: ' · 4K', dot2px: ' · 도트2px', dot3px: ' · 도트3px', dot4px: ' · 도트4px' }[state.s1Style] || '') : '';
+  ctx.fillText(`${m.title}${stTag} · 줌 ${state.camZoom.toFixed(2)}×`, 1636, 48);
   ctx.fillStyle = '#6df2b4'; ctx.font = '12px "Malgun Gothic", sans-serif';
-  ctx.fillText(`영웅 ${state.heroScale.toFixed(1)}× · 보스 ${state.bossScale.toFixed(1)}× (FHD)`, 1664, 69);
+  ctx.fillText(`영웅 ${state.heroScale.toFixed(1)}× · 보스 ${state.bossScale.toFixed(1)}× (FHD)`, 1636, 69);
 
   const hx0 = 635, hy0 = 976;
   drawRoundRect(ctx, hx0, hy0, 650, 84, 14, 'rgba(14,15,28,0.82)', 'rgba(198,168,98,0.84)', 2);
@@ -641,6 +650,7 @@ function updateUI() {
   const s1Names = { soft4k: '소프트 4K', dot2px: '도트 2px', dot3px: '도트 3px', dot4px: '도트 4px' };
   document.getElementById('s1StyleTxt').textContent = s1Names[state.s1Style] || '소프트 4K';
   document.querySelectorAll('#s1StyleChips .chip').forEach(b => b.classList.toggle('sel', b.dataset.s1style === state.s1Style));
+  document.querySelectorAll('#topStyleBtns .btn').forEach(b => b.className = 'btn' + (b.dataset.s1style === state.s1Style ? ' mint' : ''));
 
   const heroWorldPx = Math.round(37 * state.heroScale);
   const heroScreenPx = Math.round(37 * state.heroScale * state.camZoom);
@@ -799,6 +809,10 @@ window.addEventListener('keydown', (e) => {
   state.keys[e.key.toLowerCase()] = true;
   if (e.key === 'h' || e.key === 'H') togglePureInGame();
   else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  else if (e.key === '1') setS1Style('soft4k');
+  else if (e.key === '2') setS1Style('dot2px');
+  else if (e.key === '3') setS1Style('dot3px');
+  else if (e.key === '4') setS1Style('dot4px');
 });
 window.addEventListener('keyup', (e) => { state.keys[e.key.toLowerCase()] = false; });
 
