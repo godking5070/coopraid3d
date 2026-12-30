@@ -11,17 +11,18 @@
       1920,
       1080
     ],
-    "cameraZoom": 2.15,
+    "cameraZoom": 2.4,
     "visibleWorldPx": [
-      893,
-      502
+      800,
+      450
     ],
-    "heroWorldScale": 2.0,
-    "bossWorldScale": 2.5,
-    "heroOnScreenPx": 159,
-    "bossNormalOnScreenPx": 334,
-    "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.15",
-    "textureResolutionNote": "At 2.15x zoom on 1920x1080, final production map art should target 3840x2160 (2x UHD) to preserve crisp stone outlines."
+    "heroWorldScale": 1.7,
+    "bossWorldScale": 3.0,
+    "heroOnScreenPx": 151,
+    "bossNormalOnScreenPx": 446,
+    "bossToHeroRatio": 2.96,
+    "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.40",
+    "textureResolutionNote": "At 2.40x zoom on 1920x1080 (visible world 800x450), final production map art should target 3840x2160~4608x2592 (2x~2.4x UHD) to preserve razor-crisp stone outlines."
   },
   "maps": [
     {

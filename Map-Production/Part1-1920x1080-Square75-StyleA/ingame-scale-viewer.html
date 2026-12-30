@@ -107,7 +107,7 @@
   <div class="topbar" id="topbar">
     <div class="brand">
       <h1>ASTELLA · 1920×1080 인게임 카메라 줌 & 스케일 조정기</h1>
-      <span class="pill" id="viewBadge">줌 2.15× (확정) · 16:9 맞춤</span>
+      <span class="pill" id="viewBadge">줌 2.40× (확정) · 16:9 맞춤</span>
     </div>
 
     <div class="grp" id="mapBtns">
@@ -139,20 +139,20 @@
     <aside class="sidebar" id="sidebar">
       <div class="panel-box zoom-box">
         <div class="panel-title">
-          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom · 2.15× 확정)</span>
-          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">2.15×</span>
+          <span style="color:var(--cyan);">인게임 카메라 확대 (Zoom · 2.40× 확정)</span>
+          <span class="slider-val" style="color:var(--cyan);" id="zoomTxt">2.40×</span>
         </div>
         <div class="slider-row">
-          <input type="range" id="zoomSlider" min="1.00" max="2.80" step="0.05" value="2.15" oninput="setCamZoom(parseFloat(this.value))">
-          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 893×502 px (2.15× 확정 · HUD 고정)</div>
+          <input type="range" id="zoomSlider" min="1.00" max="3.00" step="0.05" value="2.40" oninput="setCamZoom(parseFloat(this.value))">
+          <div class="slider-sub" id="zoomInfo">보이는 맵 영역 800×450 px (2.40× 확정 · HUD 고정)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setCamZoom(1.65)">1.65×</button>
           <button class="chip" onclick="setCamZoom(1.90)">1.90×</button>
-          <button class="chip" onclick="setCamZoom(2.05)">2.05×</button>
-          <button class="chip sel" onclick="setCamZoom(2.15)">2.15× 확정</button>
+          <button class="chip" onclick="setCamZoom(2.15)">2.15×</button>
           <button class="chip" onclick="setCamZoom(2.30)">2.30×</button>
-          <button class="chip" onclick="setCamZoom(2.50)">2.50×</button>
+          <button class="chip sel" onclick="setCamZoom(2.40)">2.40× 확정</button>
+          <button class="chip" onclick="setCamZoom(2.55)">2.55×</button>
+          <button class="chip" onclick="setCamZoom(2.75)">2.75×</button>
         </div>
         <div class="chip-row" style="margin-top:2px;">
           <button class="btn cyan" id="togFollow" onclick="toggleFlag('followHero')">WASD 이동 시 카메라 추적</button>
@@ -161,42 +161,42 @@
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>2.15× 기준 추천 조합 프리셋</span></div>
+        <div class="panel-title"><span>확정 2.40× 기준 조합 프리셋</span></div>
         <div class="chip-row">
-          <button class="chip sel" onclick="applyCombo(2.15, 2.0, 2.5)">확정 기본 (2.15 / 2.0 / 2.5)</button>
-          <button class="chip" onclick="applyCombo(2.15, 1.8, 2.3)">슬림 밸런스 (2.15 / 1.8 / 2.3)</button>
-          <button class="chip" onclick="applyCombo(2.15, 1.7, 2.1)">컴팩트 (2.15 / 1.7 / 2.1)</button>
-          <button class="chip" onclick="applyCombo(2.15, 2.2, 2.7)">대형 시인성 (2.15 / 2.2 / 2.7)</button>
-          <button class="chip" onclick="applyCombo(1.90, 2.0, 2.5)">조금 넓게 (1.90 / 2.0 / 2.5)</button>
+          <button class="chip sel" onclick="applyCombo(2.40, 1.7, 3.0)">확정 표준 (2.40 / 1.7 / 3.0)</button>
+          <button class="chip" onclick="applyCombo(2.40, 1.6, 2.7)">컴팩트 (2.40 / 1.6 / 2.7)</button>
+          <button class="chip" onclick="applyCombo(2.40, 1.8, 3.0)">영웅 크게 (2.40 / 1.8 / 3.0)</button>
+          <button class="chip" onclick="applyCombo(2.40, 1.7, 3.3)">초대형 보스 (2.40 / 1.7 / 3.3)</button>
+          <button class="chip" onclick="applyCombo(2.15, 1.7, 3.0)">살짝 넓게 (2.15 / 1.7 / 3.0)</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>영웅 (파티 4인) 월드 크기</span><span class="slider-val" id="heroScaleTxt">2.0×</span></div>
+        <div class="panel-title"><span>영웅 (파티 4인) 월드 크기</span><span class="slider-val" id="heroScaleTxt">1.7×</span></div>
         <div class="slider-row">
-          <input type="range" id="heroSlider" min="1.0" max="3.5" step="0.1" value="2.0" oninput="setHeroScale(parseFloat(this.value))">
-          <div class="slider-sub" id="heroPxInfo">화면 실키 104px · 1080p의 9.6% (월드 74px)</div>
+          <input type="range" id="heroSlider" min="1.0" max="3.5" step="0.1" value="1.7" oninput="setHeroScale(parseFloat(this.value))">
+          <div class="slider-sub" id="heroPxInfo">화면 실키 151px · 1080p의 14.0% (월드 63px)</div>
         </div>
         <div class="chip-row">
           <button class="chip" onclick="setHeroScale(1.5)">1.5×</button>
+          <button class="chip sel" onclick="setHeroScale(1.7)">1.7× 확정</button>
           <button class="chip" onclick="setHeroScale(1.8)">1.8×</button>
           <button class="chip" onclick="setHeroScale(2.0)">2.0×</button>
-          <button class="chip" onclick="setHeroScale(2.3)">2.3×</button>
-          <button class="chip" onclick="setHeroScale(2.5)">2.5×</button>
+          <button class="chip" onclick="setHeroScale(2.2)">2.2×</button>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-title"><span>보스 월드 크기</span><span class="slider-val" style="color:var(--violet);" id="bossScaleTxt">2.5×</span></div>
+        <div class="panel-title"><span>보스 월드 크기</span><span class="slider-val" style="color:var(--violet);" id="bossScaleTxt">3.0×</span></div>
         <div class="slider-row">
-          <input type="range" id="bossSlider" min="1.0" max="4.0" step="0.1" value="2.5" oninput="setBossScale(parseFloat(this.value))">
-          <div class="slider-sub" id="bossPxInfo">화면 실키 217px · 1080p의 20.1% (월드 155px)</div>
+          <input type="range" id="bossSlider" min="1.0" max="4.0" step="0.1" value="3.0" oninput="setBossScale(parseFloat(this.value))">
+          <div class="slider-sub" id="bossPxInfo">화면 실키 446px · 1080p의 41.3% (월드 186px)</div>
         </div>
         <div class="chip-row">
-          <button class="chip" onclick="setBossScale(2.0)">2.0×</button>
           <button class="chip" onclick="setBossScale(2.5)">2.5×</button>
-          <button class="chip" onclick="setBossScale(3.0)">3.0×</button>
-          <button class="chip" onclick="setBossScale(3.5)">3.5×</button>
+          <button class="chip" onclick="setBossScale(2.8)">2.8×</button>
+          <button class="chip sel" onclick="setBossScale(3.0)">3.0× 확정</button>
+          <button class="chip" onclick="setBossScale(3.3)">3.3×</button>
         </div>
       </div>
 
@@ -246,12 +246,12 @@ const imgCache = { maps: {}, heroes: {}, bosses: {} };
 const state = {
   mapKey: 'stage1',
   viewMode: 'fit',
-  camZoom: 2.15,
+  camZoom: 2.40,
   camX: 960,
   camY: 595,
   followHero: true,
-  heroScale: 2.0,
-  bossScale: 2.5,
+  heroScale: 1.7,
+  bossScale: 3.0,
   hud: true,
   heroes: true,
   boss: true,
@@ -636,7 +636,7 @@ function updateUI() {
 
 function selectMap(k) { state.mapKey = k; state.camX = 960; state.camY = 585; updateUI(); }
 function setViewMode(mode) { state.viewMode = mode; updateUI(); }
-function setCamZoom(v) { state.camZoom = Math.max(1.0, Math.min(2.8, Math.round(v * 20) / 20)); clampCam(); updateUI(); }
+function setCamZoom(v) { state.camZoom = Math.max(1.0, Math.min(3.0, Math.round(v * 20) / 20)); clampCam(); updateUI(); }
 function setHeroScale(v) { state.heroScale = Math.round(v * 10) / 10; updateUI(); }
 function setBossScale(v) { state.bossScale = Math.round(v * 10) / 10; updateUI(); }
 function applyCombo(z, hs, bs) { state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }

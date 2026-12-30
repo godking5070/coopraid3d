@@ -1793,14 +1793,15 @@ def main() -> None:
         "ingameCameraSpec": {
             "confirmed": True,
             "viewportPx": [W, H],
-            "cameraZoom": 2.15,
-            "visibleWorldPx": [int(round(W / 2.15)), int(round(H / 2.15))],
-            "heroWorldScale": 2.0,
-            "bossWorldScale": 2.5,
-            "heroOnScreenPx": int(round(37 * 2.0 * 2.15)),
-            "bossNormalOnScreenPx": int(round(62 * 2.5 * 2.15)),
-            "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.15",
-            "textureResolutionNote": "At 2.15x zoom on 1920x1080, final production map art should target 3840x2160 (2x UHD) to preserve crisp stone outlines."
+            "cameraZoom": 2.40,
+            "visibleWorldPx": [int(round(W / 2.40)), int(round(H / 2.40))],
+            "heroWorldScale": 1.7,
+            "bossWorldScale": 3.0,
+            "heroOnScreenPx": int(round(37 * 1.7 * 2.40)),
+            "bossNormalOnScreenPx": int(round(62 * 3.0 * 2.40)),
+            "bossToHeroRatio": round((62 * 3.0) / (37 * 1.7), 2),
+            "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.40",
+            "textureResolutionNote": "At 2.40x zoom on 1920x1080 (visible world 800x450), final production map art should target 3840x2160~4608x2592 (2x~2.4x UHD) to preserve razor-crisp stone outlines."
         },
         "maps": manifest_entries,
     }
