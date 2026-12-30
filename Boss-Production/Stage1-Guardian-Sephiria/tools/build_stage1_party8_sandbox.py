@@ -218,9 +218,9 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
     mace_arr[mace_m] = arr[mace_m]
     m_im = Image.fromarray(mace_arr, "RGBA")
     md = ImageDraw.Draw(m_im)
-    md.ellipse([mace_piv[0] - 4, mace_piv[1] - 4, mace_piv[0] + 4, mace_piv[1] + 4], fill=C_SLATE_MD)
-    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 3, mace_piv[0] + 2, mace_piv[1] + 2], fill=C_SILVER)
-    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 3, mace_piv[0] + 1, mace_piv[1]], fill=C_PEARL_MD)
+    md.ellipse([mace_piv[0] - 3, mace_piv[1] - 2, mace_piv[0] + 3, mace_piv[1] + 3], fill=C_SLATE_MD)
+    md.ellipse([mace_piv[0] - 2, mace_piv[1] - 1, mace_piv[0] + 2, mace_piv[1] + 2], fill=C_SILVER)
+    md.ellipse([mace_piv[0] - 1, mace_piv[1] - 1, mace_piv[0] + 1, mace_piv[1] + 1], fill=C_PEARL_MD)
     mace_arr = np.array(m_im)
     mace_arr[mace_m] = arr[mace_m]
     mace_arr = pat_mod.remove_small_components(mace_arr, 18)
@@ -258,13 +258,13 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         pauldron_s[ps_m] = torso_arr[ps_m]
         pauldron_s_piv = (61, 40)
 
-        # Remove outer pauldron wings from static torso & paint solid inner shoulder + left upper arm backing!
+        # Remove outer pauldron wings from static torso & paint tight inner shoulder + left upper arm backing!
         torso_arr[30:47, 28:40] = 0
         torso_arr[30:43, 62:72] = 0
         t_im = Image.fromarray(torso_arr, "RGBA")
         td = ImageDraw.Draw(t_im)
-        td.ellipse([34, 38, 43, 48], fill=C_VIOLET, outline=C_OUT)
-        td.ellipse([35, 39, 42, 46], fill=C_SLATE_MD)
+        td.ellipse([37, 37, 43, 45], fill=C_VIOLET, outline=C_OUT)
+        td.ellipse([38, 38, 42, 44], fill=C_SLATE_MD)
         td.ellipse([57, 38, 66, 48], fill=C_VIOLET, outline=C_OUT)
         td.ellipse([58, 39, 65, 47], fill=C_SLATE_MD)
         # Solid armored left upper-arm behind greatshield so forward shield-bash never exposes a hollow gap
@@ -278,7 +278,7 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         pm_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(53, 33), (67, 33), (67, 49), (53, 49)])
         pauldron_m = np.zeros_like(arr)
         pauldron_m[pm_m] = torso_arr[pm_m]
-        pauldron_m_piv = (56, 43)
+        pauldron_m_piv = (55, 42)
 
         ps_m = (torso_arr[:, :, 3] > 0) & pat_mod.poly_mask((H, W), [(26, 33), (39, 33), (39, 48), (26, 48)])
         pauldron_s = np.zeros_like(arr)
@@ -289,7 +289,8 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         torso_arr[33:48, 26:36] = 0
         t_im = Image.fromarray(torso_arr, "RGBA")
         td = ImageDraw.Draw(t_im)
-        td.ellipse([53, 39, 63, 49], fill=C_SLATE_MD, outline=C_OUT)
+        td.ellipse([53, 38, 59, 45], fill=C_SLATE_MD, outline=C_OUT)
+        td.ellipse([54, 39, 58, 44], fill=C_SILVER)
         td.ellipse([31, 39, 41, 49], fill=C_SLATE_MD, outline=C_OUT)
         torso_arr = np.array(t_im)
         back_keep = torso_m & pat_mod.poly_mask((H, W), [(36, 23), (57, 23), (57, 77), (36, 77)])
@@ -322,6 +323,17 @@ def _clamp_offsets(mace_dx: int, mace_dy: int, shld_dx: int, shld_dy: int, torso
     return mace_dx, mace_dy, shld_dx, shld_dy, eff_tdy
 
 
+def _arm_lift_offsets(raise_deg: float, is_front: bool) -> tuple[int, int]:
+    """Natural upward shoulder-socket elevation when raising the weapon arm overhead (shared by body & VFX tracker)."""
+    if raise_deg <= 20.0:
+        return 0, 0
+    t = min(1.0, (raise_deg - 20.0) / 100.0)
+    # Elevate shoulder joint smoothly into the lifted pauldron (BR gets +1px extra height to match FR overhead reach)
+    lift_dy = -int(round((5.0 if is_front else 6.0) * t))
+    lift_dx = int(round((1.5 if is_front else -1.5) * t))
+    return lift_dx, lift_dy
+
+
 def get_mace_xy(
     rig: dict,
     body_dx: int = 0, body_dy: int = 0,
@@ -338,12 +350,14 @@ def get_mace_xy(
     px0, py0 = rig["mace_tip_pt"] if use_tip else rig["mace_head_pt"]
     mace_dx, mace_dy, _, _, eff_tdy = _clamp_offsets(mace_dx, mace_dy, 0, 0, torso_dy, kneel)
     rot_deg = mace_rot_override if mace_rot_override is not None else (sgn * mace_deg)
+    raise_deg = (rot_deg if is_f else -rot_deg)
+    lift_dx, lift_dy = _arm_lift_offsets(raise_deg, is_f)
     rad = math.radians(rot_deg)
     ca, sa = math.cos(rad), math.sin(rad)
     vx, vy = float(px0 - mx), float(py0 - my)
     # Exact forward transform matching pat_mod.rotate_nearest inverse map
-    rx = mx + mace_dx + (ca * vx - sa * vy)
-    ry = my + mace_dy + eff_tdy + (sa * vx + ca * vy)
+    rx = mx + mace_dx + lift_dx + (ca * vx - sa * vy)
+    ry = my + mace_dy + lift_dy + eff_tdy + (sa * vx + ca * vy)
     # Exact place_on_pat offset: (48, 85) -> (ATK_CENTER_X=64, ATK_FOOT_Y=106) + (body_dx, body_dy)
     cx = int(round(rx + (bpe.ATK_CENTER_X - 48) + body_dx))
     cy = int(round(ry + (bpe.ATK_FOOT_Y - 85) + body_dy))
@@ -375,11 +389,20 @@ def render_card6_body(
     rot_mace = mace_rot_override if mace_rot_override is not None else (sgn * mace_deg)
     # Effective raise angle (>0 = raising upward, <0 = swinging downward/forward)
     raise_deg = (rot_mace if is_f else -rot_mace)
+    lift_dx, lift_dy = _arm_lift_offsets(raise_deg, is_f)
+    eff_mdx = mace_dx + lift_dx
+    eff_mdy = mace_dy + lift_dy
 
-    # Heavy fortress pauldron flexes gently (max +14 deg, NEVER slamming +36 deg into the helmet!)
-    pm_deg = max(-12.0, min(14.0, raise_deg * 0.14))
-    pm_dy = -2 if raise_deg >= 75 else (-1 if raise_deg >= 35 else (1 if raise_deg <= -40 else 0))
-    pm_dx = (1 if is_f else -1) if raise_deg >= 85 else 0
+    # Expressive fortress pauldron hinge: rises clearly up to +32 deg & -4px with overhead arm raise, clearing helmet!
+    if raise_deg > 0:
+        t_p = min(1.0, raise_deg / 120.0)
+        pm_deg = 32.0 * (t_p ** 0.88)
+        pm_dy = -int(round(4.0 * t_p))
+        pm_dx = (-2 if is_f else +2) if raise_deg >= 80 else ((-1 if is_f else +1) if raise_deg >= 40 else 0)
+    else:
+        pm_deg = max(-14.0, raise_deg * 0.16)
+        pm_dy = 1 if raise_deg <= -40 else 0
+        pm_dx = 0
     ps_deg = max(-12.0, min(14.0, shld_deg * 0.45 + shld_dy * 1.4))
     ps_dy = -1 if shld_dy <= -2 else (1 if shld_dy >= 2 else 0)
 
@@ -394,22 +417,42 @@ def render_card6_body(
     pauldron_s = pat_mod.rotate_nearest(rig["pauldron_s"], psx, psy, sgn * ps_deg, 0, eff_tdy + ps_dy)
 
     if abs(rot_mace) >= 0.5:
-        mace = pat_mod.rotate_nearest(rig["mace_core"], mx, my, rot_mace, mace_dx, mace_dy + eff_tdy)
-        mace = ensure_1px_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
+        mace = pat_mod.rotate_nearest(rig["mace_core"], mx, my, rot_mace, eff_mdx, eff_mdy + eff_tdy)
+        # Trim any rotated arm-pivot pixels bulging below the lifted armpit line!
+        if raise_deg >= 60.0:
+            y_cut = max(0, min(mace.shape[0], pmy + eff_tdy + pm_dy + 6))
+            jx_lim = mx + eff_mdx
+            if is_f:
+                mace[y_cut:, max(0, jx_lim - 4):min(mace.shape[1], jx_lim + 9)] = 0
+            else:
+                mace[y_cut:, max(0, jx_lim - 8):min(mace.shape[1], jx_lim + 5)] = 0
+        mace = ensure_1px_outline(mace, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
     else:
-        mace = pat_mod.shift_part(rig["mace"], mace_dx, mace_dy + eff_tdy)
-        mace = ensure_1px_outline(mace, skip_center=(mx + mace_dx, my + mace_dy + eff_tdy - 2), skip_r=4.5)
+        mace = pat_mod.shift_part(rig["mace"], eff_mdx, eff_mdy + eff_tdy)
+        mace = ensure_1px_outline(mace, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
 
-    # Solid armored deltoid/shoulder socket ball bridging raised bicep cleanly beneath the fortress pauldron!
+    # Directional armored deltoid/bicep connector from inside the pauldron along the arm (ZERO gap, ZERO armpit lump!)
     shoulder_cap = np.zeros_like(rig["full"])
-    if raise_deg >= 45 or raise_deg <= -45:
+    arm_moved = (abs(raise_deg) >= 12.0) or (abs(eff_mdx) >= 2) or (abs(eff_mdy) >= 2)
+    if arm_moved:
         sc_im = Image.fromarray(shoulder_cap, "RGBA")
         scd = ImageDraw.Draw(sc_im)
-        jx = mx + mace_dx
-        jy = my + mace_dy + eff_tdy - (1 if raise_deg >= 75 else 0)
-        scd.ellipse([jx - 5, jy - 4, jx + 5, jy + 5], fill=C_SLATE_DK, outline=C_OUT)
-        scd.ellipse([jx - 4, jy - 3, jx + 4, jy + 4], fill=C_SLATE_MD)
-        scd.ellipse([jx - 2, jy - 2, jx + 2, jy + 2], fill=C_PEARL_MD)
+        rad_m = math.radians(rot_mace)
+        ca_m, sa_m = math.cos(rad_m), math.sin(rad_m)
+        hx0, hy0 = rig["mace_head_pt"]
+        vx0, vy0 = float(hx0 - mx), float(hy0 - my)
+        vlen = max(1.0, math.hypot(vx0, vy0))
+        ux = (ca_m * vx0 - sa_m * vy0) / vlen
+        uy = (sa_m * vx0 + ca_m * vy0) / vlen
+        bx0 = int(round(pmx + pm_dx + (-4 if is_f else +4)))
+        by0 = int(round(pmy + eff_tdy + pm_dy + (1 if raise_deg >= 35 else 3)))
+        reach = 8.0 if raise_deg >= 35 else 5.0
+        bx1 = int(round(mx + eff_mdx + ux * reach))
+        by1 = int(round(my + eff_mdy + eff_tdy + uy * reach))
+        scd.line([(bx0, by0), (bx1, by1)], fill=C_OUT, width=7)
+        scd.line([(bx0, by0), (bx1, by1)], fill=C_SLATE_DK, width=5)
+        scd.line([(bx0, by0 - 1), (bx1, by1 - 1)], fill=C_SLATE_MD, width=3)
+        scd.line([(bx0, by0 - 1), (bx1, by1 - 1)], fill=C_PEARL_MD, width=1)
         shoulder_cap = np.array(sc_im)
 
     if abs(pm_deg) >= 0.5:

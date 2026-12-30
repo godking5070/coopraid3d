@@ -24,6 +24,8 @@
       "key": "1",
       "ko": "침입자 징벌",
       "en": "Punishment",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -43,15 +45,15 @@
       "bodySheet4Dir": "Body/01_punishment/01_punishment_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/01_punishment/01_punishment_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/01_punishment/01_punishment_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/01_punishment/01_punishment_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/01_punishment/01_punishment_vfx_4dir_sheet.png"
     },
     {
       "slug": "02_sweep",
       "key": "2",
       "ko": "돌봉 휩쓸기",
       "en": "Sweep",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 13.5,
       "hitFrame": 4,
@@ -71,15 +73,15 @@
       "bodySheet4Dir": "Body/02_sweep/02_sweep_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/02_sweep/02_sweep_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/02_sweep/02_sweep_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/02_sweep/02_sweep_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/02_sweep/02_sweep_vfx_4dir_sheet.png"
     },
     {
       "slug": "03_falling_stone",
       "key": "3",
       "ko": "석편 낙하",
       "en": "FallingStone",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 12,
       "fps": 12.5,
       "hitFrame": 9,
@@ -101,15 +103,15 @@
       "bodySheet4Dir": "Body/03_falling_stone/03_falling_stone_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/03_falling_stone/03_falling_stone_vfx_4dir_sheet.png"
     },
     {
       "slug": "04_plaza_slam",
       "key": "4",
       "ko": "광장 내려찍기·내파",
       "en": "PlazaSlamIn",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -133,15 +135,15 @@
       "bodySheet4Dir": "Body/04_plaza_slam/04_plaza_slam_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/04_plaza_slam/04_plaza_slam_vfx_4dir_sheet.png"
     },
     {
       "slug": "05_gate_charge",
       "key": "5",
       "ko": "성문 쇄도",
       "en": "GateCharge",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 14.0,
       "hitFrame": 5,
@@ -161,15 +163,15 @@
       "bodySheet4Dir": "Body/05_gate_charge/05_gate_charge_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/05_gate_charge/05_gate_charge_vfx_4dir_sheet.png"
     },
     {
       "slug": "06_resonance",
       "key": "6",
       "ko": "방패 공명",
       "en": "Resonance",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 12.0,
       "hitFrame": 4,
@@ -189,15 +191,15 @@
       "bodySheet4Dir": "Body/06_resonance/06_resonance_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/06_resonance/06_resonance_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/06_resonance/06_resonance_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/06_resonance/06_resonance_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/06_resonance/06_resonance_vfx_4dir_sheet.png"
     },
     {
       "slug": "07_shield_push",
       "key": "7",
       "ko": "방패 충격파(+)",
       "en": "ShieldPushPlus",
+      "hardOnly": false,
+      "vfxMode": "ground_telegraph_only",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -217,15 +219,15 @@
       "bodySheet4Dir": "Body/07_shield_push/07_shield_push_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "ground_telegraph_only"
+      "vfxSheet4Dir": "VFX/07_shield_push/07_shield_push_vfx_4dir_sheet.png"
     },
     {
       "slug": "08_line_fracture",
       "key": "8",
       "ko": "돌봉 직선 파쇄",
       "en": "LineFracture",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -245,15 +247,15 @@
       "bodySheet4Dir": "Body/08_line_fracture/08_line_fracture_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/08_line_fracture/08_line_fracture_vfx_4dir_sheet.png"
     },
     {
       "slug": "09_overload_groggy",
       "key": "9",
       "ko": "수호핵 과부하",
       "en": "OverloadGroggy",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 11.0,
       "hitFrame": 3,
@@ -273,15 +275,15 @@
       "bodySheet4Dir": "Body/09_overload_groggy/09_overload_groggy_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/09_overload_groggy/09_overload_groggy_vfx_4dir_sheet.png"
     },
     {
       "slug": "10_auto_attack",
       "key": "0",
       "ko": "기본 평타",
       "en": "AutoAttack",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 8,
       "fps": 14.0,
       "hitFrame": 3,
@@ -299,15 +301,15 @@
       "bodySheet4Dir": "Body/10_auto_attack/10_auto_attack_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/10_auto_attack/10_auto_attack_vfx_4dir_sheet.png"
     },
     {
       "slug": "11_plaza_donut",
       "key": "Z",
       "ko": "광장 내려찍기·외파",
       "en": "PlazaDonutOut",
+      "hardOnly": false,
+      "vfxMode": "separated_style_a",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -327,15 +329,15 @@
       "bodySheet4Dir": "Body/11_plaza_donut/11_plaza_donut_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_4dir_sheet.png",
-      "hardOnly": false,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/11_plaza_donut/11_plaza_donut_vfx_4dir_sheet.png"
     },
     {
       "slug": "12_shield_push_x",
       "key": "X",
       "ko": "방패 충격파(×) H",
       "en": "ShieldPushX H",
+      "hardOnly": true,
+      "vfxMode": "ground_telegraph_only",
       "frameCount": 10,
       "fps": 13.0,
       "hitFrame": 4,
@@ -355,15 +357,15 @@
       "bodySheet4Dir": "Body/12_shield_push_x/12_shield_push_x_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_4dir_sheet.png",
-      "hardOnly": true,
-      "vfxMode": "ground_telegraph_only"
+      "vfxSheet4Dir": "VFX/12_shield_push_x/12_shield_push_x_vfx_4dir_sheet.png"
     },
     {
       "slug": "13_enrage_collapse",
       "key": "C",
       "ko": "광장 붕괴(전멸기) H",
       "en": "EnrageCollapse H",
+      "hardOnly": true,
+      "vfxMode": "separated_style_a",
       "frameCount": 12,
       "fps": 11.0,
       "hitFrame": 7,
@@ -385,9 +387,7 @@
       "bodySheet4Dir": "Body/13_enrage_collapse/13_enrage_collapse_body_4dir_sheet.png",
       "vfxUnderSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_under_4dir_sheet.png",
       "vfxOverSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_over_4dir_sheet.png",
-      "vfxSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_4dir_sheet.png",
-      "hardOnly": true,
-      "vfxMode": "separated_style_a"
+      "vfxSheet4Dir": "VFX/13_enrage_collapse/13_enrage_collapse_vfx_4dir_sheet.png"
     }
   ]
 }
