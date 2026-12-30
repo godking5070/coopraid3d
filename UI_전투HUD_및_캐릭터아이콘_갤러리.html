@@ -810,7 +810,7 @@ function statusIcon(imgSrc, secTxt, { debuff = false, small = false } = {}) {
     </div>`;
 }
 
-function g2Bar({ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = true }) {
+function g2Bar({ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = false }) {
   const fillCls = type === 'boss' ? 'fl-boss' : (type === 'cast' ? 'fl-cast' : `fl-hp ${low ? 'low' : (ally ? 'ally' : '')}`);
   const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : ''));
   return `

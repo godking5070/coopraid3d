@@ -1702,7 +1702,7 @@ function statusIcon(imgSrc, secTxt, {{ debuff = false, small = false }} = {{}}) 
     </div>`;
 }}
 
-function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = true }}) {{
+function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = false }}) {{
   const fillCls = type === 'boss' ? 'fl-boss' : (type === 'cast' ? 'fl-cast' : `fl-hp ${{low ? 'low' : (ally ? 'ally' : '')}}`);
   const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : ''));
   return `
@@ -2068,7 +2068,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-readable-nums-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-smooth-hpbar-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
