@@ -603,8 +603,8 @@ def build_iris_rig(base_arr, is_back=False):
 
     # 2. Separate Hair Tail, Slender Torso+Skirt (strictly zero old sleeve stubs!), and Crisp Native Head
     if not is_back:
-        # FR: Wavy back hair tail left of shoulder (all hair pixels in x=21..29, y=41..50!)
-        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (29, 41), (29, 50), (21, 50)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
+        # FR: Wavy back hair tail strictly above old hand row (y=41..48, excluding y>=49 old hand pixels!)
+        hair_tail_m = a & (np.arange(H)[:, None] >= 41) & (np.arange(H)[:, None] <= 48) & _poly_mask((H, W), [(21, 41), (29, 41), (29, 48), (21, 48)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
 
@@ -633,8 +633,8 @@ def build_iris_rig(base_arr, is_back=False):
             "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
     else:
-        # BR: Lush flowing back hair below white veil (y=41..49, x=21..36)
-        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (36, 41), (34, 49), (21, 49)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (33, 41), (31, 48), (21, 48)]))
+        # BR: Lush flowing back hair below white veil strictly above old hand row (y=41..48!)
+        hair_tail_m = a & (np.arange(H)[:, None] >= 41) & (np.arange(H)[:, None] <= 48) & _poly_mask((H, W), [(21, 41), (36, 41), (34, 48), (21, 48)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (33, 41), (31, 48), (21, 48)]))
 
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
