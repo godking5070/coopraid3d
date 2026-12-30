@@ -54,12 +54,12 @@ E_PT = (1596.0 * S4X, 592.0 * S4Y)
 S_PT = (960.0 * S4X, 911.0 * S4Y)
 W_PT = (324.0 * S4X, 592.0 * S4Y)
 
-# Calm, dusty warm antique-gold palette matching BEFORE Lobby's exact ~28-33% saturation (warm gold, never bright yellow!)
-LOBBY_GOLD_PEAK = (218, 198, 160)
-LOBBY_GOLD_HI = (204, 182, 140)
-LOBBY_GOLD_MID = (170, 150, 114)
-LOBBY_GOLD_SH = (130, 114, 88)
-LOBBY_COMPASS_INK = (58, 53, 60)
+# Confirmed Candidate 1 (28% · Sat ~37%): refined subtle antique-gold centerpiece matching Sanctuary mood!
+LOBBY_GOLD_PEAK = (224, 200, 149)
+LOBBY_GOLD_HI = (208, 182, 128)
+LOBBY_GOLD_MID = (174, 149, 102)
+LOBBY_GOLD_SH = (131, 110, 76)
+LOBBY_COMPASS_INK = (56, 50, 57)
 
 
 def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Image.Image, Image.Image]:
