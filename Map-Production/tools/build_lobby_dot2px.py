@@ -54,6 +54,13 @@ E_PT = (1596.0 * S4X, 592.0 * S4Y)
 S_PT = (960.0 * S4X, 911.0 * S4Y)
 W_PT = (324.0 * S4X, 592.0 * S4Y)
 
+# Exact warm Sanctuary antique-gold palette matching BEFORE Lobby's golden centerpiece!
+LOBBY_GOLD_PEAK = (238, 204, 122)
+LOBBY_GOLD_HI = (220, 182, 98)
+LOBBY_GOLD_MID = (186, 146, 72)
+LOBBY_GOLD_SH = (134, 98, 46)
+LOBBY_COMPASS_INK = (52, 42, 48)
+
 
 def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Image.Image, Image.Image]:
     """Render Lobby's 2:1 12x12 stone diamond floor, 4 gold inlays, and central compass at 4608x2592 matching Stage 1."""
@@ -224,7 +231,11 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
     ao = ao.filter(ImageFilter.GaussianBlur(radius=9))
     floor_im.alpha_composite(ao)
 
-    # 4) 4 Corner Antique-Gold Diamond Inlays (N, E, S, W)
+    # Calm desaturation strictly on the stone floor BEFORE compositing the warm golden inlays & compass!
+    floor_rgb = ImageEnhance.Color(floor_im.convert("RGB")).enhance(0.88)
+    floor_im = floor_rgb.convert("RGBA")
+
+    # 4) 4 Corner Warm Antique-Gold Diamond Inlays (N, E, S, W)
     idraw = ImageDraw.Draw(floor_im)
     for uc, vc in [(0.5 / grid_n, 0.5 / grid_n), (11.5 / grid_n, 0.5 / grid_n), (11.5 / grid_n, 11.5 / grid_n), (0.5 / grid_n, 11.5 / grid_n)]:
         du_o, dv_o = 0.25 / grid_n, 0.25 / grid_n
@@ -241,12 +252,12 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
             loc(s1_4k.iso_lerp(N_PT, E_PT, S_PT, W_PT, uc + du_i, vc + dv_i)),
             loc(s1_4k.iso_lerp(N_PT, E_PT, S_PT, W_PT, uc - du_i, vc + dv_i)),
         ]
-        idraw.polygon(outer_pts, outline=s1_4k.COMPASS_INK, width=7)
-        idraw.polygon(outer_pts, outline=s1_4k.GOLD_MID, width=4)
-        idraw.line([outer_pts[3], outer_pts[0], outer_pts[1]], fill=s1_4k.GOLD_HI, width=2)
-        idraw.polygon(inner_pts, outline=s1_4k.COMPASS_INK, width=2)
+        idraw.polygon(outer_pts, outline=LOBBY_COMPASS_INK, width=7)
+        idraw.polygon(outer_pts, outline=LOBBY_GOLD_MID, width=4)
+        idraw.line([outer_pts[3], outer_pts[0], outer_pts[1]], fill=LOBBY_GOLD_HI, width=2)
+        idraw.polygon(inner_pts, outline=LOBBY_COMPASS_INK, width=2)
 
-    # 5) Central 8-Point Stone-Inlaid Celestial Compass (exact Lobby rx=386, ry=220 at 4608x2592!)
+    # 5) Central 8-Point Warm Antique-Gold Celestial Compass (matches BEFORE Sanctuary golden glow!)
     ccx = 960.0 * S4X - bx0
     ccy = 579.0 * S4Y - by0
     rx, ry = 386.0, 220.0
@@ -267,30 +278,30 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
     def draw_gold_ring(outer_f: float, inner_f: float, bevel_w: int = 4) -> None:
         ring_im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         rd = ImageDraw.Draw(ring_im)
-        rd.ellipse(ell_box(outer_f + 0.011), fill=(*s1_4k.COMPASS_INK, 225))
-        rd.ellipse(ell_box(outer_f), fill=(*s1_4k.GOLD_MID, 235))
-        rd.arc(ell_box(outer_f - 0.005), start=190, end=350, fill=(*s1_4k.GOLD_HI, 225), width=bevel_w * ss)
-        rd.arc(ell_box(outer_f - 0.005), start=15, end=175, fill=(*s1_4k.GOLD_SH, 225), width=bevel_w * ss)
-        rd.ellipse(ell_box(inner_f + 0.011), fill=(*s1_4k.COMPASS_INK, 220))
+        rd.ellipse(ell_box(outer_f + 0.011), fill=(*LOBBY_COMPASS_INK, 230))
+        rd.ellipse(ell_box(outer_f), fill=(*LOBBY_GOLD_MID, 245))
+        rd.arc(ell_box(outer_f - 0.005), start=190, end=350, fill=(*LOBBY_GOLD_HI, 245), width=bevel_w * ss)
+        rd.arc(ell_box(outer_f - 0.005), start=15, end=175, fill=(*LOBBY_GOLD_SH, 240), width=bevel_w * ss)
+        rd.ellipse(ell_box(inner_f + 0.011), fill=(*LOBBY_COMPASS_INK, 225))
         cut = Image.new("L", (cw, ch), 255)
         ImageDraw.Draw(cut).ellipse(ell_box(inner_f), fill=0)
         r_a = np.minimum(np.array(ring_im.split()[3]), np.array(cut))
         ring_im.putalpha(Image.fromarray(r_a, mode="L"))
         comp.alpha_composite(ring_im)
 
-    cd.ellipse(ell_box(1.015, dy=3.0), fill=(26, 26, 38, 28))
-    cd.ellipse(ell_box(0.93), fill=(36, 38, 52, 22))
+    cd.ellipse(ell_box(1.015, dy=3.0), fill=(26, 24, 34, 32))
+    cd.ellipse(ell_box(0.93), fill=(38, 36, 46, 24))
     for k in range(32):
         ang = k * (360.0 / 32.0)
         p0, p1 = ell_pt(0.942, ang), ell_pt(0.768, ang)
         is_major = (k % 4 == 0)
-        cd.line([p0, p1], fill=(*s1_4k.COMPASS_INK, 165), width=(5 if is_major else 3) * ss)
-        cd.line([p0, p1], fill=(*s1_4k.GOLD_MID, 215) if is_major else (*s1_4k.GOLD_SH, 195), width=(3 if is_major else 2) * ss)
+        cd.line([p0, p1], fill=(*LOBBY_COMPASS_INK, 175), width=(5 if is_major else 3) * ss)
+        cd.line([p0, p1], fill=(*LOBBY_GOLD_HI, 235) if is_major else (*LOBBY_GOLD_MID, 215), width=(3 if is_major else 2) * ss)
 
-    draw_gold_ring(1.00, 0.935, bevel_w=5)
-    draw_gold_ring(0.775, 0.722, bevel_w=4)
-    cd.ellipse(ell_box(0.505), outline=(*s1_4k.COMPASS_INK, 160), width=4 * ss)
-    cd.ellipse(ell_box(0.505), outline=(*s1_4k.GOLD_SH, 185), width=2 * ss)
+    draw_gold_ring(1.00, 0.932, bevel_w=5)
+    draw_gold_ring(0.778, 0.720, bevel_w=4)
+    cd.ellipse(ell_box(0.505), outline=(*LOBBY_COMPASS_INK, 175), width=4 * ss)
+    cd.ellipse(ell_box(0.505), outline=(*LOBBY_GOLD_MID, 215), width=2 * ss)
 
     def draw_needle(ang_deg: float, tip_frac: float, base_frac: float, half_span_deg: float) -> None:
         tip = ell_pt(tip_frac, ang_deg)
@@ -298,28 +309,40 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
         right_b = ell_pt(base_frac, ang_deg + half_span_deg)
         c_pt = (ox, oy)
         sh_off = 3.5 * ss
-        cd.polygon([(c_pt[0], c_pt[1] + sh_off), (left_b[0], left_b[1] + sh_off), (tip[0], tip[1] + sh_off), (right_b[0], right_b[1] + sh_off)], fill=(22, 22, 34, 62))
-        cd.polygon([c_pt, left_b, tip], fill=(*s1_4k.GOLD_HI, 240))
-        cd.polygon([c_pt, tip, right_b], fill=(*s1_4k.GOLD_SH, 240))
-        cd.line([left_b, tip], fill=(214, 198, 164, 195), width=2 * ss)
-        cd.line([c_pt, tip], fill=(*s1_4k.COMPASS_INK, 185), width=2 * ss)
-        cd.polygon([c_pt, left_b, tip, right_b], outline=(*s1_4k.COMPASS_INK, 225), width=2 * ss)
+        cd.polygon([(c_pt[0], c_pt[1] + sh_off), (left_b[0], left_b[1] + sh_off), (tip[0], tip[1] + sh_off), (right_b[0], right_b[1] + sh_off)], fill=(22, 20, 32, 70))
+        cd.polygon([c_pt, left_b, tip], fill=(*LOBBY_GOLD_HI, 250))
+        cd.polygon([c_pt, tip, right_b], fill=(*LOBBY_GOLD_SH, 250))
+        cd.line([left_b, tip], fill=(*LOBBY_GOLD_PEAK, 240), width=2 * ss)
+        cd.line([c_pt, tip], fill=(*LOBBY_COMPASS_INK, 195), width=2 * ss)
+        cd.polygon([c_pt, left_b, tip, right_b], outline=(*LOBBY_COMPASS_INK, 235), width=2 * ss)
 
     for ang in (45.0, 135.0, 225.0, 315.0):
         draw_needle(ang, tip_frac=0.745, base_frac=0.22, half_span_deg=19.0)
     for ang in (0.0, 90.0, 180.0, 270.0):
         draw_needle(ang, tip_frac=0.975, base_frac=0.24, half_span_deg=21.0)
 
-    cd.ellipse(ell_box(0.240), fill=(*s1_4k.COMPASS_INK, 225))
-    cd.ellipse(ell_box(0.218), fill=(*s1_4k.GOLD_MID, 235))
-    cd.arc(ell_box(0.212), start=185, end=355, fill=(*s1_4k.GOLD_HI, 225), width=4 * ss)
-    cd.ellipse(ell_box(0.165), fill=(*s1_4k.COMPASS_INK, 220))
-    cd.ellipse(ell_box(0.145), fill=(72, 74, 90, 240))
-    cd.ellipse(ell_box(0.095), fill=(*s1_4k.GOLD_MID, 230), outline=(*s1_4k.COMPASS_INK, 215), width=2 * ss)
-    cd.ellipse(ell_box(0.058), fill=(86, 90, 108, 240))
+    cd.ellipse(ell_box(0.242), fill=(*LOBBY_COMPASS_INK, 235))
+    cd.ellipse(ell_box(0.220), fill=(*LOBBY_GOLD_MID, 248))
+    cd.arc(ell_box(0.212), start=185, end=355, fill=(*LOBBY_GOLD_HI, 245), width=4 * ss)
+    cd.ellipse(ell_box(0.165), fill=(*LOBBY_COMPASS_INK, 230))
+    cd.ellipse(ell_box(0.145), fill=(72, 72, 86, 245))
+    cd.ellipse(ell_box(0.098), fill=(*LOBBY_GOLD_HI, 245), outline=(*LOBBY_COMPASS_INK, 225), width=2 * ss)
+    cd.ellipse(ell_box(0.058), fill=(84, 86, 102, 245))
 
-    comp_1x = comp.resize((cw // ss, ch // ss), Image.Resampling.LANCZOS)
-    floor_im.alpha_composite(comp_1x, (int(round(ccx - comp_1x.width / 2.0)), int(round(ccy - comp_1x.height / 2.0))))
+    # Downsample compass from 2x supersample straight to Dot 2px (2304x1296) resolution and quantize
+    # with its OWN dedicated 16-color warm antique-gold pixel palette so MEDIANCUT on the blue/slate map
+    # NEVER collapses the golden compass into gray-beige!
+    comp_dot_w = max(1, int(round(cw / (ss * 2.0))))
+    comp_dot_h = max(1, int(round(ch / (ss * 2.0))))
+    comp_dot_rgba = comp.resize((comp_dot_w, comp_dot_h), Image.Resampling.LANCZOS)
+    comp_a = comp_dot_rgba.split()[3].point(lambda v: 255 if v >= 120 else (v if v >= 40 else 0))
+    comp_rgb_q = comp_dot_rgba.convert("RGB").quantize(colors=16, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    comp_dot_final = comp_rgb_q.convert("RGBA")
+    comp_dot_final.putalpha(comp_a)
+    comp_dot_pos = (
+        int(round((960.0 * (WD / WF)) - comp_dot_w / 2.0)),
+        int(round((579.0 * (HD / HF)) - comp_dot_h / 2.0)),
+    )
 
     mask_full = Image.new("L", (W4, H4), 0)
     ImageDraw.Draw(mask_full).polygon([N_PT, E_PT, S_PT, W_PT], fill=255)
@@ -327,7 +350,7 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
 
     floor_full = Image.new("RGBA", (W4, H4), (0, 0, 0, 0))
     floor_full.paste(floor_im, (bx0, by0))
-    return floor_full, mask_soft
+    return floor_full, mask_soft, (comp_dot_final, comp_dot_pos)
 
 
 def extract_dot2px_lobby_props() -> dict[str, Image.Image]:
@@ -378,14 +401,16 @@ def build_lobby_dot2px_all() -> tuple[Image.Image, Image.Image]:
     clean_1920 = lmod.build_lobby_clean_base(None)
     bg_4k = s1_4k.cel_art_superres_4k(clean_1920)
 
-    print("[2/4] Rendering native 4608x2592 Lobby 12x12 diamond floor + compass (matching Stage 1 calm palette)...")
-    floor_4k, mask_4k = build_lobby_native_4k_floor_and_compass(clean_1920)
-    clean_sharp_4k = bg_4k.copy()
+    print("[2/4] Rendering native 4608x2592 Lobby 12x12 diamond floor + dedicated warm antique-gold Dot 2px compass...")
+    floor_4k, mask_4k, (comp_dot_im, comp_dot_pos) = build_lobby_native_4k_floor_and_compass(clean_1920)
+    clean_sharp_4k = ImageEnhance.Color(bg_4k).enhance(0.90)
     clean_sharp_4k.paste(floor_4k.convert("RGB"), (0, 0), mask_4k)
-    clean_sharp_4k = ImageEnhance.Color(clean_sharp_4k).enhance(0.88)
 
-    print("[3/4] Converting Lobby clean base to official Dot 2px (2304x1296 · 80-color calm cathedral+moat palette)...")
+    print("[3/4] Converting Lobby stone+moat base to Dot 2px (80 colors) and compositing dedicated warm-gold pixel compass...")
     clean_dot2px = s1_pix.convert_to_clean_pixel_art(clean_sharp_4k, WD, HD, n_colors=80, bayer_strength=0.8)
+    clean_rgba = clean_dot2px.convert("RGBA")
+    clean_rgba.alpha_composite(comp_dot_im, comp_dot_pos)
+    clean_dot2px = clean_rgba.convert("RGB")
 
     print("[4/4] Extracting 9 Dot 2px modular props & compositing official Lobby Dot 2px (2304x1296)...")
     props_dot = extract_dot2px_lobby_props()
