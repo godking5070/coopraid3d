@@ -606,7 +606,7 @@ def build_iris_rig(base_arr, is_back=False):
         # FR: Wavy back hair tail strictly above old hand row (y=41..48, excluding y>=49 old hand pixels!)
         hair_tail_m = a & (np.arange(H)[:, None] >= 41) & (np.arange(H)[:, None] <= 48) & _poly_mask((H, W), [(21, 41), (29, 41), (29, 48), (21, 48)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
-        hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
+        hair_tail_core = _prune_1px_spikes(_strip_outer_dark_outline(hair_tail_raw))
 
         # Upper head + veil + bangs + healer face (y=28..44, excluding lower back hair left of x=27)
         head_m = a & (np.arange(H)[:, None] <= 44) & (~(hair_tail_m & (np.arange(H)[:, None] >= 42) & (np.arange(W)[None, :] <= 27)))
@@ -637,7 +637,7 @@ def build_iris_rig(base_arr, is_back=False):
         hair_tail_m = a & (np.arange(H)[:, None] >= 41) & (np.arange(H)[:, None] <= 48) & _poly_mask((H, W), [(21, 41), (36, 41), (34, 48), (21, 48)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (33, 41), (31, 48), (21, 48)]))
 
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
-        hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
+        hair_tail_core = _prune_1px_spikes(_strip_outer_dark_outline(hair_tail_raw))
 
         # Upper head + white veil + right-side blue clover flower pin (y=28..42)
         head_m = a & (np.arange(H)[:, None] <= 42)
@@ -914,7 +914,7 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
     """
     chest_dy = [0,  0, -1, -1, -1,  0,  0,  0]
     head_dy  = [0,  0, -1, -1, -1,  0,  0,  0]
-    hair_deg = [0,  0,  1,  2,  2,  1,  0,  0]
+    hair_deg = [0,  0,  0,  0,  0,  0,  0,  0]
 
     def anim(rig):
         frames = []
