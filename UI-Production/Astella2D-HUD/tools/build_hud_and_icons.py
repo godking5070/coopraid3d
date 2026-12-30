@@ -1566,10 +1566,53 @@ def render_html(assets, mode="standalone"):
 
   .v-core {{ position: relative; width: clamp(68px, 8.8cqw, 94px); height: clamp(68px, 8.8cqw, 94px); flex-shrink: 0; display: flex; align-items: center; justify-content: center; z-index: 3; }}
   .v-svg {{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.82)); }}
-  .v-key {{ position: absolute; top: -4px; left: 50%; transform: translateX(-50%); padding: 0 6px; background: #0d1122; border: 1px solid #d4e4ff; border-radius: 2.5px; font-size: clamp(7.5px, 0.86cqw, 10px); font-weight: 700; color: #fff2cc; z-index: 4; }}
-  .v-lbl {{ position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); padding: 0 7px; background: #0c1020; border: 1px solid #b8dcff; border-radius: 999px; font-size: clamp(7px, 0.82cqw, 9.5px); font-weight: 700; color: #d8f4ff; white-space: nowrap; z-index: 4; }}
+  .v-key {{
+    position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+    padding: 0.5px 6.5px; background: linear-gradient(180deg, #1b2036, #0a0d1a);
+    border: 1px solid #d4e4ff; border-radius: 2.5px;
+    font-size: clamp(8px, 0.92cqw, 10.5px); font-weight: 800; color: #fff4d2; z-index: 5;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.92);
+  }}
+  /* P1 (Default): Bold 2-Layer S3 Champagne-Gold Chamfered Plate Below Core — Complete 6-Sided Gold Rim! */
+  .v-lbl-wrap {{
+    position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+    padding: 1.2px; z-index: 5;
+    background: linear-gradient(135deg, #fff5d6 0%, #dfc280 50%, #8e6f3a 100%);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    filter: drop-shadow(0 0 1.2px #040710) drop-shadow(0 2px 6px rgba(0,0,0,0.95));
+  }}
+  .v-lbl-wrap.ready {{
+    background: linear-gradient(135deg, #fffbe2 0%, #ffe078 50%, #c9942c 100%);
+  }}
+  .v-lbl {{
+    display: block; padding: 1.5px 9px; min-width: clamp(40px, 4.7cqw, 52px); text-align: center;
+    background: linear-gradient(180deg, #161c32 0%, #070a15 100%);
+    clip-path: polygon(4.5px 0, 100% 0, 100% calc(100% - 4.5px), calc(100% - 4.5px) 100%, 0 100%, 0 4.5px);
+    font-size: clamp(10.5px, 1.28cqw, 14px); font-weight: 900; line-height: 1.15;
+    color: #ffffff; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.98), 0 0 6px rgba(132,226,255,0.45);
+  }}
+  .v-lbl-wrap.ready .v-lbl {{
+    color: #fff3b8;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.98), 0 0 8px rgba(255,220,112,0.85);
+  }}
+  /* P2: Big Centered Ult-Style Number Directly Over Diamond Core */
+  .v-center-pct {{
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(6, 9, 20, 0.44);
+    font-size: clamp(13px, 1.65cqw, 18.5px); font-weight: 900; color: #ffffff; line-height: 1;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.98), 0 0 6px rgba(0,0,0,0.95), 0 0 10px rgba(124,224,255,0.55);
+    z-index: 4; pointer-events: none;
+  }}
+  /* P3: Clean Floating Large Numeral Below Outer Progress Ring */
+  .v-lbl-float {{
+    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    font-size: clamp(11.5px, 1.38cqw, 15px); font-weight: 900; line-height: 1;
+    color: #ffffff; white-space: nowrap; z-index: 5;
+    text-shadow: 0 1px 2.5px rgba(0,0,0,0.98), 0 0 5px rgba(0,0,0,0.96), 0 0 8px rgba(124,224,255,0.5);
+  }}
+  .v-lbl-float.ready {{ color: #fff3b8; }}
   .hud.theme-s3 .v-key {{ border-color: #d9be82; color: #fff4d2; }}
-  .hud.theme-s3 .v-lbl {{ border-color: #d9be82; color: #fff3d0; }}
 
   /* =========================================================
      UI FOREGROUND ISOLATION & OUTER GLOW (Crisp dark cutout rim + clean outer glow, NO muddy map darkening!)
@@ -1708,6 +1751,7 @@ def render_html(assets, mode="standalone"):
       <div class="grp" id="stageTabs"></div>
       <div class="grp" id="iconModeTabs"></div>
       <div class="grp">
+        <button class="btn" id="vModeBtn" type="button"></button>
         <button class="btn" id="glowModeBtn" type="button"></button>
         <button class="btn" id="tickModeBtn" type="button"></button>
         <button class="btn" id="ohScopeBtn" type="button"></button>
@@ -1807,10 +1851,17 @@ const GLOW_MODES = [
   {{ id: 'off',   label: 'UI 분리: 없음 (기존 비교)' }}
 ];
 
+const V_PCT_MODES = [
+  {{ id: 'plate',  label: 'V 숫자: P1 하단 대형 명판 (추천)' }},
+  {{ id: 'center', label: 'V 숫자: P2 중앙 대형 오버레이' }},
+  {{ id: 'ring',   label: 'V 숫자: P3 외곽 링 + 대형 숫자' }}
+];
+
 const ROSTER_BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
 
 let hudTheme = 's3';
 let glowIdx = 0;
+let vModeIdx = 0;
 let teamMode = 'teamA';
 let stageId = 'stage1';
 let stateIdx = 0;
@@ -1882,6 +1933,7 @@ function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHt
 function renderCenterV(ready) {{
   const pct = ready ? 100 : 82, y = 96 - (pct / 100) * 74;
   const isS3 = hudTheme === 's3';
+  const vMode = V_PCT_MODES[vModeIdx].id;
   const outerFrame = isS3
     ? `
       <polygon points="56,9.2 88.6,22.8 102.8,56 88.6,89.2 56,102.8 23.4,89.2 9.2,56 23.4,22.8" fill="url(#vGold)"/>
@@ -1889,6 +1941,20 @@ function renderCenterV(ready) {{
       <polygon points="56,14.2 84.8,26.2 97.8,56 84.8,85.8 56,97.8 27.2,85.8 14.2,56 27.2,26.2" fill="rgba(12,16,30,0.96)" stroke="#bfe8ff" stroke-width="1.15" stroke-opacity="0.78"/>
     `
     : `<polygon points="56,11 87,24 99,56 87,88 56,101 25,88 13,56 25,24" fill="rgba(12,14,28,0.94)" stroke="#cfd8f7" stroke-width="2.2"/>`;
+  // P3 luminous outer progress ring around the octagon (perimeter ~ 282)
+  const ringPerim = 282;
+  const ringDash = ((pct / 100) * ringPerim).toFixed(1);
+  const ringSvg = (vMode === 'ring')
+    ? `<polygon points="56,8 89.8,22 104,56 89.8,90 56,104 22.2,90 8,56 22.2,22" fill="none" stroke="${{ready ? '#ffe680' : '#7ae8ff'}}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${{ringDash}} ${{ringPerim}}" style="filter:drop-shadow(0 0 4px ${{ready ? '#ffda66' : '#64e0ff'}})" />`
+    : '';
+  const centerOverlay = (vMode === 'center' && !ready)
+    ? `<div class="v-center-pct num">${{pct}}%</div>`
+    : '';
+  const bottomLabel = (vMode === 'center' && !ready)
+    ? ''
+    : (vMode === 'ring'
+      ? `<span class="v-lbl-float num ${{ready ? 'ready' : ''}}">${{ready ? 'READY' : pct + '%'}}</span>`
+      : `<div class="v-lbl-wrap ${{ready ? 'ready' : ''}}"><span class="v-lbl num">${{ready ? 'READY' : pct + '%'}}</span></div>`);
   return `
   <div class="v-core ${{ready ? 'prism-ready' : ''}}">
     <svg class="v-svg" viewBox="0 0 112 112">
@@ -1911,12 +1977,14 @@ function renderCenterV(ready) {{
         <line x1="14" y1="${{y.toFixed(1)}}" x2="98" y2="${{y.toFixed(1)}}" stroke="#fff" stroke-width="2"/>
         ${{isS3 ? '<polygon points="56,15 84,26.8 56,54 28,26.8" fill="#ffffff" opacity="0.1"/>' : ''}}
       </g>
+      ${{ringSvg}}
     </svg>
     <div style="position:relative;width:46%;height:46%;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);overflow:hidden;box-shadow:0 0 0 1px rgba(255,240,198,0.5)">
       <img class="sk-img" src="${{A.skills9.kv}}">
+      ${{centerOverlay}}
     </div>
     <span class="v-key num">V</span>
-    <span class="v-lbl num">${{ready ? 'READY' : pct + '%'}}</span>
+    ${{bottomLabel}}
   </div>`;
 }}
 
@@ -1986,6 +2054,10 @@ function renderHud() {{
   hudEl.classList.toggle('glow-iso', glowId === 'iso' || glowId === 'glass');
   hudEl.classList.toggle('glow-glass', glowId === 'glass');
   worldEl.classList.toggle('theme-s3', hudTheme === 's3');
+
+  const vBtn = document.getElementById('vModeBtn');
+  vBtn.textContent = V_PCT_MODES[vModeIdx].label;
+  vBtn.classList.add('sub-on');
 
   const glBtn = document.getElementById('glowModeBtn');
   glBtn.textContent = GLOW_MODES[glowIdx].label;
@@ -2218,6 +2290,7 @@ function renderAll() {{
   renderIconGallery();
 }}
 
+document.getElementById('vModeBtn').addEventListener('click', () => {{ vModeIdx = (vModeIdx + 1) % V_PCT_MODES.length; renderHud(); }});
 document.getElementById('glowModeBtn').addEventListener('click', () => {{ glowIdx = (glowIdx + 1) % GLOW_MODES.length; renderHud(); }});
 document.getElementById('tickModeBtn').addEventListener('click', () => {{ showBoldTicks = !showBoldTicks; renderHud(); }});
 document.getElementById('ohScopeBtn').addEventListener('click', () => {{ showAllOverhead = !showAllOverhead; renderHud(); }});
@@ -2245,7 +2318,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-clean-v-pct-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-v-readability-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
