@@ -45,7 +45,7 @@ SRC_PATH = BRAIN_DIR / "stage1_village_square_candidate_b_v2_1798463967358.jpg"
 W4, H4 = 4608, 2592  # Exact 2.40x of 1920x1080 -> 1:1 native pixels under 2.40x zoom!
 WU, HU = 3840, 2160  # Standard 4K UHD
 WF, HF = 1920, 1080  # Full HD
-SOFT_BLUR_SIGMA = 2.0  # Gentle painterly softness at 4608x2592 (~0.83px at 1080p 2.40x) so pixel heroes/boss pop!
+SOFT_BLUR_SIGMA = 1.6  # Subtle painterly softness at 4608x2592 (~0.67px at 1080p 2.40x) — calm, never harsh!
 
 # Measured sub-pixel inner diamond vertices on raw 1344x756 source:
 # N=(671, 188.5), E=(1123.5, 412.5), S=(671, 637.5), W=(218.5, 412.5)
@@ -53,13 +53,16 @@ RAW_W, RAW_H = 1344.0, 756.0
 SX = W4 / RAW_W
 SY = H4 / RAW_H
 
-INK_DARK = (33, 27, 43)       # #211b2b Style A canonical outline
-INK_MID = (44, 38, 58)
-# Dignified weathered cathedral antique-brass palette (matches original Stage 1 stone-inlaid brass!)
-GOLD_HI = (218, 192, 130)
-GOLD_MID = (178, 152, 98)
-GOLD_SH = (128, 106, 68)
-GOLD_DEEP = (92, 76, 52)
+INK_DARK = (33, 27, 43)       # #211b2b Style A outer rim outline
+# Calm, low-contrast dusty slate mortar & stone-carved compass outlines matching BEFORE (p5 ~57, Sat ~19%)
+# so the background NEVER steals focus from the colorful pixel Heroes & Boss!
+MORTAR_INK = (52, 54, 68)
+CRACK_INK = (58, 60, 74)
+COMPASS_INK = (62, 59, 68)
+GOLD_HI = (194, 178, 142)     # Dusty weathered cathedral stone-brass (low saturation!)
+GOLD_MID = (160, 146, 116)
+GOLD_SH = (122, 112, 92)
+GOLD_DEEP = (94, 86, 72)
 
 
 def cel_art_superres_4k(src: Image.Image) -> Image.Image:
@@ -168,30 +171,29 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
         dist_c = math.hypot((px - 671.5) / 96.0, (py - 404.0) / 68.0)
         is_corner = (uc < 0.09 and vc < 0.09) or (uc > 0.91 and vc > 0.91) or (uc > 0.91 and vc < 0.09) or (uc < 0.09 and vc > 0.91)
         if dist_c < 1.15 or is_corner:
-            # Subtle lighting gradient: slightly brighter toward center-south, cooler slate toward north
-            base_r = 85.0 + 6.0 * (vc + uc - 1.0) * 0.5
-            base_g = 90.0 + 6.0 * (vc + uc - 1.0) * 0.5
-            base_b = 113.0 + 5.0 * (vc + uc - 1.0) * 0.5
+            # Calm dusty cool-neutral slate matching BEFORE RGB=(83, 86, 103), Sat ~19%
+            base_r = 85.0 + 4.5 * (vc + uc - 1.0) * 0.5
+            base_g = 88.0 + 4.5 * (vc + uc - 1.0) * 0.5
+            base_b = 104.0 + 4.0 * (vc + uc - 1.0) * 0.5
         else:
             x0, x1 = max(0, int(px - 10)), min(src.width, int(px + 10))
             y0, y1 = max(0, int(py - 6)), min(src.height, int(py + 6))
             patch = src_arr[y0:y1, x0:x1]
-            # Exclude very dark mortar pixels (<62 lum) to get true stone slab face color
             pl = patch.mean(axis=2)
             valid = patch[pl > 62]
             if len(valid) > 10:
                 med = np.median(valid, axis=0)
-                # Gently harmonize toward Style A cool twilight slate so tiles never look muddy
-                base_r = med[0] * 0.65 + 84.0 * 0.35
-                base_g = med[1] * 0.65 + 89.0 * 0.35
-                base_b = med[2] * 0.65 + 112.0 * 0.35
+                # Preserve exact BEFORE dusty slate hue & low saturation (no blue boost!)
+                base_r = med[0] * 0.72 + 85.0 * 0.28
+                base_g = med[1] * 0.72 + 88.0 * 0.28
+                base_b = med[2] * 0.72 + 104.0 * 0.28
             else:
-                base_r, base_g, base_b = 84.0, 89.0, 112.0
-        jitter = rng.uniform(-4.5, 4.5)
+                base_r, base_g, base_b = 85.0, 88.0, 104.0
+        jitter = rng.uniform(-3.5, 3.5)
         return (
-            int(max(55, min(135, round(base_r + jitter)))),
-            int(max(60, min(140, round(base_g + jitter)))),
-            int(max(78, min(160, round(base_b + jitter * 0.9)))),
+            int(max(62, min(128, round(base_r + jitter)))),
+            int(max(65, min(132, round(base_g + jitter)))),
+            int(max(78, min(146, round(base_b + jitter * 0.85)))),
         )
 
     # 1) Draw all 12x12 weathered, hand-inked cel-shaded stone flagstones natively at 4608x2592!
@@ -242,22 +244,22 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
     floor_im = Image.blend(floor_im, soft_patina, alpha=0.82)
     fd = ImageDraw.Draw(floor_im)
 
-    # 1b) Crisp stone slab bevels, worn notches, and tapered organic fractures ON TOP of the soft stone patina!
+    # 1b) Gentle stone slab bevels, subtle notches, and calm weathered fractures (low contrast so heroes/boss pop!)
     for iv in range(grid_n):
         for iu in range(grid_n):
             u0, u1 = iu / grid_n, (iu + 1) / grid_n
             v0, v1 = iv / grid_n, (iv + 1) / grid_n
             r, g, b = tile_colors[(iu, iv)]
-            hi_col = (min(255, r + 19), min(255, g + 19), min(255, b + 20))
-            mid_hi = (min(255, r + 10), min(255, g + 10), min(255, b + 11))
-            sh_col = (max(0, r - 19), max(0, g - 19), max(0, b - 16))
+            hi_col = (min(255, r + 11), min(255, g + 11), min(255, b + 11))
+            mid_hi = (min(255, r + 6), min(255, g + 6), min(255, b + 6))
+            sh_col = (max(0, r - 12), max(0, g - 12), max(0, b - 10))
 
-            if rng.random() < 0.50:
+            if rng.random() < 0.45:
                 s0 = rng.uniform(0.15, 0.65) / grid_n
                 s1 = s0 + rng.uniform(0.12, 0.24) / grid_n
                 notch = [
                     loc(iso_lerp(N, E, S, W, u0 + s0, v1 - 0.002)),
-                    loc(iso_lerp(N, E, S, W, u0 + (s0 + s1) * 0.5, v1 - rng.uniform(0.05, 0.11) / grid_n)),
+                    loc(iso_lerp(N, E, S, W, u0 + (s0 + s1) * 0.5, v1 - rng.uniform(0.05, 0.10) / grid_n)),
                     loc(iso_lerp(N, E, S, W, u0 + s1, v1 - 0.002)),
                 ]
                 fd.polygon(notch, fill=sh_col)
@@ -267,51 +269,50 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
             q_e = loc(iso_lerp(N, E, S, W, u1 - inset, v0 + inset))
             q_s = loc(iso_lerp(N, E, S, W, u1 - inset, v1 - inset))
             q_w = loc(iso_lerp(N, E, S, W, u0 + inset, v1 - inset))
-            fd.line([q_w, q_n, q_e], fill=hi_col, width=4)
-            fd.line([q_w, q_s, q_e], fill=sh_col, width=5)
+            fd.line([q_w, q_n, q_e], fill=hi_col, width=3)
+            fd.line([q_w, q_s, q_e], fill=sh_col, width=4)
 
             dist_center = math.hypot((iu + 0.5) - 6.0, (iv + 0.5) - 6.0)
             is_corner_tile = (iu in (0, 11) and iv in (0, 11))
-            if not is_corner_tile and dist_center > 2.05 and rng.random() < 0.44:
+            if not is_corner_tile and dist_center > 2.05 and rng.random() < 0.42:
                 edge = rng.choice([0, 1, 2, 3])
                 if edge == 0:
                     su, sv = u0 + rng.uniform(0.18, 0.82) / grid_n, v0 + 0.002
-                    tu, tv = su + rng.uniform(-0.26, 0.26) / grid_n, v0 + rng.uniform(0.24, 0.62) / grid_n
+                    tu, tv = su + rng.uniform(-0.26, 0.26) / grid_n, v0 + rng.uniform(0.24, 0.60) / grid_n
                 elif edge == 1:
                     su, sv = u1 - 0.002, v0 + rng.uniform(0.18, 0.82) / grid_n
-                    tu, tv = u1 - rng.uniform(0.24, 0.62) / grid_n, sv + rng.uniform(-0.26, 0.26) / grid_n
+                    tu, tv = u1 - rng.uniform(0.24, 0.60) / grid_n, sv + rng.uniform(-0.26, 0.26) / grid_n
                 elif edge == 2:
                     su, sv = u0 + rng.uniform(0.18, 0.82) / grid_n, v1 - 0.002
-                    tu, tv = su + rng.uniform(-0.26, 0.26) / grid_n, v1 - rng.uniform(0.24, 0.62) / grid_n
+                    tu, tv = su + rng.uniform(-0.26, 0.26) / grid_n, v1 - rng.uniform(0.24, 0.60) / grid_n
                 else:
                     su, sv = u0 + 0.002, v0 + rng.uniform(0.18, 0.82) / grid_n
-                    tu, tv = u0 + rng.uniform(0.24, 0.62) / grid_n, sv + rng.uniform(-0.26, 0.26) / grid_n
+                    tu, tv = u0 + rng.uniform(0.24, 0.60) / grid_n, sv + rng.uniform(-0.26, 0.26) / grid_n
                 p0 = loc(iso_lerp(N, E, S, W, su, sv))
                 p1 = loc(iso_lerp(N, E, S, W, su + (tu - su) * 0.38 + rng.uniform(-0.07, 0.07) / grid_n, sv + (tv - sv) * 0.38 + rng.uniform(-0.07, 0.07) / grid_n))
                 p2 = loc(iso_lerp(N, E, S, W, su + (tu - su) * 0.72 + rng.uniform(-0.07, 0.07) / grid_n, sv + (tv - sv) * 0.72 + rng.uniform(-0.07, 0.07) / grid_n))
                 p3 = loc(iso_lerp(N, E, S, W, tu, tv))
-                fd.line([(x + 2, y + 2) for (x, y) in [p0, p1, p2, p3]], fill=hi_col, width=2)
-                fd.line([p0, p1], fill=INK_DARK, width=4)
-                fd.line([p1, p2], fill=INK_DARK, width=3)
-                fd.line([p2, p3], fill=INK_MID, width=2)
-                if rng.random() < 0.50:
+                fd.line([(x + 2, y + 2) for (x, y) in [p0, p1, p2, p3]], fill=mid_hi, width=2)
+                fd.line([p0, p1], fill=MORTAR_INK, width=4)
+                fd.line([p1, p2], fill=CRACK_INK, width=3)
+                fd.line([p2, p3], fill=CRACK_INK, width=2)
+                if rng.random() < 0.45:
                     fu = max(u0 + 0.015, min(u1 - 0.015, su + (tu - su) * 0.45 + rng.uniform(-0.20, 0.20) / grid_n))
                     fv = max(v0 + 0.015, min(v1 - 0.015, sv + (tv - sv) * 0.45 + rng.uniform(-0.20, 0.20) / grid_n))
                     pf = loc(iso_lerp(N, E, S, W, fu, fv))
-                    fd.line([(p1[0] + 2, p1[1] + 1.5), (pf[0] + 2, pf[1] + 1.5)], fill=mid_hi, width=2)
-                    fd.line([p1, pf], fill=INK_MID, width=2)
+                    fd.line([p1, pf], fill=CRACK_INK, width=2)
 
-    # 2) Hand-inked #211b2b mortar grid lines with subtle organic stone-seam wobble & corner wear!
+    # 2) Soft slate mortar grid lines (matching BEFORE's calm low-contrast p5 ~57 seam tone!)
     for i in range(1, grid_n):
         t = i / grid_n
         for j in range(grid_n):
             s0, s1 = j / grid_n, (j + 1) / grid_n
             a = loc(iso_lerp(N, E, S, W, t, s0))
             b = loc(iso_lerp(N, E, S, W, t, s1))
-            fd.line(wobbly_segment(a, b, segs=4, amp=1.15), fill=INK_DARK, width=5)
+            fd.line(wobbly_segment(a, b, segs=4, amp=1.15), fill=MORTAR_INK, width=4)
             c = loc(iso_lerp(N, E, S, W, s0, t))
             e = loc(iso_lerp(N, E, S, W, s1, t))
-            fd.line(wobbly_segment(c, e, segs=4, amp=1.15), fill=INK_DARK, width=5)
+            fd.line(wobbly_segment(c, e, segs=4, amp=1.15), fill=MORTAR_INK, width=4)
 
     # Rich weathered stone texture (multi-scale painterly stone grain matching the stairs & walls!)
     f_arr = np.array(floor_im, dtype=np.float32)
@@ -366,11 +367,11 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
             loc(iso_lerp(N, E, S, W, uc + du_i, vc + dv_i)),
             loc(iso_lerp(N, E, S, W, uc - du_i, vc + dv_i)),
         ]
-        # Recessed dark outline + antique gold frame + crisp inner outline
-        idraw.polygon(outer_pts, outline=INK_DARK, width=8)
+        # Recessed dark outline + muted dusty gold frame + subtle inner outline
+        idraw.polygon(outer_pts, outline=COMPASS_INK, width=7)
         idraw.polygon(outer_pts, outline=GOLD_MID, width=4)
         idraw.line([outer_pts[3], outer_pts[0], outer_pts[1]], fill=GOLD_HI, width=2)
-        idraw.polygon(inner_pts, outline=INK_DARK, width=3)
+        idraw.polygon(inner_pts, outline=COMPASS_INK, width=2)
 
     # 5) Central 8-Point Antique-Gold Stone-Inlaid Compass Medallion — 2x SUPERSAMPLED!
     # Matches the EXACT scale (336x228px at 4608x2592) & stone-embedded cathedral look of original Stage 1!
@@ -398,11 +399,11 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
         # Draw ring onto temp mask so the underlying stone flagstones show cleanly THROUGH the interior!
         ring_im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         rd = ImageDraw.Draw(ring_im)
-        rd.ellipse(ell_box(outer_f + 0.012), fill=(*INK_DARK, 255))
-        rd.ellipse(ell_box(outer_f), fill=(*GOLD_MID, 255))
-        rd.arc(ell_box(outer_f - 0.005), start=190, end=350, fill=(*GOLD_HI, 240), width=bevel_w * ss)
-        rd.arc(ell_box(outer_f - 0.005), start=15, end=175, fill=(*GOLD_SH, 240), width=bevel_w * ss)
-        rd.ellipse(ell_box(inner_f + 0.012), fill=(*INK_DARK, 255))
+        rd.ellipse(ell_box(outer_f + 0.011), fill=(*COMPASS_INK, 225))
+        rd.ellipse(ell_box(outer_f), fill=(*GOLD_MID, 235))
+        rd.arc(ell_box(outer_f - 0.005), start=190, end=350, fill=(*GOLD_HI, 225), width=bevel_w * ss)
+        rd.arc(ell_box(outer_f - 0.005), start=15, end=175, fill=(*GOLD_SH, 225), width=bevel_w * ss)
+        rd.ellipse(ell_box(inner_f + 0.011), fill=(*COMPASS_INK, 220))
         # Cut out interior completely transparent so stone tiles show right through!
         cut = Image.new("L", (cw, ch), 255)
         ImageDraw.Draw(cut).ellipse(ell_box(inner_f), fill=0)
@@ -410,42 +411,42 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
         ring_im.putalpha(Image.fromarray(r_a, mode="L"))
         comp.alpha_composite(ring_im)
 
-    # Subtle recessed stone shade inside compass circle (semi-transparent so flagstones & mortar stay visible!)
-    cd.ellipse(ell_box(1.02, dy=3.0), fill=(22, 20, 34, 46))
-    cd.ellipse(ell_box(0.93), fill=(28, 30, 46, 38))
+    # Very light stone recess shade inside compass circle
+    cd.ellipse(ell_box(1.015, dy=3.0), fill=(26, 26, 38, 28))
+    cd.ellipse(ell_box(0.93), fill=(36, 38, 52, 22))
 
-    # Engraved antique-brass radial degree ticks (between outer & middle ring) — stone shows between ticks!
+    # Engraved dusty antique-brass radial degree ticks (between outer & middle ring) — stone shows between ticks!
     for k in range(32):
         ang = k * (360.0 / 32.0)
         p0 = ell_pt(0.942, ang)
         p1 = ell_pt(0.768, ang)
         is_major = (k % 4 == 0)
-        cd.line([p0, p1], fill=(*INK_DARK, 210), width=(6 if is_major else 4) * ss)
-        cd.line([p0, p1], fill=(*GOLD_MID, 235) if is_major else (*GOLD_SH, 220), width=(3 if is_major else 2) * ss)
+        cd.line([p0, p1], fill=(*COMPASS_INK, 165), width=(5 if is_major else 3) * ss)
+        cd.line([p0, p1], fill=(*GOLD_MID, 215) if is_major else (*GOLD_SH, 195), width=(3 if is_major else 2) * ss)
 
-    # Outer & Middle stone-embedded antique-gold bezel rings (transparent interior!)
+    # Outer & Middle stone-embedded dusty-brass bezel rings (transparent interior!)
     draw_gold_ring(1.00, 0.935, bevel_w=5)
     draw_gold_ring(0.775, 0.722, bevel_w=4)
     # Fine recessed inner bronze circle
-    cd.ellipse(ell_box(0.505), outline=(*INK_DARK, 210), width=5 * ss)
-    cd.ellipse(ell_box(0.505), outline=(*GOLD_SH, 220), width=2 * ss)
+    cd.ellipse(ell_box(0.505), outline=(*COMPASS_INK, 160), width=4 * ss)
+    cd.ellipse(ell_box(0.505), outline=(*GOLD_SH, 185), width=2 * ss)
 
-    # Helper to draw a 2-facet cel-shaded weathered antique-brass star needle with crisp #211b2b outline
+    # Helper to draw a calm 2-facet cel-shaded dusty stone-brass star needle with soft stone outline
     def draw_needle(ang_deg: float, tip_frac: float, base_frac: float, half_span_deg: float) -> None:
         tip = ell_pt(tip_frac, ang_deg)
         left_b = ell_pt(base_frac, ang_deg - half_span_deg)
         right_b = ell_pt(base_frac, ang_deg + half_span_deg)
         center_pt = (ox, oy)
-        sh_off = 4.0 * ss
+        sh_off = 3.5 * ss
         cd.polygon(
             [(center_pt[0], center_pt[1] + sh_off), (left_b[0], left_b[1] + sh_off), (tip[0], tip[1] + sh_off), (right_b[0], right_b[1] + sh_off)],
-            fill=(18, 16, 30, 88),
+            fill=(22, 22, 34, 62),
         )
-        cd.polygon([center_pt, left_b, tip], fill=(*GOLD_HI, 255))
-        cd.polygon([center_pt, tip, right_b], fill=(*GOLD_SH, 255))
-        cd.line([left_b, tip], fill=(236, 214, 156, 230), width=2 * ss)
-        cd.line([center_pt, tip], fill=(*INK_DARK, 220), width=2 * ss)
-        cd.polygon([center_pt, left_b, tip, right_b], outline=(*INK_DARK, 255), width=3 * ss)
+        cd.polygon([center_pt, left_b, tip], fill=(*GOLD_HI, 240))
+        cd.polygon([center_pt, tip, right_b], fill=(*GOLD_SH, 240))
+        cd.line([left_b, tip], fill=(214, 198, 164, 195), width=2 * ss)
+        cd.line([center_pt, tip], fill=(*COMPASS_INK, 185), width=2 * ss)
+        cd.polygon([center_pt, left_b, tip, right_b], outline=(*COMPASS_INK, 225), width=2 * ss)
 
     # 4 diagonal minor needles + 4 major cardinal needles reaching outer bezel
     for ang in (45.0, 135.0, 225.0, 315.0):
@@ -454,13 +455,13 @@ def build_native_4k_diamond_floor_and_compass(src: Image.Image) -> tuple[Image.I
         draw_needle(ang, tip_frac=0.975, base_frac=0.24, half_span_deg=21.0)
 
     # Central stone-inlaid layered brass hub medallion
-    cd.ellipse(ell_box(0.240), fill=(*INK_DARK, 255))
-    cd.ellipse(ell_box(0.218), fill=(*GOLD_MID, 255))
-    cd.arc(ell_box(0.212), start=185, end=355, fill=(*GOLD_HI, 240), width=4 * ss)
-    cd.ellipse(ell_box(0.165), fill=(*INK_DARK, 255))
-    cd.ellipse(ell_box(0.145), fill=(62, 66, 86, 255))
-    cd.ellipse(ell_box(0.095), fill=(*GOLD_MID, 255), outline=(*INK_DARK, 255), width=2 * ss)
-    cd.ellipse(ell_box(0.058), fill=(82, 88, 112, 255))
+    cd.ellipse(ell_box(0.240), fill=(*COMPASS_INK, 225))
+    cd.ellipse(ell_box(0.218), fill=(*GOLD_MID, 235))
+    cd.arc(ell_box(0.212), start=185, end=355, fill=(*GOLD_HI, 225), width=4 * ss)
+    cd.ellipse(ell_box(0.165), fill=(*COMPASS_INK, 220))
+    cd.ellipse(ell_box(0.145), fill=(72, 74, 90, 240))
+    cd.ellipse(ell_box(0.095), fill=(*GOLD_MID, 230), outline=(*COMPASS_INK, 215), width=2 * ss)
+    cd.ellipse(ell_box(0.058), fill=(86, 90, 108, 240))
 
     # Downsample compass 2x -> 1x with LANCZOS for silky-crisp 4K anti-aliasing + subtle stone patina grain!
     comp_1x = comp.resize((cw // ss, ch // ss), Image.Resampling.LANCZOS)
@@ -501,7 +502,8 @@ def build_stage1_4k_master() -> Image.Image:
     final_4k.paste(floor_4k.convert("RGB"), (0, 0), mask_4k)
 
     if SOFT_BLUR_SIGMA > 0:
-        print(f"[3.5/4] Applying gentle painterly softness (GaussianBlur radius={SOFT_BLUR_SIGMA:.1f} at 4608x2592)...")
+        print(f"[3.5/4] Applying calm focus-friendly desaturation (0.88x) & painterly softness (radius={SOFT_BLUR_SIGMA:.1f})...")
+        final_4k = ImageEnhance.Color(final_4k).enhance(0.88)
         final_4k = final_4k.filter(ImageFilter.GaussianBlur(radius=SOFT_BLUR_SIGMA))
 
     print("[4/4] Saving 4608x2592 master, 3840x2160 4K UHD, and 1920x1080 FHD exports...")
