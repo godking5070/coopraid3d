@@ -1405,22 +1405,22 @@ def render_html(assets, mode="standalone"):
 
   /* HUD REGIONS */
   .ff-boss {{
-    position: absolute; top: 2.2%; left: 50%; transform: translateX(-50%);
+    position: absolute; top: 1.4%; left: 50%; transform: translateX(-50%);
     width: 45%; display: flex; flex-direction: column; align-items: stretch;
   }}
-  .ff-boss-head {{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }}
+  .ff-boss-head {{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }}
   .ff-boss-name {{ font-size: clamp(12.5px, 1.55cqw, 16.5px); font-weight: 900; color: #fff; }}
   .ff-boss-pct  {{ font-size: clamp(11.5px, 1.38cqw, 15px); font-weight: 700; color: #d6f6ff; }}
-  .ff-boss-meta {{ display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding-bottom: 10px; }}
+  .ff-boss-meta {{ display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-bottom: 6px; }}
   .ff-tot {{ display: flex; align-items: center; gap: 5px; font-size: clamp(8.5px, 0.98cqw, 11px); font-weight: 800; color: #fff; }}
   .ff-tot-ico {{ width: clamp(14px, 1.6cqw, 18px); height: clamp(14px, 1.6cqw, 18px); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }}
   .ff-tot-ico svg {{ width: 100%; height: 100%; display: block; }}
   .ff-tot-pip {{ width: 14px; height: 14px; border-radius: 2px; background: var(--rb, #24589e); border: 1px solid rgba(226,236,255,0.85); font-size: 8.5px; font-weight: 900; color: #fff; display: inline-flex; align-items: center; justify-content: center; }}
 
-  .c3-flow {{ align-self: center; width: 50%; margin-top: clamp(4px, 0.6cqw, 7px); }}
+  .c3-flow {{ align-self: center; width: 50%; margin-top: clamp(2px, 0.35cqw, 4px); transition: background .15s, padding .15s; }}
   .c3-head {{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; padding: 0 4px; }}
-  .c3-name {{ font-size: clamp(9px, 1.04cqw, 11.5px); font-weight: 800; color: #f2fbff; text-shadow: 0 1px 2px rgba(5,8,18,0.96), 0 0 5px rgba(5,8,18,0.82); }}
-  .c3-sec  {{ font-size: clamp(8.5px, 0.98cqw, 11px); font-weight: 700; color: #ffe284; text-shadow: 0 1px 2px rgba(5,8,18,0.96), 0 0 4px rgba(5,8,18,0.75); }}
+  .c3-name {{ font-size: clamp(9.5px, 1.08cqw, 12px); font-weight: 800; color: #f4fcff; text-shadow: 0 1px 2px rgba(4,7,16,0.98), 0 0 4px rgba(4,7,16,0.95), 0 0 1px #000; }}
+  .c3-sec  {{ font-size: clamp(9px, 1.02cqw, 11.5px); font-weight: 800; color: #ffe488; text-shadow: 0 1px 2px rgba(4,7,16,0.98), 0 0 4px rgba(4,7,16,0.95), 0 0 1px #000; }}
 
   .ff-party {{ position: absolute; top: 3.4%; left: 1.8%; width: 21%; display: flex; flex-direction: column; gap: 9px; pointer-events: auto; }}
   .ff-party.raid8 {{ gap: 4.5px; width: 20%; }}
@@ -1572,70 +1572,80 @@ def render_html(assets, mode="standalone"):
   .hud.theme-s3 .v-lbl {{ border-color: #d9be82; color: #fff3d0; }}
 
   /* =========================================================
-     UI FLOATING ELEVATION & OUTER GLOW MODES (NO dark background blobs — clean luminous glow only!)
+     UI FOREGROUND ISOLATION & OUTER GLOW (Crisp dark cutout rim + clean outer glow, NO muddy map darkening!)
      ========================================================= */
-  /* E1: Clean Champagne-Gold Outer Glow + Crisp Tight Lift Shadow (Recommended Default) */
-  .hud.glow-soft .g2-wrap {{
-    filter: drop-shadow(0 3px 5px rgba(4, 6, 14, 0.58)) drop-shadow(0 0 8px rgba(248, 218, 140, 0.36));
+  /* Crisp 1.5px tight obsidian cutout halo right outside every gold border + clean lift shadow + outer glow */
+  .hud.glow-iso .g2-wrap {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.8px rgba(4, 7, 16, 0.95))
+      drop-shadow(0 3px 5px rgba(4, 7, 16, 0.78))
+      drop-shadow(0 0 7px rgba(248, 218, 140, 0.34));
   }}
-  .hud.glow-soft .g2-wrap.boss-gold {{
-    filter: drop-shadow(0 3px 6px rgba(4, 6, 14, 0.62)) drop-shadow(0 0 9px rgba(246, 208, 134, 0.36));
+  .hud.glow-iso .g2-wrap.boss-gold {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 2px rgba(4, 7, 16, 0.96))
+      drop-shadow(0 3px 6px rgba(4, 7, 16, 0.80))
+      drop-shadow(0 0 8px rgba(246, 208, 134, 0.34));
   }}
-  .hud.glow-soft .g2-wrap.cast-gold {{
-    filter: drop-shadow(0 2px 5px rgba(4, 6, 14, 0.60)) drop-shadow(0 0 8px rgba(118, 224, 255, 0.44));
+  .hud.glow-iso .g2-wrap.cast-gold {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 2px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 3px 6px rgba(4, 7, 16, 0.86))
+      drop-shadow(0 0 9px rgba(114, 224, 255, 0.48));
   }}
-  .hud.glow-soft .g2-wrap.sub {{
-    filter: drop-shadow(0 2px 4px rgba(4, 6, 14, 0.56)) drop-shadow(0 0 5px rgba(244, 214, 138, 0.30));
+  .hud.glow-iso .g2-wrap.sub {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.5px rgba(4, 7, 16, 0.92))
+      drop-shadow(0 2px 4px rgba(4, 7, 16, 0.72))
+      drop-shadow(0 0 5px rgba(244, 214, 138, 0.26));
   }}
-  .hud.glow-soft .k9-slot {{
-    filter: drop-shadow(0 4px 6px rgba(4, 6, 14, 0.62)) drop-shadow(0 0 7px rgba(248, 218, 140, 0.34));
+  .hud.glow-iso .k9-slot {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.8px rgba(4, 7, 16, 0.94))
+      drop-shadow(0 4px 7px rgba(4, 7, 16, 0.80))
+      drop-shadow(0 0 7px rgba(248, 218, 140, 0.30));
   }}
-  .hud.glow-soft .k9-slot.potion {{
-    filter: drop-shadow(0 4px 6px rgba(4, 6, 14, 0.62)) drop-shadow(0 0 9px rgba(250, 144, 158, 0.42));
+  .hud.glow-iso .k9-slot.potion {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.8px rgba(4, 7, 16, 0.94))
+      drop-shadow(0 4px 7px rgba(4, 7, 16, 0.80))
+      drop-shadow(0 0 9px rgba(250, 144, 158, 0.40));
   }}
-  .hud.glow-soft .v-svg {{
-    filter: drop-shadow(0 4px 8px rgba(4, 6, 14, 0.65)) drop-shadow(0 0 11px rgba(248, 218, 142, 0.44));
+  .hud.glow-iso .v-svg {{
+    filter:
+      drop-shadow(0 0 1.2px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 2.2px rgba(4, 7, 16, 0.94))
+      drop-shadow(0 5px 9px rgba(4, 7, 16, 0.82))
+      drop-shadow(0 0 11px rgba(248, 218, 142, 0.42));
   }}
-  .hud.glow-soft .job-ico-box {{
-    filter: drop-shadow(0 2px 5px rgba(4, 6, 14, 0.60)) drop-shadow(0 0 6px rgba(246, 214, 138, 0.34));
+  .hud.glow-iso .job-ico-box {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.6px rgba(4, 7, 16, 0.92))
+      drop-shadow(0 3px 5px rgba(4, 7, 16, 0.78))
+      drop-shadow(0 0 6px rgba(246, 214, 138, 0.30));
   }}
-  .hud.glow-soft .m-ico {{
-    box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(4,6,14,0.62), 0 0 7px rgba(246, 214, 140, 0.34);
+  .hud.glow-iso .m-ico {{
+    box-shadow: 0 0 0 1.5px #050814, 0 3px 6px rgba(4,7,16,0.82), 0 0 7px rgba(246, 214, 140, 0.32);
   }}
-  .hud.glow-soft .m-ico.deb {{
-    box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(4,6,14,0.62), 0 0 8px rgba(255, 108, 140, 0.46);
+  .hud.glow-iso .m-ico.deb {{
+    box-shadow: 0 0 0 1.5px #050814, 0 3px 6px rgba(4,7,16,0.82), 0 0 8px rgba(255, 108, 140, 0.44);
   }}
 
-  /* E2: Luminous Astella Prism Aura (Bright Gold + Celestial Cyan-Violet Outer Glow, Zero Darkening) */
-  .hud.glow-prism .g2-wrap {{
-    filter: drop-shadow(0 3px 6px rgba(4, 6, 16, 0.56)) drop-shadow(0 0 10px rgba(255, 228, 156, 0.52)) drop-shadow(0 0 18px rgba(138, 224, 255, 0.28));
-  }}
-  .hud.glow-prism .g2-wrap.boss-gold {{
-    filter: drop-shadow(0 3px 6px rgba(4, 6, 16, 0.58)) drop-shadow(0 0 11px rgba(255, 212, 148, 0.50)) drop-shadow(0 0 20px rgba(192, 122, 255, 0.32));
-  }}
-  .hud.glow-prism .g2-wrap.cast-gold {{
-    filter: drop-shadow(0 2px 5px rgba(4, 6, 16, 0.56)) drop-shadow(0 0 12px rgba(128, 232, 255, 0.62));
-  }}
-  .hud.glow-prism .g2-wrap.sub {{
-    filter: drop-shadow(0 2px 5px rgba(4, 6, 16, 0.54)) drop-shadow(0 0 7px rgba(252, 222, 148, 0.44));
-  }}
-  .hud.glow-prism .k9-slot {{
-    filter: drop-shadow(0 4px 7px rgba(4, 6, 16, 0.58)) drop-shadow(0 0 10px rgba(255, 226, 152, 0.48)) drop-shadow(0 0 18px rgba(146, 206, 255, 0.26));
-  }}
-  .hud.glow-prism .k9-slot.potion {{
-    filter: drop-shadow(0 4px 7px rgba(4, 6, 16, 0.58)) drop-shadow(0 0 12px rgba(255, 138, 158, 0.56));
-  }}
-  .hud.glow-prism .v-svg {{
-    filter: drop-shadow(0 5px 8px rgba(4, 6, 16, 0.62)) drop-shadow(0 0 14px rgba(255, 228, 154, 0.60)) drop-shadow(0 0 24px rgba(138, 226, 255, 0.36));
-  }}
-  .hud.glow-prism .job-ico-box {{
-    filter: drop-shadow(0 2px 5px rgba(4, 6, 16, 0.56)) drop-shadow(0 0 9px rgba(255, 224, 150, 0.48));
-  }}
-  .hud.glow-prism .m-ico {{
-    box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(4,6,16,0.58), 0 0 10px rgba(255, 224, 150, 0.50);
-  }}
-  .hud.glow-prism .m-ico.deb {{
-    box-shadow: 0 0 0 1px #0b0f1e, 0 2px 5px rgba(4,6,16,0.58), 0 0 12px rgba(255, 112, 144, 0.60);
+  /* S2: Same tight isolation cutout + ultra-slim frosted glass backing plate ONLY behind C3 Cast Bar */
+  .hud.glow-glass .c3-flow {{
+    padding: 3px 8px 6px;
+    background: linear-gradient(180deg, rgba(8, 11, 22, 0.68) 0%, rgba(8, 11, 22, 0.56) 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    box-shadow: inset 0 0 0 1px rgba(226, 204, 144, 0.28);
   }}
 
   /* =========================================================
@@ -1792,9 +1802,9 @@ const ROLE_FILTERS = [
 ];
 
 const GLOW_MODES = [
-  {{ id: 'soft',  label: '외부광선: E1 은은한 골드 + 입체그림자 (추천)' }},
-  {{ id: 'prism', label: '외부광선: E2 프리즘 시안·골드 발광' }},
-  {{ id: 'off',   label: '외부광선: 없음 (기존 비교)' }}
+  {{ id: 'iso',   label: 'UI 분리: F1 외곽 다크 테두리 + 광선 (추천)' }},
+  {{ id: 'glass', label: 'UI 분리: F2 시전바 초슬림 유리 패드 포함' }},
+  {{ id: 'off',   label: 'UI 분리: 없음 (기존 비교)' }}
 ];
 
 const ROSTER_BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
@@ -1973,8 +1983,8 @@ function renderHud() {{
   const worldEl = document.getElementById('worldLayer');
   const glowId = GLOW_MODES[glowIdx].id;
   hudEl.classList.toggle('theme-s3', hudTheme === 's3');
-  hudEl.classList.toggle('glow-soft', glowId === 'soft');
-  hudEl.classList.toggle('glow-prism', glowId === 'prism');
+  hudEl.classList.toggle('glow-iso', glowId === 'iso' || glowId === 'glass');
+  hudEl.classList.toggle('glow-glass', glowId === 'glass');
   worldEl.classList.toggle('theme-s3', hudTheme === 's3');
 
   const glBtn = document.getElementById('glowModeBtn');
@@ -2235,7 +2245,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-bright-glow-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-isolated-depth-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
