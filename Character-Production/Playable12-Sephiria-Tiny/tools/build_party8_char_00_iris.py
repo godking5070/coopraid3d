@@ -835,7 +835,7 @@ def _make_slim_arm_layer(H, W, side, pose, is_back=False, dy=0):
     return _ensure_1px_outline(out)
 
 
-def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_mode=None):
+def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_mode=None, x_off=0):
     """
     Hand-crafted, 100% 4-connected slim leg + Lance-Knight-inspired shaped chibi snow boot
     for BOTH Idle & all 12 Run phases:
@@ -903,30 +903,32 @@ def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_mode=None):
             (59, 35, 37, "sole"),
         ]
     else:
-        # 12-phase constant-velocity harmonic pendulum stride (1px..1.5px smooth step EVERY frame!):
-        # Zero freezing, zero 5px teleports, zero limping, and full 2px-wide flesh thighs on every phase!
+        # 12-phase constant-velocity harmonic pendulum stride (1px..2px smooth step EVERY frame!):
+        # Extended decisive forward reach (p10/p11/p0) + natural 3/4 hip x_off (+1px for right leg)
+        # so the far-right leg extends cleanly forward in stride, with full 2px flesh thighs!
         specs = {
-            # --- Stance phase (p0..p5, grounded y=59, smooth backward sweep 36.5 -> 31.0, full 2px thigh y=53..55) ---
-            0:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,37,"vamp"),(59,36,38,"sole")],
-            1:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,34,35,"cuff"),(57,34,35,"upper"),(58,34,36,"vamp"),(59,35,37,"sole")],
-            2:  [(53,33,34,"sk"),(54,33,34,"sk"),(55,33,34,"sk_hi"),(56,33,34,"cuff"),(57,33,34,"upper"),(58,33,35,"vamp"),(59,33,35,"sole")],
-            3:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,32,33,"cuff"),(57,32,33,"upper"),(58,32,34,"vamp"),(59,32,34,"sole")],
+            # --- Stance phase (p0..p5, grounded y=59, smooth backward sweep 38.0 -> 31.0, full 2px thigh y=53..55) ---
+            0:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,36,37,"upper"),(58,36,38,"vamp"),(59,37,39,"sole")],
+            1:  [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,35,36,"upper"),(58,35,37,"vamp"),(59,36,38,"sole")],
+            2:  [(53,33,34,"sk"),(54,33,34,"sk"),(55,33,34,"sk_hi"),(56,34,35,"cuff"),(57,34,35,"upper"),(58,34,36,"vamp"),(59,34,36,"sole")],
+            3:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,32,33,"cuff"),(57,32,33,"upper"),(58,32,34,"vamp"),(59,33,35,"sole")],
             4:  [(53,32,33,"sk"),(54,32,33,"sk"),(55,32,33,"sk_hi"),(56,31,32,"cuff"),(57,31,32,"upper"),(58,31,33,"vamp"),(59,31,33,"sole")],
             5:  [(53,31,32,"sk"),(54,31,32,"sk"),(55,31,32,"sk_hi"),(56,30,31,"cuff"),(57,30,31,"upper"),(58,30,32,"vamp"),(59,30,32,"sole")],
-            # --- Swing phase (p6..p11, lifted y=58->57->58, smooth forward pendulum 30.2 -> 36.5, full 2px thigh!) ---
+            # --- Swing phase (p6..p11, lifted y=58->57->58, smooth forward pendulum 30.5 -> 38.0, full 2px thigh!) ---
             6:  [(53,31,32,"sk"),(54,31,32,"sk"),(55,31,32,"sk_hi"),(56,30,31,"cuff"),(57,29,31,"vamp"),(58,30,31,"sole")],
             7:  [(53,31,32,"sk"),(54,31,32,"sk_hi"),(55,31,32,"cuff"),(56,31,33,"vamp"),(57,31,32,"sole")],
-            8:  [(53,32,33,"sk"),(54,32,33,"sk_hi"),(55,32,33,"cuff"),(56,32,34,"vamp"),(57,32,33,"sole")],
-            9:  [(53,33,34,"sk"),(54,33,34,"sk_hi"),(55,34,35,"cuff"),(56,34,36,"vamp"),(57,34,35,"sole")],
-            10: [(53,34,35,"sk"),(54,34,35,"sk_hi"),(55,35,36,"cuff"),(56,35,37,"vamp"),(57,35,37,"sole")],
-            11: [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,35,37,"vamp"),(58,36,38,"sole")],
+            8:  [(53,32,33,"sk"),(54,32,33,"sk_hi"),(55,32,33,"cuff"),(56,32,34,"vamp"),(57,32,34,"sole")],
+            9:  [(53,33,34,"sk"),(54,33,34,"sk_hi"),(55,34,35,"cuff"),(56,34,36,"vamp"),(57,34,36,"sole")],
+            10: [(53,34,35,"sk"),(54,34,35,"sk_hi"),(55,35,36,"cuff"),(56,36,38,"vamp"),(57,36,38,"sole")],
+            11: [(53,34,35,"sk"),(54,34,35,"sk"),(55,34,35,"sk_hi"),(56,35,36,"cuff"),(57,36,38,"vamp"),(58,37,39,"sole")],
         }
         p_mod = phase_idx % 12
         rows = specs[p_mod]
 
-    for y, x0, x1, role in rows:
+    for y, x0_raw, x1_raw, role in rows:
         if not (0 <= y < H):
             continue
+        x0, x1 = x0_raw + x_off, x1_raw + x_off
         for x in range(x0, x1 + 1):
             if not (0 <= x < W):
                 continue
@@ -980,10 +982,10 @@ def render_iris_rig_frame(
         la = _make_slim_leg_layer(H, W, 0, is_far=is_b, stand_mode=("br_left" if is_b else "fr_left"))
         lb = _make_slim_leg_layer(H, W, 0, is_far=(not is_b), stand_mode=("br_right" if is_b else "fr_right"))
     else:
-        # In FR: leg_a (Left) is NEAR (bright, on top), leg_b (Right) is FAR (cool-shaded, behind)
-        # In BR: leg_b (Right) is NEAR (bright, on top), leg_a (Left) is FAR (cool-shaded, behind)
-        la = _make_slim_leg_layer(H, W, leg_a_phase, is_far=is_b)
-        lb = _make_slim_leg_layer(H, W, leg_b_phase, is_far=(not is_b))
+        # In FR: leg_a (Left) is NEAR (bright, on top), leg_b (Right) is FAR (cool-shaded, behind, +1px 3/4 right hip offset)
+        # In BR: leg_b (Right) is NEAR (bright, on top, +1px 3/4 right hip offset), leg_a (Left) is FAR (cool-shaded, behind)
+        la = _make_slim_leg_layer(H, W, leg_a_phase, is_far=is_b, x_off=0)
+        lb = _make_slim_leg_layer(H, W, leg_b_phase, is_far=(not is_b), x_off=1)
     if is_b:
         out = _composite_over(out, la)
         out = _composite_over(out, lb)
