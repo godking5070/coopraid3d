@@ -1269,29 +1269,29 @@ def render_html(assets, mode="standalone"):
     box-shadow: inset 0 0 0 0.45px rgba(255, 240, 198, 0.34);
   }}
 
-  /* Overhead Mini Bar S3 Prism Gold Frame (shorter crisp corner chamfer!) */
+  /* Overhead Mini Bar S3 Prism Gold Frame (ultra-short crisp micro-chamfer!) */
   .world-layer.theme-s3 .g2-wrap.sub {{
     padding: 0.8px;
     background: linear-gradient(135deg, #fff4d2 0%, #d9be82 52%, #876d3b 100%);
-    clip-path: polygon(1.8px 0, 100% 0, 100% calc(100% - 1.8px), calc(100% - 1.8px) 100%, 0 100%, 0 1.8px);
+    clip-path: polygon(1.0px 0, 100% 0, 100% calc(100% - 1.0px), calc(100% - 1.0px) 100%, 0 100%, 0 1.0px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .g2-ch {{
     padding: 0.6px;
     background: #0b0f1e;
-    clip-path: polygon(1.5px 0, 100% 0, 100% calc(100% - 1.5px), calc(100% - 1.5px) 100%, 0 100%, 0 1.5px);
+    clip-path: polygon(0.8px 0, 100% 0, 100% calc(100% - 0.8px), calc(100% - 0.8px) 100%, 0 100%, 0 0.8px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .g2-rim {{
     padding: 0; background: transparent;
-    clip-path: polygon(1.3px 0, 100% 0, 100% calc(100% - 1.3px), calc(100% - 1.3px) 100%, 0 100%, 0 1.3px);
+    clip-path: polygon(0.6px 0, 100% 0, 100% calc(100% - 0.6px), calc(100% - 0.6px) 100%, 0 100%, 0 0.6px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .g2-in {{
-    clip-path: polygon(1.3px 0, 100% 0, 100% calc(100% - 1.3px), calc(100% - 1.3px) 100%, 0 100%, 0 1.3px);
+    clip-path: polygon(0.6px 0, 100% 0, 100% calc(100% - 0.6px), calc(100% - 0.6px) 100%, 0 100%, 0 0.6px);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .fl-hp {{
-    clip-path: polygon(0 0, 100% 0, calc(100% - 2.2px) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 1.5px) 100%, 0 100%);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .fl-sh {{
-    clip-path: polygon(2.2px 0, 100% 0, calc(100% - 2.2px) 100%, 0 100%);
+    clip-path: polygon(1.5px 0, 100% 0, calc(100% - 1.5px) 100%, 0 100%);
   }}
   .world-layer.theme-s3 .oh-pip {{
     border-top-color: #ffe8a8;
@@ -2067,7 +2067,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-overhead-trim-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-overhead-micro-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
