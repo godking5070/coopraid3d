@@ -253,10 +253,12 @@ def build_static_scale_sheets(
     s1_m = meta_by_key["stage1"]
 
     # 1) Full 1920x1080 Confirmed Final In-Game Previews (Zoom 2.40x, Hero 1.7x -> 151px, Boss 3.0x -> 446px!)
+    lobby_is_dot = built[lobby_m["id"]].size == (2304, 1296)
     lobby_rec = render_zoomed_ingame_scene(
         built[lobby_m["id"]], lobby_m, heroes, bosses,
         cam_zoom=2.40, cam_cx=960, cam_cy=585,
         hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+        nearest_map=lobby_is_dot,
     )
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_Final_Z240_H17_B30.png", format="PNG", optimize=True)
@@ -364,7 +366,7 @@ def build_static_scale_sheets(
         "ASTELLA · 대기실 (여명의 성소) 1920×1080 근접 확대 4종 비교 (2.40× 확정)",
         "영웅 1.7× 기준 줌 전후 비교 · WASD 이동 시 카메라가 다리·관·조율대로 부드럽게 추적",
         [
-            (render_zoomed_ingame_scene(built[lobby_m["id"]], lobby_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl), hi)
+            (render_zoomed_ingame_scene(built[lobby_m["id"]], lobby_m, heroes, bosses, z, 960, 585, hs, bs, False, True, lbl, nearest_map=lobby_is_dot), hi)
             for (z, hs, bs, lbl, hi) in close_zoom_lobby
         ],
         "Lobby_1920x1080_CloseZoom_4Views.png",
@@ -461,6 +463,37 @@ def build_static_scale_sheets(
         cd.text((1292, 1002), "AFTER · 확정 도트 2px (2304×1296 · Point)", fill=(109, 242, 180), font=f_lbl)
         cmp_im.save(CMP_DIR / "Stage1_240x_Before_vs_After_4K.png", format="PNG", optimize=True)
 
+    # 8) Lobby — 2.40x Zoom Before (1344x756) vs After (2304x1296 Dot 2px) Side-by-Side Comparison!
+    import build_lobby_modular_1920 as lmod
+    if lmod.UNIFIED_BASE_SRC.exists() and lobby_is_dot:
+        old_lobby = lmod.composite_lobby_with_props(
+            lmod.build_lobby_clean_base(None),
+            lmod.extract_all_lobby_props(None),
+            lmod.get_default_lobby_layout(lmod.extract_all_lobby_props(None)),
+        )
+        lb_before = render_zoomed_ingame_scene(
+            old_lobby, lobby_m, heroes, bosses,
+            cam_zoom=2.40, cam_cx=960, cam_cy=585,
+            hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+            badge_text=None, nearest_map=False,
+        )
+        lb_after = render_zoomed_ingame_scene(
+            built[lobby_m["id"]], lobby_m, heroes, bosses,
+            cam_zoom=2.40, cam_cx=960, cam_cy=585,
+            hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+            badge_text=None, nearest_map=True,
+        )
+        lcmp = lb_after.copy()
+        lcmp.paste(lb_before.crop((0, 0, W // 2, H)), (0, 0))
+        lcd = ImageDraw.Draw(lcmp)
+        lcd.line([(W // 2, 0), (W // 2, H)], fill=(109, 242, 180), width=4)
+        f_lbl = load_font(20, True)
+        lcd.rounded_rectangle([24, 980, 595, 1054], radius=12, fill=(14, 15, 28, 232), outline=(255, 126, 156, 235), width=2)
+        lcd.text((40, 1002), "BEFORE · 기존 대기실 (1344×756 늘림)", fill=(255, 178, 196), font=f_lbl)
+        lcd.rounded_rectangle([1275, 980, 1896, 1054], radius=12, fill=(14, 15, 28, 232), outline=(109, 242, 180, 235), width=2)
+        lcd.text((1292, 1002), "AFTER · 확정 도트 2px (2304×1296 · Point)", fill=(109, 242, 180), font=f_lbl)
+        lcmp.save(CMP_DIR / "Lobby_240x_Before_vs_After_Dot2px.png", format="PNG", optimize=True)
+
     print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
 
 
@@ -502,7 +535,10 @@ def build_interactive_ingame_viewer(
         if pp.exists():
             map_uris[pkey] = pil_to_lossless_webp_uri(Image.open(pp).convert("RGB"))
     if lobby_clean_base is not None:
-        map_uris["00_lobby_clean_base"] = m7.pil_to_webp_uri(lobby_clean_base, quality=88)
+        if lobby_clean_base.size == (2304, 1296):
+            map_uris["00_lobby_clean_base"] = pil_to_lossless_webp_uri(lobby_clean_base)
+        else:
+            map_uris["00_lobby_clean_base"] = m7.pil_to_webp_uri(lobby_clean_base, quality=88)
     hero_uris = {k: m7.pil_to_data_uri(im) for k, im in heroes.items()}
     boss_uris = {k: m7.pil_to_data_uri(v[0]) for k, v in bosses.items()}
     boss_meta = {
@@ -1085,11 +1121,12 @@ function render() {{
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-vp.vx0, -vp.vy0);
 
-  // 1) Map backdrop (supports Official Dot 2px NEAREST + Soft 4K comparison + optional blur!)
+  // 1) Map backdrop (supports Official Dot 2px NEAREST on Lobby & Stage 1 + Soft 4K comparison + optional blur!)
   ctx.save();
   const isPixS1 = (m.key === 'stage1' && state.s1Style !== 'soft4k' && imgCache.maps['01_stage1_' + state.s1Style]);
-  ctx.imageSmoothingEnabled = !isPixS1;
-  if (!isPixS1) ctx.imageSmoothingQuality = 'high';
+  const isPixLobby = (m.key === 'lobby');
+  ctx.imageSmoothingEnabled = !(isPixS1 || isPixLobby);
+  if (!(isPixS1 || isPixLobby)) ctx.imageSmoothingQuality = 'high';
   if (state.bgBlur > 0.01) ctx.filter = `blur(${{state.bgBlur.toFixed(1)}}px)`;
   let mapImg = imgCache.maps[m.id];
   if (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base']) {{
@@ -1415,7 +1452,8 @@ def main() -> None:
         src_p = p_dot2 if p_dot2.exists() else (p_4608 if p_4608.exists() else (p_3840 if p_3840.exists() else p_fhd))
         built[m["id"]] = Image.open(src_p).convert("RGB")
         print(f"  Loaded {m['id']} from {src_p.name} ({built[m['id']].size[0]}x{built[m['id']].size[1]})")
-    lobby_clean_p = EXPORT_DIR / "lobby_clean_base.png"
+    lobby_clean_dot = DOT2PX_DIR / "00_lobby_clean_base_dot2px_2304x1296.png"
+    lobby_clean_p = lobby_clean_dot if lobby_clean_dot.exists() else (EXPORT_DIR / "lobby_clean_base.png")
     lobby_clean = Image.open(lobby_clean_p).convert("RGB") if lobby_clean_p.exists() else None
 
     build_static_scale_sheets(built, heroes, bosses)

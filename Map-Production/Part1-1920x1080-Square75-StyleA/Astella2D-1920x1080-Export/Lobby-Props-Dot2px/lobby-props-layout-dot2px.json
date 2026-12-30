@@ -1,0 +1,289 @@
+{
+  "mapId": "00_lobby_sanctuary",
+  "artStyle": "Dot 2px Fine HD Pixel Art (2304x1296, 80-color calm cathedral+moat palette, Unity Filter Mode: Point)",
+  "baseImage": "lobby_clean_base_dot2px.png",
+  "compositedPreview": "lobby_dot2px.png",
+  "sizePx": [
+    2304,
+    1296
+  ],
+  "unityFilterMode": "Point (no filter)",
+  "propsDir": "Lobby-Props-Dot2px",
+  "propSprites": {
+    "prop_flowerbed_nw": {
+      "file": "prop_flowerbed_nw.png",
+      "sizePx": [
+        125,
+        101
+      ]
+    },
+    "prop_flowerbed_ne": {
+      "file": "prop_flowerbed_ne.png",
+      "sizePx": [
+        125,
+        101
+      ]
+    },
+    "prop_constellation_orb": {
+      "file": "prop_constellation_orb.png",
+      "sizePx": [
+        110,
+        157
+      ]
+    },
+    "prop_practice_dummy": {
+      "file": "prop_practice_dummy.png",
+      "sizePx": [
+        132,
+        170
+      ]
+    },
+    "prop_coffin_open_sw": {
+      "file": "prop_coffin_open_sw.png",
+      "sizePx": [
+        120,
+        82
+      ]
+    },
+    "prop_coffin_open_se": {
+      "file": "prop_coffin_open_se.png",
+      "sizePx": [
+        120,
+        82
+      ]
+    },
+    "prop_coffin_closed_se": {
+      "file": "prop_coffin_closed_se.png",
+      "sizePx": [
+        115,
+        92
+      ]
+    },
+    "prop_coffin_closed_sw": {
+      "file": "prop_coffin_closed_sw.png",
+      "sizePx": [
+        115,
+        92
+      ]
+    },
+    "prop_wooden_barricade_ne": {
+      "file": "prop_wooden_barricade_ne.png",
+      "sizePx": [
+        130,
+        160
+      ]
+    }
+  },
+  "instances": [
+    {
+      "id": "wooden_barricade_ne",
+      "propKey": "prop_wooden_barricade_ne",
+      "propFile": "prop_wooden_barricade_ne.png",
+      "category": "barricade",
+      "labelKo": "막힌 동북쪽 문 (나무판자 바리케이드)",
+      "interactable": false,
+      "x": 1917,
+      "y": 138,
+      "width": 130,
+      "height": 160,
+      "centerX": 1982,
+      "pivotY": 298
+    },
+    {
+      "id": "constellation_orb",
+      "propKey": "prop_constellation_orb",
+      "propFile": "prop_constellation_orb.png",
+      "category": "station",
+      "labelKo": "별자리 조율대 (루트/특성 변경)",
+      "interactable": true,
+      "x": 1097,
+      "y": 263,
+      "width": 110,
+      "height": 157,
+      "centerX": 1152,
+      "pivotY": 420
+    },
+    {
+      "id": "flowerbed_2",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 2 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 977,
+      "y": 359,
+      "width": 125,
+      "height": 101,
+      "centerX": 1039,
+      "pivotY": 460
+    },
+    {
+      "id": "flowerbed_3",
+      "propKey": "prop_flowerbed_ne",
+      "propFile": "prop_flowerbed_ne.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 3 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 1203,
+      "y": 359,
+      "width": 125,
+      "height": 101,
+      "centerX": 1265,
+      "pivotY": 460
+    },
+    {
+      "id": "flowerbed_1",
+      "propKey": "prop_flowerbed_nw",
+      "propFile": "prop_flowerbed_nw.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 1 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 879,
+      "y": 408,
+      "width": 125,
+      "height": 101,
+      "centerX": 941,
+      "pivotY": 509
+    },
+    {
+      "id": "flowerbed_4",
+      "propKey": "prop_flowerbed_ne",
+      "propFile": "prop_flowerbed_ne.png",
+      "category": "memorial",
+      "labelKo": "푸른 헌화 화단 4 (잠든 선배 영웅)",
+      "interactable": false,
+      "x": 1301,
+      "y": 408,
+      "width": 125,
+      "height": 101,
+      "centerX": 1363,
+      "pivotY": 509
+    },
+    {
+      "id": "practice_dummy",
+      "propKey": "prop_practice_dummy",
+      "propFile": "prop_practice_dummy.png",
+      "category": "station",
+      "labelKo": "전투 연습 허수아비",
+      "interactable": true,
+      "x": 1764,
+      "y": 555,
+      "width": 132,
+      "height": 170,
+      "centerX": 1830,
+      "pivotY": 725
+    },
+    {
+      "id": "coffin_open_1",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 1 (좌하단 안치 공간 · 각성 4인)",
+      "interactable": false,
+      "x": 31,
+      "y": 1039,
+      "width": 120,
+      "height": 82,
+      "centerX": 91,
+      "pivotY": 1121
+    },
+    {
+      "id": "coffin_closed_1",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 1 (우하단 안치 공간 · 잠든 4인)",
+      "interactable": false,
+      "x": 2156,
+      "y": 1029,
+      "width": 115,
+      "height": 92,
+      "centerX": 2213,
+      "pivotY": 1121
+    },
+    {
+      "id": "coffin_open_2",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 2 (좌하단 안치 공간 · 각성 4인)",
+      "interactable": false,
+      "x": 144,
+      "y": 1095,
+      "width": 120,
+      "height": 82,
+      "centerX": 204,
+      "pivotY": 1177
+    },
+    {
+      "id": "coffin_closed_2",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 2 (우하단 안치 공간 · 잠든 4인)",
+      "interactable": false,
+      "x": 2043,
+      "y": 1085,
+      "width": 115,
+      "height": 92,
+      "centerX": 2100,
+      "pivotY": 1177
+    },
+    {
+      "id": "coffin_open_3",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 3 (좌하단 안치 공간 · 각성 4인)",
+      "interactable": false,
+      "x": 257,
+      "y": 1152,
+      "width": 120,
+      "height": 82,
+      "centerX": 317,
+      "pivotY": 1234
+    },
+    {
+      "id": "coffin_closed_3",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 3 (우하단 안치 공간 · 잠든 4인)",
+      "interactable": false,
+      "x": 1930,
+      "y": 1142,
+      "width": 115,
+      "height": 92,
+      "centerX": 1987,
+      "pivotY": 1234
+    },
+    {
+      "id": "coffin_open_4",
+      "propKey": "prop_coffin_open_sw",
+      "propFile": "prop_coffin_open_sw.png",
+      "category": "coffin_open_bg",
+      "labelKo": "열린 수정관 4 (좌하단 안치 공간 · 각성 4인)",
+      "interactable": false,
+      "x": 370,
+      "y": 1207,
+      "width": 120,
+      "height": 82,
+      "centerX": 430,
+      "pivotY": 1289
+    },
+    {
+      "id": "coffin_closed_4",
+      "propKey": "prop_coffin_closed_se",
+      "propFile": "prop_coffin_closed_se.png",
+      "category": "coffin_closed_bg",
+      "labelKo": "천 덮인 닫힌 수정관 4 (우하단 안치 공간 · 잠든 4인)",
+      "interactable": false,
+      "x": 1817,
+      "y": 1197,
+      "width": 115,
+      "height": 92,
+      "centerX": 1874,
+      "pivotY": 1289
+    }
+  ]
+}

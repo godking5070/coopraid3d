@@ -29,7 +29,16 @@
     {
       "id": "00_lobby_sanctuary",
       "exportFile": "lobby.png",
-      "stageTag": "대기실 · 1920×1080",
+      "exportFileDot2px": "lobby_dot2px.png",
+      "cleanBaseDot2px": "lobby_clean_base_dot2px.png",
+      "propsDirDot2px": "Lobby-Props-Dot2px",
+      "masterFileDot2px": "../PixelArt-2px/00_lobby_sanctuary_dot2px_2304x1296.png",
+      "masterSizePx": [
+        2304,
+        1296
+      ],
+      "unityFilterMode": "Point (no filter)",
+      "stageTag": "대기실 · 2:1 마름모 (도트 2px 확정)",
       "titleKo": "여명의 성소",
       "titleEn": "Sanctuary of Dawn",
       "projection": "2:1 Isometric Diamond (20x20 Expanded)",
