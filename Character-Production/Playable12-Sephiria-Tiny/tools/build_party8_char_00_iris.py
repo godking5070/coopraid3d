@@ -55,7 +55,7 @@ PAL_00_IRIS = np.array([
     [250, 248, 244], # 25 sclera white
 ], dtype=np.float32)
 
-TARGET_H = 32.0  # Petite NPC height (5px shorter than 37px playable characters!)
+TARGET_H = 33.0  # Adorable 2.0-head petite NPC height (4px shorter than 37px playable chars, ~16px head + ~11px short coat + ~6px boots!)
 
 CHAR_CFG = {
     "slug": "00_iris",
@@ -70,10 +70,10 @@ CHAR_CFG = {
 }
 
 RAW = {
-    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_idle_front_right_37px_v2_1798554103138.jpg"),
-    "base_br": os.path.join(pe.BRAIN_DIR, "iris_idle_back_right_37px_v5_1798526683653.jpg"),
-    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_1798556002813.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_v2_1798526859659.jpg"),
+    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_fr_idle_v3_1798596742938.jpg"),
+    "base_br": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_br_idle_v3_1798596900059.jpg"),
+    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_front_right_6f_v1_1798597164612.jpg"),
+    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_back_right_6f_v2_1798596998785.jpg"),
 }
 
 
@@ -276,28 +276,19 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
                 if _is_teal_or_blue(pr, pg, pb) or _is_dark_or_rose(pr, pg, pb):
                     out[y, sx] = bang
 
-    # 3. Clean under-eye / cheek / 1px chibi chin rows (ey+2, ey+3) matching 05_bard's exact chibi proportions!
-    for x in range(lx - 2, rx + 3):
+    # 3. Clean under-eye / cheek / 1px chibi chin rows (ey+2, ey+3) while preserving crisp outer #211B2B dark outlines!
+    for x in range(lx - 1, rx + 3):
         if 0 <= ey + 2 < H and 0 <= x < W and out[ey + 2, x, 3] >= 128:
             pr, pg, pb = int(out[ey + 2, x, 0]), int(out[ey + 2, x, 1]), int(out[ey + 2, x, 2])
             if lx <= x <= rx + 1:
                 out[ey + 2, x] = skin
-            elif _is_teal_or_blue(pr, pg, pb) or _is_dark_or_rose(pr, pg, pb):
+            elif _is_teal_or_blue(pr, pg, pb):
                 out[ey + 2, x] = bang
-    for x in range(lx, rx + 2):
+    for x in range(lx, rx + 1):
         if 0 <= ey + 3 < H and 0 <= x < W and out[ey + 3, x, 3] >= 128:
-            if lx <= x <= rx:
+            pr, pg, pb = int(out[ey + 3, x, 0]), int(out[ey + 3, x, 1]), int(out[ey + 3, x, 2])
+            if not _is_dark(pr, pg, pb):
                 out[ey + 3, x] = skin
-            else:
-                pr, pg, pb = int(out[ey + 3, x, 0]), int(out[ey + 3, x, 1]), int(out[ey + 3, x, 2])
-                if _is_dark_or_rose(pr, pg, pb) or _is_teal_or_blue(pr, pg, pb):
-                    out[ey + 3, x] = bang
-    # Gentle 2px soft chin-neck shadow (uses soft outline only on inner 2px so it never reads like a wide black mouth!)
-    if 0 <= ey + 4 < H:
-        skin_sh = np.array([224, 184, 158, 255], dtype=np.uint8)
-        for cx_i, col in ((lx + 1, skin_sh), (lx + 2, soft), (lx + 3, soft), (lx + 4, skin_sh)):
-            if 0 <= cx_i < W:
-                out[ey + 4, cx_i] = col
 
     # 4. Stamp symmetrical FACE_STYLE_HEALER curved winged upper lashes (matching 05_bard / 04_chronomancer!)
     pe.put_px(out, lx - 1, ey,     outl)
@@ -322,75 +313,49 @@ def polish_iris_healer_face(arr, force_ey=None, force_lx=None):
     pe.put_px(out, lx,     ey + 2, blush)
     pe.put_px(out, rx + 1, ey + 2, blush)
 
-    # 7. Sleek 3/4 outer-cheek taper on viewer's right (rx+2..rx+4, rows ey-1..ey+3)
-    #    Matches Chrono/Bard's clean inward cheek silhouette so the outer cheek never bulges/puffs out!
-    rose_edge = np.array([176, 108, 112, 255], dtype=np.uint8)
-    trans = np.array([0, 0, 0, 0], dtype=np.uint8)
-    # Trim any stray 1px bump sticking past rx+3 on forehead/temple (ey-3, ey-2, ey-1)
-    for y in (ey - 3, ey - 2, ey - 1):
-        if 0 <= y < H:
-            for tx in range(rx + 4, min(W, rx + 6)):
-                out[y, tx] = trans
-            if 0 <= rx + 3 < W and out[y, rx + 3, 3] >= 128:
-                out[y, rx + 3] = rose_edge
-    # Row ey (eye top): wing '#' sits at rx+2; trim outer protrusion at rx+3..rx+5
-    if 0 <= ey < H:
-        for tx in range(rx + 3, min(W, rx + 6)):
-            out[ey, tx] = trans
-    # Rows ey+1 & ey+2 (outer cheek): crisp 1px edge right at rx+2, clear puffy bulge at rx+3..rx+5
-    for y in (ey + 1, ey + 2):
-        if 0 <= y < H:
-            if 0 <= rx + 2 < W:
-                out[y, rx + 2] = rose_edge
-            for tx in range(rx + 3, min(W, rx + 6)):
-                out[y, tx] = trans
-    # Row ey+3 (tapered chibi jaw): soft edge at rx+1, clear puffy bulge at rx+2..rx+5
-    if 0 <= ey + 3 < H:
-        if 0 <= rx + 1 < W:
-            out[ey + 3, rx + 1] = rose_edge
-        for tx in range(rx + 2, min(W, rx + 6)):
-            out[ey + 3, tx] = trans
-
     return out, ey, lx
 
 
 def reinforce_dark_silhouette_border(arr):
     """
-    Ensure clean 1px dark-purple (#211B2B) outline on pure-white outer veil/coat/boot edges
-    and crisp warm-dark outer border on hair/hands so Iris reads sharply on BOTH white RGB
-    and dark dungeon backgrounds without thickening her delicate hair curls.
+    Preserve uniform 1px dark-purple (#211B2B) outer outline around the entire silhouette
+    so Iris reads razor-sharp on BOTH pure-white RGB and dark dungeon backgrounds.
     """
     out = arr.copy()
-    H, W = out.shape[:2]
     a = out[:, :, 3] >= 128
     pad_a = np.pad(a, 1, mode="constant", constant_values=False)
     adj_trans = (~pad_a[:-2, 1:-1]) | (~pad_a[2:, 1:-1]) | (~pad_a[1:-1, :-2]) | (~pad_a[1:-1, 2:])
     border_ys, border_xs = np.where(a & adj_trans)
     outl = np.array([33, 27, 43, 255], dtype=np.uint8)
-    hair_dark = np.array([176, 108, 112, 255], dtype=np.uint8)
     for y, x in zip(border_ys, border_xs):
         r, g, b = int(out[y, x, 0]), int(out[y, x, 1]), int(out[y, x, 2])
-        # If an outer silhouette pixel is near-white (exposed veil/coat/boot pixel without outline), seal it to dark outline
         if r >= 225 and g >= 225 and b >= 220:
             out[y, x] = outl
-        # If an outer hair/skin pixel is very bright cream (R>=240, G>=210), tint edge pixel to warm hair outline
-        elif r >= 235 and g >= 205 and b >= 175:
-            out[y, x] = hair_dark
     return out
 
 
 def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
     """
     Ensure every Run FR frame (F0..F5) has an identical, rock-solid healer face locked at
-    constant vertical offset (top_y + 12, exact 05_bard chibi chin proportion!) and matching
-    Idle's horizontal 3/4 eye position (zero wobble, zero droopy lash, zero eye drift).
+    constant vertical offset relative to head crown and matching Idle's horizontal eye position.
     """
     out_arrs = []
-    locked_lx = base_lx
+    # Measure median natural eye offset dy = ey - top_y and lx across the 6 Run frames
+    dys, lxs = [], []
+    for arr in run_fr_arrs:
+        ty = int(np.where(arr[:, :, 3] >= 128)[0].min())
+        try:
+            ey_a, lx_a = find_iris_eyes(arr)
+            dys.append(ey_a - ty); lxs.append(lx_a)
+        except AssertionError:
+            pass
+    locked_dy = int(round(float(np.median(dys)))) if dys else 10
+    locked_lx = int(round(float(np.median(lxs)))) if lxs else base_lx
+    print(f"  [RUN FR AUTO] dys={dys} -> locked_dy={locked_dy}, lxs={lxs} -> locked_lx={locked_lx}")
 
     for fi, arr in enumerate(run_fr_arrs):
         top_y = int(np.where(arr[:, :, 3] >= 128)[0].min())
-        target_ey = top_y + 10
+        target_ey = top_y + locked_dy
         pol, ey, lx = polish_iris_healer_face(arr, force_ey=target_ey, force_lx=locked_lx)
         out_arrs.append(pol)
         print(f"  [RUN FR F{fi}] top_y={top_y}, eye_y={ey}, locked_lx={lx}")
@@ -398,8 +363,8 @@ def harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx):
 
 
 def main():
-    print(f"=== Building 00_iris (이리스 · 성소 안내자 · NPC · {int(TARGET_H)}px 기본 모션) ===")
-    # 1. Extract & Zero-Blur Resample Base Idle FR & BR to petite 32px height (5px shorter than 37px playable chars!)
+    print(f"=== Building 00_iris (이리스 · 성소 안내자 · NPC · {int(TARGET_H)}px 2.0등신 기본 모션) ===")
+    # 1. Extract & Zero-Blur Resample Base Idle FR & BR to 33px 2.0-head petite height
     fr_comp = extract_magenta_components(RAW["base_fr"], 1, 1)[0]
     br_comp = extract_magenta_components(RAW["base_br"], 1, 1)[0]
 
@@ -416,8 +381,7 @@ def main():
     idle_top_y = int(np.where(base_fr_arr[:, :, 3] >= 128)[0].min())
     ey_auto, lx_auto = find_iris_eyes(base_fr_arr)
     print(f"  [IDLE RAW DETECT] top_y={idle_top_y}, ey_auto={ey_auto} (dy={ey_auto-idle_top_y}), lx_auto={lx_auto}")
-    # Lock Idle FR eyes to the true 40-deg Front-Right turned face (lx=32, ey=top_y+9)
-    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=idle_top_y + 9, force_lx=32)
+    base_fr_arr, base_ey, base_lx = polish_iris_healer_face(base_fr_arr, force_ey=ey_auto, force_lx=lx_auto)
     print(f"  [IDLE BASE] FR h={int(np.ptp(np.where(base_fr_arr[:,:,3]>=128)[0]))+1}px (ey={base_ey}, lx={base_lx}), "
           f"BR h={int(np.ptp(np.where(base_br_arr[:,:,3]>=128)[0]))+1}px")
 
