@@ -774,7 +774,7 @@ def write_svgs_and_manifest():
             "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
             "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
             "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) flanked symmetrically by Shared Revive slot (left) and Potion X slot (right), all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames",
-            "playerHpBar": "FF14-inspired slim clean S3 HP bar spanning 3/1 to F/SPC with zero HP label or %, current HP (+shield) cleanly right-aligned beneath bar (with pure current-only & inside-center toggles)",
+            "playerHpBar": "Upper S3 HP bar spanning exact width of 3/1 to F/SPC with clean centered inside-bar numerals (HP label and % removed)",
             "buffTimers": "Compact timer chip lowered below square border (bottom: -8.5px) for 100% icon art readability",
         },
         "icons": manifest_icons,
@@ -1414,9 +1414,10 @@ def render_html(assets, mode="standalone"):
   .world-layer.theme-s3 .g2-wrap.sub .fl-sh::after  {{ display: none; }}
   .g2-hp-txt {{
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding: 0 12px; font-size: clamp(10.5px, 1.28cqw, 14px); font-weight: 800; color: #ffffff; z-index: 3;
+    padding: 0 12px; font-size: clamp(11px, 1.32cqw, 14.5px); font-weight: 800; color: #ffffff; z-index: 3;
   }}
   .hp-center-val {{ display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }}
+  .hp-slash {{ color: rgba(255,255,255,0.72); font-weight: 700; margin: 0 3px; }}
   /* FF14-Style Parameter Bar Block: Sleek Clean Bar + Right-Aligned Crisp Current HP Below */
   .hp-block-ff14 {{
     display: flex; flex-direction: column; align-items: stretch; gap: 2px;
@@ -1906,9 +1907,8 @@ const GLOW_MODES = [
 ];
 
 const HP_MODES = [
-  {{ id: 'ff14_sh',    label: 'HP 표기: H1 파판14 (바 하단 현재HP+실드)' }},
-  {{ id: 'ff14_pure',  label: 'HP 표기: H2 파판14 순수 (바 하단 현재HP만)' }},
-  {{ id: 'bar_center', label: 'HP 표기: H3 바 중앙 (현재/최대+실드)' }}
+  {{ id: 'inside_full', label: 'HP 텍스트: 바 내부 (현재/최대+실드)' }},
+  {{ id: 'inside_cur',  label: 'HP 텍스트: 바 내부 (현재HP+실드 간결)' }}
 ];
 
 const V_PCT_MODES = [
@@ -2243,28 +2243,14 @@ function renderHud() {{
 
   const isS3 = hudTheme === 's3';
   const hpMode = HP_MODES[hpModeIdx].id;
-  let playerHpBar = '';
-  if (hpMode === 'bar_center') {{
-    playerHpBar = g2Bar({{
-      type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
-      pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks,
-      textHtml: `<div class="g2-hp-txt ts-hp"><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#a8eeff;font-size:0.88em">${{shTxt}}</span></span></div>`
-    }});
-  }} else {{
-    const ffBar = g2Bar({{
-      type: 'hp-ff14', width: '100%', height: isS3 ? 'clamp(13px,1.55cqw,16px)' : 'clamp(11px,1.3cqw,14px)',
-      pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks
-    }});
-    const shHtml = (hpMode === 'ff14_sh') ? `<span class="hp-ff14-sh num">${{shTxt}}</span>` : '';
-    playerHpBar = `
-      <div class="hp-block-ff14">
-        ${{ffBar}}
-        <div class="hp-ff14-nums">
-          <span class="hp-ff14-cur num ${{crisis ? 'low' : ''}}">${{me.hpTxt}}</span>
-          ${{shHtml}}
-        </div>
-      </div>`;
-  }}
+  const hpMainHtml = (hpMode === 'inside_cur')
+    ? `<span>${{me.hpTxt}}</span>`
+    : `<span>${{me.hpTxt}}<span class="hp-slash">/</span>${{maxHpNum}}</span>`;
+  const playerHpBar = g2Bar({{
+    type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
+    pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks,
+    textHtml: `<div class="g2-hp-txt ts-hp"><span class="hp-center-val num">${{hpMainHtml}}<span style="color:#a8eeff;font-size:0.9em">${{shTxt}}</span></span></div>`
+  }});
 
   document.getElementById('hudRoot').innerHTML = `
   <div class="ff-boss">
@@ -2454,7 +2440,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-ff14-hpbar-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-inside-hpbar-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
