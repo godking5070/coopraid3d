@@ -45,6 +45,7 @@ SRC_PATH = BRAIN_DIR / "stage1_village_square_candidate_b_v2_1798463967358.jpg"
 W4, H4 = 4608, 2592  # Exact 2.40x of 1920x1080 -> 1:1 native pixels under 2.40x zoom!
 WU, HU = 3840, 2160  # Standard 4K UHD
 WF, HF = 1920, 1080  # Full HD
+SOFT_BLUR_SIGMA = 2.0  # Gentle painterly softness at 4608x2592 (~0.83px at 1080p 2.40x) so pixel heroes/boss pop!
 
 # Measured sub-pixel inner diamond vertices on raw 1344x756 source:
 # N=(671, 188.5), E=(1123.5, 412.5), S=(671, 637.5), W=(218.5, 412.5)
@@ -498,6 +499,10 @@ def build_stage1_4k_master() -> Image.Image:
     print("[3/4] Compositing native 4K diamond arena seamlessly onto 4K gothic village square...")
     final_4k = bg_4k.copy()
     final_4k.paste(floor_4k.convert("RGB"), (0, 0), mask_4k)
+
+    if SOFT_BLUR_SIGMA > 0:
+        print(f"[3.5/4] Applying gentle painterly softness (GaussianBlur radius={SOFT_BLUR_SIGMA:.1f} at 4608x2592)...")
+        final_4k = final_4k.filter(ImageFilter.GaussianBlur(radius=SOFT_BLUR_SIGMA))
 
     print("[4/4] Saving 4608x2592 master, 3840x2160 4K UHD, and 1920x1080 FHD exports...")
     UHD_DIR.mkdir(parents=True, exist_ok=True)

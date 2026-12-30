@@ -720,6 +720,21 @@ def build_interactive_ingame_viewer(
       </div>
 
       <div class="panel-box">
+        <div class="panel-title"><span>배경 부드러움 (추가 Blur)</span><span class="slider-val" style="color:var(--cyan);" id="blurTxt">0.0 px</span></div>
+        <div class="slider-row">
+          <input type="range" id="blurSlider" min="0.0" max="2.5" step="0.1" value="0.0" oninput="setBgBlur(parseFloat(this.value))">
+          <div class="slider-sub">맵 배경에만 적용 · 영웅/보스 도트와 HUD는 항상 100% 선명 유지</div>
+        </div>
+        <div class="chip-row">
+          <button class="chip sel" onclick="setBgBlur(0.0)">0.0 기본(소프트4K)</button>
+          <button class="chip" onclick="setBgBlur(0.5)">0.5px</button>
+          <button class="chip" onclick="setBgBlur(1.0)">1.0px</button>
+          <button class="chip" onclick="setBgBlur(1.5)">1.5px</button>
+          <button class="chip" onclick="setBgBlur(2.0)">2.0px</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
         <div class="panel-title"><span>인게임 표시 옵션</span></div>
         <div class="chip-row">
           <button class="btn mint" id="togHud" onclick="toggleFlag('hud')">인게임 HUD</button>
@@ -761,6 +776,7 @@ const state = {{
   followHero: true,
   heroScale: 1.7,
   bossScale: 3.0,
+  bgBlur: 0.0,
   hud: true,
   heroes: true,
   boss: true,
@@ -1019,13 +1035,16 @@ function render() {{
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-vp.vx0, -vp.vy0);
 
-  // 1) Map backdrop (uses native 4K WebP source with high-quality resampling when zoomed!)
+  // 1) Map backdrop (uses native 4K WebP source + optional live background-only softness blur!)
+  ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+  if (state.bgBlur > 0.01) ctx.filter = `blur(${{state.bgBlur.toFixed(1)}}px)`;
   const mapImg = (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base'])
     ? imgCache.maps['00_lobby_clean_base']
     : imgCache.maps[m.id];
   if (mapImg) ctx.drawImage(mapImg, 0, 0, 1920, 1080);
+  ctx.restore();
 
   // 2) Grid & Telegraphs in world space
   if (state.grid && m.grid_n > 0) {{
@@ -1108,8 +1127,10 @@ function updateUI() {{
 
   document.getElementById('heroSlider').value = state.heroScale;
   document.getElementById('bossSlider').value = state.bossScale;
+  document.getElementById('blurSlider').value = state.bgBlur;
   document.getElementById('heroScaleTxt').textContent = state.heroScale.toFixed(1) + '×';
   document.getElementById('bossScaleTxt').textContent = state.bossScale.toFixed(1) + '×';
+  document.getElementById('blurTxt').textContent = state.bgBlur.toFixed(1) + ' px';
 
   const heroWorldPx = Math.round(37 * state.heroScale);
   const heroScreenPx = Math.round(37 * state.heroScale * state.camZoom);
@@ -1149,6 +1170,7 @@ function setViewMode(mode) {{ state.viewMode = mode; updateUI(); }}
 function setCamZoom(v) {{ state.camZoom = Math.max(1.0, Math.min(3.0, Math.round(v * 20) / 20)); clampCam(); updateUI(); }}
 function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); }}
 function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); }}
+function setBgBlur(v) {{ state.bgBlur = Math.max(0.0, Math.min(2.5, Math.round(v * 10) / 10)); updateUI(); }}
 function applyCombo(z, hs, bs) {{ state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }}
 function toggleFlag(k) {{ state[k] = !state[k]; updateUI(); }}
 function centerCamera() {{ state.camX = 960; state.camY = 585; clampCam(); updateUI(); }}
