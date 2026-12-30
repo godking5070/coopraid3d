@@ -601,30 +601,10 @@ def build_iris_rig(base_arr, is_back=False):
         elif k in TRIM_NAVY_RGBS:
             is_trim_navy_px[y, x] = True
 
-    # 2. Separate Hair Tail, Slender Sleeves (strictly sleeve-white + hand-skin ONLY!), Torso+Skirt, and Crisp Native Head
+    # 2. Separate Hair Tail, Slender Torso+Skirt (strictly zero old sleeve stubs!), and Crisp Native Head
     if not is_back:
         # FR: Wavy back hair tail left of shoulder (all hair pixels in x=21..29, y=41..50!)
         hair_tail_m = a & _poly_mask((H, W), [(21, 41), (29, 41), (29, 50), (21, 50)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
-        # Near (left) slender white sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
-        arm_near_m = a & _poly_mask((H, W), [(24, 46), (30, 46), (30, 52), (24, 52)]) & (~is_hair_px) & (~is_trim_navy_px) & (~hair_tail_m)
-        # Far (right) slender white sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
-        arm_far_m = a & _poly_mask((H, W), [(38, 46), (43, 46), (43, 52), (38, 52)]) & (~is_hair_px) & (~is_trim_navy_px)
-
-        arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
-        arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        for y, x in ((46, 29), (47, 28), (47, 29), (48, 28), (48, 29), (49, 27), (49, 28)):
-            arm_near_core[y, x] = w_hi
-        arm_near_core[50, 26] = skin_c
-        arm_near_core[50, 27] = skin_c
-
-        arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
-        arm_far_core = _strip_outer_dark_outline(arm_far_raw)
-        for y, x in ((46, 38), (47, 38), (47, 39), (48, 39), (48, 40), (49, 40)):
-            arm_far_core[y, x] = w_md
-        arm_far_core[49, 41] = skin_c
-        arm_far_core[50, 41] = skin_c
-        arm_far_core = _shade_far_limb(arm_far_core)
-
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
 
@@ -632,11 +612,12 @@ def build_iris_rig(base_arr, is_back=False):
         head_m = a & (np.arange(H)[:, None] <= 44) & (~(hair_tail_m & (np.arange(H)[:, None] >= 42) & (np.arange(W)[None, :] <= 27)))
         head_arr = np.where(head_m[:, :, None], arr, 0).astype(np.uint8)
 
-        # Slender Torso (pinched 7px navy corset waist + capelet + crisp A-line skirt y=43..53!)
-        torso_m = a & (np.arange(H)[:, None] >= 43) & (np.arange(H)[:, None] <= 53) & (~hair_tail_m) & (~arm_near_m) & (~arm_far_m) & (~leg_a_m) & (~leg_b_m)
+        # Slender Torso: strictly pinched 7px navy waist (x=30..38 for y=46..49) + crisp A-line skirt (y=50..53),
+        # ZERO leftover old sleeve/hand pixels sticking out on either side!
+        torso_band = _poly_mask((H, W), [(29, 43), (39, 43), (39, 46), (38, 46), (38, 50), (40, 50), (40, 54), (28, 54), (28, 50), (30, 50), (30, 46), (29, 46)])
+        torso_m = a & torso_band & (~hair_tail_m) & (~leg_a_m) & (~leg_b_m)
         torso_arr = np.where(torso_m[:, :, None], arr, 0).astype(np.uint8)
-        # Keep the slim waist silhouette razor-clean (seal ONLY the tiny 1px arm-socket seams!)
-        for y in (46, 47, 48):
+        for y in (46, 47, 48, 49):
             if torso_arr[y, 31, 3] >= 128:
                 torso_arr[y, 30] = outl
             if torso_arr[y, 37, 3] >= 128:
@@ -648,32 +629,12 @@ def build_iris_rig(base_arr, is_back=False):
             "head": head_arr,
             "hair_tail": hair_tail_core, "hair_piv": (28.5, 41.5),
             "torso": torso_arr,
-            "arm_near": arm_near_core, "arm_near_piv": (29.8, 46.0),
-            "arm_far":  arm_far_core,  "arm_far_piv":  (38.0, 46.0),
             "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (31.0, 54.0),
             "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
     else:
         # BR: Lush flowing back hair below white veil (y=41..49, x=21..36)
         hair_tail_m = a & _poly_mask((H, W), [(21, 41), (36, 41), (34, 49), (21, 49)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (33, 41), (31, 48), (21, 48)]))
-        # Viewer-right slender sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
-        arm_near_m = a & _poly_mask((H, W), [(37, 46), (43, 46), (43, 52), (37, 52)]) & (~is_hair_px) & (~is_trim_navy_px)
-        # Viewer-left far sleeve + tiny hand peeking under hair ONLY (0% hair, 0% navy/gold!)
-        arm_far_m = a & _poly_mask((H, W), [(25, 48), (30, 48), (30, 51), (25, 51)]) & (~is_hair_px) & (~is_trim_navy_px)
-
-        arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
-        arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        for y, x in ((47, 38), (48, 38), (48, 39), (49, 38), (49, 39), (49, 40), (50, 39)):
-            arm_near_core[y, x] = w_hi
-        arm_near_core[50, 40] = skin_c
-        arm_near_core[50, 41] = 0
-
-        arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
-        arm_far_core = _strip_outer_dark_outline(arm_far_raw)
-        arm_far_core[48, 29] = w_md
-        arm_far_core[49, 28] = w_md
-        arm_far_core[50, 27] = skin_c
-        arm_far_core = _shade_far_limb(arm_far_core)
 
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
@@ -682,10 +643,12 @@ def build_iris_rig(base_arr, is_back=False):
         head_m = a & (np.arange(H)[:, None] <= 42)
         head_arr = np.where(head_m[:, :, None], arr, 0).astype(np.uint8)
 
-        # Slender Back Torso + Pinched Navy Corset + Crisp A-line Skirt (y=43..53!)
-        torso_m = a & (np.arange(H)[:, None] >= 43) & (np.arange(H)[:, None] <= 53) & (~hair_tail_m) & (~arm_near_m) & (~arm_far_m) & (~leg_a_m) & (~leg_b_m)
+        # Slender Back Torso: strictly pinched waist (x=30..38 for y=46..49) + crisp A-line skirt (y=50..53),
+        # ZERO leftover old sleeve/hand pixels!
+        torso_band = _poly_mask((H, W), [(29, 43), (39, 43), (39, 46), (38, 46), (38, 50), (40, 50), (40, 54), (28, 54), (28, 50), (30, 50), (30, 46), (29, 46)])
+        torso_m = a & torso_band & (~hair_tail_m) & (~leg_a_m) & (~leg_b_m)
         torso_arr = np.where(torso_m[:, :, None], arr, 0).astype(np.uint8)
-        for y in (46, 47, 48):
+        for y in (46, 47, 48, 49):
             if torso_arr[y, 37, 3] >= 128:
                 torso_arr[y, 38] = outl
             if torso_arr[y, 31, 3] >= 128:
@@ -697,11 +660,169 @@ def build_iris_rig(base_arr, is_back=False):
             "head": head_arr,
             "hair_tail": hair_tail_core, "hair_piv": (30.0, 41.5),
             "torso": torso_arr,
-            "arm_near": arm_near_core, "arm_near_piv": (37.8, 46.5),
-            "arm_far":  arm_far_core,  "arm_far_piv":  (29.5, 47.5),
             "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (31.0, 54.0),
             "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
+
+
+def _make_slim_arm_layer(H, W, side, pose, is_back=False, dy=0):
+    """
+    Hand-crafted, 100% 4-connected pixel-perfect slender white sleeve + tiny peach hand
+    for every swing pose ('far_back', 'mid_back', 'neutral', 'mid_fwd', 'far_fwd').
+    Eliminates ALL RotSprite shearing, forked double-hands, and detached floating hands on 3x5 chibi arms!
+    """
+    out = np.zeros((H, W, 4), dtype=np.uint8)
+    is_near = (side == "near")
+    w_hi = np.array([252, 250, 246, 255] if is_near else [236, 238, 244, 255], dtype=np.uint8)
+    w_md = np.array([236, 238, 244, 255] if is_near else [206, 214, 230, 255], dtype=np.uint8)
+    w_sh = np.array([206, 214, 230, 255] if is_near else [160, 172, 198, 255], dtype=np.uint8)
+    sk   = np.array([248, 222, 198, 255] if is_near else [224, 184, 158, 255], dtype=np.uint8)
+
+    # Pixel lists: (x, y, color) — EVERY pose is strictly 4-connected from shoulder socket to hand!
+    pts = []
+    if not is_back:
+        if side == "near":  # FR Left Arm (shoulder socket x=29..30, y=46)
+            if pose == "far_back":
+                pts = [
+                    (29,46,w_hi),(30,46,w_hi),
+                    (28,47,w_hi),(29,47,w_hi),
+                    (27,48,w_hi),(28,48,w_md),
+                    (26,49,w_md),(27,49,w_sh),
+                    (25,50,sk),  (26,50,sk),
+                ]
+            elif pose == "mid_back":
+                pts = [
+                    (29,46,w_hi),(30,46,w_hi),
+                    (28,47,w_hi),(29,47,w_hi),
+                    (28,48,w_hi),(29,48,w_md),
+                    (27,49,w_md),(28,49,w_sh),
+                    (26,50,sk),  (27,50,sk),
+                ]
+            elif pose == "neutral":
+                pts = [
+                    (29,46,w_hi),(30,46,w_hi),
+                    (29,47,w_hi),(30,47,w_md),
+                    (28,48,w_hi),(29,48,w_md),
+                    (28,49,w_md),(29,49,w_sh),
+                    (27,50,sk),  (28,50,sk),
+                ]
+            elif pose == "mid_fwd":
+                pts = [
+                    (29,46,w_hi),(30,46,w_hi),
+                    (29,47,w_hi),(30,47,w_hi),
+                    (29,48,w_md),(30,48,w_hi),
+                    (30,49,w_md),(31,49,w_hi),
+                    (31,50,sk),  (32,50,sk),
+                ]
+            elif pose == "far_fwd":
+                pts = [
+                    (29,46,w_hi),(30,46,w_hi),
+                    (30,47,w_hi),(31,47,w_hi),
+                    (30,48,w_md),(31,48,w_hi),(32,48,w_hi),
+                    (31,49,w_sh),(32,49,sk),  (33,49,sk),
+                ]
+        else:  # FR Right Arm (far side, shoulder socket x=38, y=46)
+            if pose == "far_back":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_md),(39,47,w_sh),
+                    (38,48,w_sh),(39,48,w_md),
+                    (39,49,sk),
+                ]
+            elif pose == "mid_back":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_hi),(39,47,w_md),
+                    (38,48,w_md),(39,48,w_sh),
+                    (39,49,w_sh),(39,50,sk),
+                ]
+            elif pose == "neutral":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_hi),(39,47,w_md),
+                    (39,48,w_hi),(40,48,w_md),
+                    (39,49,w_sh),(40,49,w_md),
+                    (40,50,sk),  (41,50,sk),
+                ]
+            elif pose == "mid_fwd":
+                pts = [
+                    (38,46,w_hi),(39,46,w_hi),
+                    (39,47,w_hi),(40,47,w_md),
+                    (40,48,w_hi),(41,48,w_md),
+                    (41,49,sk),  (42,49,sk),
+                ]
+            elif pose == "far_fwd":
+                pts = [
+                    (38,46,w_hi),(39,46,w_hi),
+                    (39,47,w_hi),(40,47,w_hi),(41,47,w_md),
+                    (40,48,w_sh),(41,48,w_md),(42,48,sk),
+                    (42,49,sk),
+                ]
+    else:  # is_back == True (BR 3/4 view)
+        if side == "near":  # BR Right Arm (viewer's right, shoulder socket x=38, y=46)
+            if pose == "far_back":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_hi),(39,47,w_md),
+                    (38,48,w_hi),(39,48,w_md),
+                    (38,49,w_md),(39,49,w_sh),
+                    (38,50,sk),  (39,50,sk),
+                ]
+            elif pose == "mid_back":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_hi),(39,47,w_hi),
+                    (38,48,w_md),(39,48,w_hi),
+                    (39,49,w_md),(40,49,w_sh),
+                    (39,50,sk),  (40,50,sk),
+                ]
+            elif pose == "neutral":
+                pts = [
+                    (38,46,w_hi),
+                    (38,47,w_hi),(39,47,w_hi),
+                    (39,48,w_hi),(40,48,w_md),
+                    (39,49,w_sh),(40,49,w_hi),
+                    (41,50,sk),  (40,50,sk),
+                ]
+            elif pose == "mid_fwd":
+                pts = [
+                    (38,46,w_hi),(39,46,w_hi),
+                    (39,47,w_hi),(40,47,w_hi),
+                    (40,48,w_hi),(41,48,w_md),
+                    (41,49,sk),  (42,49,sk),
+                ]
+            elif pose == "far_fwd":
+                pts = [
+                    (38,46,w_hi),(39,46,w_hi),
+                    (39,47,w_hi),(40,47,w_hi),(41,47,w_md),
+                    (40,48,w_sh),(41,48,w_md),(42,48,sk),
+                    (42,49,sk),
+                ]
+        else:  # BR Left Arm (far side behind hair, shoulder socket x=29, y=47)
+            if pose == "far_back":
+                pts = [
+                    (29,47,w_md),(28,48,w_hi),(29,48,w_md),
+                    (27,49,w_md),(28,49,w_sh),
+                    (26,50,sk),  (27,50,sk),
+                ]
+            elif pose == "mid_back":
+                pts = [
+                    (29,47,w_md),(28,48,w_md),(29,48,w_sh),
+                    (28,49,w_sh),(27,50,sk),  (28,50,sk),
+                ]
+            elif pose == "neutral":
+                pts = [
+                    (29,48,w_md),(28,49,w_md),(29,49,w_sh),
+                    (28,50,sk),
+                ]
+            elif pose in ("mid_fwd", "far_fwd"):
+                pts = [(29,48,w_sh),(29,49,w_sh)]
+
+    for x, y, col in pts:
+        ny = y + dy
+        if 0 <= x < W and 0 <= ny < H:
+            out[ny, x] = col
+    return _ensure_1px_outline(out)
 
 
 def render_iris_rig_frame(
@@ -709,21 +830,21 @@ def render_iris_rig_frame(
     torso_dx=0, torso_dy=0,
     head_dx=0, head_dy=0,
     hair_deg=0.0, hair_dx=0.0, hair_dy=0.0,
-    arm_near_deg=0.0, arm_near_dx=0.0, arm_near_dy=0.0,
-    arm_far_deg=0.0,  arm_far_dx=0.0,  arm_far_dy=0.0,
+    arm_near_pose="neutral",
+    arm_far_pose="neutral",
     leg_a_spec=(0.0, 0.0, 0.0, False),  # (dx, dy, deg, is_far_shaded)
     leg_b_spec=(0.0, 0.0, 0.0, False),
     static_legs=False,
 ):
-    """Compose one crisp 64x64 RGBA slender Iris frame with unbroken 1px #211B2B outline & zero bloating."""
+    """Compose one crisp 64x64 RGBA slender Iris frame with unbroken 1px #211B2B outline & pixel-perfect arms."""
     H, W = rig["full"].shape[:2]
     is_b = rig["is_back"]
     out = np.zeros((H, W, 4), dtype=np.uint8)
 
-    # 1. Far Arm (behind torso/hair)
-    afx, afy = rig["arm_far_piv"]
-    af = _rotate_rotsprite(rig["arm_far"], afx, afy, arm_far_deg, torso_dx + arm_far_dx, torso_dy + arm_far_dy)
-    af = _ensure_1px_outline(af, skip_center=(afx + torso_dx + arm_far_dx, afy + torso_dy + arm_far_dy), skip_r=1.8)
+    # 1. Far Arm (behind torso/hair — pixel-perfect 4-connected slim sleeve!)
+    af = _make_slim_arm_layer(H, W, "far", arm_far_pose, is_back=is_b, dy=torso_dy)
+    if torso_dx != 0:
+        af = _shift_part(af, torso_dx, 0)
     out = _composite_over(out, af)
 
     # 2. Slim Legs / Petite Snow Boots (far-shaded leg drawn first, near-bright leg on top!)
@@ -766,10 +887,10 @@ def render_iris_rig_frame(
     torso = _shift_part(rig["torso"], torso_dx, torso_dy)
     out = _composite_over(out, torso)
 
-    # 5. Near Slender Arm (neat swinging white sleeve!)
-    anx, any_ = rig["arm_near_piv"]
-    an = _rotate_rotsprite(rig["arm_near"], anx, any_, arm_near_deg, torso_dx + arm_near_dx, torso_dy + arm_near_dy)
-    an = _ensure_1px_outline(an, skip_center=(anx + torso_dx + arm_near_dx, any_ + torso_dy + arm_near_dy), skip_r=1.8)
+    # 5. Near Slender Arm (pixel-perfect 4-connected swinging white sleeve, ZERO forks or floating hands!)
+    an = _make_slim_arm_layer(H, W, "near", arm_near_pose, is_back=is_b, dy=torso_dy)
+    if torso_dx != 0:
+        an = _shift_part(an, torso_dx, 0)
     out = _composite_over(out, an)
 
     # 6. Flowing Back Hair Tail (on BR, drapes cleanly over upper capelet back!)
@@ -788,13 +909,12 @@ def render_iris_rig_frame(
 
 def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
     """
-    Boss-grade 8F living Idle for slender Iris: rock-solid planted boots, 1-frame head follow-through,
-    gentle Scale2x hair breeze, and soft breathing slender sleeve motion (ZERO widening/splitting!).
+    Boss-grade 8F living Idle for slender Iris: rock-solid planted boots, locked head+torso breath,
+    gentle hair breeze, and crisp pixel-perfect neutral sleeves (ZERO distortion/splitting!).
     """
     chest_dy = [0,  0, -1, -1, -1,  0,  0,  0]
     head_dy  = [0,  0, -1, -1, -1,  0,  0,  0]
     hair_deg = [0,  0,  1,  2,  2,  1,  0,  0]
-    arm_deg  = [0,  1,  2,  2,  2,  1,  0,  0]
 
     def anim(rig):
         frames = []
@@ -804,8 +924,8 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
                 torso_dy=chest_dy[fi],
                 head_dy=head_dy[fi],
                 hair_deg=float(hair_deg[fi]),
-                arm_near_deg=float(arm_deg[fi]),
-                arm_far_deg=float(-arm_deg[fi]),
+                arm_near_pose="neutral",
+                arm_far_pose="neutral",
                 static_legs=True,
             )
             frames.append(Image.fromarray(arr, "RGBA"))
@@ -826,33 +946,34 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
 def build_iris_smooth_run_12f(rig_fr, rig_br):
     """
     Unified Pure-Harmonic 12-Frame Smooth Walk/Trot Cycle (@ 14 FPS) for Slender 33px Iris:
-      - 100% cohesive gait across ALL 12 frames (ZERO frozen 3F splits, ZERO concept-switching!):
-        * Stance leg (0..180°): glides smoothly front -> under hip -> back while planted on floor (y=60)!
-        * Swing leg (180..360°): lifts gracefully through a smooth semicircular arc (-2.0px peak) forward!
-      - 1px crisp step bounce with Boss-style 1-frame head follow-through (torso_dy vs head_dy!)
-      - Pure cosine opposite arm swing (±18° slender sleeves — ZERO bulky puffing!)
-      - Pure sine 2-beat flowing hair wave (0°..8°!) & unwarped slender mini-skirt!
-      - 100% anatomically synchronized between FR (3/4 front-right) and BR (3/4 back-right)!
+      - 100% cohesive gait across ALL 12 frames (stance grounded on y=60, swing 2px smooth arc)
+      - Head & torso locked 1:1 (ZERO neck phase split!)
+      - Pixel-perfect 5-pose opposite arm pendulum (far_fwd -> mid_fwd -> neutral -> mid_back -> far_back)
+        with ZERO forked sleeves, ZERO detached hands, and 0% hair bleed!
+      - Subtle 2°..4° flowing hair wave & 100% FR/BR synchronization!
     """
     HIP_CX = 33.5
-    STRIDE_AX = 2.8    # Natural cute 5.6px stride width for 33px slender chibi!
-    LIFT_AY   = 2.0    # Crisp 2px foot lift arc on swing phase
-    LEG_TILT  = 16.0   # Gentle ±16° boot tilt (preserves crisp snow-boot silhouette!)
+    STRIDE_AX = 2.8
+    LIFT_AY   = 2.0
+    LEG_TILT  = 16.0
 
-    # 1px crisp step bounce with head & torso locked 1:1 (ZERO neck phase split!)
     torso_dy = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
     head_dy  = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
 
+    # Exact 12-frame symmetric opposite arm schedule!
+    # At F0 (Leg R forward, Leg L back): Left arm = far_fwd, Right arm = far_back!
+    left_arm_poses  = ["far_fwd",  "far_fwd",  "mid_fwd",  "neutral", "mid_back", "far_back",
+                       "far_back", "far_back", "mid_back", "neutral", "mid_fwd",  "far_fwd"]
+    right_arm_poses = ["far_back", "far_back", "mid_back", "neutral", "mid_fwd",  "far_fwd",
+                       "far_fwd",  "far_fwd",  "mid_fwd",  "neutral", "mid_back", "far_back"]
+
     def leg_at_phase(theta):
-        # Pure cosine horizontal stride, grounded stance [0..pi], smooth sine lift arc [pi..2pi]!
         t = theta % (2.0 * math.pi)
         tx = STRIDE_AX * math.cos(t)
         deg = -LEG_TILT * math.cos(t)
         if t < math.pi:
-            # Grounded stance phase: planted cleanly on exact floor y=60 across the entire stance sweep!
             dy = 0.65 + 0.35 * abs(math.cos(t))
         else:
-            # Semicircular air swing phase: lifts smoothly up to -LIFT_AY at mid-pass (t = 3pi/2)
             dy = -LIFT_AY * math.sin(t - math.pi)
         return tx, dy, deg
 
@@ -863,47 +984,35 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
         frames = []
         for fi in range(12):
             th = (2.0 * math.pi * fi) / 12.0
-            # Leg R (leg_b) at phase th; Leg L (leg_a) exactly 180° opposite (th + pi)!
             tx_r, ldy_r, ldeg_r = leg_at_phase(th)
             tx_l, ldy_l, ldeg_l = leg_at_phase(th + math.pi)
 
             ldx_l = (HIP_CX + tx_l) - rest_ax
             ldx_r = (HIP_CX + tx_r) - rest_bx
-
-            # Depth shading: in FR, Right leg (leg_b) is far; in BR, Left leg (leg_a) is far!
             leg_a_spec = (ldx_l, ldy_l, ldeg_l, is_b)
             leg_b_spec = (ldx_r, ldy_r, ldeg_r, not is_b)
 
-            # Pure cosine opposite arm pendulum (±18° slender swing, ZERO frame pauses!)
-            l_arm_deg = -18.0 * math.cos(th)
-            r_arm_deg = +16.0 * math.cos(th)
-
-            # Subtle 2-beat sine hair breeze (2°..4° gentle trailing wave so hair never overpowers stride!)
             h_deg = 3.0 + 1.0 * math.sin(2.0 * th - math.pi * 0.25)
 
             if not is_b:
-                an_deg, af_deg = l_arm_deg, r_arm_deg
-                an_dx = 0.6 if an_deg < -10 else (-0.4 if an_deg > 10 else 0.0)
-                af_dx = 0.4 if af_deg < -10 else (-0.3 if af_deg > 10 else 0.0)
+                an_pose, af_pose = left_arm_poses[fi], right_arm_poses[fi]
             else:
-                an_deg, af_deg = r_arm_deg, l_arm_deg
-                an_dx = 0.5 if an_deg < -10 else (-0.4 if an_deg > 10 else 0.0)
-                af_dx = -0.5 if af_deg > 10 else 0.3
+                an_pose, af_pose = right_arm_poses[fi], left_arm_poses[fi]
 
             arr = render_iris_rig_frame(
                 rig,
                 torso_dx=0, torso_dy=torso_dy[fi],
                 head_dx=0,  head_dy=head_dy[fi],
                 hair_deg=h_deg,
-                arm_near_deg=an_deg, arm_near_dx=an_dx,
-                arm_far_deg=af_deg,  arm_far_dx=af_dx,
+                arm_near_pose=an_pose,
+                arm_far_pose=af_pose,
                 leg_a_spec=leg_a_spec,
                 leg_b_spec=leg_b_spec,
                 static_legs=False,
             )
             ys = np.where(arr[:, :, 3] >= 128)[0]
             if not is_b:
-                print(f"  [SLIM 12F FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, tdy={torso_dy[fi]:+d}, hdy={head_dy[fi]:+d}, L_arm={an_deg:+5.1f}°, R_leg=({tx_r:+.1f},{ldy_r:+.1f}), L_leg=({tx_l:+.1f},{ldy_l:+.1f})")
+                print(f"  [SLIM 12F FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, L_arm={an_pose:8s}, R_arm={af_pose:8s}")
             frames.append(Image.fromarray(arr, "RGBA"))
         return frames
 
