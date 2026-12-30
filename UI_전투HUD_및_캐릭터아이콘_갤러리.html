@@ -613,6 +613,92 @@
   .hud.theme-s3 .v-lbl { border-color: #d9be82; color: #fff3d0; }
 
   /* =========================================================
+     UI FLOATING ELEVATION & OUTER GLOW MODES (glow-soft E1 / glow-prism E2 / glow-off)
+     ========================================================= */
+  .hud.glow-soft .ff-boss::before,
+  .hud.glow-prism .ff-boss::before {
+    content: ""; position: absolute; left: -10%; right: -10%; top: -22%; bottom: -16%;
+    background: radial-gradient(ellipse at 50% 38%, rgba(6,8,18,0.52) 0%, rgba(6,8,18,0.22) 56%, transparent 78%);
+    pointer-events: none; z-index: -1;
+  }
+  .hud.glow-soft .bot-anchor::before,
+  .hud.glow-prism .bot-anchor::before {
+    content: ""; position: absolute; left: -16%; right: -22%; top: -18%; bottom: -16%;
+    background: radial-gradient(ellipse at 50% 60%, rgba(5,7,16,0.62) 0%, rgba(5,7,16,0.28) 54%, transparent 76%);
+    pointer-events: none; z-index: -1;
+  }
+  .hud.glow-soft .ff-party::before,
+  .hud.glow-prism .ff-party::before {
+    content: ""; position: absolute; left: -16%; right: -18%; top: -10%; bottom: -12%;
+    background: radial-gradient(ellipse at 32% 50%, rgba(6,8,18,0.48) 0%, rgba(6,8,18,0.18) 58%, transparent 80%);
+    pointer-events: none; z-index: -1;
+  }
+
+  /* E1: Subtle Champagne-Gold Outer Halo + Soft Floating Shadow (Recommended Default) */
+  .hud.glow-soft .g2-wrap {
+    filter: drop-shadow(0 5px 12px rgba(4, 6, 14, 0.94)) drop-shadow(0 0 7px rgba(242, 208, 130, 0.30));
+  }
+  .hud.glow-soft .g2-wrap.boss-gold {
+    filter: drop-shadow(0 5px 14px rgba(4, 6, 14, 0.95)) drop-shadow(0 0 9px rgba(240, 198, 126, 0.30));
+  }
+  .hud.glow-soft .g2-wrap.cast-gold {
+    filter: drop-shadow(0 4px 10px rgba(4, 6, 14, 0.94)) drop-shadow(0 0 8px rgba(112, 218, 255, 0.38));
+  }
+  .hud.glow-soft .g2-wrap.sub {
+    filter: drop-shadow(0 3px 8px rgba(4, 6, 14, 0.92)) drop-shadow(0 0 5px rgba(238, 204, 128, 0.24));
+  }
+  .hud.glow-soft .k9-slot {
+    filter: drop-shadow(0 6px 12px rgba(4, 6, 14, 0.94)) drop-shadow(0 0 7px rgba(242, 208, 130, 0.28));
+  }
+  .hud.glow-soft .k9-slot.potion {
+    filter: drop-shadow(0 6px 12px rgba(4, 6, 14, 0.94)) drop-shadow(0 0 8px rgba(244, 138, 152, 0.36));
+  }
+  .hud.glow-soft .v-svg {
+    filter: drop-shadow(0 7px 16px rgba(4, 6, 14, 0.96)) drop-shadow(0 0 11px rgba(242, 210, 134, 0.38));
+  }
+  .hud.glow-soft .job-ico-box {
+    filter: drop-shadow(0 4px 9px rgba(4, 6, 14, 0.92)) drop-shadow(0 0 6px rgba(242, 208, 130, 0.28));
+  }
+  .hud.glow-soft .m-ico {
+    box-shadow: 0 0 0 1px #0b0f1e, 0 4px 9px rgba(4,6,14,0.92), 0 0 7px rgba(236, 204, 132, 0.28);
+  }
+  .hud.glow-soft .m-ico.deb {
+    box-shadow: 0 0 0 1px #0b0f1e, 0 4px 9px rgba(4,6,14,0.92), 0 0 8px rgba(255, 102, 132, 0.40);
+  }
+
+  /* E2: Luminous Astella Prism Aura (Gold + Celestial Cyan-Violet Outer Glow) */
+  .hud.glow-prism .g2-wrap {
+    filter: drop-shadow(0 5px 14px rgba(4, 6, 16, 0.95)) drop-shadow(0 0 10px rgba(255, 224, 148, 0.46)) drop-shadow(0 0 18px rgba(134, 218, 255, 0.22));
+  }
+  .hud.glow-prism .g2-wrap.boss-gold {
+    filter: drop-shadow(0 5px 16px rgba(4, 6, 16, 0.96)) drop-shadow(0 0 11px rgba(255, 204, 140, 0.44)) drop-shadow(0 0 20px rgba(188, 114, 255, 0.28));
+  }
+  .hud.glow-prism .g2-wrap.cast-gold {
+    filter: drop-shadow(0 4px 12px rgba(4, 6, 16, 0.95)) drop-shadow(0 0 11px rgba(124, 228, 255, 0.56));
+  }
+  .hud.glow-prism .g2-wrap.sub {
+    filter: drop-shadow(0 4px 9px rgba(4, 6, 16, 0.94)) drop-shadow(0 0 7px rgba(248, 216, 142, 0.38));
+  }
+  .hud.glow-prism .k9-slot {
+    filter: drop-shadow(0 7px 14px rgba(4, 6, 16, 0.95)) drop-shadow(0 0 10px rgba(255, 222, 146, 0.42)) drop-shadow(0 0 18px rgba(142, 198, 255, 0.20));
+  }
+  .hud.glow-prism .k9-slot.potion {
+    filter: drop-shadow(0 7px 14px rgba(4, 6, 16, 0.95)) drop-shadow(0 0 12px rgba(255, 132, 152, 0.52));
+  }
+  .hud.glow-prism .v-svg {
+    filter: drop-shadow(0 8px 18px rgba(4, 6, 16, 0.96)) drop-shadow(0 0 14px rgba(255, 224, 146, 0.54)) drop-shadow(0 0 24px rgba(132, 222, 255, 0.32));
+  }
+  .hud.glow-prism .job-ico-box {
+    filter: drop-shadow(0 4px 10px rgba(4, 6, 16, 0.94)) drop-shadow(0 0 9px rgba(252, 220, 144, 0.42));
+  }
+  .hud.glow-prism .m-ico {
+    box-shadow: 0 0 0 1px #0b0f1e, 0 4px 10px rgba(4,6,16,0.94), 0 0 10px rgba(250, 218, 144, 0.44);
+  }
+  .hud.glow-prism .m-ico.deb {
+    box-shadow: 0 0 0 1px #0b0f1e, 0 4px 10px rgba(4,6,16,0.94), 0 0 11px rgba(255, 106, 138, 0.56);
+  }
+
+  /* =========================================================
      CHARACTER ICON SHOWCASE CARDS
      ========================================================= */
   .ic-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -697,6 +783,7 @@
       <div class="grp" id="stageTabs"></div>
       <div class="grp" id="iconModeTabs"></div>
       <div class="grp">
+        <button class="btn" id="glowModeBtn" type="button"></button>
         <button class="btn" id="tickModeBtn" type="button"></button>
         <button class="btn" id="ohScopeBtn" type="button"></button>
         <button class="btn" id="stateBtn" type="button"></button>
@@ -820,9 +907,16 @@ const ROLE_FILTERS = [
   { id: 'caster', label: '캐스터 (2)' }
 ];
 
+const GLOW_MODES = [
+  { id: 'soft',  label: '외부광선: E1 은은한 골드 + 입체그림자 (추천)' },
+  { id: 'prism', label: '외부광선: E2 프리즘 시안·골드 발광' },
+  { id: 'off',   label: '외부광선: 없음 (기존 비교)' }
+];
+
 const ROSTER_BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
 
 let hudTheme = 's3';
+let glowIdx = 0;
 let teamMode = 'teamA';
 let stageId = 'stage1';
 let stateIdx = 0;
@@ -993,8 +1087,15 @@ function renderHud() {
 
   const hudEl = document.getElementById('hudRoot');
   const worldEl = document.getElementById('worldLayer');
+  const glowId = GLOW_MODES[glowIdx].id;
   hudEl.classList.toggle('theme-s3', hudTheme === 's3');
+  hudEl.classList.toggle('glow-soft', glowId === 'soft');
+  hudEl.classList.toggle('glow-prism', glowId === 'prism');
   worldEl.classList.toggle('theme-s3', hudTheme === 's3');
+
+  const glBtn = document.getElementById('glowModeBtn');
+  glBtn.textContent = GLOW_MODES[glowIdx].label;
+  glBtn.classList.toggle('sub-on', glowId !== 'off');
   document.getElementById('iconModeTabs').innerHTML = HUD_ICON_MODES.map(m =>
     `<button type="button" class="btn ${m.id === hudIconMode ? 'sub-on' : ''}" data-im="${m.id}">${m.label}</button>`
   ).join('');
@@ -1223,6 +1324,7 @@ function renderAll() {
   renderIconGallery();
 }
 
+document.getElementById('glowModeBtn').addEventListener('click', () => { glowIdx = (glowIdx + 1) % GLOW_MODES.length; renderHud(); });
 document.getElementById('tickModeBtn').addEventListener('click', () => { showBoldTicks = !showBoldTicks; renderHud(); });
 document.getElementById('ohScopeBtn').addEventListener('click', () => { showAllOverhead = !showAllOverhead; renderHud(); });
 document.getElementById('stateBtn').addEventListener('click', () => { stateIdx = (stateIdx + 1) % STATES.length; renderHud(); });
