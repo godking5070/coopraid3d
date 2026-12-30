@@ -1313,21 +1313,35 @@ def render_html(assets, mode="standalone"):
   .hud.theme-s3 .m-ico.deb .m-sec {{
     color: #ffd4de;
   }}
-  .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
+  .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }}
+  .g2-wrap.boss-gold .g2-lag {{ clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
   .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); z-index: 2; }}
   .g2-ticks {{ position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }}
+  /* Mathematically 100% parallel to .fl-sh (exact same 7px/5px/4px polygon vector over height 100%!) */
   .g2-tk {{
-    position: absolute; top: -2px; bottom: -2px; width: 2px;
-    background: rgba(5, 10, 18, 0.88);
-    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.16);
-    transform: skewX(-18deg);
+    position: absolute; top: 0; bottom: 0; width: 10.4px; margin-left: -4.6px;
   }}
-  .g2-wrap.sub .g2-tk {{ width: 1.5px; background: rgba(5, 10, 18, 0.84); box-shadow: none; }}
+  .g2-tk::before {{
+    content: ""; position: absolute; inset: 0;
+    background: rgba(5, 10, 18, 0.90);
+    clip-path: polygon(7px 0, 9.2px 0, 2.2px 100%, 0 100%);
+  }}
+  .g2-tk::after {{
+    content: ""; position: absolute; inset: 0;
+    background: rgba(255, 255, 255, 0.16);
+    clip-path: polygon(9.2px 0, 10.2px 0, 3.2px 100%, 2.2px 100%);
+  }}
+  .g2-wrap.boss-gold .g2-tk {{ width: 8px; margin-left: -3.5px; }}
+  .g2-wrap.boss-gold .g2-tk::before {{ clip-path: polygon(5px 0, 6.8px 0, 1.8px 100%, 0 100%); }}
+  .g2-wrap.boss-gold .g2-tk::after  {{ clip-path: polygon(6.8px 0, 7.6px 0, 2.6px 100%, 1.8px 100%); }}
+  .g2-wrap.sub .g2-tk {{ width: 6.4px; margin-left: -2.8px; }}
+  .g2-wrap.sub .g2-tk::before {{ clip-path: polygon(4px 0, 5.5px 0, 1.5px 100%, 0 100%); }}
+  .g2-wrap.sub .g2-tk::after  {{ display: none; }}
 
-  .fl-boss {{ position: relative; height: 100%; background: linear-gradient(90deg,#7246d8 0%,#bc3682 55%,#df4862 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
-  .fl-cast {{ position: relative; height: 100%; background: linear-gradient(90deg,#5452e0 0%,#2eb8e8 82%,#baf5ff 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
-  .fl-hp   {{ position: relative; height: 100%; background: linear-gradient(180deg,#2da464 0%,#1b7a48 56%,#115230 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
-  .g2-wrap.sub .fl-hp {{ clip-path: polygon(0 0, 100% 0, calc(100% - 3.5px) 100%, 0 100%); }}
+  .fl-boss {{ position: relative; height: 100%; background: linear-gradient(90deg,#7246d8 0%,#bc3682 55%,#df4862 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
+  .fl-cast {{ position: relative; height: 100%; background: linear-gradient(90deg,#5452e0 0%,#2eb8e8 82%,#baf5ff 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
+  .fl-hp   {{ position: relative; height: 100%; background: linear-gradient(180deg,#2da464 0%,#1b7a48 56%,#115230 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }}
+  .g2-wrap.sub .fl-hp {{ clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
   .fl-hp.low  {{ background: linear-gradient(180deg,#e0485e 0%,#b5243b 60%,#7d1426 100%); }}
   .fl-hp.ally {{ background: linear-gradient(180deg,#34a393 0%,#1f786d 60%,#14544c 100%); }}
   .fl-sh {{
@@ -1336,16 +1350,16 @@ def render_html(assets, mode="standalone"):
     clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
     z-index: 2;
   }}
-  /* True-diagonal crisp dark / separator + specular rim along exact HP-to-Shield seam */
+  /* True-diagonal crisp dark / separator + specular rim along exact HP-to-Shield seam (exact 7px vector!) */
   .fl-sh::before {{
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: rgba(5, 11, 20, 0.94);
-    clip-path: polygon(7px 0, 9.4px 0, 2.4px 100%, 0 100%);
+    clip-path: polygon(7px 0, 9.2px 0, 2.2px 100%, 0 100%);
   }}
   .fl-sh::after {{
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: rgba(218, 248, 255, 0.82);
-    clip-path: polygon(9.4px 0, 10.6px 0, 3.6px 100%, 2.4px 100%);
+    clip-path: polygon(9.2px 0, 10.3px 0, 3.3px 100%, 2.2px 100%);
   }}
   .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }}
   .g2-wrap.sub .fl-sh::before {{ clip-path: polygon(4px 0, 5.6px 0, 1.6px 100%, 0 100%); }}
@@ -2100,7 +2114,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-bold-slash-hp-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-parallel-slash-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
