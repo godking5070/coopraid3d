@@ -1150,7 +1150,7 @@ def render_html(assets, mode="standalone"):
   }}
   .prism-ready {{ animation: prismPulse 1.5s ease-in-out infinite; }}
 
-  /* Buff / Debuff Micro-Icons: Lowered Outer-Border Timer */
+  /* Buff / Debuff Micro-Icons: Clean Frameless Floating Timer Below Icon (FF14/Lost Ark style) */
   .m-ico {{
     position: relative; width: clamp(18px, 2.2cqw, 24px); height: clamp(18px, 2.2cqw, 24px);
     border-radius: 3px; border: 1.2px solid rgba(146,224,255,0.92);
@@ -1161,13 +1161,16 @@ def render_html(assets, mode="standalone"):
   .m-ico-in {{ width: 100%; height: 100%; border-radius: 2px; overflow: hidden; }}
   .m-ico-in img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
   .m-sec {{
-    position: absolute; bottom: -8.5px; left: 50%; transform: translateX(-50%);
-    padding: 0 3.5px; background: #080b16; border: 1px solid rgba(146,224,255,0.78);
-    border-radius: 2px; font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(6.5px, 0.72cqw, 8.5px); font-weight: 700; line-height: 1.15;
-    color: #eef9ff; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.95); z-index: 3;
+    position: absolute; bottom: -10.5px; left: 50%; transform: translateX(-50%);
+    padding: 0; background: transparent; border: none; box-shadow: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(7.5px, 0.86cqw, 10px); font-weight: 700; line-height: 1;
+    color: #f4faff; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.98), 0 0 3.5px rgba(0,0,0,0.95), 0 0 1px #000;
+    z-index: 3; pointer-events: none;
   }}
-  .m-ico.deb .m-sec {{ border-color: rgba(255,102,132,0.85); color: #ffe2e8; }}
+  .m-ico.sm .m-sec {{ bottom: -9.5px; font-size: clamp(7px, 0.8cqw, 9.2px); }}
+  .m-ico.deb .m-sec {{ color: #ffd4de; }}
 
   .gem-row {{ display: inline-flex; align-items: center; gap: 4px; }}
   .gem {{
@@ -1305,12 +1308,10 @@ def render_html(assets, mode="standalone"):
     border-color: rgba(255, 102, 132, 0.96);
   }}
   .hud.theme-s3 .m-sec {{
-    border-color: rgba(217, 190, 130, 0.85);
-    color: #fff6df;
+    color: #fff8e6;
   }}
   .hud.theme-s3 .m-ico.deb .m-sec {{
-    border-color: rgba(255, 102, 132, 0.88);
-    color: #ffe2e8;
+    color: #ffd4de;
   }}
   .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); }}
@@ -1394,7 +1395,7 @@ def render_html(assets, mode="standalone"):
   .core-9-col {{ position: relative; display: inline-flex; flex-direction: column; align-items: stretch; gap: 7px; }}
   .status-row {{
     width: 100%; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 5px 7px; min-height: clamp(24px, 2.8cqw, 30px);
+    padding: 0 5px 9px; min-height: clamp(24px, 2.8cqw, 30px);
   }}
   .status-grp {{ display: flex; align-items: center; gap: 6px; }}
   .dock-row {{ position: relative; display: flex; align-items: center; gap: clamp(9px, 1.25cqw, 15px); margin-top: 1px; }}
@@ -2067,7 +2068,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-clean-shield-overhead-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-frameless-timers-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
