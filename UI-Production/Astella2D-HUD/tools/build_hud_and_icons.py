@@ -1102,12 +1102,12 @@ def render_html(assets, mode="standalone"):
     color: #f4f6fb; font-family: 'Noto Sans KR', sans-serif; z-index: 4;
   }}
   .world-layer {{ position: absolute; inset: 0; pointer-events: none; z-index: 2; }}
-  .num {{ font-family: 'Rajdhani', 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }}
+  .num {{ font-family: 'Noto Sans KR', system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }}
   .sk-img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 
-  .ts-crisp {{ text-shadow: 0 1px 2px rgba(0,0,0,0.92), 0 0 4px rgba(0,0,0,0.65); }}
-  .ts-bold  {{ text-shadow: 0 1px 2.5px rgba(0,0,0,0.95), 0 0 5px rgba(0,0,0,0.72); }}
-  .ts-hp    {{ text-shadow: 0 1px 2px rgba(4,12,10,0.88), 0 0 2px rgba(4,12,10,0.55); }}
+  .ts-crisp {{ text-shadow: 0 1px 2px rgba(0,0,0,0.94), 0 0 4px rgba(0,0,0,0.7); }}
+  .ts-bold  {{ text-shadow: 0 1px 2.5px rgba(0,0,0,0.96), 0 0 5px rgba(0,0,0,0.75); }}
+  .ts-hp    {{ text-shadow: 0 1px 2px rgba(3,8,14,0.96), 0 0 4px rgba(3,8,14,0.78); }}
 
   /* World-space 37px Party8 Character Unit */
   .char-unit {{
@@ -1161,15 +1161,15 @@ def render_html(assets, mode="standalone"):
   .m-ico-in {{ width: 100%; height: 100%; border-radius: 2px; overflow: hidden; }}
   .m-ico-in img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
   .m-sec {{
-    position: absolute; bottom: -10.5px; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: -13px; left: 50%; transform: translateX(-50%);
     padding: 0; background: transparent; border: none; box-shadow: none;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(7.5px, 0.86cqw, 10px); font-weight: 700; line-height: 1;
-    color: #f4faff; white-space: nowrap;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.98), 0 0 3.5px rgba(0,0,0,0.95), 0 0 1px #000;
+    font-family: 'Noto Sans KR', system-ui, sans-serif; font-variant-numeric: tabular-nums;
+    font-size: clamp(9.5px, 1.08cqw, 12.5px); font-weight: 800; line-height: 1;
+    color: #ffffff; white-space: nowrap; letter-spacing: -0.02em;
+    text-shadow: 0 1px 2.5px rgba(0,0,0,0.98), 0 0 4px rgba(0,0,0,0.92);
     z-index: 3; pointer-events: none;
   }}
-  .m-ico.sm .m-sec {{ bottom: -9.5px; font-size: clamp(7px, 0.8cqw, 9.2px); }}
+  .m-ico.sm .m-sec {{ bottom: -11.5px; font-size: clamp(8.5px, 0.96cqw, 11px); }}
   .m-ico.deb .m-sec {{ color: #ffd4de; }}
 
   .gem-row {{ display: inline-flex; align-items: center; gap: 4px; }}
@@ -1319,22 +1319,22 @@ def render_html(assets, mode="standalone"):
 
   .fl-boss {{ position: relative; height: 100%; background: linear-gradient(90deg,#7246d8 0%,#bc3682 55%,#df4862 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .fl-cast {{ position: relative; height: 100%; background: linear-gradient(90deg,#5452e0 0%,#2eb8e8 82%,#baf5ff 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
-  .fl-hp   {{ position: relative; height: 100%; background: linear-gradient(180deg,#39b874 0%,#228a54 58%,#16613a 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
+  .fl-hp   {{ position: relative; height: 100%; background: linear-gradient(180deg,#2da464 0%,#1b7a48 56%,#115230 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }}
   .g2-wrap.sub .fl-hp {{ clip-path: polygon(0 0, 100% 0, calc(100% - 3.5px) 100%, 0 100%); }}
   .fl-hp.low  {{ background: linear-gradient(180deg,#e0485e 0%,#b5243b 60%,#7d1426 100%); }}
-  .fl-hp.ally {{ background: linear-gradient(180deg,#3db5a4 0%,#25877b 60%,#196158 100%); }}
+  .fl-hp.ally {{ background: linear-gradient(180deg,#34a393 0%,#1f786d 60%,#14544c 100%); }}
   .fl-sh {{
     position: absolute; top: 0; bottom: 0; right: 0;
-    background: linear-gradient(135deg, rgba(164,242,255,0.95) 0%, rgba(72,196,240,0.92) 55%, rgba(44,148,196,0.9) 100%);
+    background: linear-gradient(180deg, #48c6ee 0%, #2496c8 56%, #166a94 100%);
     clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
-    box-shadow: inset 2px 0 0 rgba(255,255,255,0.55);
+    box-shadow: inset 2px 0 0 rgba(214,248,255,0.68);
   }}
   .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }}
   .g2-hp-txt {{
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 13px; font-size: clamp(9.5px, 1.18cqw, 13px); font-weight: 700; color: #fff; z-index: 3;
+    padding: 0 12px; font-size: clamp(10.5px, 1.28cqw, 14px); font-weight: 800; color: #ffffff; z-index: 3;
   }}
-  .hp-center-val {{ display: inline-flex; align-items: baseline; gap: 5px; line-height: 1.1; }}
+  .hp-center-val {{ display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }}
 
   /* HUD REGIONS */
   .ff-boss {{
@@ -1344,7 +1344,7 @@ def render_html(assets, mode="standalone"):
   .ff-boss-head {{ display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }}
   .ff-boss-name {{ font-size: clamp(12.5px, 1.55cqw, 16.5px); font-weight: 900; color: #fff; }}
   .ff-boss-pct  {{ font-size: clamp(11.5px, 1.38cqw, 15px); font-weight: 700; color: #d6f6ff; }}
-  .ff-boss-meta {{ display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding-bottom: 7px; }}
+  .ff-boss-meta {{ display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding-bottom: 10px; }}
   .ff-tot {{ display: flex; align-items: center; gap: 5px; font-size: clamp(8.5px, 0.98cqw, 11px); font-weight: 800; color: #fff; }}
   .ff-tot-ico {{ width: clamp(14px, 1.6cqw, 18px); height: clamp(14px, 1.6cqw, 18px); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }}
   .ff-tot-ico svg {{ width: 100%; height: 100%; display: block; }}
@@ -1395,7 +1395,7 @@ def render_html(assets, mode="standalone"):
   .core-9-col {{ position: relative; display: inline-flex; flex-direction: column; align-items: stretch; gap: 7px; }}
   .status-row {{
     width: 100%; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 5px 9px; min-height: clamp(24px, 2.8cqw, 30px);
+    padding: 0 5px 12px; min-height: clamp(24px, 2.8cqw, 30px);
   }}
   .status-grp {{ display: flex; align-items: center; gap: 6px; }}
   .dock-row {{ position: relative; display: flex; align-items: center; gap: clamp(9px, 1.25cqw, 15px); margin-top: 1px; }}
@@ -1880,9 +1880,9 @@ function renderHud() {{
 
   const isS3 = hudTheme === 's3';
   const playerHpBar = g2Bar({{
-    type: 'hp', width: '100%', height: isS3 ? 'clamp(17.5px,2.15cqw,22px)' : 'clamp(15px,1.95cqw,20px)',
+    type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
     pct: hp, lagPct: lag, shieldPct: shW, low: crisis,
-    textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#d2ffe8">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#b8f6ff;font-size:0.9em">${{shTxt}}</span></span><span class="num" style="color:#eef6ff">${{hp}}%</span></div>`
+    textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#d6ffea;font-size:0.86em;letter-spacing:0.03em">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#ffeaa8;font-size:0.88em">${{shTxt}}</span></span><span class="num" style="color:#ffffff">${{hp}}%</span></div>`
   }});
 
   document.getElementById('hudRoot').innerHTML = `
@@ -2068,7 +2068,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-frameless-timers-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-readable-nums-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
