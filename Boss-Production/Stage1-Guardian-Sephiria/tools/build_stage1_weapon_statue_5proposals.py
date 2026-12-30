@@ -113,7 +113,7 @@ def draw_statue_weapon(proposal_id: str, is_front: bool) -> np.ndarray:
     H, W = 96, 96
     canvas = np.zeros((H, W, 4), dtype=np.uint8)
 
-    tilt = 5.0 if proposal_id in ("S1_gate_key", "S4_boundary_stele", "S5_astral_sundial") else 3.0
+    tilt = 14.0 if proposal_id == "S2_village_bell" else (5.0 if proposal_id in ("S1_gate_key", "S4_boundary_stele", "S5_astral_sundial") else 3.0)
     ox, oy, ux, uy, vx, vy, _ = wbase._make_weapon_mapper(is_front, angle_tilt=tilt)
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
@@ -188,50 +188,50 @@ def draw_statue_weapon(proposal_id: str, is_front: bool) -> np.ndarray:
         put(spur & (U <= 20.2), C_PEARL_MD)
 
     elif proposal_id == "S2_village_bell":
-        # 1. Carved stone-iron bell-staff handle (u = -6.0..+12.0) + golden pommel
+        # 1. Carved stone-iron bell-staff handle (u = -6.0..+10.5) + golden pommel
         pom = (U >= -6.4) & (U <= -2.6) & (np.abs(V) <= 2.1)
         put(pom, C_GOLD_DK); put(pom & (V <= 0.0), C_GOLD_HI)
-        paint_shaft(-2.8, 12.0, 1.4)
-        # Bell suspension yoke / crown mount (u = 10.5..14.0)
-        yoke = (U >= 10.5) & (U <= 13.8) & (np.abs(V) <= 3.6)
+        paint_shaft(-2.8, 10.5, 1.4)
+        # Bell suspension yoke / crown mount (u = 9.0..12.2)
+        yoke = (U >= 9.0) & (U <= 12.2) & (np.abs(V) <= 3.6)
         put(yoke, C_SLATE_DK)
         put(yoke & (V <= 0.5), C_SILVER)
         put(yoke & (V <= -1.2), C_PEARL_MD)
         # Royal violet rope/tassel collar around yoke
-        knot = (U >= 9.0) & (U <= 11.0) & (np.abs(V) <= 2.2)
+        knot = (U >= 7.5) & (U <= 9.5) & (np.abs(V) <= 2.2)
         put(knot, C_VIO_DK); put(knot & (V <= 0.2), C_VIO_HI)
 
-        # 2. Iconic Flared Sanctuary Bronze-Gold Bell (u = 13.5..24.8)!
-        # Smooth bell profile: narrow shoulder (w=4.2 at u=14), waist (w=5.0 at u=18), wide flared lip (w=8.6 at u=24)!
-        t_b = np.clip((U - 13.5) / 11.2, 0.0, 1.0)
-        half_bell = 3.8 + 1.4 * t_b + 3.6 * (t_b ** 2.4)
-        bell = (U >= 13.5) & (U <= 24.7) & (np.abs(V) <= half_bell)
+        # 2. Iconic Flared Sanctuary Bronze-Gold Bell (u = 11.8..22.8)!
+        # Smooth bell profile: narrow shoulder (w=3.8), waist (w=5.0), wide flared lip (w=8.6)!
+        t_b = np.clip((U - 11.8) / 11.0, 0.0, 1.0)
+        half_bell = 3.8 + 1.4 * t_b + 3.5 * (t_b ** 2.4)
+        bell = (U >= 11.8) & (U <= 22.8) & (np.abs(V) <= half_bell)
 
         # Rich metallic bronze-gold cylindrical shading (left/outer bright gold -> cream specular -> warm bronze shadow!)
         put(bell, C_GOLD_DK)
         put(bell & (V <= half_bell * 0.45), C_GOLD_SH)
         put(bell & (V <= half_bell * 0.12), C_GOLD_MD)
         put(bell & (V <= -half_bell * 0.22), C_GOLD_HI)
-        put(bell & (V <= -half_bell * 0.55) & (U <= 23.2), C_CREAM)
+        put(bell & (V <= -half_bell * 0.55) & (U <= 21.4), C_CREAM)
 
         # Decorative dark-slate & violet sound-bow bands encircling the bell!
-        band_top = bell & (U >= 15.6) & (U <= 17.2)
-        band_bot = bell & (U >= 21.8) & (U <= 23.6)
+        band_top = bell & (U >= 13.8) & (U <= 15.4)
+        band_bot = bell & (U >= 19.9) & (U <= 21.7)
         put(band_top, C_VIO_DK); put(band_top & (V <= 0.0), C_VIO_HI)
         put(band_bot, C_SLATE_DK); put(band_bot & (V <= 0.0), C_SILVER)
         # Bright raised rim highlight right at the flared mouth lip
-        lip = bell & (U >= 23.6) & (U <= 24.7)
+        lip = bell & (U >= 21.7) & (U <= 22.8)
         put(lip, C_GOLD_MD); put(lip & (V <= 0.5), C_GOLD_HI); put(lip & (V <= -2.5), C_CREAM)
 
         # 3. Dark hollow bell interior shadow + Heavy Steel Bell Clapper protruding from the mouth!
-        mouth = (U >= 24.2) & (U <= 26.2) & (np.abs(V) <= 6.8) & (((U - 24.5) / 1.9) ** 2 + (V / 6.8) ** 2 <= 1.0)
+        mouth = (U >= 22.3) & (U <= 24.3) & (np.abs(V) <= 6.8) & (((U - 22.6) / 1.9) ** 2 + (V / 6.8) ** 2 <= 1.0)
         put(mouth, C_OUT_SOFT)
         put(mouth & (np.abs(V) <= 4.6), C_VIO_DK)
-        # Iron clapper ball hanging out at u = 26.5, v = 0!
-        clapper = np.hypot(U - 26.2, V) <= 2.35
+        # Iron clapper ball hanging out at u = 24.3, v = 0!
+        clapper = np.hypot(U - 24.3, V) <= 2.35
         put(clapper, C_SLATE_DK)
-        put(clapper & (V <= 0.4) & (U <= 26.6), C_PEARL_MD)
-        put(clapper & (V <= -0.6) & (U <= 25.8), C_CREAM)
+        put(clapper & (V <= 0.4) & (U <= 24.7), C_PEARL_MD)
+        put(clapper & (V <= -0.6) & (U <= 23.9), C_CREAM)
 
     elif proposal_id == "S3_plaza_lantern":
         # 1. Tall stone-iron lantern pole + golden base cap

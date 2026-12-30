@@ -183,8 +183,8 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
 
     if is_front:
         mace_m = a & pat_mod.poly_mask((H, W), [
-            (27, 46), (40, 46), (39, 53), (36, 56), (34, 64),
-            (32, 70), (32, 86), (13, 86), (13, 66), (25, 62), (27, 48),
+            (27, 46), (40, 46), (39, 53), (36, 56), (34, 65),
+            (31, 70), (30, 86), (3, 86), (3, 62), (24, 58), (27, 48),
         ])
         shield_m = a & pat_mod.poly_mask((H, W), [
             (63, 40), (74, 40), (79, 35), (84, 35), (84, 79), (74, 81), (63, 74),
@@ -195,8 +195,8 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         tabard_m = pat_mod.poly_mask((H, W), [(47, 62), (57, 62), (57, 77), (47, 77)])
     else:
         mace_m = a & pat_mod.poly_mask((H, W), [
-            (56, 48), (69, 48), (70, 62), (76, 66), (82, 70),
-            (82, 86), (64, 86), (64, 67), (60, 62), (57, 54),
+            (56, 48), (69, 48), (71, 58), (93, 62), (93, 86),
+            (66, 86), (65, 67), (60, 62), (57, 54),
         ])
         pauldron_br_ex = pat_mod.poly_mask((H, W), [(27, 34), (39, 34), (39, 48), (27, 48)])
         shield_m = a & pat_mod.poly_mask((H, W), [
@@ -307,9 +307,9 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         "pauldron_s_piv": pauldron_s_piv,
         "mace": mace_arr, "mace_core": mace_core, "shield": shield_arr,
         "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
-        # Exact flanged mace head center & outer tip in native 96x96 coords (verified from 6x grid)
-        "mace_head_pt": (21, 77) if is_front else (73, 76),
-        "mace_tip_pt":  (17, 81) if is_front else (77, 80),
+        # Exact Sanctuary Bell-Hammer head center & clapper tip in native 96x96 coords (S2_village_bell, tilt=10°)
+        "mace_head_pt": (16, 77) if is_front else (80, 78),
+        "mace_tip_pt":  (12, 82) if is_front else (85, 83),
         "is_front": is_front,
     }
 
