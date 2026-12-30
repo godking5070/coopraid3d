@@ -1291,7 +1291,7 @@ def render_html(assets, mode="standalone"):
     clip-path: polygon(0 0, 100% 0, calc(100% - 1.5px) 100%, 0 100%);
   }}
   .world-layer.theme-s3 .g2-wrap.sub .fl-sh {{
-    clip-path: polygon(1.5px 0, 100% 0, calc(100% - 1.5px) 100%, 0 100%);
+    clip-path: polygon(1.8px 0, 100% 0, 100% 100%, 0 100%);
   }}
   .world-layer.theme-s3 .oh-pip {{
     border-top-color: #ffe8a8;
@@ -1325,10 +1325,10 @@ def render_html(assets, mode="standalone"):
   .fl-sh {{
     position: absolute; top: 0; bottom: 0; right: 0;
     background: linear-gradient(135deg, rgba(164,242,255,0.95) 0%, rgba(72,196,240,0.92) 55%, rgba(44,148,196,0.9) 100%);
-    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+    clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
     box-shadow: inset 2px 0 0 rgba(255,255,255,0.55);
   }}
-  .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
+  .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }}
   .g2-hp-txt {{
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
     padding: 0 13px; font-size: clamp(9.5px, 1.18cqw, 13px); font-weight: 700; color: #fff; z-index: 3;
@@ -1856,7 +1856,7 @@ function renderHud() {{
           height: hudTheme === 's3'
             ? (p.me ? 'clamp(6.5px,0.8cqw,8.5px)' : 'clamp(5px,0.62cqw,6.5px)')
             : (p.me ? 'clamp(4.5px,0.6cqw,6.5px)' : 'clamp(3.2px,0.45cqw,4.8px)'),
-          pct: p.hp, shieldPct: p.sh, low: p.hp <= 35, ally: !p.me, showTicks: p.me
+          pct: p.hp, shieldPct: p.sh, low: p.hp <= 35, ally: !p.me, showTicks: false
         }})}}
       </div>` : '';
     return `
@@ -2067,7 +2067,7 @@ def main():
 
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-short-chamfer-all-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-clean-shield-overhead-hud.html")
     orca_html = render_html(assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
