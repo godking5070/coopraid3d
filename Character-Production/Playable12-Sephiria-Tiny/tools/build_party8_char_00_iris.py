@@ -939,7 +939,7 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
         "back_right":  br_frames,
         "back_left":   [ImageOps.mirror(im) for im in br_frames],
     }
-    bh, bc = pe.build_blink_2f(base_fr_arr, CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"])
+    bh, bc = pe.build_blink_2f(np.array(fr_frames[0]), CHAR_CFG["eye_top"], CHAR_CFG["eye_bot"], CHAR_CFG["hair_bang"])
     return idle_by_dir, (bh, bc)
 
 
