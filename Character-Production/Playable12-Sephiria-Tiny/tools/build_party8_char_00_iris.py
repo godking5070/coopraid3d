@@ -66,8 +66,12 @@ CHAR_CFG = {
     "role": "성소 안내자 · NPC",
     "height_px": int(TARGET_H),
     "run_frames": 12,
-    "run_fps": 15,
-    "run_air_frames": [3, 4, 9, 10],
+    "run_fps": 14,
+    "run_air_frames": [],
+    "run_phases": [
+        "F0 Step A", "F1 Plant A", "F2 Pull A", "F3 Pass A", "F4 Push A", "F5 Reach A",
+        "F6 Step B", "F7 Plant B", "F8 Pull B", "F9 Pass B", "F10 Push B", "F11 Reach B",
+    ],
     "face_style": pe.FACE_STYLE_HEALER,
     "eye_top": (24, 118, 134, 255),
     "eye_bot": (56, 202, 178, 255),
@@ -75,10 +79,8 @@ CHAR_CFG = {
 }
 
 RAW = {
-    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_fr_idle_v3_1798596742938.jpg"),
-    "base_br": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_br_idle_v3_1798596900059.jpg"),
-    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_fr_6f_arms_fixed_v2_1798630070632.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_br_6f_v2_1798630183001.jpg"),
+    "base_fr": os.path.join(pe.BRAIN_DIR, "iris_slim_petite_fr_idle_v1_1798631735419.jpg"),
+    "base_br": os.path.join(pe.BRAIN_DIR, "iris_slim_petite_br_idle_v1_1798631819148.jpg"),
 }
 
 
@@ -542,14 +544,13 @@ def _shade_far_limb(arr):
 
 def build_iris_rig(base_arr, is_back=False):
     """
-    Surgical Pixel-Calibrated Articulated Rig for 33px Iris (FR & BR), modeled directly on
-    boss-reasource's Card 6 rig (`build_card6_rig`):
+    Surgical Pixel-Calibrated Articulated Rig for SLIM 33px Iris (FR & BR), calibrated directly
+    to iris_slim_rig_grid_12x.png:
       - head       : Unmodified crisp head + veil + blue clover pin + healer face (ZERO face boiling!)
-      - hair_tail  : Lush wavy peach-blond flowing back-hair tail (RotSprite 2F secondary follow-through!)
-      - torso      : Navy bodice + gold brooch + fur collar with clean sealed shoulder backing (ZERO ghost arms!)
-      - coat_skirt : Flared white/gold mini-coat skirt hem (y=50..55, subtle stride sway!)
-      - arm_near / arm_far : Real native puffy white fur sleeves + tiny hands (RotSprite opposite swing!)
-      - leg_a / leg_b      : Real native white fur snow boots + warm skin ankles (RotSprite 12-step figure-8 gait!)
+      - hair_tail  : Graceful wavy peach-blond flowing back-hair tail (RotSprite 2F wave!)
+      - torso      : Slender pinched navy corset waist (7px!) + white capelet + gold trim + crisp A-line mini-skirt
+      - arm_near / arm_far : Real native slender white sleeves + tiny hands (ZERO bulky widening!)
+      - leg_a / leg_b      : Real native slim legs + petite white snow boots (harmonic 12-step stride!)
     """
     arr = base_arr.copy()
     H, W = arr.shape[:2]
@@ -559,151 +560,128 @@ def build_iris_rig(base_arr, is_back=False):
     w_hi   = np.array([252, 250, 246, 255], dtype=np.uint8)
     w_md   = np.array([236, 238, 244, 255], dtype=np.uint8)
     w_sh   = np.array([206, 214, 230, 255], dtype=np.uint8)
+    navy_c = np.array([46, 58, 94, 255], dtype=np.uint8)
     outl   = np.array([33, 27, 43, 255], dtype=np.uint8)
 
-    # 1. Exact Native Snow Boots + Reinforced Skin Ankle Roots (identical coords on FR & BR!)
-    leg_a_m = a & _poly_mask((H, W), [(27, 55), (33, 55), (33, 62), (27, 62)])
-    leg_b_m = a & _poly_mask((H, W), [(33, 55), (40, 55), (40, 62), (33, 62)])
+    # 1. Exact Native Slim Legs + Petite Snow Boots (y=54..60, identical coords on FR & BR!)
+    leg_a_m = a & _poly_mask((H, W), [(28, 54), (33, 54), (33, 62), (28, 62)])
+    leg_b_m = a & _poly_mask((H, W), [(34, 54), (39, 54), (39, 62), (34, 62)])
 
     def make_leg_core(mask, x_center):
         la = np.zeros_like(arr)
         la[mask] = arr[mask]
         core = _strip_outer_dark_outline(la)
-        # Reinforce 2px warm skin upper-leg root (y=54..55) so boot never detaches under flared skirt on high kicks!
-        for y in (54, 55):
-            for x in (x_center - 1, x_center, x_center + 1):
+        # Reinforce 2px warm skin upper-leg root (y=53..54) so slim leg never detaches under mini-skirt!
+        for y in (53, 54):
+            for x in (x_center - 1, x_center):
                 if 0 <= x < W:
                     core[y, x] = skin_c
         return core
 
-    leg_a_core = make_leg_core(leg_a_m, 30)
+    leg_a_core = make_leg_core(leg_a_m, 31)
     leg_b_core = make_leg_core(leg_b_m, 36)
     leg_a_raw = np.where(leg_a_m[:, :, None], arr, 0).astype(np.uint8)
     leg_b_raw = np.where(leg_b_m[:, :, None], arr, 0).astype(np.uint8)
 
-    # 2. Separate Flowing Back Hair Tail, Sleeves, Torso, Skirt, and Crisp Native Head
+    # 2. Separate Hair Tail, Slender Sleeves, Torso+Skirt, and Crisp Native Head
     if not is_back:
-        # FR: Left/back flowing hair tail strictly left of shoulder (x=20..27, y=41..51) + 2px root overlap at x=28..29
-        hair_tail_m = a & _poly_mask((H, W), [(19, 41), (29, 41), (27, 51), (19, 51)])
-        # Near (left) puffy fur sleeve + hand (x=25..31, y=46..51)
-        arm_near_m = a & _poly_mask((H, W), [(24, 46), (31, 45), (31, 51), (24, 51)]) & (~_poly_mask((H, W), [(19, 41), (25, 41), (24, 51), (19, 51)]))
-        # Far (right) puffy fur sleeve + hand (x=37..43, y=45..52)
-        arm_far_m = a & _poly_mask((H, W), [(37, 45), (43, 45), (43, 52), (37, 52)])
+        # FR: Wavy back hair tail strictly left of shoulder (x=22..28, y=41..48)
+        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (29, 41), (27, 49), (21, 49)])
+        # Near (left) slender white sleeve + tiny hand (x=25..30, y=46..51)
+        arm_near_m = a & _poly_mask((H, W), [(24, 46), (31, 45), (30, 52), (24, 52)]) & (~_poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
+        # Far (right) slender white sleeve + tiny hand (x=38..42, y=45..52)
+        arm_far_m = a & _poly_mask((H, W), [(38, 45), (43, 45), (43, 52), (38, 52)])
 
-        # Clean arm cores (outline-stripped + reinforced shoulder root so sleeve never gaps!)
         arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
         arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        for y in (46, 47):
-            for x in (29, 30):
-                arm_near_core[y, x] = w_hi
-        arm_near_core[48, 29] = w_md
-        # Make near cuff + tiny warm hand crisp & readable!
-        arm_near_core[49, 26] = skin_c
-        arm_near_core[49, 27] = w_hi
+        arm_near_core[46, 29] = w_hi
+        arm_near_core[47, 29] = w_hi
+        arm_near_core[50, 26] = skin_c
 
         arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
         arm_far_core = _strip_outer_dark_outline(arm_far_raw)
-        for y in (46, 47):
-            for x in (37, 38):
-                arm_far_core[y, x] = w_md
-        arm_far_core[49, 40] = skin_c
+        for y, x in ((46, 38), (47, 38), (47, 39), (48, 39), (48, 40), (49, 40)):
+            arm_far_core[y, x] = w_md
+        arm_far_core[49, 41] = skin_c
+        arm_far_core[50, 41] = skin_c
         arm_far_core = _shade_far_limb(arm_far_core)
 
-        # Hair tail core (strip outer outline only at outer tips so RotSprite stays fluffy!)
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
 
-        # Upper head + veil + bangs + healer face (y=28..45, excluding lower hair_tail left of x=27 below y=42)
-        head_m = a & (np.arange(H)[:, None] <= 44) & (~(hair_tail_m & (np.arange(H)[:, None] >= 42) & (np.arange(W)[None, :] <= 26)))
+        # Upper head + veil + bangs + healer face (y=28..44, excluding lower back hair left of x=27)
+        head_m = a & (np.arange(H)[:, None] <= 44) & (~(hair_tail_m & (np.arange(H)[:, None] >= 42) & (np.arange(W)[None, :] <= 27)))
         head_arr = np.where(head_m[:, :, None], arr, 0).astype(np.uint8)
 
-        # Torso (y=43..51) with cleanly painted shoulder/coat backing where sleeves were excised!
-        torso_m = a & (np.arange(H)[:, None] >= 43) & (np.arange(H)[:, None] <= 51) & (~hair_tail_m) & (~arm_far_m)
+        # Slender Torso (pinched 7px navy corset waist + capelet + crisp A-line skirt y=43..53!)
+        torso_m = a & (np.arange(H)[:, None] >= 43) & (np.arange(H)[:, None] <= 53) & (~hair_tail_m) & (~arm_near_m) & (~arm_far_m) & (~leg_a_m) & (~leg_b_m)
         torso_arr = np.where(torso_m[:, :, None], arr, 0).astype(np.uint8)
-        # Cleanly paint white coat shoulder backing behind near sleeve & right edge behind far sleeve
-        for y in range(46, 51):
-            for x in range(25, 29):
-                torso_arr[y, x] = 0
-            torso_arr[y, 28] = outl
-            torso_arr[y, 29] = w_md
-            torso_arr[y, 30] = w_hi
-            torso_arr[y, 38] = w_md
-            torso_arr[y, 39] = outl
-            for x in range(40, 43):
-                torso_arr[y, x] = 0
-
-        # Flared Coat Skirt Hem (y=50..55)
-        skirt_m = a & (np.arange(H)[:, None] >= 50) & (np.arange(H)[:, None] <= 55) & (~leg_a_m) & (~leg_b_m)
-        skirt_arr = np.where(skirt_m[:, :, None], arr, 0).astype(np.uint8)
+        # Keep the slim waist silhouette razor-clean (seal ONLY the tiny 1px arm-socket seams!)
+        for y in (46, 47, 48):
+            if torso_arr[y, 31, 3] >= 128:
+                torso_arr[y, 30] = outl
+            if torso_arr[y, 37, 3] >= 128:
+                torso_arr[y, 38] = outl
 
         return {
             "is_back": False,
             "full": arr,
             "head": head_arr,
-            "hair_tail": hair_tail_core, "hair_piv": (28.0, 41.5),
+            "hair_tail": hair_tail_core, "hair_piv": (28.5, 41.5),
             "torso": torso_arr,
-            "skirt": skirt_arr, "skirt_piv": (33.5, 50.5),
-            "arm_near": arm_near_core, "arm_near_piv": (29.8, 46.2),
-            "arm_far":  arm_far_core,  "arm_far_piv":  (37.5, 46.5),
-            "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (30.5, 55.0),
-            "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (35.5, 55.0),
+            "arm_near": arm_near_core, "arm_near_piv": (30.0, 45.8),
+            "arm_far":  arm_far_core,  "arm_far_piv":  (38.0, 46.0),
+            "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (31.0, 54.0),
+            "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
     else:
-        # BR: Lush flowing back hair mass below veil (y=42..51, x=20..36)
-        hair_tail_m = a & _poly_mask((H, W), [(19, 42), (37, 42), (36, 51), (19, 51)])
-        # Viewer-right sleeve + hand (her Right arm, x=36..43, y=46..52)
-        arm_near_m = a & _poly_mask((H, W), [(36, 46), (43, 46), (43, 52), (36, 52)])
+        # BR: Lush flowing back hair below white veil (y=41..48, x=22..35)
+        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (36, 41), (33, 49), (21, 49)])
+        # Viewer-right slender sleeve + tiny hand (her Right arm, x=37..42, y=46..51)
+        arm_near_m = a & _poly_mask((H, W), [(37, 46), (43, 46), (43, 52), (37, 52)])
+        # Viewer-left far sleeve + tiny hand peeking under hair (x=25..30, y=48..51)
+        arm_far_m = a & _poly_mask((H, W), [(25, 48), (30, 48), (30, 51), (25, 51)])
+
         arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
         arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        for y in (47, 48):
-            for x in (37, 38):
-                arm_near_core[y, x] = w_hi
-        arm_near_core[50, 41] = 0
+        for y, x in ((47, 38), (48, 38), (48, 39), (49, 39), (49, 40)):
+            arm_near_core[y, x] = w_hi
         arm_near_core[50, 40] = skin_c
+        arm_near_core[50, 41] = skin_c
 
-        # Viewer-left far sleeve core (peeking cleanly behind hair when her Left arm swings back!)
-        arm_far_core = np.zeros_like(arr)
-        for y, x, col in [
-            (47, 27, w_md), (47, 28, w_md),
-            (48, 26, w_md), (48, 27, w_hi), (48, 28, w_sh),
-            (49, 25, w_sh), (49, 26, w_md), (49, 27, w_sh),
-            (50, 25, skin_c), (50, 26, skin_c),
-        ]:
-            arm_far_core[y, x] = col
+        arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
+        arm_far_core = _strip_outer_dark_outline(arm_far_raw)
+        arm_far_core[48, 29] = w_md
+        arm_far_core[49, 28] = w_md
+        arm_far_core[50, 27] = skin_c
         arm_far_core = _shade_far_limb(arm_far_core)
 
         hair_tail_raw = np.where(hair_tail_m[:, :, None], arr, 0).astype(np.uint8)
         hair_tail_core = _strip_outer_dark_outline(hair_tail_raw)
 
-        # Upper head + white veil + blue clover pin (y=28..44)
-        head_m = a & (np.arange(H)[:, None] <= 43)
+        # Upper head + white veil + right-side blue clover flower pin (y=28..42)
+        head_m = a & (np.arange(H)[:, None] <= 42)
         head_arr = np.where(head_m[:, :, None], arr, 0).astype(np.uint8)
 
-        # Back coat torso (y=44..51, clean sealed right edge where arm_near was excised!)
-        torso_m = a & (np.arange(H)[:, None] >= 44) & (np.arange(H)[:, None] <= 51) & (~hair_tail_m) & (~arm_near_m)
+        # Slender Back Torso + Pinched Navy Corset + Crisp A-line Skirt (y=43..53!)
+        torso_m = a & (np.arange(H)[:, None] >= 43) & (np.arange(H)[:, None] <= 53) & (~hair_tail_m) & (~arm_near_m) & (~arm_far_m) & (~leg_a_m) & (~leg_b_m)
         torso_arr = np.where(torso_m[:, :, None], arr, 0).astype(np.uint8)
-        for y in range(47, 51):
-            torso_arr[y, 37] = w_hi
-            torso_arr[y, 38] = w_md
-            torso_arr[y, 39] = outl
-            for x in range(40, 43):
-                torso_arr[y, x] = 0
-
-        # Flared Back Coat Skirt Hem (y=50..55)
-        skirt_m = a & (np.arange(H)[:, None] >= 50) & (np.arange(H)[:, None] <= 55) & (~leg_a_m) & (~leg_b_m)
-        skirt_arr = np.where(skirt_m[:, :, None], arr, 0).astype(np.uint8)
+        for y in (46, 47, 48):
+            if torso_arr[y, 37, 3] >= 128:
+                torso_arr[y, 38] = outl
+            if torso_arr[y, 31, 3] >= 128:
+                torso_arr[y, 30] = outl
 
         return {
             "is_back": True,
             "full": arr,
             "head": head_arr,
-            "hair_tail": hair_tail_core, "hair_piv": (30.0, 42.5),
+            "hair_tail": hair_tail_core, "hair_piv": (30.0, 41.5),
             "torso": torso_arr,
-            "skirt": skirt_arr, "skirt_piv": (33.0, 50.5),
-            "arm_near": arm_near_core, "arm_near_piv": (37.5, 46.8),
-            "arm_far":  arm_far_core,  "arm_far_piv":  (28.0, 47.0),
-            "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (30.5, 55.0),
-            "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (35.5, 55.0),
+            "arm_near": arm_near_core, "arm_near_piv": (37.8, 46.5),
+            "arm_far":  arm_far_core,  "arm_far_piv":  (29.5, 47.5),
+            "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (31.0, 54.0),
+            "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
 
 
@@ -712,14 +690,13 @@ def render_iris_rig_frame(
     torso_dx=0, torso_dy=0,
     head_dx=0, head_dy=0,
     hair_deg=0.0, hair_dx=0.0, hair_dy=0.0,
-    skirt_deg=0.0, skirt_dx=0.0, skirt_dy=0.0,
     arm_near_deg=0.0, arm_near_dx=0.0, arm_near_dy=0.0,
     arm_far_deg=0.0,  arm_far_dx=0.0,  arm_far_dy=0.0,
     leg_a_spec=(0.0, 0.0, 0.0, False),  # (dx, dy, deg, is_far_shaded)
     leg_b_spec=(0.0, 0.0, 0.0, False),
     static_legs=False,
 ):
-    """Compose one crisp 64x64 RGBA Iris frame from articulated native parts with unbroken 1px #211B2B outline."""
+    """Compose one crisp 64x64 RGBA slender Iris frame with unbroken 1px #211B2B outline & zero bloating."""
     H, W = rig["full"].shape[:2]
     is_b = rig["is_back"]
     out = np.zeros((H, W, 4), dtype=np.uint8)
@@ -727,18 +704,17 @@ def render_iris_rig_frame(
     # 1. Far Arm (behind torso/hair)
     afx, afy = rig["arm_far_piv"]
     af = _rotate_rotsprite(rig["arm_far"], afx, afy, arm_far_deg, torso_dx + arm_far_dx, torso_dy + arm_far_dy)
-    af = _ensure_1px_outline(af, skip_center=(afx + torso_dx + arm_far_dx, afy + torso_dy + arm_far_dy), skip_r=2.0)
+    af = _ensure_1px_outline(af, skip_center=(afx + torso_dx + arm_far_dx, afy + torso_dy + arm_far_dy), skip_r=1.8)
     out = _composite_over(out, af)
 
-    # 2. Legs / Snow Boots (far/receding leg drawn first, near/front leg drawn on top!)
+    # 2. Slim Legs / Petite Snow Boots (far-shaded leg drawn first, near-bright leg on top!)
     if static_legs:
         la = rig["leg_a_raw"].copy()
         lb = rig["leg_b_raw"].copy()
-        # Bridge 1px ankle seam when torso lifts on Idle inhale (exact boss_party8_engine technique!)
         if torso_dy < 0:
             for lraw in (la, lb):
                 top_r = np.zeros_like(lraw)
-                top_r[55, :] = lraw[55, :]
+                top_r[54, :] = lraw[54, :]
                 out = _composite_over(out, _shift_part(top_r, 0, -1))
         out = _composite_over(out, la)
         out = _composite_over(out, lb)
@@ -747,13 +723,12 @@ def render_iris_rig_frame(
             ldx, ldy, ldeg, is_far = spec
             src = _shade_far_limb(core) if is_far else core
             rot = _rotate_rotsprite(src, piv[0], piv[1], ldeg, torso_dx + ldx, ldy)
-            # Clamp sole strictly to <= y=59 so its 1px dark outline lands cleanly on floor y=60!
+            # Clamp boot interior <= y=59 so its crisp 1px dark outline lands cleanly on floor y=60!
             rot[60:, :, :] = 0
-            return _ensure_1px_outline(rot, skip_center=(piv[0] + torso_dx + ldx, piv[1] + ldy - 1), skip_r=1.8)
+            return _ensure_1px_outline(rot, skip_center=(piv[0] + torso_dx + ldx, piv[1] + ldy - 1), skip_r=1.5)
 
         la = mk_leg(rig["leg_a"], rig["leg_a_piv"], leg_a_spec)
         lb = mk_leg(rig["leg_b"], rig["leg_b_piv"], leg_b_spec)
-        # Draw far-shaded leg underneath near-bright leg
         if leg_b_spec[3] and not leg_a_spec[3]:
             out = _composite_over(out, lb)
             out = _composite_over(out, la)
@@ -761,28 +736,24 @@ def render_iris_rig_frame(
             out = _composite_over(out, la)
             out = _composite_over(out, lb)
 
-    # 3. Flowing Back Hair Tail (behind torso/coat on FR; OVER upper torso & under veil on BR!)
+    # 3. Flowing Back Hair Tail (behind torso on FR; OVER upper back & under veil on BR!)
     hx, hy = rig["hair_piv"]
     ht = _rotate_rotsprite(rig["hair_tail"], hx, hy, hair_deg, head_dx + hair_dx, head_dy + hair_dy)
-    ht = _ensure_1px_outline(ht, skip_center=(hx + head_dx + hair_dx, hy + head_dy + hair_dy), skip_r=3.2)
+    ht = _ensure_1px_outline(ht, skip_center=(hx + head_dx + hair_dx, hy + head_dy + hair_dy), skip_r=2.8)
     if not is_b:
         out = _composite_over(out, ht)
 
-    # 4. Flared Coat Skirt Hem + Upper Torso
-    skx, sky = rig["skirt_piv"]
-    skirt = _rotate_rotsprite(rig["skirt"], skx, sky, skirt_deg, torso_dx + skirt_dx, torso_dy + skirt_dy)
-    skirt = _ensure_1px_outline(skirt, skip_center=(skx + torso_dx + skirt_dx, sky + torso_dy + skirt_dy - 1), skip_r=3.5)
+    # 4. Slender Torso + Pinched Navy Corset + Crisp Unwarped A-line Mini-Skirt!
     torso = _shift_part(rig["torso"], torso_dx, torso_dy)
-    out = _composite_over(out, skirt)
     out = _composite_over(out, torso)
 
-    # 5. Near Arm (front puffy fur sleeve swinging cleanly over coat!)
+    # 5. Near Slender Arm (neat swinging white sleeve!)
     anx, any_ = rig["arm_near_piv"]
     an = _rotate_rotsprite(rig["arm_near"], anx, any_, arm_near_deg, torso_dx + arm_near_dx, torso_dy + arm_near_dy)
-    an = _ensure_1px_outline(an, skip_center=(anx + torso_dx + arm_near_dx, any_ + torso_dy + arm_near_dy), skip_r=2.2)
+    an = _ensure_1px_outline(an, skip_center=(anx + torso_dx + arm_near_dx, any_ + torso_dy + arm_near_dy), skip_r=1.8)
     out = _composite_over(out, an)
 
-    # 6. Flowing Back Hair Tail (on BR, drapes smoothly over upper coat back!)
+    # 6. Flowing Back Hair Tail (on BR, drapes cleanly over upper capelet back!)
     if is_b:
         out = _composite_over(out, ht)
 
@@ -790,7 +761,7 @@ def render_iris_rig_frame(
     head = _shift_part(rig["head"], head_dx, head_dy)
     out = _composite_over(out, head)
 
-    # 8. Prune any isolated 1px detached specks from small-angle rotation & seal crisp 1px #211B2B silhouette!
+    # 8. Prune any isolated 1px detached specks from rotation & seal crisp 1px #211B2B silhouette!
     out = pe.prune_small(out, min_px=6)
     out = _ensure_1px_outline(out)
     return out
@@ -798,13 +769,13 @@ def render_iris_rig_frame(
 
 def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
     """
-    Boss-grade 8F living Idle with rock-solid planted snow boots, 1-frame head follow-through,
-    gentle Scale2x billowing hair breeze, and soft breathing sleeve sway (ZERO hair splitting!).
+    Boss-grade 8F living Idle for slender Iris: rock-solid planted boots, 1-frame head follow-through,
+    gentle Scale2x hair breeze, and soft breathing slender sleeve motion (ZERO widening/splitting!).
     """
     chest_dy = [0,  0, -1, -1, -1,  0,  0,  0]
     head_dy  = [0,  0,  0, -1, -1, -1,  0,  0]
-    hair_deg = [0,  1,  3,  5,  5,  3,  1,  0]
-    arm_deg  = [0,  1,  3,  4,  3,  1,  0, -1]
+    hair_deg = [0,  1,  3,  4,  4,  3,  1,  0]
+    arm_deg  = [0,  1,  2,  3,  2,  1,  0, -1]
 
     def anim(rig):
         frames = []
@@ -814,7 +785,6 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
                 torso_dy=chest_dy[fi],
                 head_dy=head_dy[fi],
                 hair_deg=float(hair_deg[fi]),
-                skirt_dy=chest_dy[fi],
                 arm_near_deg=float(arm_deg[fi]),
                 arm_far_deg=float(-arm_deg[fi]),
                 static_legs=True,
@@ -836,55 +806,36 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
 
 def build_iris_smooth_run_12f(rig_fr, rig_br):
     """
-    Boss-Resource-Grade 12-Frame Smooth Run Cycle (@ 15 FPS · 6 micro-frames per step x 2 symmetric steps):
-      - Max 1px vertical step per frame: top_y = [28, 29, 28, 27, 26, 27] x 2 (ZERO 3px snaps!)
-      - Continuous 12-step figure-8 running snow-boot gait (Contact->Down->Pass->Push->Peak->Reach)
-      - Smooth 12-step opposite puffy fur-sleeve pendulum via 4x Scale2x EPX RotSprite
-      - Flowing wavy back-hair tail with 2-frame follow-through lag & flared coat hem sway
-      - 100% anatomically synchronized between FR (3/4 front-right) and BR (3/4 back-right)
+    Unified Pure-Harmonic 12-Frame Smooth Walk/Trot Cycle (@ 14 FPS) for Slender 33px Iris:
+      - 100% cohesive gait across ALL 12 frames (ZERO frozen 3F splits, ZERO concept-switching!):
+        * Stance leg (0..180°): glides smoothly front -> under hip -> back while planted on floor (y=60)!
+        * Swing leg (180..360°): lifts gracefully through a smooth semicircular arc (-2.0px peak) forward!
+      - 1px crisp step bounce with Boss-style 1-frame head follow-through (torso_dy vs head_dy!)
+      - Pure cosine opposite arm swing (±18° slender sleeves — ZERO bulky puffing!)
+      - Pure sine 2-beat flowing hair wave (0°..8°!) & unwarped slender mini-skirt!
+      - 100% anatomically synchronized between FR (3/4 front-right) and BR (3/4 back-right)!
     """
-    # Exact 12-frame continuous vertical & forward lean wave (at most 1px delta per frame!)
-    torso_dy = [ 0,  1,  0, -1, -2, -1,   0,  1,  0, -1, -2, -1]
-    head_dy  = [ 0,  1,  0, -1, -2, -1,   0,  1,  0, -1, -2, -1]
-    torso_dx = [ 0,  0,  0,  1,  1,  0,   0,  0,  0,  1,  1,  0]
-    head_dx  = [ 0,  0,  1,  1,  1,  0,   0,  0,  1,  1,  1,  0]
+    HIP_CX = 33.5
+    STRIDE_AX = 2.8    # Natural cute 5.6px stride width for 33px slender chibi!
+    LIFT_AY   = 2.0    # Crisp 2px foot lift arc on swing phase
+    LEG_TILT  = 16.0   # Gentle ±16° boot tilt (preserves crisp snow-boot silhouette!)
 
-    # Flowing hair secondary wave (2-frame phase lag behind vertical bounce!)
-    hair_deg = [ 8.0, 12.0, 14.0,  7.0,  2.0,  4.0,   8.0, 12.0, 14.0,  7.0,  2.0,  4.0]
-    skirt_deg = [-4.0, -2.0,  0.0,  3.0,  5.0,  2.0,   4.0,  2.0,  0.0, -3.0, -5.0, -2.0]
-    skirt_dy = [ 0,  1,  1,  0, -1, -1,   0,  1,  1,  0, -1, -1]
+    # 1px crisp step bounce with 1-frame head follow-through (exact boss-reasource cadence!)
+    torso_dy = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
+    head_dy  = [0, 0,  0, -1, -1, -1, 0, 0,  0, -1, -1, -1]
 
-    # Continuous 12-step figure-8 gait in ABSOLUTE HIP-CENTER coordinates (hip_cx = 33.0)!
-    # Because leg_a rests at x=30.5 and leg_b rests at x=35.5, converting (target_x -> actual_dx)
-    # guarantees 100.0% IDENTICAL symmetrical strides on Half A (F0..F5) and Half B (F6..F11)!
-    # Each tuple: (target_x_from_hip33, dy, deg)
-    # Negative deg = foot swung forward-right (CCW); Positive deg = foot kicked back-left (CW)!
-    HIP_CX = 33.0
-    half_stance_push = [
-        ( 4.2,  0.8, -24.0),  # F0 Contact: front foot landed forward-right on floor (y=60)
-        ( 2.0,  0.4,  -9.0),  # F1 Down: planted under front weight on floor (y=60)
-        (-0.2,  0.2,   4.0),  # F2 Pass: supporting straight under center hip (y=60)
-        (-2.4, -0.4,  18.0),  # F3 Push-off: driving back-left off toe
-        (-4.4, -1.8,  32.0),  # F4 Air Peak: full back-left kick in mid-air
-        (-4.0, -1.2,  28.0),  # F5 Reach: trailing back-left descending
-    ]
-    half_swing_drive = [
-        (-4.0, -0.6,  26.0),  # F0 Contact: back foot pushing/trailing back-left
-        (-3.6, -1.8,  30.0),  # F1 Down: lifting heel up behind
-        (-1.2, -2.2,  10.0),  # F2 Pass: passing tucked neatly underneath skirt
-        ( 1.6, -2.5, -14.0),  # F3 Push-off: driving knee forward-up
-        ( 4.2, -2.4, -28.0),  # F4 Air Peak: high forward knee lift in mid-air
-        ( 4.4, -0.8, -26.0),  # F5 Reach: extending forward-down toward Contact B!
-    ]
-    # Leg R (leg_b, rest x=35.5) leads on Half A (F0..F5), swings on Half B (F6..F11)
-    leg_r_traj = half_stance_push + half_swing_drive
-    # Leg L (leg_a, rest x=30.5) trails/swings on Half A (F0..F5), leads on Half B (F6..F11)
-    leg_l_traj = half_swing_drive + half_stance_push
-
-    # Opposite arm pendulum (12-step smooth cosine wave; negative = forward-right, positive = back-left!)
-    # At F0, Leg R is forward -> Left arm swings FORWARD (-30°), Right arm swings BACK (+24°)!
-    left_arm_deg  = [-30.0, -24.0, -10.0,  10.0,  24.0,  30.0,   30.0,  24.0,  10.0, -10.0, -24.0, -30.0]
-    right_arm_deg = [ 24.0,  18.0,   6.0,  -8.0, -20.0, -26.0,  -26.0, -20.0,  -6.0,   8.0,  20.0,  24.0]
+    def leg_at_phase(theta):
+        # Pure cosine horizontal stride, grounded stance [0..pi], smooth sine lift arc [pi..2pi]!
+        t = theta % (2.0 * math.pi)
+        tx = STRIDE_AX * math.cos(t)
+        deg = -LEG_TILT * math.cos(t)
+        if t < math.pi:
+            # Grounded stance phase: planted cleanly on exact floor y=60 across the entire stance sweep!
+            dy = 0.65 + 0.35 * abs(math.cos(t))
+        else:
+            # Semicircular air swing phase: lifts smoothly up to -LIFT_AY at mid-pass (t = 3pi/2)
+            dy = -LIFT_AY * math.sin(t - math.pi)
+        return tx, dy, deg
 
     def build_side(rig):
         is_b = rig["is_back"]
@@ -892,34 +843,39 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
         rest_bx = rig["leg_b_piv"][0]
         frames = []
         for fi in range(12):
-            tx_l, ldy_l, ldeg_l = leg_l_traj[fi]
-            tx_r, ldy_r, ldeg_r = leg_r_traj[fi]
-            # Convert hip-centered target_x into each leg's exact pixel offset!
+            th = (2.0 * math.pi * fi) / 12.0
+            # Leg R (leg_b) at phase th; Leg L (leg_a) exactly 180° opposite (th + pi)!
+            tx_r, ldy_r, ldeg_r = leg_at_phase(th)
+            tx_l, ldy_l, ldeg_l = leg_at_phase(th + math.pi)
+
             ldx_l = (HIP_CX + tx_l) - rest_ax
             ldx_r = (HIP_CX + tx_r) - rest_bx
+
             # Depth shading: in FR, Right leg (leg_b) is far; in BR, Left leg (leg_a) is far!
             leg_a_spec = (ldx_l, ldy_l, ldeg_l, is_b)
             leg_b_spec = (ldx_r, ldy_r, ldeg_r, not is_b)
 
+            # Pure cosine opposite arm pendulum (±18° slender swing, ZERO frame pauses!)
+            l_arm_deg = -18.0 * math.cos(th)
+            r_arm_deg = +16.0 * math.cos(th)
+
+            # Pure 2-beat sine hair breeze (0°..8°, silky continuous wave!)
+            h_deg = 4.0 + 4.0 * math.sin(2.0 * th - math.pi * 0.25)
+
             if not is_b:
-                # FR: arm_near = Left arm, arm_far = Right arm
-                an_deg = left_arm_deg[fi]
-                af_deg = right_arm_deg[fi]
-                an_dx  = 1.0 if an_deg < -16 else (-0.6 if an_deg > 16 else 0.0)
-                af_dx  = 0.8 if af_deg < -14 else (-0.5 if af_deg > 14 else 0.0)
+                an_deg, af_deg = l_arm_deg, r_arm_deg
+                an_dx = 0.6 if an_deg < -10 else (-0.4 if an_deg > 10 else 0.0)
+                af_dx = 0.4 if af_deg < -10 else (-0.3 if af_deg > 10 else 0.0)
             else:
-                # BR: arm_near = Right arm (viewer's right!), arm_far = Left arm (viewer's left!)
-                an_deg = right_arm_deg[fi]
-                af_deg = left_arm_deg[fi]
-                an_dx  = 0.8 if an_deg < -16 else (-0.6 if an_deg > 16 else 0.0)
-                af_dx  = -0.8 if af_deg > 16 else 0.4
+                an_deg, af_deg = r_arm_deg, l_arm_deg
+                an_dx = 0.5 if an_deg < -10 else (-0.4 if an_deg > 10 else 0.0)
+                af_dx = -0.5 if af_deg > 10 else 0.3
 
             arr = render_iris_rig_frame(
                 rig,
-                torso_dx=torso_dx[fi], torso_dy=torso_dy[fi],
-                head_dx=head_dx[fi],   head_dy=head_dy[fi],
-                hair_deg=hair_deg[fi], hair_dx=-0.5 if head_dx[fi] > 0 else 0.0,
-                skirt_deg=skirt_deg[fi], skirt_dy=skirt_dy[fi],
+                torso_dx=0, torso_dy=torso_dy[fi],
+                head_dx=0,  head_dy=head_dy[fi],
+                hair_deg=h_deg,
                 arm_near_deg=an_deg, arm_near_dx=an_dx,
                 arm_far_deg=af_deg,  arm_far_dx=af_dx,
                 leg_a_spec=leg_a_spec,
@@ -928,7 +884,7 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
             )
             ys = np.where(arr[:, :, 3] >= 128)[0]
             if not is_b:
-                print(f"  [12F RUN FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, hdy={head_dy[fi]:+d}, L_arm={an_deg:+5.1f}°, R_tx={tx_r:+.1f}, L_tx={tx_l:+.1f}")
+                print(f"  [SLIM 12F FR F{fi:02d}] top_y={int(ys.min())}, bot_y={int(ys.max())}, tdy={torso_dy[fi]:+d}, hdy={head_dy[fi]:+d}, L_arm={an_deg:+5.1f}°, R_leg=({tx_r:+.1f},{ldy_r:+.1f}), L_leg=({tx_l:+.1f},{ldy_l:+.1f})")
             frames.append(Image.fromarray(arr, "RGBA"))
         return frames
 

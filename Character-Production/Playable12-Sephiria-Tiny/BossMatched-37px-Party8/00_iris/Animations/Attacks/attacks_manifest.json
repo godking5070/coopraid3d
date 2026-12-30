@@ -4,7 +4,7 @@
   "role": "성소 안내자 · NPC",
   "heroHeightPx": 33,
   "runFrameCount": 12,
-  "runFps": 15,
+  "runFps": 14,
   "directions": [
     "front_right",
     "front_left",
