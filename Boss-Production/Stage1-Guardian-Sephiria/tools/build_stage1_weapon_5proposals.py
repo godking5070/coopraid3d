@@ -120,22 +120,23 @@ def strip_old_weapon(base_im: Image.Image, is_front: bool) -> tuple[np.ndarray, 
     a = arr[:, :, 3] >= 128
 
     if is_front:
-        # Old mace shaft + head strictly outside & below the gauntlet fist (fist is x=26..33, y=56..64)
+        # Remove ALL old mace head + dark shaft pixels right below/left of the bright silver gauntlet knuckles!
+        # (Bright gauntlet fingers sit at x=27..33, y=60..62; old dark shaft stub hung at x=27..32, y=63..68)
         weapon_cut = pat_mod.poly_mask((H, W), [
-            (10, 62), (26, 62), (28, 65), (32, 65), (32, 88), (10, 88),
+            (2, 60), (26, 60), (27, 63), (33, 63), (33, 67), (31, 70), (30, 88), (2, 88),
         ])
-        # Gripping gauntlet hand & lower wrist to composite OVER the new weapon shaft
+        # ONLY the bright armored gauntlet cuff & curled fingers (y=57..62) composite OVER the weapon shaft!
         fist_m = a & pat_mod.poly_mask((H, W), [
-            (25, 56), (34, 56), (34, 65), (24, 65),
-        ])
+            (27, 57), (34, 57), (34, 62), (31, 63), (27, 62),
+        ]) & (~weapon_cut)
     else:
-        # BR fist is x=64..71, y=57..65; old mace shaft + head is below/right
+        # BR bright pearl-silver gauntlet fist sits at x=64..67, y=61..64; old handle exited at y>=65 & x>=68!
         weapon_cut = pat_mod.poly_mask((H, W), [
-            (64, 66), (70, 65), (72, 63), (88, 63), (88, 88), (64, 88),
+            (64, 65), (68, 65), (68, 61), (92, 61), (92, 88), (64, 88),
         ])
         fist_m = a & pat_mod.poly_mask((H, W), [
-            (63, 57), (73, 57), (73, 66), (63, 66),
-        ])
+            (63, 58), (68, 58), (68, 64), (63, 64),
+        ]) & (~weapon_cut)
 
     body = arr.copy()
     body[weapon_cut] = 0
@@ -156,14 +157,14 @@ def _make_weapon_mapper(is_front: bool, angle_tilt: float = 0.0):
       v > 0 : inner side (toward legs, right on FR, left on BR)
     """
     if is_front:
-        ox, oy = 28.5, 61.5
+        ox, oy = 29.0, 62.5
         ang = math.radians(119.5 + angle_tilt)  # down-left
         ux, uy = math.cos(ang), math.sin(ang)
         # Outer side = left/up-left (-uy, +ux) -> wait: for ang=120° (ux=-0.5, uy=+0.866):
         # (+uy, -ux) = (+0.866, +0.5) points RIGHT-DOWN (inner toward legs!) -> so v>0 = inner, v<0 = outer!
         vx, vy = uy, -ux
     else:
-        ox, oy = 68.0, 62.5
+        ox, oy = 65.8, 63.5
         ang = math.radians(60.5 - angle_tilt)   # down-right (mirror of 119.5°)
         ux, uy = math.cos(ang), math.sin(ang)
         # For ang=60° (ux=+0.5, uy=+0.866):

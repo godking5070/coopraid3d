@@ -113,7 +113,7 @@ def draw_statue_weapon(proposal_id: str, is_front: bool) -> np.ndarray:
     H, W = 96, 96
     canvas = np.zeros((H, W, 4), dtype=np.uint8)
 
-    tilt = 14.0 if proposal_id == "S2_village_bell" else (5.0 if proposal_id in ("S1_gate_key", "S4_boundary_stele", "S5_astral_sundial") else 3.0)
+    tilt = 11.0 if proposal_id == "S2_village_bell" else (5.0 if proposal_id in ("S1_gate_key", "S4_boundary_stele", "S5_astral_sundial") else 3.0)
     ox, oy, ux, uy, vx, vy, _ = wbase._make_weapon_mapper(is_front, angle_tilt=tilt)
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
@@ -188,50 +188,43 @@ def draw_statue_weapon(proposal_id: str, is_front: bool) -> np.ndarray:
         put(spur & (U <= 20.2), C_PEARL_MD)
 
     elif proposal_id == "S2_village_bell":
-        # 1. Carved stone-iron bell-staff handle (u = -6.0..+10.5) + golden pommel
-        pom = (U >= -6.4) & (U <= -2.6) & (np.abs(V) <= 2.1)
-        put(pom, C_GOLD_DK); put(pom & (V <= 0.0), C_GOLD_HI)
-        paint_shaft(-2.8, 10.5, 1.4)
-        # Bell suspension yoke / crown mount (u = 9.0..12.2)
-        yoke = (U >= 9.0) & (U <= 12.2) & (np.abs(V) <= 3.6)
+        # 1. Carved stone-iron bell-staff handle (u = -2.4..+9.6) — gripped dead-center inside closed gauntlet fist!
+        paint_shaft(-2.4, 9.6, 1.35)
+        # Bell suspension yoke / crown mount (u = 8.2..11.2)
+        yoke = (U >= 8.2) & (U <= 11.2) & (np.abs(V) <= 3.5)
         put(yoke, C_SLATE_DK)
         put(yoke & (V <= 0.5), C_SILVER)
         put(yoke & (V <= -1.2), C_PEARL_MD)
         # Royal violet rope/tassel collar around yoke
-        knot = (U >= 7.5) & (U <= 9.5) & (np.abs(V) <= 2.2)
+        knot = (U >= 6.8) & (U <= 8.6) & (np.abs(V) <= 2.1)
         put(knot, C_VIO_DK); put(knot & (V <= 0.2), C_VIO_HI)
 
-        # 2. Iconic Flared Sanctuary Bronze-Gold Bell (u = 11.8..22.8)!
-        # Smooth bell profile: narrow shoulder (w=3.8), waist (w=5.0), wide flared lip (w=8.6)!
-        t_b = np.clip((U - 11.8) / 11.0, 0.0, 1.0)
-        half_bell = 3.8 + 1.4 * t_b + 3.5 * (t_b ** 2.4)
-        bell = (U >= 11.8) & (U <= 22.8) & (np.abs(V) <= half_bell)
+        # 2. Iconic Flared Sanctuary Bronze-Gold Bell (u = 10.8..21.6)!
+        t_b = np.clip((U - 10.8) / 10.8, 0.0, 1.0)
+        half_bell = 3.8 + 1.4 * t_b + 3.4 * (t_b ** 2.4)
+        bell = (U >= 10.8) & (U <= 21.6) & (np.abs(V) <= half_bell)
 
-        # Rich metallic bronze-gold cylindrical shading (left/outer bright gold -> cream specular -> warm bronze shadow!)
         put(bell, C_GOLD_DK)
         put(bell & (V <= half_bell * 0.45), C_GOLD_SH)
         put(bell & (V <= half_bell * 0.12), C_GOLD_MD)
         put(bell & (V <= -half_bell * 0.22), C_GOLD_HI)
-        put(bell & (V <= -half_bell * 0.55) & (U <= 21.4), C_CREAM)
+        put(bell & (V <= -half_bell * 0.55) & (U <= 20.2), C_CREAM)
 
-        # Decorative dark-slate & violet sound-bow bands encircling the bell!
-        band_top = bell & (U >= 13.8) & (U <= 15.4)
-        band_bot = bell & (U >= 19.9) & (U <= 21.7)
+        band_top = bell & (U >= 12.8) & (U <= 14.4)
+        band_bot = bell & (U >= 18.8) & (U <= 20.5)
         put(band_top, C_VIO_DK); put(band_top & (V <= 0.0), C_VIO_HI)
         put(band_bot, C_SLATE_DK); put(band_bot & (V <= 0.0), C_SILVER)
-        # Bright raised rim highlight right at the flared mouth lip
-        lip = bell & (U >= 21.7) & (U <= 22.8)
+        lip = bell & (U >= 20.5) & (U <= 21.6)
         put(lip, C_GOLD_MD); put(lip & (V <= 0.5), C_GOLD_HI); put(lip & (V <= -2.5), C_CREAM)
 
         # 3. Dark hollow bell interior shadow + Heavy Steel Bell Clapper protruding from the mouth!
-        mouth = (U >= 22.3) & (U <= 24.3) & (np.abs(V) <= 6.8) & (((U - 22.6) / 1.9) ** 2 + (V / 6.8) ** 2 <= 1.0)
+        mouth = (U >= 21.1) & (U <= 23.0) & (np.abs(V) <= 6.6) & (((U - 21.4) / 1.8) ** 2 + (V / 6.6) ** 2 <= 1.0)
         put(mouth, C_OUT_SOFT)
-        put(mouth & (np.abs(V) <= 4.6), C_VIO_DK)
-        # Iron clapper ball hanging out at u = 24.3, v = 0!
-        clapper = np.hypot(U - 24.3, V) <= 2.35
+        put(mouth & (np.abs(V) <= 4.5), C_VIO_DK)
+        clapper = np.hypot(U - 23.0, V) <= 2.3
         put(clapper, C_SLATE_DK)
-        put(clapper & (V <= 0.4) & (U <= 24.7), C_PEARL_MD)
-        put(clapper & (V <= -0.6) & (U <= 23.9), C_CREAM)
+        put(clapper & (V <= 0.4) & (U <= 23.4), C_PEARL_MD)
+        put(clapper & (V <= -0.6) & (U <= 22.6), C_CREAM)
 
     elif proposal_id == "S3_plaza_lantern":
         # 1. Tall stone-iron lantern pole + golden base cap
@@ -381,6 +374,22 @@ def compose_statue_variant(base_im: Image.Image, proposal_id: str, is_front: boo
     wpn = draw_statue_weapon(proposal_id, is_front)
     out = pat_mod.composite_over(body_no_wpn, wpn)
     out = pat_mod.composite_over(out, fist_ov)
+    # Paint crisp curled armored gauntlet fingers tightly wrapping OVER the shaft at the palm center!
+    fim = Image.fromarray(out, "RGBA")
+    fd = ImageDraw.Draw(fim)
+    if is_front:
+        # Closed armored fingers wrapping over handle at x=28..31, y=61..63
+        fd.rectangle([28, 61, 31, 63], fill=C_PEARL_MD)
+        fd.line([(28, 61), (30, 61)], fill=C_CREAM)
+        fd.point((28, 63), fill=C_SILVER); fd.point((31, 63), fill=C_SLATE_DK)
+        fd.line([(28, 64), (31, 64)], fill=C_OUT)
+    else:
+        # Back-of-hand armored gauntlet fist wrapping firmly over handle at x=64..67, y=62..64
+        fd.rectangle([64, 62, 67, 64], fill=C_PEARL_MD)
+        fd.line([(65, 62), (66, 62)], fill=C_CREAM)
+        fd.point((67, 63), fill=C_SILVER); fd.point((67, 64), fill=C_SLATE_MD)
+        fd.line([(64, 65), (67, 65)], fill=C_OUT)
+    out = np.array(fim)
     out = bld.ensure_1px_outline(out, col=C_OUT)
     return Image.fromarray(out, "RGBA")
 
