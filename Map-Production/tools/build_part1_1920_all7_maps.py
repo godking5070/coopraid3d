@@ -1801,7 +1801,8 @@ def main() -> None:
             "bossNormalOnScreenPx": int(round(62 * 3.0 * 2.40)),
             "bossToHeroRatio": round((62 * 3.0) / (37 * 1.7), 2),
             "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.40",
-            "textureResolutionNote": "At 2.40x zoom on 1920x1080 (visible world 800x450), final production map art should target 3840x2160~4608x2592 (2x~2.4x UHD) to preserve razor-crisp stone outlines."
+            "confirmedArtStyle": "Dot 2px Fine HD Pixel Art (2304x1296, 72-color calm low-saturation cathedral palette, Unity Filter Mode: Point)",
+            "dotTexelRatio": "At 2.40x on 1920x1080, 1 map dot = exact 2x2 screen px (half of Hero 4.08px dot size)"
         },
         "maps": manifest_entries,
     }

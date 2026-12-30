@@ -39,6 +39,9 @@ import build_ingame_scale_viewer as bv
 
 OUT_ROOT = s1_4k.OUT_ROOT
 PIX_DIR = OUT_ROOT / "PixelArt-Variants"
+OFFICIAL_DOT2PX_DIR = OUT_ROOT / "PixelArt-2px"
+EXPORT_DIR = s1_4k.EXPORT_DIR
+NAT_DIR = s1_4k.NAT_DIR
 CMP_DIR = OUT_ROOT / "Scale-Comparison"
 
 
@@ -167,23 +170,26 @@ def render_pixel_zoomed_scene(
 
 
 def main() -> None:
+    import shutil
     PIX_DIR.mkdir(parents=True, exist_ok=True)
+    OFFICIAL_DOT2PX_DIR.mkdir(parents=True, exist_ok=True)
     CMP_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("[1/3] Building clean sharp low-saturation 4608x2592 Stage 1 source for pixel conversion...")
+    print("[1/3] Building clean sharp low-saturation 4608x2592 Stage 1 source for official Dot 2px build...")
     sharp_4k = build_sharp_unblurred_4k_source()
 
+    # Official Dot 2px (2304x1296) uses clean 72-color calm cathedral pixel palette & minimal bayer (0.8) -> zero floor speckle!
     specs = [
-        ("dot2px", 2304, 1296, 64, 3.0, "01_stage1_dot_2px_2304x1296.png", "Stage1_1920x1080_Dot2px_Z240.png", "도트 A안 · 2px 정밀 HD 도트 (2304×1296 · 64색)"),
-        ("dot3px", 1536, 864, 52, 3.5, "01_stage1_dot_3px_1536x864.png", "Stage1_1920x1080_Dot3px_Z240.png", "도트 B안 · 3px 밸런스 도트 (1536×864 · 52색 · 추천)"),
-        ("dot4px", 1152, 648, 44, 4.0, "01_stage1_dot_4px_1152x648.png", "Stage1_1920x1080_Dot4px_Z240.png", "도트 C안 · 4px 영웅동일 도트 (1152×648 · 44색)"),
+        ("dot2px", 2304, 1296, 72, 0.8, "01_stage1_dot_2px_2304x1296.png", "Stage1_1920x1080_Dot2px_Z240.png", "도트 2px 확정 · 정밀 HD 도트 (2304×1296 · 72색 · Point)"),
+        ("dot3px", 1536, 864, 56, 1.5, "01_stage1_dot_3px_1536x864.png", "Stage1_1920x1080_Dot3px_Z240.png", "도트 3px · 밸런스 도트 (1536×864 · 56색)"),
+        ("dot4px", 1152, 648, 48, 2.0, "01_stage1_dot_4px_1152x648.png", "Stage1_1920x1080_Dot4px_Z240.png", "도트 4px · 영웅 1:1 도트 (1152×648 · 48색)"),
     ]
 
     heroes = {k: m7.load_party8_hero(p) for k, p in m7.HERO_PATHS.items()}
     bosses = {k: (Image.open(spec["path"]).convert("RGBA"), spec["fx"], spec["fy"]) for k, spec in m7.BOSS_SPECS.items()}
     s1_m = [m for m in m1920.MAPS_META if m["key"] == "stage1"][0]
 
-    print("[2/3] Generating 2px, 3px, and 4px clean pixel-art Stage 1 maps...")
+    print("[2/3] Generating official polished Dot 2px (2304x1296) and reference 3px/4px variants...")
     pix_renders = []
     for key, pw, ph, n_col, bayer, raw_name, shot_name, lbl in specs:
         pim = convert_to_clean_pixel_art(sharp_4k, pw, ph, n_colors=n_col, bayer_strength=bayer)
@@ -191,12 +197,24 @@ def main() -> None:
         pim.save(out_p, format="PNG", optimize=True)
         print(f"  Saved {out_p.name} ({pw}x{ph}, {out_p.stat().st_size / 1024:.1f} KB)")
 
+        if key == "dot2px":
+            # Export as Official Stage 1 Dot 2px Master (2304x1296) + Unity Export + 1920x1080 preview copy
+            off_p = OFFICIAL_DOT2PX_DIR / "01_stage1_village_square_dot2px_2304x1296.png"
+            exp_dot_p = EXPORT_DIR / "stage1_dot2px.png"
+            shutil.copy2(out_p, off_p)
+            shutil.copy2(out_p, exp_dot_p)
+            # Also update 1920x1080 standard preview with crisp downsampled dot2px
+            fhd_p = NAT_DIR / "01_stage1_village_square.png"
+            pim.resize((1920, 1080), Image.Resampling.LANCZOS).save(fhd_p, format="PNG", optimize=True)
+            shutil.copy2(fhd_p, EXPORT_DIR / "stage1.png")
+            print(f"  Exported Official Stage 1 Dot 2px: {off_p.name} & {exp_dot_p.name}")
+
         shot = render_pixel_zoomed_scene(pim, s1_m, heroes, bosses, 2.40, 960, 595, 1.7, 3.0, badge_text=None)
         shot.save(CMP_DIR / shot_name, format="PNG", optimize=True)
         shot_badged = render_pixel_zoomed_scene(pim, s1_m, heroes, bosses, 2.40, 960, 595, 1.7, 3.0, badge_text=lbl)
-        pix_renders.append((shot_badged, key == "dot3px"))
+        pix_renders.append((shot_badged, key == "dot2px"))
 
-    print("[3/3] Building 4-style comparison sheet (Soft 4K vs 2px / 3px / 4px Dot)...")
+    print("[3/3] Building 4-style comparison sheet (Soft 4K vs Confirmed Dot 2px / 3px / 4px)...")
     soft_4k = Image.open(s1_4k.UHD_DIR / "01_stage1_village_square_4608x2592.png").convert("RGB")
     soft_badged = bv.render_zoomed_ingame_scene(
         soft_4k, s1_m, heroes, bosses, 2.40, 960, 595, 1.7, 3.0, False, True,
@@ -207,15 +225,15 @@ def main() -> None:
     tw, th, gap, hdr = 960, 540, 16, 70
     sheet = Image.new("RGB", (tw * 2 + gap * 3, hdr + th * 2 + gap * 3), (12, 13, 22))
     sd = ImageDraw.Draw(sheet)
-    sd.text((22, 14), "ASTELLA · Stage 1 (2.40× · H1.7 · B3.0) 소프트 4K vs 도트 3단계(2px / 3px / 4px) 비교", fill=(246, 214, 126), font=bv.load_font(24, True))
-    sd.text((22, 46), "영웅 1도트 ≈ 4.08px 기준 · 2px(정밀 HD 도트) / 3px(밸런스 RPG 도트) / 4px(영웅 1:1 동일 도트) · 저채도 차분한 팔레트 유지", fill=(166, 174, 206), font=bv.load_font(14, False))
+    sd.text((22, 14), "ASTELLA · Stage 1 (2.40× · H1.7 · B3.0) 확정 도트 2px vs 소프트 4K / 도트 3px·4px 비교", fill=(246, 214, 126), font=bv.load_font(24, True))
+    sd.text((22, 46), "확정: 도트 2px (2304×1296 · 72색 · Unity Point 필터) · 2.40× 1080p에서 1도트=2px (영웅 4.08px의 절반 밀도)", fill=(166, 174, 206), font=bv.load_font(14, False))
     for i, (im_full, hi) in enumerate(items):
         r, c = i // 2, i % 2
         px_x, py_y = gap + c * (tw + gap), hdr + gap + r * (th + gap)
         sheet.paste(im_full.resize((tw, th), Image.Resampling.LANCZOS), (px_x, py_y))
         sd.rectangle([px_x, py_y, px_x + tw - 1, py_y + th - 1], outline=(109, 242, 180) if hi else (78, 84, 120), width=3 if hi else 1)
     sheet.save(CMP_DIR / "Stage1_240x_PixelArt_Compare_4Styles.png", format="PNG", optimize=True)
-    print("DONE: Stage 1 pixel-art variants & 4-style comparison saved.")
+    print("DONE: Official Stage 1 Dot 2px (2304x1296) & 4-style comparison saved.")
 
 
 if __name__ == "__main__":

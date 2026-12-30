@@ -22,7 +22,8 @@
     "bossNormalOnScreenPx": 446,
     "bossToHeroRatio": 2.96,
     "unityOrthoSizeFormula": "baseFullMapOrthoSize / 2.40",
-    "textureResolutionNote": "At 2.40x zoom on 1920x1080 (visible world 800x450), final production map art should target 3840x2160~4608x2592 (2x~2.4x UHD) to preserve razor-crisp stone outlines."
+    "confirmedArtStyle": "Dot 2px Fine HD Pixel Art (2304x1296, 72-color calm low-saturation cathedral palette, Unity Filter Mode: Point)",
+    "dotTexelRatio": "At 2.40x on 1920x1080, 1 map dot = exact 2x2 screen px (half of Hero 4.08px dot size)"
   },
   "maps": [
     {
@@ -53,13 +54,14 @@
     {
       "id": "01_stage1_village_square",
       "exportFile": "stage1.png",
-      "exportFile4K": "stage1_4k.png",
-      "masterFile4KPlus": "../UHD-4K/01_stage1_village_square_4608x2592.png",
+      "exportFileDot2px": "stage1_dot2px.png",
+      "masterFileDot2px": "../PixelArt-2px/01_stage1_village_square_dot2px_2304x1296.png",
       "masterSizePx": [
-        4608,
-        2592
+        2304,
+        1296
       ],
-      "stageTag": "Stage 1 · 2:1 마름모 (4K+)",
+      "unityFilterMode": "Point (no filter)",
+      "stageTag": "Stage 1 · 2:1 마름모 (도트 2px 확정)",
       "titleKo": "마을 광장",
       "titleEn": "Village Square",
       "projection": "2:1 Isometric Diamond (Unified Style A)",

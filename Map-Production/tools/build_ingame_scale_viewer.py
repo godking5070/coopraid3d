@@ -37,6 +37,7 @@ REPO_ROOT = m1920.REPO_ROOT
 OUT_ROOT = m1920.OUT_ROOT
 UHD_DIR = OUT_ROOT / "UHD-4K"
 PIX_DIR = OUT_ROOT / "PixelArt-Variants"
+DOT2PX_DIR = OUT_ROOT / "PixelArt-2px"
 NAT_DIR = m1920.NAT_DIR
 EXPORT_DIR = m1920.EXPORT_DIR
 CMP_DIR = OUT_ROOT / "Scale-Comparison"
@@ -159,6 +160,7 @@ def render_zoomed_ingame_scene(
     is_hard: bool = False,
     with_hud: bool = True,
     badge_text: str | None = None,
+    nearest_map: bool = False,
 ) -> Image.Image:
     """Render a true 1920x1080 in-game view with camera zoom + crisp sprites + native 1080p HUD."""
     # 1) Compute clamped camera viewport in 1920x1080 world coordinates
@@ -169,7 +171,7 @@ def render_zoomed_ingame_scene(
     vx1 = vx0 + view_w
     vy1 = vy0 + view_h
 
-    # Crop & zoom map cleanly into 1920x1080 viewport — supports native 4K+ (4608x2592 / 3840x2160) sources!
+    # Crop & zoom map cleanly into 1920x1080 viewport — supports native Dot 2px (NEAREST) & 4K+ (LANCZOS)!
     mw, mh = map_im.size
     sx, sy = mw / W, mh / H
     map_crop = map_im.crop((
@@ -178,7 +180,8 @@ def render_zoomed_ingame_scene(
         int(round(vx1 * sx)),
         int(round(vy1 * sy)),
     ))
-    cv = map_crop.resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
+    resample = Image.Resampling.NEAREST if nearest_map else Image.Resampling.LANCZOS
+    cv = map_crop.resize((W, H), resample).convert("RGBA")
 
     def world_to_screen(wx: float, wy: float) -> tuple[float, float]:
         return ((wx - vx0) * cam_zoom, (wy - vy0) * cam_zoom)
@@ -258,10 +261,12 @@ def build_static_scale_sheets(
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
     lobby_rec.save(CMP_DIR / "Lobby_1920x1080_Final_Z240_H17_B30.png", format="PNG", optimize=True)
 
+    s1_is_dot = built[s1_m["id"]].size == (2304, 1296)
     s1_rec = render_zoomed_ingame_scene(
         built[s1_m["id"]], s1_m, heroes, bosses,
         cam_zoom=2.40, cam_cx=960, cam_cy=595,
         hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
+        nearest_map=s1_is_dot,
     )
     s1_rec.save(CMP_DIR / "Stage1_1920x1080_InGameView_Recommended.png", format="PNG", optimize=True)
     s1_rec.save(CMP_DIR / "Stage1_1920x1080_Final_Z240_H17_B30.png", format="PNG", optimize=True)
@@ -399,6 +404,7 @@ def build_static_scale_sheets(
             cam_zoom=2.40, cam_cx=cx_m, cam_cy=cy_m,
             hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
             badge_text=f"{mm['stage_tag']} · {mm['title']} (2.40× · H1.7 · B3.0)",
+            nearest_map=(built[mm["id"]].size == (2304, 1296)),
         )
         r, c = idx // 3, idx % 3
         px = g7 + c * (tw7 + g7)
@@ -442,6 +448,7 @@ def build_static_scale_sheets(
             cam_zoom=2.40, cam_cx=960, cam_cy=595,
             hero_scale=1.7, boss_scale=3.0, is_hard=False, with_hud=True,
             badge_text=None,
+            nearest_map=(built[s1_m["id"]].size == (2304, 1296)),
         )
         cmp_im = after_im.copy()
         cmp_im.paste(before_im.crop((0, 0, W // 2, H)), (0, 0))
@@ -450,8 +457,8 @@ def build_static_scale_sheets(
         f_lbl = load_font(20, True)
         cd.rounded_rectangle([24, 980, 595, 1054], radius=12, fill=(14, 15, 28, 232), outline=(255, 126, 156, 235), width=2)
         cd.text((40, 1002), "BEFORE · 기존 1344×756 원본 (3.43× 늘림)", fill=(255, 178, 196), font=f_lbl)
-        cd.rounded_rectangle([1315, 980, 1896, 1054], radius=12, fill=(14, 15, 28, 232), outline=(109, 242, 180, 235), width=2)
-        cd.text((1332, 1002), "AFTER · 신규 4608×2592 4K+ 마스터 (1:1)", fill=(109, 242, 180), font=f_lbl)
+        cd.rounded_rectangle([1275, 980, 1896, 1054], radius=12, fill=(14, 15, 28, 232), outline=(109, 242, 180, 235), width=2)
+        cd.text((1292, 1002), "AFTER · 확정 도트 2px (2304×1296 · Point)", fill=(109, 242, 180), font=f_lbl)
         cmp_im.save(CMP_DIR / "Stage1_240x_Before_vs_After_4K.png", format="PNG", optimize=True)
 
     print(f"Saved static zoomed scale comparison sheets in: {CMP_DIR}")
@@ -473,14 +480,19 @@ def build_interactive_ingame_viewer(
 
     map_uris = {}
     for mid, im in built.items():
-        if im.width > 3840:
+        if im.size == (2304, 1296):
+            map_uris[mid] = pil_to_lossless_webp_uri(im)
+        elif im.width > 3840:
             im_emb = im.resize((3840, 2160), Image.Resampling.LANCZOS)
             map_uris[mid] = m7.pil_to_webp_uri(im_emb, quality=90)
         elif im.width > 1920:
             map_uris[mid] = m7.pil_to_webp_uri(im, quality=90)
         else:
             map_uris[mid] = m7.pil_to_webp_uri(im, quality=88)
-    # Also embed Stage 1 lossless pixel-art variants (2px / 3px / 4px) for live in-browser style switching!
+    # Keep Soft 4K Stage 1 available as fallback comparison tab + embed lossless pixel-art variants (2px / 3px / 4px)!
+    s1_4k_p = UHD_DIR / "01_stage1_village_square_3840x2160.png"
+    if s1_4k_p.exists():
+        map_uris["01_stage1_soft4k"] = m7.pil_to_webp_uri(Image.open(s1_4k_p).convert("RGB"), quality=90)
     for pkey, fname in [
         ("01_stage1_dot2px", "01_stage1_dot_2px_2304x1296.png"),
         ("01_stage1_dot3px", "01_stage1_dot_3px_1536x864.png"),
@@ -649,8 +661,8 @@ def build_interactive_ingame_viewer(
 
     <div class="grp" id="topStyleBtns" style="border-color:rgba(109,242,180,0.45);background:rgba(109,242,180,0.08);">
       <span class="lbl" style="color:var(--mint);">1맵 화풍</span>
-      <button class="btn mint" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
-      <button class="btn" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px</button>
+      <button class="btn" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
+      <button class="btn mint" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px (확정)</button>
       <button class="btn" data-s1style="dot3px" onclick="setS1Style('dot3px')">3 도트 3px</button>
       <button class="btn" data-s1style="dot4px" onclick="setS1Style('dot4px')">4 도트 4px</button>
     </div>
@@ -672,14 +684,14 @@ def build_interactive_ingame_viewer(
 
     <aside class="sidebar" id="sidebar">
       <div class="panel-box" style="border-color:rgba(109,242,180,0.48);background:rgba(109,242,180,0.06);">
-        <div class="panel-title"><span style="color:var(--mint);">1맵 배경 화풍 (단축키 1~4)</span><span class="slider-val" style="color:var(--mint);" id="s1StyleTxt">소프트 4K</span></div>
+        <div class="panel-title"><span style="color:var(--mint);">1맵 배경 화풍 (단축키 1~4)</span><span class="slider-val" style="color:var(--mint);" id="s1StyleTxt">도트 2px (확정)</span></div>
         <div class="chip-row" id="s1StyleChips">
-          <button class="chip sel" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
-          <button class="chip" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px</button>
-          <button class="chip" data-s1style="dot3px" onclick="setS1Style('dot3px')">3 도트 3px (추천)</button>
+          <button class="chip" data-s1style="soft4k" onclick="setS1Style('soft4k')">1 소프트 4K</button>
+          <button class="chip sel" data-s1style="dot2px" onclick="setS1Style('dot2px')">2 도트 2px (확정)</button>
+          <button class="chip" data-s1style="dot3px" onclick="setS1Style('dot3px')">3 도트 3px</button>
           <button class="chip" data-s1style="dot4px" onclick="setS1Style('dot4px')">4 도트 4px (1:1)</button>
         </div>
-        <div class="slider-sub">1스테이지에서 일러스트 vs 도트 실시간 비교 · 숫자키 1~4 전환</div>
+        <div class="slider-sub">확정: 도트 2px (2304×1296 · 72색 · Point) · 숫자키 1~4 실시간 비교</div>
       </div>
 
       <div class="panel-box zoom-box">
@@ -812,7 +824,7 @@ const state = {{
   followHero: true,
   heroScale: 1.7,
   bossScale: 3.0,
-  s1Style: 'soft4k',
+  s1Style: 'dot2px',
   bgBlur: 0.0,
   hud: true,
   heroes: true,
@@ -1073,7 +1085,7 @@ function render() {{
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-vp.vx0, -vp.vy0);
 
-  // 1) Map backdrop (supports native 4K WebP + Stage 1 crisp NEAREST pixel-art variants + optional blur!)
+  // 1) Map backdrop (supports Official Dot 2px NEAREST + Soft 4K comparison + optional blur!)
   ctx.save();
   const isPixS1 = (m.key === 'stage1' && state.s1Style !== 'soft4k' && imgCache.maps['01_stage1_' + state.s1Style]);
   ctx.imageSmoothingEnabled = !isPixS1;
@@ -1082,6 +1094,8 @@ function render() {{
   let mapImg = imgCache.maps[m.id];
   if (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base']) {{
     mapImg = imgCache.maps['00_lobby_clean_base'];
+  }} else if (m.key === 'stage1' && state.s1Style === 'soft4k' && imgCache.maps['01_stage1_soft4k']) {{
+    mapImg = imgCache.maps['01_stage1_soft4k'];
   }} else if (isPixS1) {{
     mapImg = imgCache.maps['01_stage1_' + state.s1Style];
   }}
@@ -1393,11 +1407,12 @@ def main() -> None:
     }
     built = {}
     for m in m1920.MAPS_META:
-        # Automatically prefer native 4K+ (4608x2592) or 4K UHD (3840x2160) master when available!
+        # Automatically prefer Official Dot 2px (2304x1296), then 4K+ (4608x2592), then FHD!
+        p_dot2 = DOT2PX_DIR / f"{m['id']}_dot2px_2304x1296.png"
         p_4608 = UHD_DIR / f"{m['id']}_4608x2592.png"
         p_3840 = UHD_DIR / f"{m['id']}_3840x2160.png"
         p_fhd = NAT_DIR / f"{m['id']}.png"
-        src_p = p_4608 if p_4608.exists() else (p_3840 if p_3840.exists() else p_fhd)
+        src_p = p_dot2 if p_dot2.exists() else (p_4608 if p_4608.exists() else (p_3840 if p_3840.exists() else p_fhd))
         built[m["id"]] = Image.open(src_p).convert("RGB")
         print(f"  Loaded {m['id']} from {src_p.name} ({built[m['id']].size[0]}x{built[m['id']].size[1]})")
     lobby_clean_p = EXPORT_DIR / "lobby_clean_base.png"
