@@ -856,16 +856,16 @@ def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_mode=None):
 
     toe_dir = "right"
     if stand_mode == "fr_left":
-        # Lance Knight FR Left Boot: 2px ankle (30..31) -> 3px flared foot pointing outward-left (29..31)!
-        toe_dir = "left"
+        # Clean straight 2px standing left leg (matching Party8 3/4 FR art style like 05_bard!)
+        toe_dir = "right"
         rows = [
             (53, 30, 31, "sk"),
             (54, 30, 31, "sk"),
             (55, 30, 31, "sk_hi"),
             (56, 30, 31, "cuff"),
             (57, 30, 31, "upper"),
-            (58, 29, 31, "vamp"),
-            (59, 29, 31, "sole"),
+            (58, 30, 31, "vamp"),
+            (59, 30, 31, "sole"),
         ]
     elif stand_mode == "fr_right":
         # Lance Knight FR Right Boot: 2px ankle (35..36) -> 3px vamp (35..37) -> 3px sole pointing 3/4 right (36..38)!
