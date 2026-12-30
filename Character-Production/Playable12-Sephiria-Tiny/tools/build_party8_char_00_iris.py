@@ -773,9 +773,9 @@ def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
     gentle Scale2x hair breeze, and soft breathing slender sleeve motion (ZERO widening/splitting!).
     """
     chest_dy = [0,  0, -1, -1, -1,  0,  0,  0]
-    head_dy  = [0,  0,  0, -1, -1, -1,  0,  0]
-    hair_deg = [0,  1,  3,  4,  4,  3,  1,  0]
-    arm_deg  = [0,  1,  2,  3,  2,  1,  0, -1]
+    head_dy  = [0,  0, -1, -1, -1,  0,  0,  0]
+    hair_deg = [0,  0,  1,  2,  2,  1,  0,  0]
+    arm_deg  = [0,  1,  2,  2,  2,  1,  0,  0]
 
     def anim(rig):
         frames = []
@@ -820,9 +820,9 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
     LIFT_AY   = 2.0    # Crisp 2px foot lift arc on swing phase
     LEG_TILT  = 16.0   # Gentle ±16° boot tilt (preserves crisp snow-boot silhouette!)
 
-    # 1px crisp step bounce with 1-frame head follow-through (exact boss-reasource cadence!)
+    # 1px crisp step bounce with head & torso locked 1:1 (ZERO neck phase split!)
     torso_dy = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
-    head_dy  = [0, 0,  0, -1, -1, -1, 0, 0,  0, -1, -1, -1]
+    head_dy  = [0, 0, -1, -1, -1, 0,  0, 0, -1, -1, -1, 0]
 
     def leg_at_phase(theta):
         # Pure cosine horizontal stride, grounded stance [0..pi], smooth sine lift arc [pi..2pi]!
@@ -859,8 +859,8 @@ def build_iris_smooth_run_12f(rig_fr, rig_br):
             l_arm_deg = -18.0 * math.cos(th)
             r_arm_deg = +16.0 * math.cos(th)
 
-            # Pure 2-beat sine hair breeze (0°..8°, silky continuous wave!)
-            h_deg = 4.0 + 4.0 * math.sin(2.0 * th - math.pi * 0.25)
+            # Subtle 2-beat sine hair breeze (2°..4° gentle trailing wave so hair never overpowers stride!)
+            h_deg = 3.0 + 1.0 * math.sin(2.0 * th - math.pi * 0.25)
 
             if not is_b:
                 an_deg, af_deg = l_arm_deg, r_arm_deg
