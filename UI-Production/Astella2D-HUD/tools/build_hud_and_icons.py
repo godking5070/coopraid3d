@@ -1916,7 +1916,7 @@ function renderCenterV(ready) {{
       <img class="sk-img" src="${{A.skills9.kv}}">
     </div>
     <span class="v-key num">V</span>
-    <span class="v-lbl num">${{ready ? 'READY' : '아덴 · ' + pct + '%'}}</span>
+    <span class="v-lbl num">${{ready ? 'READY' : pct + '%'}}</span>
   </div>`;
 }}
 
@@ -2245,7 +2245,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-isolated-depth-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-clean-v-pct-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
