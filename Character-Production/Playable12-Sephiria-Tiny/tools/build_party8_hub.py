@@ -59,7 +59,7 @@ ROSTER = [
     {"slug": "00_iris",           "ko": "이리스",      "en": "Iris",            "role": "성소 안내자 · NPC", "face_style": "healer",
      "anim_dir": os.path.join(pe.PARTY8_DIR, "00_iris", "Animations"),
      "idle_file": "Idle/00_iris_idle_4dir_8f_sheet.png",
-     "run_file":  "Run/00_iris_run_4dir_6f_sheet.png",
+     "run_file":  "Run/00_iris_run_4dir_12f_sheet.png",
      "href": "00_iris/Animations/index.html"},
 ]
 
@@ -77,17 +77,20 @@ def main():
             continue
         idle_im = Image.open(ip).convert("RGBA")
         run_im  = Image.open(rp).convert("RGBA")
+        run_n   = max(1, run_im.width // 64)
         with open(mp, "r", encoding="utf-8") as f:
             am = json.load(f)
         skills_summary = [f"[{s['key']}] {s['ko']}" for s in am["skills"]]
         if not skills_summary:
-            skills_summary = ["기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F · 4방향)"]
+            skills_summary = [f"기본 모션 (대기 8F + 눈깜빡임 · 달리기 {run_n}F · 4방향)"]
         # Grab FR Idle F0 & BR Idle F0 for overview PNG
         preview_items.append((r, idle_im.crop((0, 0, 64, 64)), idle_im.crop((0, 128, 64, 192)), skills_summary))
-        # Embed compact FR+BR 8F Idle & 6F Run (or full 4-dir!) -> check size!
+        # Embed compact FR+BR 8F Idle & Run (dynamic 6F / 12F!)
         chars_data.append({
             "slug": r["slug"], "ko": r["ko"], "en": r["en"], "role": r["role"],
             "faceStyle": r.get("face_style", "lancer"),
+            "runFrames": run_n,
+            "runFps": int(am.get("runFps", 14 if run_n >= 10 else 11)),
             "href": r["href"], "skills": skills_summary,
             "idle": pe.img_to_webp_b64(idle_im),
             "run":  pe.img_to_webp_b64(run_im),
@@ -315,6 +318,7 @@ function loop(ts) {{
   if (!lastT) lastT = ts;
   const dt = Math.min(0.05, (ts - lastT) / 1000);
   lastT = ts;
+  st.elapsed = (st.elapsed || 0) + dt;
   st.acc += dt * (st.anim === "idle" ? 6.5 : 11);
   if (st.acc >= 1) {{
     if (st.anim === "idle") st.idleF = (st.idleF + Math.floor(st.acc)) % 8;
@@ -346,7 +350,9 @@ function loop(ts) {{
     const im = imgs[ch.slug + "_" + st.anim];
     if (!im) return;
     const cx = Math.round(stepX * (idx + 0.55));
-    const f = (st.anim === "idle") ? st.idleF : st.runF;
+    const f = (st.anim === "idle")
+      ? st.idleF
+      : (Math.floor((st.elapsed || 0) * (ch.runFps || 11)) % (ch.runFrames || 6));
     const isHov = (st.hoverIdx === idx);
     const bx0 = cx - Math.round(stepX * 0.44);
     const by0 = groundY - 46 * z;

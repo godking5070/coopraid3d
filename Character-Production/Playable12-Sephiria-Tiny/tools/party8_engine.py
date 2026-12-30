@@ -1208,7 +1208,21 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
     idle_10.paste(bh, (8 * 64, 0)); idle_10.paste(bc, (9 * 64, 0))
     idle_10.paste(ImageOps.mirror(bh), (8 * 64, 64)); idle_10.paste(ImageOps.mirror(bc), (9 * 64, 64))
 
-    run_sheet = Image.open(os.path.join(anim_dir, "Run", f"{char_cfg['slug']}_run_4dir_6f_sheet.png")).convert("RGBA")
+    run_count = int(char_cfg.get("run_frames", 6))
+    run_sheet_path = os.path.join(anim_dir, "Run", f"{char_cfg['slug']}_run_4dir_{run_count}f_sheet.png")
+    if not os.path.exists(run_sheet_path):
+        run_sheet_path = os.path.join(anim_dir, "Run", f"{char_cfg['slug']}_run_4dir_6f_sheet.png")
+    run_sheet = Image.open(run_sheet_path).convert("RGBA")
+    run_count = max(1, run_sheet.width // IDLE_CANVAS)
+    default_run_phases = (
+        ["F0 Contact A", "F1 Down A", "F2 Pass A", "F3 Push A", "F4 Peak A", "F5 Reach A",
+         "F6 Contact B", "F7 Down B", "F8 Pass B", "F9 Push B", "F10 Peak B", "F11 Reach B"]
+        if run_count == 12 else
+        (["F0 Contact A", "F1 Down A", "F2 Air A", "F3 Contact B", "F4 Down B", "F5 Air B"]
+         if run_count == 6 else [f"F{i}" for i in range(run_count)])
+    )
+    default_run_air = [3, 4, 9, 10] if run_count == 12 else ([2, 5] if run_count == 6 else [])
+    run_fps_default = int(char_cfg.get("run_fps", 14 if run_count >= 10 else 11))
     atk_dir = os.path.join(anim_dir, "Attacks")
     with open(os.path.join(atk_dir, "attacks_manifest.json"), "r", encoding="utf-8") as f:
         atk_manifest = json.load(f)
@@ -1273,7 +1287,10 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
         "heroHeightPx": char_cfg.get("height_px", 37),
         "runSheet": img_to_webp_b64(run_sheet),
         "idleSheet": img_to_webp_b64(idle_10),
-        "runPhases": ["F0 Contact A", "F1 Down A", "F2 Air A", "F3 Contact B", "F4 Down B", "F5 Air B"],
+        "runCount": run_count,
+        "runFps": run_fps_default,
+        "runAirFrames": char_cfg.get("run_air_frames", default_run_air),
+        "runPhases": char_cfg.get("run_phases", default_run_phases),
         "idlePhases": ["F0 Rest", "F1 Inhale", "F2 Chest+", "F3 Peak+", "F4 Crest★", "F5 Exhale", "F6 Settle", "F7 Calm"],
         "attacks": attacks_data,
         "vfx": vfx_data,
@@ -1294,10 +1311,12 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
     char_ko = data["charKo"]
     char_role = data["charRole"]
     hero_h = data.get("heroHeightPx", 37)
+    run_n = int(data.get("runCount", 6))
+    run_fps_init = int(data.get("runFps", 11))
     page_title = (
         f"Astella — {char_ko} ({char_role} · {hero_h}px) 대기 · 달리기 · 핵심 스킬 {len(attacks_data)}종 통합 샌드박스"
         if has_attacks else
-        f"Astella — {char_ko} ({char_role} · {hero_h}px) 기본 모션 (대기 8F + 눈깜빡임 · 달리기 6F) 샌드박스"
+        f"Astella — {char_ko} ({char_role} · {hero_h}px) 기본 모션 (대기 8F + 눈깜빡임 · 달리기 {run_n}F) 샌드박스"
     )
     h1_title = (
         f"Astella — {char_ko} ({char_role} · {hero_h}px) 통합 전투 샌드박스"
@@ -1307,7 +1326,7 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
     sub_prefix = (
         f'<span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> 핵심 스킬 {len(attacks_data)}종 즉시 발동(연타 시 콤보 전환) ·\n    '
         if has_attacks else
-        "대기 8F + 2단계 눈깜빡임 · 달리기 6F (4방향 · 빈손 기준) ·\n    "
+        f"대기 8F + 2단계 눈깜빡임 · 달리기 {run_n}F ({run_fps_init} FPS · 4방향 · 빈손 기준) ·\n    "
     )
     skill_bar_style = "" if has_attacks else ' style="display:none;"'
     atk_fps_style = "" if has_attacks else ' style="display:none;"'
@@ -1420,8 +1439,8 @@ def render_sandbox_html_from_data(data, html_path, tag="sandbox"):
       <input type="range" id="atkFpsSlider" min="6" max="18" value="12"{atk_fps_style} />
       <span class="lbl" style="margin-left:10px;">대기 FPS: <strong id="idleFpsVal">6.5</strong></span>
       <input type="range" id="idleFpsSlider" min="3" max="10" step="0.5" value="6.5" />
-      <span class="lbl" style="margin-left:10px;">달리기 FPS: <strong id="runFpsVal">11</strong></span>
-      <input type="range" id="runFpsSlider" min="6" max="16" value="11" />
+      <span class="lbl" style="margin-left:10px;">달리기 FPS: <strong id="runFpsVal">{run_fps_init}</strong></span>
+      <input type="range" id="runFpsSlider" min="6" max="20" value="{run_fps_init}" />
       <span class="lbl" style="margin-left:10px;">배경:</span>
       <div class="grp" id="bgBtns"></div>
       <div class="rgb-bar" id="rgbBar" title="RGB 배경색 지정 (0~255)">
@@ -1474,7 +1493,7 @@ const state = {{
   bgMode: "dungeon",
   bgRgb: [255, 255, 255],
   idleFps: 6.5,
-  runFps: 11,
+  runFps: {run_fps_init},
   atkFps: 12,
   blink: true,
   paused: false,
@@ -1769,7 +1788,8 @@ function update(dt) {{
     }}
     runAcc += dt * state.runFps;
     if (runAcc >= 1) {{
-      state.runFrame = (state.runFrame + Math.floor(runAcc)) % 6;
+      const runN = DATA.runCount || 6;
+      state.runFrame = (state.runFrame + Math.floor(runAcc)) % runN;
       runAcc %= 1;
     }}
 
@@ -1880,7 +1900,8 @@ function render() {{
       ctx.drawImage(aim, f * 96, state.dir * 96, 96, 96, (hpx - 48) * z, (hpy - 76) * z, 96 * z, 96 * z);
     }} else if (state.moving) {{
       if (!runImg) return;
-      const airShrink = (state.runFrame === 2 || state.runFrame === 5) ? 0.76 : 1.0;
+      const runAir = DATA.runAirFrames || [2, 5];
+      const airShrink = runAir.includes(state.runFrame) ? 0.76 : 1.0;
       drawShadow(ctx, hpx * z, hpy * z, Math.floor(10 * z * airShrink), Math.floor(3.5 * z * airShrink));
       ctx.drawImage(runImg, state.runFrame * 64, state.dir * 64, 64, 64, (hpx - 32) * z, (hpy - 60) * z, 64 * z, 64 * z);
     }} else {{
@@ -1924,7 +1945,7 @@ function render() {{
     fTxt = "[" + sk.key + "] " + sk.ko + " · " + sk.phases[f];
     colTxt = "#7ae6ff";
   }} else if (state.moving) {{
-    fTxt = "달리기 6F · " + DATA.runPhases[state.runFrame]; colTxt = "#7be0c0";
+    fTxt = "달리기 " + (DATA.runCount || 6) + "F · " + DATA.runPhases[state.runFrame]; colTxt = "#7be0c0";
   }} else {{
     fTxt = "대기 8F · " + (IDLE_SLOT_LABELS[getIdleSlot(state.dir)] || DATA.idlePhases[state.idleFrame]);
   }}
@@ -1979,10 +2000,11 @@ function render() {{
   const sctx = sc.getContext("2d");
   sctx.imageSmoothingEnabled = false;
   sctx.fillStyle = "#1d1b28"; sctx.fillRect(0, 0, sc.width, sc.height);
-  const totalSlots = qAtk ? qAtk.frameCount : (state.quadMode === "idle" ? ((state.dir < 2) ? 10 : 8) : 6);
-  const activeSlot = qAtk ? Math.min(qAtk.frameCount - 1, state.atkFrame) : (state.quadMode === "idle" ? getIdleSlot(state.dir) : state.runFrame);
+  const runN = DATA.runCount || 6;
+  const totalSlots = qAtk ? qAtk.frameCount : (state.quadMode === "idle" ? ((state.dir < 2) ? 10 : 8) : runN);
+  const activeSlot = qAtk ? Math.min(qAtk.frameCount - 1, state.atkFrame) : (state.quadMode === "idle" ? getIdleSlot(state.dir) : (state.runFrame % runN));
   const cellW = sc.width / totalSlots;
-  const sz = getPhysZoom(qAtk ? 1.5 : 2);
+  const sz = getPhysZoom(qAtk ? 1.5 : (totalSlots >= 11 ? 1.5 : 2));
   const sGround = Math.round(128 * curDpr), sPad = Math.round(3 * curDpr);
   for (let i = 0; i < totalSlots; i++) {{
     const cx0 = Math.round(i * cellW), cw0 = Math.round(cellW) - sPad * 2;
@@ -2015,7 +2037,7 @@ function render() {{
   }}
 
   const curLbl = qAtk ? ("[" + qAtk.key + "] " + qAtk.phases[activeSlot] + " (" + (activeSlot + 1) + "/" + totalSlots + ")")
-    : (state.quadMode === "idle" ? (IDLE_SLOT_LABELS[activeSlot] + " (" + (activeSlot + 1) + "/" + totalSlots + ")") : (DATA.runPhases[activeSlot] + " (" + (activeSlot + 1) + "/6)"));
+    : (state.quadMode === "idle" ? (IDLE_SLOT_LABELS[activeSlot] + " (" + (activeSlot + 1) + "/" + totalSlots + ")") : (DATA.runPhases[activeSlot] + " (" + (activeSlot + 1) + "/" + runN + ")"));
   const lblEl = document.getElementById("curFrameLabel");
   if (lblEl && lblEl.textContent !== curLbl) lblEl.textContent = curLbl;
   document.querySelectorAll("#framePillBtns .btn").forEach((p, idx) => p.classList.toggle("active", idx === activeSlot));
@@ -2050,7 +2072,8 @@ function selectInspectFrame(slot) {{
     const s = ((slot % maxS) + maxS) % maxS;
     state.forcedIdleSlot = s; if (s < 8) state.idleFrame = s; state.attacking = false;
   }} else {{
-    state.runFrame = ((slot % 6) + 6) % 6; state.attacking = false;
+    const runN = DATA.runCount || 6;
+    state.runFrame = ((slot % runN) + runN) % runN; state.attacking = false;
   }}
   syncPauseUI();
 }}
@@ -2131,7 +2154,7 @@ function renderButtons() {{
   syncBgControls();
 
   const qb = document.getElementById("quadModeBtns"); qb.innerHTML = "";
-  [["idle", "대기 8F"], ["run", "달리기 6F"], ...DATA.attacks.map((sk) => [sk.slug, "[" + sk.key + "] " + sk.ko])].forEach(([k, lbl]) => {{
+  [["idle", "대기 8F"], ["run", "달리기 " + (DATA.runCount || 6) + "F"], ...DATA.attacks.map((sk) => [sk.slug, "[" + sk.key + "] " + sk.ko])].forEach(([k, lbl]) => {{
     const b = document.createElement("button"); b.className = "btn" + (state.quadMode === k ? " active" : ""); b.textContent = lbl;
     b.onclick = () => {{
       state.quadMode = k; state.forcedIdleSlot = null;
@@ -2179,7 +2202,7 @@ document.getElementById("frameStrip").onclick = (e) => {{
   const rect = e.target.getBoundingClientRect();
   const relX = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
   const qAtk = getAttackBySlug(state.quadMode);
-  const totalSlots = qAtk ? qAtk.frameCount : (state.quadMode === "idle" ? ((state.dir < 2) ? 10 : 8) : 6);
+  const totalSlots = qAtk ? qAtk.frameCount : (state.quadMode === "idle" ? ((state.dir < 2) ? 10 : 8) : (DATA.runCount || 6));
   selectInspectFrame(Math.floor(relX * totalSlots));
 }};
 
@@ -2245,8 +2268,8 @@ boot();
     return html_path, kb
 
 
-def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_br, skills_results, vfx_specs):
-    """Persist Idle 8F+Blink, Run 6F, Attacks 4-Dir sheets & frames, Manifest, Preview PNG, and Sandbox HTML."""
+def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_br, skills_results, vfx_specs, idle_override=None):
+    """Persist Idle 8F+Blink, Run (6F or 12F), Attacks 4-Dir sheets & frames, Manifest, Preview PNG, and Sandbox HTML."""
     cdir = os.path.join(PARTY8_DIR, char_cfg["slug"])
     anim_dir = os.path.join(cdir, "Animations")
     idle_dir = os.path.join(anim_dir, "Idle")
@@ -2257,9 +2280,12 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
     os.makedirs(atk_dir, exist_ok=True)
 
     # 1. Idle 8F + 2F Blink
-    idle_by_dir, (bh, bc) = build_living_idle_8f(
-        base_fr_arr, base_br_arr, char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"]
-    )
+    if idle_override is not None:
+        idle_by_dir, (bh, bc) = idle_override
+    else:
+        idle_by_dir, (bh, bc) = build_living_idle_8f(
+            base_fr_arr, base_br_arr, char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"]
+        )
     idle_sheet = Image.new("RGBA", (IDLE_CANVAS * 8, IDLE_CANVAS * 4), (0, 0, 0, 0))
     for ri, d in enumerate(DIRS):
         strip = make_strip(idle_by_dir[d])
@@ -2268,19 +2294,20 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
     idle_sheet.save(os.path.join(idle_dir, f"{char_cfg['slug']}_idle_4dir_8f_sheet.png"), "PNG")
     make_strip([bh, bc]).save(os.path.join(idle_dir, f"{char_cfg['slug']}_idle_front_right_blink_2f.png"), "PNG")
 
-    # 2. Run 6F
+    # 2. Run (dynamic frame count: 6F standard or 12F boss-grade smooth!)
+    n_run = len(run_fr)
     run_by_dir = {
         "front_right": run_fr,
         "front_left":  [ImageOps.mirror(im) for im in run_fr],
         "back_right":  run_br,
         "back_left":   [ImageOps.mirror(im) for im in run_br],
     }
-    run_sheet = Image.new("RGBA", (IDLE_CANVAS * 6, IDLE_CANVAS * 4), (0, 0, 0, 0))
+    run_sheet = Image.new("RGBA", (IDLE_CANVAS * n_run, IDLE_CANVAS * 4), (0, 0, 0, 0))
     for ri, d in enumerate(DIRS):
         strip = make_strip(run_by_dir[d])
-        strip.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_{d}_6f.png"), "PNG")
+        strip.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_{d}_{n_run}f.png"), "PNG")
         run_sheet.paste(strip, (0, ri * IDLE_CANVAS))
-    run_sheet.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_4dir_6f_sheet.png"), "PNG")
+    run_sheet.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_4dir_{n_run}f_sheet.png"), "PNG")
 
     # 3. 4 Core Skills (4-Dir)
     manifest_skills = []
@@ -2330,7 +2357,9 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
     with open(os.path.join(atk_dir, "attacks_manifest.json"), "w", encoding="utf-8") as f:
         json.dump({
             "character": char_cfg["slug"], "ko": char_cfg["ko"], "role": char_cfg["role"],
-            "heroHeightPx": 37, "directions": DIRS, "skills": manifest_skills,
+            "heroHeightPx": char_cfg.get("height_px", 37), "runFrameCount": n_run,
+            "runFps": int(char_cfg.get("run_fps", 14 if n_run >= 10 else 11)),
+            "directions": DIRS, "skills": manifest_skills,
         }, f, ensure_ascii=False, indent=2)
 
     if len(skills_results) > 0:
@@ -2344,21 +2373,23 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
             idle_by_dir["front_right"], idle_by_dir["back_right"], bh, bc,
             run_fr, run_br,
             os.path.join(anim_dir, f"Preview-{char_cfg['slug']}-BasicMotions.png"),
+            hero_h=char_cfg.get("height_px", 37),
         )
     html_path, kb = build_character_sandbox_html(char_cfg, anim_dir, vfx_specs)
     return {"anim_dir": anim_dir, "preview": prev_path, "html": html_path, "kb": kb}
 
 
-def build_basic_motions_preview_png(char_ko, char_role, idle_fr, idle_br, bh, bc, run_fr, run_br, out_path):
-    """Build a crisp 3x inspection preview sheet for Idle 8F + Blink + Run 6F (FR & BR)."""
-    scale = 3
+def build_basic_motions_preview_png(char_ko, char_role, idle_fr, idle_br, bh, bc, run_fr, run_br, out_path, hero_h=37):
+    """Build a crisp inspection preview sheet for Idle 8F + Blink + Run (6F or 12F, FR & BR)."""
+    n_run = len(run_fr)
+    scale = 2 if n_run >= 10 else 3
     cw, ch = 64 * scale, 64 * scale
     lbl_w, pad, hdr = 175, 14, 68
     rows_spec = [
         ("대기 FR (8F+Blink)", idle_fr[:8] + [bh, bc], (230, 190, 88, 255)),
         ("대기 BR (8F)",       idle_br[:8],            (188, 174, 238, 255)),
-        ("달리기 FR (6F)",     run_fr[:6],             (122, 230, 255, 255)),
-        ("달리기 BR (6F)",     run_br[:6],             (132, 224, 168, 255)),
+        (f"달리기 FR ({n_run}F)", run_fr[:n_run],      (122, 230, 255, 255)),
+        (f"달리기 BR ({n_run}F)", run_br[:n_run],      (132, 224, 168, 255)),
     ]
     max_cols = max(len(r[1]) for r in rows_spec)
     W = lbl_w + max_cols * (cw + 6) + pad * 2
@@ -2366,18 +2397,19 @@ def build_basic_motions_preview_png(char_ko, char_role, idle_fr, idle_br, bh, bc
     im = Image.new("RGBA", (W, H), (22, 20, 30, 255))
     dr = ImageDraw.Draw(im)
     f_t, f_s, f_l, f_sm = get_font(20, True), get_font(12, False), get_font(14, True), get_font(11, False)
-    dr.text((pad + 6, 12), f"ASTELLA — {char_ko} ({char_role} · 37px) 기본 모션 (대기 8F+눈깜빡임 · 달리기 6F)", fill=(246, 238, 217, 255), font=f_t)
-    dr.text((pad + 6, 40), "4방향 · 37px 통일 규격 · 힐러형 곡선 눈매 · 빈손 기준 (3× NEAREST)", fill=(172, 166, 198, 255), font=f_s)
+    dr.text((pad + 6, 12), f"ASTELLA — {char_ko} ({char_role} · {hero_h}px) 기본 모션 (대기 8F+눈깜빡임 · 달리기 {n_run}F)", fill=(246, 238, 217, 255), font=f_t)
+    dr.text((pad + 6, 40), f"4방향 · {hero_h}px 규격 · 힐러형 곡선 눈매 · 빈손 기준 ({scale}× NEAREST)", fill=(172, 166, 198, 255), font=f_s)
     for ri, (title, frames, acc) in enumerate(rows_spec):
         ry = hdr + ri * (ch + 10)
         dr.rounded_rectangle([pad, ry, pad + lbl_w - 10, ry + ch], radius=8, fill=(32, 29, 44, 255), outline=(64, 58, 86, 255))
         dr.rectangle([pad + 8, ry + 14, pad + 14, ry + 48], fill=acc)
         dr.text((pad + 22, ry + 18), title, fill=acc, font=f_l)
+        is_idle_row = (ri == 0)
         for fi, fr in enumerate(frames):
             rx = pad + lbl_w + fi * (cw + 6)
             dr.rounded_rectangle([rx, ry, rx + cw, ry + ch], radius=6, fill=(36, 33, 50, 255), outline=(60, 54, 82, 255))
             im.alpha_composite(fr.resize((cw, ch), Image.Resampling.NEAREST), (rx, ry))
-            tag = f"F{fi}" if fi < 8 else ("Half" if fi == 8 else "Shut")
+            tag = ("Half" if fi == 8 else "Shut") if (is_idle_row and fi >= 8) else f"F{fi}"
             dr.text((rx + 6, ry + 6), tag, fill=(210, 204, 230, 255), font=f_sm)
     im.save(out_path, "PNG")
     return out_path
