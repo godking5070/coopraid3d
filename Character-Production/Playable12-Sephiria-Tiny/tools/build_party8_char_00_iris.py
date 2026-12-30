@@ -583,20 +583,39 @@ def build_iris_rig(base_arr, is_back=False):
     leg_a_raw = np.where(leg_a_m[:, :, None], arr, 0).astype(np.uint8)
     leg_b_raw = np.where(leg_b_m[:, :, None], arr, 0).astype(np.uint8)
 
-    # 2. Separate Hair Tail, Slender Sleeves, Torso+Skirt, and Crisp Native Head
+    # Exact RGB classification so ZERO hair, gold trim, or navy corset pixels ever leak into sleeves!
+    HAIR_RGBS = {
+        (254, 244, 218), (250, 224, 190), (244, 194, 174), (226, 152, 146), (176, 108, 112),
+    }
+    TRIM_NAVY_RGBS = {
+        (46, 58, 94), (70, 88, 132), (34, 42, 70),
+        (248, 214, 112), (214, 164, 68), (156, 112, 46),
+    }
+    is_hair_px = np.zeros((H, W), dtype=bool)
+    is_trim_navy_px = np.zeros((H, W), dtype=bool)
+    ys_a, xs_a = np.where(a)
+    for y, x in zip(ys_a, xs_a):
+        k = (int(arr[y, x, 0]), int(arr[y, x, 1]), int(arr[y, x, 2]))
+        if k in HAIR_RGBS:
+            is_hair_px[y, x] = True
+        elif k in TRIM_NAVY_RGBS:
+            is_trim_navy_px[y, x] = True
+
+    # 2. Separate Hair Tail, Slender Sleeves (strictly sleeve-white + hand-skin ONLY!), Torso+Skirt, and Crisp Native Head
     if not is_back:
-        # FR: Wavy back hair tail strictly left of shoulder (x=22..28, y=41..48)
-        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (29, 41), (27, 49), (21, 49)])
-        # Near (left) slender white sleeve + tiny hand (x=25..30, y=46..51)
-        arm_near_m = a & _poly_mask((H, W), [(24, 46), (31, 45), (30, 52), (24, 52)]) & (~_poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
-        # Far (right) slender white sleeve + tiny hand (x=38..42, y=45..52)
-        arm_far_m = a & _poly_mask((H, W), [(38, 45), (43, 45), (43, 52), (38, 52)])
+        # FR: Wavy back hair tail left of shoulder (all hair pixels in x=21..29, y=41..50!)
+        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (29, 41), (29, 50), (21, 50)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (26, 41), (25, 48), (21, 48)]))
+        # Near (left) slender white sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
+        arm_near_m = a & _poly_mask((H, W), [(24, 46), (30, 46), (30, 52), (24, 52)]) & (~is_hair_px) & (~is_trim_navy_px) & (~hair_tail_m)
+        # Far (right) slender white sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
+        arm_far_m = a & _poly_mask((H, W), [(38, 46), (43, 46), (43, 52), (38, 52)]) & (~is_hair_px) & (~is_trim_navy_px)
 
         arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
         arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        arm_near_core[46, 29] = w_hi
-        arm_near_core[47, 29] = w_hi
+        for y, x in ((46, 29), (47, 28), (47, 29), (48, 28), (48, 29), (49, 27), (49, 28)):
+            arm_near_core[y, x] = w_hi
         arm_near_core[50, 26] = skin_c
+        arm_near_core[50, 27] = skin_c
 
         arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
         arm_far_core = _strip_outer_dark_outline(arm_far_raw)
@@ -629,25 +648,25 @@ def build_iris_rig(base_arr, is_back=False):
             "head": head_arr,
             "hair_tail": hair_tail_core, "hair_piv": (28.5, 41.5),
             "torso": torso_arr,
-            "arm_near": arm_near_core, "arm_near_piv": (30.0, 45.8),
+            "arm_near": arm_near_core, "arm_near_piv": (29.8, 46.0),
             "arm_far":  arm_far_core,  "arm_far_piv":  (38.0, 46.0),
             "leg_a": leg_a_core, "leg_a_raw": leg_a_raw, "leg_a_piv": (31.0, 54.0),
             "leg_b": leg_b_core, "leg_b_raw": leg_b_raw, "leg_b_piv": (36.0, 54.0),
         }
     else:
-        # BR: Lush flowing back hair below white veil (y=41..48, x=22..35)
-        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (36, 41), (33, 49), (21, 49)])
-        # Viewer-right slender sleeve + tiny hand (her Right arm, x=37..42, y=46..51)
-        arm_near_m = a & _poly_mask((H, W), [(37, 46), (43, 46), (43, 52), (37, 52)])
-        # Viewer-left far sleeve + tiny hand peeking under hair (x=25..30, y=48..51)
-        arm_far_m = a & _poly_mask((H, W), [(25, 48), (30, 48), (30, 51), (25, 51)])
+        # BR: Lush flowing back hair below white veil (y=41..49, x=21..36)
+        hair_tail_m = a & _poly_mask((H, W), [(21, 41), (36, 41), (34, 49), (21, 49)]) & (is_hair_px | _poly_mask((H, W), [(21, 41), (33, 41), (31, 48), (21, 48)]))
+        # Viewer-right slender sleeve + tiny hand ONLY (0% hair, 0% navy/gold!)
+        arm_near_m = a & _poly_mask((H, W), [(37, 46), (43, 46), (43, 52), (37, 52)]) & (~is_hair_px) & (~is_trim_navy_px)
+        # Viewer-left far sleeve + tiny hand peeking under hair ONLY (0% hair, 0% navy/gold!)
+        arm_far_m = a & _poly_mask((H, W), [(25, 48), (30, 48), (30, 51), (25, 51)]) & (~is_hair_px) & (~is_trim_navy_px)
 
         arm_near_raw = np.where(arm_near_m[:, :, None], arr, 0).astype(np.uint8)
         arm_near_core = _strip_outer_dark_outline(arm_near_raw)
-        for y, x in ((47, 38), (48, 38), (48, 39), (49, 39), (49, 40)):
+        for y, x in ((47, 38), (48, 38), (48, 39), (49, 38), (49, 39), (49, 40), (50, 39)):
             arm_near_core[y, x] = w_hi
         arm_near_core[50, 40] = skin_c
-        arm_near_core[50, 41] = skin_c
+        arm_near_core[50, 41] = 0
 
         arm_far_raw = np.where(arm_far_m[:, :, None], arr, 0).astype(np.uint8)
         arm_far_core = _strip_outer_dark_outline(arm_far_raw)
