@@ -257,10 +257,15 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
         idraw.line([outer_pts[3], outer_pts[0], outer_pts[1]], fill=LOBBY_GOLD_HI, width=2)
         idraw.polygon(inner_pts, outline=LOBBY_COMPASS_INK, width=2)
 
-    # 5) Central 8-Point Warm Antique-Gold Celestial Compass (matches BEFORE Sanctuary golden glow!)
+    # 5) Central 8-Point Celestial Sanctuary Emblem — 1:1 faithful geometry matching original Lobby!
+    #    - Outer bezel (1.00..0.945), Second zodiac ring (0.855..0.822), Double hairline inner ring (0.625/0.558)
+    #    - 16 radial gold spokes connecting outer bezel (0.95) to inner double ring (0.61)
+    #    - 8 tiny hand-carved celestial glyphs tucked between the 8 star points at r=0.44
+    #    - 4 bold diagonal points reaching 0.89 + 4 majestic wide cardinal points reaching outer rim 1.005
+    #    - Central astrolabe hub with 24 engraved slate-channel tick marks & open slate core
     ccx = 960.0 * S4X - bx0
     ccy = 579.0 * S4Y - by0
-    rx, ry = 386.0, 220.0
+    rx, ry = 386.0, 222.0
     ss = 2
     cw, ch = int(math.ceil(rx * 2.35)) * ss, int(math.ceil(ry * 2.35)) * ss
     comp = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
@@ -275,59 +280,96 @@ def build_lobby_native_4k_floor_and_compass(clean_1920: Image.Image) -> tuple[Im
         a = math.radians(ang_deg)
         return (ox + math.cos(a) * Rx * frac, oy + math.sin(a) * Ry * frac)
 
-    def draw_gold_ring(outer_f: float, inner_f: float, bevel_w: int = 4) -> None:
+    def draw_gold_ring(outer_f: float, inner_f: float, bevel_w: int = 3, col_mid=LOBBY_GOLD_MID, col_hi=LOBBY_GOLD_HI, col_sh=LOBBY_GOLD_SH) -> None:
         ring_im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         rd = ImageDraw.Draw(ring_im)
-        rd.ellipse(ell_box(outer_f + 0.011), fill=(*LOBBY_COMPASS_INK, 230))
-        rd.ellipse(ell_box(outer_f), fill=(*LOBBY_GOLD_MID, 245))
-        rd.arc(ell_box(outer_f - 0.005), start=190, end=350, fill=(*LOBBY_GOLD_HI, 245), width=bevel_w * ss)
-        rd.arc(ell_box(outer_f - 0.005), start=15, end=175, fill=(*LOBBY_GOLD_SH, 240), width=bevel_w * ss)
-        rd.ellipse(ell_box(inner_f + 0.011), fill=(*LOBBY_COMPASS_INK, 225))
+        rd.ellipse(ell_box(outer_f + 0.009), fill=(*LOBBY_COMPASS_INK, 220))
+        rd.ellipse(ell_box(outer_f), fill=(*col_mid, 245))
+        rd.arc(ell_box(outer_f - 0.004), start=190, end=350, fill=(*col_hi, 240), width=bevel_w * ss)
+        rd.arc(ell_box(outer_f - 0.004), start=15, end=175, fill=(*col_sh, 235), width=bevel_w * ss)
+        rd.ellipse(ell_box(inner_f + 0.009), fill=(*LOBBY_COMPASS_INK, 215))
         cut = Image.new("L", (cw, ch), 255)
         ImageDraw.Draw(cut).ellipse(ell_box(inner_f), fill=0)
         r_a = np.minimum(np.array(ring_im.split()[3]), np.array(cut))
         ring_im.putalpha(Image.fromarray(r_a, mode="L"))
         comp.alpha_composite(ring_im)
 
-    cd.ellipse(ell_box(1.015, dy=3.0), fill=(26, 24, 34, 32))
-    cd.ellipse(ell_box(0.93), fill=(38, 36, 46, 24))
-    for k in range(32):
-        ang = k * (360.0 / 32.0)
-        p0, p1 = ell_pt(0.942, ang), ell_pt(0.768, ang)
-        is_major = (k % 4 == 0)
-        cd.line([p0, p1], fill=(*LOBBY_COMPASS_INK, 175), width=(5 if is_major else 3) * ss)
-        cd.line([p0, p1], fill=(*LOBBY_GOLD_HI, 235) if is_major else (*LOBBY_GOLD_MID, 215), width=(3 if is_major else 2) * ss)
+    # Very subtle stone recess under the emblem (keeps stone tiles completely visible inside!)
+    cd.ellipse(ell_box(1.01, dy=3.0), fill=(26, 26, 38, 28))
 
-    draw_gold_ring(1.00, 0.932, bevel_w=5)
-    draw_gold_ring(0.778, 0.720, bevel_w=4)
-    cd.ellipse(ell_box(0.505), outline=(*LOBBY_COMPASS_INK, 175), width=4 * ss)
-    cd.ellipse(ell_box(0.505), outline=(*LOBBY_GOLD_MID, 215), width=2 * ss)
+    # 16 radial antique-gold spokes connecting outer bezel (0.955) -> inner double hairline ring (0.61)
+    for k in range(16):
+        ang = k * 22.5
+        p0, p1 = ell_pt(0.955, ang), ell_pt(0.612, ang)
+        cd.line([p0, p1], fill=(*LOBBY_COMPASS_INK, 200), width=6 * ss)
+        cd.line([p0, p1], fill=(*LOBBY_GOLD_MID, 235), width=3 * ss)
 
-    def draw_needle(ang_deg: float, tip_frac: float, base_frac: float, half_span_deg: float) -> None:
+    # Exact 3 concentric ring groups matching original [Image #1]:
+    # 1) Outer bezel ring (1.00 .. 0.942)
+    draw_gold_ring(1.000, 0.942, bevel_w=4)
+    # 2) Second zodiac ring right inside outer bezel (0.855 .. 0.818)
+    draw_gold_ring(0.855, 0.818, bevel_w=3)
+    # 3) Inner double-hairline astrolabe ring (0.625 .. 0.598 and 0.568 .. 0.545)
+    draw_gold_ring(0.625, 0.598, bevel_w=2, col_mid=LOBBY_GOLD_SH, col_hi=LOBBY_GOLD_MID, col_sh=LOBBY_GOLD_SH)
+    draw_gold_ring(0.568, 0.545, bevel_w=2, col_mid=LOBBY_GOLD_SH, col_hi=LOBBY_GOLD_MID, col_sh=LOBBY_GOLD_SH)
+
+    # 8 delicate carved pale-gold celestial runes tucked between the 8 star points at r=0.45
+    rune_angles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+    for ridx, rang in enumerate(rune_angles):
+        rc = ell_pt(0.455, rang)
+        s = 7.0 * ss
+        if ridx % 4 == 0:
+            pts_r = [(rc[0] - s * 0.6, rc[1] - s * 0.4), (rc[0] + s * 0.4, rc[1] - s * 0.1), (rc[0] - s * 0.2, rc[1] + s * 0.6)]
+        elif ridx % 4 == 1:
+            pts_r = [(rc[0] - s * 0.3, rc[1] - s * 0.6), (rc[0] + s * 0.3, rc[1]), (rc[0] - s * 0.3, rc[1] + s * 0.6)]
+        elif ridx % 4 == 2:
+            pts_r = [(rc[0] - s * 0.5, rc[1] - s * 0.3), (rc[0], rc[1] + s * 0.4), (rc[0] + s * 0.6, rc[1] - s * 0.2)]
+        else:
+            pts_r = [(rc[0] - s * 0.4, rc[1] + s * 0.4), (rc[0], rc[1] - s * 0.5), (rc[0] + s * 0.5, rc[1] + s * 0.3)]
+        cd.line(pts_r, fill=(*LOBBY_COMPASS_INK, 155), width=4 * ss)
+        cd.line(pts_r, fill=(*LOBBY_GOLD_HI, 210), width=2 * ss)
+
+    # Helper to draw bold, majestic 2-facet antique-gold star points matching original [Image #1]
+    def draw_needle(ang_deg: float, tip_frac: float, base_frac: float, half_span_deg: float, swap_light: bool = False) -> None:
         tip = ell_pt(tip_frac, ang_deg)
         left_b = ell_pt(base_frac, ang_deg - half_span_deg)
         right_b = ell_pt(base_frac, ang_deg + half_span_deg)
         c_pt = (ox, oy)
         sh_off = 3.5 * ss
-        cd.polygon([(c_pt[0], c_pt[1] + sh_off), (left_b[0], left_b[1] + sh_off), (tip[0], tip[1] + sh_off), (right_b[0], right_b[1] + sh_off)], fill=(22, 20, 32, 70))
-        cd.polygon([c_pt, left_b, tip], fill=(*LOBBY_GOLD_HI, 250))
-        cd.polygon([c_pt, tip, right_b], fill=(*LOBBY_GOLD_SH, 250))
-        cd.line([left_b, tip], fill=(*LOBBY_GOLD_PEAK, 240), width=2 * ss)
-        cd.line([c_pt, tip], fill=(*LOBBY_COMPASS_INK, 195), width=2 * ss)
-        cd.polygon([c_pt, left_b, tip, right_b], outline=(*LOBBY_COMPASS_INK, 235), width=2 * ss)
+        cd.polygon(
+            [(c_pt[0], c_pt[1] + sh_off), (left_b[0], left_b[1] + sh_off), (tip[0], tip[1] + sh_off), (right_b[0], right_b[1] + sh_off)],
+            fill=(22, 20, 32, 65),
+        )
+        c1, c2 = (LOBBY_GOLD_SH, LOBBY_GOLD_HI) if swap_light else (LOBBY_GOLD_HI, LOBBY_GOLD_SH)
+        cd.polygon([c_pt, left_b, tip], fill=(*c1, 250))
+        cd.polygon([c_pt, tip, right_b], fill=(*c2, 250))
+        # Crisp sunlit bevel highlight on the lit facet edge
+        lit_edge = [right_b, tip] if swap_light else [left_b, tip]
+        cd.line(lit_edge, fill=(*LOBBY_GOLD_PEAK, 225), width=2 * ss)
+        cd.line([c_pt, tip], fill=(*LOBBY_COMPASS_INK, 185), width=2 * ss)
+        cd.polygon([c_pt, left_b, tip, right_b], outline=(*LOBBY_COMPASS_INK, 230), width=2 * ss)
 
+    # 4 bold diagonal points reaching past second ring (0.895), then 4 wide majestic cardinal points reaching outer bezel (1.005)!
     for ang in (45.0, 135.0, 225.0, 315.0):
-        draw_needle(ang, tip_frac=0.745, base_frac=0.22, half_span_deg=19.0)
+        draw_needle(ang, tip_frac=0.895, base_frac=0.255, half_span_deg=23.5, swap_light=(ang in (45.0, 135.0)))
     for ang in (0.0, 90.0, 180.0, 270.0):
-        draw_needle(ang, tip_frac=0.975, base_frac=0.24, half_span_deg=21.0)
+        draw_needle(ang, tip_frac=1.005, base_frac=0.275, half_span_deg=26.5, swap_light=(ang in (90.0,)))
 
-    cd.ellipse(ell_box(0.242), fill=(*LOBBY_COMPASS_INK, 235))
-    cd.ellipse(ell_box(0.220), fill=(*LOBBY_GOLD_MID, 248))
-    cd.arc(ell_box(0.212), start=185, end=355, fill=(*LOBBY_GOLD_HI, 245), width=4 * ss)
-    cd.ellipse(ell_box(0.165), fill=(*LOBBY_COMPASS_INK, 230))
-    cd.ellipse(ell_box(0.145), fill=(72, 72, 86, 245))
-    cd.ellipse(ell_box(0.098), fill=(*LOBBY_GOLD_HI, 245), outline=(*LOBBY_COMPASS_INK, 225), width=2 * ss)
-    cd.ellipse(ell_box(0.058), fill=(84, 86, 102, 245))
+    # Central Astrolabe Hub (exact layered design from [Image #1]: gold outer rim -> ticked dark slate ring -> inner gold ring -> open slate core!)
+    cd.ellipse(ell_box(0.222), fill=(*LOBBY_COMPASS_INK, 235))
+    cd.ellipse(ell_box(0.206), fill=(*LOBBY_GOLD_HI, 250))
+    cd.arc(ell_box(0.200), start=15, end=175, fill=(*LOBBY_GOLD_SH, 240), width=4 * ss)
+    cd.ellipse(ell_box(0.174), fill=(*LOBBY_COMPASS_INK, 235))
+    cd.ellipse(ell_box(0.162), fill=(58, 56, 68, 250))
+    # 24 fine engraved astrolabe tick marks inside the dark slate hub channel!
+    for k in range(24):
+        ang = k * 15.0
+        t0, t1 = ell_pt(0.158, ang), ell_pt(0.118, ang)
+        cd.line([t0, t1], fill=(*LOBBY_GOLD_MID, 200), width=2 * ss)
+    cd.ellipse(ell_box(0.120), fill=(*LOBBY_COMPASS_INK, 230))
+    cd.ellipse(ell_box(0.108), fill=(*LOBBY_GOLD_MID, 245))
+    cd.ellipse(ell_box(0.088), fill=(*LOBBY_COMPASS_INK, 225))
+    cd.ellipse(ell_box(0.076), fill=(80, 84, 102, 245))
 
     # Downsample compass from 2x supersample straight to Dot 2px (2304x1296) resolution and quantize
     # with its OWN dedicated 16-color warm antique-gold pixel palette so MEDIANCUT on the blue/slate map
