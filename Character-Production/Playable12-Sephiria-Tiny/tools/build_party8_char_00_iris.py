@@ -835,13 +835,12 @@ def _make_slim_arm_layer(H, W, side, pose, is_back=False, dy=0):
     return _ensure_1px_outline(out)
 
 
-def _make_slim_leg_layer(H, W, phase_idx, is_far=False):
+def _make_slim_leg_layer(H, W, phase_idx, is_far=False, stand_cols=None):
     """
-    Hand-crafted, 100% 4-connected, unbroken 2px-wide slim leg + white snow boot for all 12 gait phases:
+    Hand-crafted, 100% 4-connected, unbroken 2px-wide slim leg + white snow boot for all 12 gait phases
+    (and Idle standing pose when stand_cols=(x0, x1) is passed so Idle & Run boots are 100% identical!).
       p0..p5  : Grounded stance sweep (front x=36..37 -> under hip -> back x=30..31, sole at y=59 -> outline y=60!)
       p6..p11 : Lifted swing arc (back x=30..31 -> mid pass -> front x=36..37, lifted 1..2px cleanly off floor!)
-    Guarantees ZERO 1px jagged twigs, ZERO chopped thighs, ZERO dead-center leg stacking (F2/F3 & F8/F9 stay
-    completely separated!), and seamless 1px handoff at F5->F6 and F11->F0!
     """
     out = np.zeros((H, W, 4), dtype=np.uint8)
     sk   = np.array([224, 184, 158, 255] if is_far else [248, 222, 198, 255], dtype=np.uint8)
@@ -849,26 +848,27 @@ def _make_slim_leg_layer(H, W, phase_idx, is_far=False):
     w_md = np.array([206, 214, 230, 255] if is_far else [236, 238, 244, 255], dtype=np.uint8)
     w_sh = np.array([206, 214, 230, 255], dtype=np.uint8)
 
-    # For each phase (0..11), define exact (x0, x1) per row from y=53..bot_y:
-    # rows y=53..55 = warm skin thigh/knee, rows y=56..bot_y = crisp white snow boot!
-    # Every adjacent row shares at least 1 x-column -> 100% 4-connected solid 2px leg!
-    specs = {
-        # --- Stance phase (p0..p5, grounded at y=59 -> outline y=60) ---
-        0:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,36,37),(58,36,37),(59,36,37)],
-        1:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36),(58,35,36),(59,35,36)],
-        2:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35),(58,34,35),(59,34,35)],
-        3:  [(53,33,34),(54,32,33),(55,32,33),(56,32,33),(57,32,33),(58,32,33),(59,32,33)],
-        4:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,31,32),(58,31,32),(59,31,32)],
-        5:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,30,31),(58,30,31),(59,30,31)],
-        # --- Swing phase (p6..p11, lifted 1px on p6/p11 -> y=58, 2px on p7..p10 -> y=57) ---
-        6:  [(53,32,33),(54,31,32),(55,31,32),(56,30,31),(57,30,31),(58,30,31)],
-        7:  [(53,32,33),(54,31,32),(55,31,32),(56,31,32),(57,31,32)],
-        8:  [(53,32,33),(54,32,33),(55,32,33),(56,32,33),(57,32,33)],
-        9:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35)],
-        10: [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36)],
-        11: [(53,34,35),(54,34,35),(55,35,36),(56,36,37),(57,36,37),(58,36,37)],
-    }
-    rows = specs[phase_idx % 12]
+    if stand_cols is not None:
+        sx0, sx1 = stand_cols
+        rows = [(y, sx0, sx1) for y in range(53, 60)]
+    else:
+        specs = {
+            # --- Stance phase (p0..p5, grounded at y=59 -> outline y=60) ---
+            0:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,36,37),(58,36,37),(59,36,37)],
+            1:  [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36),(58,35,36),(59,35,36)],
+            2:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35),(58,34,35),(59,34,35)],
+            3:  [(53,33,34),(54,32,33),(55,32,33),(56,32,33),(57,32,33),(58,32,33),(59,32,33)],
+            4:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,31,32),(58,31,32),(59,31,32)],
+            5:  [(53,32,33),(54,32,33),(55,31,32),(56,31,32),(57,30,31),(58,30,31),(59,30,31)],
+            # --- Swing phase (p6..p11, lifted 1px on p6/p11 -> y=58, 2px on p7..p10 -> y=57) ---
+            6:  [(53,32,33),(54,31,32),(55,31,32),(56,30,31),(57,30,31),(58,30,31)],
+            7:  [(53,32,33),(54,31,32),(55,31,32),(56,31,32),(57,31,32)],
+            8:  [(53,32,33),(54,32,33),(55,32,33),(56,32,33),(57,32,33)],
+            9:  [(53,33,34),(54,34,35),(55,34,35),(56,34,35),(57,34,35)],
+            10: [(53,34,35),(54,34,35),(55,35,36),(56,35,36),(57,35,36)],
+            11: [(53,34,35),(54,34,35),(55,35,36),(56,36,37),(57,36,37),(58,36,37)],
+        }
+        rows = specs[phase_idx % 12]
     for y, x0, x1 in rows:
         if y <= 55:
             c0, c1 = sk, sk
@@ -905,28 +905,21 @@ def render_iris_rig_frame(
         af = _shift_part(af, torso_dx, 0)
     out = _composite_over(out, af)
 
-    # 2. Slim Legs / Petite Snow Boots (far-shaded leg drawn first, near-bright leg on top!)
+    # 2. Slim Legs / Petite Snow Boots (100% unified boot design & near/far shading across BOTH Idle & Run!)
     if static_legs:
-        la = rig["leg_a_raw"].copy()
-        lb = rig["leg_b_raw"].copy()
-        if torso_dy < 0:
-            for lraw in (la, lb):
-                top_r = np.zeros_like(lraw)
-                top_r[54, :] = lraw[54, :]
-                out = _composite_over(out, _shift_part(top_r, 0, -1))
-        out = _composite_over(out, la)
-        out = _composite_over(out, lb)
+        la = _make_slim_leg_layer(H, W, 0, is_far=is_b, stand_cols=(30, 31))
+        lb = _make_slim_leg_layer(H, W, 0, is_far=(not is_b), stand_cols=(35, 36))
     else:
         # In FR: leg_a (Left) is NEAR (bright, on top), leg_b (Right) is FAR (cool-shaded, behind)
         # In BR: leg_b (Right) is NEAR (bright, on top), leg_a (Left) is FAR (cool-shaded, behind)
         la = _make_slim_leg_layer(H, W, leg_a_phase, is_far=is_b)
         lb = _make_slim_leg_layer(H, W, leg_b_phase, is_far=(not is_b))
-        if is_b:
-            out = _composite_over(out, la)
-            out = _composite_over(out, lb)
-        else:
-            out = _composite_over(out, lb)
-            out = _composite_over(out, la)
+    if is_b:
+        out = _composite_over(out, la)
+        out = _composite_over(out, lb)
+    else:
+        out = _composite_over(out, lb)
+        out = _composite_over(out, la)
 
     # 3. Flowing Back Hair Tail (behind torso on FR; OVER upper back & under veil on BR!)
     hx, hy = rig["hair_piv"]
