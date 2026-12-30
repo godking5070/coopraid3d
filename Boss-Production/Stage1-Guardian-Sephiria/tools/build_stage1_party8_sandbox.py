@@ -213,7 +213,8 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
     shield_arr[shield_m] = arr[shield_m]
     shield_arr = ensure_1px_outline(pat_mod.remove_small_components(shield_arr, 18))
 
-    # Mace + Arm layer + solid outline-free core for crisp RotSprite rotation
+    # Separate Right Arm + Gauntlet Fist + Independent Sanctuary Bell-Hammer (2-joint articulation!)
+    import build_stage1_weapon_statue_5proposals as stw_mod
     mace_arr = np.zeros_like(arr)
     mace_arr[mace_m] = arr[mace_m]
     m_im = Image.fromarray(mace_arr, "RGBA")
@@ -225,7 +226,36 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
     mace_arr[mace_m] = arr[mace_m]
     mace_arr = pat_mod.remove_small_components(mace_arr, 18)
 
-    # Preserve 100% exact native gauntlet fist, knuckle crease, bell shaft & 1px outline (no polygon overwrite!)
+    # 1) Pure Armored Arm + Gauntlet (ZERO weapon pixels!)
+    arm_only = mace_arr.copy()
+    if is_front:
+        wpn_strip = pat_mod.poly_mask((H, W), [
+            (0, 58), (27, 58), (27, 64), (32, 65), (32, 92), (0, 92),
+        ])
+        fist_poly = pat_mod.poly_mask((H, W), [
+            (27, 59), (33, 59), (33, 64), (27, 64),
+        ])
+        wrist_piv = (29.0, 62.5)
+    else:
+        wpn_strip = pat_mod.poly_mask((H, W), [
+            (64, 65), (68, 65), (68, 59), (95, 59), (95, 92), (64, 92),
+        ])
+        fist_poly = pat_mod.poly_mask((H, W), [
+            (63, 60), (68, 60), (68, 65), (63, 65),
+        ])
+        wrist_piv = (65.8, 63.5)
+
+    arm_only[wpn_strip] = 0
+    arm_only = ensure_1px_outline(pat_mod.remove_small_components(arm_only, 14))
+
+    # 2) Pure Gripping Gauntlet Fist overlay (composites OVER rotated weapon shaft with crisp 1px #211b2b border!)
+    fist_ov = np.zeros_like(arr)
+    fist_m = (arm_only[:, :, 3] >= 128) & fist_poly
+    fist_ov[fist_m] = arm_only[fist_m]
+    fist_ov = ensure_1px_outline(fist_ov)
+
+    # 3) Independent Sanctuary Bell-Hammer sprite centered on exact wrist_piv!
+    weapon_only = stw_mod.draw_statue_weapon("S2_village_bell", is_front)
     mace_core = pat_mod.fill_1px_shear_cracks(mace_arr.copy())
 
     # Legs & Torso
@@ -294,7 +324,10 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
         "pauldron_s": pat_mod.remove_small_components(pauldron_s, 14),
         "pauldron_m_piv": pauldron_m_piv,
         "pauldron_s_piv": pauldron_s_piv,
-        "mace": mace_arr, "mace_core": mace_core, "shield": shield_arr,
+        "mace": mace_arr, "mace_core": mace_core,
+        "arm_only": arm_only, "fist_ov": fist_ov, "weapon_only": weapon_only,
+        "wrist_piv": wrist_piv,
+        "shield": shield_arr,
         "mace_piv": mace_piv, "shld_piv": shld_piv, "shld_sh": shld_sh,
         # Exact Sanctuary Bell-Hammer head center & clapper tip in native 96x96 coords (S2_village_bell, tilt=10°)
         "mace_head_pt": (16, 77) if is_front else (80, 78),
@@ -323,6 +356,23 @@ def _arm_lift_offsets(raise_deg: float, is_front: bool) -> tuple[int, int]:
     return lift_dx, lift_dy
 
 
+def _auto_wrist_deg(raise_deg: float) -> float:
+    """
+    Physically grounded independent wrist bend (FR-sign convention, mirrored by sgn on BR):
+      - Mid-lift (+15..+80°): heavy bronze Sanctuary Bell trails downward with gravity lag (-24°)
+      - High overhead (+80..+135°): wrist cocks the bell proudly skyward (-14..-20°)
+      - Forward slam / cleave (< -10°): wrist whips forward into the impact (-14..-22°)
+    """
+    if abs(raise_deg) < 4.0:
+        return 0.0
+    if raise_deg > 0.0:
+        if raise_deg <= 80.0:
+            return -25.0 * math.sin(math.pi * min(1.0, raise_deg / 85.0))
+        t_hi = min(1.0, (raise_deg - 80.0) / 50.0)
+        return -24.0 + 10.0 * t_hi  # -24° -> -14° skyward bell cock
+    return max(-22.0, raise_deg * 0.30)
+
+
 def get_mace_xy(
     rig: dict,
     body_dx: int = 0, body_dy: int = 0,
@@ -331,23 +381,33 @@ def get_mace_xy(
     kneel: bool = False,
     use_tip: bool = False,
     mace_rot_override: float | None = None,
+    wrist_deg_override: float | None = None,
 ) -> tuple[int, int]:
-    """Compute EXACT 128x128 canvas pixel coordinate of the rotated flanged mace head center (or outer tip)."""
+    """Compute EXACT 128x128 canvas pixel coordinate of the 2-joint articulated Sanctuary Bell head (or clapper tip)."""
     is_f = rig["is_front"]
     sgn = 1.0 if is_f else -1.0
     mx, my = rig["mace_piv"]
+    wpx, wpy = rig["wrist_piv"]
     px0, py0 = rig["mace_tip_pt"] if use_tip else rig["mace_head_pt"]
     mace_dx, mace_dy, _, _, eff_tdy = _clamp_offsets(mace_dx, mace_dy, 0, 0, torso_dy, kneel)
-    rot_deg = mace_rot_override if mace_rot_override is not None else (sgn * mace_deg)
-    raise_deg = (rot_deg if is_f else -rot_deg)
+    rot_arm = mace_rot_override if mace_rot_override is not None else (sgn * mace_deg)
+    raise_deg = (rot_arm if is_f else -rot_arm)
     lift_dx, lift_dy = _arm_lift_offsets(raise_deg, is_f)
-    rad = math.radians(rot_deg)
-    ca, sa = math.cos(rad), math.sin(rad)
-    vx, vy = float(px0 - mx), float(py0 - my)
-    # Exact forward transform matching pat_mod.rotate_nearest inverse map
-    rx = mx + mace_dx + lift_dx + (ca * vx - sa * vy)
-    ry = my + mace_dy + lift_dy + eff_tdy + (sa * vx + ca * vy)
-    # Exact place_on_pat offset: (48, 85) -> (ATK_CENTER_X=64, ATK_FOOT_Y=106) + (body_dx, body_dy)
+    w_deg = wrist_deg_override if wrist_deg_override is not None else _auto_wrist_deg(raise_deg)
+    rot_wpn = rot_arm + sgn * w_deg
+
+    # Joint 1: shoulder -> wrist
+    ra = math.radians(rot_arm)
+    ca_a, sa_a = math.cos(ra), math.sin(ra)
+    wx = mx + mace_dx + lift_dx + (ca_a * (wpx - mx) - sa_a * (wpy - my))
+    wy = my + mace_dy + lift_dy + eff_tdy + (sa_a * (wpx - mx) + ca_a * (wpy - my))
+
+    # Joint 2: wrist -> bell head/tip
+    rw = math.radians(rot_wpn)
+    ca_w, sa_w = math.cos(rw), math.sin(rw)
+    rx = wx + (ca_w * (px0 - wpx) - sa_w * (py0 - wpy))
+    ry = wy + (sa_w * (px0 - wpx) + ca_w * (py0 - wpy))
+
     cx = int(round(rx + (bpe.ATK_CENTER_X - 48) + body_dx))
     cy = int(round(ry + (bpe.ATK_FOOT_Y - 85) + body_dy))
     return max(4, min(bpe.ATK_CANVAS - 5, cx)), max(4, min(bpe.ATK_CANVAS - 5, cy))
@@ -365,11 +425,13 @@ def render_card6_body(
     mace_rot_override: float | None = None,
     mace_over_shield: bool = False,
     whole_rot_deg: float = 0.0,
+    wrist_deg_override: float | None = None,
 ) -> np.ndarray:
-    """Render clean 128x128 RGBA body-only frame (foot at x=64, y=106; ZERO shadow or VFX baked in)."""
+    """Render clean 128x128 RGBA body-only frame with 2-joint articulated Arm + Independent Weapon + Crisp Fist."""
     is_f = rig["is_front"]
     sgn = 1.0 if is_f else -1.0
     mx, my = rig["mace_piv"]
+    wpx, wpy = rig["wrist_piv"]
     sx, sy = rig["shld_piv"]
     pmx, pmy = rig["pauldron_m_piv"]
     psx, psy = rig["pauldron_s_piv"]
@@ -381,6 +443,8 @@ def render_card6_body(
     lift_dx, lift_dy = _arm_lift_offsets(raise_deg, is_f)
     eff_mdx = mace_dx + lift_dx
     eff_mdy = mace_dy + lift_dy
+    eff_wrist_deg = wrist_deg_override if wrist_deg_override is not None else _auto_wrist_deg(raise_deg)
+    rot_wpn = rot_mace + sgn * eff_wrist_deg
 
     # Expressive fortress pauldron hinge: rises clearly up to +32 deg & -4px with overhead arm raise, clearing helmet!
     if raise_deg > 0:
@@ -405,17 +469,36 @@ def render_card6_body(
     pauldron_m = pat_mod.rotate_nearest(rig["pauldron_m"], pmx, pmy, sgn * pm_deg, pm_dx, eff_tdy + pm_dy)
     pauldron_s = pat_mod.rotate_nearest(rig["pauldron_s"], psx, psy, sgn * ps_deg, 0, eff_tdy + ps_dy)
 
-    if abs(rot_mace) >= 0.5:
-        mace = pat_mod.rotate_nearest(rig["mace_core"], mx, my, rot_mace, eff_mdx, eff_mdy + eff_tdy)
-        # Trim any rotated arm-pivot pixels bulging below the lifted armpit line!
+    # 2-Joint Articulated Right Arm + Independent Weapon + Crisp Separated Gauntlet Fist!
+    if abs(rot_mace) >= 0.5 or abs(eff_wrist_deg) >= 0.5:
+        arm_rot = pat_mod.rotate_nearest(rig["arm_only"], mx, my, rot_mace, eff_mdx, eff_mdy + eff_tdy)
+        # Trim any rotated shoulder-pivot pixels bulging below the lifted armpit line!
         if raise_deg >= 60.0:
-            y_cut = max(0, min(mace.shape[0], pmy + eff_tdy + pm_dy + 6))
+            y_cut = max(0, min(arm_rot.shape[0], pmy + eff_tdy + pm_dy + 6))
             jx_lim = mx + eff_mdx
             if is_f:
-                mace[y_cut:, max(0, jx_lim - 4):min(mace.shape[1], jx_lim + 9)] = 0
+                arm_rot[y_cut:, max(0, jx_lim - 4):min(arm_rot.shape[1], jx_lim + 9)] = 0
             else:
-                mace[y_cut:, max(0, jx_lim - 8):min(mace.shape[1], jx_lim + 5)] = 0
-        mace = ensure_1px_outline(mace, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
+                arm_rot[y_cut:, max(0, jx_lim - 8):min(arm_rot.shape[1], jx_lim + 5)] = 0
+        arm_rot = ensure_1px_outline(arm_rot, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
+
+        # Compute exact rotated palm/wrist world center (wx, wy)
+        ra = math.radians(rot_mace)
+        ca_a, sa_a = math.cos(ra), math.sin(ra)
+        wx = mx + eff_mdx + (ca_a * (wpx - mx) - sa_a * (wpy - my))
+        wy = my + eff_mdy + eff_tdy + (sa_a * (wpx - mx) + ca_a * (wpy - my))
+        wdx = int(round(wx - wpx))
+        wdy = int(round(wy - wpy))
+
+        wpn_rot = pat_mod.rotate_nearest(rig["weapon_only"], wpx, wpy, rot_wpn, wdx, wdy)
+        wpn_rot = ensure_1px_outline(pat_mod.fill_1px_shear_cracks(wpn_rot))
+
+        fist_rot = pat_mod.rotate_nearest(rig["fist_ov"], mx, my, rot_mace, eff_mdx, eff_mdy + eff_tdy)
+        fist_rot = ensure_1px_outline(fist_rot)
+
+        # Layer order: arm -> independent weapon -> crisp outlined gauntlet fist gripping OVER handle!
+        mace = pat_mod.composite_over(arm_rot, wpn_rot)
+        mace = pat_mod.composite_over(mace, fist_rot)
     else:
         mace = pat_mod.shift_part(rig["mace"], eff_mdx, eff_mdy + eff_tdy)
         mace = ensure_1px_outline(mace, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
