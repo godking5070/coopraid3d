@@ -72,8 +72,8 @@ CHAR_CFG = {
 RAW = {
     "base_fr": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_fr_idle_v3_1798596742938.jpg"),
     "base_br": os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_br_idle_v3_1798596900059.jpg"),
-    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_front_right_6f_v1_1798597164612.jpg"),
-    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_petite_chibi_run_back_right_6f_v2_1798596998785.jpg"),
+    "run_fr":  os.path.join(pe.BRAIN_DIR, "iris_run_front_right_6f_edited_1798628718370.jpg"),
+    "run_br":  os.path.join(pe.BRAIN_DIR, "iris_run_back_right_6f_edited_v2_1798628840384.jpg"),
 }
 
 
@@ -395,14 +395,15 @@ def main():
     step_rfr = med_h_fr / TARGET_H
     step_rbr = med_h_br / TARGET_H
 
-    # Authentic 6-frame run bounce: Contact/Down planted cleanly on ground line (foot_y=60), Air lifts 2px (-2)!
-    run_dy = [0, 0, -2, 0, 0, -2]
+    # Authentic 6-frame run bounce: Contact/Down planted cleanly on ground line (foot_y=60), Air lifts evenly!
+    run_dy_fr = [0, 0, -2, 0, 0, -1]
+    run_dy_br = [0, 0, -2, 0, 0, -2]
 
     run_fr_arrs = []
     for fi, (srgb, smask, _) in enumerate(run_fr_comps):
         q = pe.resample_native_block_grid(srgb, smask, step_rfr, PAL_00_IRIS)
         q = reinforce_dark_silhouette_border(pe.seal_outline(q))
-        run_fr_arrs.append(place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy[fi]))
+        run_fr_arrs.append(place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy_fr[fi]))
 
     run_fr_arrs = harmonize_iris_run_faces(run_fr_arrs, base_fr_arr, base_ey, base_lx)
     run_fr_imgs = [Image.fromarray(a, "RGBA") for a in run_fr_arrs]
@@ -411,7 +412,7 @@ def main():
     for fi, (srgb, smask, _) in enumerate(run_br_comps):
         q = pe.resample_native_block_grid(srgb, smask, step_rbr, PAL_00_IRIS)
         q = reinforce_dark_silhouette_border(pe.seal_outline(q))
-        placed = place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy[fi])
+        placed = place_in_canvas(q, canvas_sz=64, cx=32, foot_y=60, dy=run_dy_br[fi])
         run_br_imgs.append(Image.fromarray(placed, "RGBA"))
 
     # 3. Save full basic-motion package (Idle 8F+Blink, Run 6F, 4-Dir sheets, Preview PNG, Sandbox HTML!)
