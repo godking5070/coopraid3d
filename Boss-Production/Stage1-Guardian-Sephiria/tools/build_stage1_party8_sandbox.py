@@ -225,19 +225,8 @@ def build_card6_rig(im: Image.Image, is_front: bool) -> dict:
     mace_arr[mace_m] = arr[mace_m]
     mace_arr = pat_mod.remove_small_components(mace_arr, 18)
 
-    mace_core = pat_mod.strip_outer_dark_outline(mace_arr)
-    mc_im = Image.fromarray(mace_core, "RGBA")
-    mcd = ImageDraw.Draw(mc_im)
-    if is_front:
-        # Reinforce gauntlet fist & shaft junction (x=27..33, y=56..65)
-        mcd.polygon([(27, 56), (34, 56), (33, 63), (26, 63)], fill=C_SLATE_MD)
-        mcd.polygon([(28, 57), (32, 57), (32, 62), (27, 62)], fill=C_PEARL_MD)
-        mcd.line([(29, 62), (25, 69)], fill=C_SLATE_DK, width=2)
-    else:
-        mcd.polygon([(63, 57), (69, 57), (70, 64), (64, 64)], fill=C_SLATE_MD)
-        mcd.polygon([(64, 58), (68, 58), (69, 63), (65, 63)], fill=C_PEARL_MD)
-        mcd.line([(66, 63), (70, 70)], fill=C_SLATE_DK, width=2)
-    mace_core = pat_mod.fill_1px_shear_cracks(pat_mod.remove_small_components(np.array(mc_im), 18))
+    # Preserve 100% exact native gauntlet fist, knuckle crease, bell shaft & 1px outline (no polygon overwrite!)
+    mace_core = pat_mod.fill_1px_shear_cracks(mace_arr.copy())
 
     # Legs & Torso
     legs_m = a & (np.arange(H)[:, None] >= 70) & (~mace_m) & (~shield_m) & (~tabard_m)
