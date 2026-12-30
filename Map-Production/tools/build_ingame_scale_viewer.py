@@ -36,6 +36,7 @@ import build_part1_1920_all7_maps as m1920
 REPO_ROOT = m1920.REPO_ROOT
 OUT_ROOT = m1920.OUT_ROOT
 UHD_DIR = OUT_ROOT / "UHD-4K"
+PIX_DIR = OUT_ROOT / "PixelArt-Variants"
 NAT_DIR = m1920.NAT_DIR
 EXPORT_DIR = m1920.EXPORT_DIR
 CMP_DIR = OUT_ROOT / "Scale-Comparison"
@@ -463,6 +464,13 @@ def build_interactive_ingame_viewer(
     lobby_clean_base: Image.Image | None,
 ) -> None:
     # Embed 4K maps at 3840x2160 WebP (quality=90) so in-browser 2.40x zoom is razor-sharp while keeping HTML compact!
+    import base64
+    from io import BytesIO
+    def pil_to_lossless_webp_uri(im_p: Image.Image) -> str:
+        buf = BytesIO()
+        im_p.save(buf, format="WEBP", lossless=True, quality=85)
+        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
     map_uris = {}
     for mid, im in built.items():
         if im.width > 3840:
@@ -472,6 +480,15 @@ def build_interactive_ingame_viewer(
             map_uris[mid] = m7.pil_to_webp_uri(im, quality=90)
         else:
             map_uris[mid] = m7.pil_to_webp_uri(im, quality=88)
+    # Also embed Stage 1 lossless pixel-art variants (2px / 3px / 4px) for live in-browser style switching!
+    for pkey, fname in [
+        ("01_stage1_dot2px", "01_stage1_dot_2px_2304x1296.png"),
+        ("01_stage1_dot3px", "01_stage1_dot_3px_1536x864.png"),
+        ("01_stage1_dot4px", "01_stage1_dot_4px_1152x648.png"),
+    ]:
+        pp = PIX_DIR / fname
+        if pp.exists():
+            map_uris[pkey] = pil_to_lossless_webp_uri(Image.open(pp).convert("RGB"))
     if lobby_clean_base is not None:
         map_uris["00_lobby_clean_base"] = m7.pil_to_webp_uri(lobby_clean_base, quality=88)
     hero_uris = {k: m7.pil_to_data_uri(im) for k, im in heroes.items()}
@@ -720,6 +737,17 @@ def build_interactive_ingame_viewer(
       </div>
 
       <div class="panel-box">
+        <div class="panel-title"><span>1맵 배경 화풍 (소프트 4K vs 도트)</span><span class="slider-val" style="color:var(--mint);" id="s1StyleTxt">소프트 4K</span></div>
+        <div class="chip-row" id="s1StyleChips">
+          <button class="chip sel" data-s1style="soft4k" onclick="setS1Style('soft4k')">소프트 4K</button>
+          <button class="chip" data-s1style="dot2px" onclick="setS1Style('dot2px')">도트 2px (정밀)</button>
+          <button class="chip" data-s1style="dot3px" onclick="setS1Style('dot3px')">도트 3px (추천)</button>
+          <button class="chip" data-s1style="dot4px" onclick="setS1Style('dot4px')">도트 4px (영웅 1:1)</button>
+        </div>
+        <div class="slider-sub">1스테이지(S1 광장)에서 일러스트 vs 도트 배경 실시간 비교 · WASD 이동 지원</div>
+      </div>
+
+      <div class="panel-box">
         <div class="panel-title"><span>배경 부드러움 (추가 Blur)</span><span class="slider-val" style="color:var(--cyan);" id="blurTxt">0.0 px</span></div>
         <div class="slider-row">
           <input type="range" id="blurSlider" min="0.0" max="2.5" step="0.1" value="0.0" oninput="setBgBlur(parseFloat(this.value))">
@@ -776,6 +804,7 @@ const state = {{
   followHero: true,
   heroScale: 1.7,
   bossScale: 3.0,
+  s1Style: 'soft4k',
   bgBlur: 0.0,
   hud: true,
   heroes: true,
@@ -1035,14 +1064,18 @@ function render() {{
   ctx.scale(state.camZoom, state.camZoom);
   ctx.translate(-vp.vx0, -vp.vy0);
 
-  // 1) Map backdrop (uses native 4K WebP source + optional live background-only softness blur!)
+  // 1) Map backdrop (supports native 4K WebP + Stage 1 crisp NEAREST pixel-art variants + optional blur!)
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  const isPixS1 = (m.key === 'stage1' && state.s1Style !== 'soft4k' && imgCache.maps['01_stage1_' + state.s1Style]);
+  ctx.imageSmoothingEnabled = !isPixS1;
+  if (!isPixS1) ctx.imageSmoothingQuality = 'high';
   if (state.bgBlur > 0.01) ctx.filter = `blur(${{state.bgBlur.toFixed(1)}}px)`;
-  const mapImg = (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base'])
-    ? imgCache.maps['00_lobby_clean_base']
-    : imgCache.maps[m.id];
+  let mapImg = imgCache.maps[m.id];
+  if (m.key === 'lobby' && !state.lobbyProps && imgCache.maps['00_lobby_clean_base']) {{
+    mapImg = imgCache.maps['00_lobby_clean_base'];
+  }} else if (isPixS1) {{
+    mapImg = imgCache.maps['01_stage1_' + state.s1Style];
+  }}
   if (mapImg) ctx.drawImage(mapImg, 0, 0, 1920, 1080);
   ctx.restore();
 
@@ -1131,6 +1164,9 @@ function updateUI() {{
   document.getElementById('heroScaleTxt').textContent = state.heroScale.toFixed(1) + '×';
   document.getElementById('bossScaleTxt').textContent = state.bossScale.toFixed(1) + '×';
   document.getElementById('blurTxt').textContent = state.bgBlur.toFixed(1) + ' px';
+  const s1Names = {{ soft4k: '소프트 4K', dot2px: '도트 2px', dot3px: '도트 3px', dot4px: '도트 4px' }};
+  document.getElementById('s1StyleTxt').textContent = s1Names[state.s1Style] || '소프트 4K';
+  document.querySelectorAll('#s1StyleChips .chip').forEach(b => b.classList.toggle('sel', b.dataset.s1style === state.s1Style));
 
   const heroWorldPx = Math.round(37 * state.heroScale);
   const heroScreenPx = Math.round(37 * state.heroScale * state.camZoom);
@@ -1171,6 +1207,7 @@ function setCamZoom(v) {{ state.camZoom = Math.max(1.0, Math.min(3.0, Math.round
 function setHeroScale(v) {{ state.heroScale = Math.round(v * 10) / 10; updateUI(); }}
 function setBossScale(v) {{ state.bossScale = Math.round(v * 10) / 10; updateUI(); }}
 function setBgBlur(v) {{ state.bgBlur = Math.max(0.0, Math.min(2.5, Math.round(v * 10) / 10)); updateUI(); }}
+function setS1Style(st) {{ state.s1Style = st; if (state.mapKey !== 'stage1') state.mapKey = 'stage1'; updateUI(); }}
 function applyCombo(z, hs, bs) {{ state.camZoom = z; state.heroScale = hs; state.bossScale = bs; clampCam(); updateUI(); }}
 function toggleFlag(k) {{ state[k] = !state[k]; updateUI(); }}
 function centerCamera() {{ state.camX = 960; state.camY = 585; clampCam(); updateUI(); }}
