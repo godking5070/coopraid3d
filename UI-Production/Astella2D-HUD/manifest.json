@@ -8,7 +8,7 @@
     "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
     "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
     "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
-    "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) + X Potion offset right, all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames (no parallelogram skew)",
+    "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) flanked symmetrically by Shared Revive slot (left) and Potion X slot (right), all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames",
     "playerHpBar": "Upper HP bar spanning exact width of 3/1 to F/SPC, crisp subtle-shadow numbers (no outline/box)",
     "buffTimers": "Compact timer chip lowered below square border (bottom: -8.5px) for 100% icon art readability"
   },

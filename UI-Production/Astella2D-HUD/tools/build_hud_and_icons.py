@@ -773,7 +773,7 @@ def write_svgs_and_manifest():
             "shieldStyle": "Diagonal 45-degree slash overlay matching G2 gauge angle",
             "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
             "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
-            "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) + X Potion offset right, all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames (no parallelogram skew)",
+            "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) flanked symmetrically by Shared Revive slot (left) and Potion X slot (right), all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames",
             "playerHpBar": "Upper HP bar spanning exact width of 3/1 to F/SPC, crisp subtle-shadow numbers (no outline/box)",
             "buffTimers": "Compact timer chip lowered below square border (bottom: -8.5px) for 100% icon art readability",
         },
@@ -1468,23 +1468,22 @@ def render_html(assets, mode="standalone"):
   .status-grp {{ display: flex; align-items: center; gap: 6px; }}
   .dock-row {{ position: relative; display: flex; align-items: center; gap: clamp(9px, 1.25cqw, 15px); margin-top: 1px; }}
   .wing-2x2 {{ display: grid; grid-template-columns: repeat(2, auto); gap: clamp(7px, 0.9cqw, 10px) clamp(7px, 0.9cqw, 10px); }}
+  .revive-anchor {{ position: absolute; right: calc(100% + clamp(18px, 2.5cqw, 30px)); top: 50%; transform: translateY(-50%); }}
   .potion-anchor {{ position: absolute; left: calc(100% + clamp(18px, 2.5cqw, 30px)); top: 50%; transform: translateY(-50%); }}
 
-  /* 9-KEY SKILL SLOTS & POTION: UNIFIED S3 UPRIGHT TOP-LEFT/BOTTOM-RIGHT CHAMFERED SQUARE (NO SKEW!) */
+  /* 9-KEY SKILL SLOTS, REVIVE & POTION: UNIFIED S3 UPRIGHT TOP-LEFT/BOTTOM-RIGHT CHAMFERED SQUARE */
   .k9-slot {{
     position: relative; width: clamp(38px, 4.7cqw, 51px); height: clamp(35px, 4.3cqw, 47px);
     transform: skewX(-9deg);
     filter: drop-shadow(0 4px 8px rgba(0,0,0,0.86));
   }}
-  .k9-slot.potion {{
+  .k9-slot.potion, .k9-slot.revive {{
     width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
   }}
   /* S3 Mode: Upright true square (NO parallelogram skew!), matching S3 Character Icons 1:1 */
-  .hud.theme-s3 .k9-slot {{
-    width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
-    transform: none;
-  }}
-  .hud.theme-s3 .k9-slot.potion {{
+  .hud.theme-s3 .k9-slot,
+  .hud.theme-s3 .k9-slot.potion,
+  .hud.theme-s3 .k9-slot.revive {{
     width: clamp(37px, 4.55cqw, 49px); height: clamp(37px, 4.55cqw, 49px);
     transform: none;
   }}
@@ -1496,6 +1495,9 @@ def render_html(assets, mode="standalone"):
   }}
   .k9-slot.potion .k9-card {{
     background: linear-gradient(145deg, #ffe2ea 0%, #c44a68 50%, #f0c470 100%);
+  }}
+  .k9-slot.revive .k9-card {{
+    background: linear-gradient(145deg, #fff5d8 0%, #e8a4bc 52%, #f4d27c 100%);
   }}
   .k9-ch  {{ width: 100%; height: 100%; }}
   .k9-rim {{ width: 100%; height: 100%; }}
@@ -1510,6 +1512,9 @@ def render_html(assets, mode="standalone"):
   .hud.theme-s3 .k9-slot.potion .k9-card {{
     background: linear-gradient(135deg, #ffecd6 0%, #e4a478 46%, #94394d 100%);
   }}
+  .hud.theme-s3 .k9-slot.revive .k9-card {{
+    background: linear-gradient(135deg, #fff9e4 0%, #f2cf84 48%, #b36684 100%);
+  }}
   .hud.theme-s3 .k9-ch {{
     padding: 1.1px; background: #0b0f1e; clip-path: inherit;
   }}
@@ -1520,6 +1525,21 @@ def render_html(assets, mode="standalone"):
   .hud.theme-s3 .k9-slot.potion .k9-rim {{
     background: linear-gradient(135deg, rgba(255,222,226,0.9), rgba(255,212,152,0.65) 55%, rgba(232,102,130,0.8));
   }}
+  .hud.theme-s3 .k9-slot.revive .k9-rim {{
+    background: linear-gradient(135deg, rgba(255,248,220,0.95), rgba(255,204,224,0.72) 55%, rgba(240,186,112,0.85));
+  }}
+  .hud.theme-s3 .k9-slot.revive .k9-key {{
+    border-color: #ecd090;
+    color: #fff6dc;
+  }}
+  .hud.glow-iso .k9-slot.revive {{
+    filter:
+      drop-shadow(0 0 1px rgba(4, 7, 16, 0.98))
+      drop-shadow(0 0 1.8px rgba(4, 7, 16, 0.94))
+      drop-shadow(0 4px 7px rgba(4, 7, 16, 0.80))
+      drop-shadow(0 0 9px rgba(252, 212, 152, 0.42));
+  }}
+  .revive-svg {{ width: 100%; height: 100%; display: block; }}
   .hud.theme-s3 .k9-in {{
     border-radius: 0; clip-path: inherit;
   }}
@@ -1989,6 +2009,57 @@ function renderCenterV(ready) {{
   </div>`;
 }}
 
+function reviveSlotHtml(count, maxCount) {{
+  const artSvg = `<svg class="revive-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="rvBg" cx="50%" cy="46%" r="60%">
+        <stop offset="0%" stop-color="#582848"/>
+        <stop offset="55%" stop-color="#281430"/>
+        <stop offset="100%" stop-color="#0d0b1a"/>
+      </radialGradient>
+      <radialGradient id="rvAura" cx="50%" cy="46%" r="42%">
+        <stop offset="0%" stop-color="#ffe6a8" stop-opacity="0.72"/>
+        <stop offset="55%" stop-color="#f26b9a" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="#f26b9a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rvWing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff8e0"/>
+        <stop offset="55%" stop-color="#f2cb82"/>
+        <stop offset="100%" stop-color="#ba7844"/>
+      </linearGradient>
+      <linearGradient id="rvGem" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#fff2f8"/>
+        <stop offset="35%" stop-color="#ff7aa8"/>
+        <stop offset="78%" stop-color="#c92e64"/>
+        <stop offset="100%" stop-color="#6b1438"/>
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill="url(#rvBg)"/>
+    <circle cx="32" cy="30" r="24" fill="url(#rvAura)"/>
+    <!-- Radiant Dawn Rays -->
+    <path d="M32 7 L33.4 17 L30.6 17 Z M32 54 L33.4 45 L30.6 45 Z M11 30 L20 31.4 L20 28.6 Z M53 30 L44 31.4 L44 28.6 Z" fill="#ffe9b0" opacity="0.55"/>
+    <!-- Twin Sanctuary Angel Wings -->
+    <path d="M25 32 C16 29 10 22 8 15 C14 17 20 20 26 25 Z M24 36 C16 35 11 31 9 25 C15 27 20 29 25 32 Z M25 40 C19 40 15 37 13 33 C18 34 22 36 26 37 Z" fill="url(#rvWing)"/>
+    <path d="M39 32 C48 29 54 22 56 15 C50 17 44 20 38 25 Z M40 36 C48 35 53 31 55 25 C49 27 44 29 39 32 Z M39 40 C45 40 49 37 51 33 C46 34 42 36 38 37 Z" fill="url(#rvWing)"/>
+    <!-- Central Faceted Rose-Crystal Revive Gem -->
+    <polygon points="32,12 43,31 32,50 21,31" fill="url(#rvGem)" stroke="#fff0d8" stroke-width="1.3"/>
+    <polygon points="32,12 37.5,31 32,50 26.5,31" fill="#ffffff" opacity="0.22"/>
+    <polygon points="32,12 43,31 32,27 21,31" fill="#ffffff" opacity="0.34"/>
+    <circle cx="32" cy="27" r="2.2" fill="#fffdf5"/>
+  </svg>`;
+  return `
+    <div class="k9-slot revive" title="공유 부활 (${{count}}/${{maxCount}})">
+      <div class="k9-card">
+        <div class="k9-ch">
+          <div class="k9-rim">
+            <div class="k9-in">${{artSvg}}<span class="pot-cnt">${{count}}</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="k9-key num">부활</span>
+    </div>`;
+}}
+
 function slotHtml(keyLabel, iconSrc, opts = {{}}) {{
   const {{ cdTxt, cdDeg, combo, isPotion, count }} = opts;
   const dots = combo ? `<div class="combo-dots">${{[1,2,3].map(i => `<span class="cdot ${{i <= combo ? 'on' : ''}}"></span>`).join('')}}</div>` : '';
@@ -2124,6 +2195,7 @@ function renderHud() {{
   const sr = slotHtml('R', A.skills9.kr);
   const sf = slotHtml('F', A.skills9.kf, {{ cdTxt: cd ? '9.0' : '', cdDeg: 265 }});
   const pot = slotHtml('X', A.skills9.flask, {{ isPotion: true, count: cd ? 2 : 3, cdTxt: cd ? '6.5' : '', cdDeg: 215 }});
+  const rev = reviveSlotHtml(crisis ? 1 : 2, 2);
 
   const isS3 = hudTheme === 's3';
   const playerHpBar = g2Bar({{
@@ -2189,8 +2261,7 @@ function renderHud() {{
   <div class="ff-duty ts-crisp">
     <div class="ff-duty-t">${{st.sub}}</div>
     <div class="ff-duty-s">
-      <span class="num">00:28</span><span>·</span>
-      <span>부활 <span class="gem-row"><span class="gem"></span><span class="gem ${{crisis ? 'off' : ''}}"></span></span></span>
+      <span class="num">00:28</span>
     </div>
   </div>
 
@@ -2208,6 +2279,7 @@ function renderHud() {{
       </div>
       ${{playerHpBar}}
       <div class="dock-row">
+        <div class="revive-anchor">${{rev}}</div>
         <div class="wing-2x2">${{s3}}${{s4}}${{s1}}${{s2}}</div>
         ${{renderCenterV(cd)}}
         <div class="wing-2x2">${{sr}}${{sf}}${{sq}}${{ssp}}</div>
@@ -2319,7 +2391,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-unified-text-colors-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-revive-left-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
