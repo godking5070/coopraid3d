@@ -624,6 +624,10 @@ def build_iris_rig(base_arr, is_back=False):
                 torso_arr[y, 30] = outl
             if torso_arr[y, 37, 3] >= 128:
                 torso_arr[y, 38] = outl
+        # Crisp unbroken 1px dark dividing line under white skirt hem (y=53 -> outline at y=54) separating skirt from legs!
+        for x in range(29, 40):
+            if torso_arr[53, x, 3] >= 128 and int(torso_arr[53, x, 0]) > 60:
+                torso_arr[54, x] = outl
 
         return {
             "is_back": False,
@@ -655,6 +659,10 @@ def build_iris_rig(base_arr, is_back=False):
                 torso_arr[y, 38] = outl
             if torso_arr[y, 31, 3] >= 128:
                 torso_arr[y, 30] = outl
+        # Crisp unbroken 1px dark dividing line under white skirt hem (y=53 -> outline at y=54) separating skirt from legs!
+        for x in range(29, 40):
+            if torso_arr[53, x, 3] >= 128 and int(torso_arr[53, x, 0]) > 60:
+                torso_arr[54, x] = outl
 
         return {
             "is_back": True,
