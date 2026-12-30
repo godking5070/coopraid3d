@@ -1214,6 +1214,21 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
         run_sheet_path = os.path.join(anim_dir, "Run", f"{char_cfg['slug']}_run_4dir_6f_sheet.png")
     run_sheet = Image.open(run_sheet_path).convert("RGBA")
     run_count = max(1, run_sheet.width // IDLE_CANVAS)
+    run_blink_map = {}
+    run_sheet_embed = run_sheet
+    for nb, targets in ((3, [6, 7, 8]), (2, [4, 5])):
+        rb_path = os.path.join(anim_dir, "Run", f"{char_cfg['slug']}_run_front_right_blink_{nb}f.png")
+        if os.path.exists(rb_path) and max(targets) < run_count:
+            rb_im = Image.open(rb_path).convert("RGBA")
+            run_sheet_embed = Image.new("RGBA", (IDLE_CANVAS * (run_count + nb), IDLE_CANVAS * 4), (0, 0, 0, 0))
+            run_sheet_embed.paste(run_sheet, (0, 0))
+            for bi, tgt_f in enumerate(targets):
+                bf = rb_im.crop((bi * IDLE_CANVAS, 0, (bi + 1) * IDLE_CANVAS, IDLE_CANVAS))
+                slot_idx = run_count + bi
+                run_sheet_embed.paste(bf, (slot_idx * IDLE_CANVAS, 0))
+                run_sheet_embed.paste(ImageOps.mirror(bf), (slot_idx * IDLE_CANVAS, IDLE_CANVAS))
+                run_blink_map[str(tgt_f)] = slot_idx
+            break
     default_run_phases = (
         ["F0 Contact A", "F1 Down A", "F2 Pass A", "F3 Push A", "F4 Peak A", "F5 Reach A",
          "F6 Contact B", "F7 Down B", "F8 Pass B", "F9 Push B", "F10 Peak B", "F11 Reach B"]
@@ -1285,11 +1300,12 @@ def build_character_sandbox_html(char_cfg, anim_dir, vfx_specs):
         "charEn": char_cfg["en"],
         "charRole": char_cfg["role"],
         "heroHeightPx": char_cfg.get("height_px", 37),
-        "runSheet": img_to_webp_b64(run_sheet),
+        "runSheet": img_to_webp_b64(run_sheet_embed),
         "idleSheet": img_to_webp_b64(idle_10),
         "runCount": run_count,
         "runFps": run_fps_default,
         "runAirFrames": char_cfg.get("run_air_frames", default_run_air),
+        "runBlinkMap": run_blink_map,
         "runPhases": char_cfg.get("run_phases", default_run_phases),
         "idlePhases": ["F0 Rest", "F1 Inhale", "F2 Chest+", "F3 Peak+", "F4 Crest★", "F5 Exhale", "F6 Settle", "F7 Calm"],
         "attacks": attacks_data,
@@ -1502,6 +1518,7 @@ const state = {{
   idleFrame: 0,
   idleCycles: 0,
   runFrame: 0,
+  runCycles: 0,
   atkIdx: 0,
   atkFrame: 0,
   attacking: {init_attacking},
@@ -1564,6 +1581,14 @@ function getIdleSlot(dir) {{
     if (state.idleFrame === 7) return 9;
   }}
   return state.idleFrame;
+}}
+
+function getRunSlot(dir) {{
+  if (!state.paused && state.blink && (dir === 0 || dir === 1) && DATA.runBlinkMap && (state.runCycles % 4 === 3)) {{
+    const mapped = DATA.runBlinkMap[String(state.runFrame)];
+    if (mapped !== undefined) return mapped;
+  }}
+  return state.runFrame;
 }}
 
 function triggerSkill(idx, isComboChain = false) {{
@@ -1789,7 +1814,9 @@ function update(dt) {{
     runAcc += dt * state.runFps;
     if (runAcc >= 1) {{
       const runN = DATA.runCount || 6;
+      const prevR = state.runFrame;
       state.runFrame = (state.runFrame + Math.floor(runAcc)) % runN;
+      if (state.runFrame < prevR) state.runCycles++;
       runAcc %= 1;
     }}
 
@@ -1903,7 +1930,7 @@ function render() {{
       const runAir = DATA.runAirFrames || [2, 5];
       const airShrink = runAir.includes(state.runFrame) ? 0.76 : 1.0;
       drawShadow(ctx, hpx * z, hpy * z, Math.floor(10 * z * airShrink), Math.floor(3.5 * z * airShrink));
-      ctx.drawImage(runImg, state.runFrame * 64, state.dir * 64, 64, 64, (hpx - 32) * z, (hpy - 60) * z, 64 * z, 64 * z);
+      ctx.drawImage(runImg, getRunSlot(state.dir) * 64, state.dir * 64, 64, 64, (hpx - 32) * z, (hpy - 60) * z, 64 * z, 64 * z);
     }} else {{
       if (!idleImg) return;
       const slot = getIdleSlot(state.dir);
@@ -1988,7 +2015,7 @@ function render() {{
       qctx.drawImage(idleImg, getIdleSlot(d) * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }} else if (runImg) {{
       const sprSz = 64 * qz, dx = Math.round(ox + (cw - sprSz) / 2), dy = groundY - 60 * qz;
-      qctx.drawImage(runImg, state.runFrame * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
+      qctx.drawImage(runImg, getRunSlot(d) * 64, d * 64, 64, 64, dx, dy, sprSz, sprSz);
     }}
     qctx.restore();
     qctx.fillStyle = rgbBgActive ? (rgbLight ? "#181622" : "#f2eefc") : "#d8d2ea";
@@ -2308,6 +2335,16 @@ def save_character_full_package(char_cfg, base_fr_arr, base_br_arr, run_fr, run_
         strip.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_{d}_{n_run}f.png"), "PNG")
         run_sheet.paste(strip, (0, ri * IDLE_CANVAS))
     run_sheet.save(os.path.join(run_dir, f"{char_cfg['slug']}_run_4dir_{n_run}f_sheet.png"), "PNG")
+    # 2b. Moving/Run Blink frames (natural 3-step Half->Shut->Half for 12F, 2-step Half->Shut for 6F!)
+    if n_run >= 10:
+        rb0_h, _ = build_blink_2f(np.array(run_fr[6].convert("RGBA")), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
+        _, rb1_s = build_blink_2f(np.array(run_fr[7].convert("RGBA")), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
+        rb2_h, _ = build_blink_2f(np.array(run_fr[8].convert("RGBA")), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
+        make_strip([rb0_h, rb1_s, rb2_h]).save(os.path.join(run_dir, f"{char_cfg['slug']}_run_front_right_blink_3f.png"), "PNG")
+    elif n_run >= 6:
+        rb0_h, _ = build_blink_2f(np.array(run_fr[4].convert("RGBA")), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
+        _, rb1_s = build_blink_2f(np.array(run_fr[5].convert("RGBA")), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
+        make_strip([rb0_h, rb1_s]).save(os.path.join(run_dir, f"{char_cfg['slug']}_run_front_right_blink_2f.png"), "PNG")
 
     # 3. 4 Core Skills (4-Dir)
     manifest_skills = []
