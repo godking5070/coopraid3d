@@ -774,7 +774,7 @@ def write_svgs_and_manifest():
             "bossCluster": "Flex-flow Boss HP + Debuffs/Target-of-Target + C3 Ultra-Slim Cast Bar (50% width, zero overlap)",
             "partyList": "FF14 Left Party List (4P Team A / 4P Team B / 8P Raid) with character-specific emblem icon + enmity rank",
             "bottomDock": "U2 2x2 Compact Stacking 9-Key (3,4/1,2 + Center V Aden Prism Core + R,F/Q,SPC) flanked symmetrically by Shared Revive slot (left) and Potion X slot (right), all in upright S3 top-left/bottom-right chamfered Prism Gold double-channel square frames",
-            "playerHpBar": "Upper HP bar spanning exact width of 3/1 to F/SPC, crisp subtle-shadow numbers (no outline/box)",
+            "playerHpBar": "FF14-inspired slim clean S3 HP bar spanning 3/1 to F/SPC with zero HP label or %, current HP (+shield) cleanly right-aligned beneath bar (with pure current-only & inside-center toggles)",
             "buffTimers": "Compact timer chip lowered below square border (bottom: -8.5px) for 100% icon art readability",
         },
         "icons": manifest_icons,
@@ -1254,21 +1254,28 @@ def render_html(assets, mode="standalone"):
     clip-path: polygon(3.4px 0, 100% 0, 100% calc(100% - 3.4px), calc(100% - 3.4px) 100%, 0 100%, 0 3.4px);
   }}
 
-  /* Boss HP Bar (~13.5px): crisp short 3.2px TL/BR chamfer (~22% of height) */
-  .hud.theme-s3 .g2-wrap.boss-gold {{
+  /* Boss HP Bar (~13.5px) & FF14 Slim Player HP Bar (~14-16px): crisp short 3.2px TL/BR chamfer (~21% of height) */
+  .hud.theme-s3 .g2-wrap.boss-gold,
+  .hud.theme-s3 .g2-wrap.hp-ff14 {{
     padding: 1.0px;
-    background: linear-gradient(135deg, #fff3cf 0%, #e4c078 44%, #8b6734 78%, #f0d494 100%);
+    background: linear-gradient(135deg, #fff5d6 0%, #dfc280 42%, #8e6f3a 76%, #e8ce8e 100%);
     clip-path: polygon(3.2px 0, 100% 0, 100% calc(100% - 3.2px), calc(100% - 3.2px) 100%, 0 100%, 0 3.2px);
   }}
-  .hud.theme-s3 .g2-wrap.boss-gold .g2-ch {{
+  .hud.theme-s3 .g2-wrap.boss-gold {{
+    background: linear-gradient(135deg, #fff3cf 0%, #e4c078 44%, #8b6734 78%, #f0d494 100%);
+  }}
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-ch,
+  .hud.theme-s3 .g2-wrap.hp-ff14 .g2-ch {{
     padding: 0.9px;
     clip-path: polygon(2.8px 0, 100% 0, 100% calc(100% - 2.8px), calc(100% - 2.8px) 100%, 0 100%, 0 2.8px);
   }}
-  .hud.theme-s3 .g2-wrap.boss-gold .g2-rim {{
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-rim,
+  .hud.theme-s3 .g2-wrap.hp-ff14 .g2-rim {{
     padding: 0.55px;
     clip-path: polygon(2.4px 0, 100% 0, 100% calc(100% - 2.4px), calc(100% - 2.4px) 100%, 0 100%, 0 2.4px);
   }}
-  .hud.theme-s3 .g2-wrap.boss-gold .g2-in {{
+  .hud.theme-s3 .g2-wrap.boss-gold .g2-in,
+  .hud.theme-s3 .g2-wrap.hp-ff14 .g2-in {{
     clip-path: polygon(2.2px 0, 100% 0, 100% calc(100% - 2.2px), calc(100% - 2.2px) 100%, 0 100%, 0 2.2px);
   }}
 
@@ -1352,7 +1359,8 @@ def render_html(assets, mode="standalone"):
     color: #ffd4de;
   }}
   .g2-lag {{ position: absolute; inset: 0 auto 0 0; background: rgba(244,240,255,0.48); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }}
-  .g2-wrap.boss-gold .g2-lag {{ clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
+  .g2-wrap.boss-gold .g2-lag,
+  .g2-wrap.hp-ff14 .g2-lag {{ clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
   .g2-spec {{ position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%); z-index: 2; }}
   .g2-ticks {{ position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }}
   /* Mathematically 100% parallel to .fl-sh (razor-thin 1.2px dark slash on exact 7px/5px/4px vector!) */
@@ -1365,14 +1373,17 @@ def render_html(assets, mode="standalone"):
     clip-path: polygon(7px 0, 8.2px 0, 1.2px 100%, 0 100%);
   }}
   .g2-tk::after {{ display: none; }}
-  .g2-wrap.boss-gold .g2-tk {{ width: 7px; margin-left: -3.0px; }}
-  .g2-wrap.boss-gold .g2-tk::before {{ clip-path: polygon(5px 0, 6.0px 0, 1.0px 100%, 0 100%); }}
+  .g2-wrap.boss-gold .g2-tk,
+  .g2-wrap.hp-ff14 .g2-tk {{ width: 7px; margin-left: -3.0px; }}
+  .g2-wrap.boss-gold .g2-tk::before,
+  .g2-wrap.hp-ff14 .g2-tk::before {{ clip-path: polygon(5px 0, 6.1px 0, 1.1px 100%, 0 100%); }}
   .g2-wrap.sub .g2-tk {{ width: 6px; margin-left: -2.5px; }}
   .g2-wrap.sub .g2-tk::before {{ clip-path: polygon(4px 0, 5.0px 0, 1.0px 100%, 0 100%); }}
 
   .fl-boss {{ position: relative; height: 100%; background: linear-gradient(90deg,#7246d8 0%,#bc3682 55%,#df4862 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
   .fl-cast {{ position: relative; height: 100%; background: linear-gradient(90deg,#5452e0 0%,#2eb8e8 82%,#baf5ff 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
   .fl-hp   {{ position: relative; height: 100%; background: linear-gradient(180deg,#2da464 0%,#1b7a48 56%,#115230 100%); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }}
+  .g2-wrap.hp-ff14 .fl-hp {{ clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }}
   .g2-wrap.sub .fl-hp {{ clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }}
   .fl-hp.low  {{ background: linear-gradient(180deg,#e0485e 0%,#b5243b 60%,#7d1426 100%); }}
   .fl-hp.ally {{ background: linear-gradient(180deg,#34a393 0%,#1f786d 60%,#14544c 100%); }}
@@ -1382,7 +1393,7 @@ def render_html(assets, mode="standalone"):
     clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%);
     z-index: 2;
   }}
-  /* Razor-thin crisp dark / separator + whisper cyan rim along exact HP-to-Shield seam (7px vector!) */
+  /* Razor-thin crisp dark / separator + whisper cyan rim along exact HP-to-Shield seam (7px/5px vector!) */
   .fl-sh::before {{
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: rgba(5, 11, 20, 0.90);
@@ -1393,16 +1404,37 @@ def render_html(assets, mode="standalone"):
     background: rgba(218, 248, 255, 0.72);
     clip-path: polygon(8.2px 0, 8.9px 0, 1.9px 100%, 1.2px 100%);
   }}
+  .g2-wrap.hp-ff14 .fl-sh {{ clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%); }}
+  .g2-wrap.hp-ff14 .fl-sh::before {{ clip-path: polygon(5px 0, 6.1px 0, 1.1px 100%, 0 100%); }}
+  .g2-wrap.hp-ff14 .fl-sh::after  {{ clip-path: polygon(6.1px 0, 6.8px 0, 1.8px 100%, 1.1px 100%); }}
   .g2-wrap.sub .fl-sh {{ clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%); }}
   .g2-wrap.sub .fl-sh::before {{ clip-path: polygon(4px 0, 5.0px 0, 1.0px 100%, 0 100%); }}
   .g2-wrap.sub .fl-sh::after  {{ display: none; }}
   .world-layer.theme-s3 .g2-wrap.sub .fl-sh::before {{ clip-path: polygon(1.8px 0, 2.6px 0, 0.8px 100%, 0 100%); }}
   .world-layer.theme-s3 .g2-wrap.sub .fl-sh::after  {{ display: none; }}
   .g2-hp-txt {{
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     padding: 0 12px; font-size: clamp(10.5px, 1.28cqw, 14px); font-weight: 800; color: #ffffff; z-index: 3;
   }}
   .hp-center-val {{ display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }}
+  /* FF14-Style Parameter Bar Block: Sleek Clean Bar + Right-Aligned Crisp Current HP Below */
+  .hp-block-ff14 {{
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  }}
+  .hp-ff14-nums {{
+    display: flex; justify-content: flex-end; align-items: baseline; gap: 6px;
+    padding: 0 4px 0 0; line-height: 1;
+  }}
+  .hp-ff14-cur {{
+    font-size: clamp(12.5px, 1.5cqw, 16px); font-weight: 900; color: #ffffff;
+    letter-spacing: -0.015em;
+    text-shadow: 0 1px 2.5px rgba(3,7,15,0.98), 0 0 5px rgba(3,7,15,0.92), 0 0 1px #000;
+  }}
+  .hp-ff14-cur.low {{ color: #ffadb6; }}
+  .hp-ff14-sh {{
+    font-size: clamp(10px, 1.16cqw, 12.5px); font-weight: 800; color: #a4eeff;
+    text-shadow: 0 1px 2px rgba(3,7,15,0.98), 0 0 4px rgba(3,7,15,0.9);
+  }}
 
   /* HUD REGIONS */
   .ff-boss {{
@@ -1772,6 +1804,7 @@ def render_html(assets, mode="standalone"):
       <div class="grp" id="stageTabs"></div>
       <div class="grp" id="iconModeTabs"></div>
       <div class="grp">
+        <button class="btn" id="hpModeBtn" type="button"></button>
         <button class="btn" id="vModeBtn" type="button"></button>
         <button class="btn" id="glowModeBtn" type="button"></button>
         <button class="btn" id="tickModeBtn" type="button"></button>
@@ -1872,6 +1905,12 @@ const GLOW_MODES = [
   {{ id: 'off',   label: 'UI 분리: 없음 (기존 비교)' }}
 ];
 
+const HP_MODES = [
+  {{ id: 'ff14_sh',    label: 'HP 표기: H1 파판14 (바 하단 현재HP+실드)' }},
+  {{ id: 'ff14_pure',  label: 'HP 표기: H2 파판14 순수 (바 하단 현재HP만)' }},
+  {{ id: 'bar_center', label: 'HP 표기: H3 바 중앙 (현재/최대+실드)' }}
+];
+
 const V_PCT_MODES = [
   {{ id: 'plate',  label: 'V 숫자: P1 하단 대형 명판 (추천)' }},
   {{ id: 'center', label: 'V 숫자: P2 중앙 대형 오버레이' }},
@@ -1882,6 +1921,7 @@ const ROSTER_BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
 
 let hudTheme = 's3';
 let glowIdx = 0;
+let hpModeIdx = 0;
 let vModeIdx = 0;
 let teamMode = 'teamA';
 let stageId = 'stage1';
@@ -1930,7 +1970,7 @@ function statusIcon(imgSrc, secTxt, {{ debuff = false, small = false }} = {{}}) 
 
 function g2Bar({{ type, width, height, pct, lagPct, shieldPct, low, ally, textHtml, showTicks = false }}) {{
   const fillCls = type === 'boss' ? 'fl-boss' : (type === 'cast' ? 'fl-cast' : `fl-hp ${{low ? 'low' : (ally ? 'ally' : '')}}`);
-  const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : ''));
+  const wrapMod = type === 'sub' ? 'sub' : (type === 'boss' ? 'boss-gold' : (type === 'cast' ? 'cast-gold' : (type === 'hp-ff14' ? 'hp-ff14' : '')));
   const ticksHtml = showTicks
     ? `<div class="g2-ticks"><span class="g2-tk" style="left:25%"></span><span class="g2-tk" style="left:50%"></span><span class="g2-tk" style="left:75%"></span></div>`
     : '';
@@ -2127,6 +2167,10 @@ function renderHud() {{
   hudEl.classList.toggle('glow-glass', glowId === 'glass');
   worldEl.classList.toggle('theme-s3', hudTheme === 's3');
 
+  const hpBtn = document.getElementById('hpModeBtn');
+  hpBtn.textContent = HP_MODES[hpModeIdx].label;
+  hpBtn.classList.add('sub-on');
+
   const vBtn = document.getElementById('vModeBtn');
   vBtn.textContent = V_PCT_MODES[vModeIdx].label;
   vBtn.classList.add('sub-on');
@@ -2198,11 +2242,29 @@ function renderHud() {{
   const rev = reviveSlotHtml(crisis ? 1 : 2, 2);
 
   const isS3 = hudTheme === 's3';
-  const playerHpBar = g2Bar({{
-    type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
-    pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks,
-    textHtml: `<div class="g2-hp-txt ts-hp"><span class="num" style="color:#f6eccd;font-size:0.86em;letter-spacing:0.03em">HP</span><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#a8eeff;font-size:0.88em">${{shTxt}}</span></span><span class="num" style="color:#ffffff">${{hp}}%</span></div>`
-  }});
+  const hpMode = HP_MODES[hpModeIdx].id;
+  let playerHpBar = '';
+  if (hpMode === 'bar_center') {{
+    playerHpBar = g2Bar({{
+      type: 'hp', width: '100%', height: isS3 ? 'clamp(19px,2.35cqw,24px)' : 'clamp(16px,2.05cqw,21px)',
+      pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks,
+      textHtml: `<div class="g2-hp-txt ts-hp"><span class="hp-center-val num"><span>${{hpTxt}}</span><span style="color:#a8eeff;font-size:0.88em">${{shTxt}}</span></span></div>`
+    }});
+  }} else {{
+    const ffBar = g2Bar({{
+      type: 'hp-ff14', width: '100%', height: isS3 ? 'clamp(13px,1.55cqw,16px)' : 'clamp(11px,1.3cqw,14px)',
+      pct: hp, lagPct: lag, shieldPct: shW, low: crisis, showTicks: showBoldTicks
+    }});
+    const shHtml = (hpMode === 'ff14_sh') ? `<span class="hp-ff14-sh num">${{shTxt}}</span>` : '';
+    playerHpBar = `
+      <div class="hp-block-ff14">
+        ${{ffBar}}
+        <div class="hp-ff14-nums">
+          <span class="hp-ff14-cur num ${{crisis ? 'low' : ''}}">${{me.hpTxt}}</span>
+          ${{shHtml}}
+        </div>
+      </div>`;
+  }}
 
   document.getElementById('hudRoot').innerHTML = `
   <div class="ff-boss">
@@ -2363,6 +2425,7 @@ function renderAll() {{
   renderIconGallery();
 }}
 
+document.getElementById('hpModeBtn').addEventListener('click', () => {{ hpModeIdx = (hpModeIdx + 1) % HP_MODES.length; renderHud(); }});
 document.getElementById('vModeBtn').addEventListener('click', () => {{ vModeIdx = (vModeIdx + 1) % V_PCT_MODES.length; renderHud(); }});
 document.getElementById('glowModeBtn').addEventListener('click', () => {{ glowIdx = (glowIdx + 1) % GLOW_MODES.length; renderHud(); }});
 document.getElementById('tickModeBtn').addEventListener('click', () => {{ showBoldTicks = !showBoldTicks; renderHud(); }});
@@ -2391,7 +2454,7 @@ def main():
     # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
     orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-revive-left-hud.html")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-ff14-hpbar-hud.html")
     orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
