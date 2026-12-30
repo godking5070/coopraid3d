@@ -15,6 +15,8 @@ from PIL import Image, ImageDraw
 
 REPO_ROOT = r"C:\Users\godki\orca\workspaces\Astella\UI-Reasource"
 CHAR_ROOT = r"C:\Users\godki\orca\workspaces\Astella\Character-resource\Character-Production\Playable12-Sephiria-Tiny"
+MAP_ROOT = r"C:\Users\godki\orca\workspaces\Astella\map-reasource\Map-Production\Part1-1920x1080-Square75-StyleA"
+BOSS_ROOT = r"C:\Users\godki\orca\workspaces\Astella\boss-reasource\Boss-Production"
 SCRATCH_DIR = r"C:\Users\godki\AppData\Roaming\orca\agy-sessions\075b528a150744c610725d66b79fa975\brain\3d605877-2b35-4203-9a66-08893e23d7c9\scratch"
 CHAT_SCRATCH = r"C:\Users\godki\AppData\Roaming\orca\chat-scratch\075b528a150744c610725d66b79fa975"
 
@@ -77,7 +79,7 @@ CHARACTERS = [
         "motif": "날개 견장 카이트 방패 + 중앙 성광 십자검 음각",
         "spriteType": "party8_single",
         "spritePath": r"BossMatched-5Concepts\03_compact_chunky_34px\Animations\Idle\front_right\guardian_c_idle_front_right_f00.png",
-        "hudStats": {"hp": 86, "hpTxt": "1,462", "sh": 24, "aggro": "A", "enm": 100, "buff": "3s", "pos4": {"x": 38.9, "y": 55.5}, "pos8": {"x": 38.8, "y": 54.5}},
+        "hudStats": {"hp": 86, "hpTxt": "1,462", "sh": 24, "aggro": "A", "enm": 100, "buff": "3s", "pos4": {"x": 27.5, "y": 59.5}, "pos8": {"x": 26.8, "y": 56.5}},
     },
     {
         "num": "02", "slug": "02_lance_knight", "key": "lance",
@@ -86,7 +88,7 @@ CHARACTERS = [
         "motif": "사선 돌격 콘 랜스 + 원형 핸드가드 + 기사 방패",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\02_lance_knight\Animations\Idle\02_lance_knight_idle_front_right_8f.png",
-        "hudStats": {"hp": 88, "hpTxt": "1,510", "sh": 22, "aggro": "A", "enm": 96, "buff": "3s", "pos4": {"x": 38.9, "y": 55.5}, "pos8": {"x": 43.5, "y": 62.5}},
+        "hudStats": {"hp": 88, "hpTxt": "1,510", "sh": 22, "aggro": "A", "enm": 96, "buff": "3s", "pos4": {"x": 27.5, "y": 59.5}, "pos8": {"x": 32.8, "y": 64.5}},
     },
     {
         "num": "03", "slug": "03_hammer_knight", "key": "hammer",
@@ -103,7 +105,7 @@ CHARACTERS = [
         "motif": "상단 용두 고리 회중시계 + 4방위 눈금 + 시간 바늘",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\04_chronomancer\Animations\Idle\04_chronomancer_idle_front_right_8f.png",
-        "hudStats": {"hp": 94, "hpTxt": "1,128", "sh": 18, "aggro": "4", "enm": 32, "buff": "3s", "pos4": {"x": 32.0, "y": 63.8}, "pos8": {"x": 29.8, "y": 60.0}},
+        "hudStats": {"hp": 94, "hpTxt": "1,128", "sh": 18, "aggro": "4", "enm": 32, "buff": "3s", "pos4": {"x": 34.0, "y": 71.5}, "pos8": {"x": 22.8, "y": 68.0}},
     },
     {
         "num": "05", "slug": "05_bard", "key": "bard",
@@ -112,7 +114,7 @@ CHARACTERS = [
         "motif": "비대칭 곡선 황금 하프 + 3현 + 상단 별꽃 장식",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\05_bard\Animations\Idle\05_bard_idle_front_right_8f.png",
-        "hudStats": {"hp": 91, "hpTxt": "1,092", "sh": 16, "aggro": "4", "enm": 28, "buff": "4s", "pos4": {"x": 32.0, "y": 63.8}, "pos8": {"x": 34.2, "y": 69.0}},
+        "hudStats": {"hp": 91, "hpTxt": "1,092", "sh": 16, "aggro": "4", "enm": 28, "buff": "4s", "pos4": {"x": 34.0, "y": 71.5}, "pos8": {"x": 35.8, "y": 73.0}},
     },
     {
         "num": "06", "slug": "06_alchemist", "key": "alchemist",
@@ -129,7 +131,7 @@ CHARACTERS = [
         "motif": "교차 쌍곡도 + 나비 날개 코등이 + 상단 프리즘 파편",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\07_dual_blade\Animations\Idle\07_dual_blade_idle_front_left_8f.png",
-        "hudStats": {"hp": 68, "hpTxt": "850", "sh": 0, "aggro": "2", "enm": 82, "buff": "5s", "pos4": {"x": 64.8, "y": 53.8}, "pos8": {"x": 60.2, "y": 61.5}},
+        "hudStats": {"hp": 68, "hpTxt": "850", "sh": 0, "aggro": "2", "enm": 82, "buff": "5s", "pos4": {"x": 72.5, "y": 59.5}, "pos8": {"x": 67.2, "y": 64.5}},
     },
     {
         "num": "08", "slug": "08_dragon_lancer", "key": "dragon",
@@ -138,7 +140,7 @@ CHARACTERS = [
         "motif": "사선 장창 날 + 쌍 백익 용뿔 측면 날개 가드",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\08_dragon_lancer\Animations\Idle\08_dragon_lancer_idle_front_left_8f.png",
-        "hudStats": {"hp": 62, "hpTxt": "775", "sh": 0, "aggro": "2", "enm": 78, "buff": "5s", "pos4": {"x": 64.8, "y": 53.8}, "pos8": {"x": 64.5, "y": 52.8}},
+        "hudStats": {"hp": 62, "hpTxt": "775", "sh": 0, "aggro": "2", "enm": 78, "buff": "5s", "pos4": {"x": 72.5, "y": 59.5}, "pos8": {"x": 73.2, "y": 56.5}},
     },
     {
         "num": "09", "slug": "09_forest_archer", "key": "archer",
@@ -163,7 +165,7 @@ CHARACTERS = [
         "motif": "교차 천체 혼천의 궤도 고리 + 중앙 8각 성운 별",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\11_nebula_mage\Animations\Idle\11_nebula_mage_idle_front_left_8f.png",
-        "hudStats": {"hp": 79, "hpTxt": "830", "sh": 16, "aggro": "3", "enm": 64, "buff": "", "pos4": {"x": 71.6, "y": 63.0}, "pos8": {"x": 73.5, "y": 59.5}},
+        "hudStats": {"hp": 79, "hpTxt": "830", "sh": 16, "aggro": "3", "enm": 64, "buff": "", "pos4": {"x": 66.0, "y": 71.5}, "pos8": {"x": 77.2, "y": 68.0}},
     },
     {
         "num": "12", "slug": "12_causality_mage", "key": "causality",
@@ -172,7 +174,7 @@ CHARACTERS = [
         "motif": "인과율 분할 궤도 고리 + 예리한 초승달 낫 호 + 시간 다이아",
         "spriteType": "party8_strip",
         "spritePath": r"BossMatched-37px-Party8\12_causality_mage\Animations\Idle\12_causality_mage_idle_front_left_8f.png",
-        "hudStats": {"hp": 83, "hpTxt": "872", "sh": 14, "aggro": "3", "enm": 60, "buff": "", "pos4": {"x": 71.6, "y": 63.0}, "pos8": {"x": 68.6, "y": 68.5}},
+        "hudStats": {"hp": 83, "hpTxt": "872", "sh": 14, "aggro": "3", "enm": 60, "buff": "", "pos4": {"x": 66.0, "y": 71.5}, "pos8": {"x": 64.2, "y": 73.0}},
     },
 ]
 
@@ -679,31 +681,32 @@ def load_char_sprite_b64(char):
     }
 
 
-def make_clean_stage_b64(arena_file, boss_file, telegraph_color=(232, 84, 104)):
-    arena = Image.open(os.path.join(SCRATCH_DIR, arena_file)).convert("RGBA")
-    aw, ah = arena.size
-    vw, vh = 576, 324
-    x0 = (aw - vw) // 2
-    y0 = (ah - vh) // 2 - 4
-    scene = arena.crop((x0, y0, x0 + vw, y0 + vh)).copy()
-
-    overlay = Image.new("RGBA", (vw, vh), (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    bx, by = vw // 2 + 12, vh // 2 - 4
-    rx, ry = 92, 46
-    d.ellipse([bx - rx, by - ry, bx + rx, by + ry], fill=(*telegraph_color, 34), outline=(*telegraph_color, 210), width=2)
-    irx, iry = 60, 30
-    d.ellipse([bx - irx, by - iry, bx + irx, by + iry], fill=(*telegraph_color, 52), outline=(255, 190, 190, 165), width=1)
-    d.ellipse([bx - 30, by - 14, bx + 30, by + 14], fill=(16, 18, 28, 110), outline=(223, 180, 89, 180), width=1)
-    scene = Image.alpha_composite(scene, overlay)
-
-    boss_sheet = Image.open(os.path.join(SCRATCH_DIR, boss_file)).convert("RGBA")
-    bcw, bch = boss_sheet.size[0] // 4, boss_sheet.size[1] // 4
-    boss_frame = boss_sheet.crop((0, bch, bcw, bch * 2))
-    scene.alpha_composite(boss_frame, (bx - bcw // 2, by - int(bch * 0.88)))
-
+def make_map_backdrop_webp(rel_path, crop_box, out_size=(960, 540), quality=80):
+    """Crop latest map-reasource backdrop at exact locked 2.40x in-game camera zoom."""
+    full_path = os.path.join(MAP_ROOT, rel_path)
+    im = Image.open(full_path).convert("RGB").crop(crop_box).resize(out_size, Image.LANCZOS)
     buf = io.BytesIO()
-    scene.save(buf, format="PNG", optimize=True)
+    im.save(buf, format="WEBP", quality=quality, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def load_boss_sprite_png(rel_path, frames=1):
+    """Load latest boss-reasource idle frame 0, tight-cropped and bottom-aligned onto 78x68 canvas."""
+    full_path = os.path.join(BOSS_ROOT, rel_path)
+    im = Image.open(full_path).convert("RGBA")
+    if frames > 1:
+        fw = im.size[0] // frames
+        im = im.crop((0, 0, fw, im.size[1]))
+    bbox = im.getbbox()
+    bw = bbox[2] - bbox[0]
+    bh = bbox[3] - bbox[1]
+    crop = im.crop(bbox)
+    canvas = Image.new("RGBA", (78, 68), (0, 0, 0, 0))
+    ox = (78 - bw) // 2
+    oy = 66 - bh
+    canvas.alpha_composite(crop, (ox, oy))
+    buf = io.BytesIO()
+    canvas.save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
@@ -784,12 +787,19 @@ def write_svgs_and_manifest():
     return icon_svgs
 
 
-def pack_all_assets(icon_svgs):
+def pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=80):
     raw9 = json.load(open(os.path.join(SCRATCH_DIR, "ui_raid_9key_b64.json"), "r", encoding="utf-8"))
+    # Latest map-reasource 2.40x in-game camera crops (Stage 1 4K+ master, Stage 2 & 3 1080p)
     scenes = {
-        "stage1": make_clean_stage_b64("iso_stage1.png", "stage1_guardian_idle.png"),
-        "stage2": make_clean_stage_b64("iso_stage2.png", "stage2_floragear_idle.png"),
-        "stage3": make_clean_stage_b64("iso_stage3.png", "stage3_campanella_idle.png"),
+        "stage1": make_map_backdrop_webp(r"UHD-4K\01_stage1_village_square_4608x2592.png", (1344, 756, 3264, 1836), backdrop_size, backdrop_q),
+        "stage2": make_map_backdrop_webp(r"Native-1920x1080\02_stage2_glasshouse.png", (560, 315, 1360, 765), backdrop_size, backdrop_q),
+        "stage3": make_map_backdrop_webp(r"Native-1920x1080\03_stage3_bell_tower.png", (560, 315, 1360, 765), backdrop_size, backdrop_q),
+    }
+    # Latest boss-reasource pixel-art idle frames (rendered crisp at official 3.0x boss scale!)
+    bosses = {
+        "stage1": load_boss_sprite_png(r"Stage1-Guardian-Sephiria\Party8-Sandbox\Idle-8F\s1_guardian_idle_front_left_8f.png", frames=8),
+        "stage2": load_boss_sprite_png(r"Stage2-FloraGear-Sephiria\01_normal\Idle-4F\Frames-96px\s2_flora_normal_idle_front_left_f00.png", frames=1),
+        "stage3": load_boss_sprite_png(r"Stage3-Campanella-Sephiria\01_normal\Idle-4F\Frames-96px\s3_campanella_normal_idle_front_left_f00.png", frames=1),
     }
     sprites = {}
     for c in CHARACTERS:
@@ -812,6 +822,7 @@ def pack_all_assets(icon_svgs):
 
     return {
         "scenes": scenes,
+        "bosses": bosses,
         "skills9": raw9["skills9"],
         "sprites": sprites,
         "icons": icon_svgs,
@@ -1088,7 +1099,7 @@ def render_html(assets, mode="standalone"):
   }}
   .game-bg {{
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; display: block;
+    object-fit: cover; display: block;
   }}
   .vignette {{
     position: absolute; inset: 0; pointer-events: none;
@@ -1109,11 +1120,37 @@ def render_html(assets, mode="standalone"):
   .ts-bold  {{ text-shadow: 0 1px 2.5px rgba(0,0,0,0.96), 0 0 5px rgba(0,0,0,0.75); }}
   .ts-hp    {{ text-shadow: 0 1px 2px rgba(3,8,14,0.96), 0 0 4px rgba(3,8,14,0.78); }}
 
-  /* World-space 37px Party8 Character Unit */
+  /* Official map-reasource 2.40x Camera Scale: Boss 3.0x (~40% H) + Telegraph + Hero 1.7x (~14.0% body H) */
+  .boss-telegraph {{
+    position: absolute; left: 50%; top: 55.5%; transform: translate(-50%, -50%);
+    width: 39%; height: 34%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(232,76,102,0.26) 0%, rgba(232,76,102,0.14) 58%, rgba(232,76,102,0.04) 100%);
+    border: 2px solid rgba(242,96,118,0.72);
+    box-shadow: inset 0 0 18px rgba(232,76,102,0.22);
+    pointer-events: none; z-index: 1;
+  }}
+  .boss-unit {{
+    position: absolute; left: 50%; top: 57.2%;
+    width: 27.6%; height: 42.6%;
+    transform: translate(-50%, -95%);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 2;
+  }}
+  .boss-shadow {{
+    position: absolute; bottom: -1%; left: 50%; transform: translateX(-50%);
+    width: 68%; height: 17%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(10,12,24,0.68) 0%, rgba(10,12,24,0.32) 65%, transparent 100%);
+  }}
+  .boss-sprite {{
+    position: relative; width: 100%; height: 100%;
+    object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; z-index: 1;
+  }}
+  /* World-space 37px Party8 Character Unit — Locked 1.7x Hero scale (body = 14.0% viewport H -> 52px canvas = 19.6% H, 11.03% W) */
   .char-unit {{
-    position: absolute; width: 9.03%; height: 16.05%;
+    position: absolute; width: 11.03%; height: 19.6%;
     transform: translate(-50%, -92.3%);
     display: flex; align-items: flex-end; justify-content: center;
+    z-index: 3;
   }}
   .char-ring {{
     position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%);
@@ -1888,9 +1925,15 @@ function renderHud() {{
 
   document.getElementById('gameBg').src = A.scenes[st.id];
 
-  // World-space 37px Party8 sprites
+  // World-space Boss (official 3.0x scale) + 37px Party8 Heroes (official 1.7x scale) on 2.40x 4K+ map!
+  const bossHtml = `
+    <div class="boss-telegraph"></div>
+    <div class="boss-unit">
+      <div class="boss-shadow"></div>
+      <img class="boss-sprite" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
+    </div>`;
   const sorted = [...party].sort((a, b) => a.pos.y - b.pos.y);
-  document.getElementById('worldLayer').innerHTML = sorted.map(p => {{
+  document.getElementById('worldLayer').innerHTML = bossHtml + sorted.map(p => {{
     const sp = A.sprites[p.slug];
     const showOh = showAllOverhead || p.me;
     const ohBar = showOh ? `
@@ -2103,19 +2146,20 @@ renderAll();
 
 def main():
     icon_svgs = write_svgs_and_manifest()
-    assets = pack_all_assets(icon_svgs)
 
-    # 1) Standalone root HTML gallery in UI-Reasource (matches sibling branches!)
+    # 1) Standalone root HTML gallery in UI-Reasource (high-res 1280x720 WebP backdrops!)
+    standalone_assets = pack_all_assets(icon_svgs, backdrop_size=(1280, 720), backdrop_q=84)
     root_html_path = os.path.join(REPO_ROOT, "UI_전투HUD_및_캐릭터아이콘_갤러리.html")
-    standalone_html = render_html(assets, mode="standalone")
+    standalone_html = render_html(standalone_assets, mode="standalone")
     with open(root_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(standalone_html)
     print(f"Wrote standalone root gallery: {root_html_path} ({os.path.getsize(root_html_path)/1024:.1f} KB)")
 
-    # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (new filename!)
+    # 2) Lightweight Orca inline visual (<512 KB) in chat scratch (960x540 WebP backdrops!)
+    orca_assets = pack_all_assets(icon_svgs, backdrop_size=(960, 540), backdrop_q=78)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-parallel-slash-hud.html")
-    orca_html = render_html(assets, mode="orca")
+    orca_html_path = os.path.join(CHAT_SCRATCH, "astella2d-s3-latest-resources-hud.html")
+    orca_html = render_html(orca_assets, mode="orca")
     with open(orca_html_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(orca_html)
     sz = os.path.getsize(orca_html_path)
