@@ -431,10 +431,10 @@ def render_card6_body(
         mace = pat_mod.shift_part(rig["mace"], eff_mdx, eff_mdy + eff_tdy)
         mace = ensure_1px_outline(mace, skip_center=(mx + eff_mdx, my + eff_mdy + eff_tdy - 2), skip_r=4.0)
 
-    # Directional armored deltoid/bicep connector from inside the pauldron along the arm (ZERO gap, ZERO armpit lump!)
+    # Directional armored deltoid/bicep connector ONLY on high raise (>=35°) or deep cross-body swing (<=-35°)
+    # Clamped short so it NEVER draws a stretched stick arm!
     shoulder_cap = np.zeros_like(rig["full"])
-    arm_moved = (abs(raise_deg) >= 12.0) or (abs(eff_mdx) >= 2) or (abs(eff_mdy) >= 2)
-    if arm_moved:
+    if raise_deg >= 35.0 or raise_deg <= -35.0:
         sc_im = Image.fromarray(shoulder_cap, "RGBA")
         scd = ImageDraw.Draw(sc_im)
         rad_m = math.radians(rot_mace)
@@ -445,10 +445,16 @@ def render_card6_body(
         ux = (ca_m * vx0 - sa_m * vy0) / vlen
         uy = (sa_m * vx0 + ca_m * vy0) / vlen
         bx0 = int(round(pmx + pm_dx + (-4 if is_f else +4)))
-        by0 = int(round(pmy + eff_tdy + pm_dy + (1 if raise_deg >= 35 else 3)))
-        reach = 8.0 if raise_deg >= 35 else 5.0
-        bx1 = int(round(mx + eff_mdx + ux * reach))
-        by1 = int(round(my + eff_mdy + eff_tdy + uy * reach))
+        by0 = int(round(pmy + eff_tdy + pm_dy + (1 if raise_deg >= 35.0 else 3)))
+        tx = mx + eff_mdx + ux * (7.0 if raise_deg >= 35.0 else 4.0)
+        ty = my + eff_mdy + eff_tdy + uy * (7.0 if raise_deg >= 35.0 else 4.0)
+        # Clamp connector length to max 6px from shoulder socket so it stays a chunky deltoid, never a thin pole
+        ddx, ddy = tx - bx0, ty - by0
+        dlen = math.hypot(ddx, ddy)
+        if dlen > 6.5:
+            tx = bx0 + ddx * (6.5 / dlen)
+            ty = by0 + ddy * (6.5 / dlen)
+        bx1, by1 = int(round(tx)), int(round(ty))
         scd.line([(bx0, by0), (bx1, by1)], fill=C_OUT, width=7)
         scd.line([(bx0, by0), (bx1, by1)], fill=C_SLATE_DK, width=5)
         scd.line([(bx0, by0 - 1), (bx1, by1 - 1)], fill=C_SLATE_MD, width=3)
@@ -558,11 +564,11 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 (-1, 0, -1,  -74, -1, -2,  -6,  0, -2, False),
                 (-2, 0, -2, -108, -2, -3,  -9,  1, -2, False),
                 (-2, 0, -2, -122, -2, -3, -11,  1, -2, False),
-                ( 2, 0,  3,  -20,  2,  3,  +6,  2,  2, False),
-                ( 1, 0,  4,  -16,  2,  3,  +4,  2,  2, False),
-                ( 1, 0,  3,  -13,  2,  2,  +3,  1,  1, False),
-                ( 1, 0,  2,   -9,  1,  1,  +2,  0,  1, False),
-                ( 0, 0,  1,   -4,  0,  0,  +1,  0,  0, False),
+                ( 2, 0,  3,   +8, -1,  1,  +6,  2,  2, False),
+                ( 1, 0,  4,  +12, -1,  1,  +4,  2,  2, False),
+                ( 1, 0,  3,   +8, -1,  0,  +3,  1,  1, False),
+                ( 1, 0,  2,   +4,  0,  0,  +2,  0,  1, False),
+                ( 0, 0,  1,   +2,  0,  0,  +1,  0,  0, False),
                 ( 0, 0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         bodies, unders, overs = [], [], []
@@ -621,11 +627,11 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 (-1, 0, 0, -48, -1, -1,  -6, -1, 0, False),
                 (-2, 0, 1, -64, -1, -2,  -9, -2, 0, False),
                 (-2, 0, 1, -72, -1, -2, -11, -2, 0, False),
-                ( 5, 0, 2, -18,  4,  1, +10,  3, 1, False),
-                ( 4, 0, 2, -12,  3,  1,  +8,  2, 1, False),
-                ( 3, 0, 2,  -8,  2,  1,  +5,  2, 1, False),
-                ( 2, 0, 1,  -5,  1,  0,  +3,  1, 0, False),
-                ( 1, 0, 0,  -2,  0,  0,  +1,  0, 0, False),
+                ( 4, 0, 2, +16, -2,  0, +10,  3, 1, False),
+                ( 3, 0, 2, +12, -1,  0,  +8,  2, 1, False),
+                ( 2, 0, 2,  +8, -1,  0,  +5,  2, 1, False),
+                ( 1, 0, 1,  +4,  0,  0,  +3,  1, 0, False),
+                ( 1, 0, 0,  +2,  0,  0,  +1,  0, 0, False),
                 ( 0, 0, 0,   0,  0,  0,   0,  0, 0, False),
             ]
         bodies, unders, overs = [], [], []
@@ -739,12 +745,12 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 (0,   0,  3,  -38,  0, -1,  -6,  0, -2, False),
                 (0, -10, -1,  -86, -1, -2, -10,  0, -2, False),
                 (0, -18, -2, -122, -2, -3, -12,  0, -3, False),
-                (0,  -8,  1,  -58,  1,  0,  -4,  0,  0, False),
-                (0,   2,  5,  -22,  4,  3,  +8,  0,  2, False),
-                (0,   2,  4,  -18,  4,  3,  +6,  0,  2, False),
-                (0,   1,  3,  -14,  3,  2,  +4,  0,  2, False),
-                (0,   0,  2,   -8,  1,  1,  +2,  0,  1, False),
-                (0,   0,  1,   -3,  0,  0,  +1,  0,  0, False),
+                (0,  -8,  1,  -52, -1,  0,  -4,  0,  0, False),
+                (0,   2,  5,  +10, -1,  1,  +8,  0,  2, False),
+                (0,   2,  4,  +12, -1,  1,  +6,  0,  2, False),
+                (0,   1,  3,   +8, -1,  0,  +4,  0,  2, False),
+                (0,   0,  2,   +4,  0,  0,  +2,  0,  1, False),
+                (0,   0,  1,   +2,  0,  0,  +1,  0,  0, False),
                 (0,   0,  0,    0,  0,  0,   0,  0,  0, False),
             ]
         bodies, unders, overs = [], [], []
@@ -904,12 +910,12 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
                 (-1, 0,  0,  -36,  0, -1, -2,  0,  0, False),
                 (-1, 0, -1,  -80, -1, -2, -5,  0, -1, False),
                 (-2, 0, -2, -114, -2, -3, -8,  1, -2, False),
-                ( 1, 0,  1,  -56,  2,  0, +2,  1,  0, False),
-                ( 4, 0,  3,  -22,  4,  3, +6,  2,  2, False),
-                ( 3, 0,  3,  -18,  4,  3, +4,  1,  2, False),
-                ( 2, 0,  2,  -14,  3,  2, +3,  1,  1, False),
-                ( 1, 0,  1,   -8,  2,  1, +2,  0,  1, False),
-                ( 0, 0,  0,   -4,  1,  0, +1,  0,  0, False),
+                ( 1, 0,  1,  -48, -1,  0, +2,  1,  0, False),
+                ( 3, 0,  3,   +8, -1,  1, +6,  2,  2, False),
+                ( 2, 0,  3,  +10, -1,  1, +4,  1,  2, False),
+                ( 2, 0,  2,   +6, -1,  0, +3,  1,  1, False),
+                ( 1, 0,  1,   +3,  0,  0, +2,  0,  1, False),
+                ( 0, 0,  0,   +1,  0,  0, +1,  0,  0, False),
                 ( 0, 0,  0,    0,  0,  0,  0,  0,  0, False),
             ]
         bodies, unders, overs = [], [], []
@@ -1003,11 +1009,11 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             specs = [
                 ( 0, 0,  0, -30,  0, -1, -3,  0, 0, False),
                 (-1, 0, -1, -56, -1, -2, -5,  1, 0, False),
-                ( 2, 0,  1, -34,  2,  0, +2,  1, 0, False),
-                ( 4, 0,  2, -16,  3,  2, +5,  2, 1, False),
-                ( 3, 0,  2, -12,  2,  2, +4,  1, 1, False),
-                ( 2, 0,  1,  -8,  1,  1, +2,  0, 0, False),
-                ( 1, 0,  0,  -4,  0,  0, +1,  0, 0, False),
+                ( 2, 0,  1, -18, -1,  0, +2,  1, 0, False),
+                ( 3, 0,  2, +14, -1,  1, +5,  2, 1, False),
+                ( 2, 0,  2, +10, -1,  1, +4,  1, 1, False),
+                ( 1, 0,  1,  +5,  0,  0, +2,  0, 0, False),
+                ( 1, 0,  0,  +2,  0,  0, +1,  0, 0, False),
                 ( 0, 0,  0,   0,  0,  0,  0,  0, 0, False),
             ]
         bodies, unders, overs = [], [], []
@@ -1118,11 +1124,11 @@ def build_all_13_patterns(rig_fr: dict, rig_br: dict) -> list[dict]:
             (0, 0, -2, +128, 2 * ds, -3, -15,  3 * ds, -3, False),  # F3: channel 2 (tremors build!)
             (0, 0, -2, +128, 2 * ds, -3, -15,  3 * ds, -3, False),  # F4: channel 3 (plaza splits!)
             (0, 0, -1, +126, 2 * ds, -3, -12,  3 * ds, -2, False),  # F5: apex tension
-            (0, 0,  2,  -20 if not is_f else -36, 3 * ds, 2, +4, 2 * ds, 2, is_f),   # F6: violent downward plunge
-            (0, 0,  5,  -20 if not is_f else -72, 4 * ds, 3, +10, 3 * ds, 3, is_f),  # F7: CATACLYSM WIPE★
-            (0, 0,  5,  -18 if not is_f else -74, 4 * ds, 3, +10, 3 * ds, 3, is_f),  # F8: plaza collapse wave 1
-            (0, 0,  4,  -14 if not is_f else -56, 3 * ds, 2, +8, 2 * ds, 2, is_f),   # F9: collapse wave 2
-            (0, 0,  2,   -8 if not is_f else -28, 2 * ds, 1, +4, 1 * ds, 1, False),  # F10: dust settle
+            (0, 0,  2,  +4 if not is_f else -36,  3 if is_f else -1, 2 if is_f else 0, +4, 2 * ds, 2, is_f),   # F6: violent downward plunge
+            (0, 0,  5, +12 if not is_f else -72,  4 if is_f else -1, 3 if is_f else 1, +10, 3 * ds, 3, is_f),  # F7: CATACLYSM WIPE★
+            (0, 0,  5, +12 if not is_f else -74,  4 if is_f else -1, 3 if is_f else 1, +10, 3 * ds, 3, is_f),  # F8: plaza collapse wave 1
+            (0, 0,  4,  +8 if not is_f else -56,  3 if is_f else -1, 2 if is_f else 0, +8, 2 * ds, 2, is_f),   # F9: collapse wave 2
+            (0, 0,  2,  +4 if not is_f else -28,  2 if is_f else  0, 1 if is_f else 0, +4, 1 * ds, 1, False),  # F10: dust settle
             (0, 0,  0,    0, 0,       0,   0,  0,       0, False),                   # F11: ready
         ]
         bodies, unders, overs = [], [], []
