@@ -70,25 +70,30 @@ def main():
     preview_items = []
 
     for r in ROSTER:
-        ip = os.path.join(r["anim_dir"], r["idle_file"])
-        rp = os.path.join(r["anim_dir"], r["run_file"])
+        ip_12 = os.path.join(r["anim_dir"], r["idle_file"].replace("_8f_sheet.png", "_12f_sheet.png"))
+        ip = ip_12 if os.path.exists(ip_12) else os.path.join(r["anim_dir"], r["idle_file"])
+        rp_12 = os.path.join(r["anim_dir"], r["run_file"].replace("_6f_sheet.png", "_12f_sheet.png"))
+        rp = rp_12 if os.path.exists(rp_12) else os.path.join(r["anim_dir"], r["run_file"])
         mp = os.path.join(r["anim_dir"], "Attacks", "attacks_manifest.json")
         if not (os.path.exists(ip) and os.path.exists(rp) and os.path.exists(mp)):
             continue
         idle_im = Image.open(ip).convert("RGBA")
         run_im  = Image.open(rp).convert("RGBA")
+        idle_n  = max(1, idle_im.width // 64)
         run_n   = max(1, run_im.width // 64)
         with open(mp, "r", encoding="utf-8") as f:
             am = json.load(f)
-        skills_summary = [f"[{s['key']}] {s['ko']}" for s in am["skills"]]
+        skills_summary = [f"[{s['key']}] {s['ko']} ({s['frameCount']}F)" for s in am["skills"]]
         if not skills_summary:
-            skills_summary = [f"기본 모션 (대기 8F + 눈깜빡임 · 달리기 {run_n}F · 4방향)"]
+            skills_summary = [f"기본 모션 (대기 {idle_n}F + 눈깜빡임 · 달리기 {run_n}F · 4방향)"]
         # Grab FR Idle F0 & BR Idle F0 for overview PNG
-        preview_items.append((r, idle_im.crop((0, 0, 64, 64)), idle_im.crop((0, 128, 64, 192)), skills_summary))
-        # Embed compact FR+BR 8F Idle & Run (dynamic 6F / 12F!)
+        preview_items.append((r, idle_im.crop((0, 0, 64, 64)), idle_im.crop((0, 128, 64, 192)), skills_summary, idle_n, run_n))
+        # Embed compact FR+BR Idle (8F/12F) & Run (6F/12F!)
         chars_data.append({
             "slug": r["slug"], "ko": r["ko"], "en": r["en"], "role": r["role"],
             "faceStyle": r.get("face_style", "lancer"),
+            "idleFrames": idle_n,
+            "idleFps": float(am.get("idleFps", 9.5 if idle_n >= 12 else 6.5)),
             "runFrames": run_n,
             "runFps": int(am.get("runFps", 14 if run_n >= 10 else 11)),
             "href": r["href"], "skills": skills_summary,
@@ -108,10 +113,10 @@ def main():
     ov = Image.new("RGBA", (W, H), (22, 20, 30, 255))
     dr = ImageDraw.Draw(ov)
     f_t = pe.get_font(20, True); f_s = pe.get_font(12, False); f_l = pe.get_font(14, True); f_sm = pe.get_font(11, False)
-    dr.text((pad, 14), f"ASTELLA — 37px 캐릭터 애니메이션 통일 규격 ({n}종 완성)", fill=(246, 238, 217, 255), font=f_t)
-    dr.text((pad, 42), "3번 수호기사 (37px · 5번 눈 · 1px #211b2b 외곽선 · 대기 8F + 달리기 6F + 핵심 스킬 + 2단계 스테인드글라스)", fill=(172, 166, 198, 255), font=f_s)
+    dr.text((pad, 14), f"ASTELLA — 37px 캐릭터 애니메이션 통일 규격 ({n}종 · 고프레임 업그레이드)", fill=(246, 238, 217, 255), font=f_t)
+    dr.text((pad, 42), "보스 리소스 · 이리스 규격 (1px #211b2b 외곽선 · 대기 12F + 달리기 12F + 스킬 10F~12F + 2단계 스테인드글라스)", fill=(172, 166, 198, 255), font=f_s)
 
-    for idx, (r, fr0, br0, sks) in enumerate(preview_items):
+    for idx, (r, fr0, br0, sks, idle_n, run_n) in enumerate(preview_items):
         ci, ri = idx % cols, idx // cols
         x0 = pad + ci * (cw + pad)
         y0 = 74 + ri * (ch + pad)
@@ -122,7 +127,7 @@ def main():
         ov.alpha_composite(br0.resize((128, 128), Image.Resampling.NEAREST), (x0 + 126, y0 + 46))
         sk_line = " · ".join(sks[:4])
         dr.text((x0 + 12, y0 + ch - 34), sk_line[:36], fill=(122, 230, 255, 255), font=f_sm)
-        dr.text((x0 + 12, y0 + ch - 18), "Idle 8F + Blink · Run 6F · 4-Dir Skills", fill=(166, 160, 192, 255), font=f_sm)
+        dr.text((x0 + 12, y0 + ch - 18), f"Idle {idle_n}F+Blink · Run {run_n}F · High-FPS Skills", fill=(166, 160, 192, 255), font=f_sm)
 
     ov_path = os.path.join(pe.PARTY8_DIR, "Preview-Party8-37px-AllChars.png")
     ov.save(ov_path, "PNG")
@@ -174,11 +179,11 @@ def main():
 <body>
 <div class="wrap">
   <h1>Astella — 37px 캐릭터 애니메이션 통합 허브 ({n}종 완성)</h1>
-  <p class="sub">3번 수호기사 규격(37px · 5번 눈 · 1px 외곽선 · 대기 8F + 눈깜빡임 · 달리기 6F · 핵심 스킬 + 2단계 클린 스테인드글라스)으로 통일된 파티 라인업 · <strong>위 무대의 캐릭터 또는 아래 카드를 클릭</strong>하면 해당 캐릭터 애니메이션 샌드박스가 열립니다.</p>
+  <p class="sub">보스 리소스 · 이리스 고프레임 규격(대기 12F + 눈깜빡임 · 달리기 12F + 눈깜빡임 · 핵심 스킬 10F~12F · 2단계 클린 스테인드글라스)으로 통일된 파티 라인업 · <strong>위 무대의 캐릭터 또는 아래 카드를 클릭</strong>하면 해당 캐릭터 애니메이션 샌드박스가 열립니다.</p>
   <div class="card">
     <div class="controls">
-      <button class="btn active" id="animIdleBtn">대기 8F</button>
-      <button class="btn" id="animRunBtn">달리기 6F</button>
+      <button class="btn active" id="animIdleBtn">대기 12F</button>
+      <button class="btn" id="animRunBtn">달리기 12F</button>
       <button class="btn active" id="dir0">FR →</button>
       <button class="btn" id="dir1">← FL</button>
       <button class="btn" id="dir2">BR ↗</button>
@@ -351,7 +356,7 @@ function loop(ts) {{
     if (!im) return;
     const cx = Math.round(stepX * (idx + 0.55));
     const f = (st.anim === "idle")
-      ? st.idleF
+      ? (Math.floor((st.elapsed || 0) * (ch.idleFps || 6.5)) % (ch.idleFrames || 8))
       : (Math.floor((st.elapsed || 0) * (ch.runFps || 11)) % (ch.runFrames || 6));
     const isHov = (st.hoverIdx === idx);
     const bx0 = cx - Math.round(stepX * 0.44);

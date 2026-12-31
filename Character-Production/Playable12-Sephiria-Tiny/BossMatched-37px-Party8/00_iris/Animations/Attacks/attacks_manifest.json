@@ -3,6 +3,8 @@
   "ko": "이리스",
   "role": "성소 안내자 · NPC",
   "heroHeightPx": 33,
+  "idleFrameCount": 12,
+  "idleFps": 9.5,
   "runFrameCount": 12,
   "runFps": 14,
   "directions": [

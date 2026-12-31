@@ -13,18 +13,22 @@
       "key": "1-1",
       "ko": "섬광 베기",
       "en": "Flash Slash",
-      "frameCount": 6,
-      "fps": 12.0,
-      "hitFrame": 2,
+      "frameCount": 10,
+      "fps": 16.0,
+      "hitFrame": 4,
       "vfxId": null,
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Ready",
-        "F1 Windup",
-        "F2 Strike!",
-        "F3 Follow",
-        "F4 Recoil",
-        "F5 Recover"
+        "F1 Wind",
+        "F2 Windup",
+        "F3 Snap",
+        "F4 Strike!",
+        "F5 After",
+        "F6 Follow",
+        "F7 Ease",
+        "F8 Recoil",
+        "F9 Recover"
       ],
       "frameSize": [
         96,
@@ -35,25 +39,30 @@
         76
       ],
       "sheet4Dir": "01_flash_slash/01_flash_slash_4dir_sheet.png",
-      "sheetBody4Dir": "01_flash_slash/01_flash_slash_body_4dir_sheet.png"
+      "sheetBody4Dir": "01_flash_slash/01_flash_slash_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "02_holy_cross",
       "key": "1-2",
       "ko": "신성 교차베기",
       "en": "Holy Cross Slash",
-      "frameCount": 6,
-      "fps": 12.0,
-      "hitFrame": 3,
+      "frameCount": 10,
+      "fps": 16.0,
+      "hitFrame": 6,
       "vfxId": "vfx_holy_cross_x",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Coil",
-        "F1 Rise Slash!",
-        "F2 Cross Pivot",
-        "F3 Cross Cut!",
-        "F4 Follow",
-        "F5 Recover"
+        "F1 Wind",
+        "F2 Rise Slash!",
+        "F3 Build",
+        "F4 Cross Pivot",
+        "F5 Snap",
+        "F6 Cross Cut!",
+        "F7 After",
+        "F8 Follow",
+        "F9 Recover"
       ],
       "frameSize": [
         96,
@@ -64,27 +73,32 @@
         76
       ],
       "sheet4Dir": "02_holy_cross/02_holy_cross_4dir_sheet.png",
-      "sheetBody4Dir": "02_holy_cross/02_holy_cross_body_4dir_sheet.png"
+      "sheetBody4Dir": "02_holy_cross/02_holy_cross_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "03_dawn_blade",
       "key": "1-3",
       "ko": "여명의 검격",
       "en": "Dawn Blade",
-      "frameCount": 8,
-      "fps": 12.0,
-      "hitFrame": 4,
+      "frameCount": 12,
+      "fps": 16.0,
+      "hitFrame": 7,
       "vfxId": "vfx_01_dawn_cross_burst",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Crouch",
         "F1 Leap Up",
-        "F2 Apex High",
-        "F3 Plunge!",
-        "F4 Slam Impact!",
-        "F5 Hold",
-        "F6 Rise",
-        "F7 Recover"
+        "F2 Arc",
+        "F3 Apex High",
+        "F4 Dive",
+        "F5 Plunge!",
+        "F6 Snap",
+        "F7 Slam Impact!",
+        "F8 After",
+        "F9 Hold",
+        "F10 Rise",
+        "F11 Recover"
       ],
       "frameSize": [
         96,
@@ -95,25 +109,30 @@
         76
       ],
       "sheet4Dir": "03_dawn_blade/03_dawn_blade_4dir_sheet.png",
-      "sheetBody4Dir": "03_dawn_blade/03_dawn_blade_body_4dir_sheet.png"
+      "sheetBody4Dir": "03_dawn_blade/03_dawn_blade_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "04_shield_bash",
       "key": "4",
       "ko": "심판의 방패치기",
       "en": "Judgment Shield Bash",
-      "frameCount": 6,
-      "fps": 12.0,
-      "hitFrame": 1,
+      "frameCount": 10,
+      "fps": 16.0,
+      "hitFrame": 2,
       "vfxId": "vfx_06_counter_impact",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Brace",
-        "F1 Bash Impact!",
-        "F2 Peak Guard",
-        "F3 Recoil Hold",
-        "F4 Pull Back",
-        "F5 Recover"
+        "F1 Build",
+        "F2 Bash Impact!",
+        "F3 After",
+        "F4 Peak Guard",
+        "F5 Follow",
+        "F6 Recoil Hold",
+        "F7 Ease",
+        "F8 Pull Back",
+        "F9 Recover"
       ],
       "frameSize": [
         96,
@@ -124,27 +143,32 @@
         76
       ],
       "sheet4Dir": "04_shield_bash/04_shield_bash_4dir_sheet.png",
-      "sheetBody4Dir": "04_shield_bash/04_shield_bash_body_4dir_sheet.png"
+      "sheetBody4Dir": "04_shield_bash/04_shield_bash_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "05_shield_combo",
       "key": "2-1",
       "ko": "방패 연격",
       "en": "Shield Combo",
-      "frameCount": 8,
-      "fps": 12.0,
-      "hitFrame": 4,
+      "frameCount": 12,
+      "fps": 16.0,
+      "hitFrame": 7,
       "vfxId": "vfx_02_shield_slam_impact",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Brace",
         "F1 Bash!",
-        "F2 Lift High",
-        "F3 Plunge",
-        "F4 Ground Slam!",
-        "F5 Guard Hold",
-        "F6 Stand",
-        "F7 Recover"
+        "F2 Arc",
+        "F3 Lift High",
+        "F4 Dive",
+        "F5 Plunge",
+        "F6 Snap",
+        "F7 Ground Slam!",
+        "F8 After",
+        "F9 Guard Hold",
+        "F10 Stand",
+        "F11 Recover"
       ],
       "frameSize": [
         96,
@@ -155,27 +179,32 @@
         76
       ],
       "sheet4Dir": "05_shield_combo/05_shield_combo_4dir_sheet.png",
-      "sheetBody4Dir": "05_shield_combo/05_shield_combo_body_4dir_sheet.png"
+      "sheetBody4Dir": "05_shield_combo/05_shield_combo_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "06_sword_wave",
       "key": "2-2",
       "ko": "성검 파동",
       "en": "Holy Sword Wave",
-      "frameCount": 8,
-      "fps": 12.0,
-      "hitFrame": 3,
+      "frameCount": 12,
+      "fps": 16.0,
+      "hitFrame": 5,
       "vfxId": "vfx_03_sword_wave_proj",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Dash Coil",
         "F1 Surge Step",
-        "F2 High Windup",
-        "F3 Wave Cleave!",
-        "F4 Shockwave!",
-        "F5 Recoil",
-        "F6 Snap Rise",
-        "F7 Recover"
+        "F2 Rise",
+        "F3 High Windup",
+        "F4 Peak",
+        "F5 Wave Cleave!",
+        "F6 After",
+        "F7 Shockwave!",
+        "F8 Recoil",
+        "F9 Ease",
+        "F10 Snap Rise",
+        "F11 Recover"
       ],
       "frameSize": [
         96,
@@ -186,27 +215,32 @@
         76
       ],
       "sheet4Dir": "06_sword_wave/06_sword_wave_4dir_sheet.png",
-      "sheetBody4Dir": "06_sword_wave/06_sword_wave_body_4dir_sheet.png"
+      "sheetBody4Dir": "06_sword_wave/06_sword_wave_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "07_judgment_combo",
       "key": "2-3",
       "ko": "심판 연격",
       "en": "Judgment Combo",
-      "frameCount": 8,
-      "fps": 12.0,
-      "hitFrame": 4,
+      "frameCount": 12,
+      "fps": 16.0,
+      "hitFrame": 7,
       "vfxId": "vfx_04_judgment_heaven_sword",
       "vfxMode": "target_hitbox",
       "phases": [
         "F0 Low Coil",
         "F1 Shield Upper!",
-        "F2 Air Vault",
-        "F3 Sky Oath!",
-        "F4 Meteor Cleave!",
-        "F5 Slam Hold",
-        "F6 Snap Rise",
-        "F7 Recover"
+        "F2 Arc",
+        "F3 Air Vault",
+        "F4 Dive",
+        "F5 Sky Oath!",
+        "F6 Snap",
+        "F7 Meteor Cleave!",
+        "F8 After",
+        "F9 Slam Hold",
+        "F10 Snap Rise",
+        "F11 Recover"
       ],
       "frameSize": [
         96,
@@ -217,25 +251,30 @@
         76
       ],
       "sheet4Dir": "07_judgment_combo/07_judgment_combo_4dir_sheet.png",
-      "sheetBody4Dir": "07_judgment_combo/07_judgment_combo_body_4dir_sheet.png"
+      "sheetBody4Dir": "07_judgment_combo/07_judgment_combo_body_4dir_sheet.png",
+      "airFrames": []
     },
     {
       "slug": "08_light_sword",
       "key": "3-1",
       "ko": "심판의 빛검",
       "en": "Heavenly Light Sword",
-      "frameCount": 6,
-      "fps": 12.0,
-      "hitFrame": 2,
+      "frameCount": 10,
+      "fps": 16.0,
+      "hitFrame": 4,
       "vfxId": "vfx_light_sword_call",
       "vfxMode": "ranged_summon",
       "phases": [
         "F0 Ready",
-        "F1 Lift Sword",
-        "F2 Skyward Call!",
-        "F3 Radiant Hold",
-        "F4 Lower",
-        "F5 Recover"
+        "F1 Wind",
+        "F2 Lift Sword",
+        "F3 Snap",
+        "F4 Skyward Call!",
+        "F5 After",
+        "F6 Radiant Hold",
+        "F7 Ease",
+        "F8 Lower",
+        "F9 Recover"
       ],
       "frameSize": [
         96,
@@ -246,7 +285,12 @@
         76
       ],
       "sheet4Dir": "08_light_sword/08_light_sword_4dir_sheet.png",
-      "sheetBody4Dir": "08_light_sword/08_light_sword_body_4dir_sheet.png"
+      "sheetBody4Dir": "08_light_sword/08_light_sword_body_4dir_sheet.png",
+      "airFrames": []
     }
-  ]
+  ],
+  "idleFrameCount": 12,
+  "idleFps": 9.5,
+  "runFrameCount": 12,
+  "runFps": 14
 }

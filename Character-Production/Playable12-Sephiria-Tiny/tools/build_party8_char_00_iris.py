@@ -1026,16 +1026,17 @@ def render_iris_rig_frame(
 
 def build_iris_smooth_idle_8f(rig_fr, rig_br, base_fr_arr):
     """
-    Boss-grade 8F living Idle for slender Iris: rock-solid planted boots, locked head+torso breath,
-    gentle hair breeze, and crisp pixel-perfect neutral sleeves (ZERO distortion/splitting!).
+    Boss-grade 12F living Idle (@ 9.5 FPS) for slender Iris: rock-solid planted boots,
+    locked head+torso 12-step breath (ZERO neck phase split!), zero hair flicker,
+    crisp pixel-perfect neutral sleeves, and 3-step smooth blink!
     """
-    chest_dy = [0,  0, -1, -1, -1,  0,  0,  0]
-    head_dy  = [0,  0, -1, -1, -1,  0,  0,  0]
-    hair_deg = [0,  0,  0,  0,  0,  0,  0,  0]
+    chest_dy = [0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0]
+    head_dy  = [0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 0, 0]
+    hair_deg = [0] * 12
 
     def anim(rig):
         frames = []
-        for fi in range(8):
+        for fi in range(12):
             arr = render_iris_rig_frame(
                 rig,
                 torso_dy=chest_dy[fi],
