@@ -248,6 +248,7 @@ namespace Astella.TwoD
             _owned.Add(_shapeMaterial);
             _world = new GameObject("2D World").transform; _world.SetParent(transform, false);
             CreateWorld(); CreateHud(); SelectCharacter(0); SelectStage(0); ReturnToMenu();
+            ShowLobbyScreen(LobbyScreen.Title);
         }
 
         void Start()
@@ -350,6 +351,13 @@ namespace Astella.TwoD
         {
             _singleStageMode = false;
             StartExpedition(index, 0);
+        }
+
+        public void BeginFromStage(int characterIndex, int stageIndex)
+        {
+            _singleStageMode = false;
+            SelectedStage = Mathf.Clamp(stageIndex, 0, Astella2DEncounters.Count - 1);
+            StartExpedition(characterIndex, SelectedStage);
         }
 
         public void BeginStage(int characterIndex, int stageIndex)
@@ -525,6 +533,8 @@ namespace Astella.TwoD
             _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
             SelectCharacter(SelectedCharacter);
             SelectStage(SelectedStage);
+            if (IsNetHost || IsNetClient) ShowLobbyScreen(LobbyScreen.RoomLobby);
+            else ShowLobbyScreen(_lobbyScreen == LobbyScreen.Title ? LobbyScreen.Title : LobbyScreen.SoloLobby);
             if (IsNetHost) _hostBroadcastTimer = 1f;
         }
 
@@ -2387,17 +2397,21 @@ namespace Astella.TwoD
             var scaler = canvasGo.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             var ui = (RectTransform)new GameObject("Reference Layout", typeof(RectTransform)).transform; ui.SetParent(canvasGo.transform, false); ui.anchorMin = ui.anchorMax = new Vector2(.5f, .5f); ui.sizeDelta = new Vector2(1920, 1080);
 
-            // ---- Raid Lobby Menu (13 Characters + 6-Stage Boss Raid Board) ----
-            _menu = Panel(ui, "Character Selection", new Vector2(1920, 1080), new Vector2(.5f, .5f), Vector2.zero, new Color(.025f, .03f, .075f, .82f)).gameObject;
+            // ---- Lobby Menu Root (Title -> Mode Select -> Solo Lobby / 4P Room Lobby) ----
+            _menu = Panel(ui, "Character Selection", new Vector2(1920, 1080), new Vector2(.5f, .5f), Vector2.zero, new Color(.025f, .03f, .075f, .84f)).gameObject;
             var topLeft = new Vector2(0, 1);
-            Label(_menu.transform, "ASTELLA · DOT BOSS RAID", new Vector2(960, 82), topLeft, new Vector2(90, -40), 58, true);
-            Label(_menu.transform, "FF14 × 로스트아크 스타일 2D 아이소메트릭 보스 레이드 · 13직업 · 6보스", new Vector2(980, 40), topLeft, new Vector2(94, -124), 22).color = new Color(.78f, .84f, .96f);
 
-            Label(_menu.transform, "1. 출전 직업 선택 (13종 고유 스킬셋 · 4인 파티 자동 편성)", new Vector2(780, 36), topLeft, new Vector2(94, -176), 20, true);
+            // Solo Lobby Page (opened from Mode Select -> 혼자하기)
+            _soloPage = Panel(_menu.transform, "Solo Lobby Page", new Vector2(1920, 1080), new Vector2(.5f, .5f), Vector2.zero, Color.clear).gameObject;
+            Label(_soloPage.transform, "ASTELLA · 혼자하기", new Vector2(900, 72), topLeft, new Vector2(90, -36), 50, true);
+            Label(_soloPage.transform, "AI 동료 3명과 함께 도전 · 테스트 기본 Stage 1부터 시작", new Vector2(900, 34), topLeft, new Vector2(94, -108), 20).color = new Color(.78f, .84f, .96f);
+            Button(_soloPage.transform, "← 모드 선택", new Vector2(184, 48), new Vector2(1, 1), new Vector2(-94, -46), () => { _feedback?.Play("ui", .6f, 0); ShowLobbyScreen(LobbyScreen.ModeSelect); }, 18);
+
+            Label(_soloPage.transform, "1. 출전 직업 선택 (13종 고유 스킬셋)", new Vector2(780, 34), topLeft, new Vector2(94, -158), 20, true);
             for (int i = 0; i < Astella2DRoster.All.Count; i++)
             {
                 int index = i; var character = Astella2DRoster.All[i];
-                var button = Button(_menu.transform, "", new Vector2(215, 96), topLeft, new Vector2(94 + i % 4 * 224, -220 - i / 4 * 106), () => { SelectCharacter(index); _feedback.Play("ui", .6f, 0); });
+                var button = Button(_soloPage.transform, "", new Vector2(215, 96), topLeft, new Vector2(94 + i % 4 * 224, -200 - i / 4 * 106), () => { SelectCharacter(index); _feedback.Play("ui", .6f, 0); });
                 var art = Panel(button.transform, "Portrait", new Vector2(74, 82), topLeft, new Vector2(6, -7), Color.white).GetComponent<Image>(); art.sprite = Astella2DRoster.Frame(i, Vector2.down); art.preserveAspect = true;
                 Label(button.transform, character.Name, new Vector2(128, 38), topLeft, new Vector2(82, -16), 17, true);
                 Label(button.transform, KitFor(i).RoleName, new Vector2(120, 26), topLeft, new Vector2(84, -54), 14).color = RoleColor(character.Role, 1);
@@ -2405,28 +2419,26 @@ namespace Astella.TwoD
             }
 
             // Right top: Selected character detail + 5-skill raid kit
-            _selectedPortrait = Panel(_menu.transform, "Selected Portrait", new Vector2(150, 165), topLeft, new Vector2(1040, -180), Color.white).GetComponent<Image>(); _selectedPortrait.preserveAspect = true;
-            _selectionText = Label(_menu.transform, "", new Vector2(620, 155), topLeft, new Vector2(1206, -184), 23, true);
-            _kitText = Label(_menu.transform, "", new Vector2(780, 250), topLeft, new Vector2(1040, -356), 18);
+            _selectedPortrait = Panel(_soloPage.transform, "Selected Portrait", new Vector2(150, 165), topLeft, new Vector2(1040, -160), Color.white).GetComponent<Image>(); _selectedPortrait.preserveAspect = true;
+            _selectionText = Label(_soloPage.transform, "", new Vector2(620, 155), topLeft, new Vector2(1206, -164), 23, true);
+            _kitText = Label(_soloPage.transform, "", new Vector2(780, 240), topLeft, new Vector2(1040, -338), 18);
             _kitText.alignment = TextAnchor.UpperLeft; _kitText.lineSpacing = 1.12f;
 
-            // Right middle: 6-Stage Boss Raid Board
-            Label(_menu.transform, "2. 토벌 레이드 선택 (Part 1 · 6보스 각성 변신)", new Vector2(760, 34), topLeft, new Vector2(1040, -616), 20, true);
-            for (int s = 0; s < Astella2DEncounters.Count; s++)
-            {
-                int stageIdx = s; var enc = Astella2DEncounters.Get(s);
-                var sb = Button(_menu.transform, (s + 1) + ". " + enc.Name, new Vector2(252, 54), topLeft, new Vector2(1040 + s % 3 * 262, -658 - s / 3 * 64), () => { SelectStage(stageIdx); _feedback.Play("ui", .6f, 0); }, 16);
-                _stageButtons.Add(sb);
-            }
-            _selectedBossPortrait = Panel(_menu.transform, "Boss Preview", new Vector2(128, 128), topLeft, new Vector2(1040, -800), Color.white).GetComponent<Image>(); _selectedBossPortrait.preserveAspect = true;
-            _stageDetailText = Label(_menu.transform, "", new Vector2(640, 130), topLeft, new Vector2(1182, -800), 17);
+            // Right bottom: Current Stage Info Box right ABOVE the Game Start button
+            Panel(_soloPage.transform, "Solo Stage Info Box", new Vector2(786, 178), topLeft, new Vector2(1040, -600), new Color(.07f, .09f, .17f, .96f));
+            Label(_soloPage.transform, "현재 스테이지 (테스트 기본: Stage 1)", new Vector2(520, 30), topLeft, new Vector2(1060, -610), 17, true).color = new Color(.65f, .92f, 1f);
+            Button(_soloPage.transform, "<", new Vector2(50, 34), topLeft, new Vector2(1706, -608), () => { SelectStage((SelectedStage + Astella2DEncounters.Count - 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
+            Button(_soloPage.transform, ">", new Vector2(50, 34), topLeft, new Vector2(1764, -608), () => { SelectStage((SelectedStage + 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
+            _selectedBossPortrait = Panel(_soloPage.transform, "Boss Preview", new Vector2(112, 112), topLeft, new Vector2(1060, -650), Color.white).GetComponent<Image>(); _selectedBossPortrait.preserveAspect = true;
+            _stageDetailText = Label(_soloPage.transform, "", new Vector2(620, 118), topLeft, new Vector2(1188, -650), 18);
             _stageDetailText.alignment = TextAnchor.UpperLeft; _stageDetailText.lineSpacing = 1.15f;
 
-            // Bottom Launch Buttons & Test Multiplayer Panel
-            _startExpeditionBtn = Button(_menu.transform, "1~6 연전 원정 시작", new Vector2(280, 62), topLeft, new Vector2(94, -844), () => { if (!IsNetClient) BeginRun(SelectedCharacter); }, 22);
-            _startStageBtn = Button(_menu.transform, "선택 레이드 바로 출격", new Vector2(280, 62), topLeft, new Vector2(388, -844), () => { if (!IsNetClient) BeginStage(SelectedCharacter, SelectedStage); }, 22);
-            CreateMultiplayerLobbyPanel(_menu.transform, topLeft);
-            Label(_menu.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 36), topLeft, new Vector2(94, -996), 17).color = new Color(.70f, .76f, .90f);
+            _startExpeditionBtn = Button(_soloPage.transform, "게임 스타트", new Vector2(786, 76), topLeft, new Vector2(1040, -798), () => { if (!IsNetClient) BeginFromStage(SelectedCharacter, SelectedStage); }, 28);
+            Label(_soloPage.transform, "현재 선택된 스테이지부터 시작합니다 (격파 시 다음 스테이지로 계속 진행)", new Vector2(786, 32), topLeft, new Vector2(1040, -884), 16).color = new Color(.78f, .86f, .96f);
+            Label(_soloPage.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 36), topLeft, new Vector2(94, -996), 17).color = new Color(.70f, .76f, .90f);
+
+            // Title Page, Mode Select Page (혼자하기 / 방만들기), & 4-Player Room Lobby Page
+            CreateLobbyFlowPages(_menu.transform, topLeft);
 
             // ---- Combat HUD ----
             _battleHud = new GameObject("Combat HUD", typeof(RectTransform)); _battleHud.transform.SetParent(canvasGo.transform, false);
@@ -2570,7 +2582,7 @@ namespace Astella.TwoD
 
             if (_noticeText.text != _notice) _noticeText.text = _notice;
             string aggroName = (_aggroIndex >= 0 && _aggroIndex < _party.Count) ? Astella2DRoster.All[_party[_aggroIndex].Character].Name : "-";
-            string status = "부활 " + _revivesLeft + "회 · 어그로: " + aggroName + "\n카운터 " + CountersLanded + " · 무력화 " + StaggersCleared + " · 백어택 " + BackAttacksLanded;
+            string status = spec.Title + " · 부활 " + _revivesLeft + "회 · 어그로: " + aggroName + "\n카운터 " + CountersLanded + " · 무력화 " + StaggersCleared + " · 백어택 " + BackAttacksLanded;
             if (_player.Hp <= 0 && _downTime > 0) status += "\n부활까지 " + _downTime.ToString("0.0", CultureInfo.InvariantCulture) + "초";
             if (_player.GuardTime > 0) status += " · 보호 " + Mathf.RoundToInt(_player.Guard * 100) + "%";
             if (_empowerTime > 0) status += " · 공증 +" + Mathf.RoundToInt(_empower * 100) + "%";
@@ -2581,7 +2593,9 @@ namespace Astella.TwoD
                 var fighter = i < _party.Count ? _party[i] : null;
                 if (fighter == null) { _prism.UpdateParty(i, "", 0, 0, null, false); _prism.UpdatePartyExtras(i, 0f, false); continue; }
                 var character = Astella2DRoster.All[fighter.Character];
-                string partyName = (IsNetHost && fighter.IsHuman) ? (character.Name + " (P" + (i + 1) + ")") : character.Name;
+                string partyName = (IsNetHost && i == 0) ? ("★ " + character.Name)
+                    : (IsNetHost && fighter.IsHuman) ? (character.Name + " (P" + (i + 1) + ")")
+                    : character.Name;
                 _prism.UpdateParty(i, partyName, fighter.Hp, fighter.MaxHp, Astella2DRoster.Frame(fighter.Character, Vector2.down), i == _selectedParty);
                 _prism.UpdatePartyExtras(i, fighter.GuardTime > 0 ? fighter.Guard : 0f, fighter.Hp > 0 && i == _aggroIndex);
             }

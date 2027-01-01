@@ -8,12 +8,39 @@ using UnityEngine.UI;
 
 namespace Astella.TwoD
 {
+    public enum LobbyScreen
+    {
+        Title,
+        ModeSelect,
+        SoloLobby,
+        RoomLobby
+    }
+
     public sealed partial class Astella2DGame
     {
+        sealed class RoomSlotUi
+        {
+            public Image Background;
+            public Image Portrait;
+            public Text HostStar;
+            public Text NameText;
+            public Text RoleText;
+            public Text StatusText;
+            public Button AiToggleBtn;
+            public Text AiToggleLabel;
+        }
+
         private readonly Astella2DNetTransport _net = new Astella2DNetTransport();
-        private Button _startExpeditionBtn, _startStageBtn, _netHostBtn, _netJoinBtn, _netStopBtn;
+        private readonly bool[] _roomAiSlots = new bool[4];
+        private readonly List<Button> _roomCharButtons = new List<Button>();
+        private readonly RoomSlotUi[] _roomSlots = new RoomSlotUi[4];
+
+        private LobbyScreen _lobbyScreen = LobbyScreen.Title;
+        private GameObject _titlePage, _modePage, _soloPage, _roomPage;
+        private Button _startExpeditionBtn, _roomStartBtn, _roomStagePrevBtn, _roomStageNextBtn;
         private InputField _netAddressInput;
-        private Text _netStatusText;
+        private Text _modeStatusText, _roomHeaderInfo, _roomMyCharTitle, _roomMyCharKit, _roomStageTitle, _roomStageDesc, _roomStartHint;
+        private Image _roomMyPortrait, _roomBossPortrait;
 
         private uint _hostSnapshotTick;
         private float _hostBroadcastTimer;
@@ -31,21 +58,43 @@ namespace Astella.TwoD
         private readonly float[] _clientCooldowns = new float[6];
         private readonly float[] _clientDurations = { .5f, 5f, 12f, 1f, Astella2DKits.DashCooldown, 6f };
 
+        public LobbyScreen CurrentLobbyScreen => _lobbyScreen;
         public Astella2DNetMode NetMode => _net.Mode;
         public bool IsNetHost => _net.Mode == Astella2DNetMode.Host;
         public bool IsNetClient => _net.Mode == Astella2DNetMode.Client;
         public int NetLocalSlot => _net.LocalSlot;
         public int NetConnectedClients => _net.Peers.Count;
+        public int RoomFilledCount => IsNetHost
+            ? Astella2DNetProtocol.CountFilledLobbySlots(BuildLobbyState())
+            : (_net.LastLobbyState != null ? Astella2DNetProtocol.CountFilledLobbySlots(_net.LastLobbyState) : (IsNetClient ? 1 : 0));
+        public bool CanStartRoomMatch => IsNetHost && Astella2DNetProtocol.CanHostStartRoom(BuildLobbyState());
 
-        // ---- Public multiplayer API (also usable from UI, CLI, or test scripts) ----
+        // ---- Public lobby flow & multiplayer API ----
+
+        public void ShowLobbyScreen(LobbyScreen screen)
+        {
+            _lobbyScreen = screen;
+            if (_titlePage != null) _titlePage.SetActive(screen == LobbyScreen.Title);
+            if (_modePage != null) _modePage.SetActive(screen == LobbyScreen.ModeSelect);
+            if (_soloPage != null) _soloPage.SetActive(screen == LobbyScreen.SoloLobby);
+            if (_roomPage != null) _roomPage.SetActive(screen == LobbyScreen.RoomLobby);
+            RefreshMultiplayerLobbyUi();
+        }
 
         public bool StartMultiplayerHost(int port = Astella2DNetTransport.DefaultPort)
         {
+            Array.Clear(_roomAiSlots, 0, _roomAiSlots.Length);
             bool ok = _net.StartHost(port);
             if (ok)
             {
                 _hostSnapshotTick = 0;
-                _hostBroadcastTimer = 0f;
+                _hostBroadcastTimer = 1f;
+                SelectStage(0); // Start testing from Stage 1 by default
+                ShowLobbyScreen(LobbyScreen.RoomLobby);
+            }
+            else if (_modeStatusText != null)
+            {
+                _modeStatusText.text = _net.StatusText;
             }
             RefreshMultiplayerLobbyUi();
             return ok;
@@ -60,22 +109,44 @@ namespace Astella.TwoD
             _clientBattleActive = false;
             _clientResultShown = false;
             _clientPendingSkills = 0;
+            if (ok)
+            {
+                ShowLobbyScreen(LobbyScreen.RoomLobby);
+            }
+            else if (_modeStatusText != null)
+            {
+                _modeStatusText.text = _net.StatusText;
+            }
             RefreshMultiplayerLobbyUi();
             return ok;
+        }
+
+        public void ToggleRoomAiSlot(int slot)
+        {
+            if (!IsNetHost || slot < 1 || slot >= 4 || _net.Peers.ContainsKey(slot)) return;
+            _roomAiSlots[slot] = !_roomAiSlots[slot];
+            _hostBroadcastTimer = 1f; // Push updated lobby state immediately
+            RefreshMultiplayerLobbyUi();
         }
 
         public void StopMultiplayer()
         {
             bool wasClient = IsNetClient;
+            Array.Clear(_roomAiSlots, 0, _roomAiSlots.Length);
             _net.Stop();
             _clientBattleActive = false;
             _clientResultShown = false;
             _clientSceneEncounter = -1;
             _clientAppliedTick = 0;
-            if (wasClient) ReturnToMenu();
+            if (wasClient)
+            {
+                ReturnToMenu();
+                ShowLobbyScreen(LobbyScreen.ModeSelect);
+            }
             else
             {
                 for (int i = 1; i < _party.Count; i++) _party[i].IsHuman = false;
+                if (_lobbyScreen == LobbyScreen.RoomLobby) ShowLobbyScreen(LobbyScreen.ModeSelect);
             }
             RefreshMultiplayerLobbyUi();
         }
@@ -123,35 +194,203 @@ namespace Astella.TwoD
             }
         }
 
-        // ---- Lobby UI Panel ----
+        // ---- Lobby Flow Pages (Title -> Mode Select -> 4P Room Lobby) ----
 
-        private void CreateMultiplayerLobbyPanel(Transform menuParent, Vector2 topLeft)
+        private void CreateLobbyFlowPages(Transform menuParent, Vector2 topLeft)
         {
-            // Placed cleanly in the empty left-lower area (X 94..982, Y -660..-822) between the 13th character card and launch buttons.
-            Panel(menuParent, "Multiplayer Box", new Vector2(888, 162), topLeft, new Vector2(94, -660), new Color(.07f, .09f, .16f, .92f));
-            Label(menuParent, "3. 테스트 멀티플레이 (LAN / 같은 PC 2창 · 최대 4인, 빈 자리는 AI 자동 충원)", new Vector2(852, 28), topLeft, new Vector2(112, -668), 16, true).color = new Color(.65f, .90f, 1f);
+            var center = new Vector2(.5f, .5f);
+            var goldStar = new Color(1f, .86f, .24f);
 
-            // Address input field (IP:Port)
-            var inputRect = Panel(menuParent, "MP Address Input", new Vector2(260, 42), topLeft, new Vector2(112, -702), new Color(.03f, .04f, .08f, .98f));
+            // 1. Title Screen: 실행 시 첫 화면 ("게임 시작")
+            _titlePage = Panel(menuParent, "Title Page", new Vector2(1920, 1080), center, Vector2.zero, Color.clear).gameObject;
+            var titleCard = Panel(_titlePage.transform, "Title Card", new Vector2(820, 450), center, new Vector2(0, 12), new Color(.045f, .055f, .12f, .92f));
+            var mainTitle = Label(titleCard, "ASTELLA", new Vector2(740, 100), center, new Vector2(0, 126), 72, true);
+            mainTitle.alignment = TextAnchor.MiddleCenter;
+            var subTitle = Label(titleCard, "2D 아이소메트릭 도트 보스 레이드 · Stage 1 테스트", new Vector2(740, 40), center, new Vector2(0, 48), 22);
+            subTitle.alignment = TextAnchor.MiddleCenter;
+            subTitle.color = new Color(.76f, .86f, .98f);
+            Button(titleCard, "게임 시작", new Vector2(400, 82), center, new Vector2(0, -48), () =>
+            {
+                _feedback?.Play("ui", .7f, 0);
+                ShowLobbyScreen(LobbyScreen.ModeSelect);
+            }, 30);
+            var titleHint = Label(titleCard, "WASD 이동 · LMB/J 공격 · Q/E/F(카운터)/R 스킬 · SPACE 대시", new Vector2(740, 32), center, new Vector2(0, -158), 16);
+            titleHint.alignment = TextAnchor.MiddleCenter;
+            titleHint.color = new Color(.64f, .70f, .84f);
+
+            // 2. Mode Select Screen: "혼자하기" / "방만들기" 2개 핵심 선택지 (+ 하단 방 참가 바)
+            _modePage = Panel(menuParent, "Mode Select Page", new Vector2(1920, 1080), center, Vector2.zero, Color.clear).gameObject;
+            var modeHeader = Label(_modePage.transform, "ASTELLA · 플레이 방식 선택", new Vector2(960, 68), center, new Vector2(0, 330), 46, true);
+            modeHeader.alignment = TextAnchor.MiddleCenter;
+            var modeSub = Label(_modePage.transform, "혼자하기 또는 방만들기를 선택하세요 · 테스트 기본 시작: Stage 1 · 마을 광장", new Vector2(1060, 36), center, new Vector2(0, 272), 20);
+            modeSub.alignment = TextAnchor.MiddleCenter;
+            modeSub.color = new Color(.78f, .86f, .96f);
+
+            // Choice 1: 혼자하기
+            var soloCard = Panel(_modePage.transform, "Solo Mode Card", new Vector2(468, 324), center, new Vector2(-264, 42), new Color(.06f, .08f, .15f, .95f));
+            var soloTitle = Label(soloCard, "혼자하기", new Vector2(400, 56), center, new Vector2(0, 98), 36, true);
+            soloTitle.alignment = TextAnchor.MiddleCenter;
+            var soloDesc = Label(soloCard, "AI 동료 3명과 함께 4인 파티 자동 편성\n현재 테스트 스테이지: Stage 1 · 마을 광장\n직업을 고르고 바로 출격합니다.", new Vector2(400, 96), center, new Vector2(0, 14), 18);
+            soloDesc.alignment = TextAnchor.MiddleCenter;
+            soloDesc.lineSpacing = 1.25f;
+            soloDesc.color = new Color(.82f, .88f, .96f);
+            Button(soloCard, "혼자하기", new Vector2(348, 70), center, new Vector2(0, -94), () =>
+            {
+                _feedback?.Play("ui", .7f, 0);
+                StopMultiplayer();
+                SelectStage(0);
+                ShowLobbyScreen(LobbyScreen.SoloLobby);
+            }, 26);
+
+            // Choice 2: 방만들기
+            var roomCard = Panel(_modePage.transform, "Room Mode Card", new Vector2(468, 324), center, new Vector2(264, 42), new Color(.06f, .08f, .15f, .95f));
+            var roomTitle = Label(roomCard, "방만들기", new Vector2(400, 56), center, new Vector2(0, 98), 36, true);
+            roomTitle.alignment = TextAnchor.MiddleCenter;
+            var roomDesc = Label(roomCard, "최대 4명까지 입장 가능한 멀티 대기방 생성\n방장 이름 왼쪽 ★ 표시 · 현재 스테이지 안내\n4명이 모두 들어오면 게임 스타트 활성화!", new Vector2(400, 96), center, new Vector2(0, 14), 18);
+            roomDesc.alignment = TextAnchor.MiddleCenter;
+            roomDesc.lineSpacing = 1.25f;
+            roomDesc.color = new Color(.82f, .88f, .96f);
+            Button(roomCard, "방만들기", new Vector2(348, 70), center, new Vector2(0, -94), () =>
+            {
+                _feedback?.Play("ui", .7f, 0);
+                StartMultiplayerHost(Astella2DNetTransport.DefaultPort);
+            }, 26);
+
+            // Compact join bar below the 2 choices so P2~P4 test windows can join the host's room
+            var joinBar = Panel(_modePage.transform, "Join Existing Room Bar", new Vector2(996, 86), center, new Vector2(0, -214), new Color(.05f, .07f, .14f, .92f));
+            var joinPrompt = Label(joinBar, "이미 열린 방에 참가 (IP:Port)", new Vector2(310, 36), center, new Vector2(-318, 0), 18, true);
+            joinPrompt.color = new Color(.70f, .88f, 1f);
+            var inputRect = Panel(joinBar, "MP Address Input", new Vector2(310, 44), center, new Vector2(28, 0), new Color(.025f, .035f, .075f, .98f));
             inputRect.GetComponent<Image>().raycastTarget = true;
-            var inputText = Label(inputRect, "", new Vector2(242, 34), new Vector2(.5f, .5f), Vector2.zero, 17);
+            var inputText = Label(inputRect, "", new Vector2(286, 36), center, Vector2.zero, 18);
             inputText.alignment = TextAnchor.MiddleLeft;
             inputText.supportRichText = false;
-            var placeholder = Label(inputRect, "127.0.0.1:27720", new Vector2(242, 34), new Vector2(.5f, .5f), Vector2.zero, 16);
+            var placeholder = Label(inputRect, "127.0.0.1:27720", new Vector2(286, 36), center, Vector2.zero, 17);
             placeholder.color = new Color(.55f, .60f, .72f, .7f);
             _netAddressInput = inputRect.gameObject.AddComponent<InputField>();
             _netAddressInput.textComponent = inputText;
             _netAddressInput.placeholder = placeholder;
             _netAddressInput.text = "127.0.0.1:" + Astella2DNetTransport.DefaultPort;
+            Button(joinBar, "방 참가", new Vector2(180, 46), center, new Vector2(314, 0), () =>
+            {
+                _feedback?.Play("ui", .7f, 0);
+                StartMultiplayerClient(_netAddressInput != null ? _netAddressInput.text : "127.0.0.1");
+            }, 20);
 
-            _netHostBtn = Button(menuParent, "방 열기 (호스트)", new Vector2(180, 42), topLeft, new Vector2(384, -702), () => { StartMultiplayerHost(Astella2DNetTransport.DefaultPort); _feedback?.Play("ui", .6f, 0); }, 16);
-            _netJoinBtn = Button(menuParent, "멀티 참가", new Vector2(138, 42), topLeft, new Vector2(574, -702), () => { StartMultiplayerClient(_netAddressInput != null ? _netAddressInput.text : "127.0.0.1"); _feedback?.Play("ui", .6f, 0); }, 16);
-            _netStopBtn = Button(menuParent, "연결 해제", new Vector2(128, 42), topLeft, new Vector2(722, -702), () => { StopMultiplayer(); _feedback?.Play("ui", .6f, 0); }, 16);
+            _modeStatusText = Label(_modePage.transform, "", new Vector2(960, 34), center, new Vector2(0, -284), 17);
+            _modeStatusText.alignment = TextAnchor.MiddleCenter;
+            _modeStatusText.color = new Color(1f, .72f, .52f);
+            Button(_modePage.transform, "← 타이틀로", new Vector2(180, 46), new Vector2(0, 0), new Vector2(94, 54), () =>
+            {
+                _feedback?.Play("ui", .6f, 0);
+                ShowLobbyScreen(LobbyScreen.Title);
+            }, 18);
 
-            _netStatusText = Label(menuParent, "오프라인 (싱글플레이) · 같은 PC 2창 또는 LAN IP로 최대 4인 테스트 가능", new Vector2(852, 58), topLeft, new Vector2(112, -752), 15);
-            _netStatusText.alignment = TextAnchor.UpperLeft;
-            _netStatusText.lineSpacing = 1.15f;
-            _netStatusText.color = new Color(.84f, .88f, .96f);
+            // 3. 4-Player Room Lobby Page (방만들기 / 방 참가 후 화면)
+            _roomPage = Panel(menuParent, "Room Lobby Page", new Vector2(1920, 1080), center, Vector2.zero, Color.clear).gameObject;
+            Label(_roomPage.transform, "ASTELLA · 멀티플레이 대기방 (최대 4인)", new Vector2(980, 62), topLeft, new Vector2(94, -34), 44, true);
+            _roomHeaderInfo = Label(_roomPage.transform, "", new Vector2(1380, 34), topLeft, new Vector2(94, -98), 18);
+            _roomHeaderInfo.color = new Color(.68f, .90f, 1f);
+            Button(_roomPage.transform, "방 나가기", new Vector2(184, 48), new Vector2(1, 1), new Vector2(-94, -44), () =>
+            {
+                _feedback?.Play("ui", .6f, 0);
+                StopMultiplayer();
+            }, 18);
+
+            // Left column: My character selection (13 classes)
+            Label(_roomPage.transform, "1. 내 출전 직업 선택 (변경 시 방에 즉시 반영)", new Vector2(820, 32), topLeft, new Vector2(94, -142), 20, true);
+            for (int i = 0; i < Astella2DRoster.All.Count; i++)
+            {
+                int index = i; var character = Astella2DRoster.All[i];
+                var button = Button(_roomPage.transform, "", new Vector2(214, 92), topLeft, new Vector2(94 + i % 4 * 224, -180 - i / 4 * 102), () =>
+                {
+                    SelectCharacter(index);
+                    _feedback?.Play("ui", .6f, 0);
+                });
+                var art = Panel(button.transform, "Portrait", new Vector2(70, 78), topLeft, new Vector2(6, -7), Color.white).GetComponent<Image>();
+                art.sprite = Astella2DRoster.Frame(i, Vector2.down); art.preserveAspect = true;
+                Label(button.transform, character.Name, new Vector2(128, 36), topLeft, new Vector2(80, -14), 17, true);
+                Label(button.transform, KitFor(i).RoleName, new Vector2(120, 24), topLeft, new Vector2(82, -52), 14).color = RoleColor(character.Role, 1);
+                _roomCharButtons.Add(button);
+            }
+
+            // Left bottom: Selected character compact kit box
+            var myBox = Panel(_roomPage.transform, "Room My Character Box", new Vector2(886, 326), topLeft, new Vector2(94, -600), new Color(.06f, .08f, .15f, .94f));
+            _roomMyPortrait = Panel(myBox, "My Portrait", new Vector2(132, 146), topLeft, new Vector2(18, -18), Color.white).GetComponent<Image>();
+            _roomMyPortrait.preserveAspect = true;
+            _roomMyCharTitle = Label(myBox, "", new Vector2(690, 118), topLeft, new Vector2(166, -18), 21, true);
+            _roomMyCharTitle.alignment = TextAnchor.UpperLeft;
+            _roomMyCharKit = Label(myBox, "", new Vector2(846, 152), topLeft, new Vector2(20, -172), 16);
+            _roomMyCharKit.alignment = TextAnchor.UpperLeft;
+            _roomMyCharKit.lineSpacing = 1.15f;
+
+            // Right top: 4 Player Slots (with Gold ★ on the left of Host's name!)
+            Label(_roomPage.transform, "2. 참가 인원 (최대 4인 · 전원 입장 시 게임 스타트 활성화)", new Vector2(796, 32), topLeft, new Vector2(1030, -142), 20, true);
+            for (int s = 0; s < 4; s++)
+            {
+                int slotIdx = s;
+                var rowRect = Panel(_roomPage.transform, "Room Slot " + (s + 1), new Vector2(796, 94), topLeft, new Vector2(1030, -180 - s * 102), new Color(.065f, .085f, .16f, .95f));
+                var ui = new RoomSlotUi
+                {
+                    Background = rowRect.GetComponent<Image>(),
+                    Portrait = Panel(rowRect, "Slot Portrait", new Vector2(72, 78), topLeft, new Vector2(14, -8), Color.white).GetComponent<Image>(),
+                    HostStar = Label(rowRect, "★", new Vector2(32, 38), topLeft, new Vector2(96, -12), 28, true),
+                    NameText = Label(rowRect, "", new Vector2(390, 38), topLeft, new Vector2(130, -12), 22, true),
+                    RoleText = Label(rowRect, "", new Vector2(460, 28), topLeft, new Vector2(98, -54), 16),
+                    StatusText = Label(rowRect, "", new Vector2(180, 38), new Vector2(1, .5f), new Vector2(-18, 0), 17, true)
+                };
+                ui.Portrait.preserveAspect = true;
+                ui.HostStar.color = goldStar;
+                ui.HostStar.alignment = TextAnchor.MiddleCenter;
+                ui.StatusText.alignment = TextAnchor.MiddleRight;
+                if (s > 0)
+                {
+                    ui.AiToggleBtn = Button(rowRect, "+ AI 채우기", new Vector2(154, 42), new Vector2(1, .5f), new Vector2(-16, 0), () =>
+                    {
+                        _feedback?.Play("ui", .6f, 0);
+                        ToggleRoomAiSlot(slotIdx);
+                    }, 15);
+                    ui.AiToggleLabel = ui.AiToggleBtn.GetComponentInChildren<Text>(true);
+                }
+                _roomSlots[s] = ui;
+            }
+
+            // Right middle (directly ABOVE Game Start): Current Stage Card!
+            var stageBox = Panel(_roomPage.transform, "Room Stage Card", new Vector2(796, 164), topLeft, new Vector2(1030, -600), new Color(.075f, .095f, .18f, .96f));
+            Label(stageBox, "현재 스테이지", new Vector2(420, 30), topLeft, new Vector2(18, -10), 17, true).color = new Color(.65f, .92f, 1f);
+            _roomStagePrevBtn = Button(stageBox, "<", new Vector2(48, 32), topLeft, new Vector2(674, -8), () =>
+            {
+                if (!IsNetHost) return;
+                SelectStage((SelectedStage + Astella2DEncounters.Count - 1) % Astella2DEncounters.Count);
+                _feedback?.Play("ui", .6f, 0);
+            }, 18);
+            _roomStageNextBtn = Button(stageBox, ">", new Vector2(48, 32), topLeft, new Vector2(730, -8), () =>
+            {
+                if (!IsNetHost) return;
+                SelectStage((SelectedStage + 1) % Astella2DEncounters.Count);
+                _feedback?.Play("ui", .6f, 0);
+            }, 18);
+            _roomBossPortrait = Panel(stageBox, "Room Boss Portrait", new Vector2(104, 104), topLeft, new Vector2(18, -46), Color.white).GetComponent<Image>();
+            _roomBossPortrait.preserveAspect = true;
+            _roomStageTitle = Label(stageBox, "", new Vector2(636, 36), topLeft, new Vector2(138, -46), 22, true);
+            _roomStageDesc = Label(stageBox, "", new Vector2(636, 68), topLeft, new Vector2(138, -86), 16);
+            _roomStageDesc.alignment = TextAnchor.UpperLeft;
+            _roomStageDesc.lineSpacing = 1.15f;
+            _roomStageDesc.color = new Color(.84f, .89f, .97f);
+
+            // Right bottom: Game Start Button (enabled ONLY when all 4 slots are filled!)
+            _roomStartBtn = Button(_roomPage.transform, "게임 스타트", new Vector2(796, 74), topLeft, new Vector2(1030, -782), () =>
+            {
+                if (!CanStartRoomMatch) return;
+                _feedback?.Play("ui", .8f, 0);
+                BeginFromStage(SelectedCharacter, SelectedStage);
+            }, 28);
+            _roomStartHint = Label(_roomPage.transform, "", new Vector2(796, 56), topLeft, new Vector2(1030, -866), 16);
+            _roomStartHint.alignment = TextAnchor.UpperLeft;
+            _roomStartHint.lineSpacing = 1.18f;
+
+            Label(_roomPage.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 36), topLeft, new Vector2(94, -996), 17).color = new Color(.70f, .76f, .90f);
+
             RefreshMultiplayerLobbyUi();
         }
 
@@ -164,64 +403,190 @@ namespace Astella.TwoD
         private void OnLocalLobbySelectionChanged()
         {
             if (IsNetClient)
+            {
                 _net.SetClientDesiredCharacter((byte)SelectedCharacter);
+                _clientInputTimer = 1f; // Send updated character to Host immediately
+            }
+            else if (IsNetHost)
+            {
+                _hostBroadcastTimer = 1f;
+            }
             RefreshMultiplayerLobbyUi();
         }
 
         private void RefreshMultiplayerLobbyUi()
         {
-            if (_netStatusText == null) return;
-            bool offline = _net.Mode == Astella2DNetMode.Offline;
-            bool isClient = IsNetClient;
-            if (_startExpeditionBtn != null) _startExpeditionBtn.interactable = !isClient;
-            if (_startStageBtn != null) _startStageBtn.interactable = !isClient;
-            if (_netHostBtn != null) _netHostBtn.interactable = offline;
-            if (_netJoinBtn != null) _netJoinBtn.interactable = offline;
-            if (_netStopBtn != null) _netStopBtn.interactable = !offline;
+            // Sync room character selection highlight & compact kit summary
+            for (int i = 0; i < _roomCharButtons.Count; i++)
+                Astella2DPrismMenu.SetSelected(_roomCharButtons[i], i == SelectedCharacter);
 
-            if (offline)
+            if (_roomMyPortrait != null)
             {
-                _netStatusText.text = _net.StatusText + " · 같은 PC 2창(127.0.0.1:27720) 또는 LAN/Tailscale IP로 최대 4인 테스트";
-                return;
+                var myChar = Astella2DRoster.All[SelectedCharacter];
+                var myKit = KitFor(SelectedCharacter);
+                _roomMyPortrait.sprite = Astella2DRoster.Frame(SelectedCharacter, Vector2.down);
+                _roomMyCharTitle.text = myChar.Name + " (" + myKit.WeaponTag + ")\n" + myKit.RoleName + " · 체력 " + myKit.MaxHp + "\n" + myKit.Summary;
+                _roomMyCharKit.text =
+                    "LMB/J " + myKit.Basic.Name + "  |  Q " + myKit.Primary.Name + "  |  E " + myKit.Utility.Name + "\n" +
+                    "F ⚔ " + myKit.Counter.Name + "  |  R " + myKit.Ultimate.Name + "\n" +
+                    myKit.Counter.Description;
             }
-            if (IsNetHost)
+
+            if (_roomPage == null) return;
+
+            NetLobbyState viewState = IsNetHost ? BuildLobbyState() : _net.LastLobbyState;
+            int filled = viewState != null ? Astella2DNetProtocol.CountFilledLobbySlots(viewState) : (IsNetClient ? 1 : 0);
+            int stageIdx = viewState != null ? Mathf.Clamp(viewState.SelectedStage, 0, Astella2DEncounters.Count - 1) : SelectedStage;
+            var stageSpec = Astella2DEncounters.Get(stageIdx);
+
+            // Header info
+            if (_roomHeaderInfo != null)
             {
-                string roster = "P1 " + Astella2DRoster.All[SelectedCharacter].Name + "(호스트)";
-                for (int s = 1; s < 4; s++)
+                if (IsNetHost)
                 {
-                    if (_net.Peers.TryGetValue(s, out var peer))
-                    {
-                        int ci = Mathf.Clamp(peer.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
-                        roster += " · P" + (s + 1) + " " + Astella2DRoster.All[ci].Name + "(참가)";
-                    }
-                    else roster += " · P" + (s + 1) + " AI";
+                    string lanIp = Astella2DNetTransport.GetLocalLanAddress();
+                    _roomHeaderInfo.text = "★ 방장 · 같은 PC: 127.0.0.1:" + _net.BoundPort + " · LAN: " + lanIp + ":" + _net.BoundPort + " · 현재 인원 " + filled + " / 4";
                 }
-                _netStatusText.text = _net.StatusText + " | " + roster;
-                return;
-            }
-            // Client lobby summary from host
-            var lobby = _net.LastLobbyState;
-            if (lobby == null)
-            {
-                _netStatusText.text = _net.StatusText + " · 호스트 로비 정보 수신 대기 중...";
-            }
-            else
-            {
-                string stageTitle = Astella2DEncounters.Get(Mathf.Clamp(lobby.SelectedStage, 0, Astella2DEncounters.Count - 1)).Name;
-                string roster = "";
-                for (int s = 0; s < 4; s++)
+                else if (IsNetClient)
                 {
-                    var slot = lobby.Slots[s];
-                    if (s > 0) roster += " · ";
-                    if (slot.Occupied)
-                    {
-                        int ci = Mathf.Clamp(slot.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
-                        string tag = slot.IsHost ? "호스트" : (s == _net.LocalSlot ? "나" : "참가");
-                        roster += "P" + (s + 1) + " " + Astella2DRoster.All[ci].Name + "(" + tag + ")";
-                    }
-                    else roster += "P" + (s + 1) + " AI";
+                    _roomHeaderInfo.text = _net.StatusText + " · 현재 인원 " + filled + " / 4";
                 }
-                _netStatusText.text = _net.StatusText + " · 선택 보스: " + stageTitle + " | " + roster;
+                else
+                {
+                    _roomHeaderInfo.text = _net.StatusText;
+                }
+            }
+
+            // 4 Player Slots (with Gold ★ on the left of Host's name!)
+            for (int s = 0; s < 4; s++)
+            {
+                var ui = _roomSlots[s];
+                if (ui == null) continue;
+                var slot = viewState != null ? viewState.Slots[s] : null;
+                bool occupied = slot != null && slot.Occupied;
+                bool isHostSlot = occupied && slot.IsHost;
+                bool isAiSlot = occupied && slot.IsAi;
+                bool isMe = (IsNetHost && s == 0) || (IsNetClient && s == _net.LocalSlot);
+
+                ui.HostStar.gameObject.SetActive(isHostSlot);
+                ((RectTransform)ui.NameText.transform).anchoredPosition = new Vector2(isHostSlot ? 130f : 98f, -12f);
+
+                if (occupied)
+                {
+                    int ci = Mathf.Clamp(slot.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
+                    var def = Astella2DRoster.All[ci];
+                    var kit = KitFor(ci);
+                    ui.Background.color = isHostSlot ? new Color(.11f, .12f, .22f, .96f)
+                        : isAiSlot ? new Color(.075f, .09f, .16f, .95f)
+                        : new Color(.08f, .13f, .19f, .96f);
+                    ui.Portrait.color = Color.white;
+                    ui.Portrait.sprite = Astella2DRoster.Frame(ci, Vector2.down);
+
+                    string baseName = string.IsNullOrWhiteSpace(slot.Name) ? (isHostSlot ? "방장" : isAiSlot ? "AI 동료" : ("플레이어 " + (s + 1))) : slot.Name;
+                    ui.NameText.text = baseName + (isMe && !isHostSlot ? " (나)" : "");
+                    ui.NameText.color = isHostSlot ? new Color(1f, .94f, .72f) : Silver;
+                    ui.RoleText.text = def.Name + " · " + kit.RoleName + " (" + kit.WeaponTag + ")";
+                    ui.RoleText.color = RoleColor(def.Role, 1f);
+
+                    if (isHostSlot)
+                    {
+                        ui.StatusText.gameObject.SetActive(true);
+                        ui.StatusText.text = "방장 · 준비 완료";
+                        ui.StatusText.color = new Color(1f, .86f, .24f);
+                    }
+                    else if (isAiSlot)
+                    {
+                        if (IsNetHost && ui.AiToggleBtn != null)
+                        {
+                            ui.StatusText.gameObject.SetActive(false);
+                            ui.AiToggleBtn.gameObject.SetActive(true);
+                            if (ui.AiToggleLabel != null) ui.AiToggleLabel.text = "AI 비우기";
+                        }
+                        else
+                        {
+                            if (ui.AiToggleBtn != null) ui.AiToggleBtn.gameObject.SetActive(false);
+                            ui.StatusText.gameObject.SetActive(true);
+                            ui.StatusText.text = "AI 동료";
+                            ui.StatusText.color = new Color(.70f, .84f, 1f);
+                        }
+                    }
+                    else
+                    {
+                        if (ui.AiToggleBtn != null) ui.AiToggleBtn.gameObject.SetActive(false);
+                        ui.StatusText.gameObject.SetActive(true);
+                        ui.StatusText.text = "입장 완료";
+                        ui.StatusText.color = new Color(.45f, .96f, .64f);
+                    }
+                }
+                else
+                {
+                    ui.Background.color = new Color(.045f, .055f, .105f, .88f);
+                    ui.Portrait.sprite = null;
+                    ui.Portrait.color = new Color(.14f, .16f, .24f, .45f);
+                    ui.NameText.text = "플레이어 " + (s + 1) + " · 빈 자리 (입장 대기 중...)";
+                    ui.NameText.color = new Color(.56f, .61f, .74f);
+                    ui.RoleText.text = IsNetHost ? "다른 참가자가 입장하거나 우측 버튼으로 AI 채우기 가능" : "다른 참가자 입장을 기다리는 중입니다...";
+                    ui.RoleText.color = new Color(.48f, .53f, .65f);
+                    if (IsNetHost && ui.AiToggleBtn != null)
+                    {
+                        ui.StatusText.gameObject.SetActive(false);
+                        ui.AiToggleBtn.gameObject.SetActive(true);
+                        if (ui.AiToggleLabel != null) ui.AiToggleLabel.text = "+ AI 채우기";
+                    }
+                    else
+                    {
+                        if (ui.AiToggleBtn != null) ui.AiToggleBtn.gameObject.SetActive(false);
+                        ui.StatusText.gameObject.SetActive(true);
+                        ui.StatusText.text = "대기 중";
+                        ui.StatusText.color = new Color(.56f, .61f, .74f);
+                    }
+                }
+            }
+
+            // Current Stage card directly above Game Start button
+            if (_roomStagePrevBtn != null) _roomStagePrevBtn.gameObject.SetActive(IsNetHost);
+            if (_roomStageNextBtn != null) _roomStageNextBtn.gameObject.SetActive(IsNetHost);
+            if (_roomBossPortrait != null)
+                _roomBossPortrait.sprite = Astella2DRoster.BossFrame(stageSpec.BossId, Vector2.down, false, 0f, false);
+            if (_roomStageTitle != null)
+                _roomStageTitle.text = stageSpec.Title + " · " + stageSpec.Name;
+            if (_roomStageDesc != null)
+                _roomStageDesc.text = "체력 " + Mathf.RoundToInt(stageSpec.BossHp).ToString("N0", CultureInfo.InvariantCulture) +
+                    " · 페이즈 2: " + stageSpec.Phase2Name + "\n" + stageSpec.Summary;
+
+            // Game Start Button activation rule: active ONLY for Host when all 4 slots are filled!
+            if (_roomStartBtn != null)
+            {
+                bool readyToStart = IsNetHost && filled >= Astella2DNetProtocol.MaxPlayers;
+                _roomStartBtn.interactable = readyToStart;
+            }
+            if (_roomStartHint != null)
+            {
+                if (IsNetHost)
+                {
+                    if (filled >= Astella2DNetProtocol.MaxPlayers)
+                    {
+                        _roomStartHint.text = "4명 전원 입장 완료! [게임 스타트]를 눌러 " + stageSpec.Title + "을(를) 시작하세요.";
+                        _roomStartHint.color = new Color(.48f, .96f, .68f);
+                    }
+                    else
+                    {
+                        _roomStartHint.text = "4명이 모두 들어오면 [게임 스타트]가 활성화됩니다 (현재 " + filled + " / 4 · 소수 인원 테스트 시 빈 자리 [+ AI 채우기] 가능)";
+                        _roomStartHint.color = new Color(1f, .86f, .46f);
+                    }
+                }
+                else if (IsNetClient)
+                {
+                    _roomStartHint.text = filled >= Astella2DNetProtocol.MaxPlayers
+                        ? "4명 전원 입장 완료! 방장(★)이 [게임 스타트]를 누르면 " + stageSpec.Title + "을(를) 시작합니다."
+                        : "현재 인원 " + filled + " / 4 · 4명이 모두 입장하면 방장(★)이 게임을 시작할 수 있습니다.";
+                    _roomStartHint.color = new Color(.78f, .88f, .98f);
+                }
+                else
+                {
+                    _roomStartHint.text = _net.StatusText;
+                    _roomStartHint.color = new Color(1f, .62f, .52f);
+                }
             }
         }
 
@@ -230,12 +595,30 @@ namespace Astella.TwoD
         private void PollMultiplayer(float dt)
         {
             if (_net.Mode == Astella2DNetMode.Offline) return;
+            bool wasClient = IsNetClient;
             _net.Poll(dt, OnHostPeerChanged);
+            if (wasClient && !IsNetClient)
+            {
+                string reason = _net.StatusText;
+                if (_clientBattleActive)
+                {
+                    _clientBattleActive = false;
+                    _clientResultShown = false;
+                    _clientSceneEncounter = -1;
+                    ClearBattle();
+                    _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
+                }
+                ShowLobbyScreen(LobbyScreen.ModeSelect);
+                if (_modeStatusText != null) _modeStatusText.text = reason;
+                return;
+            }
             if (_menu != null && _menu.activeSelf) RefreshMultiplayerLobbyUi();
         }
 
         private void OnHostPeerChanged(int slot)
         {
+            if (slot >= 1 && slot < _roomAiSlots.Length && _net.Peers.ContainsKey(slot))
+                _roomAiSlots[slot] = false; // Real player takes priority over AI placeholder!
             if (Running && slot >= 1 && slot < _party.Count)
             {
                 bool connected = _net.Peers.ContainsKey(slot);
@@ -253,6 +636,7 @@ namespace Astella.TwoD
                     Notice("P" + (slot + 1) + " 연결 종료 · AI 동료가 대신 전투를 이어갑니다.", 2.2f);
                 }
             }
+            if (IsNetHost) _hostBroadcastTimer = 1f;
             RefreshMultiplayerLobbyUi();
         }
 
@@ -441,16 +825,29 @@ namespace Astella.TwoD
             };
             lobby.Slots[0].Occupied = true;
             lobby.Slots[0].IsHost = true;
+            lobby.Slots[0].IsAi = false;
             lobby.Slots[0].CharacterIndex = (byte)SelectedCharacter;
-            lobby.Slots[0].Name = "Host";
+            lobby.Slots[0].Name = "방장";
+            var aiCandidates = new List<int>(PartyFor(SelectedCharacter));
+            int aiCursor = 0;
             for (int s = 1; s < 4; s++)
             {
                 if (_net.Peers.TryGetValue(s, out var peer))
                 {
                     lobby.Slots[s].Occupied = true;
                     lobby.Slots[s].IsHost = false;
+                    lobby.Slots[s].IsAi = false;
                     lobby.Slots[s].CharacterIndex = peer.CharacterIndex;
                     lobby.Slots[s].Name = peer.Name;
+                }
+                else if (_roomAiSlots[s])
+                {
+                    int aiChar = aiCursor < aiCandidates.Count ? aiCandidates[aiCursor++] : (s % Astella2DRoster.All.Count);
+                    lobby.Slots[s].Occupied = true;
+                    lobby.Slots[s].IsHost = false;
+                    lobby.Slots[s].IsAi = true;
+                    lobby.Slots[s].CharacterIndex = (byte)aiChar;
+                    lobby.Slots[s].Name = "AI 동료";
                 }
             }
             return lobby;
@@ -617,12 +1014,13 @@ namespace Astella.TwoD
             }
             else if (_clientBattleActive && _net.LastLobbyState != null && !_net.LastLobbyState.MatchRunning)
             {
-                // Host returned to lobby
+                // Host returned to room lobby
                 _clientBattleActive = false;
                 _clientResultShown = false;
                 _clientSceneEncounter = -1;
                 ClearBattle();
                 _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
+                ShowLobbyScreen(LobbyScreen.RoomLobby);
             }
             else
             {
@@ -972,14 +1370,15 @@ namespace Astella.TwoD
             }
             if (_noticeText != null) _noticeText.text = snap.Notice;
             if (_statusText != null)
-                _statusText.text = "멀티 P" + (local + 1) + " · 부활 " + snap.RevivesLeft + "회\n카운터 " + snap.CountersLanded + " · 무력화 " + snap.StaggersCleared + " · 백어택 " + snap.BackAttacksLanded;
+                _statusText.text = spec.Title + " · 멀티 P" + (local + 1) + " · 부활 " + snap.RevivesLeft + "회\n카운터 " + snap.CountersLanded + " · 무력화 " + snap.StaggersCleared + " · 백어택 " + snap.BackAttacksLanded;
 
             for (int i = 0; i < 4; i++)
             {
                 var pf = snap.Party[i];
                 if (!pf.Present) { _prism.UpdateParty(i, "", 0, 0, null, false); _prism.UpdatePartyExtras(i, 0f, false); continue; }
                 int ci = Mathf.Clamp(pf.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
-                string label = Astella2DRoster.All[ci].Name + (pf.IsHuman ? (" (P" + (i + 1) + ")") : "");
+                string label = i == 0 ? ("★ " + Astella2DRoster.All[ci].Name)
+                    : (Astella2DRoster.All[ci].Name + (pf.IsHuman ? (" (P" + (i + 1) + ")") : ""));
                 _prism.UpdateParty(i, label, pf.Hp, pf.MaxHp, Astella2DRoster.Frame(ci, Vector2.down), i == local);
                 _prism.UpdatePartyExtras(i, pf.Guard, pf.Hp > 0f && i == snap.AggroIndex);
             }

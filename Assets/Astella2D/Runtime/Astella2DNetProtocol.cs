@@ -19,6 +19,7 @@ namespace Astella.TwoD
     {
         public bool Occupied;
         public bool IsHost;
+        public bool IsAi;
         public byte CharacterIndex;
         public string Name = "";
     }
@@ -125,6 +126,18 @@ namespace Astella.TwoD
         public const int MaxHazards = 16;
         public const int MaxTowers = 4;
 
+        public static int CountFilledLobbySlots(NetLobbyState lobby)
+        {
+            if (lobby == null) return 0;
+            int count = 0;
+            for (int i = 0; i < MaxPlayers && i < lobby.Slots.Length; i++)
+                if (lobby.Slots[i] != null && lobby.Slots[i].Occupied) count++;
+            return count;
+        }
+
+        public static bool CanHostStartRoom(NetLobbyState lobby)
+            => CountFilledLobbySlots(lobby) >= MaxPlayers;
+
         public static byte[] EncodeJoinRequest(byte characterIndex, string playerName)
         {
             using (var ms = new MemoryStream(64))
@@ -220,6 +233,7 @@ namespace Astella.TwoD
                     var s = lobby.Slots[i];
                     w.Write(s.Occupied);
                     w.Write(s.IsHost);
+                    w.Write(s.IsAi);
                     w.Write(s.CharacterIndex);
                     WriteShortString(w, s.Name, 24);
                 }
@@ -245,6 +259,7 @@ namespace Astella.TwoD
                     {
                         state.Slots[i].Occupied = r.ReadBoolean();
                         state.Slots[i].IsHost = r.ReadBoolean();
+                        state.Slots[i].IsAi = r.ReadBoolean();
                         state.Slots[i].CharacterIndex = r.ReadByte();
                         state.Slots[i].Name = ReadShortString(r, 24);
                     }

@@ -54,6 +54,21 @@ namespace Astella.TwoD
 
         public IReadOnlyDictionary<int, ConnectedRemotePeer> Peers => _peers;
 
+        public static string GetLocalLanAddress()
+        {
+            try
+            {
+                var entry = Dns.GetHostEntry(Dns.GetHostName());
+                foreach (var ip in entry.AddressList)
+                {
+                    if (ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
+                        return ip.ToString();
+                }
+            }
+            catch { }
+            return "127.0.0.1";
+        }
+
         public bool StartHost(int port = DefaultPort)
         {
             Stop();
@@ -280,7 +295,9 @@ namespace Astella.TwoD
                     Slot = freeSlot,
                     EndPoint = remote,
                     CharacterIndex = charIdx,
-                    Name = string.IsNullOrWhiteSpace(name) ? ("P" + (freeSlot + 1)) : name,
+                    Name = (string.IsNullOrWhiteSpace(name) || name == "P" || name == "Player")
+                        ? ("플레이어 " + (freeSlot + 1))
+                        : name,
                     LastHeardTime = _now
                 };
                 _peers[freeSlot] = peer;

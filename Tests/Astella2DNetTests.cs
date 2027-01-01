@@ -35,16 +35,21 @@ static class Astella2DNetTests
         byte[] dc = Astella2DNetProtocol.EncodeDisconnect(3);
         Assert(Astella2DNetProtocol.TryDecodeDisconnect(dc, out byte dSlot) && dSlot == 3, "Disconnect round-trip");
 
-        // 4. LobbyState
-        var lobby = new NetLobbyState { SelectedStage = 5, SingleStageMode = true, MatchRunning = false };
-        lobby.Slots[0].Occupied = true; lobby.Slots[0].IsHost = true; lobby.Slots[0].CharacterIndex = 7; lobby.Slots[0].Name = "Host";
-        lobby.Slots[1].Occupied = true; lobby.Slots[1].IsHost = false; lobby.Slots[1].CharacterIndex = 12; lobby.Slots[1].Name = "이리스";
+        // 4. LobbyState (including Host star role, IsAi flag, and 4-player readiness gate)
+        var lobby = new NetLobbyState { SelectedStage = 0, SingleStageMode = false, MatchRunning = false };
+        lobby.Slots[0].Occupied = true; lobby.Slots[0].IsHost = true; lobby.Slots[0].IsAi = false; lobby.Slots[0].CharacterIndex = 7; lobby.Slots[0].Name = "방장";
+        lobby.Slots[1].Occupied = true; lobby.Slots[1].IsHost = false; lobby.Slots[1].IsAi = false; lobby.Slots[1].CharacterIndex = 12; lobby.Slots[1].Name = "이리스";
+        lobby.Slots[2].Occupied = true; lobby.Slots[2].IsHost = false; lobby.Slots[2].IsAi = true; lobby.Slots[2].CharacterIndex = 0; lobby.Slots[2].Name = "AI 동료";
+        Assert(Astella2DNetProtocol.CountFilledLobbySlots(lobby) == 3 && !Astella2DNetProtocol.CanHostStartRoom(lobby), "Room with 3/4 slots cannot start yet");
         byte[] lb = Astella2DNetProtocol.EncodeLobbyState(lobby);
         Assert(Astella2DNetProtocol.TryDecodeLobbyState(lb, out var dl), "LobbyState decode");
-        Assert(dl.SelectedStage == 5 && dl.SingleStageMode && !dl.MatchRunning, "LobbyState metadata");
-        Assert(dl.Slots[0].Occupied && dl.Slots[0].IsHost && dl.Slots[0].CharacterIndex == 7, "LobbyState slot 0");
-        Assert(dl.Slots[1].Occupied && !dl.Slots[1].IsHost && dl.Slots[1].CharacterIndex == 12 && dl.Slots[1].Name == "이리스", "LobbyState slot 1");
-        Assert(!dl.Slots[2].Occupied && !dl.Slots[3].Occupied, "LobbyState open slots");
+        Assert(dl.SelectedStage == 0 && !dl.SingleStageMode && !dl.MatchRunning, "LobbyState defaults to Stage 1");
+        Assert(dl.Slots[0].Occupied && dl.Slots[0].IsHost && !dl.Slots[0].IsAi && dl.Slots[0].Name == "방장", "LobbyState slot 0 Host");
+        Assert(dl.Slots[1].Occupied && !dl.Slots[1].IsHost && !dl.Slots[1].IsAi && dl.Slots[1].CharacterIndex == 12 && dl.Slots[1].Name == "이리스", "LobbyState slot 1 human");
+        Assert(dl.Slots[2].Occupied && !dl.Slots[2].IsHost && dl.Slots[2].IsAi && dl.Slots[2].Name == "AI 동료", "LobbyState slot 2 AI");
+        Assert(!dl.Slots[3].Occupied, "LobbyState slot 3 open");
+        dl.Slots[3].Occupied = true;
+        Assert(Astella2DNetProtocol.CountFilledLobbySlots(dl) == 4 && Astella2DNetProtocol.CanHostStartRoom(dl), "Room with 4/4 slots enables Game Start");
 
         // 5. ClientInput with NaN / Inf / out-of-range sanitization
         byte[] inpBytes = Astella2DNetProtocol.EncodeClientInput(new NetClientInput
@@ -207,6 +212,25 @@ static class Astella2DNetTests
             }
             Assert(!host.Peers.ContainsKey(c2Slot) && host.Peers.Count == 1, "Host removed disconnected Client 2 cleanly");
             Assert(peerEvents.Contains(c2Slot), "Host fired onPeerChanged for AI replacement handoff");
+        }
+
+        // Verify 4-player max room cap: Host + 3 clients accepted, 4th client (5th player) rejected cleanly!
+        using (var host = new Astella2DNetTransport())
+        using (var p2 = new Astella2DNetTransport())
+        using (var p3 = new Astella2DNetTransport())
+        using (var p4 = new Astella2DNetTransport())
+        using (var p5 = new Astella2DNetTransport())
+        {
+            Assert(host.StartHost(0), "4P cap test host starts");
+            Assert(p2.StartClient("127.0.0.1", host.BoundPort, 1, "P"), "P2 joins");
+            Assert(p3.StartClient("127.0.0.1", host.BoundPort, 2, "P"), "P3 joins");
+            Assert(p4.StartClient("127.0.0.1", host.BoundPort, 3, "P"), "P4 joins");
+            Pump(host, p2, p3, p4);
+            Assert(p2.ClientAccepted && p3.ClientAccepted && p4.ClientAccepted && host.Peers.Count == 3, "Host accepts up to 4 total players (Host + 3 guests)");
+
+            Assert(p5.StartClient("127.0.0.1", host.BoundPort, 4, "P"), "P5 attempts join");
+            Pump(host, p2, p3, p4, p5);
+            Assert(!p5.ClientAccepted && p5.Mode == Astella2DNetMode.Offline && host.Peers.Count == 3, "5th player rejected cleanly when room is full (4/4)");
         }
     }
 
