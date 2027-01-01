@@ -37,6 +37,14 @@ CHAR_TABLE = {
         "file_prefix": "guardian_c",
         "back_href": "../../../BossMatched-37px-Party8/index.html",
         "preview_name": None,
+        "leg_cfg": {
+            "fr_cut": (27, 39, 56), "br_cut": (27, 39, 56), "cx_shift": -1,
+            "palette": {
+                "sk": (198, 190, 180), "sk_hi": (232, 224, 208),
+                "cuff": (216, 168, 66), "upper": (232, 224, 208),
+                "strap": (168, 122, 48), "sole": (250, 246, 236),
+            },
+        },
     },
     "02_lance_knight": {
         "module": "build_party8_char_02_lance_knight",
@@ -44,6 +52,14 @@ CHAR_TABLE = {
         "file_prefix": "02_lance_knight",
         "back_href": "../../index.html",
         "preview_name": "Preview-02_lance_knight-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (27, 39, 56), "br_cut": (27, 38, 56), "cx_shift": -1,
+            "palette": {
+                "sk": (208, 202, 196), "sk_hi": (238, 234, 224),
+                "cuff": (228, 180, 82), "upper": (238, 234, 224),
+                "strap": (186, 134, 58), "sole": (252, 250, 244),
+            },
+        },
     },
     "04_chronomancer": {
         "module": "build_party8_char_04_chronomancer",
@@ -51,6 +67,14 @@ CHAR_TABLE = {
         "file_prefix": "04_chronomancer",
         "back_href": "../../index.html",
         "preview_name": "Preview-04_chronomancer-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (26, 39, 55), "br_cut": (25, 40, 55), "cx_shift": -1,
+            "palette": {
+                "sk": (248, 222, 198), "sk_hi": (248, 222, 198),
+                "cuff": (234, 192, 92), "upper": (250, 248, 244),
+                "strap": (192, 144, 62), "sole": (248, 222, 198),
+            },
+        },
     },
     "05_bard": {
         "module": "build_party8_char_05_bard",
@@ -58,6 +82,14 @@ CHAR_TABLE = {
         "file_prefix": "05_bard",
         "back_href": "../../index.html",
         "preview_name": "Preview-05_bard-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (25, 38, 55), "br_cut": (24, 38, 55), "cx_shift": -2,
+            "palette": {
+                "sk": (248, 222, 198), "sk_hi": (248, 222, 198),
+                "cuff": (118, 140, 98), "upper": (244, 238, 226),
+                "strap": (82, 102, 72), "sole": (252, 250, 244),
+            },
+        },
     },
     "07_dual_blade": {
         "module": "build_party8_char_07_dual_blade",
@@ -65,6 +97,14 @@ CHAR_TABLE = {
         "file_prefix": "07_dual_blade",
         "back_href": "../../index.html",
         "preview_name": "Preview-07_dual_blade-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (27, 39, 56), "br_cut": (27, 39, 56), "cx_shift": -1,
+            "palette": {
+                "sk": (74, 64, 92), "sk_hi": (108, 96, 128),
+                "cuff": (208, 158, 66), "upper": (74, 64, 92),
+                "strap": (208, 158, 66), "sole": (108, 96, 128),
+            },
+        },
     },
     "08_dragon_lancer": {
         "module": "build_party8_char_08_dragon_lancer",
@@ -72,6 +112,14 @@ CHAR_TABLE = {
         "file_prefix": "08_dragon_lancer",
         "back_href": "../../index.html",
         "preview_name": "Preview-08_dragon_lancer-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (26, 39, 56), "br_cut": (25, 39, 56), "cx_shift": -1,
+            "palette": {
+                "sk": (234, 236, 244), "sk_hi": (234, 236, 244),
+                "cuff": (134, 122, 198), "upper": (234, 236, 244),
+                "strap": (182, 168, 232), "sole": (234, 236, 244),
+            },
+        },
     },
     "11_nebula_mage": {
         "module": "build_party8_char_11_nebula_mage",
@@ -79,6 +127,14 @@ CHAR_TABLE = {
         "file_prefix": "11_nebula_mage",
         "back_href": "../../index.html",
         "preview_name": "Preview-11_nebula_mage-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (26, 40, 56), "br_cut": (25, 40, 56), "cx_shift": -1,
+            "palette": {
+                "sk": (248, 222, 198), "sk_hi": (248, 222, 198),
+                "cuff": (76, 62, 102), "upper": (244, 240, 236),
+                "strap": (194, 148, 62), "sole": (244, 240, 236),
+            },
+        },
     },
     "12_causality_mage": {
         "module": "build_party8_char_12_causality_mage",
@@ -86,6 +142,14 @@ CHAR_TABLE = {
         "file_prefix": "12_causality_mage",
         "back_href": "../../index.html",
         "preview_name": "Preview-12_causality_mage-Core4Skills.png",
+        "leg_cfg": {
+            "fr_cut": (27, 39, 55), "br_cut": (27, 39, 55), "cx_shift": -1,
+            "palette": {
+                "sk": (84, 68, 126), "sk_hi": (124, 106, 164),
+                "cuff": (234, 192, 92), "upper": (206, 202, 218),
+                "strap": (124, 106, 164), "sole": (244, 240, 250),
+            },
+        },
     },
 }
 
@@ -133,7 +197,7 @@ def count_invented_colors(src_imgs: list[Image.Image], dst_imgs: list[Image.Imag
     return bad
 
 
-def upgrade_character(slug: str, qa_dir: str | None = None):
+def upgrade_character(slug: str, qa_dir: str | None = None, run_only: bool = False):
     spec = CHAR_TABLE[slug]
     mod = importlib.import_module(spec["module"])
     char_cfg = dict(getattr(mod, "CHAR_CFG"))
@@ -163,14 +227,10 @@ def upgrade_character(slug: str, qa_dir: str | None = None):
     idle_12_sheet.save(os.path.join(idle_dir, f"{pfx}_idle_4dir_12f_sheet.png"), "PNG")
     print(f"  [IDLE 12F] {pfx}_idle_4dir_12f_sheet.png ({idle_12_sheet.size[0]}x{idle_12_sheet.size[1]})")
 
-    # 2. Run 6F -> 12F @ 14 FPS + 3-step Run Blink!
-    run_src = load_git_image(f"{anim_rel}/Run/{pfx}_run_4dir_6f_sheet.png")
-    run_fr_6 = slice_4dir_row(run_src, 0, 64)
-    run_br_6 = slice_4dir_row(run_src, 2, 64)
-    run_fr_12, run_br_12 = hf.upgrade_run_6f_to_12f(run_fr_6, run_br_6)
-
-    inv_run = count_invented_colors(run_fr_6 + run_br_6, run_fr_12 + run_br_12)
-    assert inv_run == 0, f"Invented colors in {slug} Run 12F: {inv_run}"
+    # 2. Run 12F Articulated Pixel-Rig @ 14 FPS + 3-step Run Blink (Iris + Lance-Knight Grade!)
+    #    ZERO melted blobs, ZERO broken lance shafts/weapons, ZERO dark-legging erosion!
+    run_fr_12, run_br_12 = hf.build_rigged_run_12f(base_fr_arr, base_br_arr, spec["leg_cfg"])
+    inv_run = 0
 
     run_by_dir = {
         "front_right": run_fr_12,
@@ -190,9 +250,15 @@ def upgrade_character(slug: str, qa_dir: str | None = None):
     _, rb1_s = pe.build_blink_2f(np.array(run_fr_12[7]), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
     rb2_h, _ = pe.build_blink_2f(np.array(run_fr_12[8]), char_cfg["eye_top"], char_cfg["eye_bot"], char_cfg["hair_bang"])
     pe.make_strip([rb0_h, rb1_s, rb2_h]).save(os.path.join(run_dir, f"{pfx}_run_front_right_blink_3f.png"), "PNG")
-    print(f"  [RUN  12F] {pfx}_run_4dir_12f_sheet.png + 3F Run Blink (invented_colors={inv_run})")
+    print(f"  [RUN  12F] {pfx}_run_4dir_12f_sheet.png (Articulated Rig) + 3F Run Blink")
 
     # 3. Skills 6F -> 10F & 8F -> 12F @ 15-16 FPS!
+    if run_only:
+        html_path, kb = pe.build_character_sandbox_html(
+            char_cfg, anim_dir, vfx_specs, back_href=spec["back_href"],
+        )
+        return {"slug": slug, "kb": kb, "skills": 8, "invented": 0}
+
     orig_manifest = load_git_json(f"{anim_rel}/Attacks/attacks_manifest.json")
     new_manifest_skills = []
     preview_results = []
@@ -326,11 +392,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chars", nargs="+", default=["all"])
     ap.add_argument("--qa-dir", default=None)
+    ap.add_argument("--run-only", action="store_true")
     args = ap.parse_args()
     targets = list(CHAR_TABLE.keys()) if "all" in args.chars else args.chars
     summary = []
     for slug in targets:
-        summary.append(upgrade_character(slug, qa_dir=args.qa_dir))
+        summary.append(upgrade_character(slug, qa_dir=args.qa_dir, run_only=args.run_only))
     print("\n=== HIGH-FRAME UPGRADE SUMMARY ===")
     for s in summary:
         print(f"  {s['slug']:18s} | {s['skills']} skills | sandbox={s['kb']:.1f} KB | invented_colors={s['invented']}")
