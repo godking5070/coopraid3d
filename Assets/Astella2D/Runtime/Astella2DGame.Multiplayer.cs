@@ -34,6 +34,9 @@ namespace Astella.TwoD
         private readonly Astella2DNetTransport _net = new Astella2DNetTransport();
         private readonly bool[] _roomAiSlots = new bool[4];
         private readonly List<Button> _roomCharButtons = new List<Button>();
+        private readonly List<Image> _roomCharPortraits = new List<Image>();
+        private readonly List<Image> _roomCharEmblems = new List<Image>();
+        private readonly List<Text> _roomCharTakenBadges = new List<Text>();
         private readonly RoomSlotUi[] _roomSlots = new RoomSlotUi[4];
 
         private LobbyScreen _lobbyScreen = LobbyScreen.Title;
@@ -91,7 +94,7 @@ namespace Astella.TwoD
         public bool StartMultiplayerHost(int port = Astella2DNetTransport.DefaultPort)
         {
             Array.Clear(_roomAiSlots, 0, _roomAiSlots.Length);
-            bool ok = _net.StartHost(port);
+            bool ok = _net.StartHost(port, (byte)SelectedCharacter);
             if (ok)
             {
                 _hostSnapshotTick = 0;
@@ -304,13 +307,14 @@ namespace Astella.TwoD
                 StopMultiplayer();
             }, 18);
 
-            // Left column: My character selection (13 classes)
-            Label(_roomPage.transform, "1. 내 출전 직업 선택 (변경 시 방에 즉시 반영)", new Vector2(820, 32), topLeft, new Vector2(94, -142), 20, true);
+            // Left column: My character selection (13 classes, duplicate selection locked)
+            Label(_roomPage.transform, "1. 내 출전 직업 선택 (중복 선택 불가 · 변경 시 방에 즉시 반영)", new Vector2(860, 32), topLeft, new Vector2(94, -142), 20, true);
             for (int i = 0; i < Astella2DRoster.All.Count; i++)
             {
                 int index = i; var character = Astella2DRoster.All[i];
                 var button = Button(_roomPage.transform, "", new Vector2(214, 92), topLeft, new Vector2(94 + i % 4 * 224, -180 - i / 4 * 102), () =>
                 {
+                    if (IsCharacterTakenByOtherPlayer(index)) return;
                     SelectCharacter(index);
                     _feedback?.Play("ui", .6f, 0);
                 });
@@ -320,7 +324,13 @@ namespace Astella.TwoD
                 emblem.sprite = Astella2DRoster.ClassIcon(i); emblem.preserveAspect = true;
                 Label(button.transform, character.Name, new Vector2(116, 36), topLeft, new Vector2(80, -14), 16, true);
                 Label(button.transform, KitFor(i).RoleName, new Vector2(120, 24), topLeft, new Vector2(82, -52), 14).color = RoleColor(character.Role, 1);
+                var takenBadge = Label(button.transform, "", new Vector2(122, 22), new Vector2(1, 0), new Vector2(-8, 6), 12, true);
+                takenBadge.alignment = TextAnchor.MiddleRight;
+                takenBadge.gameObject.SetActive(false);
                 _roomCharButtons.Add(button);
+                _roomCharPortraits.Add(art);
+                _roomCharEmblems.Add(emblem);
+                _roomCharTakenBadges.Add(takenBadge);
             }
 
             // Left bottom: Selected character compact kit box
@@ -411,6 +421,16 @@ namespace Astella.TwoD
             _clientPendingSkills |= (byte)(1 << slot);
         }
 
+        private bool IsCharacterTakenByOtherPlayer(int characterIndex)
+        {
+            if (characterIndex < 0 || characterIndex >= Astella2DRoster.All.Count) return false;
+            byte idx = (byte)characterIndex;
+            if (IsNetHost) return _net.IsCharacterTakenByOtherPeer(0, idx);
+            if (IsNetClient && _net.LastLobbyState != null)
+                return Astella2DNetProtocol.IsCharacterTakenByOther(_net.LastLobbyState, _net.LocalSlot, idx);
+            return false;
+        }
+
         private void OnLocalLobbySelectionChanged()
         {
             if (IsNetClient)
@@ -420,6 +440,7 @@ namespace Astella.TwoD
             }
             else if (IsNetHost)
             {
+                _net.TrySetHostCharacter((byte)SelectedCharacter);
                 _hostBroadcastTimer = 1f;
             }
             RefreshMultiplayerLobbyUi();
@@ -427,9 +448,32 @@ namespace Astella.TwoD
 
         private void RefreshMultiplayerLobbyUi()
         {
-            // Sync room character selection highlight & compact kit summary
+            NetLobbyState viewState = IsNetHost ? BuildLobbyState() : _net.LastLobbyState;
+            int mySlot = IsNetHost ? 0 : _net.LocalSlot;
+
+            // Sync room character selection highlight, duplicate-class lock badges & compact kit summary
             for (int i = 0; i < _roomCharButtons.Count; i++)
+            {
+                int ownerSlot = viewState != null ? Astella2DNetProtocol.FindHumanCharacterOwnerSlot(viewState, (byte)i) : -1;
+                bool takenByOther = ownerSlot >= 0 && ownerSlot != mySlot;
+                _roomCharButtons[i].interactable = !takenByOther;
                 Astella2DPrismMenu.SetSelected(_roomCharButtons[i], i == SelectedCharacter);
+                if (takenByOther && _roomCharButtons[i].targetGraphic != null)
+                    _roomCharButtons[i].targetGraphic.color = new Color(.22f, .24f, .30f, .72f);
+                if (i < _roomCharPortraits.Count && _roomCharPortraits[i] != null)
+                    _roomCharPortraits[i].color = takenByOther ? new Color(.46f, .48f, .56f, .45f) : Color.white;
+                if (i < _roomCharEmblems.Count && _roomCharEmblems[i] != null)
+                    _roomCharEmblems[i].color = takenByOther ? new Color(.46f, .48f, .56f, .45f) : Color.white;
+                if (i < _roomCharTakenBadges.Count && _roomCharTakenBadges[i] != null)
+                {
+                    _roomCharTakenBadges[i].gameObject.SetActive(takenByOther);
+                    if (takenByOther)
+                    {
+                        _roomCharTakenBadges[i].text = ownerSlot == 0 ? "★ 방장 선택" : ("P" + (ownerSlot + 1) + " 선택 중");
+                        _roomCharTakenBadges[i].color = ownerSlot == 0 ? new Color(1f, .86f, .28f) : new Color(.98f, .62f, .62f);
+                    }
+                }
+            }
 
             if (_roomMyPortrait != null)
             {
@@ -445,7 +489,6 @@ namespace Astella.TwoD
 
             if (_roomPage == null) return;
 
-            NetLobbyState viewState = IsNetHost ? BuildLobbyState() : _net.LastLobbyState;
             int filled = viewState != null ? Astella2DNetProtocol.CountFilledLobbySlots(viewState) : (IsNetClient ? 1 : 0);
             int stageIdx = viewState != null ? Mathf.Clamp(viewState.SelectedStage, 0, Astella2DEncounters.Count - 1) : SelectedStage;
             var stageSpec = Astella2DEncounters.Get(stageIdx);
@@ -859,7 +902,9 @@ namespace Astella.TwoD
             lobby.Slots[0].IsAi = false;
             lobby.Slots[0].CharacterIndex = (byte)SelectedCharacter;
             lobby.Slots[0].Name = "방장";
-            var aiCandidates = new List<int>(PartyFor(SelectedCharacter));
+            var humanUsed = new HashSet<int> { SelectedCharacter };
+            foreach (var p in _net.Peers.Values) humanUsed.Add(Mathf.Clamp(p.CharacterIndex, 0, Astella2DRoster.All.Count - 1));
+            var aiCandidates = new List<int>(PartyFor(SelectedCharacter, humanUsed));
             int aiCursor = 0;
             for (int s = 1; s < 4; s++)
             {
@@ -1055,11 +1100,20 @@ namespace Astella.TwoD
             }
             else
             {
-                // Lobby preview sync with Host's selected stage
+                // Lobby preview sync with Host's selected stage & Host-assigned unique character
                 if (_net.LastLobbyState != null)
                 {
                     int hostStage = Mathf.Clamp(_net.LastLobbyState.SelectedStage, 0, Astella2DEncounters.Count - 1);
                     if (hostStage != SelectedStage) SelectStage(hostStage);
+                    if (_net.ClientAccepted && _net.LocalSlot >= 1 && _net.LocalSlot < Astella2DNetProtocol.MaxPlayers)
+                    {
+                        var mySlotState = _net.LastLobbyState.Slots[_net.LocalSlot];
+                        if (mySlotState.Occupied && !mySlotState.IsAi && mySlotState.CharacterIndex != SelectedCharacter)
+                        {
+                            ForceSelectCharacter(mySlotState.CharacterIndex);
+                            _net.SetClientDesiredCharacter(mySlotState.CharacterIndex);
+                        }
+                    }
                 }
                 UpdateCamera(dt);
                 RefreshMultiplayerLobbyUi();

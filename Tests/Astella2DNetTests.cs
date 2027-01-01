@@ -234,11 +234,81 @@ static class Astella2DNetTests
         }
     }
 
+    static void TestNoDuplicateClassSelection()
+    {
+        // Pure protocol helper checks
+        var lobby = new NetLobbyState();
+        lobby.Slots[0].Occupied = true; lobby.Slots[0].IsHost = true; lobby.Slots[0].CharacterIndex = 0;
+        lobby.Slots[1].Occupied = true; lobby.Slots[1].IsHost = false; lobby.Slots[1].CharacterIndex = 7;
+        lobby.Slots[2].Occupied = true; lobby.Slots[2].IsAi = true; lobby.Slots[2].CharacterIndex = 3; // AI slot does NOT block human picking 3
+        Assert(Astella2DNetProtocol.IsCharacterTakenByOther(lobby, 1, 0), "P2 sees Host's class 0 as taken");
+        Assert(!Astella2DNetProtocol.IsCharacterTakenByOther(lobby, 1, 7), "P2's own class 7 is not taken by other");
+        Assert(!Astella2DNetProtocol.IsCharacterTakenByOther(lobby, 1, 3), "AI placeholder class 3 can be taken by human");
+        Assert(Astella2DNetProtocol.FindFirstAvailableCharacter(lobby, 2, 0) == 1, "Fallback skips taken class 0 -> assigns 1");
+
+        // Live UDP host-authoritative duplicate prevention
+        using (var host = new Astella2DNetTransport())
+        using (var p2 = new Astella2DNetTransport())
+        using (var p3 = new Astella2DNetTransport())
+        {
+            Assert(host.StartHost(0, 0), "Host starts with Guardian (0)");
+            // P2 requests Guardian (0) which Host already owns -> Host must auto-assign a unique free class != 0!
+            Assert(p2.StartClient("127.0.0.1", host.BoundPort, 0, "P2"), "P2 joins requesting duplicate class 0");
+            Pump(host, p2);
+            Assert(p2.ClientAccepted && host.Peers.ContainsKey(p2.LocalSlot), "P2 accepted");
+            byte p2Char = host.Peers[p2.LocalSlot].CharacterIndex;
+            Assert(p2Char != 0, "Host auto-assigned P2 a non-duplicate class (!= 0), got " + p2Char);
+
+            // Host cannot switch to P2's class!
+            Assert(!host.TrySetHostCharacter(p2Char), "Host blocked from duplicating P2's class");
+            Assert(host.HostCharacterIndex == 0, "Host keeps original class 0");
+
+            // P3 joins requesting P2's class -> Host assigns another distinct class (!= 0 && != p2Char)
+            Assert(p3.StartClient("127.0.0.1", host.BoundPort, p2Char, "P3"), "P3 joins requesting P2's class");
+            Pump(host, p2, p3);
+            Assert(p3.ClientAccepted && host.Peers.ContainsKey(p3.LocalSlot), "P3 accepted");
+            byte p3Char = host.Peers[p3.LocalSlot].CharacterIndex;
+            Assert(p3Char != 0 && p3Char != p2Char, "Host assigned P3 a third distinct class");
+
+            // P3 tries to spoof ClientInput switching to Host's class (0) or P2's class -> strictly rejected!
+            p3.SetClientDesiredCharacter(0);
+            p3.SendClientInput(0, 0, 1, 0, 0);
+            Pump(host, p2, p3);
+            Assert(host.Peers[p3.LocalSlot].CharacterIndex == p3Char, "Host rejected P3 switch to Host's class 0");
+
+            p3.SetClientDesiredCharacter(p2Char);
+            p3.SendClientInput(0, 0, 1, 0, 0);
+            Pump(host, p2, p3);
+            Assert(host.Peers[p3.LocalSlot].CharacterIndex == p3Char, "Host rejected P3 switch to P2's class");
+
+            // P3 switches to free class 12 (Iris) -> accepted!
+            p3.SetClientDesiredCharacter(12);
+            p3.SendClientInput(0, 0, 1, 0, 0);
+            Pump(host, p2, p3);
+            Assert(host.Peers[p3.LocalSlot].CharacterIndex == 12, "Host accepted P3 switch to free class 12 (Iris)");
+
+            // P2 tries to take 12 while P3 owns it -> rejected!
+            p2.SetClientDesiredCharacter(12);
+            p2.SendClientInput(0, 0, 1, 0, 0);
+            Pump(host, p2, p3);
+            Assert(host.Peers[p2.LocalSlot].CharacterIndex == p2Char, "Host rejected P2 taking P3's class 12");
+
+            // P3 disconnects -> class 12 becomes available, P2 can now take 12!
+            p3.Stop();
+            Pump(host, p2);
+            p2.SetClientDesiredCharacter(12);
+            p2.SendClientInput(0, 0, 1, 0, 0);
+            Pump(host, p2);
+            Assert(host.Peers[p2.LocalSlot].CharacterIndex == 12, "P2 can select class 12 after P3 disconnected");
+        }
+    }
+
     static int Main()
     {
         TestProtocolRoundTrips();
         TestMalformedPackets();
         TestLiveUdpLoopbackSession();
+        TestNoDuplicateClassSelection();
         if (_failures > 0)
         {
             Console.Error.WriteLine(_failures + " Astella 2D multiplayer check(s) failed.");

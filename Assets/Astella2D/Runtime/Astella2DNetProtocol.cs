@@ -123,6 +123,7 @@ namespace Astella.TwoD
         public const byte Version = 1;
         public const int MaxPacketBytes = 4096;
         public const int MaxPlayers = 4;
+        public const int TotalCharacters = 13;
         public const int MaxHazards = 16;
         public const int MaxTowers = 4;
 
@@ -137,6 +138,38 @@ namespace Astella.TwoD
 
         public static bool CanHostStartRoom(NetLobbyState lobby)
             => CountFilledLobbySlots(lobby) >= MaxPlayers;
+
+        /// <summary>Returns the slot index (0..3) of the human player who selected characterIndex, or -1 if untaken.</summary>
+        public static int FindHumanCharacterOwnerSlot(NetLobbyState lobby, byte characterIndex)
+        {
+            if (lobby == null) return -1;
+            for (int i = 0; i < MaxPlayers && i < lobby.Slots.Length; i++)
+            {
+                var s = lobby.Slots[i];
+                if (s != null && s.Occupied && !s.IsAi && s.CharacterIndex == characterIndex)
+                    return i;
+            }
+            return -1;
+        }
+
+        public static bool IsCharacterTakenByOther(NetLobbyState lobby, int mySlot, byte characterIndex)
+        {
+            int owner = FindHumanCharacterOwnerSlot(lobby, characterIndex);
+            return owner >= 0 && owner != mySlot;
+        }
+
+        public static byte FindFirstAvailableCharacter(NetLobbyState lobby, int mySlot, byte preferred, int totalCharacters = TotalCharacters)
+        {
+            if (totalCharacters <= 0) return 0;
+            byte clamped = (byte)(preferred % totalCharacters);
+            if (!IsCharacterTakenByOther(lobby, mySlot, clamped)) return clamped;
+            for (int i = 0; i < totalCharacters; i++)
+            {
+                byte candidate = (byte)i;
+                if (!IsCharacterTakenByOther(lobby, mySlot, candidate)) return candidate;
+            }
+            return clamped;
+        }
 
         public static byte[] EncodeJoinRequest(byte characterIndex, string playerName)
         {

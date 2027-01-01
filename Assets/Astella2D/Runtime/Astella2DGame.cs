@@ -419,7 +419,10 @@ namespace Astella.TwoD
             _player = Spawn(SelectedCharacter, new Vector2(0f, -2.0f), true);
             _player.IsHuman = true;
             Vector2[] allySpawns = { new Vector2(-3.4f, -1.2f), new Vector2(3.4f, -1.2f), new Vector2(0f, -3.1f) };
-            var aiCandidates = new List<int>(PartyFor(SelectedCharacter));
+            var humanUsed = new HashSet<int> { SelectedCharacter };
+            if (_net.Mode == Astella2DNetMode.Host)
+                foreach (var p in _net.Peers.Values) humanUsed.Add(Mathf.Clamp(p.CharacterIndex, 0, Astella2DRoster.All.Count - 1));
+            var aiCandidates = new List<int>(PartyFor(SelectedCharacter, humanUsed));
             int aiCursor = 0;
             for (int slot = 1; slot < 4; slot++)
             {
@@ -469,20 +472,22 @@ namespace Astella.TwoD
             return 0;
         }
 
-        // A balanced 4-player FF14/Lost Ark party: 1 Tank, 1 Healer, 2 DPS.
-        static IEnumerable<int> PartyFor(int selected)
+        // A balanced 4-player FF14/Lost Ark party: 1 Tank, 1 Healer, 2 DPS (never duplicating any excluded/human class).
+        static IEnumerable<int> PartyFor(int selected, ICollection<int> excluded = null)
         {
-            var chosen = new List<int> { selected };
+            var blocked = new HashSet<int> { selected };
+            if (excluded != null) foreach (int ex in excluded) blocked.Add(ex);
+            var allies = new List<int>();
             PixelRole own = Astella2DRoster.All[selected].Role;
             PixelRole[] wanted = own == PixelRole.Tank ? new[] { PixelRole.Healer, PixelRole.Melee, PixelRole.Ranged }
                 : own == PixelRole.Healer ? new[] { PixelRole.Tank, PixelRole.Melee, PixelRole.Caster }
                 : new[] { PixelRole.Tank, PixelRole.Healer, own == PixelRole.Melee ? PixelRole.Caster : PixelRole.Melee };
             foreach (var role in wanted)
                 for (int i = 0; i < Astella2DRoster.All.Count; i++)
-                    if (!chosen.Contains(i) && Astella2DRoster.All[i].Role == role) { chosen.Add(i); break; }
-            for (int i = 0; chosen.Count < 4 && i < Astella2DRoster.All.Count; i++) if (!chosen.Contains(i)) chosen.Add(i);
-            chosen.RemoveAt(0);
-            return chosen;
+                    if (!blocked.Contains(i) && Astella2DRoster.All[i].Role == role) { allies.Add(i); blocked.Add(i); break; }
+            for (int i = 0; allies.Count < 3 && i < Astella2DRoster.All.Count; i++)
+                if (!blocked.Contains(i)) { allies.Add(i); blocked.Add(i); }
+            return allies;
         }
 
         Fighter Spawn(int index, Vector2 point, bool player)
@@ -2491,6 +2496,13 @@ namespace Astella.TwoD
         }
 
         void SelectCharacter(int index)
+        {
+            int clamped = Mathf.Clamp(index, 0, Astella2DRoster.All.Count - 1);
+            if (IsCharacterTakenByOtherPlayer(clamped)) return;
+            ForceSelectCharacter(clamped);
+        }
+
+        void ForceSelectCharacter(int index)
         {
             SelectedCharacter = Mathf.Clamp(index, 0, Astella2DRoster.All.Count - 1);
             var value = Astella2DRoster.All[SelectedCharacter];

@@ -36,6 +36,7 @@ namespace Astella.TwoD
         public Astella2DNetMode Mode { get; private set; } = Astella2DNetMode.Offline;
         public int LocalSlot { get; private set; }
         public int BoundPort { get; private set; }
+        public byte HostCharacterIndex { get; private set; }
         public bool ClientAccepted { get; private set; }
         public string StatusText { get; private set; } = "오프라인 (싱글플레이)";
         public NetLobbyState LastLobbyState { get; private set; }
@@ -69,7 +70,7 @@ namespace Astella.TwoD
             return "127.0.0.1";
         }
 
-        public bool StartHost(int port = DefaultPort)
+        public bool StartHost(int port = DefaultPort, byte hostCharacterIndex = 0)
         {
             Stop();
             try
@@ -79,6 +80,7 @@ namespace Astella.TwoD
                 BoundPort = ((IPEndPoint)_udp.Client.LocalEndPoint).Port;
                 Mode = Astella2DNetMode.Host;
                 LocalSlot = 0;
+                HostCharacterIndex = (byte)(hostCharacterIndex % Astella2DNetProtocol.TotalCharacters);
                 ClientAccepted = true;
                 StatusText = "호스트 대기 중 · 포트 " + BoundPort + " (최대 4인)";
                 return true;
@@ -135,6 +137,35 @@ namespace Astella.TwoD
         public void SetClientDesiredCharacter(byte characterIndex)
         {
             _desiredClientChar = characterIndex;
+        }
+
+        public bool IsCharacterTakenByOtherPeer(int slot, byte characterIndex)
+        {
+            if (slot != 0 && HostCharacterIndex == characterIndex) return true;
+            foreach (var kv in _peers)
+                if (kv.Key != slot && kv.Value.CharacterIndex == characterIndex) return true;
+            return false;
+        }
+
+        public bool TrySetHostCharacter(byte characterIndex)
+        {
+            if (characterIndex >= Astella2DNetProtocol.TotalCharacters) return false;
+            if (Mode == Astella2DNetMode.Host && IsCharacterTakenByOtherPeer(0, characterIndex)) return false;
+            HostCharacterIndex = characterIndex;
+            return true;
+        }
+
+        public byte ResolveUniqueCharacter(int slot, byte requested, int totalCharacters = Astella2DNetProtocol.TotalCharacters)
+        {
+            if (totalCharacters <= 0) return 0;
+            byte clamped = (byte)(requested % totalCharacters);
+            if (!IsCharacterTakenByOtherPeer(slot, clamped)) return clamped;
+            for (int i = 0; i < totalCharacters; i++)
+            {
+                byte candidate = (byte)i;
+                if (!IsCharacterTakenByOtherPeer(slot, candidate)) return candidate;
+            }
+            return clamped;
         }
 
         public void Stop()
@@ -276,7 +307,8 @@ namespace Astella.TwoD
                 {
                     if (kv.Value.EndPoint.Equals(remote))
                     {
-                        kv.Value.CharacterIndex = charIdx;
+                        if (charIdx < Astella2DNetProtocol.TotalCharacters && !IsCharacterTakenByOtherPeer(kv.Key, charIdx))
+                            kv.Value.CharacterIndex = charIdx;
                         kv.Value.LastHeardTime = _now;
                         SendRaw(Astella2DNetProtocol.EncodeJoinAccept(true, (byte)kv.Key, "P" + (kv.Key + 1) + " 재연결 완료"), remote);
                         return;
@@ -290,11 +322,12 @@ namespace Astella.TwoD
                     SendRaw(Astella2DNetProtocol.EncodeJoinAccept(false, 0, "방이 가득 찼습니다 (최대 4인)"), remote);
                     return;
                 }
+                byte uniqueChar = ResolveUniqueCharacter(freeSlot, charIdx);
                 var peer = new ConnectedRemotePeer
                 {
                     Slot = freeSlot,
                     EndPoint = remote,
-                    CharacterIndex = charIdx,
+                    CharacterIndex = uniqueChar,
                     Name = (string.IsNullOrWhiteSpace(name) || name == "P" || name == "Player")
                         ? ("플레이어 " + (freeSlot + 1))
                         : name,
@@ -314,7 +347,8 @@ namespace Astella.TwoD
                 // Reject out-of-order / duplicate sequence numbers
                 if (input.Sequence <= owner.LastInputSeq) return;
                 owner.LastInputSeq = input.Sequence;
-                owner.CharacterIndex = input.CharacterIndex;
+                if (input.CharacterIndex < Astella2DNetProtocol.TotalCharacters && !IsCharacterTakenByOtherPeer(owner.Slot, input.CharacterIndex))
+                    owner.CharacterIndex = input.CharacterIndex;
                 owner.LatestInput = input;
                 owner.PendingSkillMask |= input.SkillMask;
             }
