@@ -171,7 +171,7 @@ namespace Astella.TwoD
         GameObject _menu, _battleHud, _pause, _help;
         Text _selectionText, _kitText, _stageDetailText, _noticeText, _statusText, _calloutText;
         GameObject _staggerBarRoot, _calloutRoot;
-        Image _staggerBarFill, _selectedBossPortrait;
+        Image _staggerBarFill;
         Text _staggerBarText;
         Astella2DPrismView _prism;
         Astella2DPrismOutcome _outcome;
@@ -2434,17 +2434,16 @@ namespace Astella.TwoD
             _kitText = Label(_soloPage.transform, "", new Vector2(780, 240), topLeft, new Vector2(1040, -338), 18);
             _kitText.alignment = TextAnchor.UpperLeft; _kitText.lineSpacing = 1.12f;
 
-            // Right bottom: Current Stage Info Box right ABOVE the Game Start button
-            Panel(_soloPage.transform, "Solo Stage Info Box", new Vector2(786, 178), topLeft, new Vector2(1040, -600), new Color(.07f, .09f, .17f, .96f));
-            Label(_soloPage.transform, "현재 스테이지 (테스트 기본: Stage 1)", new Vector2(520, 30), topLeft, new Vector2(1060, -610), 17, true).color = new Color(.65f, .92f, 1f);
-            Button(_soloPage.transform, "<", new Vector2(50, 34), topLeft, new Vector2(1706, -608), () => { SelectStage((SelectedStage + Astella2DEncounters.Count - 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
-            Button(_soloPage.transform, ">", new Vector2(50, 34), topLeft, new Vector2(1764, -608), () => { SelectStage((SelectedStage + 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
-            _selectedBossPortrait = Panel(_soloPage.transform, "Boss Preview", new Vector2(112, 112), topLeft, new Vector2(1060, -650), Color.white).GetComponent<Image>(); _selectedBossPortrait.preserveAspect = true;
-            _stageDetailText = Label(_soloPage.transform, "", new Vector2(620, 118), topLeft, new Vector2(1188, -650), 18);
-            _stageDetailText.alignment = TextAnchor.UpperLeft; _stageDetailText.lineSpacing = 1.15f;
+            // Right bottom: Compact Current Stage Bar right ABOVE the Game Start button (stage name only, no boss details)
+            var soloStageBar = Panel(_soloPage.transform, "Solo Stage Info Box", new Vector2(786, 76), topLeft, new Vector2(1040, -692), new Color(.07f, .09f, .17f, .96f));
+            Label(soloStageBar, "현재 스테이지", new Vector2(160, 32), new Vector2(0, .5f), new Vector2(22, 0), 16, true).color = new Color(.65f, .92f, 1f);
+            _stageDetailText = Label(soloStageBar, "", new Vector2(460, 40), new Vector2(0, .5f), new Vector2(164, 0), 24, true);
+            _stageDetailText.alignment = TextAnchor.MiddleLeft;
+            Button(soloStageBar, "<", new Vector2(48, 38), new Vector2(1, .5f), new Vector2(-78, 0), () => { SelectStage((SelectedStage + Astella2DEncounters.Count - 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
+            Button(soloStageBar, ">", new Vector2(48, 38), new Vector2(1, .5f), new Vector2(-20, 0), () => { SelectStage((SelectedStage + 1) % Astella2DEncounters.Count); _feedback?.Play("ui", .6f, 0); }, 18);
 
-            _startExpeditionBtn = Button(_soloPage.transform, "게임 스타트", new Vector2(786, 76), topLeft, new Vector2(1040, -798), () => { if (!IsNetClient) BeginFromStage(SelectedCharacter, SelectedStage); }, 28);
-            Label(_soloPage.transform, "현재 선택된 스테이지부터 시작합니다 (격파 시 다음 스테이지로 계속 진행)", new Vector2(786, 32), topLeft, new Vector2(1040, -884), 16).color = new Color(.78f, .86f, .96f);
+            _startExpeditionBtn = Button(_soloPage.transform, "게임 스타트", new Vector2(786, 76), topLeft, new Vector2(1040, -786), () => { if (!IsNetClient) BeginFromStage(SelectedCharacter, SelectedStage); }, 28);
+            Label(_soloPage.transform, "현재 선택된 스테이지부터 시작합니다 (격파 시 다음 스테이지로 계속 진행)", new Vector2(786, 32), topLeft, new Vector2(1040, -874), 16).color = new Color(.78f, .86f, .96f);
             Label(_soloPage.transform, "WASD 이동 · LMB/J 기본 · Q 주력 · E 지원 · F ⚔ 정면 카운터 · R 궁극기 · SPACE 무적 대시 · 백어택 +15%", new Vector2(1700, 36), topLeft, new Vector2(94, -996), 17).color = new Color(.70f, .76f, .90f);
 
             // Title Page, Mode Select Page (혼자하기 / 방만들기), & 4-Player Room Lobby Page
@@ -2519,15 +2518,15 @@ namespace Astella.TwoD
             OnLocalLobbySelectionChanged();
         }
 
+        static string FormatStageLabel(EncounterSpec spec) =>
+            spec != null ? spec.Title.Replace(" · ", " - ") : "Stage 1 - 마을 광장";
+
         void SelectStage(int stageIndex)
         {
             SelectedStage = Mathf.Clamp(stageIndex, 0, Astella2DEncounters.Count - 1);
             var spec = Astella2DEncounters.Get(SelectedStage);
-            if (_selectedBossPortrait != null)
-                _selectedBossPortrait.sprite = Astella2DRoster.BossFrame(spec.BossId, Vector2.down, false, 0f, false);
             if (_stageDetailText != null)
-                _stageDetailText.text = spec.Title + " · " + spec.Name + "\n체력 " + Mathf.RoundToInt(spec.BossHp).ToString("N0", CultureInfo.InvariantCulture) +
-                    " · 페이즈 2: " + spec.Phase2Name + "\n" + spec.Summary;
+                _stageDetailText.text = FormatStageLabel(spec);
             for (int i = 0; i < _stageButtons.Count; i++) Astella2DPrismMenu.SetSelected(_stageButtons[i], i == SelectedStage);
             if (!Running && _arenaArt != null && _lobbyScreen == LobbyScreen.SoloLobby)
             {

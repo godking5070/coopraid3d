@@ -43,8 +43,8 @@ namespace Astella.TwoD
         private GameObject _titlePage, _modePage, _soloPage, _roomPage;
         private Button _startExpeditionBtn, _roomStartBtn, _roomStagePrevBtn, _roomStageNextBtn;
         private InputField _netAddressInput;
-        private Text _modeStatusText, _roomHeaderInfo, _roomMyCharTitle, _roomMyCharKit, _roomStageTitle, _roomStageDesc, _roomStartHint;
-        private Image _roomMyPortrait, _roomBossPortrait;
+        private Text _modeStatusText, _roomHeaderInfo, _roomMyCharTitle, _roomMyCharKit, _roomStageTitle, _roomStartHint;
+        private Image _roomMyPortrait;
 
         private uint _hostSnapshotTick;
         private float _hostBroadcastTimer;
@@ -376,28 +376,23 @@ namespace Astella.TwoD
                 _roomSlots[s] = ui;
             }
 
-            // Right middle (directly ABOVE Game Start): Current Stage Card!
-            var stageBox = Panel(_roomPage.transform, "Room Stage Card", new Vector2(796, 164), topLeft, new Vector2(1030, -600), new Color(.075f, .095f, .18f, .96f));
-            Label(stageBox, "현재 스테이지", new Vector2(420, 30), topLeft, new Vector2(18, -10), 17, true).color = new Color(.65f, .92f, 1f);
-            _roomStagePrevBtn = Button(stageBox, "<", new Vector2(48, 32), topLeft, new Vector2(674, -8), () =>
+            // Right middle (directly ABOVE Game Start): Compact Current Stage Bar (Stage name only, no boss details)
+            var stageBox = Panel(_roomPage.transform, "Room Stage Card", new Vector2(796, 76), topLeft, new Vector2(1030, -688), new Color(.075f, .095f, .18f, .96f));
+            Label(stageBox, "현재 스테이지", new Vector2(150, 32), new Vector2(0, .5f), new Vector2(22, 0), 16, true).color = new Color(.65f, .92f, 1f);
+            _roomStageTitle = Label(stageBox, "", new Vector2(460, 40), new Vector2(0, .5f), new Vector2(164, 0), 24, true);
+            _roomStageTitle.alignment = TextAnchor.MiddleLeft;
+            _roomStagePrevBtn = Button(stageBox, "<", new Vector2(48, 38), new Vector2(1, .5f), new Vector2(-78, 0), () =>
             {
                 if (!IsNetHost) return;
                 SelectStage((SelectedStage + Astella2DEncounters.Count - 1) % Astella2DEncounters.Count);
                 _feedback?.Play("ui", .6f, 0);
             }, 18);
-            _roomStageNextBtn = Button(stageBox, ">", new Vector2(48, 32), topLeft, new Vector2(730, -8), () =>
+            _roomStageNextBtn = Button(stageBox, ">", new Vector2(48, 38), new Vector2(1, .5f), new Vector2(-20, 0), () =>
             {
                 if (!IsNetHost) return;
                 SelectStage((SelectedStage + 1) % Astella2DEncounters.Count);
                 _feedback?.Play("ui", .6f, 0);
             }, 18);
-            _roomBossPortrait = Panel(stageBox, "Room Boss Portrait", new Vector2(104, 104), topLeft, new Vector2(18, -46), Color.white).GetComponent<Image>();
-            _roomBossPortrait.preserveAspect = true;
-            _roomStageTitle = Label(stageBox, "", new Vector2(636, 36), topLeft, new Vector2(138, -46), 22, true);
-            _roomStageDesc = Label(stageBox, "", new Vector2(636, 68), topLeft, new Vector2(138, -86), 16);
-            _roomStageDesc.alignment = TextAnchor.UpperLeft;
-            _roomStageDesc.lineSpacing = 1.15f;
-            _roomStageDesc.color = new Color(.84f, .89f, .97f);
 
             // Right bottom: Game Start Button (enabled ONLY when all 4 slots are filled!)
             _roomStartBtn = Button(_roomPage.transform, "게임 스타트", new Vector2(796, 74), topLeft, new Vector2(1030, -782), () =>
@@ -603,16 +598,11 @@ namespace Astella.TwoD
                 }
             }
 
-            // Current Stage card directly above Game Start button
+            // Compact Current Stage bar directly above Game Start button (stage name only)
             if (_roomStagePrevBtn != null) _roomStagePrevBtn.gameObject.SetActive(IsNetHost);
             if (_roomStageNextBtn != null) _roomStageNextBtn.gameObject.SetActive(IsNetHost);
-            if (_roomBossPortrait != null)
-                _roomBossPortrait.sprite = Astella2DRoster.BossFrame(stageSpec.BossId, Vector2.down, false, 0f, false);
             if (_roomStageTitle != null)
-                _roomStageTitle.text = stageSpec.Title + " · " + stageSpec.Name;
-            if (_roomStageDesc != null)
-                _roomStageDesc.text = "체력 " + Mathf.RoundToInt(stageSpec.BossHp).ToString("N0", CultureInfo.InvariantCulture) +
-                    " · 페이즈 2: " + stageSpec.Phase2Name + "\n" + stageSpec.Summary;
+                _roomStageTitle.text = FormatStageLabel(stageSpec);
 
             // Game Start Button activation rule: active ONLY for Host when all 4 slots are filled!
             if (_roomStartBtn != null)
