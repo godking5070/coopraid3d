@@ -445,7 +445,10 @@ namespace Astella.TwoD
                 if (IsNetHost)
                 {
                     string lanIp = Astella2DNetTransport.GetLocalLanAddress();
-                    _roomHeaderInfo.text = "★ 방장 · 같은 PC: 127.0.0.1:" + _net.BoundPort + " · LAN: " + lanIp + ":" + _net.BoundPort + " · 현재 인원 " + filled + " / 4";
+                    string addrInfo = lanIp != "127.0.0.1"
+                        ? ("같은 PC: 127.0.0.1:" + _net.BoundPort + " · LAN: " + lanIp + ":" + _net.BoundPort)
+                        : ("접속 주소: 127.0.0.1:" + _net.BoundPort + " (UDP 포트 " + _net.BoundPort + ")");
+                    _roomHeaderInfo.text = "★ 방장 · " + addrInfo + " · 현재 인원 " + filled + " / 4";
                 }
                 else if (IsNetClient)
                 {
@@ -559,6 +562,20 @@ namespace Astella.TwoD
             {
                 bool readyToStart = IsNetHost && filled >= Astella2DNetProtocol.MaxPlayers;
                 _roomStartBtn.interactable = readyToStart;
+                var startLabel = _roomStartBtn.GetComponentInChildren<Text>(true);
+                if (startLabel != null)
+                {
+                    startLabel.text = readyToStart
+                        ? "게임 스타트  (4/4 준비 완료)"
+                        : IsNetHost ? ("게임 스타트  (" + filled + "/4 입장 대기 중)") : ("방장 시작 대기 중  (" + filled + "/4)");
+                    startLabel.color = readyToStart ? new Color(1f, .96f, .78f, 1f) : new Color(.48f, .52f, .62f, .72f);
+                }
+                if (_roomStartBtn.targetGraphic != null)
+                {
+                    _roomStartBtn.targetGraphic.color = readyToStart
+                        ? new Color(.32f, .76f, .58f, 1f)
+                        : new Color(.42f, .44f, .52f, .65f);
+                }
             }
             if (_roomStartHint != null)
             {

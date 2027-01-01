@@ -136,11 +136,178 @@ namespace Astella.TwoD.Editor
         [InitializeOnLoadMethod]
         private static void HookChecks()
         {
-            if (!Application.isBatchMode || SessionState.GetString(Key + "phase", "").Length == 0) return;
-            EditorApplication.update -= TickChecks;
-            EditorApplication.update += TickChecks;
-            Application.logMessageReceived -= ObserveLog;
-            Application.logMessageReceived += ObserveLog;
+            if (!Application.isBatchMode) return;
+            if (SessionState.GetString(Key + "phase", "").Length > 0)
+            {
+                EditorApplication.update -= TickChecks;
+                EditorApplication.update += TickChecks;
+                Application.logMessageReceived -= ObserveLog;
+                Application.logMessageReceived += ObserveLog;
+            }
+            if (SessionState.GetString(Key + "showcasePhase", "").Length > 0)
+            {
+                EditorApplication.update -= TickLobbyShowcase;
+                EditorApplication.update += TickLobbyShowcase;
+                Application.logMessageReceived -= ObserveLog;
+                Application.logMessageReceived += ObserveLog;
+            }
+        }
+
+        private static readonly Astella2DNetTransport[] ShowcaseClients = new Astella2DNetTransport[3];
+
+        /// <summary>Captures real 1920x1080 Unity Play screenshots of Title, Mode Select, Solo Lobby, 4P Room (1/4 & 4/4 via real UDP), and Stage 1 combat with Prism HUD.</summary>
+        public static void CaptureLobbyShowcase()
+        {
+            RequireOriginalProject();
+            if (!Application.isBatchMode) throw new InvalidOperationException("CaptureLobbyShowcase is a batch-only entry point.");
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+                throw new InvalidOperationException("Showcase capture requires graphics; omit -nographics.");
+            BuildScene();
+            string evidence = EvidenceDirectory();
+            Directory.CreateDirectory(evidence);
+            SessionState.SetString(Key + "evidence", evidence);
+            SessionState.SetString(Key + "showcasePhase", "title");
+            SessionState.SetFloat(Key + "showcaseAt", (float)EditorApplication.timeSinceStartup);
+            SessionState.SetInt(Key + "errors", 0);
+            SessionState.SetFloat(Key + "deadline", (float)EditorApplication.timeSinceStartup + 240f);
+            PrepareGameView();
+            HookChecks();
+            EditorApplication.isPaused = false;
+            EditorApplication.isPlaying = true;
+        }
+
+        private static void ShowcasePhase(string next)
+        {
+            SessionState.SetString(Key + "showcasePhase", next);
+            SessionState.SetFloat(Key + "showcaseAt", (float)EditorApplication.timeSinceStartup);
+        }
+
+        private static void DisposeShowcaseClients()
+        {
+            for (int i = 0; i < ShowcaseClients.Length; i++)
+            {
+                try { ShowcaseClients[i]?.Dispose(); } catch { }
+                ShowcaseClients[i] = null;
+            }
+        }
+
+        private static void TickLobbyShowcase()
+        {
+            try
+            {
+                if (EditorApplication.timeSinceStartup > SessionState.GetFloat(Key + "deadline", 0))
+                    throw new TimeoutException("Showcase timed out in phase " + SessionState.GetString(Key + "showcasePhase", ""));
+                if (SessionState.GetInt(Key + "errors", 0) != 0)
+                    throw new InvalidOperationException("Unity logged an error during showcase capture.");
+
+                string phase = SessionState.GetString(Key + "showcasePhase", "");
+                if (phase == "exit")
+                {
+                    if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+                    DisposeShowcaseClients();
+                    SessionState.SetString(Key + "showcasePhase", "");
+                    EditorApplication.update -= TickLobbyShowcase;
+                    Application.logMessageReceived -= ObserveLog;
+                    Debug.Log("ASTELLA 2D LOBBY SHOWCASE PASS: captured all 6 screens.");
+                    EditorApplication.Exit(0);
+                    return;
+                }
+                if (!EditorApplication.isPlaying || EditorApplication.isPaused || EditorApplication.isCompiling) return;
+                var game = Astella2DGame.Instance;
+                if (game == null) return;
+
+                for (int i = 0; i < ShowcaseClients.Length; i++) ShowcaseClients[i]?.Poll(Time.unscaledDeltaTime);
+                float elapsed = (float)EditorApplication.timeSinceStartup - SessionState.GetFloat(Key + "showcaseAt", 0);
+
+                if (phase == "title" && elapsed > .6f)
+                {
+                    Require(game.CurrentLobbyScreen == LobbyScreen.Title, "Initial screen must be Title.");
+                    CaptureNow("01_title.png");
+                    ShowcasePhase("wait_title");
+                }
+                else if (phase == "wait_title" && CaptureReady("01_title.png"))
+                {
+                    game.ShowLobbyScreen(LobbyScreen.ModeSelect);
+                    ShowcasePhase("mode");
+                }
+                else if (phase == "mode" && elapsed > .45f)
+                {
+                    Require(game.CurrentLobbyScreen == LobbyScreen.ModeSelect, "ModeSelect screen must be active.");
+                    CaptureNow("02_mode_select.png");
+                    ShowcasePhase("wait_mode");
+                }
+                else if (phase == "wait_mode" && CaptureReady("02_mode_select.png"))
+                {
+                    game.ShowLobbyScreen(LobbyScreen.SoloLobby);
+                    ShowcasePhase("solo");
+                }
+                else if (phase == "solo" && elapsed > .45f)
+                {
+                    Require(game.CurrentLobbyScreen == LobbyScreen.SoloLobby && game.SelectedStage == 0, "SoloLobby must default to Stage 1.");
+                    CaptureNow("03_solo_lobby.png");
+                    ShowcasePhase("wait_solo");
+                }
+                else if (phase == "wait_solo" && CaptureReady("03_solo_lobby.png"))
+                {
+                    Require(game.StartMultiplayerHost(27720), "Host room must start on UDP 27720.");
+                    ShowcasePhase("room1");
+                }
+                else if (phase == "room1" && elapsed > .55f)
+                {
+                    Require(game.CurrentLobbyScreen == LobbyScreen.RoomLobby && game.RoomFilledCount == 1 && !game.CanStartRoomMatch,
+                        "Newly created room must have 1/4 players and Start disabled.");
+                    CaptureNow("04_room_1of4.png");
+                    ShowcasePhase("wait_room1");
+                }
+                else if (phase == "wait_room1" && CaptureReady("04_room_1of4.png"))
+                {
+                    // Connect 3 real UDP clients (P2 Iris, P3 Dragon Lancer, P4 Starweaver) to reach 4/4!
+                    byte[] chars = { 12, 7, 10 };
+                    string[] names = { "이리스(P2)", "용창사(P3)", "성운술사(P4)" };
+                    for (int i = 0; i < 3; i++)
+                    {
+                        ShowcaseClients[i] = new Astella2DNetTransport();
+                        Require(ShowcaseClients[i].StartClient("127.0.0.1", 27720, chars[i], names[i]), "Showcase client " + (i + 2) + " failed.");
+                    }
+                    ShowcasePhase("room4_wait_join");
+                }
+                else if (phase == "room4_wait_join")
+                {
+                    if (game.RoomFilledCount == 4 && game.CanStartRoomMatch && elapsed > .6f)
+                    {
+                        CaptureNow("05_room_4of4.png");
+                        ShowcasePhase("wait_room4");
+                    }
+                }
+                else if (phase == "wait_room4" && CaptureReady("05_room_4of4.png"))
+                {
+                    game.BeginFromStage(game.SelectedCharacter, game.SelectedStage);
+                    game.SetAutopilot(true);
+                    ShowcasePhase("combat");
+                }
+                else if (phase == "combat" && elapsed > 2.2f)
+                {
+                    Require(game.Running && game.Encounter == 0, "Stage 1 combat must be running.");
+                    CaptureNow("06_stage1_combat.png");
+                    ShowcasePhase("wait_combat");
+                }
+                else if (phase == "wait_combat" && CaptureReady("06_stage1_combat.png"))
+                {
+                    game.StopMultiplayer();
+                    DisposeShowcaseClients();
+                    ShowcasePhase("exit");
+                    EditorApplication.isPlaying = false;
+                }
+            }
+            catch (Exception error)
+            {
+                DisposeShowcaseClients();
+                SessionState.SetString(Key + "showcasePhase", "");
+                EditorApplication.update -= TickLobbyShowcase;
+                Application.logMessageReceived -= ObserveLog;
+                Debug.LogException(error);
+                EditorApplication.Exit(1);
+            }
         }
 
         private static void ObserveLog(string message, string stack, LogType type)
