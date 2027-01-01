@@ -221,40 +221,22 @@ STAGES = [
         "id": "stage1",
         "num": "Stage 1",
         "place": "마을 광장",
-        "boss": "마을 수호 석상",
-        "hp": "32,000",
-        "phase": "페이즈 2: 각성 · 가고일 타이탄",
-        "mechs": ["방패 십자", "성문 쇄도(⚔ 카운터)", "공명 집합(쉐어)", "50% 가고일 변신 무력화"],
         "mapRel": r"UHD-4K\01_stage1_village_square_4608x2592.png",
         "crop": (1080, 608, 3528, 1984),
-        "bossRel": r"Stage1-Guardian-Sephiria\Party8-Sandbox\Idle-8F\s1_guardian_idle_front_left_8f.png",
-        "bossFrames": 8,
     },
     {
         "id": "stage2",
         "num": "Stage 2",
         "place": "태엽 온실",
-        "boss": "플로라 기어",
-        "hp": "42,000",
-        "phase": "페이즈 2: 과부하 · 태엽 덩굴",
-        "mechs": ["가시 톱니 파동", "덩굴 속박(구출)", "태양광 집속(⚔ 카운터)", "45% 코어 폭주 무력화"],
         "mapRel": r"Native-1920x1080\02_stage2_glasshouse.png",
         "crop": (420, 236, 1500, 844),
-        "bossRel": r"Stage2-FloraGear-Sephiria\01_normal\Idle-4F\Frames-96px\s2_flora_normal_idle_front_left_f00.png",
-        "bossFrames": 1,
     },
     {
         "id": "stage3",
         "num": "Stage 3",
         "place": "종탑 성당",
-        "boss": "캄파넬라",
-        "hp": "54,000",
-        "phase": "페이즈 2: 공명 · 대성당의 종",
-        "mechs": ["봉쇄의 종소리", "성광 십자", "진혼 공명(쉐어)", "40% 대종 파괴 무력화"],
         "mapRel": r"Native-1920x1080\03_stage3_bell_tower.png",
         "crop": (420, 236, 1500, 844),
-        "bossRel": r"Stage3-Campanella-Sephiria\01_normal\Idle-4F\Frames-96px\s3_campanella_normal_idle_front_left_f00.png",
-        "bossFrames": 1,
     },
 ]
 
@@ -319,7 +301,6 @@ def pack_assets(map_size=(768, 432), map_q=74):
     svgs = load_s3_svgs()
     sprites = {c["slug"]: load_sprite_b64(c) for c in ROSTER}
     maps = {s["id"]: load_map_webp(s["mapRel"], s["crop"], map_size, map_q) for s in STAGES}
-    bosses = {s["id"]: load_boss_b64(s["bossRel"], s["bossFrames"]) for s in STAGES}
 
     roster_data = []
     for c in ROSTER:
@@ -334,8 +315,7 @@ def pack_assets(map_size=(768, 432), map_q=74):
         })
 
     stage_data = [
-        {"id": s["id"], "num": s["num"], "place": s["place"], "boss": s["boss"],
-         "hp": s["hp"], "phase": s["phase"], "mechs": s["mechs"]}
+        {"id": s["id"], "num": s["num"], "place": s["place"]}
         for s in STAGES
     ]
 
@@ -345,7 +325,6 @@ def pack_assets(map_size=(768, 432), map_q=74):
         "sprites": sprites,
         "icons": svgs,
         "maps": maps,
-        "bosses": bosses,
         "skills": skills,
     }
 
@@ -700,19 +679,30 @@ def render_html(assets, mode="standalone"):
   .p-st.ok   {{ color: #6ef0ad; background: rgba(68,216,142,0.14); border: 1px solid rgba(92,230,160,0.42); }}
   .p-st.open {{ color: #95a2be; background: rgba(255,255,255,0.06); border: 1px dashed rgba(255,255,255,0.22); }}
 
-  /* Stage Card */
+  /* Stage Card (Clean Stage Name + Backdrop Preview Only, No Boss Spoilers) */
   .st-card {{ --c: 9px; flex: 1; min-height: 0; }}
   .st-in {{
-    padding: clamp(8px, 1cqw, 12px) clamp(10px, 1.2cqw, 14px);
-    display: flex; flex-direction: column; gap: 6px;
+    padding: clamp(10px, 1.3cqw, 16px) clamp(12px, 1.4cqw, 18px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
     background-size: cover; background-position: center;
   }}
   .st-head {{ display: flex; align-items: center; justify-content: space-between; }}
-  .st-main {{ display: flex; align-items: center; gap: clamp(9px, 1.15cqw, 15px); margin: auto 0; }}
-  .st-boss {{ width: clamp(56px, 6.8cqw, 82px); height: clamp(56px, 6.8cqw, 82px); object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.9)); flex-shrink: 0; }}
-  .st-name {{ font-size: clamp(10.5px, 1.25cqw, 15px); font-weight: 900; color: #fffdf8; }}
-  .st-hp {{ font-size: clamp(7.5px, 0.88cqw, 10.5px); color: #f6df9e; font-weight: 700; margin-top: 1px; }}
-  .st-mechs {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }}
+  .st-banner-center {{
+    margin: auto 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  }}
+  .st-badge {{
+    display: inline-block; padding: 1.5px 7px;
+    background: rgba(246,214,132,0.16); border: 1px solid rgba(246,214,132,0.55);
+    color: #ffe8a3; font-size: clamp(7.5px, 0.85cqw, 10px); font-weight: 800; letter-spacing: 0.06em;
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  }}
+  .st-name {{
+    font-size: clamp(13px, 1.65cqw, 20px); font-weight: 900; color: #fffdf8;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95); letter-spacing: -0.02em;
+  }}
+  .st-dots {{ display: flex; align-items: center; gap: 5px; }}
+  .st-dot {{ width: 16px; height: 3px; background: rgba(255,255,255,0.22); border-radius: 1px; }}
+  .st-dot.on {{ background: #f6df9e; box-shadow: 0 0 6px rgba(246,223,158,0.7); }}
 
   /* =====================================================================
      CONCEPT L2 — SANCTUARY DIORAMA SHOWCASE (OPEN CENTER 4-HERO STAGE)
@@ -750,23 +740,18 @@ def render_html(assets, mode="standalone"):
   }}
   .l2-arena {{
     flex: 1; position: relative; min-height: 0;
-  }}
-  .l2-boss-ghost {{
-    position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
-    width: clamp(92px, 13.5cqw, 165px); height: clamp(92px, 13.5cqw, 165px);
-    object-fit: contain; opacity: 0.92;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)) drop-shadow(0 0 18px rgba(212,164,255,0.22));
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4%;
   }}
   .l2-squad {{
-    position: absolute; left: 0; right: 0; bottom: 2%;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: end;
+    width: 100%;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end;
   }}
   .l2-member {{
-    display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative;
   }}
-  .l2-member.mid {{ transform: translateY(-10%); }}
+  .l2-member.mid {{ transform: translateY(-16%); }}
   .l2-circle {{
-    position: relative; width: clamp(52px, 6.8cqw, 82px); height: clamp(52px, 6.8cqw, 82px);
+    position: relative; width: clamp(64px, 8.4cqw, 102px); height: clamp(64px, 8.4cqw, 102px);
     display: flex; align-items: flex-end; justify-content: center;
   }}
   .l2-circle::before {{
@@ -975,11 +960,11 @@ def render_html(assets, mode="standalone"):
 const A = {data_json};
 
 const CONCEPTS = [
-  {{ id: 'L1', label: 'L1. 성광 프리즘 아카이브 (추천)', desc: '현재 대기실의 직관적인 2단 구조를 유지하면서 확정 전투 HUD와 동일한 S3 샴페인 골드 이중 채널 프레임·스킬 칩·보스 배너로 전면 고도화한 기준안입니다.' }},
-  {{ id: 'L2', label: 'L2. 성소 디오라마 스테이지', desc: '중앙 성소 바닥을 활짝 열어 4인 파티 캐릭터와 스테이지 보스가 실제 진형으로 마주 서는 로스트아크/던파 감성의 쇼케이스 대기실입니다.' }},
-  {{ id: 'L3', label: 'L3. 천구의 3단 전술 그리드', desc: '상단에 4인 파티원 카드를 나란히 세워 파티 구성을 한눈에 파악하고, 하단 좌측 6×2 빠른 직업 선택 · 우측 보스/시작 콘솔을 배치한 와이드 구성입니다.' }},
-  {{ id: 'L4', label: 'L4. 성전 기사단 원정 명부', desc: '좌측 직업 명부 · 중앙 대형 영웅 쇼케이스(HP바 + 스킬 5종 목록) · 우측 원정대/보스 인장으로 구성된 프리미엄 3단 RPG 판타지 시안입니다.' }},
-  {{ id: 'L5', label: 'L5. 택티컬 미니멀 커맨드', desc: '장식을 덜어내고 역할 색 띠·고대비 잠금 표기·고속 스테이지 전환과 대형 치명적 시인성의 START 버튼에 집중한 현대적 Co-op 택티컬 시안입니다.' }}
+  {{ id: 'L1', label: 'L1. 성광 프리즘 아카이브 (추천)', desc: '현재 대기실의 직관적인 2단 구조를 계승하면서 S3 샴페인 골드 이중 채널 프레임·스킬 칩·깔끔한 스테이지 배너(Stage 1 · 마을 광장)로 전면 고도화한 기준안입니다.' }},
+  {{ id: 'L2', label: 'L2. 성소 디오라마 스테이지', desc: '중앙 성소 바닥을 활짝 열어 4인 파티 캐릭터가 실제 진형으로 나란히 서고 상단에 스테이지(Stage 1 · 마을 광장) 선택 바만 깔끔하게 띄운 쇼케이스 대기실입니다.' }},
+  {{ id: 'L3', label: 'L3. 천구의 3단 전술 그리드', desc: '상단에 4인 파티원 카드를 나란히 세워 파티 구성을 한눈에 파악하고, 하단 좌측 6×2 빠른 직업 선택 · 우측 스테이지 선택/시작 콘솔을 배치한 와이드 구성입니다.' }},
+  {{ id: 'L4', label: 'L4. 성전 기사단 원정 명부', desc: '좌측 직업 명부 · 중앙 대형 영웅 쇼케이스(HP바 + 스킬 5종 목록) · 우측 원정대/스테이지 선택 카드로 구성된 프리미엄 3단 RPG 판타지 시안입니다.' }},
+  {{ id: 'L5', label: 'L5. 택티컬 미니멀 커맨드', desc: '장식을 덜어내고 역할 색 띠·고대비 잠금 표기·심플한 스테이지 배너와 높은 시인성의 START 버튼에 집중한 현대적 Co-op 택티컬 시안입니다.' }}
 ];
 
 const BY_KEY = Object.fromEntries(A.roster.map(c => [c.key, c]));
@@ -1074,6 +1059,30 @@ function ctaHtml(st, {{ gold = false, tactical = false }} = {{}}) {{
     </div>`;
 }}
 
+function stageDotsHtml() {{
+  return `<div class="st-dots">${{A.stages.map((_, i) => `<span class="st-dot ${{i === stageIdx ? 'on' : ''}}"></span>`).join('')}}</div>`;
+}}
+
+function stageCardHtml(st, titleLbl = '현재 스테이지') {{
+  return `
+    <div class="s3-frame st-card">
+      <div class="s3-in st-in" style="background-image:linear-gradient(90deg, rgba(10,13,26,0.88) 0%, rgba(11,15,30,0.68) 55%, rgba(11,15,30,0.42) 100%), url('${{A.maps[st.id]}}')">
+        <div class="st-head">
+          <span style="font-size:clamp(8px,0.9cqw,10.5px);font-weight:800;color:#f6df9e">${{titleLbl}}</span>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
+            <button type="button" class="arr-btn" data-st-dir="1">▶</button>
+          </div>
+        </div>
+        <div class="st-banner-center">
+          <span class="st-badge num">${{st.num.toUpperCase()}}</span>
+          <div class="st-name">${{st.num}} · ${{st.place}}</div>
+        </div>
+        ${{stageDotsHtml()}}
+      </div>
+    </div>`;
+}}
+
 function renderL1(st, me, party, locked) {{
   const grid = A.roster.map(c => {{
     const isSel = c.key === myKey;
@@ -1118,7 +1127,6 @@ function renderL1(st, me, party, locked) {{
   }}).join('');
 
   const skHtml = me.skills.map(s => `<span class="sk-chip"><img src="${{A.skills[s.ico]}}"><b>${{s.k}}</b>${{s.n}}</span>`).join('');
-  const mechHtml = st.mechs.map(m => `<span class="mech-pill ${{m.includes('카운터') ? 'cnt' : ''}}">${{m}}</span>`).join('');
 
   return `
   ${{headerHtml(st)}}
@@ -1150,25 +1158,7 @@ function renderL1(st, me, party, locked) {{
     <div class="l1-col">
       <div class="sec-lbl">2. 참가 인원 <span>최대 4인 · 전원 입장 시 시작</span></div>
       <div class="p-list">${{pRows}}</div>
-      <div class="s3-frame st-card">
-        <div class="s3-in st-in" style="background-image:linear-gradient(90deg, rgba(11,14,28,0.92) 0%, rgba(12,16,32,0.80) 60%, rgba(12,16,32,0.68) 100%), url('${{A.maps[st.id]}}')">
-          <div class="st-head">
-            <span style="font-size:clamp(8px,0.9cqw,10.5px);font-weight:800;color:#f6df9e">현재 스테이지</span>
-            <div style="display:flex;gap:4px">
-              <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
-              <button type="button" class="arr-btn" data-st-dir="1">▶</button>
-            </div>
-          </div>
-          <div class="st-main">
-            <img class="st-boss px" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
-            <div style="min-width:0;flex:1">
-              <div class="st-name">${{st.num}} · ${{st.place}} · ${{st.boss}}</div>
-              <div class="st-hp num">체력 ${{st.hp}} · ${{st.phase}}</div>
-              <div class="st-mechs">${{mechHtml}}</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      ${{stageCardHtml(st, '현재 스테이지')}}
       ${{ctaHtml(st)}}
     </div>
   </div>
@@ -1230,15 +1220,14 @@ function renderL2(st, me, party, locked) {{
       <div class="s3-frame l2-stage-pill">
         <div class="s3-in glass l2-stage-in">
           <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
-          <div style="text-align:center;min-width:0;flex:1">
-            <div style="font-size:clamp(10px,1.2cqw,14.5px);font-weight:900;color:#fffdf8">${{st.num}} · ${{st.place}} · <span style="color:#f6df9e">${{st.boss}}</span></div>
-            <div style="font-size:clamp(7.5px,0.82cqw,10px);color:#cdd8ee;font-weight:700" class="num">HP ${{st.hp}} · ${{st.mechs.slice(0,3).join(' · ')}}</div>
+          <div style="text-align:center;min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="font-size:clamp(11px,1.35cqw,16.5px);font-weight:900;color:#fffdf8">${{st.num}} · <span style="color:#f6df9e">${{st.place}}</span></div>
+            ${{stageDotsHtml()}}
           </div>
           <button type="button" class="arr-btn" data-st-dir="1">▶</button>
         </div>
       </div>
       <div class="l2-arena">
-        <img class="l2-boss-ghost px" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
         <div class="l2-squad">${{squad}}</div>
       </div>
     </div>
@@ -1308,7 +1297,6 @@ function renderL3(st, me, party, locked) {{
   }}).join('');
 
   const skHtml = me.skills.map(s => `<span class="sk-chip"><img src="${{A.skills[s.ico]}}"><b>${{s.k}}</b>${{s.n}}</span>`).join('');
-  const mechHtml = st.mechs.map(m => `<span class="mech-pill ${{m.includes('카운터') ? 'cnt' : ''}}">${{m}}</span>`).join('');
 
   return `
   ${{headerHtml(st)}}
@@ -1323,25 +1311,7 @@ function renderL3(st, me, party, locked) {{
         </div>
       </div>
       <div class="l3-launch-col">
-        <div class="s3-frame st-card">
-          <div class="s3-in st-in" style="background-image:linear-gradient(90deg, rgba(11,14,28,0.92) 0%, rgba(12,16,32,0.78) 65%, rgba(12,16,32,0.62) 100%), url('${{A.maps[st.id]}}')">
-            <div class="st-head">
-              <span style="font-size:clamp(8px,0.9cqw,10.5px);font-weight:800;color:#f6df9e">출전 스테이지</span>
-              <div style="display:flex;gap:4px">
-                <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
-                <button type="button" class="arr-btn" data-st-dir="1">▶</button>
-              </div>
-            </div>
-            <div class="st-main">
-              <img class="st-boss px" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
-              <div style="min-width:0;flex:1">
-                <div class="st-name">${{st.num}} · ${{st.place}}</div>
-                <div class="st-hp num">${{st.boss}} · 체력 ${{st.hp}}</div>
-                <div class="st-mechs">${{mechHtml}}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ${{stageCardHtml(st, '현재 스테이지')}}
         ${{ctaHtml(st)}}
       </div>
     </div>
@@ -1389,7 +1359,6 @@ function renderL4(st, me, party, locked) {{
   }}).join('');
 
   const hpPct = Math.round((me.hp / 1900) * 100);
-  const mechHtml = st.mechs.map(m => `<span class="mech-pill ${{m.includes('카운터') ? 'cnt' : ''}}">${{m}}</span>`).join('');
 
   return `
   ${{headerHtml(st)}}
@@ -1420,25 +1389,7 @@ function renderL4(st, me, party, locked) {{
     <div class="l4-right">
       <div class="sec-lbl">원정대 편성 <span>${{fullParty ? '4/4' : '3/4'}}</span></div>
       <div class="p-list">${{pRows}}</div>
-      <div class="s3-frame st-card">
-        <div class="s3-in st-in" style="background-image:linear-gradient(180deg, rgba(11,14,28,0.88), rgba(10,12,24,0.92)), url('${{A.maps[st.id]}}')">
-          <div class="st-head">
-            <span style="font-size:clamp(8px,0.9cqw,10.5px);font-weight:800;color:#f6df9e">토벌 대상</span>
-            <div style="display:flex;gap:4px">
-              <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
-              <button type="button" class="arr-btn" data-st-dir="1">▶</button>
-            </div>
-          </div>
-          <div class="st-main">
-            <img class="st-boss px" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
-            <div style="min-width:0;flex:1">
-              <div class="st-name">${{st.boss}}</div>
-              <div class="st-hp num">${{st.num}} · ${{st.place}} (HP ${{st.hp}})</div>
-              <div class="st-mechs">${{mechHtml}}</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      ${{stageCardHtml(st, '현재 스테이지')}}
       ${{ctaHtml(st, {{ gold: true }})}}
     </div>
   </div>
@@ -1462,7 +1413,6 @@ function renderL5(st, me, party, locked) {{
   }}).join('');
 
   const skHtml = me.skills.map(s => `<span class="sk-chip"><img src="${{A.skills[s.ico]}}"><b>${{s.k}}</b>${{s.n}}</span>`).join('');
-  const mechHtml = st.mechs.map((m, i) => `<span class="mech-pill ${{m.includes('카운터') ? 'cnt' : ''}}">${{i+1}}. ${{m}}</span>`).join('');
 
   const pRows = party.map(p => {{
     if (!p.char) {{
@@ -1507,22 +1457,19 @@ function renderL5(st, me, party, locked) {{
     <div class="l5-panel">
       <div class="sec-lbl" style="padding:0">02 // SQUAD &amp; STAGE CONSOLE <span>${{fullParty ? '4/4 LOCKED IN' : '3/4 WAITING'}}</span></div>
       <div class="p-list">${{pRows}}</div>
-      <div style="flex:1;min-height:0;padding:8px 10px;border:1px solid rgba(217,190,130,0.34);background:linear-gradient(90deg, rgba(10,13,24,0.92), rgba(10,13,24,0.74)), url('${{A.maps[st.id]}}') center/cover;display:flex;flex-direction:column;justify-content:space-between;gap:4px">
+      <div style="flex:1;min-height:0;padding:10px 13px;border:1px solid rgba(217,190,130,0.34);background:linear-gradient(90deg, rgba(10,13,24,0.88), rgba(10,13,24,0.52)), url('${{A.maps[st.id]}}') center/cover;display:flex;flex-direction:column;justify-content:space-between;gap:4px">
         <div class="st-head">
-          <span style="font-size:clamp(8px,0.88cqw,10.5px);font-weight:900;color:#f6df9e">TARGET STAGE // ${{st.num.toUpperCase()}}</span>
+          <span style="font-size:clamp(8px,0.88cqw,10.5px);font-weight:900;color:#f6df9e">TARGET STAGE</span>
           <div style="display:flex;gap:4px">
             <button type="button" class="arr-btn" data-st-dir="-1">◀</button>
             <button type="button" class="arr-btn" data-st-dir="1">▶</button>
           </div>
         </div>
-        <div class="st-main">
-          <img class="st-boss px" src="${{A.bosses[st.id]}}" alt="${{st.boss}}">
-          <div style="min-width:0;flex:1">
-            <div class="st-name">${{st.place}} — ${{st.boss}}</div>
-            <div class="st-hp num">HP ${{st.hp}} · ${{st.phase}}</div>
-            <div class="st-mechs">${{mechHtml}}</div>
-          </div>
+        <div class="st-banner-center">
+          <span class="st-badge num">${{st.num.toUpperCase()}}</span>
+          <div class="st-name">${{st.num}} · ${{st.place}}</div>
         </div>
+        ${{stageDotsHtml()}}
       </div>
       ${{ctaHtml(st, {{ tactical: true }})}}
     </div>
@@ -1545,7 +1492,7 @@ function render() {{
   rBtn.classList.toggle('sub-on', fullParty);
 
   const sBtn = document.getElementById('stageQuickBtn');
-  sBtn.textContent = `스테이지: ${{st.num}} · ${{st.boss}}`;
+  sBtn.textContent = `스테이지: ${{st.num}} · ${{st.place}}`;
   sBtn.classList.add('sub-on');
 
   const bg = document.getElementById('vpBg');
@@ -1601,7 +1548,7 @@ def main():
 
     orca_assets = pack_assets(map_size=(800, 450), map_q=74)
     os.makedirs(CHAT_SCRATCH, exist_ok=True)
-    orca_path = os.path.join(CHAT_SCRATCH, "astella2d-lobby-5concepts.html")
+    orca_path = os.path.join(CHAT_SCRATCH, "astella2d-lobby-5concepts-v2.html")
     with open(orca_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(render_html(orca_assets, mode="orca"))
     sz = os.path.getsize(orca_path)
