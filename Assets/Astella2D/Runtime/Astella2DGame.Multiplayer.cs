@@ -22,6 +22,7 @@ namespace Astella.TwoD
         {
             public Image Background;
             public Image Portrait;
+            public Image ClassEmblem;
             public Text HostStar;
             public Text NameText;
             public Text RoleText;
@@ -78,6 +79,12 @@ namespace Astella.TwoD
             if (_modePage != null) _modePage.SetActive(screen == LobbyScreen.ModeSelect);
             if (_soloPage != null) _soloPage.SetActive(screen == LobbyScreen.SoloLobby);
             if (_roomPage != null) _roomPage.SetActive(screen == LobbyScreen.RoomLobby);
+            if (!Running && _arenaArt != null)
+            {
+                bool showSanctuaryLobby = screen != LobbyScreen.SoloLobby;
+                _arenaArt.sprite = LoadArenaSprite(showSanctuaryLobby ? LobbyArenaResource : Astella2DEncounters.Get(SelectedStage).ArenaResource);
+                if (_camera != null) _camera.backgroundColor = showSanctuaryLobby ? new Color(.10f, .13f, .20f) : StageBackground(SelectedStage);
+            }
             RefreshMultiplayerLobbyUi();
         }
 
@@ -309,7 +316,9 @@ namespace Astella.TwoD
                 });
                 var art = Panel(button.transform, "Portrait", new Vector2(70, 78), topLeft, new Vector2(6, -7), Color.white).GetComponent<Image>();
                 art.sprite = Astella2DRoster.Frame(i, Vector2.down); art.preserveAspect = true;
-                Label(button.transform, character.Name, new Vector2(128, 36), topLeft, new Vector2(80, -14), 17, true);
+                var emblem = Panel(button.transform, "Class Emblem", new Vector2(26, 26), new Vector2(1, 1), new Vector2(-6, -6), Color.white).GetComponent<Image>();
+                emblem.sprite = Astella2DRoster.ClassIcon(i); emblem.preserveAspect = true;
+                Label(button.transform, character.Name, new Vector2(116, 36), topLeft, new Vector2(80, -14), 16, true);
                 Label(button.transform, KitFor(i).RoleName, new Vector2(120, 24), topLeft, new Vector2(82, -52), 14).color = RoleColor(character.Role, 1);
                 _roomCharButtons.Add(button);
             }
@@ -334,12 +343,14 @@ namespace Astella.TwoD
                 {
                     Background = rowRect.GetComponent<Image>(),
                     Portrait = Panel(rowRect, "Slot Portrait", new Vector2(72, 78), topLeft, new Vector2(14, -8), Color.white).GetComponent<Image>(),
-                    HostStar = Label(rowRect, "★", new Vector2(32, 38), topLeft, new Vector2(96, -12), 28, true),
-                    NameText = Label(rowRect, "", new Vector2(390, 38), topLeft, new Vector2(130, -12), 22, true),
-                    RoleText = Label(rowRect, "", new Vector2(460, 28), topLeft, new Vector2(98, -54), 16),
+                    ClassEmblem = Panel(rowRect, "Slot Emblem", new Vector2(40, 40), topLeft, new Vector2(92, -27), Color.white).GetComponent<Image>(),
+                    HostStar = Label(rowRect, "★", new Vector2(32, 38), topLeft, new Vector2(140, -12), 28, true),
+                    NameText = Label(rowRect, "", new Vector2(360, 38), topLeft, new Vector2(174, -12), 22, true),
+                    RoleText = Label(rowRect, "", new Vector2(440, 28), topLeft, new Vector2(142, -54), 16),
                     StatusText = Label(rowRect, "", new Vector2(180, 38), new Vector2(1, .5f), new Vector2(-18, 0), 17, true)
                 };
                 ui.Portrait.preserveAspect = true;
+                ui.ClassEmblem.preserveAspect = true;
                 ui.HostStar.color = goldStar;
                 ui.HostStar.alignment = TextAnchor.MiddleCenter;
                 ui.StatusText.alignment = TextAnchor.MiddleRight;
@@ -472,7 +483,7 @@ namespace Astella.TwoD
                 bool isMe = (IsNetHost && s == 0) || (IsNetClient && s == _net.LocalSlot);
 
                 ui.HostStar.gameObject.SetActive(isHostSlot);
-                ((RectTransform)ui.NameText.transform).anchoredPosition = new Vector2(isHostSlot ? 130f : 98f, -12f);
+                ((RectTransform)ui.NameText.transform).anchoredPosition = new Vector2(isHostSlot ? 174f : 142f, -12f);
 
                 if (occupied)
                 {
@@ -484,6 +495,8 @@ namespace Astella.TwoD
                         : new Color(.08f, .13f, .19f, .96f);
                     ui.Portrait.color = Color.white;
                     ui.Portrait.sprite = Astella2DRoster.Frame(ci, Vector2.down);
+                    ui.ClassEmblem.gameObject.SetActive(true);
+                    ui.ClassEmblem.sprite = Astella2DRoster.ClassIcon(ci);
 
                     string baseName = string.IsNullOrWhiteSpace(slot.Name) ? (isHostSlot ? "방장" : isAiSlot ? "AI 동료" : ("플레이어 " + (s + 1))) : slot.Name;
                     ui.NameText.text = baseName + (isMe && !isHostSlot ? " (나)" : "");
@@ -526,6 +539,7 @@ namespace Astella.TwoD
                     ui.Background.color = new Color(.045f, .055f, .105f, .88f);
                     ui.Portrait.sprite = null;
                     ui.Portrait.color = new Color(.14f, .16f, .24f, .45f);
+                    ui.ClassEmblem.gameObject.SetActive(false);
                     ui.NameText.text = "플레이어 " + (s + 1) + " · 빈 자리 (입장 대기 중...)";
                     ui.NameText.color = new Color(.56f, .61f, .74f);
                     ui.RoleText.text = IsNetHost ? "다른 참가자가 입장하거나 우측 버튼으로 AI 채우기 가능" : "다른 참가자 입장을 기다리는 중입니다...";
@@ -1396,7 +1410,7 @@ namespace Astella.TwoD
                 int ci = Mathf.Clamp(pf.CharacterIndex, 0, Astella2DRoster.All.Count - 1);
                 string label = i == 0 ? ("★ " + Astella2DRoster.All[ci].Name)
                     : (Astella2DRoster.All[ci].Name + (pf.IsHuman ? (" (P" + (i + 1) + ")") : ""));
-                _prism.UpdateParty(i, label, pf.Hp, pf.MaxHp, Astella2DRoster.Frame(ci, Vector2.down), i == local);
+                _prism.UpdateParty(i, label, pf.Hp, pf.MaxHp, Astella2DRoster.ClassIcon(ci), i == local);
                 _prism.UpdatePartyExtras(i, pf.Guard, pf.Hp > 0f && i == snap.AggroIndex);
             }
         }

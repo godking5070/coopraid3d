@@ -850,17 +850,20 @@ namespace Astella.TwoD.Editor
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) continue;
+                bool isUiIcon = path.Contains("/UI/ClassIcons/");
+                FilterMode desiredFilter = isUiIcon ? FilterMode.Bilinear : FilterMode.Point;
+                int desiredMaxSize = isUiIcon ? 512 : 4096;
                 bool changed = importer.textureType != TextureImporterType.Default || importer.mipmapEnabled ||
-                    importer.filterMode != FilterMode.Point || importer.textureCompression != TextureImporterCompression.Uncompressed ||
-                    !importer.alphaIsTransparency || importer.maxTextureSize != 2048 || !importer.isReadable ||
+                    importer.filterMode != desiredFilter || importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                    !importer.alphaIsTransparency || importer.maxTextureSize != desiredMaxSize || !importer.isReadable ||
                     importer.npotScale != TextureImporterNPOTScale.None || importer.wrapMode != TextureWrapMode.Clamp;
                 if (!changed) continue;
                 importer.textureType = TextureImporterType.Default;
                 importer.mipmapEnabled = false;
-                importer.filterMode = FilterMode.Point;
+                importer.filterMode = desiredFilter;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.alphaIsTransparency = true;
-                importer.maxTextureSize = 2048;
+                importer.maxTextureSize = desiredMaxSize;
                 importer.isReadable = true;
                 importer.npotScale = TextureImporterNPOTScale.None;
                 importer.wrapMode = TextureWrapMode.Clamp;

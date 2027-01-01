@@ -27,6 +27,9 @@ namespace Astella.TwoD
         private bool _initialized;
         private float _dashDuration;
 
+        private static readonly Color S3ChampagneIvory = new Color(.96f, .92f, .80f, 1f);
+        private static readonly Color S3ChampagneGold = new Color(.96f, .84f, .54f, 1f);
+
         public void Initialize(Action<int> useSkill, Action<int> selectParty)
         {
             if (_initialized) return;
@@ -34,11 +37,30 @@ namespace Astella.TwoD
             Visible(tooltipRoot, false);
             if (tooltipRoot != null)
                 foreach (var graphic in tooltipRoot.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+            // Apply S3 champagne-gold / ivory HUD text palette from UI-Reasource (dd93ec4c)
+            if (player != null)
+            {
+                if (player.valueText != null) { player.valueText.color = S3ChampagneIvory; player.valueText.alignment = TextAnchor.MiddleCenter; }
+                if (player.nameText != null) player.nameText.color = S3ChampagneGold;
+                if (player.resourceText != null) player.resourceText.color = S3ChampagneIvory;
+            }
+            if (center != null && center.valueText != null) center.valueText.color = S3ChampagneGold;
+            if (boss != null)
+            {
+                if (boss.nameText != null) boss.nameText.color = S3ChampagneIvory;
+                if (boss.valueText != null) boss.valueText.color = S3ChampagneIvory;
+                if (boss.resourceText != null) boss.resourceText.color = S3ChampagneGold;
+            }
             _normalPartyHealth = new Sprite[party.Length];
             for (int i = 0; i < party.Length; i++)
             {
                 int member = i;
                 var row = party[i];
+                if (row != null)
+                {
+                    if (row.nameText != null) row.nameText.color = S3ChampagneIvory;
+                    if (row.valueText != null) row.valueText.color = S3ChampagneIvory;
+                }
                 _normalPartyHealth[i] = row != null && row.healthFill != null ? row.healthFill.sprite : null;
                 if (row != null && row.button != null)
                     row.button.onClick.AddListener(() => selectParty(member));

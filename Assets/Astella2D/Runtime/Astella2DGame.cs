@@ -66,6 +66,9 @@ namespace Astella.TwoD
         const float IsoOrthoSize = 6.75f; // Exact 5x integer pixel zoom at 1920x1080 (384x216 dot viewport, PPU 16).
         const float CameraPixelSnap = 1f / (Astella2DRoster.PixelPerUnit * 2f);
         static readonly Vector2 ArenaPivot = new Vector2(.5f, 314f / 600f);
+        static readonly Vector2 Dot2pxArenaPivot = new Vector2(.5f, 1f - 585f / 1080f); // Exact playable stone diamond center on 2304x1296 Dot 2px masters
+        const float Dot2pxArenaPpu = 54f; // 1596px playable diamond / 29.6u = 53.92 -> exact 1:1 alignment with IsoHalfWidth/IsoHalfHeight
+        const string LobbyArenaResource = "Astella2D/Sephiria/Arenas/iso_lobby";
 
         sealed class Fighter
         {
@@ -266,7 +269,7 @@ namespace Astella.TwoD
             _camera.orthographic = true; _camera.orthographicSize = IsoOrthoSize;
             _camera.clearFlags = CameraClearFlags.SolidColor; _camera.backgroundColor = StageBackground(0);
             go.AddComponent<AudioListener>();
-            var firstArena = LoadArenaSprite(Astella2DEncounters.Get(0).ArenaResource);
+            var firstArena = LoadArenaSprite(LobbyArenaResource);
             _arenaArt = SpriteObject("Isometric Arena Floor", _world, firstArena, -200);
             _arenaArt.transform.position = Vector3.zero;
             _arenaArt.transform.localScale = Vector3.one;
@@ -277,7 +280,8 @@ namespace Astella.TwoD
             if (_arenaSprites.TryGetValue(resourcePath, out Sprite cached) && cached != null) return cached;
             var tex = Resources.Load<Texture2D>(resourcePath);
             if (tex == null) throw new InvalidOperationException("Astella 2D isometric arena artwork is missing: " + resourcePath);
-            var sprite = NewSprite(tex, ArenaPivot, Astella2DRoster.PixelPerUnit);
+            bool isDot2pxHd = tex.width >= 1920;
+            var sprite = NewSprite(tex, isDot2pxHd ? Dot2pxArenaPivot : ArenaPivot, isDot2pxHd ? Dot2pxArenaPpu : Astella2DRoster.PixelPerUnit);
             _owned.Add(sprite);
             _arenaSprites[resourcePath] = sprite;
             return sprite;
@@ -526,8 +530,8 @@ namespace Astella.TwoD
         {
             Running = Finished = Won = _paused = false; _move = Vector2.zero; _offer = null;
             ClearBattle();
-            if (_arenaArt != null) _arenaArt.sprite = LoadArenaSprite(Astella2DEncounters.Get(SelectedStage).ArenaResource);
-            if (_camera != null) _camera.backgroundColor = StageBackground(SelectedStage);
+            if (_arenaArt != null) _arenaArt.sprite = LoadArenaSprite(LobbyArenaResource);
+            if (_camera != null) _camera.backgroundColor = new Color(.10f, .13f, .20f);
             _cameraFocus = new Vector2(0f, .25f);
             SnapCameraTo(_cameraFocus);
             _menu.SetActive(true); _battleHud.SetActive(false); _outcome.Hide(); _pause.SetActive(false);
@@ -2413,7 +2417,8 @@ namespace Astella.TwoD
                 int index = i; var character = Astella2DRoster.All[i];
                 var button = Button(_soloPage.transform, "", new Vector2(215, 96), topLeft, new Vector2(94 + i % 4 * 224, -200 - i / 4 * 106), () => { SelectCharacter(index); _feedback.Play("ui", .6f, 0); });
                 var art = Panel(button.transform, "Portrait", new Vector2(74, 82), topLeft, new Vector2(6, -7), Color.white).GetComponent<Image>(); art.sprite = Astella2DRoster.Frame(i, Vector2.down); art.preserveAspect = true;
-                Label(button.transform, character.Name, new Vector2(128, 38), topLeft, new Vector2(82, -16), 17, true);
+                var emblem = Panel(button.transform, "Class Emblem", new Vector2(28, 28), new Vector2(1, 1), new Vector2(-6, -6), Color.white).GetComponent<Image>(); emblem.sprite = Astella2DRoster.ClassIcon(i); emblem.preserveAspect = true;
+                Label(button.transform, character.Name, new Vector2(118, 38), topLeft, new Vector2(82, -16), 16, true);
                 Label(button.transform, KitFor(i).RoleName, new Vector2(120, 26), topLeft, new Vector2(84, -54), 14).color = RoleColor(character.Role, 1);
                 _characterButtons.Add(button);
             }
@@ -2512,7 +2517,7 @@ namespace Astella.TwoD
                 _stageDetailText.text = spec.Title + " · " + spec.Name + "\n체력 " + Mathf.RoundToInt(spec.BossHp).ToString("N0", CultureInfo.InvariantCulture) +
                     " · 페이즈 2: " + spec.Phase2Name + "\n" + spec.Summary;
             for (int i = 0; i < _stageButtons.Count; i++) Astella2DPrismMenu.SetSelected(_stageButtons[i], i == SelectedStage);
-            if (!Running && _arenaArt != null)
+            if (!Running && _arenaArt != null && _lobbyScreen == LobbyScreen.SoloLobby)
             {
                 _arenaArt.sprite = LoadArenaSprite(spec.ArenaResource);
                 if (_camera != null) _camera.backgroundColor = StageBackground(SelectedStage);
@@ -2596,7 +2601,7 @@ namespace Astella.TwoD
                 string partyName = (IsNetHost && i == 0) ? ("★ " + character.Name)
                     : (IsNetHost && fighter.IsHuman) ? (character.Name + " (P" + (i + 1) + ")")
                     : character.Name;
-                _prism.UpdateParty(i, partyName, fighter.Hp, fighter.MaxHp, Astella2DRoster.Frame(fighter.Character, Vector2.down), i == _selectedParty);
+                _prism.UpdateParty(i, partyName, fighter.Hp, fighter.MaxHp, Astella2DRoster.ClassIcon(fighter.Character), i == _selectedParty);
                 _prism.UpdatePartyExtras(i, fighter.GuardTime > 0 ? fighter.Guard : 0f, fighter.Hp > 0 && i == _aggroIndex);
             }
         }

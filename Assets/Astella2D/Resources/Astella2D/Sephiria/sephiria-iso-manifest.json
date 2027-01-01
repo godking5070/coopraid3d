@@ -1,76 +1,321 @@
 {
-  "ppu": 16,
-  "isoYScale": 0.5,
-  "arenaHalfWidth": 14.8,
-  "arenaHalfHeight": 7.4,
-  "characterCellPx": [
-    44,
-    44
-  ],
-  "characterPivotNormalized": [
-    0.5,
-    0.20454545454545456
-  ],
-  "bossCellPx": [
-    96,
-    96
-  ],
-  "bossPivotNormalized": [
-    0.5,
-    0.10416666666666667
-  ],
-  "bossHardCellPx": [
-    128,
-    128
-  ],
-  "bossHardPivotNormalized": [
-    0.5,
-    0.078125
-  ],
-  "arenaSizePx": [
-    960,
-    600
-  ],
-  "arenaPivotNormalized": [
-    0.5,
-    0.5233333333333333
-  ],
-  "directions": [
-    "front_right",
-    "front_left",
-    "back_left",
-    "back_right"
-  ],
-  "characters": [
-    "guardian",
-    "lance-knight",
-    "hammer-knight",
-    "chronomancer",
-    "bard",
-    "alchemist",
-    "dual-blade",
-    "dragon-lancer",
-    "forest-archer",
-    "machinist",
-    "nebula-mage",
-    "causality-mage",
-    "iris"
-  ],
-  "bosses": [
-    "stage1_guardian",
-    "stage2_floragear",
-    "stage3_campanella",
-    "stage4_marionette",
-    "stage5_justitia",
-    "stage6_alpha",
-    "stage6_omega"
-  ],
-  "arenas": [
-    "iso_stage1",
-    "iso_stage2",
-    "iso_stage3",
-    "iso_stage4",
-    "iso_stage5",
-    "iso_stage6"
-  ]
+  "syncedCommits": {
+    "characterResource": "abb1442e",
+    "mapResource": "1f7f3c60",
+    "bossResource": "f6916111",
+    "uiResource": "dd93ec4c"
+  },
+  "characters": {
+    "guardian": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "lance-knight": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "chronomancer": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "bard": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "dual-blade": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "dragon-lancer": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "nebula-mage": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "causality-mage": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    },
+    "iris": {
+      "idle": [
+        768,
+        256
+      ],
+      "walk": [
+        768,
+        256
+      ],
+      "rig": "37px-12F"
+    }
+  },
+  "bosses": {
+    "stage1_guardian": {
+      "idle": [
+        768,
+        384
+      ],
+      "walk": [
+        576,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage2_floragear": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage3_campanella": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage4_marionette": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage5_justitia": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage6_alpha": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    },
+    "stage6_omega": {
+      "idle": [
+        384,
+        384
+      ],
+      "walk": [
+        384,
+        384
+      ],
+      "hard_idle": [
+        512,
+        512
+      ],
+      "hard_walk": [
+        512,
+        512
+      ]
+    }
+  },
+  "maps": {
+    "iso_lobby.png": [
+      2304,
+      1296
+    ],
+    "iso_stage1.png": [
+      2304,
+      1296
+    ],
+    "iso_stage2.png": [
+      960,
+      600
+    ],
+    "iso_stage3.png": [
+      960,
+      600
+    ],
+    "iso_stage4.png": [
+      960,
+      600
+    ],
+    "iso_stage5.png": [
+      960,
+      600
+    ],
+    "iso_stage6.png": [
+      960,
+      600
+    ]
+  },
+  "uiClassIcons": {
+    "guardian.png": [
+      128,
+      128
+    ],
+    "lance-knight.png": [
+      128,
+      128
+    ],
+    "hammer-knight.png": [
+      128,
+      128
+    ],
+    "chronomancer.png": [
+      128,
+      128
+    ],
+    "bard.png": [
+      128,
+      128
+    ],
+    "alchemist.png": [
+      128,
+      128
+    ],
+    "dual-blade.png": [
+      128,
+      128
+    ],
+    "dragon-lancer.png": [
+      128,
+      128
+    ],
+    "forest-archer.png": [
+      128,
+      128
+    ],
+    "machinist.png": [
+      128,
+      128
+    ],
+    "nebula-mage.png": [
+      128,
+      128
+    ],
+    "causality-mage.png": [
+      128,
+      128
+    ],
+    "iris.png": [
+      128,
+      128
+    ]
+  }
 }

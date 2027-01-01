@@ -19,18 +19,16 @@ namespace Astella.TwoD
     public static class Astella2DRoster
     {
         public const float PixelPerUnit = 16f;
-        private const int CharCellSize = 44;
-        private const float CharFootPivotY = 9f / CharCellSize;
+        private const float Char37Ppu = 20f; // 64x64 12F articulated rig (37px tall -> 1.85u, matching 2.1x boss-to-hero ratio)
+        private const int Char44CellSize = 44;
+        private const float Char44FootPivotY = 9f / Char44CellSize;
+        private const int Char64CellSize = 64;
+        private const float Char64FootPivotY = 3f / Char64CellSize;
         private const int BossCellSize = 96;
         private const float BossFootPivotY = 10f / BossCellSize;
         private const int BossHardCellSize = 128;
         private const float BossHardFootPivotY = 10f / BossHardCellSize;
-        private const int FramesPerRow = 4;
         private const int DirectionRows = 4;
-        private const float CharIdleFps = 6f;
-        private const float CharWalkFps = 8f;
-        private const float BossIdleFps = 5f;
-        private const float BossWalkFps = 6f;
 
         private static readonly string[] DirectionNames =
         {
@@ -39,6 +37,8 @@ namespace Astella.TwoD
 
         private static readonly Dictionary<string, Sprite[,]> CachedSheets =
             new Dictionary<string, Sprite[,]>();
+        private static readonly Dictionary<string, Sprite> CachedIcons =
+            new Dictionary<string, Sprite>();
 
         public static readonly IReadOnlyList<PixelCharacter> All = Array.AsReadOnly(new[]
         {
@@ -57,11 +57,25 @@ namespace Astella.TwoD
             new PixelCharacter { Id = "iris", Name = "이리스", Role = PixelRole.Caster }
         });
 
+        /// <summary>Returns the S3 Prism G2 Slash Square class emblem icon (128x128) for HUD / Lobby UI.</summary>
+        public static Sprite ClassIcon(int characterIndex)
+        {
+            if (characterIndex < 0 || characterIndex >= All.Count) return null;
+            string id = All[characterIndex].Id;
+            if (CachedIcons.TryGetValue(id, out Sprite cached) && cached != null) return cached;
+            Texture2D tex = Resources.Load<Texture2D>("Astella2D/UI/ClassIcons/" + id);
+            if (tex == null) return Frame(characterIndex, Vector2.down);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = "icon_" + id;
+            CachedIcons[id] = sprite;
+            return sprite;
+        }
+
         /// <summary>Returns the idle frame 0 for UI portraits or static directional queries.</summary>
         public static Sprite Frame(int characterIndex, Vector2 direction) =>
             Frame(characterIndex, direction, false, 0f);
 
-        /// <summary>Returns the animated Sephiria 4-diagonal idle or walk frame for a playable character.</summary>
+        /// <summary>Returns the animated Sephiria 4-diagonal idle or run frame for a playable character (supports 64px 12F & 44px 4F).</summary>
         public static Sprite Frame(int characterIndex, Vector2 direction, bool moving, float animTime)
         {
             if (characterIndex < 0 || characterIndex >= All.Count)
@@ -72,18 +86,20 @@ namespace Astella.TwoD
 
             ValidateDirection(direction);
             int dirRow = DirectionRow(direction);
-            float fps = moving ? CharWalkFps : CharIdleFps;
-            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % FramesPerRow;
             string id = All[characterIndex].Id;
             string mode = moving ? "walk" : "idle";
             string key = "char:" + id + ":" + mode;
             string resourcePath = "Astella2D/Sephiria/Characters/" + id + "_" + mode;
-            return GetOrBuild(key, resourcePath, CharCellSize, new Vector2(0.5f, CharFootPivotY))[dirRow, frameCol];
+            Sprite[,] grid = GetOrBuildCharacter(key, resourcePath);
+            int frameCount = grid.GetLength(1);
+            float fps = frameCount >= 10 ? (moving ? 14f : 10f) : (moving ? 8f : 6f);
+            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % frameCount;
+            return grid[dirRow, frameCol];
         }
 
         /// <summary>
         /// Returns the animated Sephiria 4-diagonal idle or walk frame for an encounter boss.
-        /// When awakened is true, loads the Phase 2 128x128 Hard form sprite sheet.
+        /// Supports high-frame Stage 1 sheets (8F Idle / 6F Walk) as well as 4F sheets and 128px Phase 2 Hard forms.
         /// </summary>
         public static Sprite BossFrame(string bossId, Vector2 direction, bool moving, float animTime, bool awakened = false)
         {
@@ -94,15 +110,17 @@ namespace Astella.TwoD
 
             ValidateDirection(direction);
             int dirRow = DirectionRow(direction);
-            float fps = moving ? BossWalkFps : BossIdleFps;
-            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % FramesPerRow;
             string mode = moving ? "walk" : "idle";
             string suffix = awakened ? "_hard_" + mode : "_" + mode;
             int cellSize = awakened ? BossHardCellSize : BossCellSize;
             float pivotY = awakened ? BossHardFootPivotY : BossFootPivotY;
             string key = "boss:" + bossId + ":" + (awakened ? "hard:" : "normal:") + mode;
             string resourcePath = "Astella2D/Sephiria/Bosses/" + bossId + suffix;
-            return GetOrBuild(key, resourcePath, cellSize, new Vector2(0.5f, pivotY))[dirRow, frameCol];
+            Sprite[,] grid = GetOrBuild(key, resourcePath, cellSize, new Vector2(0.5f, pivotY), PixelPerUnit);
+            int frameCount = grid.GetLength(1);
+            float fps = frameCount >= 6 ? 8f : (moving ? 6f : 5f);
+            int frameCol = Mathf.FloorToInt(Mathf.Max(0f, animTime) * fps) % frameCount;
+            return grid[dirRow, frameCol];
         }
 
         /// <summary>
@@ -119,7 +137,22 @@ namespace Astella.TwoD
             return 3;                     // back_right
         }
 
-        private static Sprite[,] GetOrBuild(string key, string resourcePath, int cellSize, Vector2 pivot)
+        private static Sprite[,] GetOrBuildCharacter(string key, string resourcePath)
+        {
+            if (CachedSheets.TryGetValue(key, out Sprite[,] cached) && cached[0, 0] != null)
+                return cached;
+
+            Texture2D texture = Resources.Load<Texture2D>(resourcePath);
+            if (texture == null)
+                throw new InvalidOperationException("Missing Sephiria 2D sprite sheet: " + resourcePath);
+
+            int cellSize = texture.height / DirectionRows;
+            if (cellSize == Char64CellSize)
+                return GetOrBuild(key, resourcePath, Char64CellSize, new Vector2(0.5f, Char64FootPivotY), Char37Ppu);
+            return GetOrBuild(key, resourcePath, Char44CellSize, new Vector2(0.5f, Char44FootPivotY), PixelPerUnit);
+        }
+
+        private static Sprite[,] GetOrBuild(string key, string resourcePath, int cellSize, Vector2 pivot, float ppu)
         {
             if (CachedSheets.TryGetValue(key, out Sprite[,] cached) && cached[0, 0] != null)
             {
@@ -137,23 +170,24 @@ namespace Astella.TwoD
                 throw new InvalidOperationException("Missing Sephiria 2D sprite sheet: " + resourcePath);
             }
 
-            int expected = cellSize * FramesPerRow;
-            if (texture.width != expected || texture.height != expected)
+            int expectedH = cellSize * DirectionRows;
+            if (texture.height != expectedH || texture.width < cellSize || (texture.width % cellSize) != 0)
             {
                 throw new InvalidOperationException(
-                    "Expected " + expected + "x" + expected + " sheet for " + resourcePath +
+                    "Expected Nx" + expectedH + " (cell " + cellSize + ") sheet for " + resourcePath +
                     ", got " + texture.width + "x" + texture.height + ".");
             }
 
-            var grid = new Sprite[DirectionRows, FramesPerRow];
+            int framesPerRow = texture.width / cellSize;
+            var grid = new Sprite[DirectionRows, framesPerRow];
             for (int row = 0; row < DirectionRows; row++)
             {
                 int rectY = (DirectionRows - 1 - row) * cellSize;
-                for (int col = 0; col < FramesPerRow; col++)
+                for (int col = 0; col < framesPerRow; col++)
                 {
                     int rectX = col * cellSize;
                     var sprite = Sprite.Create(texture, new Rect(rectX, rectY, cellSize, cellSize),
-                        pivot, PixelPerUnit, 0, SpriteMeshType.FullRect);
+                        pivot, ppu, 0, SpriteMeshType.FullRect);
                     sprite.name = key + "_" + DirectionNames[row] + "_f" + col;
                     grid[row, col] = sprite;
                 }
@@ -178,8 +212,14 @@ namespace Astella.TwoD
             {
                 DestroySheet(sheet);
             }
-
             CachedSheets.Clear();
+            foreach (Sprite icon in CachedIcons.Values)
+            {
+                if (icon == null) continue;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(icon);
+                else UnityEngine.Object.DestroyImmediate(icon);
+            }
+            CachedIcons.Clear();
         }
 
         private static void DestroySheet(Sprite[,] sheet)
